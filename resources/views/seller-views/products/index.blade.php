@@ -40,23 +40,26 @@
                             $issue = $issues[$product->id] ?? null;
                             $action = $issue ? IssueAction::resolve($issue->action_key, $issue->action_params) : null;
                             $stock = (int) $product->current_stock;
+                            /* What is missing stands in the row already: such a warning is not told a second time. */
+                            $isOnlyUntold = $issue?->title === 'insight_listing_incomplete' && $missing !== [];
                             $editUrl = url('vendor/products/update/' . $product->id);
                         @endphp
                         <li class="k-offer" data-k-goes="{{ $editUrl }}">
                             <img class="k-offer__face" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="76" height="92" loading="lazy">
                             <div class="k-offer__said">
                                 <a href="{{ $editUrl }}" dir="auto">{{ $product->getRawOriginal('name') }}</a>
-                                @if ($product->brand?->name || $product->category?->name)<small dir="auto">{{ implode(', ', array_filter([$product->brand?->name, $product->category?->name])) }}</small>@endif
+                                @if ($product->brand?->name || $product->category?->name)<small dir="auto">{{ implode(translate('list_comma'), array_filter([$product->brand?->default_name, $product->category?->default_name])) }}</small>@endif
                                 @if ($product->code)<small><bdi class="k-num" dir="ltr">{{ $product->code }}</bdi></small>@endif
                             </div>
                             <div class="k-offer__told">
                                 <i @class(['k-offer__line', 'is-whole' => $quality >= 80]) style="--k-part:{{ $quality }}" aria-hidden="true"></i>
-                                <p>@if ($missing === []){{ translate('everything_is_told') }}@else{{ translate('still_missing') }}: {{ implode(translate('list_comma'), array_map(static fn (string $one): string => translate('listing_needs_' . $one), $missing)) }}@endif</p>
+                                <p dir="auto">@if ($missing === []){{ translate('everything_is_told') }}@else{{ translate('still_missing') }}: {{ implode(translate('list_comma'), array_map(static fn (string $one): string => translate('listing_needs_' . $one), $missing)) }}@endif</p>
+                                @if ($isOnlyUntold)<a class="k-offer__tell" href="{{ $editUrl }}">{{ translate('fix_product') }}</a>@endif
                             </div>
                             <span class="k-offer__price k-num">{{ productMoney(product: $product, amount: $product->unit_price) }}</span>
                             <span @class(['k-offer__stock', 'is-out' => $stock <= 0])>{{ translate('stock') }}: <b class="k-num">{{ number_format($stock) }}</b></span>
-                            <span class="k-offer__state">{{ translate($words[$status]) }}</span>
-                            @if ($issue)
+                            <span class="k-offer__state is-{{ $status }}"><i aria-hidden="true"></i>{{ translate($words[$status]) }}</span>
+                            @if ($issue && !$isOnlyUntold)
                                 <div class="k-offer__wrong">
                                     <x-k.icon name="alert" :size="18" />
                                     <p dir="auto">{{ $issue->body ?: translate($issue->title) }}</p>

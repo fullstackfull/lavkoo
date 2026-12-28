@@ -48,6 +48,9 @@ class MonitoringConfiguration
         '_ms' => ['min' => 1, 'max' => 600000],
     ];
 
+    /** The only setting that is a word and not a figure: the three letters of a currency. */
+    private const CURRENCY = 'energy.currency';
+
     /** Anything ending in `_warning`, `_critical` or `_rate` is a percentage or a share. */
     private const PERCENTAGE = ['min' => 0, 'max' => 100];
 
@@ -87,16 +90,33 @@ class MonitoringConfiguration
                 continue;
             }
 
+            if ($key === self::CURRENCY) {
+                $code = is_string($raw) ? strtoupper(trim($raw)) : '';
+
+                if (preg_match('/^[A-Z]{3}$/', $code) !== 1) {
+                    $refused[$key] = 'not_a_currency';
+                } elseif ($before !== $code) {
+                    $this->settings->put($key, $code);
+                    $saved[$key] = ['from' => $before, 'to' => $code];
+                }
+                continue;
+            }
+
             if (!is_numeric($raw)) {
                 $refused[$key] = 'not_a_number';
                 continue;
             }
 
-            $bounds = $this->boundsFor($key);
+            $bounds = self::boundsFor(key: $key);
             $value = (float) $raw;
 
             if ($value < $bounds['min'] || $value > $bounds['max']) {
                 $refused[$key] = 'outside_' . $bounds['min'] . '_to_' . $bounds['max'];
+                continue;
+            }
+
+            if ($before != $value && !$this->warnsBeforeTheDanger(key: $key, values: $values)) {
+                $refused[$key] = 'the_warning_has_to_come_before_the_danger';
                 continue;
             }
 
@@ -233,13 +253,42 @@ class MonitoringConfiguration
             || str_starts_with($key, 'retention.');
     }
 
+    /** A warning above its danger would never be given, so the two limits of one measurement are kept or refused with each other in view. */
+    private function warnsBeforeTheDanger(string $key, array $values): bool
+    {
+        if (preg_match('/_(warning|critical)(?=_|$)/', $key) !== 1) {
+            return true;
+        }
+
+        $limits = array_map(fn (string $limit): mixed => $this->limitAfterSaving(
+            key: preg_replace('/_(?:warning|critical)(?=_|$)/', '_' . $limit, $key),
+            values: $values,
+        ), ['warning', 'critical']);
+
+        return in_array(null, $limits, true) || $limits[0] <= $limits[1];
+    }
+
+    /** What the limit will be once the form is kept: the figure sent, what shipped where the field was emptied, else what is in force. */
+    private function limitAfterSaving(string $key, array $values): ?float
+    {
+        $sent = $values[$key] ?? null;
+        $bounds = self::boundsFor(key: $key);
+        $limit = match (true) {
+            array_key_exists($key, $values) && ($sent === null || $sent === '') => config('monitoring.' . $key),
+            is_numeric($sent) && $sent >= $bounds['min'] && $sent <= $bounds['max'] => $sent,
+            default => $this->settings->get($key),
+        };
+
+        return is_numeric($limit) ? (float) $limit : null;
+    }
+
     private function isStored(string $key): bool
     {
         return array_key_exists($key, $this->settings->all());
     }
 
     /** @return array{min: float, max: float} */
-    private function boundsFor(string $key): array
+    public static function boundsFor(string $key): array
     {
         foreach (self::BOUNDS as $suffix => $bounds) {
             if (str_ends_with($key, $suffix)) {

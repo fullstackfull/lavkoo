@@ -48,7 +48,7 @@
                     <x-k.step-up id="own-profile" class="k-own-word" />
                     <x-k.save>
                         <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
-                        <button type="button" data-id="admin-profile-form" data-message="{{ translate('want_to_update_admin_info').(session('direction') === 'rtl' ? '؟' : '?') }}"
+                        <button type="button" data-id="admin-profile-form" data-message="{{ asked(translate('want_to_update_admin_info')) }}"
                                 class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-alert':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
                     </x-k.save>
                 </form>

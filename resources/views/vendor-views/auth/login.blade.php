@@ -1,8 +1,7 @@
 @php use App\Enums\DemoConstant; @endphp
 <x-k.entry :title="translate('vendor_Login')" :heading="translate('Vendor_Login')" :lead="translate('sign_in_to_run_your_shop')" :line="translate('your_orders_products_and_payouts_in_one_place')">
-    <x-slot:styles>
-        <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/vendor/icon-set/style.css') }}">
-    </x-slot:styles>
+
+    <x-slot:under>@include('vendor-views.auth.partials._shop-front')</x-slot:under>
 
     <form action="{{ route('vendor.auth.login') }}" method="post" id="vendor-login-form">
         @csrf
@@ -24,12 +23,12 @@
                        placeholder="{{ translate('8+_characters_required') }}" autocomplete="current-password" required
                        data-hs-toggle-password-options='{
                            "target": "#changePassTarget",
-                           "defaultClass": "tio-hidden-outlined",
-                           "showClass": "tio-visible-outlined",
+                           "defaultClass": "is-covered",
+                           "showClass": "is-shown",
                            "classChangeTarget": "#changePassIcon"
                        }'>
                 <div id="changePassTarget" class="k-entry__eye">
-                    <a href="javascript:void(0)" role="button" aria-label="{{ translate('show_password') }}"><i id="changePassIcon" class="tio-visible-outlined" aria-hidden="true"></i></a>
+                    <a href="javascript:void(0)" role="button" aria-label="{{ translate('show_password') }}"><span id="changePassIcon" class="k-entry__lids"><x-k.icon name="eye" :size="20" /><x-k.icon name="eye-off" :size="20" /></span></a>
                 </div>
             </div>
         </div>
@@ -44,6 +43,7 @@
 
     <div class="k-entry__or">{{ translate('or') }}</div>
     <a href="{{ route('vendor.auth.registration.index') }}" class="k-entry__button k-entry__button--quiet">{{ translate('Register_New_Account') }}</a>
+    <p class="k-entry__aside">{{ translate('do_you_work_in_a_shop') }} <a href="{{ route('vendor.staff-auth.login') }}">{{ translate('the_door_for_the_staff') }}</a></p>
 
     @if (config('app.mode') == 'demo')
         <div class="k-entry__demo">
@@ -52,7 +52,7 @@
                 <span id="vendor-email" data-email="{{ DemoConstant::VENDOR['email'] }}">{{ translate('email') }} : {{ DemoConstant::VENDOR['email'] }}</span>
                 <span id="vendor-password" data-password="{{ DemoConstant::VENDOR['password'] }}">{{ translate('password') }} : {{ DemoConstant::VENDOR['password'] }}</span>
             </div>
-            <button type="button" id="copyLoginInfo" aria-label="{{ translate('copy') }}"><i class="tio-copy" aria-hidden="true"></i></button>
+            <button type="button" id="copyLoginInfo" aria-label="{{ translate('copy') }}"><x-k.icon name="copy" :size="18" /></button>
         </div>
     @endif
 

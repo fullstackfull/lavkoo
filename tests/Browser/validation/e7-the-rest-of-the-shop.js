@@ -171,7 +171,6 @@ const groups = {
         await S.intoTheBasket(page, 'SA', goods.slug);
         await step('BT-e6829d848b,FL-dba50792b7', 'the way to deliver is chosen in the basket, and a word for the shop is written there', [true, 'Tick note'], async () => {
             await open(page, '/shop-cart');
-            await tap(at(page, 'BT-e6829d848b'));
             const ways = page.locator('.setShippingIdFunctionCartDetails:visible');
             const opened = await ways.first().waitFor({ timeout: 8000 }).then(() => true, () => false);
             const wanted = await ways.nth(1).getAttribute('data-id');
@@ -194,12 +193,13 @@ const groups = {
             return page.url().includes('checkout-details');
         });
         await step('BT-b813aface9,FM-2b4facd03b,FM-d9aa372213,BT-3d353c9921,SC-a765876387', 'a saved address is chosen, another is written for the bill, and both go on to the payment', [true, true, true], async () => {
-            await tap(at(page, 'BT-b813aface9'));
-            const listed = await seen(page, '.dropdown-menu.show .select_shipping_address');
-            await tap(page.locator('.dropdown-menu.show .select_shipping_address'));
+            const listed = await seen(page, '.lk-parcel-label.select_shipping_address');
+            await tap(page.locator('.lk-parcel-label.select_shipping_address:visible'));
             const same = page.locator('#same_as_shipping_address');
             if (await same.count() && await same.isChecked()) await tap(same);
             const bill = await seen(page, '#hide_billing_address');
+            const blank = page.locator('[data-lk-new-address="billing"]:visible');
+            if (await blank.count()) await tap(blank);
             for (const [field, value] of [['#billing_contact_person_name', 'Tick Payer'], ['#billing_phone', '500000001'], ['#billing_contact_email', 'tick@world.test'], ['#billing_city', 'الرياض'], ['#billing_zip', '12345'], ['#billing_address', 'Invented street 9']]) if (await page.locator(`${field}:visible`).count()) await page.fill(field, value);
             await S.after(page, /checkout-payment/, () => tap(page.locator('.action-checkout-function:visible, .proceed_to_next_button:visible')));
             await S.ready(page);
@@ -214,24 +214,27 @@ const groups = {
             await page.waitForTimeout(700);
             const open_ = () => page.locator('#bring_change_amount').evaluate((part) => part.classList.contains('show'));
             const before = await open_();
-            await tap(at(page, 'BT-d2b62b3850'));
+            await tap(page.locator('#bring_change_amount_btn'));
             await page.waitForTimeout(700);
 
             return before !== await open_();
         });
-        await step('BT-3b571ae2da,BT-c4a8d40647,FM-906c5496fe,BT-d37459c24f', 'a bank transfer opens its fields, is closed, is opened again and places the order', [true, true, 'offline_payment', 1], async () => {
+        await step('BT-3b571ae2da,BT-c4a8d40647,FM-906c5496fe,BT-d37459c24f', 'a bank transfer unfolds its fields, folds them again for another way, unfolds them again and places the order', [true, true, 'offline_payment', 1], async () => {
             const before = count(`SELECT COUNT(*) FROM orders WHERE customer_id=${HER} AND is_guest=0`);
-            await page.locator('#pay_offline').check({ force: true });
-            await tap(at(page, 'BT-3b571ae2da'));
-            const opened = await seen(page, '#selectPaymentMethod form [data-feature~="BT-c4a8d40647"]');
-            await tap(at(page, 'BT-c4a8d40647'));
-            const closed = await page.locator('#selectPaymentMethod').waitFor({ state: 'hidden', timeout: 5000 }).then(() => true, () => false);
-            await page.waitForTimeout(500);
-            await tap(at(page, 'BT-3b571ae2da'));
-            const fields = page.locator('#selectPaymentMethod form input[type=text]:visible');
-            await fields.first().waitFor();
+            const fields = page.locator('#pay_offline_form input[type=text]:visible');
+            const unfold = async () => {
+                await page.locator('#pay_offline').check({ force: true });
+                const kinds = page.locator('#pay_offline_form .offline_payment_button');
+                if (await kinds.count() > 1) await tap(kinds);
+
+                return seen(page, '#pay_offline_form input[type=text]');
+            };
+            const opened = await unfold();
+            await page.locator('#paytabs').check({ force: true });
+            const closed = await page.locator('#pay_offline_form').waitFor({ state: 'hidden', timeout: 5000 }).then(() => true, () => false);
+            await unfold();
             for (const field of await fields.all()) await field.fill('123456');
-            await S.after(page, (url) => !url.pathname.includes('checkout-payment'), () => tap(at(page, 'BT-d37459c24f')));
+            await S.after(page, (url) => !url.pathname.includes('checkout-payment'), () => tap(page.locator('.action-checkout-function:visible')));
 
             return [opened, closed, one(`SELECT payment_method FROM orders WHERE customer_id=${HER} AND is_guest=0 ORDER BY id DESC LIMIT 1`), count(`SELECT COUNT(*) FROM orders WHERE customer_id=${HER} AND is_guest=0`) - before];
         });
@@ -662,20 +665,17 @@ const groups = {
 
             return links.length >= 3 && brought.every((status) => status === 200) || { links: links.length, brought };
         });
-        await step('BT-29889959ca', 'the word that the shop is away can be closed', [true, false], async () => {
+        await step('BT-29889959ca', 'the word that the shop is away stands over the writing line, and one can write all the same', [true, true], async () => {
             const [was] = rows(`SELECT vacation_status, vacation_start_date AS begins, vacation_end_date AS ends FROM shops WHERE id=${shop}`);
             rows(`UPDATE shops SET vacation_status=1, vacation_start_date=DATE_SUB(CURDATE(), INTERVAL 1 DAY), vacation_end_date=DATE_ADD(CURDATE(), INTERVAL 3 DAY) WHERE id=${shop}`);
             artisan('cache:clear');
             await open(page, `/chat/vendor?id=${shop}`);
-            const word = page.locator('.temporarily-closed-sticky-alert').first();
-            const before = await word.isVisible();
-            await tap(at(page, 'BT-29889959ca'));
-            await page.waitForTimeout(700);
-            const after = await word.isVisible();
+            const said = await page.locator('[data-shop-is="away"]').isVisible();
+            const writes = await page.locator('#msgInputValue').isVisible();
             rows(`UPDATE shops SET vacation_status=${Number(was.vacation_status)}, vacation_start_date=${was.begins && was.begins !== 'NULL' ? `'${was.begins}'` : 'NULL'}, vacation_end_date=${was.ends && was.ends !== 'NULL' ? `'${was.ends}'` : 'NULL'} WHERE id=${shop}`);
             artisan('cache:clear');
 
-            return [before, after];
+            return [said, writes];
         });
         await step('FL-8248f9658e', 'a talk is looked for by the name of the shop', [true, true], async () => {
             await open(page, '/chat/vendor');
@@ -692,8 +692,8 @@ const groups = {
             const ticket = one('SELECT MAX(id) FROM support_tickets');
             rows(`INSERT INTO support_ticket_convs (support_ticket_id,admin_id,admin_message,attachment,position,created_at,updated_at) VALUES (${ticket},1,'Tick','[{"file_name":"world-picture.webp","storage":"public"}]',0,NOW(),NOW())`);
             await open(page, `/support-ticket/${ticket}`);
-            await tap(at(page, 'BT-9c4c22872d'));
-            const grown = await seen(page, '#lightbox');
+            await tap(page.locator('.lk-letter [data-lk-at]').first());
+            const grown = await seen(page, 'dialog[open] .lk-reel');
             rows(`DELETE FROM support_ticket_convs WHERE support_ticket_id=${ticket}`);
             rows(`DELETE FROM support_tickets WHERE id=${ticket}`);
 

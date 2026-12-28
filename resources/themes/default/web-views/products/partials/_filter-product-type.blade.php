@@ -1,16 +1,14 @@
 @if($web_config['digital_product_setting'])
-    <div class="">
-        <h6 class="font-semibold fs-13 mb-2">{{ translate('product_Type') }}</h6>
-        <label class="w-100 opacity-75 text-nowrap for-sorting d-block mb-0 ps-0" for="sorting">
-            <select class="form-control product-list-filter-input" name="product_type">
-                <option value="all" {{ !request('product_type') ? 'selected' : '' }}>{{ translate('All') }}</option>
-                <option value="physical" {{ request('product_type') == 'physical' ? 'selected' : '' }}>
-                    {{ translate('physical') }}
-                </option>
-                <option value="digital" {{ request('product_type') == 'digital' ? 'selected' : '' }}>
-                    {{ translate('digital') }}
-                </option>
-            </select>
-        </label>
-    </div>
+    <fieldset class="lk-narrow__part">
+        <legend>{{ translate('product_Type') }}</legend>
+        <div class="lk-chips">
+            @foreach (['all' => 'All', 'physical' => 'physical', 'digital' => 'digital'] as $__type => $__says)
+                @if (($dataFrom ?? '') === 'vendors')
+                    <x-lk.chip :href="app(\App\Services\Storefront\ChosenFilters::class)->addressWith(request: request(), chosen: $__type === 'all' ? [] : ['product_type' => $__type], instead: ['product_type', 'publishing_house_id', 'author_id'])" :on="(in_array(request('product_type'), ['physical', 'digital'], true) ? request('product_type') : 'all') === $__type">{{ translate($__says) }}</x-lk.chip>
+                    @continue
+                @endif
+                <x-lk.chip><x-slot:input><input type="radio" class="product-list-filter-input" name="product_type" value="{{ $__type }}" @checked((in_array(request('product_type'), ['physical', 'digital'], true) ? request('product_type') : 'all') === $__type)></x-slot:input>{{ translate($__says) }}</x-lk.chip>
+            @endforeach
+        </div>
+    </fieldset>
 @endif

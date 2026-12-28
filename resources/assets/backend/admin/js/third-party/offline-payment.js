@@ -1,119 +1,37 @@
 "use strict";
 
-function removeInputFieldsGroup() {
-    $(".remove-input-fields-group").on("click", function() {
-        $("#" + $(this).data("id")).remove();
+// The box "must be filled in" is sent with the place of its line, so the lines are counted anew whenever one comes or goes.
+function numberTheAskedLines() {
+    $("#customer-input-fields-section > li").each(function(place) {
+        $(this).find('input[name^="is_required"]').attr("name", `is_required[${place}]`);
     });
 }
-removeInputFieldsGroup();
-let counter = 1;
-$("#add-input-fields-group").on("click", function() {
-    let getAddInputText = $("#get-add-input-field-text");
-    let id = Math.floor((Math.random() + 1) * 9999);
-    let newField =
-        `<div class="p-12 p-sm-20 bg-section rounded mt-3" id="` +
-        id +
-        `">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label for="input_name" class="form-label">${getAddInputText.data(
-                                        "input-field-name"
-                                    )}</label>
-                                    <input type="text" name="input_name[]" class="form-control" placeholder="${getAddInputText.data(
-                                        "input-field-name-placeholder"
-                                    )}" required>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label for="input_data" class="form-label">${getAddInputText.data(
-                                        "input-data"
-                                    )}</label>
-                                    <input type="text" name="input_data[]" class="form-control" placeholder="${getAddInputText.data(
-                                        "input-data-placeholder"
-                                    )}" required>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <div class="d-flex justify-content-end">
-                                        <button type="button" class="btn btn-danger icon-btn remove-input-fields-group" title="${getAddInputText.data(
-                                            "delete-text"
-                                        )}" data-id="${id}">
-                                            <i class="fi fi-rr-trash"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>`;
 
-    $("#input-fields-section").append(newField);
-    $("#" + id).fadeIn();
-    removeInputFieldsGroup();
+function linesHaveChanged(lines) {
+    numberTheAskedLines();
+    lines[0].dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+$(document).on("click", ".remove-input-fields-group", function() {
+    let line = $("#" + $(this).data("id"));
+    let lines = line.parent();
+    line.remove();
+    linesHaveChanged(lines);
+    lines.find("input").last().trigger("focus");
 });
 
-$("#add-customer-input-fields-group").on("click", function() {
-    let id = Math.floor((Math.random() + 1) * 9999);
-    let getCustomerAddInputText = $("#get-add-customer-input-field-text");
-    if (counter < 100) {
-        $("#customer-input-fields-section").append(
-            `<div class="p-12 p-sm-20 bg-section rounded mt-3" id="` +
-                id +
-                `">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <label class="form-label">${getCustomerAddInputText.data(
-                                "input-field-name"
-                            )}</label>
-                            <input type="text" name="customer_input[]" class="form-control" placeholder="${getCustomerAddInputText.data(
-                                "input-field-name-placeholder"
-                            )}" required>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <label for="customer_placeholder" class="form-label">${getCustomerAddInputText.data(
-                                "input-placeholder"
-                            )}</label>
-                            <input type="text" name="customer_placeholder[]" class="form-control" placeholder="${getCustomerAddInputText.data(
-                                "input-placeholder-placeholder"
-                            )}" required>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="d-flex justify-content-between h-100 gap-2">
-                            <div class="form-check text-start mb-2 align-self-end">
-                                <label class="form-check-label text-dark" for="` +
-                id +
-                1 +
-                `">
-                                    <input type="checkbox" class="form-check-input" id="` +
-                id +
-                1 +
-                `" name="is_required[${counter}]"> ${getCustomerAddInputText.data(
-                    "require-text"
-                )}
-                                </label>
-                            </div>
-
-                            <button type="button" class="btn btn-danger delete icon-btn remove-input-fields-group" title="${getCustomerAddInputText.data(
-                                "delete-text"
-                            )}"  data-id="${id}">
-                                <i class="fi fi-rr-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>`
-        );
-        counter++;
-    }
-    $("#" + id).fadeIn();
-    removeInputFieldsGroup();
-});
+function addALine(button, lines, template) {
+    $(button).on("click", function() {
+        let id = "new-line-" + Math.floor((Math.random() + 1) * 99999);
+        let line = $(document.querySelector(template).content.firstElementChild.cloneNode(true));
+        line.attr("id", id).addClass("is-new").find("[data-id]").attr("data-id", id);
+        $(lines).append(line);
+        linesHaveChanged($(lines));
+        line.find("input").first().trigger("focus");
+    });
+}
+addALine("#add-input-fields-group", "#input-fields-section", "#get-add-input-field-text");
+addALine("#add-customer-input-fields-group", "#customer-input-fields-section", "#get-add-customer-input-field-text");
 
 $(".method-status-form").on("submit", function(event) {
     event.preventDefault();

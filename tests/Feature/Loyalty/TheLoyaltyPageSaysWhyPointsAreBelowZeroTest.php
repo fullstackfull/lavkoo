@@ -83,9 +83,15 @@ final class TheLoyaltyPageSaysWhyPointsAreBelowZeroTest extends TestCase
 
         $page = $this->loyaltyPage(points: -20);
 
-        $notice = 'role="note" ' . self::NOTICE . '>\s*<i[^>]*><\/i>\s*<span[^>]*>' . preg_quote($sentence, '/') . '<\/span>';
-        $this->assertMatchesRegularExpression('/' . $notice . '.*<h3[^>]*>\s*-20\s*<\/h3>/su', $page);
+        $notice = 'role="note"[^>]*' . self::NOTICE . '[^>]*>(?:(?!<\/div>).)*' . preg_quote($sentence, '/') . '\s*<\/div>';
+        $this->assertMatchesRegularExpression('/' . $notice . '.*' . $this->figure('-20') . '/su', $page);
         $this->assertSame(1, substr_count($page, $sentence), 'and nowhere else on the page');
+    }
+
+    /** The figure the page prints as the balance. */
+    private function figure(string $points): string
+    {
+        return '<strong data-points-balance[^>]*>\s*' . $points . '\s*<\/strong>';
     }
 
     /** @return array<string, array{float|int|null}> */
@@ -104,7 +110,7 @@ final class TheLoyaltyPageSaysWhyPointsAreBelowZeroTest extends TestCase
             page: fn (): string => $this->loyaltyPage(points: $points),
         );
 
-        $this->assertStringContainsString('Total loyalty points', $before);
+        $this->assertStringContainsString('My points', $before);
         $this->assertSame($before, $this->loyaltyPage(points: $points));
     }
 
@@ -123,9 +129,9 @@ final class TheLoyaltyPageSaysWhyPointsAreBelowZeroTest extends TestCase
         $inKuwait = $this->loyaltyPage(points: -20, market: 'KW');
         $inSaudiArabia = $this->loyaltyPage(points: -20, market: 'SA');
 
-        $this->assertMatchesRegularExpression('/<h3[^>]*>\s*9\s*<\/h3>/', $inKuwait);
+        $this->assertMatchesRegularExpression('/' . $this->figure('9') . '/', $inKuwait);
         $this->assertStringNotContainsString(self::NOTICE, $inKuwait);
-        $this->assertMatchesRegularExpression('/<h3[^>]*>\s*-29\s*<\/h3>/', $inSaudiArabia);
+        $this->assertMatchesRegularExpression('/' . $this->figure('-29') . '/', $inSaudiArabia);
         $this->assertStringContainsString(self::NOTICE, $inSaudiArabia);
     }
 

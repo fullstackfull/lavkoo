@@ -332,9 +332,20 @@
             const query = new URLSearchParams(Object.entries(chosen()).filter(([, value]) => value)).toString();
             [['sales', showSales], ['goods', showGoods], ['earnings', showEarnings]].forEach(([name, show]) => load(name, show, asked, query));
         };
+        // Up to twenty stand there one by one; of more, each stands for the smallest round number that still lets them all in.
+        const comes = (crowd, many) => {
+            let each = 1;
+            for (const step of [2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]) if (many / each > 20) each = step;
+            crowd.style.setProperty('--k-many', many > 0 ? Math.max(1, Math.round(many / each)) : 0);
+            const said = crowd.querySelector('[data-k-each]');
+            said.hidden = each === 1;
+            said.textContent = said.dataset.kEach.replace(':count', amount(each, 0));
+        };
+        every('[data-k-crowd]', (crowd) => comes(crowd, Number(crowd.querySelector('[data-k-total]').textContent.replace(/\D/g, ''))));
         const remember = async () => {
             const { counts } = await ask(page.dataset.countsUrl, { body: new FormData(choice) });
             every('[data-k-total]', (counted) => count(counted, counts[counted.dataset.kTotal], amount(counts[counted.dataset.kTotal], 0)));
+            every('[data-k-crowd]', (crowd) => comes(crowd, counts[crowd.dataset.kCrowd]));
         };
 
         const isCustom = () => choice.elements.statistics_type.value === 'custom_date';

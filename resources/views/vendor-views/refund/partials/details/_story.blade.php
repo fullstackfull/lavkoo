@@ -15,11 +15,11 @@
             @foreach ($moments as $status)
                 @php([$icon, $name] = $told[$status['status']] ?? ['info', translate('pending')])
                 <x-k.moment :name="$name" :icon="$icon" :state="$status['status'] === 'rejected' ? 'bad' : ($loop->first ? 'now' : null)"
-                            :when="($hands[$status->change_by] ?? $status->change_by) . (Session::get('direction') === 'rtl' ? '، ' : ', ') . dateForItsReaders($status['created_at'], 'j F Y g:i A')">
+                            :when="($hands[$status->change_by] ?? $status->change_by) . (Session::get('direction') === 'rtl' ? '، ' : ', ') . dateForItsReaders($status['created_at'], 'j F Y, g:i A')">
                     @if ($status?->message)<q><bdi>{{ $status->message === 'Auto approved before refund' ? translate('approved_together_with_the_refund') : $status->message }}</bdi></q>@endif
                 </x-k.moment>
             @endforeach
-            <x-k.moment :name="translate('refund_was_asked_for')" icon="user" :state="count($moments) === 0 && $refund['status'] === 'pending' ? 'now' : null" :when="dateForItsReaders($refund['created_at'], 'j F Y g:i A')" />
+            <x-k.moment :name="translate('refund_was_asked_for')" icon="user" :state="count($moments) === 0 && $refund['status'] === 'pending' ? 'now' : null" :when="dateForItsReaders($refund['created_at'], 'j F Y, g:i A')" />
         </x-k.story>
         @if(count($refund->refundStatus)==0)
             @unless ($refund['status'] === 'pending')<p class="k-return__quiet">{{ translate('nobody_wrote_down_who_decided_this_request') }}</p>@endunless

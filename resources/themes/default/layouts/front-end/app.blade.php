@@ -305,7 +305,7 @@
     "use strict";
 
 
-    @if ($errors->any())
+    @if ($errors->any() && trim($__env->yieldPushContent('says_mistakes_itself')) === '')
     @foreach($errors->all() as $error)
     toastr.error(@js(e($error)), null, {
         CloseButton: true,
@@ -323,7 +323,7 @@
 
     function route_alert(route, message) {
         Swal.fire({
-            title: @js(preg_replace('/[\s?؟]+$/u', '', translate('are_you_sure')) . (session('direction') === 'rtl' ? '؟' : '?')),
+            title: @js(asked(translate('are_you_sure'))),
             text: message,
             type: 'warning',
             showCancelButton: true,

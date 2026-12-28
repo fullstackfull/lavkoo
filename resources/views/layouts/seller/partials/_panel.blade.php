@@ -1,14 +1,10 @@
 @php
-    $scShopLogo = $scShop?->image_full_url ?? null;
-    $scHasALogo = is_array($scShopLogo) && ($scShopLogo['status'] ?? 0) === 200 && !empty($scShopLogo['path']);
     $scGroupNow = collect($scNav)->firstWhere('key', $scActive['group'])['key'] ?? ($scNav[0]['key'] ?? null);
 @endphp
 {{-- One section at a time, chosen in the rail; the field above finds a page of any of them. --}}
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
     <div class="v2-menu-top">
-        <a class="v2-brand-logo" href="{{ route('seller.home') }}" title="{{ $scShop->name ?? translate('nav_home') }}">
-            <img src="{{ $scHasALogo ? $scShopLogo['path'] : getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="{{ $scShop->name ?? translate('logo') }}">
-        </a>
+        @include('layouts.vendor.partials.v2._shop-of-the-menu', ['shop' => $scShop ?? null, 'home' => route('seller.home')])
         <label class="v2-menu-filter">
             <x-k.icon name="search" :size="15" />
             <input type="search" id="v2-menu-filter" placeholder="{{ translate('find_a_page') }}" aria-label="{{ translate('find_a_page') }}" autocomplete="off">

@@ -3,8 +3,6 @@
 @section('title', translate('nav_movements'))
 
 @php
-    use App\Services\SellerCenter\Copy;
-
     $typeUrl = fn ($type) => request()->fullUrlWithQuery(['type' => $type, 'page' => null]);
     $kinds = ['adjustment' => 'was_corrected', 'receipt' => 'came_in', 'sale' => 'was_sold', 'return' => 'came_back_to_the_stock', 'transfer' => 'changed_its_place'];
     $days = $movements->getCollection()->groupBy(fn ($movement) => $movement->created_at?->toDateString() ?? '');
@@ -27,7 +25,7 @@
                     <a class="k-quick" href="{{ $typeUrl($type) }}" @if (request('type') === $type) aria-current="true" @endif>{{ translate($type) }}</a>
                 @endforeach
             </x-slot:quick>
-            <x-slot:actions><span class="k-note">{{ Copy::line('n_movements', ['count' => number_format($movements->total())]) }}</span></x-slot:actions>
+            <x-slot:actions><span class="k-note">{{ translate('all_the_movements') }}: <b class="k-num">{{ number_format($movements->total()) }}</b></span></x-slot:actions>
             @if (request('product_id'))
                 <x-slot:filters><x-k.chip :key="translate('product')" :without="request()->fullUrlWithQuery(['product_id' => null, 'page' => null])">{{ $only?->getRawOriginal('name') ?: '#' . requestString('product_id') }}</x-k.chip></x-slot:filters>
             @endif
@@ -43,10 +41,10 @@
                                 $change = (int) $movement->qty_change;
                                 $balance = $movement->balance_after === null ? null : (int) $movement->balance_after;
                                 /* A movement outlives the product it describes: a deleted one leaves its number. */
-                                $name = $movement->product?->getRawOriginal('name') ?: '#' . $movement->product_id;
+                                $name = $movement->product?->getRawOriginal('name') ?: translate('a_product_that_was_deleted') . ' ' . $movement->product_id;
                             @endphp
                             <li>
-                                <time datetime="{{ $movement->created_at?->toIso8601String() }}">{{ $movement->created_at?->format('H:i') }}</time>
+                                <time datetime="{{ $movement->created_at?->toIso8601String() }}">{{ dateForItsReaders($movement->created_at, 'g:i A') }}</time>
                                 <img src="{{ getStorageImages(path: $movement->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="54" loading="lazy">
                                 <span class="k-moved__what"><b dir="auto">{{ $name }}</b><small>{{ translate($movement->type === 'return' && $change < 0 ? 'was_corrected' : ($kinds[$movement->type] ?? $movement->type)) }}@if ($movement->product?->code){{ translate('list_comma') }}<bdi class="k-num" dir="ltr">{{ $movement->product->code }}</bdi>@endif</small></span>
                                 <span class="k-moved__way" style="--k-many:{{ round(min(1, abs($change) / $most), 3) }}"><i class="{{ $change >= 0 ? 'is-in' : 'is-out' }}" dir="ltr">{{ $change > 0 ? '+' : '' }}{{ $change }}</i></span>

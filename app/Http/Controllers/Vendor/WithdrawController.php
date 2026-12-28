@@ -11,6 +11,8 @@ use App\Enums\PagedList;
 use App\Exports\VendorWithdrawRequest;
 use App\Http\Controllers\BaseController;
 use App\Models\VendorWithdrawMethodInfo;
+use App\Services\Marketplace\PayoutService;
+use App\Services\Marketplace\VendorLedger;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\VendorWalletService;
 use Exception;
@@ -36,6 +38,8 @@ class WithdrawController extends BaseController
      * @param VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo
      * @param WithdrawalMethodRepositoryInterface $withdrawalMethodRepo
      * @param WhatABalanceIsCountedIn $countedIn
+     * @param VendorLedger $ledger
+     * @param PayoutService $payouts
      */
     public function __construct(
         private readonly WithdrawRequestRepositoryInterface          $withdrawRequestRepo,
@@ -45,6 +49,8 @@ class WithdrawController extends BaseController
         private readonly VendorWithdrawMethodInfoRepositoryInterface $vendorWithdrawMethodInfoRepo,
         private readonly WithdrawalMethodRepositoryInterface         $withdrawalMethodRepo,
         private readonly WhatABalanceIsCountedIn                     $countedIn,
+        private readonly VendorLedger                                $ledger,
+        private readonly PayoutService                               $payouts,
     )
     {
 
@@ -95,9 +101,12 @@ class WithdrawController extends BaseController
         );
 
         updateSetupGuideCacheKey(key: 'withdraw_setup', panel: 'vendor');
+        $walletMoney = $this->countedIn->theWalletOfTheShop(sellerId: $vendorId);
         return view('vendor-views.withdraw.index', [
             'vendorWallet' => $vendorWallet,
-            'walletMoney' => $this->countedIn->theWalletOfTheShop(sellerId: $vendorId),
+            'walletMoney' => $walletMoney,
+            'account' => $walletMoney->addsSeveralCurrencies() ? $this->ledger->account(sellerId: $vendorId) : [],
+            'whyClosed' => $this->payouts->whyTheOldWithdrawalIsClosed(sellerId: $vendorId),
             'withdrawRequests' => $withdrawRequests,
             'requestMoney' => $this->countedIn->theRequests(requests: $withdrawRequests),
             'withdrawalMethods' => $withdrawalMethods,

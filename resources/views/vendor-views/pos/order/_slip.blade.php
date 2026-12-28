@@ -58,7 +58,7 @@
             @if($sums['referAndEarnDiscount'] > 0)
                 <div><dt>{{ translate('referral_discount') }}</dt><dd class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $sums['referAndEarnDiscount']) }}</dd></div>
             @endif
-            <div><dt>{{ translate('vat') }}/{{ translate('tax') }}</dt><dd class="k-num">{{ orderMoney(order: $order, amount: $sums['taxTotal']) }}</dd></div>
+            <div><dt>{{ translate('tax') }}</dt><dd class="k-num">{{ orderMoney(order: $order, amount: $sums['taxTotal']) }}</dd></div>
             <div class="is-all"><dt>{{ translate('total') }}@if ($sums['tax_model'] == 'include') <small>({{ translate('Tax_:_Inc.') }})</small>@endif</dt><dd class="k-num">{{ orderMoney(order: $order, amount: $sums['totalAmount']) }}</dd></div>
             <div><dt>{{ translate('payment_Method') }}</dt><dd>{{ translate(str_replace('_', ' ', $order['payment_method'])) }}</dd></div>
         </dl>

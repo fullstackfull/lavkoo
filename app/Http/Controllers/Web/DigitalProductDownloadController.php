@@ -6,7 +6,6 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Http\Controllers\Controller;
-use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -36,7 +35,7 @@ class DigitalProductDownloadController extends Controller
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']], relations: ['customer', 'orderDetails.product']);
         $orderDetails = $this->orderDetailRepo->getListWhere(
             filters: ['order_id' => $request['order_id']],
-            relations: ['order.customer', 'product'],
+            relations: ['order.customer', 'product', 'productAllStatus' => static fn ($product) => $product->setEagerLoads([])],
             dataLimit: 'all'
         );
 
@@ -45,14 +44,14 @@ class DigitalProductDownloadController extends Controller
             $isDigitalProductReadyCount = 0;
             $isDigitalProductExist = 0;
             foreach($orderDetails as $orderDetail) {
-                if ($orderDetail->product->product_type == 'digital') {
-                    $isDigitalProductExist++;
+                // A product taken off the shelf since then is still what was bought: the order keeps its own description.
+                $asItWasBought = json_decode($orderDetail->product_details, true) ?? [];
+                if (($orderDetail->product?->product_type ?? $asItWasBought['product_type'] ?? null) != 'digital') {
+                    continue;
                 }
-                if ($orderDetail->product->product_type == 'digital' && $orderDetail->product->digital_product_type == 'ready_after_sell' && $orderDetail->digital_file_after_sell) {
-                    $isDigitalProductReadyCount++;
-                }
-
-                if ($orderDetail->product->product_type == 'digital' && $orderDetail->product->digital_product_type == 'ready_product') {
+                $isDigitalProductExist++;
+                $digitalProductType = $orderDetail->product?->digital_product_type ?? $asItWasBought['digital_product_type'] ?? null;
+                if ($digitalProductType == 'ready_product' || ($digitalProductType == 'ready_after_sell' && $orderDetail->digital_file_after_sell)) {
                     $isDigitalProductReadyCount++;
                 }
             }
@@ -64,7 +63,6 @@ class DigitalProductDownloadController extends Controller
                 'isDigitalProductReadyCount' => $isDigitalProductReadyCount,
             ]);
         } else {
-            Toastr::warning(translate('invalid_order'));
             return view(VIEW_FILE_NAMES['digital_product_download']);
         }
     }

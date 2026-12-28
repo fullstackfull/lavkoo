@@ -41,7 +41,7 @@
         <div class="modal-footer">
             <button type="button" class="k-btn k-btn--secondary" data-bs-dismiss="modal">{{ translate('close') }}</button>
             <button type="button" class="k-btn k-btn--danger form-submit"
-                    data-message="{{ translate('want_to_reject_this_product_request') }}"
+                    data-message="{{ asked(translate('want_to_reject_this_product_request')) }}"
                     data-redirect-route="{{ route('admin.products.list', ['vendor', 'request_status' => $product['request_status']]) }}"
                     data-form-id="product-status-denied">{{ translate('reject') }}</button>
         </div>

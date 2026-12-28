@@ -17,6 +17,12 @@ class ClearanceSaleSetupRequest extends FormRequest
         return true;
     }
 
+    /** An empty discount is none: refused as missing where one is asked for all goods, and not read where each has its own. */
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['discount_amount' => $this->input('discount_amount') ?? 0]);
+    }
+
     public function rules(): array
     {
         return [

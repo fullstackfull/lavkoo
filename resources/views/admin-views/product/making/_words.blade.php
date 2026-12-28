@@ -2,7 +2,7 @@
      variant, so without it an admin who touches the variation controls on a gallery-add form would be handed the SOURCE product's variant figures back. `ProductFormPrefill` reads the same
      flag there as it does here. --}}
 @php $carried = request()->boolean('product-gallery') ? ['product-gallery' => 1] : []; @endphp
-<span id="product-add-update-messages" data-are-you-sure="{{ translate('are_you_sure') }}" data-want-to-add="{{ translate($product ? 'want_to_update_this_product' : 'want_to_add_this_product') }} ?"
+<span id="product-add-update-messages" data-are-you-sure="{{ asked(translate('are_you_sure')) }}" data-want-to-add="{{ asked(translate($product ? 'want_to_update_this_product' : 'want_to_add_this_product')) }}"
       data-yes-word="{{ translate('yes') }}" data-no-word="{{ translate('no') }}"></span>
 <span id="message-product-added-successfully" data-text="{{ translate($product ? 'product_update_successfully' : 'product_added_successfully') }}"></span>
 <span id="message-enter-choice-values" data-text="{{ translate('enter_choice_values') }}"></span>

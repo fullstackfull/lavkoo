@@ -1101,6 +1101,7 @@ class OrderIntegrityPanel implements Panel
             'count_exact' => $state === 'ok' && !$sampled && !$truncated,
             'amount' => $state === 'ok' ? $this->sumAmounts($rows) : null,
             'currency' => $this->oneCurrencyOf($rows),
+            'money' => $state === 'ok' ? $this->moneyOf($rows) : [],
             'amount_known' => $state === 'ok' && $this->amountsKnown($rows),
             'rows' => array_slice($rows, 0, self::MAX_FINDING_ROWS),
             'truncated' => $truncated || count($rows) > self::MAX_FINDING_ROWS,
@@ -1240,6 +1241,7 @@ class OrderIntegrityPanel implements Panel
     private function summary(array $findings): array
     {
         $amounts = [];
+        $listed = [];
         $unknown = 0;
         $withRows = 0;
         $ran = 0;
@@ -1263,6 +1265,7 @@ class OrderIntegrityPanel implements Panel
                 }
 
                 $amounts[$row['id']] = (float) $row['amount'];
+                $listed[$row['id']] = $row;
             }
         }
 
@@ -1283,9 +1286,11 @@ class OrderIntegrityPanel implements Panel
             'findings_with_rows' => $withRows,
             'orders_implicated' => count($amounts) + $unknown,
             'orders_implicated_exact' => $exact,
-            'amount_implicated' => $amounts === [] ? null : round(array_sum($amounts), 2),
+            // Two currencies have no sum: the figure is only given where every order is in the same money, the money of each currency stands beside it.
+            'amount_implicated' => count($money = $this->moneyOf(rows: array_values($listed))) === 1 ? $money[0]['amount'] : null,
+            'money' => $money,
             'amount_known' => $unknown === 0,
-            'amount_note' => 'Summed once per order across every check, over the rows this page lists. Orders carry no currency column, so the figure is in whatever currency the shop stores its totals in.',
+            'amount_note' => 'Summed once per order across every check, over the rows this page lists.',
         ];
     }
 
@@ -1342,6 +1347,7 @@ class OrderIntegrityPanel implements Panel
                 source: self::ORDERS_SOURCE,
                 note: match (true) {
                     $summary['checks_ran'] === 0 => $blindNote,
+                    count($summary['money']) > 1 => 'The orders listed are in several currencies, and two currencies have no sum. The money of each currency is listed with every check.',
                     $summary['orders_implicated'] > 0 => 'No amount could be read for the orders listed.',
                     default => 'Nothing is listed, so there is no money behind it.',
                 },
@@ -1567,6 +1573,19 @@ class OrderIntegrityPanel implements Panel
         $amounts = array_filter(array_column($rows, 'amount'), static fn ($amount) => $amount !== null);
 
         return $amounts === [] ? null : round(array_sum($amounts), app(StorefrontCurrency::class)->finestDecimals());
+    }
+
+    /**
+     * What these orders come to, each currency on its own.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return list<array{currency: ?string, amount: float}>
+     */
+    private function moneyOf(array $rows): array
+    {
+        return collect($rows)->whereNotNull('amount')->groupBy(static fn (array $row): string => (string) ($row['currency'] ?? ''))
+            ->map(fn ($orders, string $currency): array => ['currency' => $currency === '' ? null : $currency, 'amount' => $currency === '' ? $this->sumAmounts($orders->all()) : $this->units->settled(amount: (float) $orders->sum('amount'), currencyCode: $currency)])
+            ->values()->all();
     }
 
     /**

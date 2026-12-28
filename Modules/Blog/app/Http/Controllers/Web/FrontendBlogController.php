@@ -57,7 +57,7 @@ class FrontendBlogController extends Controller
             });
 
         $blogList = $this->getPriorityWiseBlogQuery(query: $blogListQuery, dataLimit: 7, appends: request()->all());
-        $recentBlogList = Blog::active()->where('is_published', 1)->with(['category', 'translations'])->latest()->paginate(5);
+        $recentBlogList = Blog::active()->where('is_published', 1)->with(['category', 'translations'])->orderByDesc('publish_date')->latest()->paginate(5);
         $blogCategoryList = BlogCategory::active()->orderBy('click_count', 'desc');
         $blogCategoryList = $this->getPriorityWiseBlogCategoryQuery(query: $blogCategoryList, dataLimit: 'all');
 
@@ -124,7 +124,7 @@ class FrontendBlogController extends Controller
             })
             ->orderBy('click_count', 'desc')->latest()->paginate(6)->appends(request()->all());
 
-        $recentBlogList = Blog::active()->where('is_published', 1)->with(['category', 'translations'])->latest()->paginate(5);
+        $recentBlogList = Blog::active()->where('is_published', 1)->with(['category', 'translations'])->orderByDesc('publish_date')->latest()->paginate(5);
         $blogCategoryList = BlogCategory::active()->orderBy('click_count', 'desc');
         $blogCategoryList = $this->getPriorityWiseBlogCategoryQuery(query: $blogCategoryList, dataLimit: 'all');
 

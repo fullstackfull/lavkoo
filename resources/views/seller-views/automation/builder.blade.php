@@ -82,7 +82,7 @@
                     @if ($classification['reason'])<p class="k-writes__not"><x-k.icon name="lock" :size="17" /> {{ translate($classification['reason']) }}</p>@endif
                 </section>
 
-                <section class="k-pane k-writes__sentence" aria-label="{{ translate('the_rule') }}">
+                <section class="k-pane k-night k-stage k-writes__sentence" aria-label="{{ translate('the_rule') }}">
                     <p>
                         @include('seller-views.automation._setting-fields', ['fields' => $triggerSpec['fields'] ?? [], 'name' => 'trigger_settings', 'values' => $triggerValues, 'errors' => $errors, 'said' => $sentenceTemplates['when']])
                         <span class="k-writes__joint">{{ translate('list_comma') }}</span>

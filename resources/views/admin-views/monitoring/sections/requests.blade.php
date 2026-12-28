@@ -10,18 +10,25 @@
     $now = $summary['current'] ?? [];
     $measured = ($summary['state'] ?? null) === 'ok' && ($now['has_data'] ?? false);
     $channels = ['web' => ['channel_web', 'globe'], 'admin' => ['channel_admin', 'sliders'], 'vendor' => ['channel_vendor', 'store'], 'api' => ['channel_api', 'smartphone']];
+    $stopped = match ($collection['state'] ?? 'ok') {
+        'ok' => null,
+        'stale' => strtr(translate('nothing_was_counted_since_:time'), [':time' => InWords::lasting(seconds: $collection['age_seconds'])]),
+        default => translate('requests_are_not_being_recorded'),
+    };
     $waits = ['state' => 'ok', 'unit' => 'ms', 'points' => array_map(fn (array $point) => ['t' => $point['t'], 'v' => $point['avg_ms']], $panel['timeline']['points'] ?? [])];
     $rankings = ['total_time' => 'where_the_time_of_the_shop_goes', 'p95' => 'where_people_wait_longest', 'errors' => 'where_it_fails_most', 'hits' => 'what_is_asked_for_most'];
 @endphp
 
-@if (($collection['state'] ?? 'ok') !== 'ok')
-    <x-mon.missing :state="$collection['state']" :note="$collection['note']" :remedy="$collection['remedy'] ?? null"
-                   :title="$collection['state'] === 'stale' ? strtr(translate('nothing_was_counted_since_:time'), [':time' => InWords::lasting(seconds: $collection['age_seconds'])]) : translate('requests_are_not_being_recorded')" />
-@endif
-
 @if (!$measured)
-    @if (($collection['state'] ?? 'ok') === 'ok')<x-mon.missing :state="$summary['state'] ?? 'no_data'" :title="translate('no_request_was_counted_in_this_time')" :note="$summary['note'] ?? null" :remedy="$summary['remedy'] ?? null" />@endif
+    <section class="k-asked k-pane k-night k-stage" aria-labelledby="k-asked-title">
+        <header>
+            <h2 class="k-asked__none" id="k-asked-title">{{ $stopped ?? translate('no_request_was_counted_in_this_time') }}</h2>
+            <x-mon.server-says :note="$collection['note'] ?? $summary['note'] ?? null" :remedy="$collection['remedy'] ?? $summary['remedy'] ?? null" />
+        </header>
+        <x-mon.sky :range="$range" :points="[]" :name="translate('requests_to_the_server')" :state="$collection['state'] ?? null" />
+    </section>
 @else
+    @if ($stopped)<x-mon.missing :state="$collection['state']" :note="$collection['note']" :remedy="$collection['remedy'] ?? null" :title="$stopped" />@endif
     <section class="k-asked k-pane k-night k-stage" aria-label="{{ translate('requests_to_the_server') }}">
         <header>
             <p class="k-asked__count"><b class="k-num">{{ InWords::figure(value: $now['hits']) }}</b><span>{{ translate('requests_to_the_server') }}</span></p>

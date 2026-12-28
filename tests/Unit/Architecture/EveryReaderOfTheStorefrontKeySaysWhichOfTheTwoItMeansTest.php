@@ -517,7 +517,6 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/admin-views/partials/_market-of-a-settings-row.blade.php' => 'the field that chooses the market of a settings row',
         'resources/views/admin-views/partials/_product-filters-sections.blade.php' => 'products are filtered by the shop that sells them',
         'resources/views/admin-views/pos/order/order-details.blade.php' => 'a counter sale is shown with the shop it was made in',
-        'resources/views/admin-views/pos/partials/_cart.blade.php' => 'the wallet is offered under the settings of the shop whose goods are on the counter',
         'resources/views/admin-views/pos/partials/_search-product.blade.php' => 'a code that two shops use is told apart by the shop its product is sold in',
         'resources/views/admin-views/pos/partials/_single-product.blade.php' => 'a product on the shelf wears the flag of the shop it is sold in',
         'resources/views/admin-views/product/partials/_bulk-import-country.blade.php' => 'the field that chooses whose catalogue a file is imported into',
@@ -537,7 +536,9 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/admin-views/theme/partials/_storefront-field.blade.php' => 'the field that chooses the shop of a theme',
         'resources/views/file-exports/product-list.blade.php' => 'says which shop each exported product is sold in',
         'resources/views/file-exports/wallet-bonus-report.blade.php' => 'says which shop the top-up of each exported bonus was made in',
-        'resources/views/vendor-views/pos/partials/_cart.blade.php' => 'the wallet is offered under the settings of the shop whose goods are on the counter',
+        'resources/views/partials/till/_bill.blade.php' => 'the wallet is offered under the settings of the shop whose goods are on the counter',
+        'resources/views/partials/till/_found.blade.php' => 'a code that two shops use is told apart by the shop its product is sold in',
+        'resources/views/partials/till/_ledge.blade.php' => 'a product on the shelf wears the flag of the shop it is sold in',
         'resources/views/vendor-views/product/making/_sizes-and-colours.blade.php' => 'an option value is offered in a shop\'s catalogue',
     ];
 

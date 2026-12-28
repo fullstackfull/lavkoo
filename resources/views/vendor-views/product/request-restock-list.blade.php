@@ -70,7 +70,7 @@
                             </a>
                             <dl>
                                 <div><dt>{{ translate('first_asked_for') }}</dt><dd>{{ dateForItsReaders(date: $restockProduct->created_at, format: 'd M Y') }}</dd></div>
-                                <div><dt>{{ translate('last_asked_for') }}</dt><dd>{{ dateForItsReaders(date: $restockProduct->updated_at, format: 'd M Y h:i A') }}</dd></div>
+                                <div><dt>{{ translate('last_asked_for') }}</dt><dd>{{ dateForItsReaders(date: $restockProduct->updated_at, format: 'd M Y, h:i A') }}</dd></div>
                             </dl>
                             <div class="k-slip__left is-{{ $stands }}">
                                 <i data-k-bottle="drop" data-k-level="{{ $filled }}" data-k-state="{{ $stands }}" aria-hidden="true"></i>

@@ -181,7 +181,7 @@ class SellerPayoutController extends Controller
             return response()->json(['message' => translate('this_payout_can_no_longer_be_cancelled')], 403);
         }
 
-        $this->payouts->releaseReservation($payout, VendorPayoutRequest::STATUS_REJECTED, note: 'cancelled by seller');
+        $this->payouts->releaseReservation($payout, VendorPayoutRequest::STATUS_REJECTED, note: VendorPayoutRequest::NOTE_OF_THE_SELLER);
 
         return response()->json(['status' => true, 'message' => translate('payout_request_cancelled')], 200);
     }

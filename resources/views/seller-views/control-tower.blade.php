@@ -30,7 +30,7 @@
         ['label' => translate('wait_to_be_packed_and_sent'), 'value' => $queue['awaiting_shipment'] ?? 0, 'href' => Shell::route('seller.orders.index', ['view' => 'ship_today'])],
         ['label' => translate('close_to_the_promised_hour'), 'value' => $queue['sla_at_risk'] ?? 0, 'href' => Shell::route('seller.orders.index', ['view' => 'sla_risk'])],
         ['label' => translate('returns_wait_for_your_answer'), 'value' => $queue['returns_to_answer'] ?? 0, 'href' => Shell::route('seller.returns.index') ?? url('vendor/refund/index/pending')],
-        ['label' => translate('goods_about_to_run_out'), 'value' => $queue['low_stock_products'] ?? 0, 'href' => Shell::route('seller.inventory.index', ['view' => 'low_stock'])],
+        ['label' => translate('goods_gone_or_running_out'), 'value' => $queue['low_stock_products'] ?? 0, 'href' => Shell::route('seller.inventory.index', ['view' => 'low_stock'])],
     ];
     $shown = 4;
 @endphp
@@ -39,7 +39,7 @@
     <div class="k-tower" data-k-tower>
         <x-k.page-header :title="translate('nav_control_tower')">
             <x-slot:actions>
-                <span class="k-tower__asked">{{ translate('as_it_stood_at') }} {{ dateForItsReaders($checkedAt, 'H:i') }}</span>
+                <span class="k-tower__asked">{{ translate('as_it_stood_at') }} {{ dateForItsReaders($checkedAt, 'g:i A') }}</span>
                 <a class="k-round" href="{{ request()->fullUrl() }}" aria-label="{{ translate('refresh') }}" data-k-tip="{{ translate('refresh') }}"><x-k.icon name="refresh" :size="17" /></a>
             </x-slot:actions>
         </x-k.page-header>
@@ -73,7 +73,7 @@
             @endif
 
             @if ($bands->isEmpty() && ($autoResolved === null || ($autoResolved['count'] ?? 0) === 0))
-                <x-k.empty scene="rings_link" :title="translate('nothing_needs_attention')" :text="Copy::line('nothing_needs_attention_body', ['time' => dateForItsReaders($checkedAt, 'H:i')])">
+                <x-k.empty scene="rings_link" :title="translate('nothing_needs_attention')" :text="Copy::line('nothing_needs_attention_body', ['time' => dateForItsReaders($checkedAt, 'g:i A')])">
                     <x-slot:action>
                         @if ($ordersUrl = Shell::route('seller.orders.index'))<x-k.button variant="primary" :href="$ordersUrl">{{ translate('open_order_queue') }}</x-k.button>@endif
                         @if ($historyUrl = Shell::route('seller.automation.history'))<x-k.button variant="secondary" :href="$historyUrl">{{ translate('nav_automation_history') }}</x-k.button>@endif
@@ -81,17 +81,28 @@
                 </x-k.empty>
             @endif
 
+            @if ($bands->isNotEmpty())
+                <div class="k-matter__scale">
+                    <p><i></i>{{ translate('has_a_promised_hour') }}</p>
+                    <p><i class="is-open"></i>{{ translate('no_promised_hour_shown_on_the_day_it_was_seen') }}</p>
+                    <ol aria-hidden="true"><li style="--k-at: 26%">{{ translate('a_week_ago') }}</li><li style="--k-at: 46%">{{ translate('yesterday') }}</li><li style="--k-at: 80%" class="is-now">{{ translate('now') }}</li></ol>
+                </div>
+            @endif
+
             @foreach ($bands as $band)
                 <section class="k-band {{ $band['class'] }}">
                     <h2><b class="k-num">{{ $band['count'] }}</b>{{ translate($band['name']) }}</h2>
                     <div class="k-band__kinds">
                         @foreach ($band['kinds'] as $title => $issues)
-                            <article class="k-pane k-matter" data-k-of="{{ $issues->first()['category'] }}">
-                                <header>
+                            <details class="k-pane k-matter" data-k-of="{{ $issues->first()['category'] }}" @if ($loop->parent->first && $loop->first) open @endif>
+                                <summary>
                                     <x-k.icon :name="$areaIcons[$issues->first()['category']] ?? 'alert'" :size="19" />
                                     <h3>{{ translate($title) }}</h3>
                                     @if ($issues->count() > 1)<span class="k-num">× {{ $issues->count() }}</span>@endif
-                                </header>
+                                    @include('seller-views.partials._beads')
+                                    <span class="k-matter__oldest">@include('seller-views.partials._due', ['at' => $issues->pluck('due_at')->filter()->first(), 'withDay' => false])</span>
+                                    <x-k.icon name="chevron-down" :size="18" class="k-matter__turn" />
+                                </summary>
                                 <ol>
                                     @foreach ($issues as $issue)
                                         @php
@@ -99,7 +110,7 @@
                                             $heading = translate($issue['title']);
                                             $hasWords = $issue['body'] && $issue['body'] !== $heading && $issue['body'] !== $issue['title'];
                                             /* The hours of a late order are counted beside it as they are now; the sentence that was written when it was seen says older ones. */
-                                            $said = ($issue['due_at'] ?? null) !== null && $issue['entity_type'] === 'order' && $issue['entity_id'] ? translate('order') . ' #' . $issue['entity_id'] : ($hasWords ? $issue['body'] : $heading);
+                                            $said = ($issue['due_at'] ?? null) !== null && $issue['entity_type'] === 'order' && $issue['entity_id'] ? translate('order') . ' ' . $issue['entity_id'] : (isset($subjects[$issue['id']], $issue['action_params']['order_id']) ? translate('order') . ' ' . $issue['action_params']['order_id'] . ' · ' . $subjects[$issue['id']]['name'] : ($hasWords ? $issue['body'] : $heading));
                                             $detailUrl = Shell::route('seller.issues.show', $issue['id']);
                                         @endphp
                                         <li @if ($loop->index >= $shown) data-k-later hidden @endif>
@@ -109,7 +120,7 @@
                                                     @include('seller-views.partials._due', ['at' => $issue['due_at'] ?? null])
                                                     @if ($issue['affected_count'] > 1)<span>{{ translate('touches') }}: <b class="k-num">{{ number_format($issue['affected_count']) }}</b></span>@endif
                                                     @if (($issue['escalation_level'] ?? 0) > 0)<span class="k-matter__raised"><x-k.icon name="trend-up" :size="14" />{{ translate('was_raised_because_it_waited') }}</span>@endif
-                                                    @if ($issue['first_detected_at'])<span>{{ translate('seen_first') }}: {{ dateForItsReaders(\Illuminate\Support\Carbon::parse($issue['first_detected_at']), 'j M, H:i') }}</span>@endif
+                                                    @if ($issue['first_detected_at'])<span>{{ translate('seen_first') }}: {{ dateForItsReaders(\Illuminate\Support\Carbon::parse($issue['first_detected_at']), 'j M, g:i A') }}</span>@endif
                                                     @if ($issue['impact_score'])<span data-k-tip="{{ translate('of_a_hundred_measured_against_your_own_shop') }}">{{ translate('impact') }}: <b class="k-num">{{ $issue['impact_score'] }}</b></span>@endif
                                                 </span>
                                             </div>
@@ -118,7 +129,7 @@
                                     @endforeach
                                 </ol>
                                 @if ($issues->count() > $shown)<button type="button" class="k-matter__more" data-k-more>{{ Copy::line('show_the_other_n', ['count' => $issues->count() - $shown]) }}</button>@endif
-                            </article>
+                            </details>
                         @endforeach
                     </div>
                 </section>
@@ -133,7 +144,7 @@
                                 <x-k.icon name="check-circle" :size="18" />
                                 <span>@if ($trailUrl = Shell::route('seller.issues.show', $issue['id']))<a href="{{ $trailUrl }}">{{ translate($issue['title']) }}</a>@else{{ translate($issue['title']) }}@endif
                                     @if ($issue['resolution_type'])<small>{{ translate($issue['resolution_type'] === 'auto' ? 'resolved_automatically' : $issue['resolution_type']) }}</small>@endif</span>
-                                @if ($issue['resolved_at'])<time>{{ dateForItsReaders(\Illuminate\Support\Carbon::parse($issue['resolved_at']), 'j M, H:i') }}</time>@endif
+                                @if ($issue['resolved_at'])<time>{{ dateForItsReaders(\Illuminate\Support\Carbon::parse($issue['resolved_at']), 'j M, g:i A') }}</time>@endif
                             </li>
                         @endforeach
                     </ul>

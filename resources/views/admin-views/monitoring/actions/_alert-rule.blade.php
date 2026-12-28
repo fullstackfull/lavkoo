@@ -1,91 +1,67 @@
-{{--
-    Creating or editing a rule, which nothing in this build could do.
-
-    The whole alerting chain was already here — evaluator, cooldown machine, incident correlator,
-    email notifier — and no route could write a rule, so changing a threshold was a hand-written
-    INSERT and most installs had no rules at all. Every field that decides whether a rule becomes
-    noise is on the form, because the two that stop it (`must hold for` and `cooldown`) are the ones
-    an operator reaches for after the first bad night.
---}}
+{{-- Hanging a bell or changing one: the sentence at the head of the window follows what is written under it. A key that exists already changes that rule. --}}
+@php
+    use App\Services\Monitoring\AlarmsInWords;
+    use App\Services\Monitoring\Operations\MonitoringAlertRules;
+@endphp
 @if ($permissions->canEditSettings())
-    <x-k.card :title="translate('add_or_change_a_rule')">
-        <form action="{{ route('admin.monitoring.actions.alert-rule', ['action' => 'save']) }}" method="post" class="row g-2 align-items-end">
+    <x-k.dialog id="k-rule" size="wide" :title="translate('when_should_it_ring')" data-k-new="{{ translate('hang_a_new_bell') }}" data-k-change="{{ translate('change_when_it_rings') }}">
+        <form action="{{ route('admin.monitoring.actions.alert-rule', ['action' => 'save']) }}" method="post" data-k-bench>
             @csrf
-            <div class="col-md-2">
-                <label class="form-label fs-12 mb-1" for="rule-key">{{ translate('key') }}</label>
-                <input id="rule-key" name="key" class="form-control form-control-sm" maxlength="96" required
-                       placeholder="cpu.usage" list="existing-rule-keys">
-                <datalist id="existing-rule-keys">
-                    @foreach ($rules['rows'] ?? [] as $rule)
-                        <option value="{{ $rule['key'] }}">{{ $rule['name'] }}</option>
-                    @endforeach
-                </datalist>
-                <small class="mon-metric__note">{{ translate('an_existing_key_edits_that_rule') }}</small>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label fs-12 mb-1" for="rule-name">{{ translate('name') }}</label>
-                <input id="rule-name" name="name" class="form-control form-control-sm" maxlength="191" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label fs-12 mb-1" for="rule-metric">{{ translate('metric') }}</label>
-                <input id="rule-metric" name="metric" class="form-control form-control-sm" maxlength="96" required
-                       placeholder="http.error_rate">
-            </div>
-            <div class="col-md-1">
-                <label class="form-label fs-12 mb-1" for="rule-label">{{ translate('label') }}</label>
-                <input id="rule-label" name="label" class="form-control form-control-sm" maxlength="96">
-            </div>
-            <div class="col-md-1">
-                <label class="form-label fs-12 mb-1" for="rule-operator">{{ translate('operator') }}</label>
-                <select id="rule-operator" name="operator" class="form-control form-control-sm">
-                    @foreach (\App\Services\Monitoring\Operations\MonitoringAlertRules::OPERATORS as $operator)
-                        <option value="{{ $operator }}">{{ $operator }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-1">
-                <label class="form-label fs-12 mb-1" for="rule-warning">{{ translate('warning') }}</label>
-                <input id="rule-warning" name="warning_threshold" type="number" step="any" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-1">
-                <label class="form-label fs-12 mb-1" for="rule-critical">{{ translate('critical') }}</label>
-                <input id="rule-critical" name="critical_threshold" type="number" step="any" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-1">
-                <label class="form-label fs-12 mb-1" for="rule-recovery">{{ translate('recovers_below') }}</label>
-                <input id="rule-recovery" name="recovery_threshold" type="number" step="any" class="form-control form-control-sm">
-            </div>
-
-            <div class="col-md-2">
-                <label class="form-label fs-12 mb-1" for="rule-for">{{ translate('must_hold_for_seconds') }}</label>
-                <input id="rule-for" name="for_seconds" type="number" min="0" max="86400" value="120" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label fs-12 mb-1" for="rule-cooldown">{{ translate('cooldown_seconds') }}</label>
-                <input id="rule-cooldown" name="cooldown_seconds" type="number" min="0" max="86400" value="900" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label fs-12 mb-1" for="rule-channels">{{ translate('email_these_addresses') }}</label>
-                <input id="rule-channels" name="notify_channels" class="form-control form-control-sm" maxlength="191"
-                       placeholder="{{ translate('the_shop_default_address_if_left_empty') }}">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label fs-12 mb-1" for="rule-description">{{ translate('description') }}</label>
-                <input id="rule-description" name="description" class="form-control form-control-sm" maxlength="191">
-            </div>
-            <div class="col-md-1">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="rule-enabled" name="enabled" value="1" checked>
-                    <label class="form-check-label fs-12" for="rule-enabled">{{ translate('enabled') }}</label>
+            <div class="modal-body k-rule">
+                <p class="k-rule__sentence"><svg viewBox="0 0 40 44" aria-hidden="true"><use href="#k-bell" /></svg><span>{{ translate('it_rings_when') }} <b data-k-rule-what></b> <b data-k-mirror="operator"></b> <b dir="ltr" class="k-num" data-k-mirror="critical_threshold" data-k-when="critical_threshold"></b><b dir="ltr" class="k-num" data-k-mirror="warning_threshold" data-k-when="!critical_threshold"></b> {{ lcfirst(translate('for_as_long_as')) }} <b class="k-num" data-k-mirror="for_seconds"></b> <x-k.counted of="second" field="for_seconds" :count="120" /></span></p>
+                <div class="k-fields">
+                    <x-k.field :label="translate('what_is_watched')" for="rule-metric" :hint="translate('the_name_of_the_measurement_choose_one_or_write_it')" required>
+                        <input id="rule-metric" name="metric" class="form-control" maxlength="96" required dir="ltr" placeholder="http.error_rate" list="k-rule-metrics">
+                        <datalist id="k-rule-metrics">@foreach (array_keys(AlarmsInWords::WATCHED) as $metric)<option value="{{ $metric }}">{{ lcfirst(AlarmsInWords::watched(metric: $metric)) }}</option>@endforeach</datalist>
+                    </x-k.field>
+                    <x-k.field :label="translate('only_for_one_part')" for="rule-label" :hint="translate('for_example_one_disk_empty_means_all_and_the_worst_counts')">
+                        <input id="rule-label" name="label" class="form-control" maxlength="96" dir="ltr">
+                    </x-k.field>
+                    <x-k.field :label="translate('it_rings_when_the_reading')" for="rule-operator">
+                        <select id="rule-operator" name="operator" class="form-control">
+                            @foreach (MonitoringAlertRules::OPERATORS as $operator)
+                                <option value="{{ $operator }}">{{ lcfirst(match ($operator) { '>' => translate('is_above'), '>=' => translate('is_this_or_more'), '<' => translate('is_below'), '<=' => translate('is_this_or_less'), default => translate('is_exactly') }) }}</option>
+                            @endforeach
+                        </select>
+                    </x-k.field>
+                    <x-k.field :label="translate('rings_loudly_at')" for="rule-critical" :hint="translate('at_least_one_of_the_two_limits_is_needed')">
+                        <input id="rule-critical" name="critical_threshold" type="number" step="any" class="form-control">
+                    </x-k.field>
+                    <x-k.field :label="translate('rings_softly_at')" for="rule-warning">
+                        <input id="rule-warning" name="warning_threshold" type="number" step="any" class="form-control">
+                    </x-k.field>
+                    <x-k.field :label="translate('goes_quiet_again_at')" for="rule-recovery" :hint="translate('empty_means_as_soon_as_it_is_back_within_the_limit')">
+                        <input id="rule-recovery" name="recovery_threshold" type="number" step="any" class="form-control">
+                    </x-k.field>
+                    <x-k.field :label="translate('it_has_to_last')" for="rule-for">
+                        <div class="k-unit"><input id="rule-for" name="for_seconds" type="number" min="0" max="86400" value="120" class="form-control"><x-k.counted class="k-unit__of" of="second" field="for_seconds" :count="120" /></div>
+                    </x-k.field>
+                    <x-k.field :label="translate('it_tells_it_again_after')" for="rule-cooldown">
+                        <div class="k-unit"><input id="rule-cooldown" name="cooldown_seconds" type="number" min="0" max="86400" value="900" class="form-control"><x-k.counted class="k-unit__of" of="second" field="cooldown_seconds" :count="900" /></div>
+                    </x-k.field>
+                    <x-k.field :label="translate('the_letter_goes_to')" for="rule-channels" :hint="translate('empty_means_the_address_of_the_shop_several_are_parted_by_a_comma')">
+                        <input id="rule-channels" name="notify_channels" class="form-control" maxlength="191" dir="ltr">
+                    </x-k.field>
+                    <x-k.field :label="translate('name')" for="rule-name" required>
+                        <input id="rule-name" name="name" class="form-control" maxlength="191" dir="auto" required>
+                    </x-k.field>
+                    <x-k.field :label="translate('a_note_for_the_others')" for="rule-description">
+                        <input id="rule-description" name="description" class="form-control" maxlength="191" dir="auto">
+                    </x-k.field>
+                    <x-k.field :label="translate('its_code')" for="rule-key" :hint="translate('letters_numbers_dots_and_dashes_the_code_of_a_bell_that_hangs_changes_that_bell')" required>
+                        <input id="rule-key" name="key" class="form-control" maxlength="96" required dir="ltr" placeholder="cpu.usage" list="existing-rule-keys">
+                        <datalist id="existing-rule-keys">@foreach ($rules['rows'] ?? [] as $rule)<option value="{{ $rule['key'] }}">{{ AlarmsInWords::name(name: $rule['name']) }}</option>@endforeach</datalist>
+                    </x-k.field>
                 </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="rule-email" name="notify_email" value="1" checked>
-                    <label class="form-check-label fs-12" for="rule-email">{{ translate('email') }}</label>
+                <div class="k-rule__switches">
+                    <label class="k-rule__switch" for="rule-enabled"><span>{{ translate('it_may_ring') }}</span><span class="switcher"><input class="switcher_input" type="checkbox" id="rule-enabled" name="enabled" value="1" checked><span class="switcher_control"></span></span></label>
+                    <label class="k-rule__switch" for="rule-email"><span>{{ translate('and_sends_a_letter') }}</span><span class="switcher"><input class="switcher_input" type="checkbox" id="rule-email" name="notify_email" value="1" checked><span class="switcher_control"></span></span></label>
                 </div>
             </div>
-            <div class="col-md-1">
-                <button class="btn btn-primary btn-sm w-100">{{ translate('save') }}</button>
+            <div class="modal-footer">
+                <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('cancel') }}</button>
+                <button class="k-btn k-btn--primary">{{ translate('save_the_bell') }}</button>
             </div>
         </form>
-    </x-k.card>
+    </x-k.dialog>
 @endif

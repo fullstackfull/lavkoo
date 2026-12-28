@@ -27,6 +27,8 @@
     $isCounted = $breakdown !== null && $breakdown['seller_receives'] !== null;
     $fromThePlatform = $isCounted ? (float) $breakdown['seller_receives'] - (float) $breakdown['commissionable_amount'] + (float) $breakdown['commission_amount'] : 0;
     $moments = array_reverse($timeline['events'] ?? []);
+    /* When the order came to each place of its road, as far as somebody wrote it down. */
+    $reached = collect($timeline['events'] ?? [])->filter(static fn (array $event): bool => str_starts_with($event['key'], 'status_'))->mapWithKeys(static fn (array $event): array => [substr($event['key'], 7) => $event['at']])->all() + ['pending' => $order->created_at];
 @endphp
 
 @section('content')
@@ -34,7 +36,7 @@
     <x-k.area name="shop-day" />
     <div class="k-one">
         <x-k.page-header :title="translate('order') . ' ' . $order->id" :back="route('seller.orders.index')" :backLabel="translate('nav_all_orders')"
-                         :subtitle="translate('placed') . ' ' . dateForItsReaders($order->created_at, 'l j F, H:i')">
+                         :subtitle="translate('placed') . ' ' . dateForItsReaders($order->created_at, 'l j F, g:i A')">
             <x-slot:actions>
                 @if ($isCancelled)
                     @include('vendor-views.order.partials._state', ['status' => $order->order_status])
@@ -45,8 +47,8 @@
             </x-slot:actions>
         </x-k.page-header>
 
-        <section class="k-pane k-one__promise" aria-label="{{ translate('where_the_order_stands') }}">
-            <x-k.scene :name="$isCancelled ? 'parcel_open' : ($order->order_status === 'delivered' ? 'door' : ($sla['deadline'] ? 'hourglass' : 'van'))" :height="82" />
+        <section class="k-pane k-night k-stage k-one__promise" aria-label="{{ translate('where_the_order_stands') }}">
+            <x-k.scene :name="$isCancelled ? 'parcel_open' : ($order->order_status === 'delivered' ? 'door' : ($sla['deadline'] ? 'hourglass' : 'van'))" :height="112" />
             <div class="k-one__said">
                 <h2>{{ translate($sla['deadline'] ? 'it_has_to_leave_the_shop' : 'where_the_order_stands') }}</h2>
                 @if ($sla['deadline'])
@@ -57,6 +59,7 @@
                 @if ($sla['deadline'])<p>@include('vendor-views.order.partials._state', ['status' => $order->order_status])</p>@elseif ($order->expected_delivery_date)<p>{{ translate('promised_delivery') }} {{ dateForItsReaders($order->expected_delivery_date, 'l j F') }}</p>@endif
             </div>
             @if ($sla['deadline'])<a class="k-btn k-btn--primary" href="{{ $manageUrl }}">{{ translate('manage_order') }}</a>@endif
+            <x-k.stages :status="$order->order_status" :moments="$reached" />
         </section>
 
         <div class="k-one__file">
@@ -104,7 +107,7 @@
                             @foreach ($moments as $event)
                                 @php $by = in_array($event['key'], $automatic, true) || ($event['actor'] ?? null) === 'system' ? 'system' : ($event['actor'] ?? null); @endphp
                                 <x-k.moment :name="translate($event['key'])" :icon="$icons[$event['key']] ?? 'info'" :state="in_array($event['key'], ['status_canceled', 'status_failed', 'status_returned'], true) ? 'bad' : ($loop->first ? 'now' : null)"
-                                            :when="dateForItsReaders(Carbon::parse($event['at']), 'j F, H:i') . ($by ? ' (' . translate($by) . ')' : '')">
+                                            :when="dateForItsReaders(Carbon::parse($event['at']), 'j F, g:i A') . ($by ? ' (' . translate($by) . ')' : '')">
                                     @if ($event['note'])<q dir="auto">{{ $event['note'] }}</q>@endif
                                 </x-k.moment>
                             @endforeach

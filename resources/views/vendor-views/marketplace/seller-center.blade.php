@@ -7,92 +7,83 @@
     $p = $overview['performance'];
     $f = $overview['finance'];
     $s = $overview['sla'];
-    $tierMap = ['good' => 'success', 'watch' => 'warning', 'at_risk' => 'danger', 'new' => 'secondary'];
-    $kycMap = ['verified' => 'success', 'pending' => 'warning', 'rejected' => 'danger', 'unverified' => 'secondary', 'not_required' => 'info'];
     $pct = fn ($x) => number_format(((float) $x) * 100, 1) . '%';
+    $tier = $p['tier'] ?? 'new';
+    $isMissingPapers = $v['required_for_payout'] && !in_array($v['status'], ['verified', 'not_required']);
+    $owes = collect($account)->contains(fn (array $held): bool => $held['withdrawable'] < 0);
+    $lit = [
+        'papers' => !$isMissingPapers && in_array($v['status'], ['verified', 'not_required', 'pending']),
+        'doing' => !in_array($tier, ['watch', 'at_risk']),
+        'money' => !$owes && !in_array($f['recent_payout_status'], ['rejected', 'failed']),
+        'word' => $s['open_breach_count'] === null || $s['open_breach_count'] === 0,
+    ];
+    $asking = count(array_filter($lit, fn (bool $isLit): bool => !$isLit));
+    $whereTheLastOneIs = match ($f['recent_payout_status']) {
+        null => null,
+        'requested' => translate('you_asked_for_this_payout'),
+        'under_review' => translate('under_review'),
+        'approved' => translate('approved'),
+        'processing' => translate('is_being_sent'),
+        'paid' => translate('sent_to_you'),
+        default => translate($f['recent_payout_status']),
+    };
 @endphp
 
 @section('content')
+    <x-k.area name="shop-self" />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0">{{ translate('seller_center') }}</h1>
-            <p class="mb-0 fs-12">{{ translate('your_verification_performance_finances_and_service_standing_in_one_place') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('seller_center')" :subtitle="translate('your_verification_performance_finances_and_service_standing_in_one_place')" />
 
-        <div class="row g-3">
-            {{-- Verification --}}
-            <div class="col-md-6 col-xl-3">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <div class="fs-12 text-muted text-uppercase mb-1">{{ translate('verification') }}</div>
-                        <span class="k-badge k-badge--{{ $kycMap[$v['status']] ?? 'secondary' }} fs-14">{{ translate($v['status']) }}</span>
-                        @if ($v['required_for_payout'] && !in_array($v['status'], ['verified', 'not_required']))
-                            <div class="fs-11 text-danger mt-2">{{ translate('verification_is_required_before_you_can_withdraw') }}.</div>
-                        @endif
-                        @if (Route::has('vendor.business-settings.seller-verification.index'))
-                            <a href="{{ route('vendor.business-settings.seller-verification.index') }}" class="d-block mt-2 fs-12">{{ translate('manage') }} →</a>
-                        @endif
+        <section class="k-house k-night" aria-label="{{ translate('seller_center') }}">
+            <p class="k-house__said">{{ $asking === 0 ? translate('all_four_windows_are_lit_nothing_is_asked_of_you') : translate('a_dark_window_waits_for_you') }}</p>
+            <ul>
+                <li class="{{ $lit['papers'] ? 'is-lit' : '' }}">
+                    <a class="k-house__window" href="{{ route('vendor.business-settings.seller-verification.index') }}" tabindex="-1" aria-hidden="true"><x-k.scene name="card" :height="104" /></a>
+                    <h2>{{ translate('account_verification') }}</h2>
+                    <p class="k-house__state">{{ translate($v['status']) }}</p>
+                    <div>
+                        @if ($isMissingPapers)<p>{{ translate('verification_is_required_before_you_can_withdraw') }}</p>@endif
                     </div>
-                </div>
-            </div>
-
-            {{-- Performance --}}
-            <div class="col-md-6 col-xl-3">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <div class="fs-12 text-muted text-uppercase mb-1">{{ translate('performance') }}</div>
-                        <span class="k-badge k-badge--{{ $tierMap[$p['tier'] ?? 'new'] ?? 'secondary' }} fs-14">{{ translate($p['tier'] ?? 'new') }}</span>
-                        <div class="fs-11 text-muted mt-2">
-                            {{ translate('orders') }}: {{ $p['orders_total'] ?? 0 }} ·
-                            {{ translate('fulfilment') }}: {{ $pct($p['fulfillment_rate'] ?? 0) }}
-                        </div>
-                        @if (Route::has('vendor.business-settings.seller-scorecard.index'))
-                            <a href="{{ route('vendor.business-settings.seller-scorecard.index') }}" class="d-block mt-2 fs-12">{{ translate('details') }} →</a>
+                    <a class="k-house__go" href="{{ route('vendor.business-settings.seller-verification.index') }}">{{ translate('to_your_papers') }}</a>
+                </li>
+                <li class="{{ $lit['doing'] ? 'is-lit' : '' }}">
+                    <a class="k-house__window" href="{{ route('vendor.business-settings.seller-scorecard.index') }}" tabindex="-1" aria-hidden="true"><x-k.scene name="lipstick_chart" :height="104" /></a>
+                    <h2>{{ translate('performance') }}</h2>
+                    <p class="k-house__state">{{ translate($tier) }}</p>
+                    <dl>
+                        <div><dt>{{ translate('orders') }}</dt><dd class="k-num">{{ number_format($p['orders_total'] ?? 0) }}</dd></div>
+                        <div><dt>{{ translate('delivered') }}</dt><dd class="k-num">{{ $pct($p['fulfillment_rate'] ?? 0) }}</dd></div>
+                    </dl>
+                    <a class="k-house__go" href="{{ route('vendor.business-settings.seller-scorecard.index') }}">{{ translate('to_the_dials') }}</a>
+                </li>
+                <li class="{{ $lit['money'] ? 'is-lit' : '' }}">
+                    <a class="k-house__window" href="{{ route('vendor.business-settings.payouts.index') }}" tabindex="-1" aria-hidden="true"><x-k.scene name="receipt" :height="104" /></a>
+                    <h2>{{ translate('finance') }}</h2>
+                    @foreach ($account as $code => $held)
+                        <p class="k-house__state"><span class="k-num">{{ accountMoney((string) $code, abs($held['withdrawable'])) }}</span> <small>{{ $held['withdrawable'] < 0 ? translate('comes_off_your_next_earnings') : translate('withdrawable') }}</small></p>
+                    @endforeach
+                    @if (!$account)<p class="k-house__state">{{ translate('no_earnings_yet') }}</p>@endif
+                    <dl>
+                        @if ($account)<div><dt>{{ translate('pending') }}</dt><dd>@foreach ($account as $code => $held)<span class="k-num">{{ accountMoney((string) $code, $held['pending']) }}</span>@endforeach</dd></div>@endif
+                        @if ($whereTheLastOneIs)<div><dt>{{ translate('last_payout') }}</dt><dd>{{ $whereTheLastOneIs }}</dd></div>@endif
+                    </dl>
+                    <a class="k-house__go" href="{{ route('vendor.business-settings.payouts.index') }}">{{ translate('payouts') }}</a>
+                </li>
+                <li class="{{ $lit['word'] ? 'is-lit' : '' }}">
+                    <a class="k-house__window" href="{{ route('vendor.business-settings.seller-scorecard.index') }}" tabindex="-1" aria-hidden="true"><x-k.scene name="hourglass" :height="104" /></a>
+                    <h2>{{ translate('service_standing') }}</h2>
+                    <p class="k-house__state">
+                        @if ($s['open_breach_count'] === null) {{ translate('measured_for_the_whole_shop_only') }}
+                        @elseif ($s['open_breach_count'] > 0) {{ translate('open_breaches') }}: <span class="k-num">{{ $s['open_breach_count'] }}</span>
+                        @else {{ translate('within_policy') }}
                         @endif
+                    </p>
+                    <div>
+                        @foreach ($s['open_breaches'] as $b)<p>{{ translate($b->metric) }}</p>@endforeach
                     </div>
-                </div>
-            </div>
-
-            {{-- Finance --}}
-            <div class="col-md-6 col-xl-3">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <div class="fs-12 text-muted text-uppercase mb-1">{{ translate('finance') }}</div>
-                        <div class="h4 mb-0">{{ amountOfEach($account, 'withdrawable') }}</div>
-                        <div class="fs-11 text-muted">{{ translate('withdrawable') }}</div>
-                        <div class="fs-11 text-muted mt-1">
-                            {{ translate('pending') }}: {{ amountOfEach($account, 'pending') }}
-                            @if ($f['recent_payout_status'])
-                                <br>{{ translate('last_payout') }}: {{ translate($f['recent_payout_status']) }}
-                            @endif
-                        </div>
-                        @if (Route::has('vendor.business-settings.payouts.index'))
-                            <a href="{{ route('vendor.business-settings.payouts.index') }}" class="d-block mt-2 fs-12">{{ translate('payouts') }} →</a>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
-            {{-- SLA --}}
-            <div class="col-md-6 col-xl-3">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <div class="fs-12 text-muted text-uppercase mb-1">{{ translate('service_standing') }}</div>
-                        <span class="k-badge k-badge--{{ $s['open_breach_count'] > 0 ? 'danger' : 'success' }} fs-14">
-                            {{ $s['open_breach_count'] }} {{ translate('open_breaches') }}
-                        </span>
-                        @if ($s['open_breach_count'] > 0)
-                            <div class="fs-11 text-danger mt-2">
-                                @foreach ($s['open_breaches'] as $b)
-                                    {{ translate($b->metric) }}@if(!$loop->last) · @endif
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="fs-11 text-success mt-2">{{ translate('within_policy') }}</div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
+                    <a class="k-house__go" href="{{ route('vendor.business-settings.seller-scorecard.index') }}">{{ translate('see_what_is_measured') }}</a>
+                </li>
+            </ul>
+        </section>
     </div>
 @endsection

@@ -66,12 +66,12 @@ class ShopController extends BaseController
         ];
 
         $totalOrders = $this->orderRepo->getListWhere(filters: $filters, dataLimit: 'all')->count();
-        $totalReviews = $this->reviewRepo->getListWhereIn(filters: [
+        $reviews = $this->reviewRepo->getListWhereIn(filters: [
             'seller_is' => 'seller',
             'seller_id' => auth('seller')->id(),
         ], whereInFilters: [
             'product_id' => !empty($allProductids) ? $allProductids : [null],
-        ], dataLimit: 'all')->count();
+        ], dataLimit: 'all');
 
         return view('vendor-views.shop.index', [
             'shop' => $shop,
@@ -82,7 +82,8 @@ class ShopController extends BaseController
             'freeDeliveryResponsibility' => $freeDeliveryResponsibility,
             'totalProducts' => $totalProducts,
             'totalOrders' => $totalOrders,
-            'totalReviews' => $totalReviews,
+            'totalReviews' => $reviews->count(),
+            'averageRating' => (float) $reviews->where('status', 1)->avg('rating'),
         ]);
     }
 

@@ -3,8 +3,9 @@
 namespace App\Services\SellerCenter;
 
 use App\Models\SellerInsight;
-use App\Services\Platform\Policy;
+use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerPrincipal;
+use App\Services\Platform\Policy;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -23,6 +24,10 @@ use Illuminate\Support\Facades\Schema;
 class Counts
 {
     private const TTL_SECONDS = 60;
+
+    public function __construct(private readonly InventoryService $inventory)
+    {
+    }
 
     public function for(SellerPrincipal $principal): array
     {
@@ -46,12 +51,12 @@ class Counts
             'issues_open' => $this->openIssues($sellerId),
             'issues_severity' => $this->highestOpenSeverity($sellerId),
             'actions_mine' => $this->assignedToMe($principal),
-            'orders_ready' => $this->orders($sellerId, ['confirmed', 'processing']),
+            'orders_ready' => $this->orders($sellerId, ['processing']),
             'returns_open' => $this->returns($sellerId),
             'products_draft' => $this->products($sellerId, ['request_status' => 0]),
             'products_issues' => $this->productIssues($sellerId),
             'bulk_running' => $this->bulkJobs($sellerId),
-            'inventory_low' => $this->insightCount($sellerId, 'INVENTORY_RISK'),
+            'inventory_low' => $this->runningLow($sellerId),
             'shipping_exceptions' => $this->insightCount($sellerId, 'SHIPPING_EXCEPTION'),
             'reconciliation_unmatched' => $this->insightCount($sellerId, 'FINANCE_INTEGRITY'),
             'brands_expiring' => $this->insightCount($sellerId, 'BRAND_COMPLIANCE'),
@@ -134,6 +139,16 @@ class Counts
             ->where(['added_by' => 'seller', 'user_id' => $sellerId])
             ->where($where)
             ->count();
+    }
+
+    /** As the list it leads to counts them: what is left of a product, and the limit of the shop. */
+    private function runningLow(int $sellerId): ?int
+    {
+        return $this->products($sellerId, [
+            ['product_type', '=', 'physical'],
+            ['current_stock', '>', 0],
+            ['current_stock', '<=', max(1, $this->inventory->stockLimitFor($sellerId))],
+        ]);
     }
 
     private function productIssues(int $sellerId): ?int

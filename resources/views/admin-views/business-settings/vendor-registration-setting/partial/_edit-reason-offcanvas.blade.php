@@ -18,10 +18,8 @@
                         {{$vendorRegistrationReason['status'] == 1 ? 'checked' : ''}}
                         data-modal-type="input-change-form"
                         data-modal-form="#update-reason-status{{$vendorRegistrationReason['id']}}-form"
-                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-status-on.png') }}"
-                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-status-off.png') }}"
-                        data-on-title="{{ translate('show_this_reason') }}"
-                        data-off-title="{{ translate('hide_this_reason') }}"
+                        data-on-title="{{ asked(translate('show_this_reason')) }}"
+                        data-off-title="{{ asked(translate('hide_this_reason')) }}"
                         data-on-message="<p>{{ translate('sellers_read_it_on_the_page_where_they_register') }}</p>"
                         data-off-message="<p>{{ translate('it_leaves_the_page_where_sellers_register_and_stays_here') }}</p>"
                         data-on-button-text="{{ translate('turn_on') }}"
@@ -46,7 +44,7 @@
     </div>
 </li>
 @push('dialogs-of-the-reasons')
-    <x-k.dialog :id="'deleteModal' . $vendorRegistrationReason['id']" :title="translate('want_to_delete_this_reason') . (Session::get('direction') === 'rtl' ? '؟' : '?')" size="narrow" :lead="translate('it_is_gone_for_good_to_keep_it_turn_it_off_instead')">
+    <x-k.dialog :id="'deleteModal' . $vendorRegistrationReason['id']" :title="asked(translate('want_to_delete_this_reason'))" size="narrow" :lead="translate('it_is_gone_for_good_to_keep_it_turn_it_off_instead')">
         <form action="{{ route('admin.pages-and-media.vendor-registration-reason.delete') }}" method="post">
             <input type="hidden" name="id" value="{{ $vendorRegistrationReason['id'] }}">
             @csrf

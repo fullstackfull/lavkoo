@@ -1,170 +1,126 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate('withdraw_Request'))
+@section('title', translate('withdraws'))
 
 @section('content')
+    @php
+        $activeStatus = request('status', 'all');
+        $mine = (float) ($vendorWallet?->total_earning ?? 0);
+        // The old wallet writes what is asked for with a minus in some of its rows: how much that is, is the figure without it.
+        $askedFor = abs((float) ($vendorWallet?->pending_withdraw ?? 0));
+        // The name of these three figures says already that several currencies are added in them.
+        $added = static fn (string|int|float|null $amount): string => trim(\Illuminate\Support\Str::before($walletMoney->written(amount: $amount), '('));
+        $firstCard = $vendorWithdrawMethods->firstWhere('is_default', 1) ?? $vendorWithdrawMethods->first();
+    @endphp
+    <x-k.area name="shop-day" />
+    <x-k.area name="shop-self" script />
     <div class="content container-fluid">
-        <h1 class="mb-3 text-capitalize">{{ translate('withdraw') }}</h1>
+        <x-k.page-header :title="translate('withdraws')" :subtitle="translate('how_much_is_yours_and_how_far_each_request_has_come')">
+            @if (Route::has('vendor.business-settings.withdraw.export-withdraw-list'))
+                <x-slot:actions>
+                    <x-k.button :href="route('vendor.business-settings.withdraw.export-withdraw-list')" icon="download">{{ translate('export') }}</x-k.button>
+                </x-slot:actions>
+            @endif
+        </x-k.page-header>
 
-        <div class="d-flex gap-2 alert alert-soft-warning mb-3" role="alert">
-            <i class="fi fi-sr-info"></i>
-            <p class="fs-12 mb-0 text-dark">
-                {{ translate('if_you_want_to_add_withdraw_details_you_can_go_to') }}
-                <a href="{{ route('vendor.shop.payment-information.index') }}" target="_blank"
-                    class="text-underline font-weight-bold">
-                    {{ translate('Payment_Options_page') }}
-                </a>
-                {{ translate('this_setup_will_help_to_easy_withdraw_request_send.') }}
-            </p>
-        </div>
-
-        <div class="d-flex gap-2 alert alert-soft-info mb-3" role="alert">
-            <i class="fi fi-sr-lightbulb-on"></i>
-            <p class="fs-12 mb-0 text-dark">
-                {{ translate('here_you_can_show_your_withdraw_details_with_withdraw_request_lists.') }}
-            </p>
-        </div>
-
-        <x-k.ledger class="mb-3" :title="translate('vendor_Wallet')"
-                    :leadLabel="translate('Current_Balance')"
-                    :leadAmount="$walletMoney->written(amount: $vendorWallet?->total_earning ?? 0)"
-                    :rows="[
-                        ['label' => translate('Requested_Balance'), 'amount' => $walletMoney->written(amount: $vendorWallet?->pending_withdraw ?? 0)],
-                        ['label' => translate('Withdrawn_Balance'), 'amount' => $walletMoney->written(amount: $vendorWallet?->withdrawn ?? 0)],
-                    ]">
-            <x-slot:action>
-                @if (($vendorWallet?->total_earning ?? 0) <= 0)
-                    <div>
-                        <button type="button" class="btn btn--primary" data-toggle="tooltip"
-                            title="{{ translate('due_to_no_balance_this_button_is_disable') }}" disabled>
-                            {{ translate('Withdraw') }}
-                        </button>
+        <section @class(['k-mine k-night', 'is-many' => $account]) aria-label="{{ translate('vendor_Wallet') }}">
+            @forelse ($account as $code => $held)
+                @include('vendor-views.partials._account-held', ['code' => (string) $code])
+            @empty
+                <div class="k-mine__one">
+                    @include('vendor-views.dashboard.partials._jar', ['key' => 'mine', 'free' => $mine, 'held' => 0, 'away' => $askedFor])
+                    <div class="k-purse__said">
+                        <h2>{{ translate('this_is_yours_now') }}</h2>
+                        <p class="k-mine__figure k-num">{{ $walletMoney->written(amount: $mine) }}</p>
+                        <dl>
+                            <div class="is-away"><dt>{{ translate('asked_for_and_on_its_way') }}</dt><dd class="k-num">{{ $walletMoney->written(amount: $askedFor) }}</dd></div>
+                            <div class="is-gone"><dt>{{ translate('has_reached_you_so_far') }}</dt><dd class="k-num">{{ $walletMoney->written(amount: $vendorWallet?->withdrawn ?? 0) }}</dd></div>
+                        </dl>
                     </div>
-                @else
-                    <div class="d-flex gap-2">
-                        @if (Route::has('vendor.business-settings.withdraw.export-withdraw-list'))
-                            <a href="{{ route('vendor.business-settings.withdraw.export-withdraw-list') }}" class="btn btn-outline--primary">
-                                <i class="tio-download-to"></i> {{ translate('export') }}
-                            </a>
-                        @endif
-                        <div data-toggle="offcanvas" data-target=".withdraw-request-offcanvas">
-                            <button type="button" class="btn btn--primary">
-                                {{ translate('Withdraw') }}
-                            </button>
-                        </div>
-                    </div>
-                @endif
-            </x-slot:action>
-        </x-k.ledger>
-
-        <div class="card">
-            <div class="card-body">
-                <div class="inline-page-menu mb-4">
-                    @php $activeStatus = request('status', 'all');
-                         $count = $withdrawRequests->count();
-                    @endphp
-
-                    <div class="inline-page-menu mb-4">
-                        <ul class="list-unstyled flex-wrap d-flex gap-2">
-                            <li class="{{ $activeStatus === 'all' ? 'active' : '' }}">
-                                <a href="{{ route('vendor.business-settings.withdraw.index') }}">
-                                    {{ translate('All_Request') }}
-                                    @if ($activeStatus === 'all' && $count > 0)
-                                        <span>({{ $count }})</span>
-                                    @endif
-                                </a>
-                            </li>
-                            <li class="{{ $activeStatus === 'pending' ? 'active' : '' }}">
-                                <a href="{{ route('vendor.business-settings.withdraw.index', ['status' => 'pending']) }}">
-                                    {{ translate('pending') }}
-                                    @if ($activeStatus === 'pending' && $count > 0)
-                                        <span>({{ $count }})</span>
-                                    @endif
-                                </a>
-                            </li>
-                            <li class="{{ $activeStatus === 'approved' ? 'active' : '' }}">
-                                <a href="{{ route('vendor.business-settings.withdraw.index', ['status' => 'approved']) }}">
-                                    {{ translate('approved') }}
-                                    @if ($activeStatus === 'approved' && $count > 0)
-                                        <span>({{ $count }})</span>
-                                    @endif
-                                </a>
-                            </li>
-                            <li class="{{ $activeStatus === 'denied' ? 'active' : '' }}">
-                                <a href="{{ route('vendor.business-settings.withdraw.index', ['status' => 'denied']) }}">
-                                    {{ translate('denied') }}
-                                    @if ($activeStatus === 'denied' && $count > 0)
-                                        <span>({{ $count }})</span>
-                                    @endif
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-
                 </div>
-
-                <div class="card">
-                    <div class="p-3">
-                        <div class="d-flex gy-1 align-items-center flex-sm-nowrap flex-wrap justify-content-between">
-                            <h4 class="text-capitalize">
-                                {{ translate('All_Request_List') }}
-                            </h4>
-                            <form action="{{ route('vendor.business-settings.withdraw.index') }}" method="GET">
-                                <div class="input-group">
-                                    <input type="text" name="search" class="form-control"
-                                        placeholder="{{ translate('Search_By_Amount') }}"
-                                           value="{{ requestString('search') }}">
-                                    <div class="input-group-append">
-                                        <button type="submit" class="input-group-text bg-light">
-                                            <i class="fi fi-rr-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <div id="status-wise-view">
-                        @include('vendor-views.withdraw._table')
-                    </div>
+            @endforelse
+            <div class="k-mine__end">
+                <a class="k-mine__card" href="{{ route('vendor.shop.payment-information.index') }}">
+                    <span>{{ translate('it_arrives_here') }}</span>
+                    @if ($firstCard)
+                        @include('vendor-views.shop.partials._pay-card', ['method' => $firstCard])
+                    @else
+                        <span class="k-paynew"><x-k.icon name="plus" :size="26" /><b>{{ translate('add_payment_info') }}</b></span>
+                    @endif
+                </a>
+                <div class="k-mine__ask">
+                    @if ($whyClosed !== null)
+                        <p>{{ $whyClosed }}</p>
+                        <x-k.button :href="route('vendor.business-settings.payouts.index')" variant="primary" size="lg">{{ translate('ask_for_your_money') }}</x-k.button>
+                    @elseif ($mine <= 0)
+                        <span data-k-tip="{{ translate('due_to_no_balance_this_button_is_disable') }}"><x-k.button variant="primary" size="lg" disabled>{{ translate('ask_for_your_money') }}</x-k.button></span>
+                    @else
+                        <x-k.button variant="primary" size="lg" data-toggle="offcanvas" data-target=".withdraw-request-offcanvas">{{ translate('ask_for_your_money') }}</x-k.button>
+                    @endif
+                    @if ($account)
+                        <details>
+                            <summary>{{ translate('the_wallet_with_all_currencies_added') }}<x-k.icon name="chevron-down" :size="16" /></summary>
+                            <x-k.facts lines>
+                                <div><dt>{{ translate('wallet_balance') }}</dt><dd class="k-num">{{ $added($mine) }}</dd></div>
+                                <div><dt>{{ translate('asked_for_and_on_its_way') }}</dt><dd class="k-num">{{ $added($askedFor) }}</dd></div>
+                                <div><dt>{{ translate('has_reached_you_so_far') }}</dt><dd class="k-num">{{ $added($vendorWallet?->withdrawn ?? 0) }}</dd></div>
+                            </x-k.facts>
+                        </details>
+                    @endif
                 </div>
             </div>
-        </div>
+        </section>
 
-        <div class="withdraw-request-offcanvas offcanvas-sidebar">
-            <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
-
-            <div class="offcanvas-content bg-white shadow d-flex flex-column">
-                <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
-                    <h3 class="text-capitalize m-0">{{ translate('Withdraw_Request') }}</h3>
-                    <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-
-                <form action="{{ route('vendor.dashboard.withdraw-request') }}" method="post"
-                    class="d-flex flex-column flex-grow-1">
-                    @csrf
-
-                    @include('vendor-views.withdraw._withdraw-request-form')
-
-                    <div class="offcanvas-footer offcanvas-footer-sticky p-3 border-top bg-white d-flex gap-3">
-                        <button type="reset" class="btn btn-secondary w-100" data-dismiss="offcanvas">
-                            {{ translate('Cancel') }}
-                        </button>
-                        <button type="submit" class="btn btn--primary w-100">
-                            {{ translate('Send_Request') }}
-                        </button>
+        <section class="k-pane k-draws-of" aria-labelledby="k-draws-name">
+            <header>
+                <h2 id="k-draws-name">{{ translate('your_requests') }}</h2>
+                <form action="{{ route('vendor.business-settings.withdraw.index') }}" method="GET" role="search">
+                    <div class="k-search">
+                        <x-k.icon name="search" :size="15" />
+                        <input type="search" name="search" class="k-input" placeholder="{{ translate('Search_By_Amount') }}" aria-label="{{ translate('Search_By_Amount') }}" value="{{ requestString('search') }}">
                     </div>
+                </form>
+                <nav class="k-segments" data-k-segments aria-label="{{ translate('status') }}">
+                    <a href="{{ route('vendor.business-settings.withdraw.index') }}" @if ($activeStatus === 'all') aria-current="page" @endif>{{ translate('All_Request') }}</a>
+                    <a href="{{ route('vendor.business-settings.withdraw.index', ['status' => 'pending']) }}" @if ($activeStatus === 'pending') aria-current="page" @endif>{{ translate('pending') }}</a>
+                    <a href="{{ route('vendor.business-settings.withdraw.index', ['status' => 'approved']) }}" @if ($activeStatus === 'approved') aria-current="page" @endif>{{ translate('approved') }}</a>
+                    <a href="{{ route('vendor.business-settings.withdraw.index', ['status' => 'denied']) }}" @if ($activeStatus === 'denied') aria-current="page" @endif>{{ translate('denied') }}</a>
+                </nav>
+            </header>
+            <div id="status-wise-view">
+                @include('vendor-views.withdraw._table')
+            </div>
+        </section>
+
+        @if ($whyClosed === null)
+        <div class="withdraw-request-offcanvas offcanvas-sidebar k-asks" role="dialog" aria-modal="true" aria-labelledby="k-draw-name">
+            <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
+            <div class="offcanvas-content">
+                <header class="offcanvas-header">
+                    <h2 id="k-draw-name">{{ translate('Withdraw_Request') }}</h2>
+                    <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="18" /></button>
+                </header>
+                <form class="k-rest" action="{{ route('vendor.dashboard.withdraw-request') }}" method="post">
+                    @csrf
+                    <div class="offcanvas-body">
+                        @include('vendor-views.withdraw._withdraw-request-form')
+                    </div>
+                    <footer class="offcanvas-footer k-asks__foot">
+                        <button type="reset" class="k-btn k-btn--secondary" data-dismiss="offcanvas">{{ translate('Cancel') }}</button>
+                        <button type="submit" class="k-btn k-btn--primary">{{ translate('Send_Request') }}</button>
+                    </footer>
                 </form>
             </div>
         </div>
+        @endif
     </div>
 
     @if ($withdrawRequests->count() > 0)
         @foreach ($withdrawRequests as $key => $withdrawRequest)
             @include('vendor-views.withdraw._withdraw-request-preview', ['withdrawRequest' => $withdrawRequest])
-            @include('vendor-views.withdraw._withdraw-request-edit', ['withdrawRequest' => $withdrawRequest])
+            @if ($withdrawRequest->approved == 0)
+                @include('vendor-views.withdraw._withdraw-request-edit', ['withdrawRequest' => $withdrawRequest])
+            @endif
         @endforeach
     @endif
 

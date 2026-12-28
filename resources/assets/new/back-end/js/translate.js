@@ -1,5 +1,29 @@
 "use strict";
 $(document).ready(function () {
+    // A key or a value of the language file may hold what a visitor typed: it is text on this screen, never markup.
+    function escapeHtml(text) {
+        return (text === null || text === undefined ? "" : String(text)).replace(
+            /[&<>"']/g,
+            function (character) {
+                return {
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;",
+                }[character];
+            }
+        );
+    }
+
+    const sign = (path) => `<svg class="k-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+    const isFromTheRight = document.documentElement.dir === "rtl";
+    const signs = {
+        suggest: sign("M11 4l1.7 5.3L18 11l-5.3 1.7L11 18l-1.7-5.3L4 11l5.3-1.7zM19 3v4M17 5h4"),
+        back: sign(isFromTheRight ? "M9 5l7 7-7 7" : "M15 5l-7 7 7 7"),
+        on: sign(isFromTheRight ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"),
+    };
+
     let getDataTable = $("#get-data-table-route-and-text");
     let dataTablePageLength = [
         getDataTable.data("page-length"),
@@ -35,59 +59,63 @@ $(document).ready(function () {
             search: getDataTable.data("search"),
             lengthMenu: getDataTable.data("length-menu"),
             paginate: {
-                first: '<i class="fi fi-rr-angle-left fs-10"></i>',
-                last: '<i class="fi fi-rr-angle-right fs-10"></i>',
-                next: '<i class="fi fi-rr-angle-right fs-10"></i>',
-                previous: '<i class="fi fi-rr-angle-left fs-10"></i>',
+                first: "",
+                last: "",
+                next: signs.on,
+                previous: signs.back,
             },
         },
+        // What is still English comes first, and everything else in the order of its file.
+        order: [[0, "desc"]],
         columns: [
             {
-                data: null,
-                className: "text-center",
-                render: function (data, type, full, meta) {
-                    return meta.row + 1;
+                visible: false,
+                data: "waits",
+                render: function (data, type) {
+                    return type === "display" ? "" : Number(data);
                 },
             },
             {
-                className: "text-center overflow-hidden text-wrap max-w-200",
-                data: "key",
-            },
-            {
+                className: "k-lines__original",
+                orderable: false,
                 data: null,
-                className: "text-center",
-                render: function (data, type, full, meta) {
-                    return (
-                        `<textarea class="form-control w-100" id="value-${
-                            meta.row + 1
-                        }" value="` +
-                        data.value +
-                        `">${data.value}</textarea>`
-                    );
+                render: function (data, type) {
+                    const original = data.original || String(data.key).replace(/_/g, " ");
+                    if (type !== "display") {
+                        return `${original} ${data.key}`;
+                    }
+                    const isNamed = original.toLowerCase() !== String(data.key).replace(/_/g, " ").toLowerCase();
+                    return `<bdi dir="ltr" lang="en">${escapeHtml(original)}</bdi>${isNamed ? `<code dir="ltr">${escapeHtml(data.key)}</code>` : ""}`;
                 },
             },
             {
+                className: "k-lines__written",
+                orderable: false,
                 data: null,
-                className: "text-center",
                 render: function (data, type, full, meta) {
-                    return `<button type="button"  class="btn btn-outline-primary mx-auto icon-btn autoTranslate" data-key="${
-                        data.encode
-                    }" data-index="${meta.row + 1}">
-                                        <i class="fi fi-sr-language-exchange"></i></button>`;
+                    if (type !== "display") {
+                        return data.value;
+                    }
+                    return `<textarea class="form-control" dir="auto" rows="1" id="value-${meta.row + 1}" aria-label="${escapeHtml(data.key)}">${escapeHtml(data.value)}</textarea>`;
                 },
             },
             {
+                className: "k-lines__do",
+                orderable: false,
                 data: null,
-                className: "text-center",
                 render: function (data, type, full, meta) {
-                    return `<button type="button" class="btn btn-primary mx-auto icon-btn update-lang" data-key="${
-                        data.encode
-                    }" data-index="${meta.row + 1}">
-                                        <i class="fi fi-sr-disk"></i>
-                                    </button>`;
+                    if (type !== "display") {
+                        return "";
+                    }
+                    const suggest = escapeHtml(getDataTable.data("suggest"));
+                    return `<button type="button" class="k-round k-round--small autoTranslate" data-key="${escapeHtml(data.encode)}" data-index="${meta.row + 1}" aria-label="${suggest}" data-k-tip="${suggest}">${signs.suggest}</button>
+                        <button type="button" class="k-btn k-btn--secondary k-btn--sm update-lang" data-key="${escapeHtml(data.encode)}" data-index="${meta.row + 1}">${escapeHtml(getDataTable.data("save"))}</button>`;
                 },
             },
         ],
+        createdRow: function (row, data) {
+            row.classList.toggle("is-waiting", Boolean(data.waits));
+        },
         initComplete: function () {
             let dataTableWrapper = $("#dataTable_wrapper");
             let dataTablesLength = dataTableWrapper.find(".dt-length");
@@ -108,42 +136,41 @@ $(document).ready(function () {
         drawCallback: function () {
             $(".dt-paging .first, .dt-paging .last").remove();
 
-            $(".dt-paging .previous").html(
-                '<i class="fi fi-rr-angle-left fs-10"></i>'
-            );
-            $(".dt-paging .next").html(
-                '<i class="fi fi-rr-angle-right fs-10"></i>'
-            );
-            // $("#dataTable_wrapper").find('.dt-layout-row').addClass('d-none');
         },
     });
 
-    dataTable.on("draw.dt", function () {
-
+    $("[data-k-lines]").on("click", function () {
+        $("[data-k-lines]").removeAttr("aria-current");
+        $(this).attr("aria-current", "true");
+        const asked = String($(this).attr("data-k-lines"));
+        dataTable.column(0).search(asked ? `^${asked}$` : "", true, false).draw();
     });
 
-    dataTable.on("xhr.dt", function () {
-
+    // A line that differs from what is stored is lit, and the keyboard saves it without leaving the field.
+    $("#dataTable").on("input", "textarea", function () {
+        this.closest("tr").classList.toggle("is-changed", this.value !== this.defaultValue);
+    }).on("keydown", "textarea", function (event) {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+            this.closest("tr").querySelector(".update-lang").click();
+        }
     });
-
-    dataTable.on("search.dt", function () {
-
-    });
-
-    function setProgress(percentage) {
-        const circle = $('.progress-circle .progress');
-        const radius = circle.attr('r');
-        const circumference = 2 * Math.PI * radius;
-        const offset = circumference - (percentage / 100 * circumference);
-
-        circle.css('stroke-dashoffset', offset);
-    }
-
-    const timer = setTimeout(()=> {
-        setProgress(87)
-    }, 1000)
 });
 
+// What the field holds is what the file holds now: the line rests, and is no longer counted among the English ones.
+function theLineIsStored() {
+    const line = this.closest("tr");
+    const original = line.querySelector(".k-lines__original bdi").textContent;
+    this.defaultValue = this.value;
+    line.classList.remove("is-changed");
+    if (line.classList.contains("is-waiting") && this.value.trim() !== original.trim()) {
+        line.classList.remove("is-waiting");
+        const left = document.querySelector("[data-k-lines-left]");
+        if (left) {
+            left.textContent = Math.max(0, Number(left.textContent.replace(/\D/g, "")) - 1).toLocaleString("en-US");
+        }
+    }
+}
 
 $(document).on("click", ".autoTranslate", function () {
     let currentElement = $(this);
@@ -168,7 +195,7 @@ $(document).on("click", ".autoTranslate", function () {
             toastMagic.success(autoTranslate.data("success-text"));
             $("#value-" + currentElement.data("index")).val(
                 response.translated_data
-            );
+            ).each(theLineIsStored);
         },
         complete: function () {
             $("#loading").fadeOut();
@@ -184,7 +211,8 @@ $(document).on("click", ".update-lang", function () {
     });
 
     const translate = $("#get-translate-route-and-text");
-    const value = $("#value-" + $(this).data("index")).val();
+    const field = $("#value-" + $(this).data("index"));
+    const value = field.val();
 
     $.ajax({
         url: translate.data("route"),
@@ -198,6 +226,7 @@ $(document).on("click", ".update-lang", function () {
         },
         success: function () {
             toastMagic.success(translate.data("success-text"));
+            field.each(theLineIsStored);
         },
         complete: function () {
             $("#loading").fadeOut();
@@ -215,7 +244,7 @@ var translateInitValue = 0;
 var translateInitSpeedValue = 1000;
 $("#translating-modal-start").on("click", function () {
     $(".translating-modal-success-rate").html("0%");
-    $(".translating-modal-success-bar").attr("style", "width:0%");
+    $(".translating-modal-success-bar").attr("style", "--k-part:0");
     autoTranslationFunction();
 });
 
@@ -232,14 +261,16 @@ function autoTranslationFunction() {
             $("#translating-modal").modal("show");
         },
         success: function (response) {
-            if (response.due_message != 0) {
+            if (response.status != 1) {
+                stopTranslating(response.message);
+            } else if (response.due_message != 0) {
                 translateInitValue +=
                     Math.round((100 / needToTranslateCall) * 100) / 100;
                 translateInitValue =
                     translateInitValue > 100 ? 100 : translateInitValue;
                 $(".translating-modal-success-bar").attr(
                     "style",
-                    "width:" + translateInitValue + "%"
+                    "--k-part:" + translateInitValue
                 );
                 $(".translating-modal-success-rate").html(
                     parseFloat(translateInitValue.toFixed(2)) + "%"
@@ -261,9 +292,15 @@ function autoTranslationFunction() {
                 }, 2000);
             }
         },
-        complete: function () {},
-        error: function (xhr, ajaxOption, thrownError) {},
+        error: function (xhr) {
+            stopTranslating(xhr.responseJSON?.message);
+        },
     });
+}
+
+function stopTranslating(message) {
+    $("#translating-modal").modal("hide");
+    toastMagic.error(message);
 }
 
 function translatingModalSuccessRate(SpeedValue) {
@@ -272,7 +309,7 @@ function translatingModalSuccessRate(SpeedValue) {
             $(".translating-modal-success-rate").html(translateInitValue + "%");
             $(".translating-modal-success-bar").attr(
                 "style",
-                "width:" + translateInitValue + "%"
+                    "--k-part:" + translateInitValue
             );
             translateInitValue++;
         }

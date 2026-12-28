@@ -429,14 +429,15 @@ class DashboardController extends BaseController
             filters: ['seller_is' => 'seller', 'seller_id' => auth('seller')->id(), 'checked' => 0],
             dataLimit: 'all'
         )->count();
-        $restockProductList = $this->restockProductRepo->getListWhere(filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()], dataLimit: 'all')->groupBy('product_id');
+        $restockProductList = $this->restockProductRepo->getListWhere(filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()], dataLimit: 'all')
+            ->where('restock_product_customers_count', '>', 0)->groupBy('product_id');
         $restockProduct = [];
         if (count($restockProductList) == 1) {
             $products = $this->restockProductRepo->getListWhere(
                 orderBy: ['updated_at' => 'desc'],
                 filters: ['added_by' => 'seller', 'seller_id' => auth('seller')->id()],
                 relations: ['product'],
-                dataLimit: 'all');
+                dataLimit: 'all')->where('restock_product_customers_count', '>', 0);
             $firstProduct = $products->first();
 
             $count = $products?->sum('restock_product_customers_count') ?? 0;

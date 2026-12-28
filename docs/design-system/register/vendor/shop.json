@@ -1,11 +1,4 @@
 {
-    "resources/views/vendor-views/shop/dynamic-payment-information.blade.php": {
-        "name": "Shop: dynamic payment information",
-        "kind": "answer",
-        "fields": 1,
-        "old look": 0,
-        "state": "waits"
-    },
     "resources/views/vendor-views/shop/index.blade.php": {
         "name": "Shop Settings",
         "kind": "page",
@@ -19,7 +12,7 @@
             "vendor.shop.update-vacation"
         ],
         "fields": 8,
-        "old look": 23,
+        "old look": 1,
         "state": "waits"
     },
     "resources/views/vendor-views/shop/other-setup.blade.php": {
@@ -32,8 +25,9 @@
         ],
         "fields": 6,
         "uploads": 1,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Up to three questions a shopkeeper answers, each beside its thing (the basket, the van, the bottle that runs low), and the tax paper with its number, its last day, its stamp and the certificate clipped to it."
     },
     "resources/views/vendor-views/shop/payment-information.blade.php": {
         "name": "Payment Information",
@@ -53,10 +47,10 @@
             "vendor.shop.payment-information.update",
             "vendor.shop.payment-information.update-status"
         ],
-        "tables": 2,
-        "fields": 12,
-        "old look": 26,
-        "state": "waits"
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the shop is paid into lies there as cards: the first choice of the night with lit rings beside what it is for, the others of ivory, what is put aside hatched; the keys of each stand under it, a new one is written in a drawer."
     },
     "resources/views/vendor-views/shop/update-view.blade.php": {
         "name": "Shop Edit",
@@ -68,7 +62,8 @@
         ],
         "fields": 3,
         "uploads": 2,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same shop front with the ladder at it: the cover, the picture in the arch and the name are changed where they stand; below, how the shop is reached beside the label customers read on the parcel."
     }
 }

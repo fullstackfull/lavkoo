@@ -21,10 +21,8 @@
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status" id="deliveryman-app-status"
                                    {{ isset($addonData['deliveryman_app']['activation_status']) && $addonData['deliveryman_app']['activation_status'] == 1 ? 'checked' : '' }}
                                    data-modal-type="input-change-form" data-modal-form="#smtp-mail-config-form"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-off.png') }}"
-                                   data-on-title="{{ translate('let_the_app_of_the_couriers_talk_to_the_shop') }}"
-                                   data-off-title="{{ translate('cut_the_app_of_the_couriers_off') }}"
+                                   data-on-title="{{ asked(translate('let_the_app_of_the_couriers_talk_to_the_shop')) }}"
+                                   data-off-title="{{ asked(translate('cut_the_app_of_the_couriers_off')) }}"
                                    data-on-message="<p>{{ translate('the_couriers_can_sign_in_as_soon_as_you_have_saved') }}</p>"
                                    data-off-message="<p>{{ translate('no_courier_can_work_with_the_app_as_soon_as_you_have_saved') }}</p>">
                             <span class="switcher_control"></span>

@@ -399,8 +399,6 @@ $(".toggle-switch-dynamic-image").on("click", function (event) {
     event.preventDefault();
     const modalId = $(this).data("modal-id");
     const toggleId = $(this).data("toggle-id");
-    const onImage = $(this).data("on-image");
-    const offImage = $(this).data("off-image");
     const onTitle = $(this).data("on-title");
     const offTitle = $(this).data("off-title");
     const onMessage = $(this).data("on-message");
@@ -408,8 +406,6 @@ $(".toggle-switch-dynamic-image").on("click", function (event) {
     toggleModal(
         modalId,
         toggleId,
-        onImage,
-        offImage,
         onTitle,
         offTitle,
         onMessage,
@@ -419,11 +415,8 @@ $(".toggle-switch-dynamic-image").on("click", function (event) {
 
 $(document).on("click", ".toggle-switch-message", function (event) {
     event.preventDefault();
-    let rootPath = $("#get-root-path-for-toggle-modal-image").data("path");
     const modalId = $(this).data("modal-id");
     const toggleId = $(this).data("toggle-id");
-    const onImage = rootPath + "/" + $(this).data("on-image");
-    const offImage = rootPath + "/" + $(this).data("off-image");
     const onTitle = $(this).data("on-title");
     const offTitle = $(this).data("off-title");
     const onMessage = $(this).data("on-message");
@@ -438,8 +431,6 @@ $(document).on("click", ".toggle-switch-message", function (event) {
                 toggleModal(
                     modalId,
                     toggleId,
-                    onImage,
-                    offImage,
                     onTitle,
                     offTitle,
                     onMessage,
@@ -453,8 +444,6 @@ $(document).on("click", ".toggle-switch-message", function (event) {
         toggleModal(
             modalId,
             toggleId,
-            onImage,
-            offImage,
             onTitle,
             offTitle,
             onMessage,
@@ -468,8 +457,6 @@ $(document).on("click", ".toggle-switch-message", function (event) {
 function toggleModal(
     modalId,
     toggleId,
-    onImage = null,
-    offImage = null,
     onTitle,
     offTitle,
     onMessage,
@@ -478,9 +465,7 @@ function toggleModal(
     offBtnText = CustomModalPlugin.word("turn_off")
 ) {
     if ($("#" + toggleId).is(":checked")) {
-        $("#" + modalId + "-title")
-            .empty()
-            .append(onTitle);
+        $("#" + modalId + "-title").text(onTitle);
         $("#" + modalId + "-message")
             .empty()
             .append(onMessage);
@@ -491,9 +476,7 @@ function toggleModal(
         $("#" + modalId + "-ok-button").text(onBtnText);
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     } else {
-        $("#" + modalId + "-title")
-            .empty()
-            .append(offTitle);
+        $("#" + modalId + "-title").text(offTitle);
         $("#" + modalId + "-message")
             .empty()
             .append(offMessage);
@@ -1993,15 +1976,16 @@ $(".clearance-product-add-submit").on("click", function () {
 
 $(".stock-clearance-delete-data").on("click", function () {
     let getText = $("#get-confirm-and-cancel-button-text-for-delete");
+    let ofItsOwn = $(this).data();
     Swal.fire({
-        title: getText.data("sure"),
-        text: getText.data("text"),
+        title: ofItsOwn.sure ?? getText.data("sure"),
+        text: ofItsOwn.text ?? getText.data("text"),
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#1455AC",
         cancelButtonColor: "#d33",
         cancelButtonText: getText.data("cancel"),
-        confirmButtonText: getText.data("confirm"),
+        confirmButtonText: ofItsOwn.confirm ?? getText.data("confirm"),
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {

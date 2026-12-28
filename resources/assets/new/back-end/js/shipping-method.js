@@ -47,58 +47,31 @@ function shippingType(shippingTypeValue){
 
 function deleteDataWithoutForm() {
     $(".delete-data").on("click", function () {
-        let getText = $("#order-wise-shipping-method-delete-content");
-        let dataFrom = $(this).data("from");
+        const words = $("#order-wise-shipping-method-delete-content");
+        const button = $(this);
         Swal.fire({
-            title: getText.data("sure"),
-            text: getText.data("text"),
+            titleText: button.data("sure"),
+            text: words.data("text"),
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#1455AC",
-            cancelButtonColor: "#d33",
-            cancelButtonText: getText.data("cancel"),
-            confirmButtonText: getText.data("confirm"),
+            cancelButtonText: words.data("cancel"),
+            confirmButtonText: words.data("confirm"),
             reverseButtons: true,
         }).then((result) => {
-            if (result.value) {
-                $.ajaxSetup({
-                    headers: {
-                        "X-CSRF-TOKEN": $('meta[name="_token"]').attr(
-                            "content"
-                        ),
-                    },
-                });
-                let id = $(this).data("id");
-                $.ajax({
-                    url: $(this).data("action"),
-                    method: "POST",
-                    data: {id: id},
-                    success: function (response) {
-                        if (dataFrom == "currency") {
-                            if (response.status == 1) {
-                                toastMagic.success(
-                                    $("#get-delete-currency-message").data(
-                                        "success"
-                                    )
-                                );
-                            } else {
-                                toastMagic.warning($("#get-delete-currency-message").data("warning"));
-                            }
-                        } else {
-                            // toastMagic.success(
-                            //     $("#get-deleted-message").data("text")
-                            // );
-                        }
-
-                        setTimeout(() => {
-                            location.reload();
-                        }, 2000);
-                    },
-                });
-            }
+            if (!result.value) return;
+            $.ajax({
+                url: button.data("action"),
+                method: "POST",
+                headers: { "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content") },
+                data: { id: button.data("id") },
+                success: () => {
+                    toastMagic.success(words.data("done"));
+                    setTimeout(() => location.reload(), 900);
+                },
+                error: () => toastMagic.error(words.data("failed")),
+            });
         });
     });
 }
 
 deleteDataWithoutForm();
-

@@ -8,10 +8,8 @@
         <label class="switcher" for="ref-earning-status">
             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="ref_earning_status" id="ref-earning-status" {{ $refEarningStatus ? 'checked' : '' }}
                    data-modal-type="input-change"
-                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/referral-earning-on.png') }}"
-                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/referral-earning-off.png') }}"
-                   data-on-title="{{ translate('want_to_Turn_ON_Referral_And_Earning_option') }}?"
-                   data-off-title="{{ translate('want_to_Turn_OFF_Referral_And_Earning_option') }}?"
+                   data-on-title="{{ asked(translate('want_to_Turn_ON_Referral_And_Earning_option')) }}"
+                   data-off-title="{{ asked(translate('want_to_Turn_OFF_Referral_And_Earning_option')) }}"
                    data-on-message="<p>{{ translate('if_enabled_Customers_will_earn_rewards_when_someone_registers_using_their_referral_code.') }}</p>"
                    data-off-message="<p>{{ translate('if_disabled_Customers_will_no_longer_earn_rewards_for_successful_referrals.') }}</p>">
             <span class="switcher_control"></span>
@@ -37,10 +35,8 @@
                 <label class="switcher" for="ref_earning_discount_status">
                     <input class="switcher_input custom-modal-plugin" type="checkbox" @if (isset($referralEarningDiscountData['ref_earning_discount_status']) && $referralEarningDiscountData['ref_earning_discount_status'] == 1) checked @endif value="1" name="ref_earning_discount_status" id="ref_earning_discount_status"
                            data-modal-type="input-change"
-                           data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/referral-earning-on.png') }}"
-                           data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/referral-earning-off.png') }}"
-                           data-on-title="{{ translate('are_you_sure_to_turn_on_new_user_referral_reward') }}?"
-                           data-off-title="{{ translate('are_you_sure_to_turn_off_new_user_referral_reward') }}?"
+                           data-on-title="{{ asked(translate('are_you_sure_to_turn_on_new_user_referral_reward')) }}"
+                           data-off-title="{{ asked(translate('are_you_sure_to_turn_off_new_user_referral_reward')) }}"
                            data-on-message="<p>{{ translate('customers_will_only_receive_referral_rewards_if_the_referral_and_referral_reward_options_are_enabled.') }}</p>"
                            data-off-message="<p>{{ translate('customers_will_only_receive_referral_rewards_if_the_referral_and_referral_reward_options_are_enabled.') }}</p>">
                     <span class="switcher_control"></span>

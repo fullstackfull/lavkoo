@@ -30,14 +30,14 @@ class ShopInItsFrames
     {
         $versions = $theme->versions->sortByDesc('id');
 
-        return array_map($this->addressesOf(...), array_filter([
+        return array_map($this->framesOf(...), array_filter([
             self::LIVE => $theme->is_active ? $versions->firstWhere('status', 'published') : null,
             self::DRAFT => $versions->firstWhere('status', 'draft'),
         ]));
     }
 
     /** @return array{version: int, web: string, app: string} */
-    private function addressesOf(ThemeVersion $version): array
+    private function framesOf(ThemeVersion $version): array
     {
         $this->renderer->letBeLookedAt(version: $version);
         $address = Uri::of($this->themes->previewAddressOf(version: $version));

@@ -169,8 +169,8 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $this->assertStringContainsString('placeholder="0"', $snapshot['rendered_price_filter']['cold'], 'a first request carries no sign');
         $this->assertStringContainsString('placeholder="500"', $snapshot['rendered_price_filter']['cold']);
         $this->assertStringNotContainsString('SAR', $snapshot['rendered_price_filter']['cold']);
-        $this->assertStringContainsString('placeholder="SAR0"', $snapshot['rendered_price_filter']['warm'], 'once the session is warm');
-        $this->assertStringContainsString('placeholder="SAR500"', $snapshot['rendered_price_filter']['warm']);
+        $this->assertStringContainsString("placeholder=\"SAR\u{A0}0\"", $snapshot['rendered_price_filter']['warm'], 'once the session is warm');
+        $this->assertStringContainsString("placeholder=\"SAR\u{A0}500\"", $snapshot['rendered_price_filter']['warm']);
 
         // The currency switcher each theme header prints, pinned absolutely for the same reason: these too are live Saudi fields, and
         // they still show the visitor their own pick, which is the whole of what the header has ever said about money. The whole
@@ -319,7 +319,7 @@ class StorefrontMoneyAndSeoTest extends TestCase
         session()->put('currency_symbol', 'SAR');
         $filter = $this->inStorefrontKeepingTheVisitorsPick('KW', fn (): string => view('web-views.products.partials._filter-product-price')->render());
 
-        $this->assertStringContainsString('placeholder="KD0"', $filter);
+        $this->assertStringContainsString("placeholder=\"KD\u{A0}0\"", $filter);
         $this->assertStringNotContainsString('SAR', $filter);
 
         // The other surface a stale pick could reach is the header's currency switcher, and the reason it cannot is structural rather
@@ -572,8 +572,8 @@ class StorefrontMoneyAndSeoTest extends TestCase
         // helper wherever it goes.
         $kuwaitiFilter = $this->inStorefront('KW', fn (): array => $this->renderedPriceFilter());
         foreach (['cold', 'warm'] as $state) {
-            $this->assertStringContainsString('placeholder="KD0"', $kuwaitiFilter[$state], $state);
-            $this->assertStringContainsString('placeholder="KD500"', $kuwaitiFilter[$state], $state);
+            $this->assertStringContainsString("placeholder=\"KD\u{A0}0\"", $kuwaitiFilter[$state], $state);
+            $this->assertStringContainsString("placeholder=\"KD\u{A0}500\"", $kuwaitiFilter[$state], $state);
         }
 
         $this->assertRenderedMinimumCarriesTheSignAndNotTheFloor();
@@ -606,9 +606,9 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $this->assertSame(100, $floorAsStored, 'the Saudi floor as stored, which the field would print if it carried the floor');
         $this->assertSame(350, $floorConverted, 'and converted for the web, which it would print under the web conversion');
 
-        $this->assertStringContainsString('placeholder="SAR0"', $filter, 'the minimum is the sign and the template\'s own literal zero');
-        $this->assertStringNotContainsString('placeholder="SAR' . $floorAsStored . '"', $filter);
-        $this->assertStringNotContainsString('placeholder="SAR' . $floorConverted . '"', $filter);
+        $this->assertStringContainsString("placeholder=\"SAR\u{A0}0\"", $filter, 'the minimum is the sign and the template\'s own literal zero');
+        $this->assertStringNotContainsString("placeholder=\"SAR\u{A0}{$floorAsStored}\"", $filter);
+        $this->assertStringNotContainsString("placeholder=\"SAR\u{A0}{$floorConverted}\"", $filter);
         $this->assertStringNotContainsString(
             'getProductMinUnitPriceRange',
             file_get_contents(resource_path('themes/default/web-views/products/partials/_filter-product-price.blade.php')),

@@ -185,8 +185,6 @@ $('.vendor-withdrawal-method-update').on('change', function () {
     const currentRequest = $(this)?.data('current-request');
     const container = $(this)?.data('container');
 
-    console.log(container)
-
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

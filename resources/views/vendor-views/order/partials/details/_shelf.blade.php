@@ -12,7 +12,7 @@
     $isPicked = $isStillInTheHouse && $physicalProduct;
     $toFind = 0;
 @endphp
-<section @class(['k-shelf k-pane k-night k-stage', 'is-gone' => !$isStillInTheHouse]) data-k-cut="top-end" @if ($isPicked) data-k-shelf="{{ $order['id'] }}" @endif aria-labelledby="k-shelf-name">
+<section @class(['k-shelf k-pane k-night k-stage', 'is-gone' => !$isStillInTheHouse]) @if ($isPicked) data-k-shelf="{{ $order['id'] }}" @endif aria-labelledby="k-shelf-name">
     <header class="k-shelf__head">
         <h2 id="k-shelf-name">{{ translate($isStillInTheHouse ? 'what_has_to_be_packed' : 'what_was_in_the_parcel') }}</h2>
         @if ($isPicked)<p>{{ translate('tick_what_you_found_it_is_only_for_your_eyes') }}</p>@endif
@@ -71,7 +71,7 @@
                 </p>
             @endif
             @if ($before)
-                <p @class(['k-shelf__time', 'is-late' => $sla['is_late']])>{{ translate($sla['is_late'] ? 'should_have_left_by' : 'leaves_before') }} <time class="k-num" datetime="{{ $before->toIso8601String() }}">{{ dateForItsReaders($before, $before->isToday() ? 'g:i A' : 'j M g:i A') }}</time></p>
+                <p @class(['k-shelf__time', 'is-late' => $sla['is_late']])>{{ translate($sla['is_late'] ? 'should_have_left_by' : 'leaves_before') }} <time class="k-num" datetime="{{ $before->toIso8601String() }}">{{ dateForItsReaders($before, $before->isToday() ? 'g:i A' : 'j M, g:i A') }}</time></p>
             @endif
             @if ($next)
                 <button type="button" class="k-shelf__next" data-k-status="{{ $next['status'] }}">

@@ -33,7 +33,7 @@
         <tr>
             <td>{{ translate('coupon_Discount') }}
                 @if (!in_array($order['coupon_code'], [0, NULL]))
-                    <small>{{ translate('expense_bearer_') }}: {{ translate(['inhouse' => 'the_platform', 'seller' => 'vendor', 'shared' => 'shared_by_the_platform_and_the_vendor'][$order['coupon_discount_bearer']] ?? $order['coupon_discount_bearer']) }}</small>
+                    <small>{{ trim(translate('expense_bearer_')) }}: {{ translate(['inhouse' => 'the_platform', 'seller' => 'vendor', 'shared' => 'shared_by_the_platform_and_the_vendor'][$order['coupon_discount_bearer']] ?? $order['coupon_discount_bearer']) }}</small>
                 @endif
             </td>
             <td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['couponDiscount']) }}</bdi></td>
@@ -47,7 +47,7 @@
         <tr>
             <td>{{ translate('shipping_fee') }}
                 @if($order['is_shipping_free'])
-                    <small>{{ translate('expense_bearer_') }}: {{ translate(['seller' => 'vendor', 'admin' => 'the_platform'][$order['free_delivery_bearer']] ?? $order['free_delivery_bearer']) }}</small>
+                    <small>{{ trim(translate('expense_bearer_')) }}: {{ translate(['seller' => 'vendor', 'admin' => 'the_platform'][$order['free_delivery_bearer']] ?? $order['free_delivery_bearer']) }}</small>
                 @endif
             </td>
             <td>{{ orderMoney(order: $order, amount: $sums['shippingTotal']) }}</td>

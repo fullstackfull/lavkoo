@@ -19,7 +19,7 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
     private const INVOICES = ['views/admin-views/order/invoice', 'views/vendor-views/order/invoice', 'themes/default/web-views/order/invoice'];
 
     private const LONE_PAGES = [
-        'web-views/marketing/unsubscribed', 'payment/myfatoorah-pending', 'payment/layouts/master', 'payment-methods/mtn-cash/payment',
+        'payment/myfatoorah-pending', 'payment/layouts/master', 'payment-methods/mtn-cash/payment',
     ];
 
     public function test_every_letter_is_written_in_the_lavkoo_frame(): void
@@ -114,13 +114,14 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
 
     public function test_the_tills_receipt_has_a_logo_that_can_be_read_and_keeps_numbers_from_left_to_right(): void
     {
-        $receipt = (string) file_get_contents(resource_path('views/admin-views/pos/order/invoice.blade.php'));
+        $receipt = (string) file_get_contents(resource_path('views/partials/till/_receipt.blade.php'));
 
         $this->assertStringContainsString("getWebConfig(name: 'company_web_logo')", $receipt);
         foreach (['company_phone', "customer['phone']", 'strtotime(', "['couponDiscount']"] as $figure) {
             $this->assertMatchesRegularExpression('/<span dir="ltr">-?\{\{[^}]*' . preg_quote($figure, '/') . '/', $receipt, $figure);
         }
-        $this->assertStringContainsString("@include('admin-views.pos.order.invoice', ['shopOfTheSale' => \$shop ?? null])", (string) file_get_contents(resource_path('views/vendor-views/pos/order/invoice.blade.php')), 'the till of a shop prints the same receipt');
+        $this->assertStringContainsString("@include('partials.till._receipt')", (string) file_get_contents(resource_path('views/admin-views/pos/order/invoice.blade.php')), 'the till of the platform prints the one receipt');
+        $this->assertStringContainsString("@include('partials.till._receipt', ['shopOfTheSale' => \$shop ?? null])", (string) file_get_contents(resource_path('views/vendor-views/pos/order/invoice.blade.php')), 'the till of a shop prints the same receipt');
     }
 
     public function test_an_arabic_paper_carries_the_shops_own_typeface(): void

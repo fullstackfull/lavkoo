@@ -50,11 +50,11 @@
             <span class="switcher">
                 @if(!$businessSetting['maintenance_mode'])
                     <input type="checkbox" id="maintenanceModeSwitch" data-status="off" class="switcher_input maintenance-mode-show"
-                           data-warning="{{ translate('do_you_want_to_turn_off_the_maintenance_mode') }}?"
+                           data-warning="{{ asked(translate('do_you_want_to_turn_off_the_maintenance_mode')) }}"
                            data-route="{{ route('admin.business-settings.maintenance-mode') }}">
                 @else
                     <input type="checkbox" id="maintenanceModeSwitch" data-status="on" class="switcher_input"
-                           data-warning="{{ translate('do_you_want_to_turn_off_the_maintenance_mode') }}?"
+                           data-warning="{{ asked(translate('do_you_want_to_turn_off_the_maintenance_mode')) }}"
                            data-route="{{ route('admin.business-settings.maintenance-mode') }}" checked>
                 @endif
                 <span class="switcher_control"></span>

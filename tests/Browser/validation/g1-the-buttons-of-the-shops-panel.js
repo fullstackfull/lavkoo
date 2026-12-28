@@ -334,7 +334,7 @@ const groups = {
     },
     till: async () => {
         const till = async (query = '') => { await go(page, `/vendor/pos${query}`); await pause(1200); };
-        const named = () => page.locator('.pos-product-item:visible').count();
+        const named = () => page.locator('.k-ledge:visible').count();
         const quantity = () => page.locator('.product-qty').first().inputValue().then(Number);
         const inStock = one("SELECT name FROM products WHERE added_by='seller' AND user_id=1 AND storefront_country='SA' AND request_status=1 AND status=1 AND current_stock>20 AND product_type='physical' AND variation='[]' LIMIT 1");
         const shelf = async () => {
@@ -363,7 +363,7 @@ const groups = {
             await pause(800);
             const after = await named();
 
-            return [after > 0 && after < before, (await page.locator('.pos-product-item:visible').first().textContent()).includes(inStock.slice(0, 12))];
+            return [after > 0 && after < before, (await page.locator('.k-ledge:visible').first().textContent()).includes(inStock.slice(0, 12))];
         });
         await step('FL-c80b24bcb0', 'the filter of the till keeps the products of the chosen category', true, async () => {
             await till();
@@ -374,7 +374,7 @@ const groups = {
             await chosen.evaluate((element) => element.click());
             await Promise.all([page.waitForNavigation(), page.locator('[data-feature="FL-c80b24bcb0"] button[type=submit]').click()]);
             await pause(800);
-            const ids = await page.locator('.pos-product-item').evaluateAll((items) => items.map((item) => item.dataset.id));
+            const ids = await page.locator('.k-ledge').evaluateAll((items) => items.map((item) => item.dataset.id));
 
             return ids.length > 0 && Number(one(`SELECT COUNT(*) FROM products WHERE id IN (${ids}) AND category_id<>${category}`)) === 0;
         });
@@ -662,7 +662,7 @@ const groups = {
             try {
                 const before = Number(one('SELECT COUNT(*) FROM discount_agreements WHERE seller_id=1'));
                 await go(page, '/vendor/platform-offers');
-                await page.locator('tr', { hasText: 'TICKOFFER' }).or(page.locator('tr', { hasText: 'Tick offer' })).first().locator('[data-feature="FM-a8945a7514"] button[value=refused]').click();
+                await page.locator('.k-letter', { hasText: 'TICKOFFER' }).first().locator('[data-feature="FM-a8945a7514"] button[value=refused]').click();
                 await pause(2500);
 
                 return Number(one('SELECT COUNT(*) FROM discount_agreements WHERE seller_id=1')) === before + 1 && agreements().decision === 'refused';

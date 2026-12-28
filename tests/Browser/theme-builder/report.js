@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { read, schema } = require('./lib');
+const { isSeen, read, schema } = require('./lib');
 
 const plan = schema();
 const PASSES = { desktop: 'On a wide screen', tablet: 'Own value for a tablet', mobile: 'Own value for a phone', dark: 'Own value in the dark palette', app: 'Own value for the app', motion: 'Motion', arrangements: 'Again in each arrangement', footer: 'Standing in the footer' };
@@ -72,6 +72,22 @@ list('idle', 'Settings no value of which changed anything:');
 const ofTheTeam = [...new Set(Object.values(judged).flatMap((one) => one.ofTheTeam))];
 if (ofTheTeam.length) say('', `${ofTheTeam.map((name) => `\`${name}\``).join(', ')}: the name of a card in the list of the editor. No shopper is meant to see it, and it is not counted as without effect.`);
 list('quiet', 'Settings that work, with single values that changed nothing on the test shop. Each is the value the component wears already there, or a bound its content does not reach:');
+
+/* A name, a class or a number that is written differently and drawn the same. What a section does with it is watched by behaviours.js; what a reader is told of a picture is never seen. */
+const watched = read('behaviours.json', {});
+const spoken = (key) => key.split('.').pop() === 'image_alt';
+const onlyWritten = new Map();
+plan.sections.forEach(({ type }) => {
+    const found = ['desktop', 'mobile', 'arrangements'].flatMap((pass) => effects[pass][type]?.settings || []);
+    [...new Set(found.map(({ key }) => key.split(' @')[0]))].forEach((key) => {
+        const tried = found.filter((one) => one.key.split(' @')[0] === key).map(({ changes }) => changes).filter((changes) => changes.length);
+        if (tried.length && !tried.some(isSeen) && !spoken(key)) onlyWritten.set(key, [...(onlyWritten.get(key) || []), type]);
+    });
+});
+const acts = Object.entries(watched).filter(([, one]) => one.acts);
+if (acts.length) say('', 'Settings that change what a section does, each watched at work with two values:', '', '| Setting | With one value | With another |', '| --- | --- | --- |', ...acts.map(([name, one]) => `| \`${name}\` | ${one.says} | ${one.then} |`));
+const left = [...onlyWritten].map(([key, types]) => [key, types.filter((type) => !watched[`${type}.${key}`]?.acts)]).filter(([, types]) => types.length);
+if (left.length) say('', 'Settings that are written into the page of these components and drawn the same, because the component has nothing such a setting could act on:', '', ...left.map(([key, types]) => `- \`${key}\`: ${types.map((type) => `\`${type}\``).join(', ')}`));
 
 const byHand = read('look-controls.json', null);
 const worn = Object.entries(read('look-effects.json', {}));

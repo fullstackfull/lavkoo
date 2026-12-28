@@ -22,10 +22,32 @@ final class InWords
     {
         return match (true) {
             $seconds > 0 && $seconds < 1 => self::took(milliseconds: $seconds * 1000),
-            $seconds < 90 => countOf(of: 'second', count: (int) round($seconds)),
-            $seconds < 5400 => countOf(of: 'minute', count: (int) round($seconds / 60)),
-            $seconds < 172800 => countOf(of: 'hour', count: (int) round($seconds / 3600)),
-            default => countOf(of: 'day', count: (int) round($seconds / 86400)),
+            $seconds < 90 => self::counted(of: 'second', count: (int) round($seconds)),
+            $seconds < 5400 => self::counted(of: 'minute', count: (int) round($seconds / 60)),
+            $seconds < 172800 => self::counted(of: 'hour', count: (int) round($seconds / 3600)),
+            default => self::counted(of: 'day', count: (int) round($seconds / 86400)),
+        };
+    }
+
+    /** How many of something, in a sentence: Arabic says one and two with a word and writes no figure beside them. */
+    public static function counted(string $of, int $count): string
+    {
+        return match ([$of, $count]) {
+            ['second', 1] => translate('one_second'),
+            ['second', 2] => translate('two_seconds'),
+            ['minute', 1] => translate('one_minute'),
+            ['minute', 2] => translate('two_minutes'),
+            ['hour', 1] => translate('one_hour'),
+            ['hour', 2] => translate('two_hours'),
+            ['day', 1] => translate('a_single_day'),
+            ['day', 2] => translate('two_days'),
+            ['time', 1] => self::small(word: 'one_time'),
+            ['time', 2] => translate('two_times'),
+            ['piece', 1] => translate('one_piece'),
+            ['piece', 2] => translate('two_pieces'),
+            ['order', 1] => translate('one_order'),
+            ['order', 2] => translate('two_orders'),
+            default => countOf(of: $of, count: $count),
         };
     }
 
@@ -61,8 +83,12 @@ final class InWords
         return $bytes === null ? null : self::kept(implode("\u{00A0}", self::weight(bytes: $bytes)));
     }
 
-    public static function figure(int|float $value): string
+    public static function figure(int|float|null $value): ?string
     {
+        if ($value === null) {
+            return null;
+        }
+
         return is_int($value) || floor($value) == $value ? number_format($value) : rtrim(rtrim(number_format($value, 2), '0'), '.');
     }
 
@@ -133,6 +159,22 @@ final class InWords
             $minutes < 60 => countOf(of: 'minute', count: $minutes),
             $minutes <= 1440 => countOf(of: 'hour', count: $minutes / 60),
             default => countOf(of: 'day', count: $minutes / 1440),
+        };
+    }
+
+    /** The chosen time as part of a sentence: "in the last 24 hours". @param  string  $range  one of the ranges SeriesReader knows */
+    public static function lately(string $range): string
+    {
+        return self::inTheLast(minutes: app(SeriesReader::class)->window(range: $range)['minutes']);
+    }
+
+    public static function inTheLast(int $minutes): string
+    {
+        return match (true) {
+            $minutes === 60 => translate('in_the_last_hour'),
+            $minutes < 60 => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'minute', count: $minutes)]),
+            $minutes <= 1440 => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'hour', count: $minutes / 60)]),
+            default => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'day', count: $minutes / 1440)]),
         };
     }
 

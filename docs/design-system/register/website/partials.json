@@ -3,45 +3,37 @@
         "name": "BlogSEOMetaContentData",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Words in the head of an article for search engines and for shared links; a reader never sees them."
     },
     "resources/themes/default/web-views/partials/_category-list-ajax.blade.php": {
         "name": "Partials: category list ajax",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What stands under a department as headings and lists of real links, for whoever asks for it by itself."
     },
     "resources/themes/default/web-views/partials/_feature-deal-product.blade.php": {
         "name": "Feature deal product",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
-    },
-    "resources/themes/default/web-views/partials/_order-edit-pay-due-bill-modal.blade.php": {
-        "name": "Order edit pay due bill modal",
-        "kind": "window",
-        "windows": [
-            "orderEditPayDueBill-{{ $order['id'] }}"
-        ],
-        "forms": [
-            "customer.customer-order-edit-pay-amount"
-        ],
-        "fields": 3,
-        "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "No page includes it and no address answers with it: the shelves of the theme draw the products of a featured deal."
     },
     "resources/themes/default/web-views/partials/_pay-offline-method-list-field.blade.php": {
         "name": "Pay offline method list field",
         "kind": "answer",
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The account to pay into reads like a paper with a button to copy each line and the sum at its foot; under it only what shows that the money was sent."
     },
     "resources/themes/default/web-views/partials/_productSEOMetaContentData.blade.php": {
         "name": "ProductSEOMetaContentData",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Words in the head of a product for search engines and for shared links; a reader never sees them."
     },
     "resources/themes/default/web-views/partials/_quick-view-data.blade.php": {
         "name": "Quick view data",
@@ -58,12 +50,14 @@
         "name": "RobotsMetaContentData",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Tells a search engine what it may read; a reader never sees it."
     },
     "resources/themes/default/web-views/partials/_search-result.blade.php": {
         "name": "Search result",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What the field of the header finds: products with picture, brand and price one goes to, everything for the word as the last line, and when nothing is found which words found nothing and the way to the departments."
     }
 }

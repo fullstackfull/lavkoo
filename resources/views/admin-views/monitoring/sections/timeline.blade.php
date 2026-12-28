@@ -1,20 +1,15 @@
-@include('admin-views.monitoring.actions._annotate', ['permissions' => $permissions])
-
 {{--
-    Timeline: everything that happened to this system, in the order it happened.
-
-    The axis is only worth reading if the page says what it can and cannot carry. Six of the eight
-    event types have a producer in this build; config and annotation have none anywhere in the code.
-    A page that drew all eight as one silent line would report a calm week where the truth is that
-    nobody is writing, so the legend states it per type and the banner states it once at the top.
-
-    The two tables underneath are a cross-check, not decoration. A release recorded in
-    monitoring_deployments whose event never reached the axis would simply be missing from the
-    timeline — indistinguishable from a week in which nothing shipped — so each row says whether it
-    is on the axis, and "not checked" is kept apart from "not there".
+    The strip of time: every kind of event has a thread, all threads share one clock, so what happened at the same hour stands one under the
+    other. Under the strip the same events as a diary, day by day, each a sentence. The threads name what they can carry: a thread on which
+    nothing stands is a different thing from one nobody can write on.
 --}}
-
 @php
+    use App\Services\Monitoring\AlarmsInWords;
+    use App\Services\Monitoring\EventLog;
+    use App\Services\Monitoring\EventsInWords;
+    use App\Services\Monitoring\InWords;
+    use App\Services\Monitoring\Support\StripOfTime;
+
     $window = $panel['window'];
     $filters = $panel['filters'];
     $axis = $panel['axis'];
@@ -23,504 +18,134 @@
     $deployments = $panel['deployments'];
     $incidents = $panel['incidents'];
 
-    $stateTitle = static fn (string $state) => match ($state) {
-        'failed' => translate('this_could_not_be_read'),
-        'not_configured' => translate('Not_Configured'),
-        'not_supported' => translate('not_supported'),
-        'permission_denied' => translate('permission_denied'),
-        'collector_offline' => translate('collector_offline'),
-        default => translate('no_data'),
-    };
-
-    $count = static fn ($value) => $value === null ? null : number_format((float) $value);
-
-    // Severity drives the tone of the row and of its pill. Both vocabularies are authored in
-    // EventLog, so an unrecognised stored value falls through to the neutral tone rather than
-    // being coloured by a match it does not belong to.
-    $eventTone = static fn (string $severity) => match ($severity) {
-        'critical' => 'mon-events__item--critical',
-        'warning' => 'mon-events__item--warning',
-        'success' => 'mon-events__item--success',
-        default => '',
-    };
-
-    $severityPill = static fn (string $severity) => match ($severity) {
-        'critical' => 'mon-pill--critical',
-        'warning' => 'mon-pill--warning',
-        'success' => 'mon-pill--success',
-        'info' => 'mon-pill--info',
-        default => 'mon-pill--unknown',
-    };
-
-    $statusPill = static fn (string $status) => match ($status) {
-        'success', 'resolved' => 'mon-pill--healthy',
-        'failed' => 'mon-pill--critical',
-        'open' => 'mon-pill--warning',
-        'investigating', 'monitoring' => 'mon-pill--running',
-        default => 'mon-pill--unknown',
-    };
-
-    $seconds = static fn ($value) => $value === null
-        ? null
-        : ((int) $value < 120 ? (int) $value . ' ' . translate('seconds') : number_format((int) $value / 60, 1) . ' ' . translate('minutes'));
-
-    // Filter state lives in the URL: a filtered axis is something people paste to each other while
-    // they are working out what broke.
-    $carried = array_filter([
-        'range' => $range,
-        'type' => $filters['type'],
-        'severity' => $filters['severity'],
-    ], static fn ($value) => $value !== null && $value !== '');
-
-    $linkTo = static fn (array $extra = []) => route(
-        'admin.monitoring.section',
-        array_merge(['section' => 'timeline'], $carried, $extra),
-    );
-
+    // What is chosen stands in the address: a strip of one kind is something people send each other while they look for what broke.
     $clearUrl = route('admin.monitoring.section', ['section' => 'timeline', 'range' => $range]);
+    $linkTo = fn (array $asked): string => route('admin.monitoring.section', array_filter(['section' => 'timeline', 'range' => $range, 'type' => $filters['type'], 'severity' => $filters['severity'], ...$asked]));
+    $strip = new StripOfTime(since: $window['since'], until: $window['until']);
+    $entries = collect($axis['days'] ?? [])->pluck('entries')->flatten(1);
+    $kinds = collect($legend['types'] ?? [])->pluck('type')->merge($entries->pluck('type'))->unique()->when($filters['type'], fn ($all) => $all->filter(fn (string $type) => $type === $filters['type']));
+    $rank = array_flip([EventLog::CRITICAL, EventLog::WARNING, EventLog::SUCCESS, EventLog::INFO]);
+
+    // What stands closer than a finger is one bead that says how many it holds.
+    $beads = $entries->groupBy('type')->map(fn ($ofKind) => $ofKind->groupBy(fn (array $entry) => (int) round($strip->at(moment: $entry['at']) / 1.4))->map(fn ($close) => [
+        'at' => round($close->avg(fn (array $entry) => $strip->at(moment: $entry['at'])), 2),
+        'count' => $close->count(),
+        'id' => $close->first()['id'],
+        'loud' => $close->sortBy(fn (array $entry) => $rank[$entry['severity']] ?? 9)->first()['severity'],
+        'said' => $close->take(4)->map(fn (array $entry) => EventsInWords::said(title: $entry['title']))->unique()->implode("\n"),
+        'when' => dateForItsReaders(date: $close->last()['at'], format: 'j M, H:i'),
+    ]));
+    $sameAs = fn (array $entry): string => implode('|', [$entry['type'], $entry['severity'], EventsInWords::said(title: $entry['title']), $entry['related_id']]);
+    $toIncident = fn (int $id): string => route('admin.monitoring.section', ['section' => 'incidents', 'range' => $range]) . '#k-case-' . $id;
+    $written = fn (?bool $isOnAxis): array => match ($isOnAxis) { true => ['text' => translate('yes')], false => ['text' => translate('it_is_missing_there'), 'tone' => 'warn'], null => ['text' => translate('not_measured_here')] };
 @endphp
+<x-k.area name="machine-watch" script />
 
-{{-- Said once, at the top, and detailed once, in the legend at the foot. Two of the eight types on
-     this axis have no producer anywhere in this build, and a reader who does not know that will
-     read their absence as evidence that nothing of that kind happened. --}}
-@if (!empty($legend['unproducible']))
-    <div class="mon-attention">
-        <div class="mon-attention__item mon-attention__item--info">
-            <x-k.icon name="info" :size="16" />
-            <span class="mon-attention__body">
-                <strong>
-                    {{ $legend['produced_count'] }} {{ translate('of') }} {{ $legend['total_count'] }}
-                    {{ translate('event_types_on_this_axis_have_a_producer_in_this_build') }}
-                </strong>
-                <small>
-                    {{ translate('these_have_none_so_their_absence_is_not_evidence_that_none_occurred') }}:
-                    @foreach ($legend['unproducible'] as $type)
-                        <code>{{ translate($type) }}</code>{{ $loop->last ? '' : ',' }}
-                    @endforeach
-                </small>
-                <small>{{ translate('every_other_type_is_written_at_the_moment_the_thing_happened_by_the_producer_that_knew_about_it_see_the_legend_at_the_foot_of_this_page') }}</small>
-            </span>
-        </div>
-    </div>
-@endif
-
-{{-- A type this build does not name, sitting on the axis. Either somebody wrote it by hand or a
-     producer was added after this page was; both are worth saying out loud rather than dropping. --}}
-@if (!empty($legend['foreign_types']))
-    <div class="mon-attention">
-        <div class="mon-attention__item mon-attention__item--warning">
-            <x-k.icon name="alert" :size="16" />
-            <span class="mon-attention__body">
-                <strong>{{ translate('this_window_holds_event_types_this_page_does_not_recognise') }}</strong>
-                <small>
-                    @foreach ($legend['foreign_types'] as $type)
-                        <code>{{ $type }}</code>{{ $loop->last ? '' : ',' }}
-                    @endforeach
-                </small>
-                <small>{{ translate('they_are_drawn_on_the_axis_untranslated_rather_than_hidden') }}</small>
-            </span>
-        </div>
-    </div>
-@endif
-
-<x-k.card :padded="false">
-    <form method="get" class="k-view__toolbar">
-        <input type="hidden" name="range" value="{{ $range }}">
-
-        <div class="k-view__toolbar-grow">
-            <select name="type" class="k-select" aria-label="{{ translate('event_type') }}">
-                <option value="">{{ translate('any_type') }}</option>
-                @foreach ($filters['types'] as $type)
-                    <option value="{{ $type }}" @selected($filters['type'] === $type)>
-                        {{ translate($type) }}@if ($counts['known']) ({{ number_format($counts['by_type'][$type] ?? 0) }})@endif
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="k-view__toolbar-grow">
-            <select name="severity" class="k-select" aria-label="{{ translate('severity') }}">
-                <option value="">{{ translate('any_severity') }}</option>
-                @foreach ($filters['severities'] as $severity)
-                    <option value="{{ $severity }}" @selected($filters['severity'] === $severity)>
-                        {{ translate($severity) }}@if ($counts['known']) ({{ number_format($counts['by_severity'][$severity] ?? 0) }})@endif
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="k-row">
-            <x-k.button type="submit" variant="primary" size="sm" icon="filter">{{ translate('apply') }}</x-k.button>
-            <x-k.button :href="$clearUrl" variant="ghost" size="sm">{{ translate('clear') }}</x-k.button>
-        </div>
-
-        <p class="mon-note" style="margin-block-end:0">
-            @if ($counts['known'])
-                {{-- A count of zero here was taken, not assumed, which is why it is printed. --}}
-                {{ $count($counts['total']) }} {{ translate('events_recorded_in_this_window') }}
-                — {{ $window['since'] }} → {{ $window['until'] }} ({{ $window['timezone'] }}).
-            @else
-                {{ translate('how_many_events_this_window_holds_could_not_be_read') }}: {{ $counts['note'] }}
-            @endif
-            @if (!empty($counts['truncated']))
-                {{ translate('more_type_and_severity_combinations_exist_in_this_window_than_this_page_counts_so_the_totals_are_a_floor_not_a_sum') }}.
-            @endif
-        </p>
-    </form>
-</x-k.card>
-
-{{-- The axis itself, newest first, cut into days. The date heading is what makes "what else
-     happened around then" readable, which is the question this page is opened with. --}}
-<x-k.card :title="translate('the_axis')">
-    @if ($axis['state'] === 'ok' && !empty($axis['days']))
-        @foreach ($axis['days'] as $day)
-            <h3 class="mon-heading">
-                {{ $day['date'] !== '' ? $day['date'] : translate('undated') }}
-                @if ($day['is_today'])
-                    <span class="mon-pill mon-pill--info">{{ translate('today') }}</span>
-                @endif
-                <span class="mon-metric__note">{{ $day['count'] }} {{ translate('entries') }}</span>
-            </h3>
-
-            <ul class="mon-events">
-                @foreach ($day['entries'] as $entry)
-                    <li class="mon-events__item {{ $eventTone($entry['severity']) }}">
-                        <span class="mon-events__time k-num">{{ $entry['time'] ?? $entry['at'] ?? '—' }}</span>
-                        <span class="mon-events__type">
-                            {{-- Only a type this build authored may be translated: translate() writes
-                                 an unseen key into the language file, so one stored value it does not
-                                 recognise would mint a language key per row. --}}
-                            {{ $entry['type_known'] ? translate($entry['type']) : $entry['type'] }}
-                        </span>
-                        <span>
-                            <span class="mon-pill {{ $severityPill($entry['severity']) }}">
-                                {{ $entry['severity_known'] ? translate($entry['severity']) : $entry['severity'] }}
-                            </span>
-                            {{ $entry['title'] }}
-
-                            @if ($entry['description'])
-                                <small class="mon-metric__note" style="display:block">{{ $entry['description'] }}</small>
-                            @endif
-
-                            @if (!empty($entry['context']))
-                                <small class="mon-metric__note" style="display:block">
-                                    @foreach ($entry['context'] as $pair)
-                                        <code>{{ $pair['key'] }}</code>:
-                                        @if ($pair['value'] === null)
-                                            <span class="mon-metric__state">{{ translate('not_recorded') }}</span>
-                                        @elseif (is_bool($pair['value']))
-                                            {{ $pair['value'] ? translate('yes') : translate('no') }}
-                                        @else
-                                            {{ $pair['value'] }}
-                                        @endif
-                                        {{ $loop->last ? '' : '·' }}
-                                    @endforeach
-                                    @if ($entry['context_truncated'])
-                                        — {{ translate('the_stored_context_holds_more_keys_than_are_drawn_here') }}
-                                    @endif
-                                </small>
-                            @endif
-
-                            @if ($entry['key'] || $entry['related_table'])
-                                <small class="mon-metric__source" style="display:block">
-                                    @if ($entry['key'])<code>{{ $entry['key'] }}</code>@endif
-                                    @if ($entry['related_table'])
-                                        <code>{{ $entry['related_table'] }} #{{ $entry['related_id'] }}</code>
-                                    @endif
-                                </small>
-                            @endif
-                        </span>
-                    </li>
-                @endforeach
-            </ul>
-        @endforeach
-
-        <p class="mon-note">
-            {{ $axis['entries'] }}
-            @if ($axis['truncated'])
-                {{ translate('most_recent_entries_this_window_holds_more_than_are_drawn') }}
-            @else
-                {{ translate('entries_recorded_in_this_window') }}
-            @endif
-            — {{ $window['since'] }} → {{ $window['until'] }} ({{ $window['timezone'] }}).
-            {{ translate('each_entry_was_written_when_the_thing_happened_nothing_on_this_page_is_measured_now') }}.
-        </p>
-    @else
-        <x-k.empty icon="clock" :title="$stateTitle($axis['state'])" :text="$axis['note'] ?? ''" />
-
-        @if ($filters['active'])
-            <p class="mon-note">
-                {{ translate('the_axis_is_filtered') }}:
-                @if ($filters['type'])<code>{{ translate($filters['type']) }}</code>@endif
-                @if ($filters['severity'])<code>{{ translate($filters['severity']) }}</code>@endif
-                — <a href="{{ $clearUrl }}">{{ translate('show_every_type_and_severity') }}</a>
+<section class="k-lanes k-pane k-night k-stage" aria-labelledby="k-lanes-title" data-k-named>
+    <header>
+        <div>
+            <h2 id="k-lanes-title">{{ strtr(translate('what_happened_:lately'), [':lately' => lcfirst(InWords::lately(range: $range))]) }}</h2>
+            <p>
+                @if ($counts['known']){{ strtr(translate('events_written_down_:count'), [':count' => InWords::figure(value: $counts['total'])]) }}@if (!empty($counts['truncated'])) {{ translate('or_more') }}@endif @else{{ translate('how_many_there_are_could_not_be_read') }}@endif
+                @if ($filters['active'])<a href="{{ $clearUrl }}">{{ translate('show_everything') }}</a>@endif
             </p>
-        @endif
-
-        @if (!empty($axis['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $axis['remedy'] }}</code>
-            </details>
-        @endif
-
-        @if ($axis['newest_ever'])
-            <p class="mon-note">
-                {{ translate('the_newest_entry_anywhere_on_this_axis') }}: {{ $axis['newest_ever'] }} ({{ $window['timezone'] }}).
-            </p>
-        @endif
-    @endif
-</x-k.card>
-
-{{-- Laid against the axis rather than merged into it. The cross-check is the value: a release the
-     axis never heard about is a hole in the timeline, and only this table can see it. --}}
-<x-k.card :title="translate('releases_in_this_window')">
-    @if ($deployments['state'] === 'ok' && !empty($deployments['rows']))
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('deployed_at') }}</th>
-                    <th>{{ translate('release') }}</th>
-                    <th>{{ translate('environment') }}</th>
-                    <th>{{ translate('deployed_by') }}</th>
-                    <th>{{ translate('status') }}</th>
-                    <th class="k-table__num">{{ translate('duration') }}</th>
-                    <th class="k-table__num">{{ translate('migrations') }}</th>
-                    <th>{{ translate('on_the_axis') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($deployments['rows'] as $deployment)
-                    <tr>
-                        <td class="k-num">{{ $deployment['deployed_at'] ?? '—' }}</td>
-                        <td>
-                            <code>{{ $deployment['release'] ?? '—' }}</code>
-                            @if ($deployment['branch'])
-                                <small class="mon-metric__note" style="display:block"><code>{{ $deployment['branch'] }}</code></small>
-                            @endif
-                            @if ($deployment['notes'])
-                                <small class="mon-metric__note" style="display:block">{{ $deployment['notes'] }}</small>
-                            @endif
-                        </td>
-                        <td>{{ $deployment['environment'] ?? '—' }}</td>
-                        <td>{{ $deployment['deployed_by'] ?? '—' }}</td>
-                        <td>
-                            <span class="mon-pill {{ $statusPill($deployment['status']) }}">
-                                {{ $deployment['status_known'] ? translate($deployment['status']) : $deployment['status'] }}
-                            </span>
-                        </td>
-                        <td class="k-table__num k-num">{{ $seconds($deployment['duration_seconds']) ?? '—' }}</td>
-                        <td class="k-table__num k-num">{{ $count($deployment['migrations_run']) ?? '—' }}</td>
-                        <td>
-                            @if ($deployment['on_axis'] === true)
-                                <span class="mon-pill mon-pill--healthy">{{ translate('recorded') }}</span>
-                            @elseif ($deployment['on_axis'] === false)
-                                {{-- Measured, not assumed: the lookup ran and found no entry pointing
-                                     at this row, so the axis is short one release. --}}
-                                <span class="mon-pill mon-pill--warning">{{ translate('missing') }}</span>
-                            @else
-                                <span class="mon-metric__state">{{ translate('not_checked') }}</span>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
         </div>
-
-        <p class="mon-note">
-            {{ translate('read_from') }} <code>{{ $deployments['source'] }}</code>.
-            @if ($deployments['on_axis_known'])
-                @if ($deployments['missing_from_axis'] > 0)
-                    {{ $deployments['missing_from_axis'] }}
-                    {{ translate('of_these_releases_have_no_entry_on_the_axis_the_deploy_happened_and_the_timeline_was_not_told') }}.
-                @else
-                    {{ translate('every_release_listed_here_also_has_an_entry_on_the_axis') }}.
-                @endif
-            @else
-                {{ translate('whether_these_releases_reached_the_axis_could_not_be_checked') }}.
-            @endif
-            @if ($deployments['truncated'])
-                {{ translate('this_window_holds_more_releases_than_are_listed') }}.
-            @endif
-        </p>
-    @else
-        <x-k.empty icon="settings" :title="$stateTitle($deployments['state'])" :text="$deployments['note'] ?? ''" />
-        @if (!empty($deployments['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $deployments['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-</x-k.card>
-
-<x-k.card :title="translate('incidents_that_started_in_this_window')">
-    @if ($incidents['state'] === 'ok' && !empty($incidents['rows']))
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('started') }}</th>
-                    <th>{{ translate('reference') }}</th>
-                    <th>{{ translate('title') }}</th>
-                    <th>{{ translate('severity') }}</th>
-                    <th>{{ translate('status') }}</th>
-                    <th>{{ translate('detected') }}</th>
-                    <th>{{ translate('resolved') }}</th>
-                    <th>{{ translate('on_the_axis') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($incidents['rows'] as $incident)
-                    <tr>
-                        <td class="k-num">{{ $incident['started_at'] ?? '—' }}</td>
-                        <td><code>{{ $incident['reference'] ?? '—' }}</code></td>
-                        <td>{{ $incident['title'] ?? '—' }}</td>
-                        <td>
-                            <span class="mon-pill {{ $severityPill($incident['severity']) }}">
-                                {{ $incident['severity_known'] ? translate($incident['severity']) : $incident['severity'] }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="mon-pill {{ $statusPill($incident['status']) }}">
-                                {{ $incident['status_known'] ? translate($incident['status']) : $incident['status'] }}
-                            </span>
-                        </td>
-                        <td class="k-num">{{ $incident['detected_at'] ?? '—' }}</td>
-                        <td class="k-num">
-                            @if ($incident['resolved'])
-                                {{ $incident['resolved_at'] }}
-                            @else
-                                <span class="mon-metric__state">{{ translate('still_open') }}</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if ($incident['on_axis'] === true)
-                                <span class="mon-pill mon-pill--healthy">{{ translate('recorded') }}</span>
-                            @elseif ($incident['on_axis'] === false)
-                                <span class="mon-pill mon-pill--warning">{{ translate('missing') }}</span>
-                            @else
-                                <span class="mon-metric__state">{{ translate('not_checked') }}</span>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <p class="mon-note">
-            {{ translate('read_from') }} <code>{{ $incidents['source'] }}</code>.
-            {{ translate('detected_is_when_a_rule_fired_started_is_when_the_metric_first_left_its_range_the_gap_between_them_is_the_time_to_detect') }}.
-            @if ($incidents['on_axis_known'] && $incidents['missing_from_axis'] > 0)
-                {{ $incidents['missing_from_axis'] }}
-                {{ translate('of_these_incidents_have_no_entry_on_the_axis') }}.
-            @endif
-            @if ($incidents['truncated'])
-                {{ translate('this_window_holds_more_incidents_than_are_listed') }}.
-            @endif
-        </p>
-    @else
-        <x-k.empty icon="alert" :title="$stateTitle($incidents['state'])" :text="$incidents['note'] ?? ''" />
-        @if (!empty($incidents['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $incidents['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-</x-k.card>
-
-{{-- The key to the whole page. Without it a type with no producer and a type with nothing to say
-     draw the same blank, and those are opposite facts. --}}
-<x-k.card :title="translate('what_this_axis_can_carry')">
-    <div class="k-table-wrap">
-        <table class="k-table k-table--compact">
-            <thead>
-            <tr>
-                <th>{{ translate('type') }}</th>
-                <th>{{ translate('recorded_by') }}</th>
-                <th class="k-table__num">{{ translate('in_this_window') }}</th>
-                <th>{{ translate('last_recorded') }}</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach ($legend['types'] as $type)
-                <tr class="{{ $type['produced'] ? '' : 'mon-row--muted' }}">
-                    <td>
-                        <span class="mon-events__type">{{ translate($type['type']) }}</span>
-                        @if ($type['selected'])
-                            <span class="mon-pill mon-pill--info">{{ translate('filtered_to_this') }}</span>
+        @if ($permissions->canEditSettings())<button type="button" class="k-btn k-btn--secondary" data-bs-toggle="modal" data-bs-target="#k-note"><x-k.icon name="edit" :size="16" />{{ translate('write_onto_the_strip') }}</button>@endif
+    </header>
+    <div class="k-lanes__strip">
+        <div class="k-lanes__hours" aria-hidden="true">@foreach ($strip->marks(count: 7) as $mark)<i style="--k-at: {{ $mark['at'] }}%"><span>{{ dateForItsReaders(date: $mark['moment'], format: $mark['format']) }}</span></i>@endforeach</div>
+        <ol>
+            @foreach ($kinds as $kind)
+                <li @unless (isset($beads[$kind])) data-empty @endunless>
+                    <a class="k-lanes__name" href="{{ $linkTo(['type' => $filters['type'] === $kind ? null : $kind]) }}" @if ($filters['type'] === $kind) aria-current="true" @endif><x-k.icon :name="EventsInWords::icon(kind: $kind)" :size="17" /><span>{{ EventsInWords::kind(kind: $kind) }}</span>@if ($counts['known'])<b class="k-num">{{ InWords::figure(value: $filters['severity'] ? $entries->where('type', $kind)->count() : ($counts['by_type'][$kind] ?? 0)) }}</b>@endif</a>
+                    <div class="k-lanes__line">
+                        @if ($kind === EventLog::INCIDENT)
+                            @foreach ($incidents['rows'] ?? [] as $incident)<u aria-hidden="true" data-loud="{{ $incident['severity'] }}" @unless ($incident['resolved']) data-goes-on @endunless style="--k-at: {{ $strip->at(moment: $incident['started_at']) }}%; --k-long: {{ $strip->length(from: $incident['started_at'], to: $incident['resolved_at']) }}%"></u>@endforeach
                         @endif
-                        <small class="mon-metric__note" style="display:block">{{ $type['note'] }}</small>
-                        @if ($type['remedy'])
-                            <details class="mon-metric__remedy">
-                                <summary>{{ translate('how_to_enable_this') }}</summary>
-                                <code>{{ $type['remedy'] }}</code>
-                            </details>
-                        @endif
-                    </td>
-                    <td>
-                        @if ($type['produced'])
-                            <code>{{ $type['producer'] }}</code>
-                        @else
-                            {{-- Not "no data": no code in this build writes this type, which is not
-                                 something a setting can turn on and not something an empty window
-                                 could ever prove. --}}
-                            <span class="mon-metric__state">{{ translate('nothing_in_this_build_produces_this') }}</span>
-                        @endif
-                    </td>
-                    <td class="k-table__num k-num">
-                        @if ($type['in_window_known'])
-                            {{ $count($type['in_window']) }}
-                        @else
-                            <span class="mon-metric__state">{{ translate('could_not_be_read') }}</span>
-                        @endif
-                    </td>
-                    <td class="k-num">
-                        @if ($type['last_seen_at'])
-                            {{ $type['last_seen_at'] }}
-                        @elseif ($type['last_seen_known'])
-                            {{-- The lookup ran across the whole retained axis and found none. --}}
-                            <span class="mon-metric__state">{{ translate('never_recorded') }}</span>
-                        @else
-                            <span class="mon-metric__state">{{ translate('could_not_be_read') }}</span>
-                        @endif
-                    </td>
-                </tr>
+                        @foreach ($beads[$kind] ?? [] as $bead)
+                            <a href="#k-event-{{ $bead['id'] }}" data-loud="{{ $bead['loud'] }}" style="--k-at: {{ $bead['at'] }}%; --k-many: {{ min(4, round(log($bead['count'], 2), 1)) }}" data-k-tip="{{ $bead['when'] }}&#10;{{ $bead['said'] }}" aria-label="{{ $bead['when'] }}, {{ $bead['said'] }}">@if ($bead['count'] > 1)<span class="k-num">{{ $bead['count'] }}</span>@endif</a>
+                        @endforeach
+                    </div>
+                </li>
             @endforeach
-            </tbody>
-        </table>
+        </ol>
     </div>
+</section>
 
-    <p class="mon-note">
-        {{ translate('the_producer_column_is_read_from_the_code_not_from_the_table') }}
-        (<code>App\Services\Monitoring\EventLog</code>) —
-        {{ translate('a_type_with_a_producer_and_nothing_in_the_window_is_a_measured_zero_a_type_without_one_can_never_have_anything') }}.
-        {{ translate('last_recorded_is_searched_across_the_whole_retained_axis_not_only_this_window') }}.
-    </p>
-</x-k.card>
+<nav class="k-diary-levels" aria-label="{{ translate('how_it_was') }}">
+    <a href="{{ $linkTo(['severity' => null]) }}" @if ($filters['severity'] === null) aria-current="true" @endif>{{ translate('however_it_was') }}</a>
+    @foreach ($filters['severities'] as $severity)<a href="{{ $linkTo(['severity' => $severity]) }}" data-loud="{{ $severity }}" @if ($filters['severity'] === $severity) aria-current="true" @endif><i aria-hidden="true"></i>{{ EventsInWords::loudness(severity: $severity) }}@if ($counts['known']) <span class="k-num">{{ InWords::figure(value: $counts['by_severity'][$severity] ?? 0) }}</span>@endif</a>@endforeach
+</nav>
 
-{{-- Normally empty. A reading this page draws nowhere is indistinguishable from one nobody ever
-     took, so it is named rather than dropped. --}}
-@if (!empty($panel['unrendered']))
-    <p class="mon-note">
-        {{ translate('the_collector_also_returned_readings_this_page_does_not_draw') }}:
-        @foreach ($panel['unrendered'] as $reading)
-            <code>{{ $reading['metric'] }}</code> ({{ translate($reading['state']) }}){{ $loop->last ? '' : ',' }}
+@if ($axis['state'] === 'ok' && !empty($axis['days']))
+    @php $number = 0; @endphp
+    <div class="k-days">
+        @foreach ($axis['days'] as $day)
+            <section @if ($number >= 30) data-k-later hidden @endif>
+                <h2 class="k-title">{{ $day['date'] === '' ? translate('without_a_date') : ($day['is_today'] ? translate('Today') : dateForItsReaders(date: $day['date'], format: 'l j F')) }}<small class="k-num">{{ InWords::figure(value: $day['count']) }}</small></h2>
+                <ol>
+                    {{-- The same event right after itself is one line that says how often: ten equal lines hide the one between them. --}}
+                    @foreach (collect($day['entries'])->values()->chunkWhile(fn (array $entry, int $key, $before) => $sameAs($entry) === $sameAs($before->last())) as $alike)
+                        @include('admin-views.monitoring.partials._event', ['entry' => $alike->first(), 'again' => $alike->slice(1), 'isLater' => ++$number > 30])
+                    @endforeach
+                </ol>
+            </section>
         @endforeach
-    </p>
+        @if ($number > 30)<button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-show-later>{{ strtr(translate('show_the_others_:count'), [':count' => $number - 30]) }}</button>@endif
+        @if ($axis['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif
+    </div>
+@else
+    <x-mon.missing :state="$axis['state']" :title="$filters['active'] ? translate('nothing_here_is_like_what_you_asked_for') : translate('nothing_was_written_down_in_this_time')" :note="$axis['note'] ?? null" :remedy="$axis['remedy'] ?? null">
+        @if ($axis['newest_ever'])<p>{{ strtr(translate('the_last_event_was_:time'), [':time' => dateForItsReaders(date: $axis['newest_ever'], format: 'j M Y, H:i')]) }}</p>@endif
+    </x-mon.missing>
 @endif
+@include('admin-views.monitoring.actions._annotate', ['permissions' => $permissions])
 
-<p class="mon-note">
-    {{ translate('every_entry_is_read_from') }} <code>monitoring_events</code>,
-    {{ translate('written_by') }} <code>App\Services\Monitoring\EventLog</code>
-    {{ translate('from_the_seams_where_each_thing_happens_the_two_tables_above_are_read_from') }}
-    <code>monitoring_deployments</code> {{ translate('and') }} <code>monitoring_incidents</code>.
-    {{ translate('the_axis_is_pruned_after') }} {{ $panel['retention_days'] }} {{ translate('days') }}
-    (<code>monitoring.retention.incident_days</code>),
-    {{ translate('so_an_entry_older_than_that_was_deleted_which_is_not_the_same_as_never_written') }}.
-    {{ translate('timestamps_are_shown_in') }} {{ $window['timezone'] }}.
-</p>
+<div class="k-mr-folds">
+    <x-mon.fold :title="translate('versions_put_in_place_in_this_time')" :said="count($deployments['rows'] ?? [])">
+        @if ($deployments['state'] === 'ok' && !empty($deployments['rows']))
+            <x-mon.table :columns="[translate('the_version'), translate('at_what_time'), translate('where'), translate('by_whom'), translate('how_it_went'), translate('how_long_it_took'), translate('changes_of_the_database'), translate('is_it_on_the_strip')]"
+                :rows="collect($deployments['rows'])->map(fn (array $row) => [
+                    ['text' => $row['release'] ?? '—', 'small' => collect([$row['branch'], $row['notes']])->filter()->implode(' ')], dateForItsReaders(date: $row['deployed_at'], format: 'j M, H:i'), $row['environment'], $row['deployed_by'],
+                    $row['status'] === 'success' ? translate('it_went_well') : ['text' => $row['status'] === 'failed' ? translate('it_failed') : $row['status'], 'tone' => 'warn'],
+                    $row['duration_seconds'] === null ? null : InWords::lasting(seconds: $row['duration_seconds']), InWords::figure(value: $row['migrations_run']), $written($row['on_axis']),
+                ])->all()" />
+            @if (!$deployments['on_axis_known'])<p class="k-mr-lead">{{ translate('whether_they_stand_on_the_strip_could_not_be_read') }}</p>@elseif ($deployments['missing_from_axis'] > 0)<p class="k-mr-lead">{{ strtr(translate('missing_on_the_strip_:count'), [':count' => $deployments['missing_from_axis']]) }}</p>@endif
+            @if ($deployments['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif
+        @else
+            <x-mon.missing :state="$deployments['state']" :title="translate('no_version_was_reported_in_this_time')" :note="$deployments['note'] ?? null" :remedy="$deployments['remedy'] ?? null" />
+        @endif
+    </x-mon.fold>
+    <x-mon.fold :title="translate('incidents_that_began_in_this_time')" :said="count($incidents['rows'] ?? [])">
+        @if ($incidents['state'] === 'ok' && !empty($incidents['rows']))
+            <x-mon.table :columns="[translate('the_incident'), translate('it_began'), translate('it_was_noticed'), translate('it_was_over'), translate('how_grave'), translate('is_it_on_the_strip')]"
+                :rows="collect($incidents['rows'])->map(fn (array $row) => [
+                    ['text' => AlarmsInWords::title(title: $row['title'] ?? '')[0], 'small' => strtr(translate('incident_:number'), [':number' => $row['id']])], dateForItsReaders(date: $row['started_at'], format: 'j M, H:i'), dateForItsReaders(date: $row['detected_at'], format: 'j M, H:i'),
+                    $row['resolved'] ? dateForItsReaders(date: $row['resolved_at'], format: 'j M, H:i') : translate('it_still_goes_on'),
+                    ['text' => EventsInWords::loudness(severity: $row['severity']), 'tone' => $row['severity'] === 'critical' ? 'bad' : null], $written($row['on_axis']),
+                ])->all()" />
+            @if ($incidents['on_axis_known'] && $incidents['missing_from_axis'] > 0)<p class="k-mr-lead">{{ strtr(translate('missing_on_the_strip_:count'), [':count' => $incidents['missing_from_axis']]) }}</p>@endif
+            @if ($incidents['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif
+        @else
+            <x-mon.missing :state="$incidents['state']" :title="translate('no_incident_began_in_this_time')" :note="$incidents['note'] ?? null" :remedy="$incidents['remedy'] ?? null" />
+        @endif
+    </x-mon.fold>
+    <x-mon.fold :title="translate('who_writes_onto_each_thread')" :lead="strtr(translate('what_is_older_than_:time_is_taken_off_the_strip'), [':time' => InWords::counted(of: 'day', count: (int) $panel['retention_days'])])" :tone="empty($legend['foreign_types']) && empty($legend['unproducible']) ? null : 'warn'">
+        <ul class="k-calm">
+            @foreach ($legend['types'] as $type)
+                <li>
+                    <b>{{ EventsInWords::kind(kind: $type['type']) }}</b>
+                    <span>
+                        @if (!$type['produced']){{ translate('nothing_in_this_shop_writes_onto_it') }}
+                        @elseif ($type['last_seen_at']){{ strtr(translate('last_written_:time'), [':time' => dateForItsReaders(date: $type['last_seen_at'], format: 'j M Y, H:i')]) }}
+                        @elseif ($type['last_seen_known']){{ translate('nothing_was_ever_written_onto_it') }}
+                        @else{{ translate('it_could_not_be_read') }}@endif
+                        <x-mon.server-says :note="$type['note']" :remedy="$type['remedy']" :source="$type['producer']" />
+                    </span>
+                </li>
+            @endforeach
+            @foreach ($legend['foreign_types'] ?? [] as $type)<li><b dir="ltr">{{ $type }}</b><span>{{ translate('this_page_does_not_know_this_kind_and_shows_it_as_it_is') }}</span></li>@endforeach
+        </ul>
+    </x-mon.fold>
+    @include('admin-views.monitoring.partials._unrendered')
+</div>

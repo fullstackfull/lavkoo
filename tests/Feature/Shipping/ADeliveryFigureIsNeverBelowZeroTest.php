@@ -230,6 +230,14 @@ class ADeliveryFigureIsNeverBelowZeroTest extends TestCase
         );
     }
 
+    public function test_the_platform_is_told_to_write_the_figure_it_left_out_and_not_that_it_is_no_number(): void
+    {
+        $said = fn (string $cost): string => AdminShippingMethod::create(uri: '/', method: 'POST', parameters: ['cost' => $cost])->messages()['cost.numeric'];
+
+        $this->assertSame(translate('shipping_cost_is_required'), $said(''));
+        $this->assertSame(translate('the_cost_must_be_a_number'), $said('ten'));
+    }
+
     /**
      * What the two panels did with a word, and why the operator met a 500 rather than a message: the figure reaches
      * `currencyConverter(float|null $amount = 0, ...)`, and a word is a TypeError there. A TypeError is an `Error` and not an `Exception`,

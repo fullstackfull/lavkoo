@@ -1,232 +1,95 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate('profile_Settings'))
+@php($isAboutThePassword = request('tab') === 'password')
+
+@section('title', $isAboutThePassword ? translate('my_password') : translate('my_card'))
 
 @section('content')
+    <x-k.area name="team" script />
     <div class="content container-fluid">
-        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3 mb-sm-20">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('Profile_Information') }}
-            </h1>
-
-            <a class="btn btn-primary px-3" href="{{ route('vendor.dashboard.index') }}">
-                <i class="fi fi-rr-home"></i>
-                <span class="d-none d-md-block">{{ translate('dashboard') }}</span>
-            </a>
-        </div>
-
-        <x-k.way>
-            <x-k.way-to :href="route('vendor.profile.update', ['id' => $vendor->id])" :open="empty(request('tab')) || request('tab') != 'password'"><i class="fi fi-sr-user-gear"></i> {{ translate('basic_Information') }}</x-k.way-to>
-            <x-k.way-to :href="route('vendor.profile.update', ['id' => $vendor->id, 'tab' => 'password'])" :open="!(empty(request('tab')) || request('tab') != 'password')"><i class="fi fi-rr-lock"></i> {{ translate('password') }}</x-k.way-to>
+        <x-k.page-header :title="$isAboutThePassword ? translate('my_password') : translate('my_card')"
+                         :subtitle="$isAboutThePassword ? translate('choose_one_that_you_use_nowhere_else') : translate('so_those_who_work_with_you_know_you')"
+                         :back="route('vendor.dashboard.index')" :backLabel="translate('dashboard')" />
+        <x-k.way :label="translate('profile_Settings')">
+            <x-k.way-to :href="route('vendor.profile.update', ['id' => $vendor->id])" :open="!$isAboutThePassword"><x-k.icon name="user" :size="17" />{{ translate('my_card') }}</x-k.way-to>
+            <x-k.way-to :href="route('vendor.profile.update', ['id' => $vendor->id, 'tab' => 'password'])" :open="$isAboutThePassword"><x-k.icon name="key" :size="17" />{{ translate('my_password') }}</x-k.way-to>
         </x-k.way>
 
-        <div class="row">
-            @if(empty(request('tab')) || request('tab') != 'password')
-                <div class="col-lg-12">
-                    <form action="{{ route('vendor.profile.update', [$vendor->id]) }}" method="post"
-                          enctype="multipart/form-data" id="update-profile-form"  class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
-                        @csrf
-                        <div class="card mb-3 mb-lg-5" id="general-div">
-                            <div class="profile-cover">
-                                @php($banner = dynamicAsset(path: 'public/assets/back-end/img/media/admin-profile-bg.png'))
-                                <div class="profile-cover-img-wrapper profile-bg" style="background-image: url({{ $banner }})"></div>
-                            </div>
-                            <div
-                                class="avatar avatar-xxl avatar-circle avatar-border-lg avatar-uploader profile-cover-avatar"
-                            >
-                                <img id="viewer"    class="avatar-img"
-                                     src="{{ getStorageImages(path:$vendor->image_full_url, type:'backend-profile') }}"
-                                     alt="{{ translate('image') }}">
-                                <label class="change-profile-image-icon" for="custom-file-upload">
-                                    <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/add-photo.png') }}" alt="">
-                                </label>
-                            </div>
-
-                            <div class="card-header">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div><img src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/user-1.svg') }}" alt=""></div>
-                                    <h4 class="card-title m-0 fs-16">{{translate('basic_Information')}}</h4>
-                                </div>
-                            </div>
-                            <div class="card-body">
-
-                                <div class="row">
-
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <label for="firstNameLabel" class="input-label mb-0">
-                                                {{translate('first_Name')}}
-                                                <span class="text-danger px-1">*</span>
-                                            </label>
-                                            <span class="input-label-secondary cursor-pointer p-1 ms-1 d-inline-flex align-items-center" data-toggle="tooltip" data-placement="auto" tabindex="0" role="button" aria-label="{{ translate('info') }}" title="" data-original-title="{{ translate('this_will_be_displayed_as_your_profile_name') }}">
-                                            <img alt="" width="16" src="{{dynamicAsset(path: 'public/assets/back-end/img/info-circle.svg') }}" alt="">
-                                        </span>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <div class="input-group input-group-sm-down-break">
-                                                <input type="text" class="form-control" name="f_name" id="firstNameLabel"
-                                                       placeholder="{{ translate('ex') }}: {{ translate('ABC') }}" aria-label=" {{ translate('ABC') }}"
-                                                       value="{{ $vendor->f_name }}">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <label for="lastNameLabel" class="input-label mb-0">
-                                                {{translate('last_Name')}}
-                                                <span class="text-danger px-1">*</span>
-                                            </label>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <div class="input-group input-group-sm-down-break">
-                                                <input type="text" class="form-control" name="l_name" id="lastNameLabel"
-                                                       placeholder="{{ translate('ex') }}: {{ translate('ABC') }}" aria-label=" {{ translate('ABC') }}"
-                                                       value="{{ $vendor->l_name }}">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <label for="phoneLabel" class="input-label mb-0">
-                                                {{translate('phone_Number')}}
-                                            </label>
-                                        </div>
-
-                                        <div class="mb-3">
-                                            <input class="form-control form-control-user phone-input-with-country-picker"
-                                                   type="tel" id="phoneLabel" value="{{ $vendor->phone ?? old('phone')}}"
-                                                   name="phone"
-                                                   placeholder="{{ translate('ex') }}: {{ translate('123456789') }}" required>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <label for="newEmailLabel" class="input-label mb-0">
-                                                {{translate('email')}}
-                                                <span class="text-danger px-1">*</span>
-                                            </label>
-
-                                            <span class="input-label-secondary cursor-pointer p-1 ms-1 d-inline-flex align-items-center" data-toggle="tooltip" data-placement="auto" tabindex="0" role="button" aria-label="{{ translate('info') }}" title="" data-original-title="{{ translate('you_can_login_to_your_panel_by_using_this_email') }}">
-                                            <img alt="" width="16" src="{{dynamicAsset(path: 'public/assets/back-end/img/info-circle.svg') }}" alt="">
-                                        </span>
-                                        </div>
-                                        <div class="mb-3 disabled">
-                                            <input type="email" class="form-control" name="email" id="newEmailLabel"
-                                                   value="{{$vendor->email}}" readonly
-                                                   placeholder="{{ translate('ex') }}: {{ 'admin@admin.com' }}">
-                                        </div>
-                                    </div>
-
-                                </div>
-
-                                <div class="d-none" id="select-img">
-                                    <input type="file" data-picture="person" name="image" id="custom-file-upload" class="custom-file-input image-input"
-                                           data-image-id="viewer"
-                                           data-max-size="{{ getFileUploadMaxSize() }}"
-                                           data-required-msg="{{ translate('profile_image_is_required') }}"
-                                           accept="{{ getFileUploadFormats(skip: '.svg') }}">
-                                </div>
-                                <x-media-guide for="person" />
-                                <div class="d-flex justify-content-end">
-                                    <button type="button" data-form-id="update-profile-form" data-message="{{ translate('want_to_update_vendor_info').'?'}}" class="btn btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            @else
-                <div class="col-lg-12">
-                    <div id="password-div" class="card mb-3 mb-lg-5">
-                        <div class="card-header">
-                            <div class="d-flex align-items-center gap-3">
-                                <div><img
-                                        src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/password-lock.svg') }}"
-                                        alt=""></div>
-                                <h4 class="card-title m-0 fs-16">{{ translate('change_password') }}</h4>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <form id="update-password-form" action="{{ route('vendor.profile.update',[auth('seller')->id()]) }}" method="POST"
-                                  enctype="multipart/form-data">
-                                @method('PATCH')
-                                @csrf
-
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <label for="newPassword" class="input-label mb-0">
-                                                {{translate('new_password')}}
-                                                <span class="text-danger px-1">*</span>
-                                            </label>
-                                            <span class="input-label-secondary cursor-pointer p-1 ms-1 d-inline-flex align-items-center" data-toggle="tooltip" data-placement="auto" tabindex="0" role="button" aria-label="{{ translate('info') }}" title="" data-original-title="{{translate('The_password_must_be_at_least_8_characters_long_and_contain_at_least_one_uppercase_letter').','.translate('_one_lowercase_letter').','.translate('_one_digit_').','.translate('_one_special_character').','.translate('_and_no_spaces').'.'}}">
-                                            <img alt="" width="16" src="{{dynamicAsset(path: 'public/assets/back-end/img/info-circle.svg') }}" alt="">
-                                        </span>
-                                        </div>
-                                        <div class="">
-                                            <div class="input-group input-group-merge">
-                                                <input type="password" class="js-toggle-password form-control password-check" id="newPassword"
-                                                       autocomplete="off" name="password" required minlength="8" placeholder="{{ translate('enter_new_password') }}"
-                                                       data-hs-toggle-password-options='{
-                                                         "target": "#changePassTarget",
-                                                        "defaultClass": "tio-hidden-outlined",
-                                                        "showClass": "tio-visible-outlined",
-                                                        "classChangeTarget": "#changePassIcon"
-                                                }'>
-                                                <div id="changePassTarget" class="input-group-append">
-                                                    <a class="input-group-text" href="javascript:">
-                                                        <i id="changePassIcon" class="tio-visible-outlined"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                            <span class="text-danger pt-1 min-h-20 d-block password-error"></span>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <label for="confirmNewPasswordLabel" class="input-label mb-1">
-                                                {{translate('confirm_password')}}
-                                                <span class="text-danger px-1">*</span>
-                                            </label>
-                                        </div>
-                                        <div class="">
-                                            <div class="mb-3">
-                                                <div class="input-group input-group-merge">
-                                                    <input type="password" class="js-toggle-password form-control"
-                                                           name="confirm_password" required id="confirmNewPasswordLabel"
-                                                           placeholder="{{ translate('enter_confirm_password') }}"
-                                                           autocomplete="off"
-                                                           data-hs-toggle-password-options='{
-                                                         "target": "#changeConfirmPassTarget",
-                                                        "defaultClass": "tio-hidden-outlined",
-                                                        "showClass": "tio-visible-outlined",
-                                                        "classChangeTarget": "#changeConfirmPassIcon"
-                                                }'>
-                                                    <div id="changeConfirmPassTarget" class="input-group-append">
-                                                        <a class="input-group-text" href="javascript:">
-                                                            <i id="changeConfirmPassIcon" class="tio-visible-outlined"></i>
-                                                        </a>
-                                                    </div>
-                                                </div>
-                                                <span class="text-danger confirm-password-error"></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="d-flex justify-content-end">
-                                    <button type="button" data-form-id="update-password-form" data-message="{{ translate('want_to_update_vendor_password').'?'}}" class="btn btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}" >{{ translate('save_Changes') }}</button>
-                                </div>
-                            </form>
-                        </div>
+        @if(empty(request('tab')) || request('tab') != 'password')
+            <div class="k-mine k-mine--beside" data-k-bench>
+                <div class="k-pane k-night k-mine__stage">
+                    <div class="k-mycard">
+                        <span class="k-mycard__face" aria-hidden="true"><x-k.icon name="user" :size="30" /><img data-k-mirror-picture="image" @if ($vendor->image) src="{{ getStorageImages(path: $vendor->image_full_url, type: 'backend-profile') }}" @else hidden @endif alt=""></span>
+                        <img class="k-mycard__mark" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') }}" alt="">
+                        <p><b><bdi><span data-k-mirror="f_name">{{ $vendor->f_name }}</span> <span data-k-mirror="l_name">{{ $vendor->l_name }}</span></bdi></b><span dir="auto">{{ $vendor->shop?->name }}</span></p>
+                        <p class="k-mycard__reach"><bdi dir="ltr" data-k-mirror="phone"></bdi><bdi dir="ltr" data-k-mirror="email"></bdi></p>
                     </div>
                 </div>
-            @endif
-
-        </div>
+                <form action="{{ route('vendor.profile.update', [$vendor->id]) }}" method="post" enctype="multipart/form-data" id="update-profile-form"
+                      class="k-pane k-mine__form form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate" data-k-first-what-is-wrong>
+                    @csrf
+                    <div class="k-newcomer">
+                        <x-k.field class="k-who__face" :label="translate('photo')" for="custom-file-upload">
+                            <x-k.drop round for="custom-file-upload" :src="$vendor->image ? getStorageImages(path:$vendor->image_full_url, type:'backend-profile') : null">
+                                <input type="file" data-picture="person" name="image" id="custom-file-upload" class="upload-file__input single_file_input"
+                                       data-max-size="{{ getFileUploadMaxSize() }}" data-required-msg="{{ translate('profile_image_is_required') }}" accept="{{ getFileUploadFormats(skip: '.svg') }}">
+                            </x-k.drop>
+                            <x-media-guide for="person" />
+                        </x-k.field>
+                        <div class="k-who__lines">
+                            <x-k.field :label="translate('first_Name')" for="firstNameLabel" required>
+                                <input type="text" class="form-control" name="f_name" id="firstNameLabel" value="{{ $vendor->f_name }}" autocomplete="given-name" dir="auto" data-required-msg="{{ translate('write_your_name') }}" required>
+                            </x-k.field>
+                            <x-k.field :label="translate('last_Name')" for="lastNameLabel" required>
+                                <input type="text" class="form-control" name="l_name" id="lastNameLabel" value="{{ $vendor->l_name }}" autocomplete="family-name" dir="auto" data-required-msg="{{ translate('write_your_name') }}" required>
+                            </x-k.field>
+                            <x-k.field class="k-who__whole" :label="translate('phone_Number')" for="phoneLabel" required>
+                                <input class="form-control form-control-user phone-input-with-country-picker" type="tel" id="phoneLabel" value="{{ $vendor->phone ?? old('phone')}}" name="phone" placeholder="5xxxxxxxx" data-required-msg="{{ translate('write_your_phone_number') }}" required>
+                            </x-k.field>
+                            <x-k.field class="k-who__whole" :label="translate('email')" for="newEmailLabel" :hint="translate('you_can_login_to_your_panel_by_using_this_email')">
+                                <input type="email" class="form-control" name="email" id="newEmailLabel" dir="ltr" value="{{$vendor->email}}" readonly>
+                            </x-k.field>
+                        </div>
+                    </div>
+                    <x-k.save>
+                        <button type="button" data-form-id="update-profile-form" data-message="{{ asked(translate('want_to_update_vendor_info')) }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
+                    </x-k.save>
+                </form>
+            </div>
+        @else
+            <form id="update-password-form" class="k-mine k-mine--key" action="{{ route('vendor.profile.update',[auth('seller')->id()]) }}" method="POST" enctype="multipart/form-data" data-k-first-what-is-wrong>
+                @method('PATCH')
+                @csrf
+                <div class="k-pane k-night k-mine__stage" aria-hidden="true">
+                    <div class="k-mydoor">
+                        <span class="k-mydoor__room"><img src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') }}" alt=""></span>
+                        <span class="k-mydoor__leaf"><i></i></span>
+                    </div>
+                </div>
+                <div id="password-div" class="k-pane k-mine__form">
+                    <div class="k-who__lines">
+                        <x-k.field :label="translate('new_password')" for="newPassword" required>
+                            <div class="input-group" dir="ltr">
+                                <input type="password" class="js-toggle-password form-control password-check" id="newPassword" autocomplete="new-password" name="password" required minlength="8" data-required-msg="{{ translate('password_field_is_required') }}"
+                                       data-hs-toggle-password-options='{"target": "#changePassTarget", "defaultClass": "is-hidden", "showClass": "is-shown", "classChangeTarget": "#changePassTarget"}'>
+                                <div id="changePassTarget" class="input-group-append"><a class="k-round k-round--small" href="javascript:" aria-label="{{ translate('show_password') }}"><x-k.icon name="eye" :size="17" /></a></div>
+                            </div>
+                        </x-k.field>
+                        <x-k.field :label="translate('write_it_once_more')" for="confirmNewPasswordLabel" required>
+                            <div class="input-group" dir="ltr">
+                                <input type="password" class="js-toggle-password form-control" id="confirmNewPasswordLabel" autocomplete="new-password" name="confirm_password" required minlength="8" data-required-msg="{{ translate('confirm_password_field_is_required') }}"
+                                       data-hs-toggle-password-options='{"target": "#changeConfirmPassTarget", "defaultClass": "is-hidden", "showClass": "is-shown", "classChangeTarget": "#changeConfirmPassTarget"}'>
+                                <div id="changeConfirmPassTarget" class="input-group-append"><a class="k-round k-round--small" href="javascript:" aria-label="{{ translate('show_password') }}"><x-k.icon name="eye" :size="17" /></a></div>
+                            </div>
+                        </x-k.field>
+                    </div>
+                    @include('admin-views.employee.partials._key')
+                    <div class="k-mine__foot">
+                        <p>{{ translate('you_need_the_new_one_from_the_next_sign_in') }}</p>
+                        <button type="button" data-form-id="update-password-form" data-message="{{ asked(translate('want_to_update_vendor_password')) }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
+                    </div>
+                </div>
+            </form>
+        @endif
     </div>
 @endsection

@@ -22,9 +22,7 @@ body.lk .lk-door__go { margin-top: 4px; .lk-btn { min-height: 54px; } .lk-door__
 body.lk .lk-door__other { margin: 18px 0 0; color: var(--lk-second-ink); text-align: center; a { margin-inline-start: 6px; } }
 body.lk .lk-door__or { display: flex; align-items: center; gap: 16px; margin: 22px 0 16px; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); &::before, &::after { content: ""; flex: 1; height: 1px; background: var(--lk-hair-strong); } }
 body.lk .lk-door__elsewhere { display: grid; gap: 10px; .lk-btn { min-height: 52px; img { width: 22px; height: 22px; object-fit: contain; } } }
-body.lk .lk-door .lk-field__box { flex-wrap: wrap; > .iti { width: 100%; } > button.lk-door__eye { top: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--lk-muted-text); cursor: pointer; &:hover { color: var(--lk-text); background: var(--lk-fill); } .lk-icon + .lk-icon, &[aria-pressed="true"] .lk-icon { display: none; } &[aria-pressed="true"] .lk-icon + .lk-icon { display: block; } } > input:has(~ .lk-door__eye) { padding-inline-end: 52px; } }
 
-body.lk .lk-door .lk-field input.is-invalid:focus { border-color: var(--lk-primary); }
 
 // The code, in its places. It is written from left to right in every language.
 body.lk .lk-door__code { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(6px, 2vw, 12px); direction: ltr; }
@@ -35,25 +33,27 @@ body.lk .lk-door__done { display: grid; justify-items: start; gap: 18px; margin-
 
 // ---- the gate ---------------------------------------------------------------------------------------------------------------------------------------------------
 body.lk .lk-gate { --light: calc(.34 + .66 * var(--open, 0)); --night-ink: color-mix(in srgb, var(--lk-lamp-ink) 45%, black); position: absolute; inset-block-end: 0; left: 50%; width: 0; height: 0;
-  > * { position: absolute; bottom: calc(36 * var(--u)); } svg { max-width: none; overflow: visible; }
+  > * { position: absolute; bottom: calc(36 * var(--u)); } > :is(.lk-gate__land, .lk-gate__path) { bottom: 0; } svg { max-width: none; overflow: visible; }
   &__glow { left: calc(-188 * var(--u)); width: calc(376 * var(--u)); height: calc(376 * var(--u)); margin-bottom: calc(-111 * var(--u)); border-radius: 50%; background: radial-gradient(circle, var(--lk-sand-bright), transparent 68%); opacity: calc(var(--light) * .5); }
-  &__land { left: calc(-720 * var(--u)); width: calc(1440 * var(--u)); height: calc(296 * var(--u)); &#{&} { bottom: 0; } }
+  &__land { left: calc(-720 * var(--u)); width: calc(1440 * var(--u)); height: calc(296 * var(--u)); }
   &__hill, &__dark { fill: var(--night-ink); } &__ground { fill: var(--night-ink); opacity: .5; } &__lit { stroke: var(--lk-sand-bright); stroke-width: 1.4; stroke-opacity: calc(var(--light) * .7); }
-  &__path { left: calc(-148 * var(--u)); width: calc(296 * var(--u)); height: calc(36 * var(--u)); &#{&} { bottom: 0; } background: linear-gradient(var(--lk-sand-bright), transparent); clip-path: polygon(29.7% 0, 70.3% 0, calc(75% + 25% * var(--open, 0)) 100%, calc(25% - 25% * var(--open, 0)) 100%); opacity: calc(.1 + .4 * var(--light)); }
+  &__path { left: calc(-148 * var(--u)); width: calc(296 * var(--u)); height: calc(36 * var(--u)); background: linear-gradient(var(--lk-sand-bright), transparent); clip-path: polygon(29.7% 0, 70.3% 0, calc(75% + 25% * var(--open, 0)) 100%, calc(25% - 25% * var(--open, 0)) 100%); opacity: calc(.1 + .4 * var(--light)); }
   &__wall { left: calc(-74 * var(--u)); width: calc(148 * var(--u)); height: calc(186 * var(--u)); path { fill: var(--night-ink); stroke: var(--lk-sand); stroke-width: 1.6; } }
   &__through { left: calc(-60 * var(--u)); width: calc(120 * var(--u)); height: calc(172 * var(--u)); border-radius: calc(60 * var(--u)) calc(60 * var(--u)) 0 0; background: linear-gradient(var(--lk-sand), var(--lk-sand-bright)); opacity: var(--light); }
   &__leaf { width: calc(60 * var(--u)); height: calc(172 * var(--u)); stroke: var(--lk-sand); stroke-linecap: round;
     &.is-start { left: calc(-60 * var(--u)); transform-origin: 0 100%; transform: perspective(calc(417 * var(--u))) rotateY(calc(66deg * var(--open, 0))); } &.is-end { left: 0; transform-origin: 100% 100%; transform: perspective(calc(417 * var(--u))) rotateY(calc(-66deg * var(--open, 0))) translateX(-100%) scaleX(-1); } }
   &__pane { fill: var(--night-ink); fill-opacity: .42; stroke: none; } &__board { fill: var(--night-ink); fill-opacity: .92; stroke: none; }
-  .lk-gate__object { left: calc(64 * var(--u)); bottom: calc(6 * var(--u)); width: calc(112 * var(--u)) !important; max-width: none; height: auto !important; } }
-html[dir="rtl"] body.lk .lk-gate .lk-gate__object { left: calc(-176 * var(--u)); }
+  // It hangs on the rings, and falls away as the gate opens.
+  .lk-gate__object { left: calc(-29 * var(--u)); bottom: calc((58 - 26 * var(--open, 0)) * var(--u)); width: calc(58 * var(--u)) !important; max-width: none; height: auto !important; opacity: calc(1.5 - 2.4 * var(--open, 0)); rotate: calc(14deg * var(--open, 0)); } }
 
 @media (min-width: 576px) { body.lk .lk-door__pair { grid-template-columns: 1fr 1fr; gap: 18px 14px; } }
 @media (min-width: 576px) and (max-width: 991.98px) { body.lk .lk-door__sheet { width: min(var(--sheet), 100% - 40px); margin: 0 auto 48px; padding: 32px 36px 36px; border-radius: 28px; box-shadow: inset 0 1px 0 var(--lk-sand-bright), var(--lk-shadow-2); } }
 @media (min-width: 992px) {
-  body.lk .lk-door { --u: 2.35px; --night: 610px; --room: max(32px, calc(50vw - var(--lk-container) / 2)); min-height: calc(var(--lk-top, 0px) + var(--night) + 48px); padding: calc(var(--lk-top, 0px) + 44px) var(--room) 64px; }
-  body.lk .lk-door__night { border-radius: 0 0 var(--lk-r-glass) var(--lk-r-glass); }
+  body.lk .lk-door { --u: 2.35px; --night: 610px; --room: max(32px, calc(50vw - var(--lk-container) / 2)); min-height: calc(var(--lk-top, 0px) + var(--night)); margin-bottom: clamp(48px, 5vw, 80px); padding: calc(var(--lk-top, 0px) + 44px) var(--room) 56px; }
+  // The night is as long as the sheet in it, and the garden stays in sight beside a long one.
+  body.lk .lk-door__night { height: auto; bottom: 0; border-radius: 0 0 var(--lk-r-glass) var(--lk-r-glass); overflow: clip; }
   body.lk .lk-door__sheet { width: var(--sheet); padding: 38px 44px 40px; border-radius: var(--lk-r-glass); box-shadow: inset 0 1px 0 var(--lk-sand-bright), 0 40px 80px -40px rgb(3 17 11 / .7); }
-  body.lk .lk-door__garden { inset-inline-start: calc(var(--room) + var(--sheet)); }
-  body.lk .lk-door.is-wide { --u: 2px; }
+  body.lk .lk-door__garden { inset: auto; position: sticky; top: 0; height: min(100vh, calc(var(--lk-top, 0px) + var(--night))); margin-inline-start: calc(var(--room) + var(--sheet));
+    &::after { content: ""; position: absolute; top: 100%; left: -100vw; width: 200vw; height: 200vh; background: color-mix(in srgb, var(--lk-lamp-ink) 45%, black); opacity: .905; } }
+  body.lk .lk-door.is-wide { --u: 2px; } body.lk .lk-door[data-lk-open] .lk-door__sheet { margin-top: 120px; }
 }

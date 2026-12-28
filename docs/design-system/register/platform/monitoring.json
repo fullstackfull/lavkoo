@@ -11,20 +11,23 @@
     "resources/views/admin-views/monitoring/sections/alerts.blade.php": {
         "name": "Alerts",
         "kind": "answer",
+        "windows": [
+            "k-rule"
+        ],
         "forms": [
             "admin.monitoring.actions.alert-rule"
         ],
-        "tables": 4,
         "fields": 14,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The alert rules as bells on a beam: what rings has swung out and is lit, a silenced one is only an outline; each bell is one sentence, a ruler with its limits and its reading"
     },
     "resources/views/admin-views/monitoring/sections/android.blade.php": {
         "name": "Android",
         "kind": "answer",
-        "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The app on its own telephone, the version most people carry on the screen, beside it how often it was opened, crashed and froze; what the shop counts and what the app tells are kept apart"
     },
     "resources/views/admin-views/monitoring/sections/apis.blade.php": {
         "name": "Apis",
@@ -43,14 +46,18 @@
     "resources/views/admin-views/monitoring/sections/backups.blade.php": {
         "name": "Backups",
         "kind": "answer",
+        "windows": [
+            "k-copy",
+            "k-tried"
+        ],
         "forms": [
             "admin.monitoring.actions.backups.recorded",
             "admin.monitoring.actions.backups.restore-tested"
         ],
-        "tables": 2,
         "fields": 8,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A shelf of the last sixteen copies whatever the time chosen, as high as each weighs, sealed when somebody brought it back"
     },
     "resources/views/admin-views/monitoring/sections/database.blade.php": {
         "name": "Database",
@@ -62,20 +69,23 @@
     "resources/views/admin-views/monitoring/sections/deployments.blade.php": {
         "name": "Deployments",
         "kind": "answer",
+        "windows": [
+            "k-version"
+        ],
         "forms": [
             "admin.monitoring.actions.deployments.recorded"
         ],
-        "tables": 2,
         "fields": 5,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The versions as rings on a chain with the one that runs lit at its head; a version nobody reported hangs loose, and each ring opens to what it brought and which faults came with it"
     },
     "resources/views/admin-views/monitoring/sections/energy.blade.php": {
         "name": "Energy",
         "kind": "answer",
-        "tables": 8,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The electricity meter of the house with drums and a turning wheel, a stamp across the glass when the figure is only a guess, and thermometers for the parts that answer"
     },
     "resources/views/admin-views/monitoring/sections/errors.blade.php": {
         "name": "Errors",
@@ -95,39 +105,39 @@
             "admin.monitoring.actions.incident",
             "to its own address"
         ],
-        "tables": 3,
         "fields": 6,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An incident is a tale with its hours: the gravest is told on the stage (began, noticed, taken, what was behind it, over), a trouble that came again is one line with its times inside, and what began lies as one thread for each trouble"
     },
     "resources/views/admin-views/monitoring/sections/integrations.blade.php": {
         "name": "Integrations",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
-        "tables": 4,
         "fields": 1,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The services whose answers are written down hang as ivory plates beside the door with the last answer they gave; those nobody listens to stand once together, sorted by the lamp that says whether they are switched on"
     },
     "resources/views/admin-views/monitoring/sections/inventory.blade.php": {
         "name": "Inventory",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
-        "tables": 4,
         "fields": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Book and shelf hang on a pair of scales that tips when products disagree, beside the last movements by kind; every disagreement unfolds with advice and its products"
     },
     "resources/views/admin-views/monitoring/sections/ios.blade.php": {
         "name": "Ios",
         "kind": "answer",
-        "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The iPhone app on its own telephone with version, openings and crashes; an app that has not reported shows a dark screen and says so instead of a zero"
     },
     "resources/views/admin-views/monitoring/sections/live.blade.php": {
         "name": "Live",
@@ -158,12 +168,12 @@
         "name": "Orders",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
-        "tables": 3,
         "fields": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The road from the order to the door with a heap on every stop, what left the road beside it, and the orders that contradict themselves, the money of each currency on its own"
     },
     "resources/views/admin-views/monitoring/sections/overview.blade.php": {
         "name": "Overview",
@@ -175,9 +185,9 @@
     "resources/views/admin-views/monitoring/sections/payments.blade.php": {
         "name": "Payments",
         "kind": "answer",
-        "tables": 6,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The money's road of tried, answered and booked with a lane for every way of paying, and under it where the books of the money disagree, each with what to do"
     },
     "resources/views/admin-views/monitoring/sections/queues.blade.php": {
         "name": "Queues",
@@ -223,9 +233,9 @@
     "resources/views/admin-views/monitoring/sections/security.blade.php": {
         "name": "Security",
         "kind": "answer",
-        "tables": 7,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four doors with the knocks over them: without a key, with a key that does not fit, with an old form, too often; a door nobody could count stands without a number, and below it is told what the hands inside did"
     },
     "resources/views/admin-views/monitoring/sections/server.blade.php": {
         "name": "Server",
@@ -240,17 +250,17 @@
         "forms": [
             "admin.monitoring.actions.settings"
         ],
-        "tables": 3,
-        "fields": 1,
-        "old look": 8,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A ruler for every measurement with the marks it warns from and calls danger, which move as one writes; how long everything is remembered as bars, and the electricity; what the server decides is folded"
     },
     "resources/views/admin-views/monitoring/sections/sla.blade.php": {
         "name": "Sla",
         "kind": "answer",
-        "tables": 6,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The last year as a wall with one stone for each day: whole, cracked, broken or missing because nobody looked; above it how long the shop was there, below it part by part against its aim"
     },
     "resources/views/admin-views/monitoring/sections/storage.blade.php": {
         "name": "Storage",
@@ -262,26 +272,31 @@
     "resources/views/admin-views/monitoring/sections/synthetics.blade.php": {
         "name": "Synthetics",
         "kind": "answer",
+        "windows": [
+            "k-stop"
+        ],
         "forms": [
             "admin.monitoring.actions.synthetics.add",
             "admin.monitoring.actions.synthetics.remove"
         ],
-        "tables": 5,
         "fields": 5,
-        "old look": 17,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An automatic visitor on a path of stones joined by his footprints: each stone says how often the page opened, the cracked red one is where he stumbled, and a stop is added and taken away here"
     },
     "resources/views/admin-views/monitoring/sections/timeline.blade.php": {
         "name": "Timeline",
         "kind": "answer",
-        "forms": [
-            "admin.monitoring.actions.annotate",
-            "to its own address"
+        "windows": [
+            "k-note"
         ],
-        "tables": 3,
-        "fields": 6,
-        "old look": 7,
-        "state": "waits"
+        "forms": [
+            "admin.monitoring.actions.annotate"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One strip with a thread for every kind of event under one clock, beads that gather what stands close, incidents as bars, and under it the same events as a diary of sentences"
     },
     "resources/views/admin-views/monitoring/sections/traces.blade.php": {
         "name": "Traces",

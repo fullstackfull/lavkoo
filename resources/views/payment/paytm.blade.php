@@ -2,8 +2,8 @@
 
 @section('content')
     <div class="lk-card">
-        <div class="lk-wait" role="status"></div>
-        <h1>{{ translate('please_do_not_refresh_this_page') }}</h1>
+        @include('payment.layouts._on-the-way', ['provider' => 'Paytm', 'payment' => $data])
+        <p class="lk-later"><button type="submit" form="form" class="lk-button lk-button--quiet">{{ translate('go_on_if_nothing_happens') }}</button></p>
     </div>
 
     <form method="post" action="<?php echo \Illuminate\Support\Facades\Config::get('paytm_config.PAYTM_TXN_URL') ?>" id="form">

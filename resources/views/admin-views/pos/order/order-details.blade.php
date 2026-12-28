@@ -209,12 +209,12 @@
     @endif
 @endif
 
-<span id="message-status-title-text" data-named="{{ translate('shall_the_status_of_the_order_become') }}" data-text="{{ translate('are_you_sure_change_this') }}"></span>
+<span id="message-status-title-text" data-named="{{ translate('shall_the_status_of_the_order_become') }}" data-text="{{ asked(translate('are_you_sure_change_this')) }}"></span>
 <span id="message-status-subtitle-text" data-text="{{ translate('you_will_not_be_able_to_revert_this') }}!"></span>
 <span id="message-status-confirm-text" data-text="{{ translate('yes_change_it') }}!"></span>
 <span id="message-status-cancel-text" data-text="{{ translate('cancel') }}"></span>
 <span id="message-status-success-text" data-text="{{ translate('status_change_successfully') }}"></span>
-<span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') . '.' }}" data-message="{{ translate('you_want_to_change_this_payment_status') . '?' }}"></span>
+<span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') . '.' }}" data-message="{{ asked(translate('you_want_to_change_this_payment_status')) }}"></span>
 <span id="order-status-url" data-url="{{ route('admin.orders.status') }}"></span>
 @include('admin-views.order.partials._why-this-order-is-cancelled')
 <span id="payment-status-url" data-url="{{ route('admin.orders.payment-status') }}"></span>

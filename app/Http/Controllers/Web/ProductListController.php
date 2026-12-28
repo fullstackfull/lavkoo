@@ -334,7 +334,7 @@ class ProductListController extends Controller
             'search_category_value' => $request['search_category_value'],
             'product_name' => $request['product_name'],
             'page' => $request['page'] ?? 1,
-        ];
+        ] + array_filter($request->only(keys: ['brand_ids', 'category_ids', 'sub_category_ids', 'sub_sub_category_ids', 'author_ids', 'publishing_house_ids', 'ratings']));
     }
 
     public function getFlashDealsView(Request $request, $id): View|RedirectResponse|JsonResponse

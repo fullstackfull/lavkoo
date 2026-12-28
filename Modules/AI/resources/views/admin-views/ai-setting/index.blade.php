@@ -24,10 +24,8 @@
                         <span class="switcher">
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" {{ $isOn ? 'checked' : '' }} name="status" id="ai-status-id"
                                    data-modal-type="input-change"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-off.png') }}"
-                                   data-on-title="{{ translate('Do_you_want_to_activate_AI_feature').'?'}}"
-                                   data-off-title="{{ translate('Do_you_want_to_deactivate_AI_feature').'?'}}"
+                                   data-on-title="{{ asked(translate('Do_you_want_to_activate_AI_feature'))}}"
+                                   data-off-title="{{ asked(translate('Do_you_want_to_deactivate_AI_feature'))}}"
                                    data-on-message="<p>{{ translate('Enabling this will activate AI features in admin, vendor panel, and vendor app') }}</p>"
                                    data-off-message="<p>{{ translate('Disabling this will hide AI features from admin, vendor panel, and vendor app') }}</p>"
                                    data-on-button-text="{{ translate('Activate') }}"

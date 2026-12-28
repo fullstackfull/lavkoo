@@ -53,6 +53,7 @@
                                 <x-k.choice value="0">{{ translate('it_is_off') }}</x-k.choice>
                             </x-k.choose>
                             <p class="k-field__hint">{{ translate('on_the_shop_now') }}: {{ $enforced ? translate('enforced') : translate('not_enforced') }}</p>
+                            <p class="k-note"><x-k.icon name="alert" :size="18" /> {{ translate('no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on') }}</p>
                         </x-k.field>
                         <x-k.field :label="translate('lowest_score_let_through')" for="recaptcha-score" :hint="translate('higher_turns_away_more_bots_and_more_people') . '.'">
                             <input id="recaptcha-score" name="recaptcha_minimum_score" type="number" step="0.01" min="0" max="1"

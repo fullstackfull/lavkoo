@@ -158,6 +158,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/SalesChannels/Dispatch/ChannelRecipient.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'M2-19; H2 sales channels', 'why' => 'the market whose number is refused under the reason code it has always had; every other market has the general one, and which country a recipient may be in is asked of ChannelOrderMarket'],
         ],
+        'app/Services/Storefront/LonePage.php' => [
+            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the folder the Arabic texts lie in, for a page that stands alone before there is a session; it chooses a language, never a market'],
+        ],
         'app/Services/Storefront/StorefrontChoice.php' => [
             'SA' => ['count' => 1, 'category' => self::WORLD_LIST, 'owner' => 'none: a list of the markets by their names', 'why' => 'one of the six markets that have a name in every language, beside the other five'],
         ],

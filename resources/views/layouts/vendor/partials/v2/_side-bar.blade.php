@@ -45,17 +45,8 @@
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
-    @php
-        $v2ShopOfTheMenu = auth('seller')->user()?->shop;
-        $v2ShopLogoOfTheMenu = $v2ShopOfTheMenu?->image_full_url;
-        $v2HasALogoOfItsOwn = is_array($v2ShopLogoOfTheMenu) && ($v2ShopLogoOfTheMenu['status'] ?? 0) === 200 && !empty($v2ShopLogoOfTheMenu['path']);
-        $v2BrandLogoSrc = $v2HasALogoOfItsOwn ? $v2ShopLogoOfTheMenu['path'] : getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo');
-        $v2BrandLogoAlt = $v2ShopOfTheMenu?->name ?: translate('logo');
-    @endphp
     <div class="v2-menu-top">
-        <a class="v2-brand-logo" href="{{ route('vendor.dashboard.index') }}" title="{{ $v2BrandLogoAlt }}">
-            <img src="{{ $v2BrandLogoSrc }}" alt="{{ $v2BrandLogoAlt }}">
-        </a>
+        @include('layouts.vendor.partials.v2._shop-of-the-menu', ['shop' => auth('seller')->user()?->shop, 'home' => route('vendor.dashboard.index')])
         <label class="v2-menu-filter">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
@@ -429,9 +420,13 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('requests_to_be_paid') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-withdraws" aria-label="{{ translate('pin') }}"></button></div>
             </a>
-            <a class="v2-nav-item {{ (Request::is('vendor/profile/' . Profile::INDEX[URI]) || Request::is('vendor/profile/' . Profile::BANK_INFO_UPDATE[URI])) ? 'v2-is-active' : '' }}" data-item="v-bank" href="{{ route('vendor.profile.index') }}">
+            <a class="v2-nav-item {{ (Request::is('vendor/profile/' . Profile::INDEX[URI]) || Request::is('vendor/profile/' . Profile::BANK_INFO_UPDATE[URI] . '/*')) ? 'v2-is-active' : '' }}" data-item="v-bank" href="{{ route('vendor.profile.index') }}">
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('bank_Information') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-bank" aria-label="{{ translate('pin') }}"></button></div>
+            </a>
+            <a class="v2-nav-item {{ Request::is('vendor/profile/' . Profile::UPDATE[URI] . '/*') ? 'v2-is-active' : '' }}" data-item="v-my-card" href="{{ route('vendor.profile.update', [auth('seller')->id()]) }}">
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('my_card') }}</span></span>
+                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-my-card" aria-label="{{ translate('pin') }}"></button></div>
             </a>
             <a class="v2-nav-item {{ Request::is('vendor/shop*') ? 'v2-is-active' : '' }}" data-item="v-shop" href="{{ route('vendor.shop.index') }}">
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('shop_Settings') }}</span></span>
@@ -461,7 +456,7 @@
             @endif
             @if (Route::has('vendor.business-settings.seller-verification.index'))
                 <a class="v2-nav-item {{ Request::is('vendor/business-settings/seller-verification*') ? 'v2-is-active' : '' }}" data-item="v-verification" href="{{ route('vendor.business-settings.seller-verification.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('verification') }}</span></span>
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('account_verification') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-verification" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             @endif

@@ -14,14 +14,12 @@ use Tests\TestCase;
  */
 class AddressMapScriptTest extends TestCase
 {
-    private const VIEW = 'resources/themes/default/web-views/users-profile/account-address-edit.blade.php';
+    private const MAP = 'resources/themes/default/web-views/partials/address/_account-address-map.blade.php';
 
-    private const ADD_VIEW = 'resources/themes/default/web-views/users-profile/account-address.blade.php';
-
-    /** @return list<string> the lines of the page that print a coordinate into the script */
+    /** @return list<string> the lines of the map that print a coordinate into the script */
     private function coordinateLines(): array
     {
-        preg_match_all('/^.*\blat:\s*\{\{.*$/m', (string) file_get_contents(base_path(self::VIEW)), $matches);
+        preg_match_all('/^.*\b(?:lat|lng):\s*\{\{.*$/m', (string) file_get_contents(base_path(self::MAP)), $matches);
 
         return $matches[0];
     }
@@ -43,49 +41,23 @@ class AddressMapScriptTest extends TestCase
     public function test_a_coordinate_is_printed_as_a_number_and_nothing_else(mixed $latitude, mixed $longitude, string $printed): void
     {
         $lines = $this->coordinateLines();
-        $this->assertCount(2, $lines, 'the page prints the coordinates in two places');
+        $this->assertCount(2, $lines, 'the map prints the coordinates in one place, two lines');
 
-        foreach ($lines as $line) {
-            $rendered = Blade::render($line, ['shipping_latitude' => $latitude, 'shipping_longitude' => $longitude]);
-
-            $this->assertStringContainsString($printed, $rendered);
-            $this->assertStringNotContainsString('alert', $rendered);
-            $this->assertStringNotContainsString('<script', $rendered);
-        }
-    }
-
-    /** @return list<string> the lines of the add page that print a coordinate into the script */
-    private function defaultLocationLines(): array
-    {
-        preg_match_all('/^.*\b(?:lat|lng):\s*\{\{.*$/m', (string) file_get_contents(base_path(self::ADD_VIEW)), $matches);
-
-        return $matches[0];
-    }
-
-    /** @return array<string, array{0: mixed, 1: mixed, 2: string}> */
-    public static function defaultLocations(): array
-    {
-        return [
-            'a script in the latitude' => ['1};alert(document.domain);var z={a:1', '2', 'lat: 1, lng: 2'],
-            'a script in the longitude' => ['1', '2});alert(1);({a:2', 'lat: 1, lng: 2'],
-            'a quote and a tag' => ['1"</script><script>alert(1)</script>', '2', 'lat: 1, lng: 2'],
-            'real coordinates' => ['24.7136', '46.6753', 'lat: 24.7136, lng: 46.6753'],
-            'negative coordinates' => ['-33.8688', '151.2195', 'lat: -33.8688, lng: 151.2195'],
-            'no default location' => [null, null, 'lat: -33.8688, lng: 151.2195'],
-        ];
-    }
-
-    #[DataProvider('defaultLocations')]
-    public function test_the_default_location_of_the_add_page_is_printed_as_a_number_and_nothing_else(mixed $latitude, mixed $longitude, string $printed): void
-    {
-        $lines = $this->defaultLocationLines();
-        $this->assertCount(2, $lines, 'the page prints the default location in one place, two lines');
-        $location = $latitude === null ? null : ['lat' => $latitude, 'lng' => $longitude];
-
-        $rendered = trim((string) preg_replace('/\s+/', ' ', Blade::render(implode("\n", $lines), ['default_location' => $location])));
+        $rendered = trim((string) preg_replace('/\s+/', ' ', Blade::render(implode("\n", $lines), ['latitude' => $latitude, 'longitude' => $longitude])));
 
         $this->assertSame($printed, $rendered);
         $this->assertStringNotContainsString('alert', $rendered);
         $this->assertStringNotContainsString('<script', $rendered);
+    }
+
+    /** The map stands on both pages of the address book, and neither writes a coordinate into a script of its own. */
+    public function test_both_pages_draw_the_one_map(): void
+    {
+        foreach (['account-address', 'account-address-edit'] as $page) {
+            $view = (string) file_get_contents(base_path("resources/themes/default/web-views/users-profile/{$page}.blade.php"));
+
+            $this->assertStringContainsString("@include('web-views.partials.address._account-address-map'", $view);
+            $this->assertDoesNotMatchRegularExpression('/\b(?:lat|lng):\s*\{/', $view);
+        }
     }
 }

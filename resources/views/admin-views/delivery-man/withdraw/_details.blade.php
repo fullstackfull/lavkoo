@@ -2,7 +2,6 @@
 @php
     $rider = $details?->deliveryMan;
     $phone = $rider ? \App\Models\DeliveryMan::countryCodeWithItsPlus($rider->country_code) . $rider->phone : null;
-    $asks = session('direction') === 'rtl' ? '؟' : '?';
     $nothing = translate('no_data_found');
 @endphp
 <div class="withdraw-details k-payslip">
@@ -42,13 +41,13 @@
 
     @if ($details['approved'] == 0)
         <div class="k-payslip__do">
-            <button type="button" class="k-btn k-btn--primary open-note" data-id="approval-note" data-message="{{translate('want_to_approve_this_withdraw_request') . $asks}}">{{ translate('pay_the_rider') }}</button>
-            <button type="button" class="k-btn k-btn--ghost open-note" data-id="denial-note" data-message="{{translate('want_to_deny_this_withdraw_request') . $asks}}">{{ translate('Deny') }}</button>
+            <button type="button" class="k-btn k-btn--primary open-note" data-id="approval-note" data-message="{{ asked(translate('want_to_approve_this_withdraw_request')) }}">{{ translate('pay_the_rider') }}</button>
+            <button type="button" class="k-btn k-btn--ghost open-note" data-id="denial-note" data-message="{{ asked(translate('want_to_deny_this_withdraw_request')) }}">{{ translate('Deny') }}</button>
         </div>
     @endif
 </div>
 <div class="d-none note-section k-payslip">
-    <form action="{{route('admin.delivery-man.withdraw-update-status',[$details['id']])}}" method="POST" id="approval-note-form" data-message="{{ translate('want_to_approve_this_withdraw_request') . $asks }}">
+    <form action="{{route('admin.delivery-man.withdraw-update-status',[$details['id']])}}" method="POST" id="approval-note-form" data-message="{{ asked(translate('want_to_approve_this_withdraw_request')) }}">
         @csrf
         <input name="approved" value="1" hidden="">
         <div class="d-none note-area" id="approval-note">
@@ -61,7 +60,7 @@
             </div>
         </div>
     </form>
-    <form action="{{route('admin.delivery-man.withdraw-update-status',[$details['id']])}}" method="POST" id="denial-note-form"  data-message="{{ translate('want_to_deny_this_withdraw_request') . $asks }}">
+    <form action="{{route('admin.delivery-man.withdraw-update-status',[$details['id']])}}" method="POST" id="denial-note-form"  data-message="{{ asked(translate('want_to_deny_this_withdraw_request')) }}">
         @csrf
         <input name="approved" value="2" hidden="">
         <div class="d-none note-area" id="denial-note">

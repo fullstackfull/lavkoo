@@ -19,10 +19,8 @@
                         {{ $help['status'] == 1 ? 'checked':'' }}
                         data-modal-type="input-change-form"
                         data-modal-form="#help-topic-status{{$help['id']}}-form"
-                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/faq-on.png') }}"
-                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/faq-off.png') }}"
-                        data-on-title = "{{translate('want_to_Turn_ON_This_FAQ').'?'}}"
-                        data-off-title = "{{translate('want_to_Turn_OFF_This_FAQ').'?'}}"
+                        data-on-title = "{{asked(translate('want_to_Turn_ON_This_FAQ'))}}"
+                        data-off-title = "{{asked(translate('want_to_Turn_OFF_This_FAQ'))}}"
                         data-on-message = "<p>{{ ($ofSellers ?? false) ? translate('sellers_read_it_on_the_page_where_they_register') : translate('if_you_enable_this_FAQ_will_be_shown_in_the_user_app_and_website') }}</p>"
                         data-off-message = "<p>{{ ($ofSellers ?? false) ? translate('it_leaves_the_page_where_sellers_register_and_stays_here') : translate('if_you_disable_this_FAQ_will_not_be_shown_in_the_user_app_and_website') }}</p>"
                         data-on-button-text="{{ translate('turn_on') }}"

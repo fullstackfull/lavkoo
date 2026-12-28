@@ -69,7 +69,8 @@ if (!function_exists('translate')) {
             report($exception);
             $message = ucfirst(str_replace('_', ' ', removeSpecialCharacters(str_replace("\'", "'", $key))));
         }
-        return $local == 'en' ? ucfirst($message) : $message;
+        // A name that begins small on purpose (iPhone, cURL) stays as it is written.
+        return $local == 'en' && !preg_match('/^[a-z][A-Z]/', (string) $message) ? ucfirst($message) : $message;
     }
 }
 
@@ -558,6 +559,25 @@ if (!function_exists('dateForItsReaders')) {
     }
 }
 
+if (!function_exists('asked')) {
+    /** A question with exactly one mark at its end, in the script the page is read in, whether its text already has one, two or none. */
+    function asked(?string $question): string
+    {
+        return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
+    }
+}
+
+if (!function_exists('directionOfWords')) {
+    /**
+     * Which way words are read that somebody wrote in a language of his own: an English question on an Arabic page keeps its mark at its end.
+     * One Arabic letter is enough for "rtl", because a sentence that only begins with the name of a brand is still an Arabic one.
+     */
+    function directionOfWords(?string $words): string
+    {
+        return preg_match('/\p{Arabic}/u', (string) $words) === 1 ? 'rtl' : 'ltr';
+    }
+}
+
 if (!function_exists('countedWord')) {
     /** The word beside a number in the form its language asks for: "أيام" beside 5, "يومًا" beside 14, "day" beside 1. */
     function countedWord(string $of, int|float $count): string
@@ -611,6 +631,7 @@ if (!function_exists('formsOfACountedWord')) {
             'time' => translate('counted_times'),
             'file' => translate('counted_files'),
             'article' => translate('counted_articles'),
+            'review' => translate('counted_reviews'),
         }));
     }
 }

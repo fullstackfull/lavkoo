@@ -27,7 +27,7 @@
             </section>
 
             @if ($addonData['is_published'] == 0)
-                <x-k.dialog id="deleteThemeModal_{{ $key }}" :title="translate('delete_this_part') . ': ' . $itsName" :lead="translate('its_files_leave_the_server_to_have_it_again_you_would_bring_the_zip_file_once_more')" size="narrow">
+                <x-k.dialog id="deleteThemeModal_{{ $key }}" :title="asked(translate('delete_this_part') . ': ' . $itsName)" :lead="translate('its_files_leave_the_server_to_have_it_again_you_would_bring_the_zip_file_once_more')" size="narrow">
                     <form action="{{ route('admin.system-setup.addon.delete') }}" method="post" class="addon-delete-form">
                         @csrf
                         <input type="hidden" name="path" value="{{ $addon }}">
