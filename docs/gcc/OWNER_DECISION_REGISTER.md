@@ -529,6 +529,7 @@ The sibling's English is the same sentence with its final mark added or taken aw
 #### A capital changes inside the label -- 19 rows
 
 The sibling's English is the same words in different case. One of them, `write_something`, also gains an ellipsis.
+`UPCOMING` moved to `Upcoming` with the others and on to `upcoming` on 2026-12-28: the English read is the same, and that spelling has a text in all seven languages.
 
 | asked for as | translators wrote | English today | English if moved | call sites | reads its own language, now -> then | pinned by a test |
 |---|---|---|---|---|---|---|
@@ -537,7 +538,7 @@ The sibling's English is the same words in different case. One of them, `write_s
 | `sub_title_is_required` | `Sub_Title_is_required` | Sub title is required | Sub Title is required | 4 | 0/7 -> 1/7 | no |
 | `recently_viewed` | `Recently_Viewed` | Recently viewed | Recently Viewed | 3 | 0/7 -> 1/7 | no |
 | `Method_For` | `method_for` | Method For | Method for | 2 | 0/7 -> 3/7 | **yes** |
-| `UPCOMING` | `Upcoming` | UPCOMING | Upcoming | 2 | 2/7 -> 3/7 | no |
+| `UPCOMING` | `upcoming` | UPCOMING | Upcoming | 2 | 2/7 -> 7/7 | no |
 | `order_&_shipping_info` | `order_&_Shipping_Info` | Order & shipping info | Order & Shipping Info | 2 | 1/7 -> 4/7 | no |
 | `App_Builder` | `app_builder` | App Builder | App builder | 1 | 0/7 -> 2/7 | no |
 | `Category_name` | `Category_Name` | Category name | Category Name | 1 | 4/7 -> 5/7 | no |
