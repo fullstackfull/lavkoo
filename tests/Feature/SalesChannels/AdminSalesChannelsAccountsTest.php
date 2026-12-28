@@ -570,7 +570,7 @@ class AdminSalesChannelsAccountsTest extends AdminSalesChannelsTestCase
         $this->post(route('admin.sales-channels.accounts.writes', $account), ['allowed' => 1])->assertRedirect();
 
         $this->assertFalse($account->fresh()->write_enabled);
-        $this->assertToastContains('Run a successful connection test first.');
+        $this->assertToastContains('Run a successful connection test first');
 
         $this->connected($account);
         $this->post(route('admin.sales-channels.accounts.writes', $account), ['allowed' => 1]);
@@ -680,7 +680,7 @@ class AdminSalesChannelsAccountsTest extends AdminSalesChannelsTestCase
 
         $this->post(route('admin.sales-channels.accounts.capability', ['account' => $account, 'capability' => 'read_only_sync', 'action' => 'enable']));
 
-        $this->assertToastContains('Run a successful connection test first.');
+        $this->assertToastContains('Run a successful connection test first');
         $this->assertSame(['connection_test'], $account->fresh()->capabilities);
     }
 
@@ -781,7 +781,7 @@ class AdminSalesChannelsAccountsTest extends AdminSalesChannelsTestCase
 
         $this->post(route('admin.sales-channels.accounts.approval', ['account' => $account, 'scope' => 'product_writes', 'action' => 'approve']), ['approval_reason' => 'Push product content'])->assertRedirect();
 
-        $this->assertToastContains('Run a successful connection test first.');
+        $this->assertToastContains('Run a successful connection test first');
         $this->assertSame([], $account->fresh()->capability_approvals);
     }
 

@@ -164,7 +164,8 @@ class ApiSellerAddressTest extends ApiAddressTestCase
         $this->assertSame('0558888888', $this->storedCopy(100)['phone']);
 
         $this->setAddressMode(AddressSchema::MODE_SOFT);
-        $this->assertSame(200, $this->updateAddress(['order_id' => 100, 'address_type' => 'shipping', 'phone' => '12345'])->getStatusCode(), 'an older app may keep sending what it always sent');
+        $this->assertSame(200, $this->updateAddress(['order_id' => 100, 'address_type' => 'shipping', 'phone' => '96512345678'])->getStatusCode(), 'an older app may keep sending what it always sent');
+        $this->assertSame(403, $this->updateAddress(['order_id' => 100, 'address_type' => 'shipping', 'phone' => '12345'])->getStatusCode(), 'but no number an order could not be called on');
     }
 
     public function test_a_seller_cannot_edit_the_address_of_an_order_that_is_not_theirs(): void

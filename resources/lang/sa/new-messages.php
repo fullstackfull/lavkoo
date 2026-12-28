@@ -21102,4 +21102,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'في الإجازة يرى العملاء منتجاتك، ولا يستطيعون الطلب حتى تنتهي.',
 	'your_shop_opens_on_the_website_as_customers_see_it' => 'يفتح متجرك في الموقع كما يراه العملاء.',
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'غيّر هناك الاسم والصور ورقم الهاتف والعنوان.',
+	'sync_count_unidentified' => 'بلا رقم يعرّفها',
+	'sync_count_pages' => 'الصفحات المقروءة',
 ];

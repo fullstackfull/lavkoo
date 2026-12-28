@@ -4,6 +4,7 @@ namespace App\Services\SellerCenter;
 
 use App\Services\Address\AddressCountry;
 use App\Services\Marketplace\DoorsOfTheShop;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Locale;
@@ -144,7 +145,8 @@ class Diary
     {
         return match (true) {
             in_array($field, self::SWITCHES, true) && in_array($value, [0, 1, '0', '1'], true) => translate($value ? 'switched_on' : 'switched_off'),
-            in_array($field, ['storefront_country', 'country'], true) => $this->countryOf((string) $value),
+            $field === 'storefront_country' && (string) $value !== '' => StorefrontChoice::nameOf(country: (string) $value),
+            $field === 'country' => $this->countryOf((string) $value),
             $field === 'markets' && is_array($value) => implode(translate('list_comma'), array_map(fn (int|string $country): string => $this->countryOf((string) $country), array_is_list($value) ? $value : array_keys($value))),
             $field === 'permissions' && is_array($value) => implode(translate('list_comma'), array_map(static fn (mixed $right): string => DoorsOfTheShop::right(key: (string) $right), $value)),
             $field === 'customer_id' && (int) $value === 0 => '',

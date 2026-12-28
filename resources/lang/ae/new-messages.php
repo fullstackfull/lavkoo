@@ -14203,7 +14203,7 @@ return [
 	'what_is_going_away_when_and_what_replaces_it' => 'ما سيُوقف ومتى وما بديله',
 	'what_is_measured_about_live_customer_traffic_who_is_excluded_and_how_long_it_is_kept' => 'ما يُقاس من حركة العملاء الفعلية، ومن يُستبعَد، ومدة الاحتفاظ',
 	'what_is_missing' => 'ما ينقص',
-	'what_is_new' => 'What\'s new',
+	'what_is_new' => 'ما الجديد',
 	'what_is_removed_from_live_traffic_before_any_of_it_is_written_down' => 'What is removed from live traffic before any of it is written down',
 	'what_is_serving_this_site' => 'ما الذي يقدّم هذا الموقع',
 	'what_is_undocumented_and_what_is_unclassified' => 'ما لا يعرفه الدليل بعد',
@@ -30505,4 +30505,9 @@ return [
 	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'في الإجازة يرى العملاء منتجاتك، ولا يستطيعون الطلب حتى تنتهي.',
 	'your_shop_opens_on_the_website_as_customers_see_it' => 'يفتح متجرك في الموقع كما يراه العملاء.',
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'غيّر هناك الاسم والصور ورقم الهاتف والعنوان.',
+	'sync_count_unidentified' => 'بلا رقم يعرّفها',
+	'migration' => 'تحديث قاعدة البيانات',
+	'cross_border_shipping_rates' => 'سعر الشحن بين بلدين',
+	'storefront_destination_pairs' => 'الشحن بين بلدين',
+	'sync_count_pages' => 'الصفحات المقروءة',
 ];

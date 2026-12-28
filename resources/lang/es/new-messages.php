@@ -20064,4 +20064,6 @@ return [
 	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'Durante las vacaciones los clientes ven tus productos, pero no pueden pedir hasta que terminen.',
 	'your_shop_opens_on_the_website_as_customers_see_it' => 'Tu tienda se abre en el sitio web tal como la ven los clientes.',
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'Cambia allí el nombre, las imágenes, el teléfono y la dirección.',
+	'sync_count_unidentified' => 'Sin número que las identifique',
+	'sync_count_pages' => 'Páginas leídas',
 ];
