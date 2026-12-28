@@ -22,7 +22,8 @@
         "tables": 1,
         "fields": 16,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The road of the orders over the list: every state is a halt with its number, what went back leaves the road below it, and a halt filters the list; a row opens its order beside the table."
     },
     "resources/views/admin-views/order/order-details.blade.php": {
         "name": "Order Details",
