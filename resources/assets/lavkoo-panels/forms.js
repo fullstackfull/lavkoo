@@ -197,11 +197,13 @@
         const stood = new Map();
         // A hidden field a picker writes into says so with data-k-counts.
         const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && (field.hasAttribute('data-k-counts') || !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type)));
+        const isBelow = ({ min, value }) => Boolean(min) && Number(value) < Number(min);
         // data-k-needs names a group of which one field has to be filled. A choice of pictures is seen for its select, so a field counts as asked for when its line can be seen.
         const missing = () => [...new Set(fields().filter((field) => {
             const line = field.closest(LINE);
             const isNeeded = field.required || line?.querySelector(':scope > .k-field__label .k-field__required, :scope > .k-field__named .k-field__required, .k-line__must');
-            return isNeeded && !field.disabled && (line || field).offsetParent !== null && !isTick(field) && String((field.tagName === 'SELECT' ? field.selectedOptions[0]?.disabled ? '' : field.value : field.value) ?? '').trim() === '';
+            if (!isNeeded || field.disabled || isTick(field) || (line || field).offsetParent === null) return false;
+            return String((field.tagName === 'SELECT' && field.selectedOptions[0]?.disabled ? '' : field.value) ?? '').trim() === '' || isBelow(field);
         }).map(nameOf).concat([...form.querySelectorAll('[data-k-needs]')].filter((group) => group.offsetParent !== null && ![...group.querySelectorAll('input')].some((field) => field.value !== '')).map((group) => group.dataset.kNeeds)))].filter(Boolean);
         const compare = () => {
             const changed = new Set();
@@ -429,6 +431,31 @@
         }, true);
     };
 
+    // A choice that reads the page anew keeps what was typed beside it: in this tab alone and never in the address, a password and a file not at all.
+    const keepTyped = (choice) => {
+        const place = `k-typed:${location.pathname}`, NEVER = ['password', 'file', 'hidden', 'submit', 'button', 'reset'];
+        const fields = () => [...choice.form.elements].filter((field) => field.name && field !== choice && !NEVER.includes(field.type));
+        const isKept = (field, state) => stateOf(field) === state;
+        const give = (field, state) => {
+            if (isTick(field)) field.checked = state === 'true';
+            else if (field.multiple) [...field.options].forEach((option) => { option.selected = state.split('|').includes(option.value); });
+            else field.value = state;
+        };
+        const giveBack = () => {
+            const typed = JSON.parse(sessionStorage.getItem(place) || '[]');
+            sessionStorage.removeItem(place);
+            // One answer may open or empty another, so whoever lost its own in the first round gets it back in the second.
+            [1, 2].forEach(() => fields().forEach((field, at) => {
+                const [name, state] = typed[at] ?? [];
+                if (name !== field.name || isKept(field, state)) return;
+                give(field, state);
+                ['input', 'change'].forEach((what) => field.dispatchEvent(new Event(what, { bubbles: true })));
+            }));
+        };
+        choice.addEventListener('change', () => sessionStorage.setItem(place, JSON.stringify(fields().map((field) => [field.name, stateOf(field)]))));
+        if (document.readyState === 'complete') giveBack(); else window.addEventListener('load', giveBack);
+    };
+
     Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
 
     onStart('form[data-k-asks]', asksFirst);
@@ -446,4 +473,5 @@
     onStart('[data-k-langs]', langs);
     onStart('[data-k-contents]', contents);
     onStart('[data-k-maker]', maker);
+    onStart('select[data-k-keeps-typed]', keepTyped);
 })();

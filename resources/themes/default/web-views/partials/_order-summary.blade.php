@@ -125,7 +125,8 @@ $goOn = match (true) {
         <a class="lk-sums__on" href="{{ route('home') }}"><x-lk.icon name="arrow-end" size="17" :directional="true" />{{ translate('continue_Shopping') }}</a>
 
         @php($company_reliability = getWebConfig(name: 'company_reliability'))
-        @if ($isInTheBasket && $company_reliability != null)
+        {{-- Where the theme stands its own strip of promises around the basket, these would be the same words twice. --}}
+        @if ($isInTheBasket && $company_reliability != null && !app(\App\Services\Theme\ShopScreenFrame::class)->stands(type: 'usp_strip', slug: 'shop-cart'))
             <ul class="lk-sums__promises">
                 @foreach ($company_reliability as $key => $value)
                     @if ($value['status'] == 1 && !empty($value['title']))

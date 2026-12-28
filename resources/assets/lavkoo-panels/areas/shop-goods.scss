@@ -132,7 +132,6 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
     b { font-size: 21px; font-weight: 700; }
     .k-tally__box { background: #fffdf6; box-shadow: inset 0 0 0 1px rgb(118 69 6 / .3), 0 8px 12px -10px rgb(60 36 4 / .7); > input { color: #2c1c04; } > button { color: #5b3a08; } }
     &[data-state="low"] .k-tally__box > input { color: #8a4a00; } &[data-state="gone"] .k-tally__box > input { color: var(--p-berry, #8b2844); } } }
-.k-counter__bottles .k-counter__what > .k-counter__paper.k-counter__paper { display: grid; place-items: center; width: 74px; height: 92px; border-radius: 6px 18px 4px 4px; background: #fffdf6; box-shadow: inset 0 0 0 1px rgb(118 69 6 / .24), 0 12px 12px -8px rgb(60 36 4 / .5); color: #0b5a3e; > .k-icon { display: block; } }
 .k-counter__bottles--files > li { flex-basis: 210px; }
 .k-counter__plain { display: block; font-weight: 700; color: #3c2a10; }
 .k-counter__keep { align-self: end; display: flex; flex-direction: column; justify-content: center; gap: 12px; width: 212px; min-height: var(--k-front); padding-block: 16px 10px; color: #3c2a10; > p { margin: 0; font-size: 14.5px; line-height: 1.55; } }

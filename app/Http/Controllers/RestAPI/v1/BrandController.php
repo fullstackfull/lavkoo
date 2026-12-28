@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Product;
@@ -85,9 +86,10 @@ class BrandController extends Controller
         $brands = self::getPriorityWiseBrandProductsQuery(query: $brands);
         $currentPage = $request['offset'] ?? Paginator::resolveCurrentPage('page');
         $totalSize = $brands->count();
-        $brands = $brands->forPage($currentPage, $request->get('limit', DEFAULT_DATA_LIMIT));
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $request->get('limit', DEFAULT_DATA_LIMIT));
+        $brands = $brands->forPage($currentPage, $dataLimit);
 
-        $brands = new LengthAwarePaginator($brands, $totalSize, $request->get('limit', DEFAULT_DATA_LIMIT), $currentPage, [
+        $brands = new LengthAwarePaginator($brands, $totalSize, $dataLimit, $currentPage, [
             'path' => Paginator::resolveCurrentPath(),
             'appends' => $request->all(),
         ]);

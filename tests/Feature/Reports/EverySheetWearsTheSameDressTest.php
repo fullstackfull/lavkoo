@@ -3,7 +3,6 @@
 namespace Tests\Feature\Reports;
 
 use App\Exports\HouseSheet;
-use App\Exports\SellerCenterSheet;
 use App\Exports\SubscriberListExport;
 use App\Services\Documents\SheetDress;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +67,7 @@ final class EverySheetWearsTheSameDressTest extends TestCase
             }
         }
 
-        $this->assertSame([SellerCenterSheet::class], $bare, 'the lists of the seller center are read back in by the shop, and have no head');
+        $this->assertSame([], $bare);
     }
 
     public function test_figures_and_days_are_real_ones_and_read_as_they_were_written(): void
@@ -112,6 +111,34 @@ final class EverySheetWearsTheSameDressTest extends TestCase
         $this->assertSame('A1:C1', $sheet->getCell('A1')->getMergeRange());
         $this->assertStringEndsWith(': 0', $this->shownIn(sheet: $sheet, cell: 'C2'));
         $this->assertSame(mb_strtolower(translate('no_data_found')), mb_strtolower($this->shownIn(sheet: $sheet, cell: 'A5')));
+    }
+
+    public function test_the_list_of_orders_names_only_a_span_its_rows_follow(): void
+    {
+        $said = fn (?string $type, ?string $from = null, ?string $to = null): string => view('file-exports.order-export', ['data' => [
+            'data-from' => 'admin', 'orders' => collect(), 'order_status' => 'pending', 'seller' => [], 'customer' => [], 'status_array' => [], 'searchValue' => null,
+            'order_type' => 'all', 'from' => $from, 'to' => $to, 'date_type' => $type,
+        ]])->render();
+        $all = translate('period') . ': ' . translate('all');
+
+        $this->assertStringContainsString($all, $said(type: ''));
+        $this->assertStringContainsString($all, $said(type: 'custom_date', from: '2026-12-01'));
+        $this->assertStringContainsString($all, $said(type: 'no_such_span'));
+        $this->assertStringNotContainsString($all, $said(type: 'this_month', from: '2026-12-01', to: '2026-12-31'));
+        $this->assertStringContainsString(dateForItsReaders(date: '2026-12-01', format: 'j F Y'), $said(type: 'custom_date', from: '2026-12-01', to: '2026-12-05'));
+    }
+
+    public function test_a_refund_names_the_service_that_carried_it_and_the_number_of_the_parcel(): void
+    {
+        DB::table('business_settings')->insert(['type' => 'system_default_currency', 'value' => '1']);
+        $order = (object) ['created_at' => '2026-12-05', 'seller_is' => 'admin', 'delivery_type' => 'third_party_delivery', 'delivery_service_name' => 'Swift', 'third_party_delivery_tracking_id' => 'TRK-9'];
+        $refund = (object) ['order_id' => 7, 'order' => $order, 'amount' => 5, 'refund_reason' => 'broken', 'customer' => null, 'storefront_country' => 'SA',
+            'orderDetails' => (object) ['product_details' => json_encode(['name' => 'Oil', 'unit_price' => 5, 'discount' => 0, 'discount_type' => 'flat', 'id' => 1]), 'qty' => 1, 'storefront_country' => 'SA']];
+        $written = fn (): string => preg_replace('/\s+/', ' ', view('file-exports.refund-request-list', ['data' => ['status' => 'pending', 'refundList' => [$refund]]])->render());
+
+        $this->assertStringContainsString('Swift<br>' . translate('tracking_number') . ': TRK-9', $written());
+        $order->third_party_delivery_tracking_id = null;
+        $this->assertStringNotContainsString(translate('tracking_number'), $written());
     }
 
     public function test_the_sheet_of_an_arabic_reader_begins_at_the_right_and_names_its_months_in_arabic(): void

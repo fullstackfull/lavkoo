@@ -111,13 +111,12 @@ class TheMostPopularListIsAPageEveryEngineCanAnswerTest extends TestCase
         $this->assertSame([78], $this->theMostPopular(dataLimit: 1, offset: 3));
     }
 
-    /** The shape the three routes used to pass, kept as a reminder of what the owner exists to stop them passing. */
+    /** The shape the three routes used to pass. It ended in a DivisionByZeroError; the repository asks for the shop's own page now. */
     public function test_a_page_of_no_rows_is_not_a_page(): void
     {
         $this->productWithReviews(id: 79, reviews: 1);
 
-        $this->expectException(\DivisionByZeroError::class);
-        $this->theMostPopular(dataLimit: 0, offset: 1);
+        $this->assertSame([79], $this->theMostPopular(dataLimit: 0, offset: 1));
     }
 
     public function test_the_page_size_falls_back_to_the_repositories_own_default(): void

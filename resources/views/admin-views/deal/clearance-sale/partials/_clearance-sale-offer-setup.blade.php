@@ -38,9 +38,9 @@
             </div>
             <div class="k-field clearance-sale-discount-flat {{ $clearanceConfig?->discount_type == 'product_wise' ? 'd--none' : '' }}">
                 <label class="k-field__label" for="clearance_discount_amount">{{ translate('Discount_Amount') }}<span class="k-field__required" aria-hidden="true">*</span></label>
-                <span class="k-share-field"><input type="text" inputmode="numeric" class="form-control" max="100" pattern="[0-9]*" id="clearance_discount_amount" data-k-name="{{ translate('Discount_Amount') }}"
+                <span class="k-share-field"><input type="text" inputmode="numeric" class="form-control" min="1" max="100" pattern="[0-9]*" id="clearance_discount_amount" data-k-name="{{ translate('Discount_Amount') }}"
                        name="discount_amount" placeholder="{{ translate('ex') }} : {{ '10' }}"
-                       value="{{ $clearanceConfig?->discount_amount ?? 0 }}"><b>%</b></span>
+                       value="{{ $clearanceConfig?->discount_amount }}"><b>%</b></span>
             </div>
         </div>
     </x-k.part>

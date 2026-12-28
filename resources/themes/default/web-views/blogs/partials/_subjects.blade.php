@@ -14,7 +14,7 @@
 </form>
 @if (request('search') || request('writer'))
     <p class="lk-journal__found" role="status">
-        @if (request('search'))<b>{{ $found }}</b> {{ translate('Search_Result_Found') }}@else{{ translate('written_by') }} <b>{{ request('writer') }}</b>@endif
+        @if (request('search')){{ translate('found_for_your_search') }}: <b>{{ $found > 0 ? countOf(of: 'article', count: $found) : translate('nothing') }}</b>@else{{ translate('written_by') }} <b>{{ request('writer') }}</b>@endif
         <a href="{{ route($here, array_filter(['category' => request('category'), ...$blogKeeps])) }}"><x-lk.icon name="close" />{{ translate('show_all_articles') }}</a>
     </p>
 @endif

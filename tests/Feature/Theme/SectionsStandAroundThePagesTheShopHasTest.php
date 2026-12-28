@@ -161,6 +161,20 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         $this->assertNull($this->frameOf(route: 'home')['slug']);
     }
 
+    public function test_the_basket_knows_whether_a_strip_of_promises_stands_around_it_already(): void
+    {
+        $frame = app(ShopScreenFrame::class);
+        $this->assertFalse($frame->stands(type: 'usp_strip', slug: 'shop-cart'));
+
+        $this->builder->addSection(version: $this->draft, page: 'shop-cart', type: 'usp_strip');
+        app(ThemeManager::class)->publish($this->draft->fresh());
+        app(StorefrontThemeRenderer::class)->flush();
+
+        $this->assertTrue($frame->stands(type: 'usp_strip', slug: 'shop-cart'));
+        $this->assertFalse($frame->stands(type: 'usp_strip', slug: 'shop-checkout'));
+        $this->assertStringContainsString("stands(type: 'usp_strip', slug: 'shop-cart')", file_get_contents(resource_path('themes/default/web-views/partials/_order-summary.blade.php')));
+    }
+
     public function test_each_page_of_the_shop_draws_its_own_section_at_every_address_it_has(): void
     {
         $sections = [];

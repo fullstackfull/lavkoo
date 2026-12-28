@@ -11,7 +11,7 @@
             <th>{{ translate('vendor-Info') }}</th>
             <th class="k-table__num">{{ translate('commission') }}</th>
             <th class="k-table__num">{{ translate('refund_Rate') }}</th>
-            <th class="k-table__num">{{ translate('total_Order') }}</th>
+            <th class="k-table__num">{{ translate('total_Order_Amount') }}</th>
             <th><span class="visually-hidden">{{ translate('action') }}</span></th>
         </tr>
         </thead>

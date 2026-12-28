@@ -2,6 +2,7 @@
 
 namespace Modules\TaxModule\app\Http\Controllers\Api\v3;
 
+use App\Enums\PagedList;
 use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Models\Order;
 use App\Models\OrderTransaction;
@@ -136,7 +137,7 @@ class VendorTaxReportController extends Controller
         });
 
         $page = $request['offset'] ?? 1;
-        $perPage = $request['limit'] ?? 10;
+        $perPage = PagedList::sizeOrTheShopsDefault(asked: $request['limit'] ?? 10);
         $orderTransactionsList = new LengthAwarePaginator(
             $orderTransactions->forPage($page, $perPage)->values(),
             $orderTransactions->count(),

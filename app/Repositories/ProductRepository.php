@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Enums\PagedList;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Models\Cart;
 use App\Models\DealOfTheDay;
@@ -478,6 +479,7 @@ class ProductRepository implements ProductRepositoryInterface
             return $query->get();
         }
 
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
         $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
 
@@ -578,7 +580,7 @@ class ProductRepository implements ProductRepositoryInterface
             return $query->get();
         } else {
             $page = $offset ?? 1;
-            $perPage = $dataLimit;
+            $perPage = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
             $paged = (clone $query)->forPage(page: $page, perPage: $perPage)->get();
 
             return new LengthAwarePaginator(
@@ -630,7 +632,7 @@ class ProductRepository implements ProductRepositoryInterface
             return $query->get();
         } else {
             $page = $offset ?? 1;
-            $perPage = $dataLimit;
+            $perPage = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
             $paged = (clone $query)->forPage(page: $page, perPage: $perPage)->get();
 
             return new LengthAwarePaginator(

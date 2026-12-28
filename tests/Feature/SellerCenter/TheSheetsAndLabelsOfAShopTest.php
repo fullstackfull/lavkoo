@@ -13,6 +13,7 @@ use Illuminate\Testing\TestResponse;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\TestCase;
@@ -210,18 +211,35 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
         $this->withSession(['seller_staff_id' => $staff])->get($address)->assertForbidden();
     }
 
-    /** @return list<list<mixed>> */
-    private function rowsOf(TestResponse $answer): array
+    public function test_a_sheet_says_what_it_is_what_it_was_asked_for_and_in_which_money(): void
+    {
+        $sheet = $this->sheetOf($this->get('/vendor/orders/export?status=confirmed&date_from=2026-10-15'));
+        $head = implode("\n", array_map(static fn (int $row): string => $sheet->getCell('A' . $row)->getFormattedValue() . $sheet->getCell('C' . $row)->getFormattedValue(), [1, 2]));
+
+        foreach ([translate('order_List'), translate('confirmed'), translate('placed_from') . ': ' . dateForItsReaders(date: '2026-10-15', format: 'j F Y')] as $said) {
+            $this->assertStringContainsString($said, $head);
+        }
+        $this->assertMatchesRegularExpression('/202\.00/', $sheet->getCell('G4')->getFormattedValue());
+    }
+
+    private function sheetOf(TestResponse $answer): Worksheet
     {
         $answer->assertOk();
-
         Cell::setValueBinder(new DefaultValueBinder());
+
+        return IOFactory::load($answer->baseResponse->getFile()->getPathname())->getActiveSheet();
+    }
+
+    /** @return list<list<mixed>> the headings and what stands under them */
+    private function rowsOf(TestResponse $answer): array
+    {
         $rows = [];
-        foreach (IOFactory::load($answer->baseResponse->getFile()->getPathname())->getActiveSheet()->getRowIterator() as $row) {
+        foreach ($this->sheetOf($answer)->getRowIterator() as $row) {
             $rows[] = array_map(static fn (Cell $cell): mixed => $cell->getValue(), iterator_to_array($row->getCellIterator(), preserve_keys: false));
         }
+        $headings = array_key_first(array_filter($rows, static fn (array $row): bool => filled($row[0]) && filled($row[1])));
 
-        return $rows;
+        return array_slice($rows, $headings);
     }
 
     private function anAddress(string $name): string

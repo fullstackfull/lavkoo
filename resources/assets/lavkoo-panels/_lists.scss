@@ -34,11 +34,9 @@
 .k-table tbody a { color: var(--p-text-2); }
 .k-table tbody a:hover { color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; }
 .k-table__key { font-weight: 600; color: var(--p-text) !important; display: inline-block; max-inline-size: 220px; }
-.k-table__who { display: grid; min-width: 0; line-height: 1.4; }
 .k-table__shop { display: block; max-inline-size: 220px; }
 .k-table__num { font-weight: 600; .k-num { color: var(--p-text); } }
-.k-table__paid, .k-table__unpaid { font-size: 13px; font-weight: 500; color: var(--p-ok); }
-.k-table__unpaid { color: var(--p-bad); }
+
 .k-row--tight { gap: 6px; }
 .k-table .k-table__actions { opacity: 1; }
 .k-table__actions .k-btn { color: var(--p-muted); width: 36px; height: 36px; border-radius: 50%; }
@@ -71,7 +69,6 @@
   .k-cell--pick { width: 40px; input { display: block; } }
   .k-cell--key { width: 1%; white-space: nowrap; }
   .k-cell--grows { max-width: 0; width: 34%; :is(.k-table__key, .k-table__under, strong) { display: block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .k-table__under { width: fit-content; } }
-  .k-cell--shop { max-width: 0; width: 20%; .k-table__shop { display: block; max-inline-size: 100%; } }
   .k-cell--goods, .k-cell--pay, .k-cell--state { width: 1%; white-space: nowrap; }
   .k-cell--goods { padding-inline-end: 22px; }
   .k-table__num { width: 1%; text-align: end; }
@@ -106,7 +103,7 @@
 .k-stages__stage.is-now { font-weight: 700; color: var(--p-text); .k-mark { outline: 1.5px solid var(--p-sand); outline-offset: 3px; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--p-sand) 45%, transparent)); } }
 .k-stages__stage.is-left { font-weight: 700; color: var(--p-bad); .k-mark { outline: 1.5px solid var(--p-fall); outline-offset: 3px; } }
 
-@container k-rows (max-width: 1040px) { .k-table--folds .k-cell--shop { display: none; } .k-table--folds .k-cell--grows { width: 46%; } }
+@container k-rows (max-width: 1040px) { .k-table--folds .k-cell--grows { width: 46%; } }
 @container k-rows (max-width: 960px) { .k-table--folds .k-pay__words small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container k-rows (max-width: 860px) { .k-table--folds .k-pay__words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container k-rows (max-width: 700px) { .k-table--folds .k-cell--goods { display: none; } }

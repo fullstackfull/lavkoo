@@ -44,6 +44,12 @@ final class ShopScreenFrame
         ];
     }
 
+    /** Whether the theme stands a section of this kind around the page, so that the page does not say the same a second time. */
+    public function stands(string $type, string $slug): bool
+    {
+        return in_array($type, array_column($this->renderer->sectionsFor($slug) ?? [], 'type'), true);
+    }
+
     /** @return array<string, mixed> how the page itself is arranged, for what writes it; nothing where the theme arranges nothing around it */
     public function arrangementOf(Request $request): array
     {

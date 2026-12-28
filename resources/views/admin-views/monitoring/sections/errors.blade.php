@@ -67,7 +67,7 @@
             <div class="k-mr-folds">
                 <x-mon.fold :title="translate('the_way_that_led_there')" :open="$trace !== null">
                     @if ($trace !== null)
-                        <pre class="k-mr-raw" dir="ltr">{{ $trace['text'] }}</pre>
+                        <x-mon.raw :text="$trace['text']" />
                         <p class="k-mr-lead">{{ $trace['truncated'] ? translate('it_was_longer_and_is_cut_here') : '' }} {{ translate('passwords_and_names_are_covered_before_a_line_stands_here') }}</p>
                     @else
                         <x-mon.missing :state="($occurrences['state'] ?? '') === 'unavailable' ? 'failed' : 'no_data'" :title="translate('no_way_was_kept_for_this_time')" :note="$occurrences['message'] ?? null" />
@@ -154,7 +154,7 @@
             <section class="k-whole k-pane k-night k-stage">
                 <svg viewBox="0 0 120 60" aria-hidden="true"><path d="M4 56V36a56 32 0 0 1 112 0v20" /><path d="M22 56V38a38 23 0 0 1 76 0v18" /></svg>
                 <div>
-                    <h2>{{ ($groups['reason'] ?? null) === 'never_recorded' ? translate('no_error_was_ever_written_down') : translate('nothing_broke_in_this_time') }}</h2>
+                    <h2>{{ ($groups['reason'] ?? null) === 'never_recorded' ? translate('no_error_is_kept_here') : translate('nothing_broke_in_this_time') }}</h2>
                     <p>{{ ($groups['reason'] ?? null) === 'never_recorded' ? translate('if_the_shop_has_been_open_for_long_look_whether_errors_reach_this_page') : InWords::range(range: $range) }}</p>
                     @if (($groups['reason'] ?? null) === 'never_recorded')<x-mon.server-says :remedy="$capture['remedy'] ?? null" />@endif
                 </div>

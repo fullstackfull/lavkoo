@@ -2,6 +2,7 @@
 
 namespace Modules\Blog\app\Traits;
 
+use App\Enums\PagedList;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Modules\Blog\app\Models\BlogTranslation;
@@ -23,6 +24,7 @@ trait BlogCategoryTrait
             }
 
             if ($dataLimit != 'all') {
+                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
                 $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
                 $totalSize = $query->count();
                 $results = $query->forPage($currentPage, $dataLimit);
@@ -37,6 +39,7 @@ trait BlogCategoryTrait
 
         $query = $query->orderBy('id', 'desc');
         if ($dataLimit != 'all') {
+            $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
             return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
         }
 
