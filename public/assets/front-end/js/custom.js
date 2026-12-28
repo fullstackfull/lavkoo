@@ -2145,6 +2145,14 @@ function putWord(buttons, word) {
     buttons.each((index, button) => $(button.querySelector("[data-lk-word]") || button).html(word));
 }
 
+/* What is chosen, in the words of the page: the answer of the server tells it as the code the stock is kept under. */
+function chosenInWords(formSelector, response) {
+    const picked = [...formsAnsweredBy(formSelector).first().find(".lk-kind input[type=radio]:checked")]
+        .map((option) => (option.labels[0]?.dataset.title || option.labels[0]?.querySelector("bdi")?.textContent || "").trim())
+        .filter(Boolean);
+    return picked.length ? picked.join(document.documentElement.lang === "ar" ? "\u060c " : ", ") : response?.variation_code;
+}
+
 /* The page of a product and the window over it hold forms of one name: what is chosen in the one is not written into the other. */
 function formsAnsweredBy(formSelector) {
     return String(formSelector).startsWith("#quick-view") ? $("#quick-view .add-to-cart-details-form") : $(".add-to-cart-details-form").not("#quick-view *");
@@ -2162,7 +2170,7 @@ function updateProductDetailsBottomSection(formSelector, response) {
     productDetailsStickySection.find(".product-details-sticky-color-name").html(response?.color_name ? `(${response?.color_name})` : "");
 
     productDetailsStickySection.find(".product-generated-variation-code").val(response?.variation_code);
-    productDetailsStickySection.find(".product-generated-variation-text").text(response?.variation_code);
+    productDetailsStickySection.find(".product-generated-variation-text").text(chosenInWords(formSelector, response));
 
     if (response?.discount_amount > 0) {
         productDetailsStickySection.find(".discounted_badge").html(`- ${response?.discount}`);
@@ -2228,7 +2236,7 @@ function updateProductDetailsTopSection(formSelector, response) {
 
     showTheQuantityOfTheAnswer(formSelector, response);
     $(formSelector).find(".product-generated-variation-code").val(response?.variation_code);
-    $(formSelector).find(".product-generated-variation-text").text(response?.variation_code);
+    $(formSelector).find(".product-generated-variation-text").text(chosenInWords(formSelector, response));
 
     putPrice($(formSelector).find(".discounted-unit-price"), response?.discounted_unit_price);
     $(formSelector).find(".product-total-unit-price").html(response?.discount_amount > 0 ? response?.total_unit_price : "");
