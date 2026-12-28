@@ -1,0 +1,280 @@
+{
+    "status": 200,
+    "body": {
+        "data": {
+            "scope": "all",
+            "market": "all",
+            "generated_at": "2026-11-17T06:00:00Z",
+            "period": {
+                "type": "this_week",
+                "bucket": "weekday",
+                "words": "15 – 17 November 2026",
+                "before": "8 – 10 November 2026",
+                "labels": [
+                    "Sunday",
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday"
+                ],
+                "long_labels": [
+                    "Sunday 15 November",
+                    "Monday 16 November",
+                    "Tuesday 17 November",
+                    "Wednesday 18 November",
+                    "Thursday 19 November",
+                    "Friday 20 November",
+                    "Saturday 21 November"
+                ],
+                "marks": [
+                    "Sunday",
+                    "Monday",
+                    "Tuesday",
+                    "Wednesday",
+                    "Thursday",
+                    "Friday",
+                    "Saturday"
+                ],
+                "before_labels": [
+                    "Sunday",
+                    "Monday",
+                    "Tuesday"
+                ],
+                "before_marks": [
+                    "Sunday",
+                    "Monday",
+                    "Tuesday"
+                ],
+                "before_long_labels": [
+                    "Sunday 8 November",
+                    "Monday 9 November",
+                    "Tuesday 10 November"
+                ]
+            },
+            "window": {
+                "from": "2026-11-15",
+                "to": "2026-11-17",
+                "days": 3,
+                "clamped": false,
+                "timezone": "Asia/Dhaka"
+            },
+            "freshness": {
+                "mode": "live",
+                "cached": false
+            },
+            "attribution": {
+                "orders": {
+                    "rule": "all_lines_one_market",
+                    "via": "order_details.product_id > products.storefront_country"
+                },
+                "currency": {
+                    "per_order": false,
+                    "reason": "order_currency_not_recorded"
+                }
+            },
+            "markets": [
+                {
+                    "market": "SA",
+                    "storefront_currency": "SAR",
+                    "active": true,
+                    "orders": {
+                        "value": 3,
+                        "before": 1,
+                        "change": 200,
+                        "series": [
+                            1,
+                            0,
+                            2,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            1
+                        ]
+                    },
+                    "sales": null,
+                    "unpriced": null
+                },
+                {
+                    "market": "AE",
+                    "storefront_currency": "AED",
+                    "active": false,
+                    "orders": {
+                        "value": 0,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": null,
+                    "unpriced": null
+                },
+                {
+                    "market": "KW",
+                    "storefront_currency": "KWD",
+                    "active": false,
+                    "orders": {
+                        "value": 1,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            1,
+                            0,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": null,
+                    "unpriced": null
+                },
+                {
+                    "market": "QA",
+                    "storefront_currency": "QAR",
+                    "active": false,
+                    "orders": {
+                        "value": 0,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": null,
+                    "unpriced": null
+                },
+                {
+                    "market": "BH",
+                    "storefront_currency": "BHD",
+                    "active": false,
+                    "orders": {
+                        "value": 0,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": null,
+                    "unpriced": null
+                },
+                {
+                    "market": "OM",
+                    "storefront_currency": "OMR",
+                    "active": false,
+                    "orders": {
+                        "value": 0,
+                        "before": 0,
+                        "change": null,
+                        "series": [
+                            0,
+                            0,
+                            0,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "series_before": [
+                            0,
+                            0,
+                            0
+                        ]
+                    },
+                    "sales": null,
+                    "unpriced": null
+                }
+            ],
+            "unattributed": {
+                "orders": {
+                    "value": 0,
+                    "before": 0,
+                    "change": null,
+                    "series": [
+                        0,
+                        0,
+                        0,
+                        null,
+                        null,
+                        null,
+                        null
+                    ],
+                    "series_before": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                "sales": null,
+                "unpriced": null,
+                "reason": "no_single_market"
+            },
+            "orders": {
+                "value": 4,
+                "before": 1,
+                "change": 300,
+                "series": [
+                    1,
+                    1,
+                    2,
+                    null,
+                    null,
+                    null,
+                    null
+                ],
+                "series_before": [
+                    0,
+                    0,
+                    1
+                ]
+            }
+        }
+    }
+}

@@ -4,6 +4,7 @@ namespace App\Services\PlatformAdmin;
 
 use App\Enums\PlatformAdmin\AlertCondition;
 use App\Models\InventoryReservation;
+use App\Services\Dashboard\SalesFigures;
 use App\Services\Fulfillment\ProductSource;
 use App\Services\Marketplace\MarketShopFigures;
 use App\Services\Marketplace\SettlementTotals;
@@ -71,6 +72,12 @@ final class PlatformMarketFigures
      * writes it in every row; this is the same column read by the list under them, so the three cannot disagree about whose an order is.
      */
     public const ORDER_COMPANY_ATTRIBUTION = ['rule' => 'order_legal_entity', 'via' => 'orders.legal_entity_id'];
+
+    /** Why a figure of no market is told apart from the figures of every market. */
+    public const NO_MARKET_REASON = 'no_single_market';
+
+    /** Why an order is counted and its amount is not, and why an installation tells no sale at all. */
+    public const NO_CURRENCY_REASON = 'order_currency_not_recorded';
 
     private const COUNTRY_COLUMN = 'storefront_country';
 
@@ -150,6 +157,24 @@ final class PlatformMarketFigures
     public function orders(CarbonInterface $from, CarbonInterface $before, ?array $statuses = null): array
     {
         return $this->groupedOrders(from: $from, before: $before, statuses: $statuses, olderThan: null);
+    }
+
+    /**
+     * The same orders by the moment they were placed, for a line of them.
+     *
+     * @param string $moment how DATE_FORMAT writes the place of the line a moment belongs to
+     *
+     * @return list<array{market: ?string, moment: string, orders: int}>
+     */
+    public function ordersPerMoment(CarbonInterface $from, CarbonInterface $before, string $moment): array
+    {
+        return DB::query()
+            ->fromSub($this->ordersWithTheirMarket(from: $from, before: $before, statuses: null), 'attributed')
+            ->selectRaw('attributed.market AS market, DATE_FORMAT(attributed.created_at, ?) AS moment, COUNT(*) AS orders', [$moment])
+            ->groupBy('attributed.market', 'moment')
+            ->get()
+            ->map(static fn (object $row): array => ['market' => $row->market, 'moment' => (string) $row->moment, 'orders' => (int) $row->orders])
+            ->all();
     }
 
     /**
@@ -384,10 +409,40 @@ final class PlatformMarketFigures
      */
     public function sales(CarbonInterface $from, CarbonInterface $before): array
     {
+        return $this->orderCurrencyRecorded() ? $this->salesRows(rows: $this->soldInTheRange(from: $from, before: $before)->get()) : [];
+    }
+
+    /**
+     * The same by the moment the order was placed, for a line of it, and in `back` what the priced orders among them come to that did not stay sold
+     * ({@see SalesFigures::STAGES_OF_WHAT_CAME_BACK}).
+     *
+     * @param string $moment how DATE_FORMAT writes the place of the line a moment belongs to
+     *
+     * @return list<array{market: ?string, entity_id: ?int, currency: ?string, orders: int, gross: ?string, moment: string, back: float}>
+     */
+    public function salesPerMoment(CarbonInterface $from, CarbonInterface $before, string $moment): array
+    {
         if (!$this->orderCurrencyRecorded()) {
             return [];
         }
 
+        $cameBack = "orders.order_status IN ('" . implode("', '", SalesFigures::STAGES_OF_WHAT_CAME_BACK) . "')";
+        $rows = $this->soldInTheRange(from: $from, before: $before)
+            ->selectRaw('DATE_FORMAT(orders.created_at, ?) AS moment', [$moment])
+            ->selectRaw("SUM(CASE WHEN ({$this->pricedOrder()}) AND {$cameBack} THEN orders.order_amount ELSE 0 END) AS back")
+            ->groupBy('moment')
+            ->get();
+
+        return array_map(
+            static fn (array $sold, object $row): array => [...$sold, 'moment' => (string) $row->moment, 'back' => (float) $row->back],
+            $this->salesRows(rows: $rows),
+            $rows->all(),
+        );
+    }
+
+    /** The statement of {@see self::sales()}: one row for each market, company and currency of the orders created in the range. */
+    private function soldInTheRange(CarbonInterface $from, CarbonInterface $before): Builder
+    {
         $market = $this->orderMarket();
         $entity = $this->orderEntityRecorded() ? 'orders.' . self::ENTITY_COLUMN : 'NULL';
         $priced = $this->pricedOrder();
@@ -401,26 +456,31 @@ final class PlatformMarketFigures
         // `WHEN` is one comparison and fails as soon as that `WHEN` has an `AND` -- so `currency`, whose rule is three conditions, was error 1055 on
         // `orders.currency_code` and the whole screen a 500 (23 failures and 13 errors in tests/Feature/PlatformAdmin under DB_STRICT_TESTS=1).
         // Grouping by the name the select gives is the standard construct, needs no matcher, and is the same grouping. The premise it rests on is
-        // that `market`, `entity_id`, `currency` and `method` are NOT columns of `orders` -- an identifier in a GROUP BY resolves to a column of the
-        // FROM before a select alias -- and the order's own names are `storefront_country`, `legal_entity_id`, `currency_code`, `currency_rate` and
+        // that `market`, `entity_id`, `currency`, `method` and `moment` are NOT columns of `orders` -- an identifier in a GROUP BY resolves to a column of
+        // the FROM before a select alias -- and the order's own names are `storefront_country`, `legal_entity_id`, `currency_code`, `currency_rate` and
         // `payment_method`. `tests/Feature/PlatformAdmin/MarketFiguresGroupByOutputNamesTest` is what keeps that true.
-        $rows = DB::table('orders')
+        return DB::table('orders')
             ->where('orders.created_at', '>=', $from->format(self::DATE_FORMAT))
             ->where('orders.created_at', '<', $before->format(self::DATE_FORMAT))
             ->selectRaw(
                 "{$market} AS market, {$entity} AS entity_id, {$currency} AS currency,
                 COUNT(*) AS orders, SUM(CASE WHEN ({$priced}) THEN orders.order_amount ELSE 0 END) AS gross",
             )
-            ->groupBy('market', 'entity_id', 'currency')
-            ->get();
-
-        return $this->salesRows(rows: $rows);
+            ->groupBy('market', 'entity_id', 'currency');
     }
 
     /** Whether an order records the currency its amounts are in, so that a sale can be put under a currency at all. */
     public function orderCurrencyRecorded(): bool
     {
         return $this->orderColumn(column: self::COUNTRY_COLUMN) && $this->orderColumn(column: 'currency_code') && $this->orderColumn(column: 'currency_rate');
+    }
+
+    /** @return array<string, mixed> how a sale is put in a market, under a company and in a currency, as every answer that reports sales names it */
+    public function currencyAttribution(): array
+    {
+        return $this->orderCurrencyRecorded()
+            ? ['per_order' => true, 'rule' => 'order_market_company_and_currency', 'via' => 'orders.storefront_country, orders.legal_entity_id, orders.currency_code', 'priced_when' => 'currency_rate = 1']
+            : ['per_order' => false, 'reason' => self::NO_CURRENCY_REASON];
     }
 
     /** Whether an order records the company that sold it, so that a sale can be put under one. */

@@ -17,17 +17,17 @@ use Illuminate\Support\Facades\Schema;
  *
  * Grouping by the name the select gives needs no matcher and is the same grouping on both engines. **It rests on one premise**, and this
  * file is here for the premise rather than for the repair: an identifier in a GROUP BY resolves to a column of the FROM clause BEFORE a
- * select alias, so if `orders` ever gained a column called `market`, `entity_id`, `currency` or `method`, these statements would silently
- * group by that column instead and the figures would change with nothing failing. The order's own names are `storefront_country`,
- * `legal_entity_id`, `currency_code`, `currency_rate` and `payment_method`; no migration in this repository adds any of the four; and the
- * schema these tests build has none. A real installation can be checked the same way, read-only, with `SHOW COLUMNS FROM orders`.
+ * select alias, so if `orders` ever gained a column called `market`, `entity_id`, `currency`, `method` or `moment` (which the sales are grouped
+ * by for a line of them), these statements would silently group by that column instead and the figures would change with nothing failing. The
+ * order's own names are `storefront_country`, `legal_entity_id`, `currency_code`, `currency_rate` and `payment_method`; no migration in this
+ * repository adds any of the five; and the schema these tests build has none. A real installation can be checked the same way, read-only, with `SHOW COLUMNS FROM orders`.
  */
 class MarketFiguresGroupByOutputNamesTest extends PlatformAdminTestCase
 {
     private const FIGURES = 'app/Services/PlatformAdmin/PlatformMarketFigures.php';
 
     /** The output names the three statements group by, which therefore may not become columns of `orders`. */
-    private const NAMES_THAT_MAY_NOT_BECOME_COLUMNS = ['market', 'entity_id', 'currency', 'method'];
+    private const NAMES_THAT_MAY_NOT_BECOME_COLUMNS = ['market', 'entity_id', 'currency', 'method', 'moment'];
 
     public function test_the_three_money_statements_group_by_the_names_their_select_gives(): void
     {

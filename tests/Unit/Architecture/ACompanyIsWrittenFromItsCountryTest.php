@@ -178,6 +178,7 @@ class ACompanyIsWrittenFromItsCountryTest extends TestCase
         'app/Services/Payments/PaymentAccountBinding.php' => 'finds the company of an account in the register',
         'app/Services/Payments/PaymentBelongsToOrder.php' => 'counts the companies the orders of one payment name',
         'app/Services/PlatformAdmin/PlatformMarketConfiguration.php' => self::ANSWER,
+        'app/Services/PlatformAdmin/PlatformFiguresService.php' => self::ANSWER,
         'app/Services/PlatformAdmin/PlatformMarketDirectory.php' => self::ANSWER,
         'app/Services/PlatformAdmin/PlatformMarketFigures.php' => self::ANSWER,
         'app/Services/PlatformAdmin/PlatformOrderExport.php' => self::ANSWER,

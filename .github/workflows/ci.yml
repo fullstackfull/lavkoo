@@ -339,7 +339,8 @@ jobs:
           - group: Saudi baseline pack
             paths: tests/Feature/Address/SaudiGoldenResponsesTest.php
           - group: Report pagination tests
-            paths: tests/Feature/Reports
+            # tests/Feature/Dashboard counts the figures of a period with DATE_FORMAT and DAYOFWEEK, which SQLite does not have and only imitates here.
+            paths: tests/Feature/Reports tests/Feature/Dashboard tests/Unit/Reports
           - group: Notification and localization tests
             # tests/Feature/Queue is where every queued class gets its market from. It belongs on a real engine because what it reads is
             # `orders.storefront_country` and `products.storefront_country` as their own migrations create them -- char(2) ascii_bin, where
@@ -1393,7 +1394,7 @@ jobs:
               tests/Feature/SalesChannels tests/Unit/SalesChannels tests/Feature/AdminPanel tests/Feature/Performance tests/Feature/SellerCenter tests/Feature/Settings tests/Feature/TestWorld tests/Unit/Address tests/Unit/Ai tests/Unit/TestWorld
           - group: money and catalogue
             paths: >-
-              tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/CustomerApi
+              tests/Feature/Money tests/Feature/Console tests/Feature/Vendor tests/Unit/Commerce tests/Unit/DeliveryMan tests/Feature/DiscountShares tests/Unit/DiscountShares tests/Feature/Marketing tests/Feature/Auth tests/Feature/Cart tests/Feature/Checkout tests/Feature/Coupon tests/Feature/Monitoring tests/Feature/Payment tests/Feature/Pos tests/Feature/Refund tests/Unit/Http tests/Unit/Loyalty tests/Unit/PlatformAdmin tests/Unit/Utils tests/Unit/Wallet tests/Feature/Catalog tests/Feature/Theme tests/Unit/Theme tests/Feature/Queue tests/Feature/Reports tests/Feature/Dashboard tests/Unit/Reports tests/Feature/CustomerApi
           - group: fulfillment, costs and the rest
             paths: >-
               tests/Feature/StrictModeTest.php tests/Feature/Fulfillment tests/Unit/Fulfillment tests/Feature/OperationalCosts tests/Unit/OperationalCosts tests/Feature/Payments tests/Unit/Payments tests/Feature/Accounting tests/Unit/Accounting tests/Feature/SellerV3 tests/Feature/Shipping tests/Feature/Customer tests/Unit/Customer tests/Feature/Loyalty tests/Feature/Api tests/Feature/Blog tests/Feature/Inventory tests/Feature/Permissions tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/Referral tests/Feature/Web tests/Unit/Architecture tests/Unit/Security tests/Feature/Catalogue tests/Feature/Retention tests/Unit/Ci tests/Unit/Storefront tests/Feature/Seeders tests/Feature/Currency tests/Unit/Localization
