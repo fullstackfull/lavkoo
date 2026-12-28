@@ -53,10 +53,17 @@ final class MoneyOnThePage
     /** The country that trades in the currency, where it is the only one, so that a line can be called by it. A shop that is closed today still sold in its money. */
     public static function countryOf(mixed $countedIn): ?string
     {
-        $code = orderCurrencyCode(order: $countedIn);
-        $countries = array_keys(array_filter((array) config('gcc.storefronts.countries'), static fn (array $shop): bool => ($shop['currency'] ?? null) === $code && !isset($shop['country'])));
+        $countries = self::countriesOf(countedIn: $countedIn);
 
-        return count($countries) === 1 ? (string) $countries[0] : null;
+        return count($countries) === 1 ? $countries[0] : null;
+    }
+
+    /** @return list<string> every country that trades in the currency, in the order of the markets */
+    public static function countriesOf(mixed $countedIn): array
+    {
+        $code = orderCurrencyCode(order: $countedIn);
+
+        return array_map(strval(...), array_keys(array_filter((array) config('gcc.storefronts.countries'), static fn (array $shop): bool => ($shop['currency'] ?? null) === $code && !isset($shop['country']))));
     }
 
     /** What a part of the page wears that is counted in one of the currencies. */

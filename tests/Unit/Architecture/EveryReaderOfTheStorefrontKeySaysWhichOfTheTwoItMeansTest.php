@@ -516,6 +516,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/admin-views/sales-channels/partials/_account-fields.blade.php' => 'the field that chooses the shop an account sells for',
         'resources/views/admin-views/shipping-method/index.blade.php' => 'the field that chooses the added shop of a new method, and the shop each method of the list is offered by',
         'resources/views/admin-views/shipping-method/update-view.blade.php' => 'a cost is shown in the money of the shop that offers the method',
+        'resources/views/admin-views/support-ticket/partials/_open.blade.php' => 'a ticket and the last orders beside it are shown with the shop they were written and placed in',
         'resources/views/admin-views/theme/partials/_storefront-field.blade.php' => 'the field that chooses the shop of a theme',
         'resources/views/file-exports/product-list.blade.php' => 'says which shop each exported product is sold in',
         'resources/views/file-exports/wallet-bonus-report.blade.php' => 'says which shop the top-up of each exported bonus was made in',

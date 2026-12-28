@@ -36,7 +36,7 @@
 @endforeach
 
 @section('content')
-    <x-k.area name="returns" />
+    <x-k.area name="returns" script />
     <div class="content container-fluid k-returns">
         <x-k.page-header :title="$heads[$status] ?? translate('Refund_Requests')">
             <x-slot:actions>
@@ -83,7 +83,7 @@
                         @endif
 
                         <div class="k-claim__said">
-                            <q><bdi>{{ $refund->refund_reason }}</bdi></q>
+                            <q dir="auto"><bdi>{{ $refund->refund_reason }}</bdi></q>
                             <p @class(['is-gone' => $refund->product === null])>
                                 @if($refund->product !== null)
                                     <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'), 'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->name }}</a>

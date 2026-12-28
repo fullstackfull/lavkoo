@@ -24,9 +24,9 @@
         <div class="k-repaid__book">
             <aside class="k-repaid__sums" aria-label="{{ translate('how_much_went_back_in_each_currency') }}">
                 @foreach ($flowedBack['blocks'] as $block)
-                    @php($market = MoneyOnThePage::countryOf(countedIn: $block))
+                    @php($markets = MoneyOnThePage::countriesOf(countedIn: $block))
                     <section>
-                        <h2>@if ($market)<x-k.flag :market="$market" /> {{ StorefrontChoice::nameOf(country: $market) }}@else{{ orderCurrencyCode(order: $block) }}@endif</h2>
+                        <h2>@forelse ($markets as $market)<span><x-k.flag :market="$market" /> {{ StorefrontChoice::nameOf(country: $market) }}</span>@empty{{ orderCurrencyCode(order: $block) }}@endforelse</h2>
                         <strong class="k-num">{{ orderMoney(order: $block, amount: $block['amount']) }}</strong>
                         <p>{{ translate('refunds_paid') }}: <b class="k-num">{{ number_format($block['refunds']) }}</b></p>
                         <ol>
@@ -74,7 +74,7 @@
                                                 <span>{{ translate('refund_request') }} <a class="k-num" href="{{route('admin.refund-section.refund.details',['id'=>$refund_transaction['refund_id']])}}">{{$refund_transaction->refund_id}}</a></span>
                                             @endif
                                             <span>{{ translate('order') }} <a class="k-num" href="{{route('admin.orders.details',['id'=>$refund_transaction->order_id])}}">{{$refund_transaction->order_id}}</a></span>
-                                            <span><x-k.icon name="store" :size="14" />
+                                            <span class="k-repaid__shop"><x-k.icon name="store" :size="14" />
                                                 @if($refund_transaction?->order?->seller_is == 'seller' && $refund_transaction?->order?->seller)
                                                     <a href="{{ route('admin.vendors.view', ['id' => $refund_transaction->order->seller->id]) }}"><bdi>{{ $refund_transaction->order->seller->shop?->name }}</bdi></a>
                                                 @else

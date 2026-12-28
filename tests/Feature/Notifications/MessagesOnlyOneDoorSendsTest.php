@@ -61,7 +61,9 @@ class MessagesOnlyOneDoorSendsTest extends TestCase
         $this->assertSame(['omar@example.test', 'Your question'], [$letter->getTo()[0]->getAddress(), $letter->getSubject()]);
         $this->assertStringContainsString('It left today.', $letter->getHtmlBody());
         $this->assertStringNotContainsString('<b>Thank you</b>', $letter->getHtmlBody());
-        $this->assertEquals(['subject' => 'Your question', 'body' => "It left today.\n<b>Thank you</b>"], json_decode(DB::table('contacts')->where('id', $id)->value('reply'), true), 'MySQL keeps the keys of a JSON column in its own order');
+        $kept = json_decode(DB::table('contacts')->where('id', $id)->value('reply'), true);
+        $this->assertNotEmpty($kept['at'], 'the answer says when it left');
+        $this->assertEquals(['subject' => 'Your question', 'body' => "It left today.\n<b>Thank you</b>", 'before' => []], array_diff_key($kept, ['at' => true]), 'MySQL keeps the keys of a JSON column in its own order');
     }
 
     public function test_the_code_of_a_new_password_is_written_on_whatsapp_where_the_operator_chose_it(): void
