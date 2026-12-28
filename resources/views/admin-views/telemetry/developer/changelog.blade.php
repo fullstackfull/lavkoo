@@ -18,7 +18,7 @@
     <section class="k-pane k-page">
         <h2>{{ translate('pictures_of_the_api') }}</h2>
         @forelse ($data['snapshots'] as $snapshot)
-            <p class="k-shot"><b dir="auto">{{ $snapshot->label }}</b><span>{{ \Carbon\Carbon::parse($snapshot->captured_at)->diffForHumans() }} · {{ translate('endpoints') }}: <b class="k-num">{{ number_format($snapshot->endpoint_count) }}</b>@if ($snapshot->app_version) · <bdi>v{{ $snapshot->app_version }}</bdi>@endif</span></p>
+            <p class="k-shot"><b dir="auto">{{ $snapshot->label }}</b><span class="k-apart"><span>{{ \Carbon\Carbon::parse($snapshot->captured_at)->diffForHumans() }}</span><span>{{ translate('endpoints') }}: <b class="k-num">{{ number_format($snapshot->endpoint_count) }}</b></span>@if ($snapshot->app_version)<bdi>v{{ $snapshot->app_version }}</bdi>@endif</span></p>
         @empty
             <p>{{ translate('no_picture_has_been_taken_yet') }}</p>
         @endforelse

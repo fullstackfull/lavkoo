@@ -48,7 +48,7 @@
                 </div>
             </div>
 
-            <x-k.save :making="true">
+            <x-k.save :making="true" :said="$conditionOne && $conditionTwo ? null : translate('the_server_does_not_let_a_file_this_big_in_yet')">
                 <button type="reset" class="k-btn k-btn--ghost">{{ translate('cancel') }}</button>
                 <button type="{{ getDemoModeFormButton(type: 'button') }}" {{ $conditionOne && $conditionTwo ? '' : 'disabled' }} class="k-btn k-btn--primary {{ getDemoModeFormButton(type: 'class') }}">{{ translate('update_the_shop') }}</button>
             </x-k.save>

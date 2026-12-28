@@ -1093,11 +1093,11 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="login-settings" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     <a class="v2-nav-item {{ Request::is('admin/system-setup/email-templates/*') ? 'v2-is-active' : '' }}" data-item="email-template" href="{{ route('admin.system-setup.email-templates.view', ['admin', EmailTemplateKey::ADMIN_EMAIL_LIST[0]]) }}">
-                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Email_Template') }}</span></span>
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('letters_of_the_shop') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="email-template" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     <a class="v2-nav-item {{ Request::is('admin/system-setup/file-manager*') ? 'v2-is-active' : '' }}" data-item="file-gallery" href="{{ route('admin.system-setup.file-manager.index') }}">
-                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Gallery') }}</span></span>
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('file_manager') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="file-gallery" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                 </div>

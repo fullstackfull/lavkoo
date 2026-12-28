@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('app_deep_link_setup'))
+@section('title', translate('links_that_open_the_app'))
 
 @section('content')
     <x-k.area name="system" script />

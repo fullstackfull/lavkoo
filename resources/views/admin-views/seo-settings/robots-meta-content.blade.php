@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Robots_meta_content'))
+@section('title', translate('the_pages_of_the_shop_in_the_search'))
 
 @section('content')
     <x-k.area name="system" />

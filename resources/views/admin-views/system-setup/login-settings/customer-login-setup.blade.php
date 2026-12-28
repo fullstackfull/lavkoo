@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Login_Settings'))
+@section('title', translate('ways_to_sign_in'))
 
 @section('content')
     <x-k.area name="system" />

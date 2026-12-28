@@ -21,7 +21,7 @@
     @endphp
     <x-k.area name="system" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="$endpoint['summary']" :back="route('admin.developer.section', ['section' => 'explorer'])" :backLabel="translate('back_to_the_api_explorer')" />
+        <x-k.page-header :title="$endpoint['documented'] ? $endpoint['summary'] : Words::nameOfGroup(group: $endpoint['group'])" :back="route('admin.developer.section', ['section' => 'explorer'])" :backLabel="translate('back_to_the_api_explorer')" />
 
         <section class="k-pane k-reading__head">
             <p class="k-signature" dir="ltr">
@@ -36,7 +36,7 @@
             @endif
             <ul class="k-reading__tags">
                 <li>{{ Words::ofCaller(audience: $endpoint['audience']) }}</li>
-                <li>{{ Words::nameOfGroup(group: $endpoint['group']) }}</li>
+                @if ($endpoint['documented'])<li>{{ Words::nameOfGroup(group: $endpoint['group']) }}</li>@endif
                 @if ($endpoint['version'])<li><bdi>{{ $endpoint['version'] }}</bdi></li>@endif
                 <li class="{{ $endpoint['deprecated'] ? 'is-going' : '' }}">{{ translate($endpoint['deprecated'] ? 'it_will_go_away' : $endpoint['stability']) }}</li>
                 @if ($endpoint['idempotent'])
@@ -66,149 +66,151 @@
                     @foreach ($parts as $part => $label)<a href="#{{ $part }}">{{ $label }}</a>@endforeach
                 </nav>
 
-                @if ($endpoint['path_parameters'] !== [] || $endpoint['body'] !== [])
-                    <section class="k-pane k-page" id="takes">
-                        <h2>{{ translate('what_it_takes') }}</h2>
-                        @if ($endpoint['path_parameters'] !== [])
-                            <h3>{{ translate('in_the_address_itself') }}</h3>
-                            <dl class="k-params">
-                                @foreach ($endpoint['path_parameters'] as $parameter)
-                                    <div>
-                                        <dt><code dir="ltr">{{ $parameter['name'] }}</code></dt>
-                                        <dd><span>{{ Words::ofType(type: $parameter['type'] ?? 'string') }}</span>@if ($parameter['required'] ?? true) <b>{{ translate('required') }}</b>@endif</dd>
-                                    </div>
-                                @endforeach
-                            </dl>
-                        @endif
+                <div class="k-pane k-page k-page--chapters">
+                    @if ($endpoint['path_parameters'] !== [] || $endpoint['body'] !== [])
+                        <section id="takes">
+                            <h2>{{ translate('what_it_takes') }}</h2>
+                            @if ($endpoint['path_parameters'] !== [])
+                                <h3>{{ translate('in_the_address_itself') }}</h3>
+                                <dl class="k-params">
+                                    @foreach ($endpoint['path_parameters'] as $parameter)
+                                        <div>
+                                            <dt><code dir="ltr">{{ $parameter['name'] }}</code></dt>
+                                            <dd><span>{{ Words::ofType(type: $parameter['type'] ?? 'string') }}</span>@if ($parameter['required'] ?? true) <b>{{ translate('required') }}</b>@endif</dd>
+                                        </div>
+                                    @endforeach
+                                </dl>
+                            @endif
 
-                        @if ($endpoint['body'] !== [])
-                            <h3>{{ $inTheAddress ? translate('after_the_question_mark') : translate('in_the_body') }}</h3>
-                            <dl class="k-params">
-                                @foreach (collect($endpoint['body'])->sortByDesc(static fn (array $field): bool => !empty($field['required'])) as $field)
-                                    <div>
-                                        <dt><code dir="ltr">{{ $field['name'] }}</code></dt>
-                                        <dd>
-                                            <span>{{ Words::ofType(type: $field['type'], format: $field['format'] ?? null) }}</span>
-                                            @if (!empty($field['required'])) <b>{{ translate('required') }}</b>@endif
-                                            @if (($field['constraints'] ?? []) !== [])<small>{{ implode(' · ', array_map(Words::ofRule(...), $field['constraints'])) }}</small>@endif
-                                        </dd>
-                                    </div>
+                            @if ($endpoint['body'] !== [])
+                                <h3>{{ $inTheAddress ? translate('after_the_question_mark') : translate('in_the_body') }}</h3>
+                                <dl class="k-params">
+                                    @foreach (collect($endpoint['body'])->sortByDesc(static fn (array $field): bool => !empty($field['required'])) as $field)
+                                        <div>
+                                            <dt><code dir="ltr">{{ $field['name'] }}</code></dt>
+                                            <dd>
+                                                <span>{{ Words::ofType(type: $field['type'], format: $field['format'] ?? null) }}</span>
+                                                @if (!empty($field['required'])) <b>{{ translate('required') }}</b>@endif
+                                                @if (($field['constraints'] ?? []) !== [])<small class="k-apart">@foreach ($field['constraints'] as $constraint)<span>{{ Words::ofRule(rule: $constraint) }}</span>@endforeach</small>@endif
+                                            </dd>
+                                        </div>
+                                    @endforeach
+                                </dl>
+                                <p class="k-note">
+                                    @if ($endpoint['body_source'] === 'form_request')
+                                        {{ translate('these_are_the_conditions_the_shop_checks') }} <code dir="ltr">{{ class_basename($endpoint['request_class']) }}</code>
+                                    @else
+                                        {{ translate('read_from_the_code_that_answers_so_a_condition_made_elsewhere_may_be_missing') }}
+                                    @endif
+                                </p>
+                            @endif
+                        </section>
+                    @elseif (array_intersect(['POST', 'PUT', 'PATCH'], $endpoint['methods']) !== [])
+                        <section id="takes">
+                            <h2>{{ translate('what_it_takes') }}</h2>
+                            <p>{{ translate('it_writes_something_but_what_it_checks_does_not_stand_in_the_code_in_a_form_that_can_be_read') }}</p>
+                        </section>
+                    @endif
+
+                    <section id="gives">
+                        <h2>{{ translate('what_it_gives') }}</h2>
+                        @forelse ($endpoint['observed'] ?? [] as $observed)
+                            <h3><b class="k-num {{ $observed['status'] >= 400 ? 'is-bad' : 'is-good' }}">{{ $observed['status'] }}</b> {{ Words::ofStatus(status: (int) $observed['status'])[0] ?? '' }} <small class="k-apart"><span>{{ translate('seen') }}: <bdi>{{ number_format($observed['samples']) }}</bdi></span><span>{{ \Carbon\Carbon::parse($observed['last_seen_at'])->diffForHumans() }}</span></small></h3>
+                            @include('admin-views.telemetry.developer._shape', ['shape' => $observed['shape'], 'depth' => 0])
+                        @empty
+                            <p>{{ translate('its_answer_has_not_been_seen_yet') }}</p>
+                        @endforelse
+                        <p class="k-note">{{ translate('only_names_and_kinds_are_kept_never_what_stood_in_them') }}</p>
+                    </section>
+
+                    <section id="key">
+                        <h2>{{ translate('who_may_call_it') }}</h2>
+                        <p><b>{{ $key['name'] }}</b>{{ $key['says'] ? ': ' . $key['says'] : '' }}{{ ($endpoint['auth']['optional_auth'] ?? false) ? '. ' . translate('with_a_key_it_may_answer_more') : '' }}</p>
+                        @if (str_contains($endpoint['auth']['header'] ?? '', ': '))
+                            @include('admin-views.telemetry.developer._code', ['code' => $endpoint['auth']['header'], 'language' => 'http'])
+                        @endif
+                        <x-k.facts lines>
+                            @if ($endpoint['permissions'] !== [])
+                                <div><dt>{{ translate('it_also_asks_for_the_right') }}</dt><dd>@foreach ($endpoint['permissions'] as $permission){{ str_contains($permission, '.') ? '' : translate($permission) }} <code dir="ltr">{{ $permission }}</code> @endforeach</dd></div>
+                            @endif
+                            <div>
+                                <dt>{{ translate('how_often') }}</dt>
+                                <dd>
+                                    @if (($endpoint['rate_limit']['requests'] ?? null) !== null)
+                                        {{ Words::ofLimit(requests: $endpoint['rate_limit']['requests'], minutes: $endpoint['rate_limit']['minutes']) }}
+                                    @else
+                                        {{ translate('only_the_limit_of_the_whole_api') }}
+                                    @endif
+                                </dd>
+                            </div>
+                            @if ($endpoint['since'])<div><dt>{{ translate('since') }}</dt><dd><bdi>{{ $endpoint['since'] }}</bdi></dd></div>@endif
+                        </x-k.facts>
+                        <details class="k-unfold">
+                            <summary>{{ translate('where_in_the_code') }}</summary>
+                            <p><code dir="ltr">{{ class_basename($endpoint['controller'] ?? '') }}{{ '@' . $endpoint['action'] }}</code>@if ($endpoint['name']) <code dir="ltr">{{ $endpoint['name'] }}</code>@endif</p>
+                            <p dir="ltr"><small>{{ implode(', ', $endpoint['middleware']) }}</small></p>
+                        </details>
+                    </section>
+
+                    <section id="usage">
+                        <h2>{{ translate('who_calls_it_now') }}</h2>
+                        @if ($endpoint['health']['measured'] ?? false)
+                            <x-k.figures :rows="[
+                                ['label' => translate('calls_in_a_day'), 'value' => number_format($endpoint['health']['hits'])],
+                                ['label' => translate('failed'), 'value' => $endpoint['health']['error_rate'] . '%'],
+                                ['label' => translate('an_answer_takes'), 'value' => ($endpoint['health']['avg'] ?? '—') . ' ms'],
+                                ['label' => translate('95_of_100_answers_come_within'), 'value' => ($endpoint['health']['p95'] ?? '—') . ' ms'],
+                            ]" />
+                            @if ($endpoint['health']['last_error'] ?? null)
+                                <p class="is-bad">{{ translate('last_error') }}: <bdi>{{ $endpoint['health']['last_error']['message'] }}</bdi></p>
+                            @endif
+                        @else
+                            <p>{{ translate('nobody_has_called_it_in_the_last_day_so_nothing_is_said_about_it') }}</p>
+                        @endif
+                        <p class="k-manual__next">
+                            <a href="{{ route('admin.monitoring.section', ['section' => 'traces', 'route' => $endpoint['path'], 'range' => '24h']) }}">{{ translate('its_slow_requests') }}</a>
+                            <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'route' => $endpoint['path'], 'status' => 'all', 'range' => '24h']) }}">{{ translate('its_errors') }}</a>
+                            <a href="{{ route('admin.monitoring.section', ['section' => 'requests', 'range' => '24h']) }}">{{ translate('all_endpoints_by_time') }}</a>
+                        </p>
+                    </section>
+
+                    <section id="leaving">
+                        <h2>{{ translate('may_it_be_removed') }}</h2>
+                        <p class="{{ ($endpoint['removal']['safe'] ?? null) === false ? 'is-bad' : '' }}">{{ Words::ofRemoval(removal: $endpoint['removal']) }}</p>
+                        @if ($endpoint['callers']['measured'] ?? false)
+                            <h3>{{ translate('versions_of_the_app_in_the_hands_of_customers') }}</h3>
+                            <ul class="k-bars">
+                                @foreach ($endpoint['callers']['versions'] as $caller)
+                                    <li><span class="k-bars__name"><bdi>{{ $caller['version'] }}</bdi></span><b class="k-bars__value k-num">{{ $caller['share'] }}%</b><span class="k-bars__track"><i style="--k-share: {{ $caller['share'] / 100 }}"></i></span></li>
                                 @endforeach
-                            </dl>
-                            <p class="k-note">
-                                @if ($endpoint['body_source'] === 'form_request')
-                                    {{ translate('these_are_the_conditions_the_shop_checks') }} <code dir="ltr">{{ class_basename($endpoint['request_class']) }}</code>
-                                @else
-                                    {{ translate('read_from_the_code_that_answers_so_a_condition_made_elsewhere_may_be_missing') }}
-                                @endif
-                            </p>
+                            </ul>
+                            <p class="k-note">{{ translate('this_is_the_mix_of_the_whole_shop_not_of_this_endpoint_alone') }}</p>
+                        @else
+                            <p class="k-note">{{ translate('the_apps_do_not_say_their_version_yet_so_it_is_not_known_which_of_them_still_call_it') }}</p>
                         @endif
                     </section>
-                @elseif (array_intersect(['POST', 'PUT', 'PATCH'], $endpoint['methods']) !== [])
-                    <section class="k-pane k-page" id="takes">
-                        <h2>{{ translate('what_it_takes') }}</h2>
-                        <p>{{ translate('it_writes_something_but_what_it_checks_does_not_stand_in_the_code_in_a_form_that_can_be_read') }}</p>
-                    </section>
-                @endif
 
-                <section class="k-pane k-page" id="gives">
-                    <h2>{{ translate('what_it_gives') }}</h2>
-                    @forelse ($endpoint['observed'] ?? [] as $observed)
-                        <h3><b class="k-num {{ $observed['status'] >= 400 ? 'is-bad' : 'is-good' }}">{{ $observed['status'] }}</b> {{ Words::ofStatus(status: (int) $observed['status'])[0] ?? '' }} <small>{{ translate('seen') }}: <bdi>{{ number_format($observed['samples']) }}</bdi> · {{ \Carbon\Carbon::parse($observed['last_seen_at'])->diffForHumans() }}</small></h3>
-                        @include('admin-views.telemetry.developer._shape', ['shape' => $observed['shape'], 'depth' => 0])
-                    @empty
-                        <p>{{ translate('its_answer_has_not_been_seen_yet') }}</p>
-                    @endforelse
-                    <p class="k-note">{{ translate('only_names_and_kinds_are_kept_never_what_stood_in_them') }}</p>
-                </section>
-
-                <section class="k-pane k-page" id="key">
-                    <h2>{{ translate('who_may_call_it') }}</h2>
-                    <p><b>{{ $key['name'] }}</b>{{ $key['says'] ? ': ' . $key['says'] : '' }}{{ ($endpoint['auth']['optional_auth'] ?? false) ? '. ' . translate('with_a_key_it_may_answer_more') : '' }}</p>
-                    @if (str_contains($endpoint['auth']['header'] ?? '', ': '))
-                        @include('admin-views.telemetry.developer._code', ['code' => $endpoint['auth']['header'], 'language' => 'http'])
-                    @endif
-                    <x-k.facts lines>
-                        @if ($endpoint['permissions'] !== [])
-                            <div><dt>{{ translate('it_also_asks_for_the_right') }}</dt><dd>@foreach ($endpoint['permissions'] as $permission){{ str_contains($permission, '.') ? '' : translate($permission) }} <code dir="ltr">{{ $permission }}</code> @endforeach</dd></div>
-                        @endif
-                        <div>
-                            <dt>{{ translate('how_often') }}</dt>
-                            <dd>
-                                @if (($endpoint['rate_limit']['requests'] ?? null) !== null)
-                                    {{ Words::ofLimit(requests: $endpoint['rate_limit']['requests'], minutes: $endpoint['rate_limit']['minutes']) }}
-                                @else
-                                    {{ translate('only_the_limit_of_the_whole_api') }}
-                                @endif
-                            </dd>
-                        </div>
-                        @if ($endpoint['since'])<div><dt>{{ translate('since') }}</dt><dd><bdi>{{ $endpoint['since'] }}</bdi></dd></div>@endif
-                    </x-k.facts>
-                    <details class="k-unfold">
-                        <summary>{{ translate('where_in_the_code') }}</summary>
-                        <p><code dir="ltr">{{ class_basename($endpoint['controller'] ?? '') }}{{ '@' . $endpoint['action'] }}</code>@if ($endpoint['name']) <code dir="ltr">{{ $endpoint['name'] }}</code>@endif</p>
-                        <p dir="ltr"><small>{{ implode(' · ', $endpoint['middleware']) }}</small></p>
-                    </details>
-                </section>
-
-                <section class="k-pane k-page" id="usage">
-                    <h2>{{ translate('who_calls_it_now') }}</h2>
-                    @if ($endpoint['health']['measured'] ?? false)
-                        <x-k.figures :rows="[
-                            ['label' => translate('calls_in_a_day'), 'value' => number_format($endpoint['health']['hits'])],
-                            ['label' => translate('failed'), 'value' => $endpoint['health']['error_rate'] . '%'],
-                            ['label' => translate('an_answer_takes'), 'value' => ($endpoint['health']['avg'] ?? '—') . ' ms'],
-                            ['label' => translate('95_of_100_answers_come_within'), 'value' => ($endpoint['health']['p95'] ?? '—') . ' ms'],
-                        ]" />
-                        @if ($endpoint['health']['last_error'] ?? null)
-                            <p class="is-bad">{{ translate('last_error') }}: <bdi>{{ $endpoint['health']['last_error']['message'] }}</bdi></p>
-                        @endif
-                    @else
-                        <p>{{ translate('nobody_has_called_it_in_the_last_day_so_nothing_is_said_about_it') }}</p>
-                    @endif
-                    <p class="k-manual__next">
-                        <a href="{{ route('admin.monitoring.section', ['section' => 'traces', 'route' => $endpoint['path'], 'range' => '24h']) }}">{{ translate('its_slow_requests') }}</a>
-                        <a href="{{ route('admin.monitoring.section', ['section' => 'errors', 'route' => $endpoint['path'], 'status' => 'all', 'range' => '24h']) }}">{{ translate('its_errors') }}</a>
-                        <a href="{{ route('admin.monitoring.section', ['section' => 'requests', 'range' => '24h']) }}">{{ translate('all_endpoints_by_time') }}</a>
-                    </p>
-                </section>
-
-                <section class="k-pane k-page" id="leaving">
-                    <h2>{{ translate('may_it_be_removed') }}</h2>
-                    <p class="{{ ($endpoint['removal']['safe'] ?? null) === false ? 'is-bad' : '' }}">{{ Words::ofRemoval(removal: $endpoint['removal']) }}</p>
-                    @if ($endpoint['callers']['measured'] ?? false)
-                        <h3>{{ translate('versions_of_the_app_in_the_hands_of_customers') }}</h3>
-                        <ul class="k-bars">
-                            @foreach ($endpoint['callers']['versions'] as $caller)
-                                <li><span class="k-bars__name"><bdi>{{ $caller['version'] }}</bdi></span><b class="k-bars__value k-num">{{ $caller['share'] }}%</b><span class="k-bars__track"><i style="--k-share: {{ $caller['share'] / 100 }}"></i></span></li>
+                    @if ($endpoint['changes'] !== [])
+                        <section id="history">
+                            <h2>{{ translate('what_changed_about_it') }}</h2>
+                            @foreach ($endpoint['changes'] as $change)
+                                @include('admin-views.telemetry.developer._change', ['change' => $change])
                             @endforeach
-                        </ul>
-                        <p class="k-note">{{ translate('this_is_the_mix_of_the_whole_shop_not_of_this_endpoint_alone') }}</p>
-                    @else
-                        <p class="k-note">{{ translate('the_apps_do_not_say_their_version_yet_so_it_is_not_known_which_of_them_still_call_it') }}</p>
+                        </section>
                     @endif
-                </section>
 
-                @if ($endpoint['changes'] !== [])
-                    <section class="k-pane k-page" id="history">
-                        <h2>{{ translate('what_changed_about_it') }}</h2>
-                        @foreach ($endpoint['changes'] as $change)
-                            @include('admin-views.telemetry.developer._change', ['change' => $change])
-                        @endforeach
-                    </section>
-                @endif
-
-                @if ($endpoint['related'] !== [])
-                    <section class="k-pane k-page" id="near">
-                        <h2>{{ translate('near_it') }}</h2>
-                        @foreach ($endpoint['related'] as $related)
-                            <a class="k-near" dir="ltr" href="{{ route('admin.developer.endpoint', ['id' => $related['id']]) }}">
-                                @include('admin-views.telemetry.developer._verb', ['method' => count($related['methods']) > 3 ? 'ANY' : ($related['methods'][0] ?? 'GET')])
-                                @include('admin-views.telemetry.developer._address', ['path' => $related['path']])
-                            </a>
-                        @endforeach
-                    </section>
-                @endif
+                    @if ($endpoint['related'] !== [])
+                        <section id="near">
+                            <h2>{{ translate('near_it') }}</h2>
+                            @foreach ($endpoint['related'] as $related)
+                                <a class="k-near" dir="ltr" href="{{ route('admin.developer.endpoint', ['id' => $related['id']]) }}">
+                                    @include('admin-views.telemetry.developer._verb', ['method' => count($related['methods']) > 3 ? 'ANY' : ($related['methods'][0] ?? 'GET')])
+                                    @include('admin-views.telemetry.developer._address', ['path' => $related['path']])
+                                </a>
+                            @endforeach
+                        </section>
+                    @endif
+                </div>
             </div>
 
             <aside class="k-reading__desk">

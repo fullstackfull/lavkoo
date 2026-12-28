@@ -4,7 +4,12 @@
 <section class="k-pane k-night k-doors">
     <header>
         <h2>{{ translate('the_doors_of_the_shop') }}</h2>
-        <p>{{ translate('endpoints') }}: <b class="k-num">{{ number_format($data['summary']['api']) }}</b> · {{ translate('only_with_a_key') }}: <b class="k-num">{{ number_format($data['summary']['authenticated']) }}</b> · {{ translate('open_to_everybody') }}: <b class="k-num">{{ number_format($data['summary']['public']) }}</b>@if ($data['summary']['deprecated'] > 0) · {{ translate('going_away') }}: <b class="k-num">{{ $data['summary']['deprecated'] }}</b>@endif</p>
+        <p class="k-apart">
+            <span>{{ translate('endpoints') }}: <b class="k-num">{{ number_format($data['summary']['api']) }}</b></span>
+            <span>{{ translate('only_with_a_key') }}: <b class="k-num">{{ number_format($data['summary']['authenticated']) }}</b></span>
+            <span>{{ translate('open_to_everybody') }}: <b class="k-num">{{ number_format($data['summary']['public']) }}</b></span>
+            @if ($data['summary']['deprecated'] > 0)<span>{{ translate('going_away') }}: <b class="k-num">{{ $data['summary']['deprecated'] }}</b></span>@endif
+        </p>
     </header>
     <ul>
         @foreach ($data['summary']['by_audience'] as $audience => $count)
