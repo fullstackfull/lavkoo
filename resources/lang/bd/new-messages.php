@@ -12818,4 +12818,6 @@ return [
 	'look_at_it_and_decide' => 'দেখে সিদ্ধান্ত নিন',
 	'no_reason_was_written' => 'কোনো কারণ লেখা হয়নি',
 	'to_be_filled_first' => 'আগে পূরণ করতে হবে',
+	'apply_this_to_the_:count_chosen' => 'বেছে নেওয়া সবগুলোতে এটি প্রয়োগ করবেন (:count)?',
+	'change_the_status_of_the_:count_chosen_orders' => 'বেছে নেওয়া সব অর্ডারের অবস্থা বদলাবেন (:count)?',
 ];

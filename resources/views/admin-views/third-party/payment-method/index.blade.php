@@ -19,7 +19,6 @@
 
         return ['gateway' => $gateway, 'gatewayName' => NameOfAGateway::shown(key: $gateway->key_name), 'additionalData' => $additionalData, 'gatewayImgPath' => $gatewayImgPath, 'gatewayReadyToUse' => $gatewayReadyToUse, 'collectsIn' => $collectsIn];
     })->sortByDesc(static fn (array $shown): array => [$shown['gateway']->is_active, $shown['collectsIn'] !== [], $shown['gatewayReadyToUse']])->values();
-    $questionMark = Session::get('direction') === 'rtl' ? '؟' : '?';
     $namesOf = static fn (array $keys): string => $gatewaysOfThePage->whereIn('gateway.key_name', $keys)->pluck('gatewayName')->implode(Session::get('direction') === 'rtl' ? '، ' : ', ');
     $totalSupportedCurrencies = $gatewaysOfThePage->contains(static fn (array $shown): bool => $shown['gateway']['total_supported_currencies'] > 0) ? 1 : 0;
 @endphp

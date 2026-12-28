@@ -926,7 +926,7 @@
                     btn.addEventListener('click', function () {
                         const auctionId = this.dataset.auctionId;
                         Swal.fire({
-                            title: '{{ translate('are_you_sure') }}?',
+                            title: '{{ asked(translate('are_you_sure')) }}',
                             text: '{{ translate('Do you want to cancel this auction? This action cannot be undone.') }}',
                             icon: 'warning',
                             showCancelButton: true,

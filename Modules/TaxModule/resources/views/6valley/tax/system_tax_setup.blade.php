@@ -34,10 +34,8 @@
                         {{ $systemTaxVat?->is_active == 1 ? 'checked' : '' }}
                         data-modal-type="input-change-form"
                         data-modal-form="#vat-tax-{{ $systemTaxVat?->id }}-status-form"
-                        data-on-image="{{ dynamicAsset(path: 'public/assets/backend/media/toggle-modal-icons/turn-on.svg') }}"
-                        data-off-image="{{ dynamicAsset(path: 'public/assets/backend/media/toggle-modal-icons/turn-off.svg') }}"
-                        data-on-title="{{ translate('want_to_Turn_ON_the_status') }}"
-                        data-off-title="{{ translate('want_to_Turn_OFF_the_status') }}"
+                        data-on-title="{{ asked(translate('want_to_Turn_ON_the_status')) }}"
+                        data-off-title="{{ asked(translate('want_to_Turn_OFF_the_status')) }}"
                         data-on-message="<p>{{ translate('do_you_want_to_turn_on_the_vat_status_from_your_system').' '.translate('it_will_effect_on_tax_calculation_&_report') }}</p>"
                         data-off-message="<p>{{ translate('do_you_want_to_turn_off_the_vat_status_from_your_system').' '.translate('it_will_effect_on_tax_calculation_&_report') }}</p>">
                     <span class="switcher_control"></span>

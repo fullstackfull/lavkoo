@@ -19988,4 +19988,6 @@ return [
 	'look_at_it_and_decide' => 'Revisarlo y decidir',
 	'no_reason_was_written' => 'No se escribió el motivo',
 	'to_be_filled_first' => 'Lo primero que reponer',
+	'apply_this_to_the_:count_chosen' => '¿Aplicar esto a todo lo elegido (:count)?',
+	'change_the_status_of_the_:count_chosen_orders' => '¿Cambiar el estado de todos los pedidos elegidos (:count)?',
 ];

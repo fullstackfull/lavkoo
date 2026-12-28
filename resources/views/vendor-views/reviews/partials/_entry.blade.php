@@ -1,4 +1,4 @@
-{{-- What one customer wrote in the visitors' book: the words largest, then who wrote them and of what, and the answer of the shop with the place to write it. Expects $review, $vendorReviewReplyStatus, $asks and $isWaiting. --}}
+{{-- What one customer wrote in the visitors' book: the words largest, then who wrote them and of what, and the answer of the shop with the place to write it. Expects $review, $vendorReviewReplyStatus, $isWaiting. --}}
 @php
     $said = trim((string) $review->comment);
     $answer = $review->reply?->reply_text;
@@ -17,8 +17,8 @@
                        aria-label="{{ translate('shown_in_the_shop') }}: {{ translate('review') }} {{ $review->id }}"
                        data-modal-id="toggle-status-modal"
                        data-toggle-id="reviews-status{{ $review['id'] }}"
-                       data-on-title="{{ rtrim(translate('show_this_review_in_the_shop'), '?؟') . $asks }}"
-                       data-off-title="{{ rtrim(translate('hide_this_review_from_the_shop'), '?؟') . $asks }}"
+                       data-on-title="{{ asked(translate('show_this_review_in_the_shop')) }}"
+                       data-off-title="{{ asked(translate('hide_this_review_from_the_shop')) }}"
                        data-on-message="<p>{{ translate('if_enabled_anyone_can_see_this_review_on_the_user_website_and_customer_app') }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_this_review_will_be_hidden_from_the_user_website_and_customer_app') }}</p>">
                 <span class="switcher_control"></span>

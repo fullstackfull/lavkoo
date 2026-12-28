@@ -4,7 +4,6 @@
     $name = trim($deliveryMan['f_name'] . ' ' . $deliveryMan['l_name']);
     $phone = $deliveryMan['country_code'] . $deliveryMan['phone'];
     $average = $deliveryMan->rating[0]->average ?? null;
-    $asks = session('direction') === 'rtl' ? '؟' : '?';
     $out = $now['parcels'];
     $shown = $out->count() > 4 ? 3 : 4;
     $stand = match (true) {
@@ -77,8 +76,8 @@
                        {{ $deliveryMan->is_active == 1 ? 'checked':'' }} aria-label="{{ translate('may_work') }}: {{ $name }}"
                        data-modal-id="toggle-status-modal"
                        data-toggle-id="deliveryman_status{{$deliveryMan['id']}}"
-                       data-on-title="{{ translate('let_this_rider_work_again') . ' ' . $name . $asks }}"
-                       data-off-title="{{ translate('stop_this_rider') . ' ' . $name . $asks }}"
+                       data-on-title="{{ asked(translate('let_this_rider_work_again') . ' ' . $name) }}"
+                       data-off-title="{{ asked(translate('stop_this_rider') . ' ' . $name) }}"
                        data-on-message="<p>{{translate('if_enabled_this_deliveryman_can_log_in_to_the_system_and_deliver_products')}}</p>"
                        data-off-message="<p>{{translate('if_disabled_this_deliveryman_cannot_log_in_to_the_system_and_deliver_any_products')}}</p>@if ($out->isNotEmpty())<p>{{ translate('orders_with_them_now') }}: {{ $out->count() }}</p>@endif">
                 <span class="switcher_control"></span>

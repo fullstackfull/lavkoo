@@ -385,8 +385,7 @@
             var endpoint = @json(route('admin.orders.bulk-status'));
             var csrf = document.querySelector('meta[name="csrf-token"]');
             var labels = {
-                confirm: @json(translate('change_the_status_of')),
-                orders: @json(translate('orders')),
+                confirm: @json(translate('change_the_status_of_the_:count_chosen_orders')),
                 working: @json(translate('updating_orders')),
                 failed: @json(translate('could_not_update_the_orders')),
                 skipped: @json(translate('skipped')),
@@ -457,7 +456,7 @@
                 // State-changing and hard to walk back: name the count and the target
                 // status before doing it.
                 var status = trigger.getAttribute('data-k-bulk-status');
-                var question = labels.confirm + ' ' + ids.length + ' ' + labels.orders + '?';
+                var question = labels.confirm.replace(':count', ids.length);
                 var asksWhy = status === 'canceled' && labels.why !== null;
                 var reason = asksWhy ? prompt(question + '\n' + labels.why) : (confirm(question) ? '' : null);
                 if (reason === null) return;

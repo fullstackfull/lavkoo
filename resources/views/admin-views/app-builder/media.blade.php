@@ -54,7 +54,7 @@
                                     <input type="text" dir="ltr" readonly class="k-input" onfocus="this.select();" value="{{ $asset->url }}" title="{{ translate('copy_this_url_into_an_image_field') }}" aria-label="{{ translate('copy_this_url_into_an_image_field') }}">
                                     <button type="button" class="k-round k-round--small" data-k-copy="{{ $asset->url }}" aria-label="{{ translate('copy') }}"><x-k.icon name="copy" :size="16" /></button>
                                     @if ($editable)
-                                        <form action="{{ route('admin.theme.asset.delete') }}" method="post" onsubmit="return confirm('{{ translate('delete_this_image') }}?')">
+                                        <form action="{{ route('admin.theme.asset.delete') }}" method="post" onsubmit="return confirm('{{ asked(translate('delete_this_image')) }}')">
                                             @csrf
                                             <input type="hidden" name="id" value="{{ $asset->id }}">
                                             <button type="submit" class="k-round k-round--small k-round--away" aria-label="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button>

@@ -12669,4 +12669,6 @@ return [
 	'look_at_it_and_decide' => 'देखें और निर्णय लें',
 	'no_reason_was_written' => 'कोई कारण नहीं लिखा गया',
 	'to_be_filled_first' => 'पहले भरने योग्य',
+	'apply_this_to_the_:count_chosen' => 'चुने गए सभी पर यह लागू करें (:count)?',
+	'change_the_status_of_the_:count_chosen_orders' => 'चुने गए सभी ऑर्डर की स्थिति बदलें (:count)?',
 ];

@@ -11,10 +11,8 @@
                    {{ ($currencyRefusal ?? false) ? 'checked' : '' }}
                    data-modal-type="input-change-form"
                    data-modal-form="#gateway-currency-refusal-form"
-                   data-on-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/card.webp') }}"
-                   data-off-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/card.webp') }}"
-                   data-on-title="{{ translate('want_to_refuse_payments_in_a_currency_the_gateway_cannot_take') }}"
-                   data-off-title="{{ translate('want_to_let_such_payments_be_charged_in_the_stores_own_currency') }}"
+                   data-on-title="{{ asked(translate('want_to_refuse_payments_in_a_currency_the_gateway_cannot_take')) }}"
+                   data-off-title="{{ asked(translate('want_to_let_such_payments_be_charged_in_the_stores_own_currency')) }}"
                    data-on-message="<p>{{ translate('a_payment_whose_gateway_cannot_take_the_carts_currency_will_be_refused_before_anything_is_charged') }}</p>"
                    data-off-message="<p>{{ translate('with_it_off_such_a_payment_is_charged_in_the_stores_own_currency_and_refused_where_the_gateway_does_not_take_that_one_either') }}</p>"
                    data-on-button-text="{{ translate('turn_on') }}"

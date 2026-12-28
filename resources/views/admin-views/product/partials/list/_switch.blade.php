@@ -10,10 +10,8 @@
                {{ $product['status'] == 1 ? 'checked' : '' }}
                data-modal-type="input-change-form"
                data-modal-form="#product-status{{ $product['id'] }}-form"
-               data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-on.png') }}"
-               data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-off.png') }}"
-               data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . str_replace("'", '`', $product['name']) . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
-               data-off-title="{{ translate('Want_to_Turn_OFF') . ' ' . str_replace("'", '`', $product['name']) . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+               data-on-title="{{ asked(translate('Want_to_Turn_ON') . ' ' . str_replace("'", '`', $product['name'])) }}"
+               data-off-title="{{ asked(translate('Want_to_Turn_OFF') . ' ' . str_replace("'", '`', $product['name'])) }}"
                data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>">
         <span class="switcher_control"></span>

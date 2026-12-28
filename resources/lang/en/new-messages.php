@@ -1179,8 +1179,8 @@ return [
 	'by_app_version' => 'By app version',
 	'by_day_of_week' => 'By day of week',
 	'by_hour_of_day' => 'By hour of day',
-	'By_Turning_Off_Vendor_Edit_Order_Option' => 'By Turning Off Vendor Edit Order Option',
-	'By_Turning_On_Vendor_Edit_Order_Option' => 'By Turning On Vendor Edit Order Option',
+	'By_Turning_Off_Vendor_Edit_Order_Option' => 'Shall vendors no longer edit orders',
+	'By_Turning_On_Vendor_Edit_Order_Option' => 'Shall vendors edit orders',
 	'cache' => 'Cache',
 	'cached' => 'Cached',
 	'cached_and_buffers_are_memory_linux_hands_straight_back_when_a_process_asks_for_it_which_is_why_they_are_not_counted_as_used' => 'Cached and buffers are memory linux hands straight back when a process asks for it which is why they are not counted as used',
@@ -23548,4 +23548,6 @@ return [
 	'look_at_it_and_decide' => 'Look at it and decide',
 	'no_reason_was_written' => 'No reason was written',
 	'to_be_filled_first' => 'To be filled first',
+	'apply_this_to_the_:count_chosen' => 'Apply this to everything chosen (:count)?',
+	'change_the_status_of_the_:count_chosen_orders' => 'Change the status of all chosen orders (:count)?',
 ];

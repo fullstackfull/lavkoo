@@ -32,10 +32,8 @@
                                     id="page-status"
                                     {{ isset($page_data['status']) && $page_data['status'] == 1 ? 'checked':'' }}
                                     data-modal-type="input-change"
-                                    data-on-image=""
-                                    data-off-image=""
-                                    data-on-title = "{{translate('want_to_Turn_ON').' '.translate(str_replace('-','_',$page)).' '.translate('status')}}"
-                                    data-off-title = "{{translate('want_to_Turn_OFF').' '.translate(str_replace('-','_',$page)) .' '. translate('status') }}"
+                                    data-on-title = "{{ asked(translate('want_to_Turn_ON').' '.translate(str_replace('-','_',$page)).' '.translate('status')) }}"
+                                    data-off-title = "{{ asked(translate('want_to_Turn_OFF').' '.translate(str_replace('-','_',$page)) .' '. translate('status')) }}"
                                     data-on-message = "<p>{{translate('if_you_enable_this_option_'.str_replace('-','_',$page).'_page_will_be_shown_in_the_user_app_and_website')}}</p>"
                                     data-off-message = "<p>{{translate('if_you_disable_this_option_'.str_replace('-','_',$page).'_page_will_not_be_shown_in_the_user_app_and_website')}}</p>"
                                     data-on-button-text="{{ translate('turn_on') }}"

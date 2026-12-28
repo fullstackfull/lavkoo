@@ -8,7 +8,6 @@
 
 @section('content')
     @php
-        $asks = session('direction') === 'rtl' ? '؟' : '?';
         $shown = $contacts->getCollection()->where('status', 1);
     @endphp
     <x-k.area name="team" script />
@@ -45,8 +44,8 @@
                                         <input type="checkbox" class="switcher_input toggle-switch-message" id="contact_status{{$contact['id']}}" name="status" value="1" {{ $contact->status == 1 ? 'checked':'' }} aria-label="{{ translate('riders_see_this_number') }}: {{ $contact['name'] }}"
                                                data-modal-id="toggle-status-modal"
                                                data-toggle-id="contact_status{{$contact['id']}}"
-                                               data-on-title="{{ translate('show_this_number_to_the_riders') . $asks }}"
-                                               data-off-title="{{ translate('hide_this_number_from_the_riders') . $asks }}"
+                                               data-on-title="{{ asked(translate('show_this_number_to_the_riders')) }}"
+                                               data-off-title="{{ asked(translate('hide_this_number_from_the_riders')) }}"
                                                data-on-message="<p>{{ translate('they_find_it_in_their_app_at_once') }}</p>"
                                                data-off-message="<p>{{ translate('they_no_longer_find_it_in_their_app_and_it_stays_in_this_book') }}</p>">
                                         <span class="switcher_control"></span>

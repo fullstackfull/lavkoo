@@ -13693,8 +13693,8 @@ return [
 	'show_it_first' => 'اعرضه أولًا',
 	'show_this_way_first' => 'اعرض هذه الطريقة أولًا',
 	'shops_find_it_chosen_when_they_ask_for_money' => 'يجدها البائع مختارة حين يطلب ماله، ويمكنه أن يختار غيرها',
-	'offer_this_way_to_the_shops' => 'اعرض هذه الطريقة على المتاجر',
-	'no_longer_offer_this_way' => 'أوقف عرض هذه الطريقة',
+	'offer_this_way_to_the_shops' => 'هل تعرض هذه الطريقة على المتاجر',
+	'no_longer_offer_this_way' => 'هل توقف عرض هذه الطريقة',
 	'shops_can_choose_it_when_they_ask_for_money' => 'تستطيع المتاجر اختيارها حين تطلب مالها',
 	'shops_can_no_longer_choose_it_requests_already_made_stay' => 'لن تستطيع المتاجر اختيارها بعد الآن، وتبقى الطلبات المقدمة كما هي',
 	'offered_to_the_shops' => 'معروضة على المتاجر',
@@ -19986,4 +19986,6 @@ return [
 	'look_at_it_and_decide' => 'راجعه وقرّر',
 	'no_reason_was_written' => 'لم يُكتب سبب',
 	'to_be_filled_first' => 'الأولى بالتعبئة',
+	'apply_this_to_the_:count_chosen' => 'هل تطبّق هذا على كل ما اخترته (:count)؟',
+	'change_the_status_of_the_:count_chosen_orders' => 'هل تغيّر حالة كل الطلبات المختارة (:count)؟',
 ];

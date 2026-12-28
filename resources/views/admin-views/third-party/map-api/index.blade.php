@@ -44,10 +44,8 @@
                         {{ $mapAPIStatus && $mapAPIStatus['value'] == 1 ? 'checked':''}}
                         data-modal-type="input-change-form"
                         data-modal-form="#google-map-api-status-form"
-                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delivery-available-country-on.png') }}"
-                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delivery-available-country-off.png') }}"
-                        data-on-title = "{{translate('want_to_turn_ON_map').'?'}}"
-                        data-off-title = "{{translate('want_to_turn_OFF_map').'?'}}"
+                        data-on-title = "{{asked(translate('want_to_turn_ON_map'))}}"
+                        data-off-title = "{{asked(translate('want_to_turn_OFF_map'))}}"
                         data-on-message = "<p>{{translate('if_enabled,map_will_be_available_in_the_system')}}</p>"
                         data-off-message = "<p>{{translate('if_enabled,map_will_be_hidden_from_the_system')}}</p>"
                         data-on-button-text="{{ translate('turn_on') }}"

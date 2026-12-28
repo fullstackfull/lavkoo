@@ -559,6 +559,14 @@ if (!function_exists('dateForItsReaders')) {
     }
 }
 
+if (!function_exists('asked')) {
+    /** A question with exactly one mark at its end, in the script the page is read in, whether its text already has one, two or none. */
+    function asked(?string $question): string
+    {
+        return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
+    }
+}
+
 if (!function_exists('directionOfWords')) {
     /**
      * Which way words are read that somebody wrote in a language of his own: an English question on an Arabic page keeps its mark at its end.

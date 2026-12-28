@@ -13,10 +13,8 @@
                     {{ $socialMediaLink->active_status == 1 ? 'checked' : ''}}
                     data-modal-type="input-change-form"
                     data-modal-form="#social-media-status{{ $socialMediaLink->id }}-form"
-                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-status-on.png') }}"
-                    data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-status-off.png') }}"
-                    data-on-title="{{ translate('light_this_mark') }}: {{ $names[$socialMediaLink->name] ?? $socialMediaLink->name }}"
-                    data-off-title="{{ translate('put_this_mark_out') }}: {{ $names[$socialMediaLink->name] ?? $socialMediaLink->name }}"
+                    data-on-title="{{ asked(translate('light_this_mark') . ': ' . ($names[$socialMediaLink->name] ?? $socialMediaLink->name)) }}"
+                    data-off-title="{{ asked(translate('put_this_mark_out') . ': ' . ($names[$socialMediaLink->name] ?? $socialMediaLink->name)) }}"
                     data-on-message="<p>{{ translate('customers_find_it_at_the_foot_of_every_page_of_the_shop') }}</p>"
                     data-off-message="<p>{{ translate('it_leaves_the_foot_of_the_shop_and_its_link_stays_here') }}</p>"
                     data-on-button-text = "{{translate('yes_turn_on')}}"
