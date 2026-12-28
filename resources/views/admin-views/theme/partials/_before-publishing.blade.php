@@ -51,7 +51,7 @@
         @else
             <form action="{{ route('admin.theme.version.publish') }}" method="post" class="k-going__now"
                   onsubmit="return confirm('{{ !empty($report['withheld'])
-                      ? asked(translate('publish_this_draft')) . ' ' . count($report['withheld']) . ' ' . translate('section_types_will_not_appear_in_the_mobile_app')
+                      ? asked(translate('publish_this_draft')) . ' ' . strtr(translate('the_app_will_not_show_:sections'), [':sections' => countOf(of: 'section', count: count($report['withheld']))])
                       : asked(translate('publish_this_draft')) }}')">
                 @csrf
                 <input type="hidden" name="version_id" value="{{ $latestDraft->id }}">

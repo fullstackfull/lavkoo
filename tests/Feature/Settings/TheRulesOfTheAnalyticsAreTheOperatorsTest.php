@@ -166,7 +166,7 @@ class TheRulesOfTheAnalyticsAreTheOperatorsTest extends TestCase
         $changed = $facts();
         $this->assertStringContainsString(translate('hashed_only'), $changed);
         $this->assertStringContainsString(translate('raw_events') . '21', $changed);
-        $this->assertStringContainsString('17 ' . translate('minutes_of_inactivity'), $changed);
+        $this->assertStringContainsString(strtr(translate('after_:time_without_a_move'), [':time' => countOf(of: 'minute', count: 17)]), $changed);
         $this->assertStringContainsString(translate('required_before_anything_is_recorded'), $changed);
         $this->assertStringContainsString('CF-IPCountry', $changed);
         $this->assertStringNotContainsString("config('analytics", (string) file_get_contents(resource_path('views/admin-views/analytics/sections/settings.blade.php')));

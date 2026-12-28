@@ -190,10 +190,10 @@ class SocialAuthController extends Controller
             if (request()->ajax()) {
                 return response()->json([
                     'status' => 0,
-                    'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')
+                    'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)
                 ]);
             }
-            Toastr::error(translate('please_try_again_after_') . $time . ' ' . translate('seconds'));
+            Toastr::error(translate('please_try_again_after_') . countOf(of: 'second', count: $time));
             return redirect()->back();
         }
 
@@ -353,7 +353,7 @@ class SocialAuthController extends Controller
             $errors = [];
             $errors[] = [
                 'code' => 'otp',
-                'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')
+                'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)
             ];
             return response()->json([
                 'errors' => $errors

@@ -379,7 +379,7 @@ class ThemeManagementController extends BaseController
 
         if ($findings['blocking'] !== []) {
             ToastMagic::error(
-                count($findings['blocking']) . ' ' . translate('sections_are_not_ready_to_publish') . '!',
+                strtr(translate('put_:sections_right_before_publishing'), [':sections' => countOf(of: 'section', count: count($findings['blocking']))]),
             );
 
             return $this->backToIndex()->with('theme_publish_findings', $findings);
@@ -469,7 +469,7 @@ class ThemeManagementController extends BaseController
         $findings = app(PublishValidator::class)->inspect($version);
         if ($findings['blocking'] !== []) {
             ToastMagic::error(
-                count($findings['blocking']) . ' ' . translate('sections_are_not_ready_to_publish') . '!',
+                strtr(translate('put_:sections_right_before_publishing'), [':sections' => countOf(of: 'section', count: count($findings['blocking']))]),
             );
 
             return $this->backToIndex()->with('theme_publish_findings', $findings);

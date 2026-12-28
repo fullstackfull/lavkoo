@@ -612,9 +612,17 @@ if (!function_exists('countedWord')) {
 }
 
 if (!function_exists('countOf')) {
-    /** The number and its word: "5 أيام", "14 يومًا", "1 day". */
+    /** The number and its word: "5 أيام", "14 يومًا", "1 day". Arabic says one and two with the word alone and writes no figure: "يوم واحد", "يومين". */
     function countOf(string $of, int|float $count): string
     {
+        $forms = formsOfACountedWord(of: $of);
+        if (count($forms) === 3 && ($count == 1 || $count == 2)) {
+            $isFeminine = str_ends_with($forms[0], 'ة');
+            $dual = in_array($of, ['second', 'minute', 'hour', 'day', 'week', 'month', 'time'], true) ? 'ين' : 'ان';
+
+            return $count == 1 ? $forms[0] . "\u{00A0}" . ($isFeminine ? 'واحدة' : 'واحد') : ($isFeminine ? mb_substr($forms[0], 0, -1) . 'ت' : $forms[0]) . $dual;
+        }
+
         return rtrim(rtrim(number_format($count, 1), '0'), '.') . "\u{00A0}" . countedWord(of: $of, count: $count);
     }
 }
@@ -644,6 +652,14 @@ if (!function_exists('formsOfACountedWord')) {
             'file' => translate('counted_files'),
             'article' => translate('counted_articles'),
             'review' => translate('counted_reviews'),
+            'section' => translate('counted_sections'),
+            'change' => translate('counted_changes'),
+            'message' => translate('counted_messages'),
+            'seller' => translate('counted_sellers'),
+            'settlement' => translate('counted_settlements'),
+            'value' => translate('counted_values'),
+            'text' => translate('counted_words'),
+            'style' => translate('counted_styles'),
         }));
     }
 }

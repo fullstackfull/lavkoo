@@ -353,7 +353,7 @@ class ChattingController extends BaseController
 
         return response()->json([
             'newMessagesExist' => $chatting,
-            'message' => $chatting > 1 ? $chatting . ' ' . translate('New_Message') : translate('New_Message'),
+            'message' => $chatting > 1 ? strtr(translate('you_have_:messages_to_read'), [':messages' => countOf(of: 'message', count: $chatting)]) : translate('New_Message'),
         ]);
     }
 }

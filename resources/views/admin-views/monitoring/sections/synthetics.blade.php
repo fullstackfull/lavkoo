@@ -60,7 +60,7 @@
 
 <ul class="k-warns">
     @if ($runner['state'] === 'collector_offline' && !$none)
-        <li data-loud="warning"><b>{{ translate('he_did_not_set_out_once_in_this_time') }}</b><span>{{ strtr(translate('he_should_have_set_out_:count_times'), [':count' => InWords::figure(value: $runner['expected_runs'])]) }}</span><x-mon.server-says :note="$runner['note']" :remedy="$runner['remedy']" /></li>
+        <li data-loud="warning"><b>{{ translate('he_did_not_set_out_once_in_this_time') }}</b><span>{{ strtr(translate('he_should_have_set_out_:count_times'), [':count' => InWords::counted(of: 'time', count: (int) $runner['expected_runs'])]) }}</span><x-mon.server-says :note="$runner['note']" :remedy="$runner['remedy']" /></li>
     @elseif ($runner['state'] === 'failed')
         <li data-loud="warning"><b>{{ translate('what_he_wrote_down_could_not_be_read') }}</b><x-mon.server-says :note="$runner['note']" /></li>
     @elseif (!empty($runner['disagrees_with_targets']))

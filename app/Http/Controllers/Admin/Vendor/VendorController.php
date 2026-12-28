@@ -209,7 +209,7 @@ class VendorController extends BaseController
         if (count($ids) > self::BULK_LIMIT) {
             return response()->json([
                 'status' => 0,
-                'message' => translate('select_no_more_than') . ' ' . self::BULK_LIMIT . ' ' . translate('vendors'),
+                'message' => translate('select_no_more_than') . ' ' . countOf(of: 'seller', count: self::BULK_LIMIT),
             ], 422);
         }
 

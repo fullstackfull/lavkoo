@@ -155,14 +155,14 @@
 
                     @if (!empty($publishCheck['blocking']))
                         <p class="tb-publish__stop">
-                            {{ count($publishCheck['blocking']) }} {{ translate('sections_are_not_ready_to_publish') }}.
+                            {{ strtr(translate('put_:sections_right_before_publishing'), [':sections' => countOf(of: 'section', count: count($publishCheck['blocking']))]) }}.
                             {{ translate('fix_them_and_open_this_page_again') }}
                         </p>
                     @else
                         @php([$demoPictures, $otherWarnings] = collect($publishCheck['warnings'] ?? [])->partition(static fn (array $finding): bool => $finding['reason_key'] === PublishValidator::SHOWS_DEMO_PICTURES))
                         @if ($otherWarnings->isNotEmpty())
                             <p class="tb-publish__warn">
-                                {{ count($otherWarnings) }} {{ translate('things_worth_knowing_before_you_publish') }}
+                                {{ strtr(translate('worth_knowing_before_you_publish_:count'), [':count' => count($otherWarnings)]) }}
                             </p>
                         @endif
                         <div id="ts-publish-demo">
@@ -397,7 +397,7 @@
                                             <span class="tb-chips">
                                                 <span class="tb-chip {{ $reachesTheApp ? 'tb-chip--app' : 'tb-chip--web' }}">{{ $reachesTheApp ? translate('website_and_app') : translate('web_only') }}</span>
                                                 @if (count($definition['variants'] ?? []) > 1)
-                                                    <span class="tb-chip tb-chip--variant" title="{{ sideBySide(array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ count($definition['variants']) }} {{ translate('styles') }}</span>
+                                                    <span class="tb-chip tb-chip--variant" title="{{ sideBySide(array_map(fn ($variant) => $studioWords['options'][$variant] ?? $variant, $definition['variants'])) }}">{{ countOf(of: 'style', count: count($definition['variants'])) }}</span>
                                                 @endif
                                             </span>
                                         </button>

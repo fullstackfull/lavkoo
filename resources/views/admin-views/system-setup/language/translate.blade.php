@@ -120,7 +120,7 @@
           data-total="{{ $totalMessages }}"
           data-message-group="{{ $totalMessages > 0 ? $messageGroup : 1 }}"
           @if($totalMessages > 0)
-            data-message="{{ translate('your') . ' ' . $totalMessages . ' ' . translate('messages_successfully_translated') }}"
+            data-message="{{ strtr(translate(':words_were_translated'), [':words' => countOf(of: 'text', count: $totalMessages)]) }}"
           @else
               data-message="{{ translate('all_messages_are_in_translated') }}"
           @endif
