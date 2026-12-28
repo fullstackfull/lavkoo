@@ -2079,6 +2079,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vat-tax/vendor-vat-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vat-tax/vendor-vat-report/list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vat-tax/vat-tax-list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/layouts/back-end/partials/_header.blade.php :: the whole page' => 'An empty file of the first commit that no page named.',
         'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .myOffcanvasSwiper' => self::A_SAMPLE_LEFT_IN_THE_HELP,
