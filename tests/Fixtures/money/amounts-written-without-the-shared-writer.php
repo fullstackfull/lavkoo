@@ -70,6 +70,11 @@ return [
             ],
         ],
         'loyalty points' => [
+            'resources/views/admin-views/customer/loyalty/report.blade.php' => [
+                'PointsOnStrings::says($transaction[\'balance\'])',
+                'PointsOnStrings::says($transaction[\'credit\'])',
+                'PointsOnStrings::says($transaction[\'debit\'])',
+            ],
             'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
                 '$item[\'debit\'] != 0 ? \' - \'.$item[\'debit\'] : \' + \'.$item[\'credit\']',
             ],

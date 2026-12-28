@@ -56,13 +56,17 @@
         "kind": "page",
         "address": "/admin/customer/loyalty/report",
         "seen by": "the head office",
+        "windows": [
+            "{{ $drawer }}"
+        ],
         "forms": [
-            "admin.customer.loyalty.report"
+            "#filter-form"
         ],
         "tables": 2,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every country has a string of beads over the same time: a bead for the points given, a drop for the points used, with what is left to the customers; the book underneath is written day by day."
     },
     "resources/views/admin-views/customer/partials/_glance.blade.php": {
         "name": "Glance",
@@ -90,16 +94,18 @@
         "address": "/admin/customer/wallet/report",
         "seen by": "the head office",
         "windows": [
-            "add-fund-modal"
+            "add-fund-modal",
+            "{{ $drawer }}"
         ],
         "forms": [
-            "admin.customer.wallet.add-fund",
-            "admin.customer.wallet.report"
+            "#filter-form",
+            "admin.customer.wallet.add-fund"
         ],
         "tables": 1,
         "fields": 7,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Coins stacked above and below a counter, one currency at a time: where the money came from, what was spent, what is left; the book underneath is written day by day; money is added in two steps, asked for and said back."
     },
     "resources/views/admin-views/customer/wallet/wallet-bonus-edit.blade.php": {
         "name": "Customer wallet bonus edit",

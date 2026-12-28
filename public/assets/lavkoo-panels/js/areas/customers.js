@@ -25,4 +25,98 @@
 
     // ---- a vessel fills when it comes into view
     panels.onStart('[data-k-fills]', (vessel) => panels.whenSeen(vessel, () => vessel.classList.add('is-in')));
+
+    // ---- the moneys of the wallets: one of them stands on the counter
+    panels.onStart('[data-k-coins]', (coins) => {
+        const tabs = [...coins.querySelectorAll('[role="tab"]')];
+        const show = (chosen) => tabs.forEach((tab) => {
+            const isChosen = tab === chosen;
+            tab.setAttribute('aria-selected', String(isChosen));
+            tab.tabIndex = isChosen ? 0 : -1;
+            document.getElementById(tab.getAttribute('aria-controls')).hidden = !isChosen;
+            if (isChosen) tab.scrollIntoView({ block: 'nearest', inline: 'center' });
+        });
+        tabs.forEach((tab, at) => {
+            tab.addEventListener('click', () => show(tab));
+            tab.addEventListener('keydown', (event) => {
+                const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[event.key];
+                if (!step) return;
+                event.preventDefault();
+                const turned = event.key.length > 9 && getComputedStyle(coins).direction === 'rtl' ? -step : step;
+                const next = tabs[(at + turned + tabs.length) % tabs.length];
+                show(next);
+                next.focus();
+            });
+        });
+    });
+
+    // ---- a number that is copied when it is pressed
+    panels.onStart('[data-k-copies]', (button) => button.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(button.dataset.kCopies);
+        window.toastMagic.success(button.dataset.kCopied);
+    }));
+
+    // ---- money for a wallet: asked for, said back, and only then added
+    panels.onStart('#add-fund', (form) => {
+        const field = (name) => form.querySelector({ amount: '#amount', market: '#credit-market', customer_id: '#fund-customer', reference: '#reference' }[name]);
+        const steps = [...form.querySelectorAll('[data-k-step]')];
+        const mistake = form.querySelector('#amount_error');
+        const chosen = (select) => select?.selectedOptions[0];
+        const currency = () => chosen(field('market'))?.dataset.currency || form.querySelector('[data-k-currency]').dataset.kOwn;
+        const goTo = (step) => {
+            form.dataset.kAt = step;
+            steps.forEach((part) => { part.hidden = part.dataset.kStep !== step; });
+        };
+        const complain = (text) => { mistake.textContent = text; mistake.hidden = !text; };
+        const firstMistake = () => [field('customer_id'), field('market'), field('amount')].find((asked) => asked && (!asked.value || (asked.name === 'amount' && !(asked.valueAsNumber > 0))));
+        const say = () => {
+            const said = {
+                amount: field('amount').value,
+                currency: currency(),
+                person: chosen(field('customer_id')).textContent.trim(),
+                market: chosen(field('market'))?.textContent.replace(/\s*\([^()]*\)\s*$/, '').trim() ?? '',
+                reference: field('reference').value.trim(),
+            };
+            form.querySelectorAll('[data-k-says]').forEach((place) => { place.textContent = said[place.dataset.kSays]; });
+            form.querySelector('[data-k-if="reference"]').hidden = !said.reference;
+        };
+        const add = async () => {
+            const buttons = [...form.querySelectorAll('button')];
+            buttons.forEach((button) => { button.disabled = true; });
+            const answer = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' } })
+                .then((response) => (response.ok ? response.json() : { errors: [form.dataset.kFailed] }))
+                .catch(() => ({ errors: [form.dataset.kFailed] }));
+            if (!answer.errors) {
+                window.toastMagic.success(form.dataset.kDone);
+                setTimeout(() => window.location.reload(), 500);
+                return;
+            }
+            buttons.forEach((button) => { button.disabled = false; });
+            goTo('ask');
+            complain(Object.values(answer.errors).map((error) => error.message ?? error).join(' '));
+        };
+        const name = () => { form.querySelector('[data-k-currency]').textContent = field('market')?.value || !field('market') ? currency() : ''; };
+
+        goTo('ask');
+        name();
+        if (field('market')) panels.whenChanged(field('market'), name);
+        form.addEventListener('input', () => complain(''));
+        form.querySelector('[data-k-back]').addEventListener('click', () => goTo('ask'));
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (form.dataset.kAt === 'say') { add(); return; }
+            const wrong = firstMistake();
+            complain(wrong?.dataset.kMissing ?? '');
+            if (wrong) { wrong.focus(); return; }
+            say();
+            goTo('say');
+            form.querySelector('.k-slip__said').focus();
+        });
+        form.closest('.offcanvas').addEventListener('hidden.bs.offcanvas', () => { goTo('ask'); complain(''); });
+    });
+
+    // the shared check of the forms lets an empty box through to the server, which then loads the page again without the window; the browser asks for it at the box itself
+    panels.onStart('#profileUpdateOffcanvas form', (form) => form.addEventListener('click', (event) => {
+        if (event.target.closest('[type="submit"]') && !form.reportValidity()) event.preventDefault();
+    }));
 }());

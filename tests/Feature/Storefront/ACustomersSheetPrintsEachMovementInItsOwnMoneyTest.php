@@ -358,7 +358,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
         $this->assertSame($this->linesOf($this->sheet(self::WALLET_SHEET)), $screen['lines']);
         $this->assertContains(['KWD5.505', 'KWD0.000', 'SAR5.50'], $screen['lines']);
-        $this->assertSame(['Credit', 'Debit', 'Balance'], $screen['headings'], 'no one sign is the sign of every line');
+        $this->assertSame(['Came in', 'Went out', 'Balance after'], $screen['headings'], 'no one sign is the sign of every line');
     }
 
     /** The bonus of a top-up is worked out of figures the platform keeps in its own money, and is added to the balance as that money. */
@@ -382,7 +382,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $sale = $this->theLedgerHolds(customer: self::SAUDI_CUSTOMER, columns: ['debit' => 100.505, 'balance' => 899.495] + $record);
 
         $this->assertSame([
-            'headings' => ['Credit (SAR)', 'Debit (SAR)', 'Balance (SAR)'],
+            'headings' => ['Came in (SAR)', 'Went out (SAR)', 'Balance after (SAR)'],
             'lines' => [$sale => ['SAR0.00', 'SAR100.50', 'SAR899.49']],
         ], $this->screen());
     }
@@ -539,11 +539,11 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
     private function screen(): array
     {
         $this->theScreenHasWhatItReadsBesideTheLedger();
-        $table = Str::of((string) $this->get(route('admin.customer.wallet.report'))->assertOk()->getContent())->between('<table class="k-table">', '</table>');
+        $table = Str::of((string) $this->get(route('admin.customer.wallet.report'))->assertOk()->getContent())->between('<table class="k-table', '</table>');
         $lines = [];
 
-        foreach ($table->after('<tbody>')->explode('</tr>')->filter(static fn (string $line): bool => str_contains($line, '<td')) as $line) {
-            $lines[$this->textsOf($line, cell: '<td>')[1]] = $this->textsOf($line, cell: '<td class="k-table__num">');
+        foreach ($table->explode('</tr>')->filter(static fn (string $line): bool => str_contains($line, 'data-k-movement=')) as $line) {
+            $lines[(string) Str::of($line)->betweenFirst('data-k-movement="', '"')] = $this->textsOf($line, cell: '<td class="k-table__num"');
         }
 
         ksort($lines);
@@ -569,7 +569,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
     /** @return list<string> the text of every cell that opens like this one */
     private function textsOf(string $html, string $cell): array
     {
-        preg_match_all('/' . preg_quote($cell, '/') . '(.*?)<\/t[dh]>/s', $html, $cells);
+        preg_match_all('/' . preg_quote(rtrim($cell, '>'), '/') . '[^>]*>(.*?)<\/t[dh]>/s', $html, $cells);
 
         return array_map(static fn (string $text): string => trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($text)))), $cells[1]);
     }
