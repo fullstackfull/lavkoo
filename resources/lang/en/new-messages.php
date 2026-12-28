@@ -20760,4 +20760,9 @@ return [
 	'no_address_of_the_app_is_kept_for_it_so_its_button_stays_away' => 'No link to your app is saved for this store, so the button does not show.',
 	'write_the_address' => 'Add the link',
 	'what_the_card_says' => 'What the card says',
+	'who_sends_the_orders_and_what_was_read' => 'Who sends the orders, the connection and the last sync',
+	'a_person_has_to_decide_here' => 'A person has to decide',
+	'name_of_the_reason' => 'Name of the reason in the system',
+	'name_of_our_brand_or_category' => 'Our name for the brand or category',
+	'entered_by_hand' => 'Entered by hand',
 ];

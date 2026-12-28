@@ -17132,4 +17132,9 @@ return [
 	'no_address_of_the_app_is_kept_for_it_so_its_button_stays_away' => 'No hay enlace a tu app en esta tienda, así que el botón no aparece.',
 	'write_the_address' => 'Añadir el enlace',
 	'what_the_card_says' => 'Qué dice la tarjeta',
+	'who_sends_the_orders_and_what_was_read' => 'Quién envía los pedidos, la conexión y la última sincronización',
+	'a_person_has_to_decide_here' => 'Una persona tiene que decidir',
+	'name_of_the_reason' => 'Nombre del motivo en el sistema',
+	'name_of_our_brand_or_category' => 'Nuestro nombre de la marca o categoría',
+	'entered_by_hand' => 'Introducido a mano',
 ];

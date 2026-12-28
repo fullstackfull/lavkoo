@@ -146,7 +146,7 @@ final class HubSummary
             total: (clone $orders)->count(),
             items: $orders->latest('id')->limit(self::ATTENTION_LIMIT)->get()->map(fn (ExternalOrderMapping $order): array => [
                 'title' => $order->external_order_id . ($order->external_package_id !== '' ? ' / ' . $order->external_package_id : ''),
-                'detail' => $this->labels->orderReason($order->review_reason),
+                'detail' => $this->labels->orderReasonInWords($order->review_reason),
                 'url' => route('admin.sales-channels.orders.show', $order),
             ])->all(),
             moreUrl: route('admin.sales-channels.orders.index', ['review' => 1]),

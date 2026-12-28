@@ -9966,4 +9966,9 @@ return [
 	'no_address_of_the_app_is_kept_for_it_so_its_button_stays_away' => 'এই স্টোরের লিংক নেই, তাই বোতাম দেখাবে না।',
 	'write_the_address' => 'লিংক যোগ করুন',
 	'what_the_card_says' => 'কার্ডে কী লেখা',
+	'who_sends_the_orders_and_what_was_read' => 'কে অর্ডার পাঠায়, সংযোগ এবং সর্বশেষ সিঙ্ক',
+	'a_person_has_to_decide_here' => 'একজন ব্যক্তিকে সিদ্ধান্ত নিতে হবে',
+	'name_of_the_reason' => 'সিস্টেমে কারণটির নাম',
+	'name_of_our_brand_or_category' => 'আমাদের ব্র্যান্ড বা বিভাগের নাম',
+	'entered_by_hand' => 'হাতে লেখা',
 ];

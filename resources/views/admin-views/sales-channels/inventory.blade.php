@@ -62,6 +62,7 @@
                     <x-k.empty scene="shelf" :title="translate('no_stock_figures_yet')" :text="translate('no_stock_figures_yet_help')" />
                 @endif
             @else
+                @php $fullestShelf = max(1, (int) $rows->max(fn (array $row): int => (int) $row['availability']->available)); @endphp
                 <div class="k-shelves">
                     @foreach ($rows as $row)
                         @include('admin-views.sales-channels.partials._shelf')

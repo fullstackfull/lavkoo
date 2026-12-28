@@ -27639,4 +27639,9 @@ return [
 	'no_address_of_the_app_is_kept_for_it_so_its_button_stays_away' => 'لا رابط محفوظ لتطبيقك هنا، فلن يظهر الزر.',
 	'write_the_address' => 'أضف الرابط',
 	'what_the_card_says' => 'ماذا تقول البطاقة',
+	'who_sends_the_orders_and_what_was_read' => 'من يرسل الطلبات، والاتصال، وآخر مزامنة',
+	'a_person_has_to_decide_here' => 'يحتاج إلى قرار شخص',
+	'name_of_the_reason' => 'اسم السبب في النظام',
+	'name_of_our_brand_or_category' => 'اسم العلامة أو التصنيف لدينا',
+	'entered_by_hand' => 'أُدخلت يدويًا',
 ];

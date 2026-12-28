@@ -9818,4 +9818,9 @@ return [
 	'no_address_of_the_app_is_kept_for_it_so_its_button_stays_away' => 'इस स्टोर का लिंक सहेजा नहीं है, इसलिए बटन नहीं दिखेगा।',
 	'write_the_address' => 'लिंक जोड़ें',
 	'what_the_card_says' => 'कार्ड क्या कहता है',
+	'who_sends_the_orders_and_what_was_read' => 'ऑर्डर कौन भेजता है, कनेक्शन और पिछला सिंक',
+	'a_person_has_to_decide_here' => 'किसी व्यक्ति को निर्णय लेना है',
+	'name_of_the_reason' => 'सिस्टम में कारण का नाम',
+	'name_of_our_brand_or_category' => 'हमारे ब्रांड या श्रेणी का नाम',
+	'entered_by_hand' => 'हाथ से दर्ज',
 ];
