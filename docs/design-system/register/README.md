@@ -10,11 +10,11 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 843 | 713 | 58 | 72 | 461 | 927 | 183 | 3516 | 173 |
-| [The platform panel](#the-platform-panel) | 486 | 460 | 24 | 2 | 301 | 690 | 107 | 2495 | 120 |
-| [The vendor panel](#the-vendor-panel) | 106 | 85 | 0 | 21 | 72 | 124 | 26 | 494 | 22 |
-| [The website](#the-website) | 202 | 150 | 34 | 18 | 88 | 113 | 14 | 527 | 31 |
-| [Letters and sheets](#letters-and-sheets) | 49 | 18 | 0 | 31 | 0 | 0 | 36 | 0 | 0 |
+| **All** | 841 | 772 | 67 | 2 | 457 | 925 | 176 | 3506 | 172 |
+| [The platform panel](#the-platform-panel) | 485 | 461 | 24 | 0 | 301 | 690 | 107 | 2496 | 120 |
+| [The vendor panel](#the-vendor-panel) | 105 | 97 | 6 | 2 | 71 | 122 | 20 | 483 | 22 |
+| [The website](#the-website) | 202 | 165 | 37 | 0 | 85 | 113 | 13 | 527 | 30 |
+| [Letters and sheets](#letters-and-sheets) | 49 | 49 | 0 | 0 | 0 | 0 | 36 | 0 | 0 |
 
 ## The platform panel
 
@@ -43,7 +43,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [doors](platform/doors.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 4 | 0 |
 | [employee](platform/employee.json) | 4 | 4 | 0 | 0 | 3 | 4 | 0 | 18 | 2 |
 | [file-manager](platform/file-manager.json) | 1 | 1 | 0 | 0 | 2 | 2 | 0 | 7 | 2 |
-| [frame](platform/frame.json) | 15 | 5 | 9 | 1 | 7 | 1 | 1 | 6 | 0 |
+| [frame](platform/frame.json) | 14 | 5 | 9 | 0 | 7 | 1 | 1 | 6 | 0 |
 | [fulfillment](platform/fulfillment.json) | 8 | 8 | 0 | 0 | 5 | 9 | 0 | 92 | 0 |
 | [inhouse-shop](platform/inhouse-shop.json) | 3 | 3 | 0 | 0 | 3 | 4 | 0 | 13 | 2 |
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
@@ -69,10 +69,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [seo-settings](platform/seo-settings.json) | 10 | 10 | 0 | 0 | 8 | 12 | 0 | 50 | 2 |
 | [settings](platform/settings.json) | 3 | 3 | 0 | 0 | 2 | 2 | 0 | 12 | 0 |
 | [shipping](platform/shipping.json) | 3 | 3 | 0 | 0 | 0 | 6 | 1 | 11 | 0 |
-| [shipping-method](platform/shipping-method.json) | 2 | 1 | 0 | 1 | 0 | 6 | 0 | 17 | 0 |
+| [shipping-method](platform/shipping-method.json) | 2 | 2 | 0 | 0 | 0 | 6 | 0 | 17 | 0 |
 | [storefronts](platform/storefronts.json) | 13 | 13 | 0 | 0 | 13 | 28 | 0 | 62 | 0 |
 | [support-ticket](platform/support-ticket.json) | 2 | 2 | 0 | 0 | 0 | 4 | 0 | 4 | 0 |
-| [system](platform/system.json) | 3 | 1 | 2 | 0 | 0 | 2 | 1 | 8 | 0 |
+| [system](platform/system.json) | 3 | 1 | 2 | 0 | 0 | 2 | 1 | 9 | 0 |
 | [system-setup](platform/system-setup.json) | 17 | 16 | 1 | 0 | 15 | 26 | 1 | 67 | 2 |
 | [telemetry](platform/telemetry.json) | 27 | 27 | 0 | 0 | 1 | 12 | 0 | 30 | 0 |
 | [theme](platform/theme.json) | 4 | 4 | 0 | 0 | 0 | 21 | 1 | 33 | 4 |
@@ -88,18 +88,18 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [analytics](vendor/analytics.json) | 1 | 1 | 0 | 0 | 0 | 1 | 1 | 2 | 0 |
 | [chatting](vendor/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
-| [coupon](vendor/coupon.json) | 4 | 0 | 0 | 4 | 2 | 5 | 2 | 32 | 0 |
+| [coupon](vendor/coupon.json) | 3 | 3 | 0 | 0 | 1 | 4 | 0 | 25 | 0 |
 | [dashboard](vendor/dashboard.json) | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 4 | 0 |
 | [delivery-man](vendor/delivery-man.json) | 13 | 13 | 0 | 0 | 2 | 13 | 0 | 38 | 2 |
-| [doors](vendor/doors.json) | 5 | 0 | 0 | 5 | 0 | 5 | 0 | 10 | 0 |
-| [frame](vendor/frame.json) | 7 | 1 | 0 | 6 | 2 | 1 | 0 | 1 | 0 |
+| [doors](vendor/doors.json) | 5 | 5 | 0 | 0 | 0 | 5 | 0 | 10 | 0 |
+| [frame](vendor/frame.json) | 8 | 2 | 6 | 0 | 2 | 1 | 0 | 1 | 0 |
 | [marketplace](vendor/marketplace.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 16 | 1 |
 | [order](vendor/order.json) | 5 | 5 | 0 | 0 | 16 | 9 | 4 | 41 | 1 |
-| [partials](vendor/partials.json) | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| [partials](vendor/partials.json) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | [pos](vendor/pos.json) | 5 | 5 | 0 | 0 | 13 | 7 | 1 | 53 | 1 |
 | [product](vendor/product.json) | 12 | 12 | 0 | 0 | 12 | 20 | 4 | 146 | 12 |
 | [profile](vendor/profile.json) | 3 | 3 | 0 | 0 | 0 | 2 | 0 | 10 | 1 |
-| [promotion](vendor/promotion.json) | 3 | 0 | 0 | 3 | 3 | 12 | 4 | 26 | 1 |
+| [promotion](vendor/promotion.json) | 2 | 2 | 0 | 0 | 3 | 11 | 0 | 22 | 1 |
 | [refund](vendor/refund.json) | 2 | 2 | 0 | 0 | 5 | 3 | 0 | 6 | 0 |
 | [report](vendor/report.json) | 3 | 3 | 0 | 0 | 0 | 3 | 2 | 8 | 0 |
 | [reviews](vendor/reviews.json) | 1 | 1 | 0 | 0 | 1 | 3 | 0 | 7 | 0 |
@@ -120,16 +120,16 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [errors](website/errors.json) | 11 | 11 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [order](website/order.json) | 4 | 4 | 0 | 0 | 2 | 4 | 0 | 12 | 0 |
 | [pages](website/pages.json) | 5 | 5 | 0 | 0 | 1 | 2 | 0 | 6 | 0 |
-| [partials](website/partials.json) | 8 | 4 | 1 | 3 | 0 | 1 | 0 | 6 | 0 |
-| [payment](website/payment.json) | 8 | 6 | 0 | 2 | 0 | 3 | 1 | 0 | 0 |
-| [payment-methods](website/payment-methods.json) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 0 |
+| [partials](website/partials.json) | 8 | 4 | 4 | 0 | 0 | 1 | 0 | 6 | 0 |
+| [payment](website/payment.json) | 8 | 8 | 0 | 0 | 0 | 3 | 1 | 0 | 0 |
+| [payment-methods](website/payment-methods.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [pieces](website/pieces.json) | 37 | 6 | 31 | 0 | 43 | 31 | 2 | 212 | 12 |
 | [products](website/products.json) | 5 | 5 | 0 | 0 | 4 | 6 | 0 | 35 | 0 |
 | [seller-view](website/seller-view.json) | 3 | 3 | 0 | 0 | 0 | 4 | 0 | 27 | 2 |
 | [system-partials](website/system-partials.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [taxmodule](website/taxmodule.json) | 12 | 7 | 0 | 5 | 6 | 9 | 9 | 24 | 0 |
+| [taxmodule](website/taxmodule.json) | 12 | 12 | 0 | 0 | 6 | 9 | 9 | 24 | 0 |
 | [theme-sections](website/theme-sections.json) | 64 | 64 | 0 | 0 | 0 | 4 | 1 | 5 | 0 |
-| [users-profile](website/users-profile.json) | 23 | 16 | 0 | 7 | 32 | 28 | 1 | 128 | 17 |
+| [users-profile](website/users-profile.json) | 23 | 23 | 0 | 0 | 29 | 28 | 0 | 128 | 16 |
 | [web-views](website/web-views.json) | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Letters and sheets
@@ -137,4 +137,4 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [letters](papers/letters.json) | 18 | 18 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
-| [sheets](papers/sheets.json) | 31 | 0 | 0 | 31 | 0 | 0 | 31 | 0 | 0 |
+| [sheets](papers/sheets.json) | 31 | 31 | 0 | 0 | 0 | 0 | 31 | 0 | 0 |

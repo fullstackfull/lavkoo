@@ -124,7 +124,7 @@
         "kind": "page",
         "old look": 0,
         "state": "composed",
-        "composed": "A new page: who the account belongs to in the night niche with the sand strip of wallet and points, the order on its road, and the rooms in four groups; a phone finds the whole account here"
+        "composed": "A new page: who the account belongs to in the night niche with the sand strip of wallet and points, the order on its road, and the rooms in four groups; a phone finds the whole account here, and an account goes only through a window that says what goes with it"
     },
     "resources/themes/default/web-views/users-profile/account-order-details.blade.php": {
         "name": "Order Details",
@@ -177,7 +177,7 @@
         "seen by": "a customer",
         "old look": 0,
         "state": "composed",
-        "composed": "Each product one waits for says since when, or that it is back, and lets one stop waiting"
+        "composed": "Each product one waits for says since when, or that it is back, and lets one stop waiting for it or for all"
     },
     "resources/themes/default/web-views/users-profile/account-tickets.blade.php": {
         "name": "My Support Tickets",
@@ -339,6 +339,6 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "The balance as a sand card half in its stitched pocket, the offers as tickets, money put in on a small sheet, and what came in and went out as a list by day"
+        "composed": "The balance as a sand card half in its stitched pocket, the offers as ivory tickets, money put in on a small sheet with its currency beside the figure, and what came in and went out as a list by day, asked for by two days in the reader's words"
     }
 }
