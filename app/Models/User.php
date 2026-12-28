@@ -9,6 +9,7 @@ use App\Services\Identity\CustomerPhone;
 use App\Services\Privacy\ReaderOfTheAnswer;
 use App\Traits\DemoMaskingTrait;
 use App\Traits\StorageTrait;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -64,6 +65,9 @@ class User extends Authenticatable
 {
     /** What a customer's wallet, loyalty and referral say about them: never part of a customer embedded in somebody else's payload (HidesCustomerBalances). */
     public const BALANCE_ATTRIBUTES = ['wallet_balance', 'loyalty_point', 'referral_code'];
+
+    /** The account the till writes a sale on when nobody gave a name. */
+    public const EMAIL_OF_THE_TILLS_OWN_ACCOUNT = 'walking@customer.com';
 
     use Notifiable, HasApiTokens,StorageTrait, DemoMaskingTrait;
     use KeepsFieldsForItsOwner;
@@ -202,6 +206,15 @@ class User extends Authenticatable
     public function orders(): hasMany
     {
         return $this->hasMany(Order::class, 'customer_id')->where('is_guest', 0);
+    }
+
+    /**
+     * The customers without the account the till writes a sale on when nobody gave a name, which is no person. Most accounts opened with a telephone number
+     * have no e-mail address, and a comparison with none is neither true nor false, so they are named here beside it.
+     */
+    public function scopeWithoutTheTillsOwnAccount(Builder $query): void
+    {
+        $query->where(fn (Builder $customers) => $customers->whereNull($this->qualifyColumn('email'))->orWhere($this->qualifyColumn('email'), '!=', self::EMAIL_OF_THE_TILLS_OWN_ACCOUNT));
     }
 
     public function customer(): BelongsTo

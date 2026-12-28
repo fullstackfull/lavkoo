@@ -28,6 +28,7 @@ final class SpoiledStoredHits
             'an array as the priority' => [static fn (array $hit): array => ['priority' => [3]] + $hit],
             'a priority that is no number' => [static fn (array $hit): array => ['priority' => 'high'] + $hit],
             'an array as the image' => [static fn (array $hit): array => ['image' => ['a.png']] + $hit],
+            'an array as the line under the title' => [static fn (array $hit): array => ['about' => ['9990004101']] + $hit],
         ];
     }
 

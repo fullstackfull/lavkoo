@@ -13021,4 +13021,7 @@ return [
 	'looks_for_something' => 'Busca algo',
 	'are_you_sure_to_turn_off_the_Tiktok_pixel' => '¿Seguro que quieres desactivar el píxel de TikTok',
 	'are_you_sure_to_turn_off_the_Twitter_pixel' => '¿Seguro que quieres desactivar el píxel de X (Twitter)',
+	'show_all_in' => 'Ver todo en',
+	'also_mentioned_on_these_pages' => 'También aparece en estas páginas',
+	'questions_a_new_vendor_asks' => 'Preguntas de un vendedor nuevo',
 ];

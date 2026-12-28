@@ -16631,4 +16631,7 @@ return [
 	'looks_for_something' => 'Looks for something',
 	'are_you_sure_to_turn_off_the_Tiktok_pixel' => 'Are you sure to turn off the TikTok Pixel',
 	'are_you_sure_to_turn_off_the_Twitter_pixel' => 'Are you sure to turn off the X (Twitter) Pixel',
+	'show_all_in' => 'Show all in',
+	'also_mentioned_on_these_pages' => 'Also mentioned on these pages',
+	'questions_a_new_vendor_asks' => 'Questions a new vendor asks',
 ];

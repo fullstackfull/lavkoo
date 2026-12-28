@@ -5855,4 +5855,7 @@ return [
 	'looks_for_something' => 'কিছু খোঁজেন',
 	'are_you_sure_to_turn_off_the_Tiktok_pixel' => 'আপনি কি TikTok Pixel বন্ধ করতে চান',
 	'are_you_sure_to_turn_off_the_Twitter_pixel' => 'আপনি কি X (Twitter) Pixel বন্ধ করতে চান',
+	'show_all_in' => 'সব দেখুন',
+	'also_mentioned_on_these_pages' => 'এই পৃষ্ঠাগুলিতেও উল্লেখ আছে',
+	'questions_a_new_vendor_asks' => 'নতুন বিক্রেতার প্রশ্ন',
 ];

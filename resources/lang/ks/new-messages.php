@@ -13019,4 +13019,7 @@ return [
 	'looks_for_something' => 'يبحث عن شيء',
 	'are_you_sure_to_turn_off_the_Tiktok_pixel' => 'هل أنت متأكد من إيقاف بكسل TikTok',
 	'are_you_sure_to_turn_off_the_Twitter_pixel' => 'هل أنت متأكد من إيقاف بكسل X (تويتر)',
+	'show_all_in' => 'اعرض الكل في',
+	'also_mentioned_on_these_pages' => 'وردت أيضًا في هذه الصفحات',
+	'questions_a_new_vendor_asks' => 'أسئلة من يريد البيع معنا',
 ];
