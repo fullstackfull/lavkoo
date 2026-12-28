@@ -2,9 +2,8 @@
     "resources/views/vendor-views/withdraw/_withdraw-request-method-filed.blade.php": {
         "name": "Withdraw request method filed",
         "kind": "answer",
-        "tables": 1,
         "fields": 2,
-        "old look": 1,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/withdraw/index.blade.php": {

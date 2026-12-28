@@ -68,11 +68,5 @@
         "old look": 0,
         "state": "composed",
         "composed": "What the field of the header finds: products with picture, brand and price one goes to, everything for the word as the last line, and when nothing is found which words found nothing and the way to the departments."
-    },
-    "resources/themes/default/web-views/partials/_svg-icon-container.blade.php": {
-        "name": "Svg icon container",
-        "kind": "answer",
-        "old look": 0,
-        "state": "waits"
     }
 }

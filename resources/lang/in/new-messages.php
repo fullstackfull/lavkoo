@@ -11648,4 +11648,5 @@ return [
 	'all_that_was_found_for_a_word' => '“:word” के सभी परिणाम',
 	'these_words_found_nothing' => 'इनसे कुछ मेल नहीं खाता: :words',
 	'brands_by_their_first_letter' => 'पहले अक्षर के अनुसार ब्रांड',
+	'results' => 'परिणाम',
 ];
