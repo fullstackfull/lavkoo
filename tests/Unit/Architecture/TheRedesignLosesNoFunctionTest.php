@@ -153,6 +153,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
+    private const THE_LIST_STANDS_OPEN = 'the products that can come in stand open on the page, with their search over them, so no button has to open a list first';
+
+    private const THE_NUMBER_THAT_WAS_ALWAYS_ONE = 'the row of every chosen product said the number 1, which nothing read; the field that is sent carries the number of the product';
+
     private const A_CHOICE_IS_A_LINK = 'the payment methods stand on the page as links to the same address, each with its count, so there is no form and no script left to ask by';
 
     private const THE_ANSWER_IS_ONE_PART = 'components/k/answer.blade.php is the same form for every conversation: it sends the words, the pictures and the files to the same address, shows them before they go, and areas/talk.js says how far they are';
@@ -273,6 +277,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/refund/details.blade.php :: when $refund' => self::ASKED_BEFORE_THE_PAGE,
         'resources/views/admin-views/refund/details.blade.php :: when is_null($refund->product)' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
         'resources/views/admin-views/refund/details.blade.php :: when $refundDetailsSummery[\'cashier_discount\'] != 0' => self::A_LINE_OF_THE_RECEIPT,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .pre-meta-image-viewer' => self::THE_PLACE_OF_A_PICTURE,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php :: .product-id' => self::THE_NUMBER_THAT_WAS_ALWAYS_ONE,
+        'resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php :: data-id' => self::THE_NUMBER_THAT_WAS_ALWAYS_ONE,
+        'resources/views/admin-views/deal/add-product.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
+        'resources/views/admin-views/deal/day-index.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
+        'resources/views/admin-views/deal/day-update.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .easyzoom' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
@@ -294,9 +308,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/view.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
         'resources/views/admin-views/product/view.blade.php :: .imgView-slider' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
         'resources/views/admin-views/product/view.blade.php :: .key' => self::ONLY_AN_OLD_LOOK,
-        'resources/views/admin-views/product/view.blade.php :: .nav--tab' => self::ONLY_AN_OLD_LOOK,
-        'resources/views/admin-views/product/view.blade.php :: .nav--tab__next' => self::ONLY_AN_OLD_LOOK,
-        'resources/views/admin-views/product/view.blade.php :: .nav--tab__prev' => self::ONLY_AN_OLD_LOOK,
         'resources/views/admin-views/product/view.blade.php :: .quickviewSlider2' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
         'resources/views/admin-views/product/view.blade.php :: .quickviewSliderThumb2' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
         'resources/views/admin-views/product/view.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -810,12 +821,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
      * @var array<string, string>
      */
     private const TAKEN_OVER = [
-        '.nav--tab' => 'resources/views/components/k/way.blade.php',
-        '.nav--tab__next' => 'resources/views/components/k/way.blade.php',
-        '.nav--tab__prev' => 'resources/views/components/k/way.blade.php',
-        '.upload-file' => 'resources/views/components/k/drop.blade.php',
-        '.action-btn-wrapper' => 'resources/views/components/k/save.blade.php',
-        '.action-btn-wrapper-container' => 'resources/views/components/k/save.blade.php',
+        '.nav--tab' => ['resources/views/components/k/way.blade.php', 'resources/views/components/k/languages.blade.php'],
+        '.nav--tab__next' => ['resources/views/components/k/way.blade.php', 'resources/views/components/k/languages.blade.php'],
+        '.nav--tab__prev' => ['resources/views/components/k/way.blade.php', 'resources/views/components/k/languages.blade.php'],
+        '.upload-file' => ['resources/views/components/k/drop.blade.php'],
+        '.action-btn-wrapper' => ['resources/views/components/k/save.blade.php'],
+        '.action-btn-wrapper-container' => ['resources/views/components/k/save.blade.php'],
     ];
 
     /**
@@ -935,7 +946,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         $page = 'resources/views/admin-views/a.blade.php';
         $part = 'resources/views/admin-views/partials/b.blade.php';
-        $draws = [$page => ['in' => [$part], 'has' => []], $part => ['in' => [self::TAKEN_OVER['.nav--tab']], 'has' => []]];
+        $draws = [$page => ['in' => [$part], 'has' => []], $part => ['in' => [self::TAKEN_OVER['.nav--tab'][0]], 'has' => []]];
 
         $this->assertTrue(self::isTakenOver(line: $page . ' :: .nav--tab', now: $draws));
         $this->assertFalse(self::isTakenOver(line: $page . ' :: .action-btn-wrapper', now: $draws));
@@ -947,9 +958,11 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private static function isTakenOver(string $line, array $now): bool
     {
         [$page, $gone] = explode(' :: ', $line, 2);
-        $part = self::TAKEN_OVER[$gone] ?? null;
 
-        return $part !== null && PageInventory::draws(inventory: $now, page: $page, file: $part);
+        return array_any(
+            array: self::TAKEN_OVER[$gone] ?? [],
+            callback: static fn (string $part): bool => PageInventory::draws(inventory: $now, page: $page, file: $part),
+        );
     }
 
     public function test_no_route_is_lost_or_guarded_differently(): void
