@@ -12749,4 +12749,5 @@ return [
 	'sync_count_unidentified' => 'पहचान संख्या के बिना',
 	'sync_count_pages' => 'पढ़े गए पृष्ठ',
 	'the_address_of_the_film_is_no_youtube_film' => 'यह पता YouTube वीडियो नहीं है, इसलिए ग्राहक इसे नहीं देखते',
+	'what_:app_asked_for_could_not_be_read' => 'इस समय में :app ने जो माँगा, वह पढ़ा नहीं जा सका',
 ];

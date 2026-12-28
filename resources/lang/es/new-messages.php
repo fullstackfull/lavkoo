@@ -20067,4 +20067,5 @@ return [
 	'sync_count_unidentified' => 'Sin número que las identifique',
 	'sync_count_pages' => 'Páginas leídas',
 	'the_address_of_the_film_is_no_youtube_film' => 'La dirección no es un vídeo de YouTube, por eso los clientes no la ven',
+	'what_:app_asked_for_could_not_be_read' => 'No se pudo leer lo que pidió :app en este tiempo',
 ];

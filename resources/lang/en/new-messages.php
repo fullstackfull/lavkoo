@@ -23629,4 +23629,5 @@ return [
 	'sync_count_unidentified' => 'Without a number to tell them by',
 	'sync_count_pages' => 'Pages read',
 	'the_address_of_the_film_is_no_youtube_film' => 'The address is not a YouTube video, so customers do not see it',
+	'what_:app_asked_for_could_not_be_read' => 'What :app asked for in this time could not be read',
 ];

@@ -12898,4 +12898,5 @@ return [
 	'sync_count_unidentified' => 'শনাক্তকারী নম্বর ছাড়া',
 	'sync_count_pages' => 'পড়া পৃষ্ঠা',
 	'the_address_of_the_film_is_no_youtube_film' => 'ঠিকানাটি কোনো YouTube ভিডিও নয়, তাই গ্রাহকরা এটি দেখেন না',
+	'what_:app_asked_for_could_not_be_read' => 'এই সময়ে :app যা চেয়েছিল তা পড়া যায়নি',
 ];
