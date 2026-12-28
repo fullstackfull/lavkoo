@@ -494,6 +494,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/admin-views/notification-accounts/index.blade.php' => 'a shop sends from its own account',
         'resources/views/admin-views/order/_fulfillments-card.blade.php' => 'an employee works on the shipments of the shop an order was placed in',
         'resources/views/admin-views/order/partials/_glance.blade.php' => 'an order is shown with the shop it was placed in',
+        'resources/views/admin-views/order/partials/details/_stage.blade.php' => 'an order is shown with the shop it was placed in',
         'resources/views/admin-views/order/pay-later-promises.blade.php' => 'a payment is shown with the shop it was started in',
         'resources/views/admin-views/partials/_fulfillment-provider.blade.php' => 'an employee chooses the provider of a product of a shop they work with',
         'resources/views/admin-views/partials/_market-of-a-settings-row.blade.php' => 'the field that chooses the market of a settings row',

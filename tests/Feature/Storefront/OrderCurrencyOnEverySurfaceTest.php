@@ -343,7 +343,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             $this->theIncentiveFieldIn($screen),
             'the field offers the dinars the order recorded, not that figure multiplied by another market\'s rate',
         );
-        $this->assertStringContainsString('(KD)', $screen, 'and the sign beside it names the money the field is in');
+        $this->assertMatchesRegularExpression('/name="deliveryman_charge"[^>]*>\s*<span class="k-unit__of">KD<\/span>/', $screen, 'and the sign beside it names the money the field is in');
         $this->assertStringNotContainsString('(SAR)', $screen, 'never the platform sign over a dinar figure');
     }
 
