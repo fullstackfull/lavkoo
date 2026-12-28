@@ -94,7 +94,7 @@ class SchedulerCollector implements Collector
                     'last_duration_ms' => $run?->duration_ms !== null ? (int) $run->duration_ms : null,
                     'last_error' => $run?->error,
                     'next_due_at' => $this->nextDueAt($definition['expression'], $now)?->toDateTimeString(),
-                    'status' => $this->statusOf($run, $due, $now),
+                    'status' => $this->statusOf($run, $due, $now, $definition['expression']),
                 ];
             }
 
@@ -206,7 +206,7 @@ class SchedulerCollector implements Collector
     /**
      * A task's state, which is the whole point of this collector.
      */
-    private function statusOf(?object $run, ?Carbon $due, Carbon $now): string
+    private function statusOf(?object $run, ?Carbon $due, Carbon $now, string $expression): string
     {
         if ($run === null) {
             // Never recorded. Either the scheduler has never run, or this task was added after the
@@ -230,8 +230,9 @@ class SchedulerCollector implements Collector
             return 'healthy';
         }
 
-        // It was due and has not run since. How far past decides late from missed.
-        $minutesLate = $due->diffInMinutes($now);
+        // It was due and has not run since. How far past the first time it skipped decides late from
+        // missed: a task of every five minutes is always due a moment ago, however long it stands still.
+        $minutesLate = ($this->nextDueAt($expression, $lastRun) ?? $due)->diffInMinutes($now);
 
         return $minutesLate > self::LATE_GRACE_MINUTES * 4 ? 'missed' : 'late';
     }

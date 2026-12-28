@@ -9,7 +9,7 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 6,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/transaction/expense_transaction_summary_report_pdf.blade.php": {
@@ -28,7 +28,7 @@
         ],
         "tables": 1,
         "fields": 5,
-        "old look": 7,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/transaction/order_transaction_summary_report_pdf.blade.php": {

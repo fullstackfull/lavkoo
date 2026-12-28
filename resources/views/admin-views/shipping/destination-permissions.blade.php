@@ -118,6 +118,33 @@
             @empty
                 <p class="k-passport__none">{{ translate('this_product_may_not_be_shipped_to_any_other_country') }}</p>
             @endforelse
+        @elseif ($opened?->isNotEmpty())
+            {{-- The passports that carry something already, closed on the shelf: which countries let the product in, and where a permission is missing. --}}
+            <h2 class="k-passport__log">{{ translate('products_that_carry_permissions') }}: <span class="k-num">{{ $opened->total() }}</span></h2>
+            <ul class="k-passports">
+                @foreach ($opened as $one)
+                    @php([$whole, $part] = $one->permissions->partition(fn ($permission): bool => $permission->may_ship && $permission->may_export && $permission->may_import))
+                    <li>
+                        <a class="k-passports__cover" href="{{ route('admin.shipping.destination-permissions.index', ['product_id' => $one->id]) }}">
+                            <span>{{ translate('passport_of_a_product') }}</span>
+                            <img src="{{ getStorageImages(path: storageLink('product/thumbnail', $one->thumbnail, $one->thumbnail_storage_type ?? 'public'), type: 'backend-product') }}" alt="" width="104" height="104" loading="lazy">
+                            <b dir="auto">{{ $one->name }}</b>
+                            <small class="k-num">{{ $one->id }}</small>
+                        </a>
+                        <dl>
+                            @foreach (['allowed_in' => $whole, 'not_complete_yet' => $part] as $said => $those)
+                                @if ($those->isNotEmpty())
+                                    <div @class(['is-part' => $said === 'not_complete_yet'])>
+                                        <dt>{{ translate($said) }}</dt>
+                                        <dd>@foreach ($those as $permission)<span><x-k.flag :market="$permission->destination_country" :size="20" /> {{ $nameOf($permission->destination_country) }}</span>@endforeach</dd>
+                                    </div>
+                                @endif
+                            @endforeach
+                        </dl>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="k-pager">{!! $opened->links() !!}</div>
         @else
             <x-k.empty :scene="request()->filled('product_id') ? 'search_none' : 'parcel'" :title="request()->filled('product_id') ? translate('no_product_has_this_number') : translate('which_product_travels')" :text="translate('find_it_by_its_name_or_its_number_above')">
                 @if (App\Utils\Helpers::module_permission_check('catalog'))

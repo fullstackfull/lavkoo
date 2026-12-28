@@ -11,7 +11,7 @@
     img + b { padding: 1px 10px; border-radius: 6px; background: rgb(253 252 247 / .88); } }
 .k-folio__text { font-size: 11.5px; line-height: 1.9; color: #2c4a3e; overflow-wrap: anywhere; }
 .k-folio__said { display: grid; align-content: start; gap: 6px; min-width: 0;
-    h2 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.4; color: var(--p-text); overflow-wrap: anywhere; }
+    h2 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.4; color: var(--p-text); overflow-wrap: anywhere; text-align: match-parent; }
     p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--p-text-2); } }
 .k-folio__do { display: flex; align-items: center; justify-content: space-between; gap: 12px; form, label { margin: 0; } }
 .k-folio__tools { display: flex; gap: 6px; }
@@ -43,7 +43,7 @@
     .k-folio:not(.k-folio--new) { grid-template: "paper said" 1fr "paper do" auto / 118px minmax(0, 1fr); gap: 8px 16px; }
     .k-folio__paper { grid-area: paper; align-self: start; width: 118px; gap: 8px; padding: 8px; } .k-folio__band { min-height: 34px; padding: 5px; b { font-size: 9.5px; } } .k-folio__text { font-size: 7.5px; }
     .k-folio__said { grid-area: said; } .k-folio__do { grid-area: do; }
-    .k-folio--new { grid-template-rows: auto; .k-folio__paper { width: 100%; aspect-ratio: auto; padding: 22px; } }
+    .k-folio--new { grid-template-rows: auto; .k-folio__paper { grid-area: auto; width: 100%; aspect-ratio: auto; padding: 22px; } }
     .k-folio-sheet__words { padding: 20px 14px 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .k-folio__paper { transition: none; } .k-folio:not(.k-folio--new):hover .k-folio__paper { transform: none; } }

@@ -29,12 +29,7 @@
     "resources/views/admin-views/monitoring/sections/apis.blade.php": {
         "name": "Apis",
         "kind": "answer",
-        "forms": [
-            "to its own address"
-        ],
-        "tables": 5,
-        "fields": 1,
-        "old look": 17,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/application.blade.php": {
@@ -85,9 +80,8 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 2,
-        "fields": 5,
-        "old look": 1,
+        "fields": 2,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/incidents.blade.php": {
@@ -134,8 +128,7 @@
     "resources/views/admin-views/monitoring/sections/live.blade.php": {
         "name": "Live",
         "kind": "answer",
-        "tables": 3,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/logs.blade.php": {
@@ -144,7 +137,6 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 3,
         "old look": 0,
         "state": "waits"
@@ -187,8 +179,7 @@
         "forms": [
             "admin.monitoring.failed-job"
         ],
-        "tables": 2,
-        "old look": 6,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/redis.blade.php": {
@@ -206,8 +197,7 @@
     "resources/views/admin-views/monitoring/sections/scheduler.blade.php": {
         "name": "Scheduler",
         "kind": "answer",
-        "tables": 3,
-        "old look": 10,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/search.blade.php": {
@@ -216,8 +206,7 @@
         "forms": [
             "admin.monitoring.search.rebuild"
         ],
-        "tables": 1,
-        "old look": 3,
+        "old look": 1,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/security.blade.php": {
@@ -289,16 +278,15 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 2,
-        "fields": 4,
-        "old look": 5,
+        "tables": 1,
+        "fields": 3,
+        "old look": 2,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/web-vitals.blade.php": {
         "name": "Web vitals",
         "kind": "answer",
-        "tables": 1,
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/webserver.blade.php": {
