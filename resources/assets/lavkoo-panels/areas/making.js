@@ -302,6 +302,7 @@
         const ask = host.querySelector('input[type="search"]');
         const found = host.querySelector('.k-together__found');
         const names = new Map();
+        const stored = kept.value;
         const ids = () => kept.value.split(',').map((id) => id.trim()).filter(Boolean);
         const fetched = async (address, asked) => {
             const url = new URL(address, location.origin);
@@ -345,6 +346,7 @@
             found.hidden = false;
             ask.setAttribute('aria-expanded', 'true');
         };
+        kept.form?.addEventListener('reset', () => keep(stored.split(',').filter(Boolean)));
         ask.addEventListener('focus', look);
         ask.addEventListener('input', () => { clearTimeout(waiting); waiting = setTimeout(look, 250); });
         ask.addEventListener('keydown', (event) => {
