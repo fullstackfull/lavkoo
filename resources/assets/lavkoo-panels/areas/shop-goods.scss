@@ -185,8 +185,6 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 .k-rack__place.is-gone > .k-rack__label { box-shadow: inset 0 3px 0 var(--p-bad), inset 0 0 0 1px var(--p-line), 0 14px 16px -14px rgb(60 36 4 / .5); }
 .k-rack__name { display: -webkit-box; overflow: hidden; min-height: 2.9em; font-size: 14.5px; font-weight: 700; line-height: 1.45; color: var(--p-text); -webkit-line-clamp: 2; -webkit-box-orient: vertical; &:hover { color: var(--p-text); text-decoration: underline; text-underline-offset: 4px; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 3px; border-radius: 6px; } }
 [dir="rtl"] .k-rack__name:dir(ltr) { text-align: right; }
-// the sum stands over the numbers it is made of
-.k-counting:has(.k-kinds-counted) .k-counting__all > input { width: 156px; }
 .k-rack .k-tally { display: grid; gap: 8px; .k-tally__box { grid-template-columns: 40px minmax(0, 1fr) 40px; } &.is-kept > [type="submit"] { display: none; } }
 .k-rack__kinds { display: flex; align-items: center; justify-content: space-between; min-height: 44px; > b { font-size: 24px; font-weight: 300; padding-inline-start: 6px; color: var(--p-warn); } }
 .is-gone { .k-rack__kinds > b, .k-tally__box > input { color: var(--p-bad); } }
@@ -274,8 +272,4 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 @media (prefers-reduced-motion: reduce) { .k-printer__out #print-area { animation: none; } .k-doorway .k-take__sheet, .k-niche__open > img { transition: none; } }
 @media print { .barcode-a4 { margin: 0; } }
 
-// ---- the kinds of one product counted one under the other, in the window at the side
-.k-kinds-counted { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: minmax(0, 1fr) 156px; align-items: center; gap: 10px 16px; padding-block: 14px; border-block-end: 1px solid var(--p-line); &:last-child { border: 0; } > label { display: grid; justify-items: start; gap: 5px; margin: 0; font-size: 16px; font-weight: 700; color: var(--p-text); > bdi { overflow-wrap: anywhere; } }
-  > .k-tally__box { grid-template-columns: 44px minmax(0, 1fr) 44px; > input { font-size: 21px; } } > p { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; > label { display: grid; gap: 4px; margin: 0; font-size: 13px; font-weight: 600; color: var(--p-muted); } } } }
-.k-asked-again { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 14px; background: var(--p-lamp); color: var(--p-lamp-ink); font-size: 13px; font-weight: 700; }
 .k-slip__left > .k-btn--primary { min-width: 76px; padding-inline: 18px; }
