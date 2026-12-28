@@ -161,8 +161,10 @@ class OrderRepository implements OrderRepositoryInterface
             ->when(isset($filters['whereIn_payment_status']) && $filters['whereIn_payment_status'] != 'all', function ($query) use ($filters) {
                 $query->whereIn('payment_status', $filters['whereIn_payment_status']);
             })
-            ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+            ->tap(function ($query) use ($orderBy) {
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         $filters += ['searchValue' => $searchValue];

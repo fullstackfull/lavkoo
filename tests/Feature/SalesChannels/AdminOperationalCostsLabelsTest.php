@@ -61,7 +61,7 @@ class AdminOperationalCostsLabelsTest extends AdminPagesTestCase
         $this->assertSame(translate('complete'), CostLabels::completeness(0, 0));
         $this->assertSame(translate('incomplete'), CostLabels::completeness(0, 0, hasGaps: true), 'An amount left out for want of an exchange rate, in a figure that counts no sales (a product).');
         $this->assertSame(translate('incomplete') . ': 2 ' . translate('missing'), CostLabels::completeness(0, 2), 'A cost nobody determined, in a figure that counts no sales.');
-        $this->assertSame(translate('incomplete') . ': 3 ' . translate('sales') . ' · 1 ' . translate('missing'), CostLabels::completeness(3, 1));
+        $this->assertSame(translate('incomplete') . ': 3 ' . translate('sales') . ', 1 ' . translate('missing'), CostLabels::completeness(3, 1));
         $this->assertSame(translate('incomplete') . ': 1 ' . translate('pending'), CostLabels::completeness(1, 0, pendingCosts: 1), 'One sale names its own gap.');
         $this->assertSame(translate('complete'), CostLabels::completeness(0, 0, pendingCosts: 0));
     }
@@ -93,7 +93,7 @@ class AdminOperationalCostsLabelsTest extends AdminPagesTestCase
     {
         $this->assertSame(translate('complete'), CostLabels::completeness(0, 0));
         $this->assertSame(translate('incomplete') . ': 3 ' . translate('sales'), CostLabels::completeness(3, 0));
-        $this->assertSame(translate('incomplete') . ': 3 ' . translate('sales') . ' · 5 ' . translate('missing'), CostLabels::completeness(3, 5));
+        $this->assertSame(translate('incomplete') . ': 3 ' . translate('sales') . ', 5 ' . translate('missing'), CostLabels::completeness(3, 5));
         $this->assertSame(translate('incomplete') . ': 2 ' . translate('missing') . ', 1 ' . translate('pending'), CostLabels::completeness(1, 2, 1), 'For one sale the costs that are the gap are named.');
         $this->assertSame(translate('incomplete') . ': 1 ' . translate('pending'), CostLabels::completeness(1, 0, 1));
         $this->assertSame(translate('incomplete'), CostLabels::completeness(1, 0, 0), 'Incomplete for another reason (its revenue is not certain).');

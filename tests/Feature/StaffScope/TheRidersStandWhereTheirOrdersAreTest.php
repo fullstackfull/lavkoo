@@ -3,7 +3,9 @@
 namespace Tests\Feature\StaffScope;
 
 use App\Services\Delivery\RidersOnTheRoad;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffReportWorld;
@@ -124,5 +126,58 @@ class TheRidersStandWhereTheirOrdersAreTest extends TestCase
         $this->signInAsStaff(adminId: 1)->get('/admin/delivery-man/export?stands=free')->assertOk();
 
         Excel::assertDownloaded('Delivery-Man-List.xlsx', fn (object $file): bool => $file->view()->getData()['data']['delivery_men']->count() === 42);
+    }
+
+    public function test_the_road_of_one_rider_holds_each_order_they_have_on_them_where_it_lies(): void
+    {
+        $this->renderNoViews();
+        $where = static fn ($page): array => $page->viewData('parcels')->map(static fn ($orders): array => $orders->pluck('id')->all())->all();
+
+        $all = $where($this->signInAsStaff(adminId: 1)->get('/admin/delivery-man/order-history-log/1')->assertOk());
+        ksort($all);
+        $this->assertSame(['longer' => [103], 'today' => [101], 'week' => [102]], $all);
+
+        $this->switchStaffScopesOn();
+        $this->giveCountries(adminId: 9, countries: ['KW']);
+        $this->assertSame(['longer' => [103]], $where($this->signInAsStaff(adminId: 9)->get('/admin/delivery-man/order-history-log/1')->assertOk()));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function pagesOfOneRider(): array
+    {
+        return array_map(static fn (string $page): array => [$page], [
+            'the money' => 'earning-statement-overview', 'the road' => 'order-history-log', 'the road as a file' => 'order-history-log-export',
+            'the earnings' => 'order-wise-earning', 'the cash' => 'collect-cash',
+        ]);
+    }
+
+    #[DataProvider('pagesOfOneRider')]
+    public function test_a_rider_nobody_has_leads_back_to_the_list(string $page): void
+    {
+        $this->signInAsStaff(adminId: 1)->get("/admin/delivery-man/{$page}/990")->assertRedirect(route('admin.delivery-man.list'));
+    }
+
+    public function test_the_payouts_say_how_many_wait_whatever_page_or_state_is_asked_for(): void
+    {
+        $this->renderNoViews();
+        Schema::dropIfExists('withdraw_requests');
+        Schema::create('withdraw_requests', static function (Blueprint $table): void {
+            $table->id();
+            $table->bigInteger('delivery_man_id')->nullable();
+            $table->bigInteger('admin_id')->nullable();
+            $table->string('amount')->default('0');
+            $table->string('currency_code')->nullable();
+            $table->tinyInteger('approved')->default(0);
+            $table->timestamps();
+        });
+        foreach (range(1, 130) as $day) {
+            DB::table('withdraw_requests')->insert(['delivery_man_id' => 1, 'admin_id' => 0, 'amount' => '5', 'approved' => 0, 'created_at' => now()->subDays($day)]);
+        }
+        DB::table('withdraw_requests')->insert(['delivery_man_id' => 6, 'admin_id' => null, 'amount' => '5', 'approved' => 0, 'created_at' => now()->subYear()]);
+        $page = $this->signInAsStaff(adminId: 1)->get('/admin/delivery-man/withdraw-list?status=denied')->assertOk();
+
+        $this->assertSame(130, $page->viewData('waiting')['count']);
+        $this->assertTrue(now()->subDays(130)->isSameDay($page->viewData('waiting')['oldest']));
+        $this->assertSame(130, $this->post('/admin/delivery-man/withdraw-list', ['status' => 'pending'])->assertOk()->json('count'), 'Every request that fits is counted, not those of the first page.');
     }
 }

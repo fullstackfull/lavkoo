@@ -1,29 +1,34 @@
-{{-- The receipt of a sale at the till, as the counter hands it over: 80 mm of paper, black on white. The till shows it when a sale is done and prints this very element; the page of the sale lays it on the counter. --}}
+{{-- The receipt of a sale at the till, as the counter hands it over: 80 mm of paper, black on white. The till shows it when a sale is done and prints this very element; the page of the sale lays it on the counter.
+    That page gives $isOnlyRead, because reading a sale hands out no number and names the tax it was sold with whatever is set today, and $shopOfTheSale when a vendor sold. --}}
 @php
     use App\Services\Storefront\InvoiceNumberAllocator;
     use App\Services\Storefront\OrderInvoiceIssuer;
     use App\Utils\OrderManager;
     use Milon\Barcode\Facades\DNS1DFacade;
 
+    $isOnlyRead ??= false;
     $summary = OrderManager::getOrderTotalPriceSummary(order: $order);
     $issuerLines = OrderInvoiceIssuer::lines($order);
-    $seriesNumber = app(InvoiceNumberAllocator::class)->allocate($order);
+    $numbers = app(InvoiceNumberAllocator::class);
+    $seriesNumber = $isOnlyRead ? $numbers->of($order) : $numbers->allocate($order);
     $money = static fn (mixed $amount): string => orderMoney(order: $order, amount: $amount);
-    $taxConfig = getTaxModuleSystemTypesConfig();
-    $isTaxNamed = ($taxConfig['SystemTaxVat']['is_active'] ?? false) && !$taxConfig['is_included'];
-    $company = getWebConfig(name: 'company_name');
+    $taxConfig = $isOnlyRead ? null : getTaxModuleSystemTypesConfig();
+    $isTaxNamed = $isOnlyRead || (($taxConfig['SystemTaxVat']['is_active'] ?? false) && !$taxConfig['is_included']);
+    $soldBy = $shopOfTheSale ?? null;
+    $company = $soldBy?->name ?? getWebConfig(name: 'company_name');
+    $standsAt = $soldBy?->address ?? getWebConfig(name: 'shop_address');
+    $isPlaceSaid = $issuerLines !== null && ($soldBy?->address === null || in_array($standsAt, array_column($issuerLines, 'value'), true));
 @endphp
 <article class="k-receipt" dir="{{ session('direction') ?? 'ltr' }}">
     <header>
-        <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
+        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url, type: 'backend-logo') : null) ?: getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
         <h2>{{ $company }}</h2>
-        @if ($issuerLines === null)
-            <p>{{ getWebConfig(name: 'shop_address') }}</p>
-        @else
-            @foreach ($issuerLines as $line)
-                <p>@if ($line['label'] !== null){{ OrderInvoiceIssuer::wordsOf($line['label']) }}: @endif<bdi>{{ $line['value'] }}</bdi></p>
-            @endforeach
+        @if (!$isPlaceSaid)
+            <p>{{ $standsAt }}</p>
         @endif
+        @foreach ($issuerLines ?? [] as $line)
+            <p>@if ($line['label'] !== null){{ OrderInvoiceIssuer::wordsOf($line['label']) }}: @endif<bdi>{{ $line['value'] }}</bdi></p>
+        @endforeach
     </header>
 
     <dl>
@@ -38,10 +43,14 @@
 
     <ol>
         @foreach ($order->details as $detail)
-            @continue(!$detail->product)
-            @php $chosen = $detail->product->product_type === 'physical' ? array_filter((array) json_decode($detail['variation'] ?? '', true), static fn ($value, $name): bool => !empty($name) && !empty($value), ARRAY_FILTER_USE_BOTH) : []; @endphp
+            @php
+                $sold = $detail->product ?? json_decode((string) $detail['product_details'], true);
+                $choices = is_string($detail['variation']) ? json_decode($detail['variation'], true) : $detail['variation'];
+                $chosen = ($sold['product_type'] ?? null) === 'physical' ? array_filter((array) $choices, static fn ($value, $name): bool => !empty($name) && !empty($value), ARRAY_FILTER_USE_BOTH) : [];
+            @endphp
+            @continue(!$sold)
             <li>
-                <b><bdi>{{ Str::limit($detail->product['name'], 200) }}</bdi></b>
+                <b><bdi>{{ Str::limit($sold['name'], 200) }}</bdi></b>
                 @foreach ($chosen as $name => $value)<small><bdi>{{ translate($name) }}: {{ $value }}</bdi></small>@endforeach
                 <span><span class="k-num">{{ $detail['qty'] }} × {{ $money($detail['price']) }}</span> <strong class="k-num">{{ $money($detail['price'] * $detail['qty'] - $detail['discount']) }}</strong></span>
                 @if ($detail['discount'] > 0)<small>{{ translate('discount') }}: <span class="k-num">{{ $money($detail['discount']) }}</span></small>@endif

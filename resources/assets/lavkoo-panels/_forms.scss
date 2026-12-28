@@ -30,18 +30,16 @@ body.v2-active :is(input, textarea)[class]::placeholder { color: var(--p-muted);
 // an empty field that finds its direction by its words has none yet: its hint is written as the page is
 [dir="rtl"] body.v2-active :is(input, textarea)[dir="auto"]:placeholder-shown { direction: rtl; }
 body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) {
-  --k-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%232c4a3e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   -webkit-appearance: none;
   appearance: none;
   padding-inline-end: 40px;
-  background-image: var(--k-chevron);
+  background-image: var(--p-chevron);
   background-size: 12px;
   background-repeat: no-repeat;
   background-position: calc(100% - 15px) 50%;
   option { background: var(--p-pane-over); color: var(--p-text); }
 }
 [dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) { background-position: 15px 50%; }
-:root[data-k-theme="dark"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]), body.v2-active .k-night :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) { --k-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23cbd8cd' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0; padding-inline-end: 22px; line-height: 26px; color: var(--p-text); }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow, body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow { top: 0; height: 44px; width: 38px; b { border: 0; width: 7px; height: 7px; margin: -5px 0 0 -4px; border-inline-end: 1.8px solid var(--p-text-2); border-bottom: 1.8px solid var(--p-text-2); transform: rotate(45deg); transition: transform var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
 [dir="rtl"] body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow b, [dir="rtl"] body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow b { transform: rotate(-45deg); }

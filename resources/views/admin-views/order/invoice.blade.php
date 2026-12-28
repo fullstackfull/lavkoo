@@ -1,616 +1,245 @@
-@use('App\Services\Documents\PaperLogo')
-<!-- @php
-    use Illuminate\Support\Facades\Session;
-    $currencyCode = getCurrencyCode(type: 'default');
-    $direction = Session::get('direction') ?? 'ltr';
-    $lang = getDefaultLanguage();
-@endphp -->
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{$direction}}"
-      style="text-align: {{$direction === "rtl" ? 'right' : 'left'}};"
-      xmlns="http://www.w3.org/1999/html">
+{{-- The A4 invoice of an order, as mPDF prints it: who sold, who bought, where it goes, the goods line by line, the sums, and room for a stamp. The credit notes of the order follow on sheets of their own. --}}
+@php
+    use App\Services\Shipping\CustomsDutyQuote;
+    use App\Services\Shipping\OrderCustomsQuote;
+    use App\Services\Storefront\InvoiceNumberAllocator;
+    use App\Utils\OrderManager;
+
+    $isRightToLeft = (session('direction') ?? 'ltr') === 'rtl';
+    $summary = OrderManager::getOrderTotalPriceSummary(order: $order);
+    $money = static fn (mixed $amount): string => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode());
+    $inWords = static fn (?string $key): string => ucfirst(translateIfKnown(str_replace('_', ' ', (string) $key)));
+    $numbers = app(InvoiceNumberAllocator::class);
+    $invoiceNumber = $numbers->allocate($order);
+    $name = translate('Invoice') . ' ' . ($invoiceNumber ?? $order->id);
+    $isTillSale = strtolower((string) $order->order_type) === 'pos';
+    $billing = $order->billing_address_data;
+    $shipping = $order->shipping_address_data;
+    $hasBilling = !empty((array) $billing);
+    $hasShipping = !empty((array) $shipping);
+    $customer = $order->customer;
+    $isCustomerKnown = $customer && $customer['id'] != 0;
+    $customerName = match (true) {
+        (bool) $order->is_guest => translate('guest_User'),
+        $customer !== null => trim($customer['f_name'] . ' ' . $customer['l_name']),
+        $isTillSale => translate('walking_customer'),
+        default => translate('name_not_found'),
+    };
+    $vendorTaxNumber = $order['seller_is'] !== 'admin' ? $order['seller']?->gst : null;
+
+    $edit = $order['edited_status'] == 1 ? $order->latestEditHistory : null;
+    $isDuePaid = $edit?->order_due_payment_status === 'paid';
+    $isReturned = $edit?->order_return_payment_status === 'returned';
+    $customsQuote = OrderCustomsQuote::of($order->id);
+
+    $facts = [translate('Order_ID') => $order->id, translate('order_date') => dateForItsReaders($order['created_at'], 'j F Y')]
+        + ($invoiceNumber !== null ? [translate('issued_on') => dateForItsReaders($numbers->issuedAt($order), 'j F Y')] : [])
+        + [translate('Status') => $inWords($order->order_status)]
+        + ($vendorTaxNumber !== null ? [translate('GST') => $vendorTaxNumber] : []);
+
+    $taken = [translate('Item_Discount') => $summary['itemDiscount']]
+        + ($order->order_type != 'default_type' ? [translate('extra_Discount') => $summary['extraDiscount']] : []);
+    $takenLater = [translate('Coupon_discount') => $summary['couponDiscount']]
+        + ($summary['referAndEarnDiscount'] > 0 ? [translate('referral_discount') => $summary['referAndEarnDiscount']] : []);
+
+    $afterTheTotal = $isTillSale ? [translate('Paid_Amount') => $summary['paidAmount']] : [];
+    if ($edit && $edit->order_due_amount > 0) {
+        $afterTheTotal += $isDuePaid
+            ? [
+                translate('Paid_Amount') => $edit->order_amount - $edit->order_due_amount,
+                translate('Due_Amount_Paid_By') . ' ' . $inWords($edit->order_due_payment_method) => $edit->order_due_amount,
+                translate('Total_Paid_Amount') => $edit->order_amount,
+            ]
+            : [translate('Due_Amount') . ' (' . $inWords($edit->order_due_payment_status) . ')' => $edit->order_due_amount];
+    }
+    if ($edit && $edit->order_return_amount > 0) {
+        $afterTheTotal += $isReturned
+            ? [
+                translate('Paid_Amount') => $edit->order_amount + $edit->order_return_amount,
+                translate('Returned_By') . ' ' . $inWords($edit->order_return_payment_method) => $edit->order_return_amount,
+            ]
+            : [translate('Amount_To_Return') . ' (' . $inWords($edit->order_return_payment_status) . ')' => $edit->order_return_amount];
+    }
+    $afterTheTotal += $isTillSale ? [translate('change_amount') => $summary['changeAmount']] : [];
+@endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $isRightToLeft ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
-    <title>{{ translate('invoice')}}</title>
-    <meta http-equiv="Content-Type" content="text/html;"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('partials.invoice._style')
+    <title>{{ $name }}</title>
+    <x-paper.invoice-style sheet="A4"/>
 </head>
-<body>
-<?php
-$orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order);
-?>
-<div class="main-content">
-    <table class="table invoice-head">
-        <tbody>
+<body dir="{{ $isRightToLeft ? 'rtl' : 'ltr' }}">
+<x-paper.invoice-foot :name="$name"/>
+<div class="deed">
+    <x-paper.invoice-head :title="translate('Invoice')" :number="$invoiceNumber ?? $order->id"/>
+    <x-paper.strip :facts="$facts" :sum="[translate('invoice_total') => $money($summary['totalAmount'])]"/>
+
+    <table class="deed-parties">
         <tr>
-            <td class="text-left p-2">
-                <h1 class="fs-20 mb-2">{{ translate('Invoice') }}</h1>
-            </td>
-            <td class="text-right p-2">
-                @if($logo = PaperLogo::path())
-                    <img height="42" src="{{ $logo }}" alt="" class="logo">
+            <td width="{{ $hasBilling ? 34 : 50 }}%"><x-paper.issuer :order="$order" :settings="$invoiceSettings ?? []"/></td>
+            @if ($hasBilling)
+                <td width="33%"><x-paper.party :heading="translate('Billing_address')" :address="$billing"/></td>
+            @endif
+            <td class="is-last">
+                @if ($hasShipping)
+                    <x-paper.party :heading="translate('shipping_Address')" :address="$shipping"/>
+                @else
+                    <div class="deed-quiet">{{ translate('Customer_Info') }}</div>
+                    <div class="deed-strong">{{ $customerName }}</div>
+                    @if ($isCustomerKnown)
+                        <div><span dir="ltr">{{ $customer['email'] }}</span></div>
+                        <div><span dir="ltr">{{ $customer['phone'] }}</span></div>
+                    @endif
                 @endif
             </td>
         </tr>
-        <tr>
-            <td class="text-left px-2">
-                <table>
-                    <tbody>
-                    <tr>
-                        <td>
-                            <p>{{ translate('Invoice_Date') }} : <span
-                                    class="text-dark fw-semibold">{{date('M d ,Y',strtotime($order['created_at']))}}</span>
-                            </p>
-                        </td>
-                        @if($order['seller_is']!='admin' && isset($order['seller']) && $order['seller']->gst != null)
-                            <td>
-                                <p>{{ translate('GST') }} : <span
-                                        class="text-dark fw-semibold">{{ $order['seller']->gst }}</span></p>
-                            </td>
-                        @endif
-                    </tr>
-                    </tbody>
-                </table>
-            </td>
-            <td class="text-right px-2">
-                @include('partials.invoice._issuer')
-            </td>
-        </tr>
-        </tbody>
     </table>
-    <table class="table mb-3">
-        <tbody>
-        <tr>
-            <td colspan="3" class="p-2"></td>
-        </tr>
-        <tr>
-            <td colspan="3" class="border-dashed-top px-2"></td>
-        </tr>
-        <tr>
-            <td colspan="3" class="p-1"></td>
-        </tr>
-        <tr>
-            <td class="text-left" colspan="2" width="62%">
-                <table>
-                    <tbody>
-                    <tr>
-                        <td class="px-2 pt-1 pb-1">{{ translate('Order_ID') }}</td>
-                        <td class="px-2 pt-1 pb-1">: <span class="text-dark">#{{ $order->id }}</span></td>
-                    </tr>
-                    @include('partials.invoice._series-number')
-                    <tr>
-                        <td class="px-2 pt-1 pb-1">{{ translate('Status') }}</td>
-                        <td class="px-2 pt-1 pb-1">: <span class="text-dark"> {{ ucfirst(translateIfKnown(str_replace('_', ' ', $order->order_status))) }}</span></td>
-                    </tr>
-                    <tr>
-                        <td class="px-2 pt-1 pb-1">{{ translate('Date') }}</td>
-                        <td class="px-2 pt-1 pb-1">: <span
-                                class="text-dark">{{date('M d, Y',strtotime($order['created_at']))}}</span></td>
-                    </tr>
-                    </tbody>
-                </table>
-            </td>
-            <td class="text-right">
-                <table class="table text-right">
-                    <tbody>
-                    <tr>
-                        <td class="px-2 pt-1 pb-1 text-right">
-                            <p>{{ translate('Invoice_of') }} {{' ( '.$currencyCode.' )'}}</p>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="px-2 pt-1 pb-1 text-right">
-                            <h5 class="invoice-amount">
-                                {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['totalAmount']), currencyCode: getCurrencyCode()) }}
-                            </h5>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </td>
-        </tr>
-        <tr>
-            <td colspan="3" class="p-1"></td>
-        </tr>
-        <tr>
-            <td colspan="3" class="border-dashed-top p-2"></td>
-        </tr>
 
-        <tr>
-            <td colspan="3">
-                <table class="table">
-                    <tbody>
-                    <tr>
-                        <td class="vertical-align-top">
-                            <table>
-                                <tbody>
-                                <tr>
-                                    <td class="px-2" colspan="3">
-                                        <h5>{{ translate('Payment_Info') }}</h5>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="px-2 pt-1 pb-1">{{ translate('Method') }}</td>
-                                    <td class="pt-1 pb-1">:</td>
-                                    <td class="px-2 pt-1 pb-1"><span
-                                            class="text-dark">{{ translateIfKnown(str_replace('_', ' ', $order->payment_method)) }}</span>
-                                    </td>
-                                </tr>
-                                @if(!empty($order->transaction_ref))
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1">{{ translate('reference_ID') }}</td>
-                                        <td class="pt-1 pb-1">:</td>
-                                        <td class="px-2 pt-1 pb-1"><span
-                                                class="text-dark">{{ $order->transaction_ref }}</span></td>
-                                    </tr>
-                                @endif
-                                @if($order->offlinePayments)
-                                    @foreach ($order->offlinePayments?->payment_info as $key=>$item)
-                                        @if (isset($item) && $key != 'method_id')
-                                            <tr>
-                                                <td class="px-2 pt-1 pb-1">{{ str_replace('_',' ',$key) }}</td>
-                                                <td class="pt-1 pb-1">:</td>
-                                                <td class="px-2 pt-1 pb-1"><span class="text-dark">{{ $item }}</span>
-                                                </td>
-                                            </tr>
-                                        @endif
-                                    @endforeach
-                                @endif
-                                @if($order['edited_status'] == 1 && ($order?->latestEditHistory?->order_due_payment_status == "paid" || $order?->latestEditHistory?->order_due_payment_status == "cash_on_delivery"))
-                                    <tr>
-                                        <td colspan="3" class="px-2 pt-1 pb-1">
-                                            <strong> {{ translate('Another_Payment_Info') }} </strong>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1">{{ translate('Status') }}</td>
-                                        <td class="pt-1 pb-1">:</td>
-                                        <td class="px-2 pt-1 pb-1"><span
-                                                class="text-success">{{ translate($order?->latestEditHistory?->order_due_payment_status) }}</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1">{{ translate('Method') }}</td>
-                                        <td class="pt-1 pb-1">:</td>
-                                        <td class="px-2 pt-1 pb-1"><span
-                                                class="text-dark">{{translateIfKnown(str_replace('_',' ',$order?->latestEditHistory?->order_due_payment_method))}}</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1">{{ translate('Due_Amount') }}</td>
-                                        <td class="pt-1 pb-1">:</td>
-                                        <td class="px-2 pt-1 pb-1"><span
-                                                class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_due_amount), currencyCode: getCurrencyCode()) }}</span>
-                                        </td>
-                                    </tr>
-                                @elseif($order->edited_status == 1 && $order?->latestEditHistory?->order_return_payment_status == "returned")
-                                    <tr>
-                                        <td colspan="3" class="px-2 pt-1 pb-1">
-                                            <strong>{{ translate('Amount_to_be_returned') }} </strong>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1">{{ translate('After_editing_your_product_list_you_will_return_') }} {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_return_amount), currencyCode: getCurrencyCode())  }}</td>
-                                    </tr>
-                                @endif
-                                </tbody>
-                            </table>
-                        </td>
-                        <td class="vertical-align-top border-{{$direction === "rtl" ? 'right' : 'left'}}">
-                            <table>
-                                <tbody>
-                                @php($billingAddress = $order->billing_address_data)
-                                @if(!empty((array) $billingAddress))
-                                    <tr>
-                                        <td class="px-2" colspan="3">
-                                            <h5>{{ translate('Billing_address') }} @if($billingAddress->address_type ?? null)<span class="fw-normal">({{ translate($billingAddress->address_type) }})</span>@endif
-                                            </h5>
-                                        </td>
-                                    </tr>
-                                    @include('admin-views.order.partials._invoice-address-rows', ['address' => $billingAddress])
-                                @endif
-                                </tbody>
-                            </table>
-                        </td>
-                        <td class="vertical-align-top border-{{$direction === "rtl" ? 'right' : 'left'}}">
-                            <table>
-                                <tbody>
-                                @php($shipping = $order->shipping_address_data)
-                                @if(!empty((array) $shipping))
-                                    <tr>
-                                        <td class="px-2" colspan="3">
-                                            <h5>{{ translate('shipping_Address') }} @if($shipping->address_type ?? null)<span class="fw-normal">({{ translate($shipping->address_type) }})</span>@endif
-                                            </h5>
-                                        </td>
-                                    </tr>
-                                    @include('admin-views.order.partials._invoice-address-rows', ['address' => $shipping])
-                                @else
-                                    <tr>
-                                        <td class="px-2" colspan="3">
-                                            <h5>{{ translate('Customer_Info') }}</h5>
-                                        </td>
-                                    </tr>
-                                    @if($order->is_guest)
-                                        <tr>
-                                            <td class="px-2 pt-1 pb-1">{{ translate('Name') }}</td>
-                                            <td class="pt-1 pb-1">:</td>
-                                            <td class="px-2 pt-1 pb-1"><span
-                                                    class="text-danger">{{translate('guest_User')}}</span></td>
-                                        </tr>
-                                    @else
-                                        <tr>
-                                            <td class="px-2 pt-1 pb-1">{{ translate('Name') }}</td>
-                                            <td class="pt-1 pb-1">:</td>
-                                            <td class="px-2 pt-1 pb-1"><span
-                                                    class="text-danger">{{ $order->customer !=null? $order->customer['f_name'].' '.$order->customer['l_name']:translate('name_not_found') }}</span>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                    @if (isset($order->customer) && $order->customer['id']!=0)
-                                        <tr>
-                                            <td class="px-2 pt-1 pb-1">{{ translate('Email') }}</td>
-                                            <td class="pt-1 pb-1">:</td>
-                                            <td class="px-2 pt-1 pb-1"><span
-                                                    class="text-dark">{{$order->customer !=null? $order->customer['email']: translate('email_not_found')}}</span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="px-2 pt-1 pb-1">{{ translate('Phone') }}</td>
-                                            <td class="pt-1 pb-1">:</td>
-                                            <td class="px-2 pt-1 pb-1"><span
-                                                    class="text-dark" dir="ltr">{{$order->customer !=null? $order->customer['phone']: translate('phone_not_found')}}</span>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                @endif
-                                </tbody>
-                            </table>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-    <div class="border rounded">
-        <table class="table invoice-items">
-            <thead>
+    <table class="deed-goods" repeat_header="1">
+        <thead>
             <tr>
-                <th class="p-2 text-left">{{ translate('Item_Description') }}</th>
-                <th class="p-2 text-center">{{ translate('Qty') }}</th>
-                <th class="p-2 text-right">{{ translate('Unit_Price') }}</th>
-                <th class="p-2 text-right">{{ translate('Total') }}</th>
+                <th width="5%"></th>
+                <th width="45%">{{ translate('Item_Description') }}</th>
+                <th width="10%" class="is-middle">{{ translate('Qty') }}</th>
+                <th width="20%" class="is-end">{{ translate('Unit_Price') }}</th>
+                <th width="20%" class="is-end">{{ translate('Total') }}</th>
             </tr>
-            </thead>
-            <tbody>
-            @foreach($order->details as $key=>$details)
-                @php($productDetails = $details?->product ?? json_decode($details->product_details))
+        </thead>
+        <tbody>
+            @foreach ($order->details as $line)
+                @php
+                    $sold = $line->product ?? json_decode($line->product_details);
+                @endphp
                 <tr>
-                    <td class="px-2 pt-1 pb-1">
-                        <h6 class="m-0">{{$productDetails->name}}</h6>
-                        @if($details['variant'])
-                            <p class="m-0">{{ translate('variation')}} : {{$details['variant']}}</p>
+                    <td><span class="deed-quiet">{{ $loop->iteration }}</span></td>
+                    <td>
+                        <span class="deed-strong">{{ $sold?->name }}</span>
+                        @if ($line['variant'])
+                            <br><span class="deed-quiet">{{ translate('variation') }} {{ $line['variant'] }}</span>
                         @endif
                     </td>
-                    <td class="px-2 pt-1 pb-1 text-center">{{$details->qty}}</td>
-                    <td class="px-2 pt-1 pb-1 text-right">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $details['price']), currencyCode: getCurrencyCode()) }}</td>
-                    <td class="px-2 pt-1 pb-1 text-right">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $details['price'] * $details['qty']), currencyCode: getCurrencyCode()) }}</td>
+                    <td class="is-middle">{{ $line->qty }}</td>
+                    <td class="is-end" dir="ltr">{{ $money($line['price']) }}</td>
+                    <td class="is-end" dir="ltr">{{ $money($line['price'] * $line['qty']) }}</td>
                 </tr>
             @endforeach
-            </tbody>
-        </table>
-        <table class="table">
-            <tbody>
-            <tr>
-                <td colspan="4">
-                    <table class="table">
-                        <tbody>
+        </tbody>
+    </table>
+
+    <table class="deed-close">
+        <tr>
+            <td width="42%">
+                <div class="deed-quiet">{{ translate('Payment_Info') }}</div>
+                <div class="deed-strong">{{ $inWords($order->payment_method) }}</div>
+                @if (!empty($order->transaction_ref))
+                    <div><span class="deed-quiet">{{ translate('reference_ID') }}</span> <span dir="ltr">{{ $order->transaction_ref }}</span></div>
+                @endif
+                @foreach ($order->offlinePayments?->payment_info ?? [] as $field => $said)
+                    @if (isset($said) && $field !== 'method_id')
+                        <div><span class="deed-quiet">{{ str_replace('_', ' ', $field) }}</span> {{ $said }}</div>
+                    @endif
+                @endforeach
+                @if (in_array($edit?->order_due_payment_status, ['paid', 'cash_on_delivery'], true))
+                    <br>
+                    <div class="deed-quiet">{{ translate('Another_Payment_Info') }}</div>
+                    <div><span class="deed-strong">{{ $inWords($edit->order_due_payment_method) }}</span> <span dir="ltr">{{ $money($edit->order_due_amount) }}</span></div>
+                    <div><span class="deed-quiet">{{ translate('Status') }}</span> {{ $inWords($edit->order_due_payment_status) }}</div>
+                @elseif ($isReturned)
+                    <br>
+                    <div class="deed-quiet">{{ translate('Amount_to_be_returned') }}</div>
+                    <div>{{ translate('After_editing_your_product_list_you_will_return_') }} <span dir="ltr">{{ $money($edit->order_return_amount) }}</span></div>
+                @endif
+                @if ($order['edited_status'] == 1)
+                    <br>
+                    <div>{{ translate('Total_bill_has_been_updated_after_the_edits') }}</div>
+                @endif
+                @if ($order['payment_method'] === 'cash_on_delivery' && $order['bring_change_amount'] > 0)
+                    <br>
+                    <div>{{ translate('please_ensure_the_deliveryman_has') }} <span class="deed-strong" dir="ltr">{{ amountWithCode(amount: $order['bring_change_amount'], currencyCode: $order['bring_change_amount_currency']) }}</span> {{ translate('in_change_ready_for_the_customer') }}</div>
+                @endif
+                <x-paper.stamp/>
+            </td>
+            <td width="10%"></td>
+            <td width="48%">
+                <table class="deed-sums">
+                    <tr>
+                        <td>{{ translate('Total_Item_Price') }}</td>
+                        <td class="is-end" dir="ltr">{{ $money($summary['itemPrice']) }}</td>
+                    </tr>
+                    @foreach ($taken as $what => $amount)
                         <tr>
-                            <td class="text-right">
-                                <table class="ml-auto">
-                                    <tbody>
-                                    @if($order['edited_status'] == 1)
-                                        <tr>
-                                            <td colspan="2" class="note text-left mb-3">#{{ translate('Note') }}
-                                                : {{ translate('Total_bill_has_been_updated_after_the_edits') }}.
-                                            </td>
-                                        </tr>
-                                    @endif
-                                    @if($order['payment_method'] == 'cash_on_delivery' && $order['bring_change_amount'] > 0)
-                                        <tr>
-                                            <td colspan="2" class="note text-left mb-3">
-                                                <span>* {{ translate('please_ensure_the_deliveryman_has') }} </span>
-                                                <span
-                                                    class="fw-semibold">{{ amountWithCode(amount: $order['bring_change_amount'], currencyCode: $order['bring_change_amount_currency']) }}</span>
-                                                <span> {{ translate('in_change_ready_for_the_customer') }}</span>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1 text-left">{{ translate('Total_Item_Price') }}</td>
-                                        <td class="px-2 pt-1 pb-1 text-right">
-                                            <span
-                                                class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['itemPrice']), currencyCode: getCurrencyCode()) }}</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1 text-left">{{ translate('Item_Discount') }}</td>
-                                        <td class="px-2 pt-1 pb-1 text-right">
-                                            <span
-                                                class="text-dark"><bdo dir="ltr">-</bdo>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['itemDiscount']), currencyCode: getCurrencyCode()) }}</span>
-                                        </td>
-                                    </tr>
-                                    @if ($order->order_type != 'default_type')
-                                        <tr>
-                                            <td class="px-2 pt-1 pb-1 text-left">{{ translate('extra_Discount') }}</td>
-                                            <td class="px-2 pt-1 pb-1 text-right">
-                                                <span
-                                                    class="text-dark"><bdo dir="ltr">-</bdo>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['extraDiscount']), currencyCode: getCurrencyCode()) }}</span>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1 text-left">{{ translate('Subtotal') }}</td>
-                                        <td class="px-2 pt-1 pb-1 text-right">
-                                            <span
-                                                class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['subTotal']), currencyCode: getCurrencyCode()) }}</span>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1 text-left">{{ translate('Coupon_discount') }}</td>
-                                        <td class="px-2 pt-1 pb-1 text-right">
-                                            <span
-                                                class="text-dark"><bdo dir="ltr">-</bdo>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['couponDiscount']), currencyCode: getCurrencyCode()) }}</span>
-                                        </td>
-                                    </tr>
-                                    @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
-                                        <tr>
-                                            <td class="px-2 pt-1 pb-1 text-left">{{ translate('referral_discount') }}</td>
-                                            <td class="px-2 pt-1 pb-1 text-right">
-                                                <span
-                                                    class="text-dark"><bdo dir="ltr">-</bdo>{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['referAndEarnDiscount']), currencyCode: getCurrencyCode()) }}</span>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                    <tr>
-                                        <td class="px-2 pt-1 pb-1 text-left">{{ translate('Tax_fee') }}</td>
-                                        <td class="px-2 pt-1 pb-1 text-right">
-                                            <span
-                                                class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['taxTotal']), currencyCode: getCurrencyCode()) }}</span>
-                                        </td>
-                                    </tr>
-                                    @include('partials.order._kept-tax-row', ['order' => $order])
-                                    {{-- Customs duty, as it was quoted on the day the order was taken (H1-09). Printed only where the order
-                                         carries a quote, which is never on an order that crossed no border, and never while duty is off.
-                                         A route nobody had a rule for prints the sentence saying so rather than a figure of zero: the
-                                         invoice has to say what was decided, and "not quoted" is what was decided. --}}
-                                    @php($customsQuote = \App\Services\Shipping\OrderCustomsQuote::of($order->id))
-                                    @if ($customsQuote && $customsQuote->kind !== \App\Services\Shipping\CustomsDutyQuote::NONE)
-                                        <tr>
-                                            <td class="px-2 pt-1 pb-1 text-left">
-                                                {{ translate('customs_duty') }}
-                                                @if ($customsQuote->noticeKey())
-                                                    <span class="fs-10 fw-medium d-block">{{ translate($customsQuote->noticeKey()) }}</span>
-                                                @endif
-                                            </td>
-                                            <td class="px-2 pt-1 pb-1 text-right">
-                                                <span class="text-dark">
-                                                    @if ($customsQuote->isPayable())
-                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $customsQuote->amount), currencyCode: getCurrencyCode()) }}
-                                                    @else
-                                                        &mdash;
-                                                    @endif
-                                                </span>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                    @if($order->order_type == 'default_type' && $order?->is_shipping_free != 1)
-                                        <tr>
-                                            <td class="px-2 pt-1 pb-1 text-left">{{ translate('shipping_Fee') }}</td>
-                                            <td class="px-2 pt-1 pb-1 text-right">
-                                                <span
-                                                    class="text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['shippingTotal']), currencyCode: getCurrencyCode()) }}</span>
-                                            </td>
-                                        </tr>
-                                    @endif
-                                    <tr>
-                                        <td colspan="2" class="border-bottom px-2"></td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="2" class="text-right">
-                                            <table class="ml-auto w-100">
-                                                <tbody>
-                                                <tr class="invoice-total">
-                                                    <td class="px-2 pt-1 pb-1 text-left">
-                                                        <h5 class="m-0">{{ translate('Total') }}
-                                                            <span class="fs-10 fw-medium">
-                                                                                    {{ $orderTotalPriceSummary['tax_model'] == 'include' ? '('.translate('Tax_:_Inc.').')' : '' }}
-                                                                                </span>
-                                                        </h5>
-                                                    </td>
-                                                    <td class="px-2 pt-1 pb-1 text-right">
-                                                        <h5 class="m-0">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['totalAmount']), currencyCode: getCurrencyCode()) }}</h5>
-                                                    </td>
-                                                </tr>
-                                                @if ($order->order_type == 'POS' || $order->order_type == 'pos')
-                                                    <tr>
-                                                        <td class="px-2 pt-1 pb-1 text-left">
-                                                            <p class="m-0 text-dark">{{ translate('Paid_Amount') }}</p>
-                                                        </td>
-                                                        <td class="px-2 pt-1 pb-1 text-right">
-                                                            <p class="m-0 text-dark">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['paidAmount']), currencyCode: getCurrencyCode()) }}</p>
-                                                        </td>
-                                                    </tr>
-                                                @endif
-                                                @if($order['edited_status'] == 1 && $order?->latestEditHistory)
-
-                                                    @if($order?->latestEditHistory?->order_due_amount > 0)
-                                                        @if($order?->latestEditHistory?->order_due_payment_status == 'paid')
-                                                            <tr>
-                                                                <td class="px-2 pt-1 pb-1 text-left">
-                                                                    <h5 class="m-0">
-                                                                        {{ translate('Paid_Amount') }}
-                                                                    </h5>
-                                                                </td>
-                                                                <td class="px-2 pt-1 pb-1 text-right">
-                                                                    <h5 class="m-0">
-                                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_amount - $order?->latestEditHistory?->order_due_amount), currencyCode: getCurrencyCode()) }}
-                                                                    </h5>
-                                                                </td>
-                                                            </tr>
-
-                                                            <tr>
-                                                                <td class="px-2 pt-1 pb-1 text-left">
-                                                                    <h5 class="m-0">
-                                                                        {{ translate('Due_Amount_Paid_By') }}
-                                                                        <span>
-                                                                        ({{ ucwords(translateIfKnown(str_replace('_',' ',$order?->latestEditHistory?->order_due_payment_method))) }})
-                                                                    </span>
-                                                                    </h5>
-                                                                </td>
-                                                                <td class="px-2 pt-1 pb-1 text-right">
-                                                                    <h5 class="m-0">
-                                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_due_amount), currencyCode: getCurrencyCode()) }}
-                                                                    </h5>
-                                                                </td>
-                                                            </tr>
-
-                                                            <tr>
-                                                                <td class="px-2 pt-1 pb-1 text-left">
-                                                                    <h5 class="m-0">
-                                                                        {{ translate('Total_Paid_Amount') }}
-                                                                    </h5>
-                                                                </td>
-                                                                <td class="px-2 pt-1 pb-1 text-right">
-                                                                    <h5 class="m-0">
-                                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_amount), currencyCode: getCurrencyCode()) }}
-                                                                    </h5>
-                                                                </td>
-                                                            </tr>
-                                                        @else
-                                                            <tr>
-                                                                <td class="px-2 pt-1 pb-1 text-left">
-                                                                    <h5 class="m-0">
-                                                                        {{ translate('Due_Amount') }}
-                                                                        <span class="text-danger">
-                                                                            ({{ translate($order?->latestEditHistory?->order_due_payment_status) }})
-                                                                        </span>
-                                                                    </h5>
-                                                                </td>
-                                                                <td class="px-2 pt-1 pb-1 text-right">
-                                                                    <h5 class="m-0">
-                                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_due_amount), currencyCode: getCurrencyCode()) }}
-                                                                    </h5>
-                                                                </td>
-                                                            </tr>
-                                                        @endif
-                                                    @endif
-
-                                                    @if($order?->latestEditHistory?->order_return_amount > 0)
-                                                        @if($order?->latestEditHistory?->order_return_payment_status == 'returned')
-                                                            <tr>
-                                                                <td class="px-2 pt-1 pb-1 text-left">
-                                                                    <h5 class="m-0">
-                                                                        {{ translate('Paid_Amount') }}
-                                                                    </h5>
-                                                                </td>
-                                                                <td class="px-2 pt-1 pb-1 text-right">
-                                                                    <h5 class="m-0">
-                                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_amount + $order?->latestEditHistory?->order_return_amount), currencyCode: getCurrencyCode()) }}
-                                                                    </h5>
-                                                                </td>
-                                                            </tr>
-
-                                                            <tr>
-                                                                <td class="px-2 pt-1 pb-1 text-left">
-                                                                    <h5 class="m-0">
-                                                                        {{ translate('Returned_By') }}
-                                                                        <span>
-                                                                            ({{ ucwords(translateIfKnown(str_replace('_',' ',$order?->latestEditHistory?->order_return_payment_method))) }})
-                                                                        </span>
-                                                                    </h5>
-                                                                </td>
-                                                                <td class="px-2 pt-1 pb-1 text-right">
-                                                                    <h5 class="m-0">
-                                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_return_amount), currencyCode: getCurrencyCode()) }}
-                                                                    </h5>
-                                                                </td>
-                                                            </tr>
-                                                        @else
-                                                            <tr>
-                                                                <td class="px-2 pt-1 pb-1 text-left">
-                                                                    <h5 class="m-0">
-                                                                        {{ translate('Amount_To_Return') }}
-                                                                        <span class="text-danger">
-                                                                        ({{ translate($order?->latestEditHistory?->order_return_payment_status) }})
-                                                                    </span>
-                                                                    </h5>
-                                                                </td>
-                                                                <td class="px-2 pt-1 pb-1 text-right">
-                                                                    <h5 class="m-0">
-                                                                        {{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $order?->latestEditHistory?->order_return_amount), currencyCode: getCurrencyCode()) }}
-                                                                    </h5>
-                                                                </td>
-                                                            </tr>
-                                                        @endif
-                                                    @endif
-                                                @endif
-
-                                                @if ($order->order_type == 'POS' || $order->order_type == 'pos')
-                                                    <tr>
-                                                        <td class="px-2 pt-1 pb-1 text-left">
-                                                            <h5 class="m-0">{{ translate('change_amount') }}</h5>
-                                                        </td>
-                                                        <td class="px-2 pt-1 pb-1 text-right">
-                                                            <h5 class="m-0">{{ setCurrencySymbol(amount: usdToDefaultCurrency(amount: $orderTotalPriceSummary['changeAmount']), currencyCode: getCurrencyCode()) }}</h5>
-                                                        </td>
-                                                    </tr>
-                                                @endif
-                                                </tbody>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                    </tbody>
-                                </table>
+                            <td>{{ $what }}</td>
+                            <td class="is-end" dir="ltr">-{{ $money($amount) }}</td>
+                        </tr>
+                    @endforeach
+                    <tr>
+                        <td>{{ translate('Subtotal') }}</td>
+                        <td class="is-end" dir="ltr">{{ $money($summary['subTotal']) }}</td>
+                    </tr>
+                    @foreach ($takenLater as $what => $amount)
+                        <tr>
+                            <td>{{ $what }}</td>
+                            <td class="is-end" dir="ltr">-{{ $money($amount) }}</td>
+                        </tr>
+                    @endforeach
+                    <tr>
+                        <td>{{ translate('Tax_fee') }}</td>
+                        <td class="is-end" dir="ltr">{{ $money($summary['taxTotal']) }}</td>
+                    </tr>
+                    @include('partials.order._kept-tax-row', ['order' => $order])
+                    {{-- Customs duty as it was quoted on the day of the order (H1-09). A route nobody had a rule for prints the sentence saying so and never a zero: "not quoted" is what was decided. --}}
+                    @if ($customsQuote && $customsQuote->kind !== CustomsDutyQuote::NONE)
+                        <tr>
+                            <td>
+                                {{ translate('customs_duty') }}
+                                @if ($customsQuote->noticeKey())
+                                    <br><span class="deed-quiet">{{ translate($customsQuote->noticeKey()) }}</span>
+                                @endif
+                            </td>
+                            <td class="is-end">
+                                @if ($customsQuote->isPayable())
+                                    <span dir="ltr">{{ $money($customsQuote->amount) }}</span>
+                                @else
+                                    &mdash;
+                                @endif
                             </td>
                         </tr>
-                        </tbody>
-                    </table>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="invoice-end-note">
-        <table class="table mt-3">
-            <tbody>
-            <tr>
-                <td class="border-dashed-top p-2"></td>
-            </tr>
-            <tr>
-                <td class="text-center">
-                    <h5 class="fw-normal m-0">{{ translate('Thanks_for_the_purchase') }}</h5>
-                </td>
-            </tr>
-            @if(isset($invoiceSettings['terms_and_condition']))
-                <tr>
-                    <td colspan="2" class="p-2"></td>
-                </tr>
-                <tr>
-                    <td class="border-dashed-top p-2"></td>
-                </tr>
-                <tr>
-                    <td class="px-2 pt-2">
-                        <h5 class="m-0">{{ translate('terms_&_Conditions') }}</h5>
-                        <p class="m-0">{{$invoiceSettings['terms_and_condition']}}</p>
-                    </td>
-                </tr>
-            @endif
-            </tbody>
-        </table>
+                    @endif
+                    @if ($order->order_type == 'default_type' && $order->is_shipping_free != 1)
+                        <tr>
+                            <td>{{ translate('shipping_Fee') }}</td>
+                            <td class="is-end" dir="ltr">{{ $money($summary['shippingTotal']) }}</td>
+                        </tr>
+                    @endif
+                    <tr class="deed-total">
+                        <td>
+                            <span class="deed-strong">{{ translate('Total') }}</span>
+                            @if ($summary['tax_model'] == 'include')
+                                <span class="deed-quiet">({{ translate('Tax_:_Inc.') }})</span>
+                            @endif
+                        </td>
+                        <td class="is-end"><span class="deed-sum" dir="ltr">{{ $money($summary['totalAmount']) }}</span></td>
+                    </tr>
+                    @foreach ($afterTheTotal as $what => $amount)
+                        <tr>
+                            <td>{{ $what }}</td>
+                            <td class="is-end" dir="ltr">{{ $money($amount) }}</td>
+                        </tr>
+                    @endforeach
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <div class="deed-thanks">
+        <div class="deed-strong">{{ translate('Thanks_for_the_purchase') }}</div>
+        @if (!empty($invoiceSettings['terms_and_condition']))
+            <br>
+            <div class="deed-quiet">{{ translate('terms_&_Conditions') }}</div>
+            <div>{{ $invoiceSettings['terms_and_condition'] }}</div>
+        @endif
     </div>
 </div>
-@include('partials.invoice._credit-notes')
+@include('partials.invoice._credit-notes', ['sheetOfTheNote' => 'note'])
 </body>
 </html>

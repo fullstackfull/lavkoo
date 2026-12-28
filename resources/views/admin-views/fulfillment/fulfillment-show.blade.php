@@ -67,7 +67,7 @@
             <div>
                 <section class="k-parcel__goods">
                     <h2 class="k-title">{{ translate('items') }}</h2>
-                    @if ($fulfillment->items->isEmpty())<p class="k-rounds__quiet">{{ translate('no_goods_are_written_on_this_parcel') }}</p>@endif
+                    @if ($fulfillment->items->isEmpty())<p class="k-rounds__quiet">{{ translate('no_goods_are_written_on_this_parcel') }}</p>@else
                     <ul>
                         @foreach ($fulfillment->items as $item)
                             <li>
@@ -77,6 +77,7 @@
                             </li>
                         @endforeach
                     </ul>
+                    @endif
                     <dl>
                         <div><dt>{{ translate('items_total') }}</dt><dd class="k-num">{{ besideItsCode(written: number_format((float) $fulfillment->items_total, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>
                         <div><dt>{{ translate('shipping') }}</dt><dd class="k-num">{{ besideItsCode(written: number_format((float) $fulfillment->shipping_allocation, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>

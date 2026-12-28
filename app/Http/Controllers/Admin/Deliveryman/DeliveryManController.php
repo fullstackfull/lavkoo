@@ -194,7 +194,7 @@ class DeliveryManController extends Controller
         $deliveryManExists = $this->deliveryManRepo->getFirstWhere(params: ['phone' => $request['phone'], 'country_code' => $request['country_code']]);
 
         if (isset($deliveryManExists) && $deliveryManExists['id'] != $deliveryMan['id']) {
-            return response()->json(['errors' => translate('this_phone_number_is_already_taken')]);
+            return response()->json(['errors' => [['code' => 'phone', 'message' => translate('this_phone_number_is_already_taken')]]]);
         }
         $dataArray = $deliveryManService->getDeliveryManUpdateData(
             request: $request,
@@ -234,20 +234,34 @@ class DeliveryManController extends Controller
         return back();
     }
 
-    public function getEarningOverview(Request $request, $id): View
+    private function nobodyIsThere(): RedirectResponse
+    {
+        ToastMagic::warning(translate('delivery_man_not_found'));
+
+        return redirect()->route('admin.delivery-man.list');
+    }
+
+    public function getEarningOverview(Request $request, $id): View|RedirectResponse
     {
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id' => $id], relations: ['wallet']);
+        if (!$deliveryMan) {
+            return $this->nobodyIsThere();
+        }
+
         $withdrawalableBalance = isset($deliveryMan->wallet) ? self::delivery_man_withdrawable_balance($id) : null;
         $riderAccount = app(DeliveryManBalanceService::class)->accountOf(deliveryManId: $id);
         return view('admin-views.delivery-man.earning-statement.overview', compact('deliveryMan', 'withdrawalableBalance', 'riderAccount'));
     }
 
-    public function getOrderHistoryList(Request $request, $id): View
+    public function getOrderHistoryList(Request $request, $id): View|RedirectResponse
     {
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(
             params: ['id' => $id],
             relations: ['wallet'],
         );
+        if (!$deliveryMan) {
+            return $this->nobodyIsThere();
+        }
 
         $orders = $this->orderRepo->getListWhere(
             orderBy: ['id' => 'desc'],
@@ -255,15 +269,25 @@ class DeliveryManController extends Controller
             filters: ['delivery_man_id' => $id, 'whereHas_deliveryMan' => 0],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
-        return view('admin-views.delivery-man.earning-statement.active-log', compact('deliveryMan', 'orders'));
+        $orders->load('orderStatusHistory');
+
+        return view('admin-views.delivery-man.earning-statement.active-log', [
+            'deliveryMan' => $deliveryMan,
+            'orders' => $orders,
+            'parcels' => $this->road->parcelsOf(riderId: $id),
+        ]);
     }
 
-    public function getOrderHistoryListExport(Request $request, $id, DeliveryManService $deliveryManService): BinaryFileResponse
+    public function getOrderHistoryListExport(Request $request, $id, DeliveryManService $deliveryManService): BinaryFileResponse|RedirectResponse
     {
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(
             params: ['id' => $id],
             relations: ['wallet'],
         );
+        if (!$deliveryMan) {
+            return $this->nobodyIsThere();
+        }
+
         $totalOrders = $this->orderRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             filters: ['delivery_man_id' => $id, 'whereHas_deliveryMan' => 0],
@@ -288,7 +312,7 @@ class DeliveryManController extends Controller
         return Excel::download(new DeliveryManOrderHistory($data), $fileName);
     }
 
-    public function getOrderWiseEarningView(Request $request, $id): View
+    public function getOrderWiseEarningView(Request $request, $id): View|RedirectResponse
     {
         $orders = $this->orderRepo->getListWhere(
             orderBy: ['id' => 'desc'],
@@ -300,6 +324,10 @@ class DeliveryManController extends Controller
             params: ['id' => $id],
             relations: ['wallet'],
         );
+        if (!$deliveryMan) {
+            return $this->nobodyIsThere();
+        }
+
         $totalEarn = self::delivery_man_total_earn($id);
         $withdrawalableBalance = self::delivery_man_withdrawable_balance($id);
         $riderAccount = app(DeliveryManBalanceService::class)->accountOf(deliveryManId: $id);
@@ -359,6 +387,7 @@ class DeliveryManController extends Controller
                 'to' => $request['to_date'],
                 'rating' => $request['rating'],
             ],
+            relations: ['customer'],
             dataLimit: 'all',
         );
 

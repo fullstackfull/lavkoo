@@ -2,10 +2,12 @@
 
 namespace App\Services\Panel;
 
+use Closure;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 
 /**
  * The order the rows of a list stand in once somebody has pressed the name of a column.
@@ -83,6 +85,18 @@ final readonly class OrderOfAList
         $direction = $this->isTurned ? 'desc' : 'asc';
 
         return $rows->reorder(column: $this->columns[$this->column][0], direction: $direction)->orderBy($number, $direction);
+    }
+
+    /**
+     * Rows that were read already, in the order that was asked for; rows that are alike keep the order they came in.
+     *
+     * @param array<string, Closure> $figures how the figure of a row is worked out, for the columns no table holds
+     */
+    public function ofRead(Collection $rows, array $figures = []): Collection
+    {
+        return $this->isAsked()
+            ? $rows->sortBy(callback: $figures[$this->column] ?? $this->columns[$this->column][0], descending: $this->isTurned)->values()
+            : $rows;
     }
 
     /** Whether the list stands in another order than its own. */

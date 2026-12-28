@@ -138,6 +138,19 @@ class OrderOfAListTest extends TestCase
         $this->assertStringEndsWith('order by (select SUM(qty) from "orders") asc, "id" asc', $this->plain($asked('sold')));
     }
 
+    public function test_rows_that_were_read_already_are_put_in_order_by_a_figure_no_table_holds(): void
+    {
+        $rows = collect([['id' => 1, 'paid' => 5, 'left' => 1], ['id' => 2, 'paid' => 9, 'left' => 8], ['id' => 3, 'paid' => 5, 'left' => 0]]);
+        $asked = fn (?string $sorted): array => OrderOfAList::asked(
+            request: $this->visit(query: array_filter(['sorted' => $sorted])),
+            columns: ['paid' => ['paid', OrderOfAList::FIGURES], 'owed' => ['owed', OrderOfAList::FIGURES]],
+        )->ofRead(rows: $rows, figures: ['owed' => static fn (array $row): int => $row['paid'] - $row['left']])->pluck('id')->all();
+
+        $this->assertSame([1, 2, 3], $asked(null));
+        $this->assertSame([2, 1, 3], $asked('-paid'), 'rows that are alike keep the order they came in');
+        $this->assertSame([3, 1, 2], $asked('-owed'));
+    }
+
     private function plain(string $sql): string
     {
         return str_replace('`', '"', $sql);

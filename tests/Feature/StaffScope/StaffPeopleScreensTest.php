@@ -400,7 +400,9 @@ class StaffPeopleScreensTest extends TestCase
         $vendor = (string) file_get_contents(resource_path('views/admin-views/vendor/view.blade.php'));
 
         $guard = preg_quote('@unless (app(\\App\\Services\\Staff\\StaffCountryScope::class)->restricts())', '/');
-        $this->assertMatchesRegularExpression('/' . $guard . '\s*<div class="card mb-3">(?:(?!@endunless).)*total_Earning(?:(?!@endunless).)*cash_in_hand(?:(?!@endunless).)*@endunless/s', $earning);
+        $this->assertMatchesRegularExpression('/' . $guard . '\s*<dl class="k-fees">(?:(?!@endunless).)*total_Earning(?:(?!@endunless).)*cash_in_hand(?:(?!@endunless).)*@endunless/s', $earning);
+        $this->assertSame(1, substr_count($earning, 'k-fees'), 'the figures of the wallet stand once, inside the guard');
+        $this->assertSame(1, substr_count($earning, "figure: 'cash_in_hand'"), 'and the cash in hand is read nowhere else on the page');
         $this->assertStringContainsString("@if (\$seller['status'] != 'pending' && !app(\\App\\Services\\Staff\\StaffCountryScope::class)->restricts())", $vendor);
         $this->assertSame(1, substr_count($vendor, 'vendor_Wallet'), 'the one wallet card of the page is the one that is guarded');
     }

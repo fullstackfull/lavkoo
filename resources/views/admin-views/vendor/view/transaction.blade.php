@@ -48,7 +48,7 @@
             @include('admin-views.vendor.partials._book')
         @endif
 
-        <x-k.data-view :title="translate('sale_by_sale')" :count="$transactions->total()" searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('order_or_transaction_number')">
+        <x-k.data-view :order="$sorting" :names="['number' => translate('date'), 'amount' => translate('order_amount'), 'kept' => translate('to_the_shop')]" :title="translate('sale_by_sale')" :count="$transactions->total()" searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('order_or_transaction_number')">
             @if(count($transactions)==0)
                 <x-k.empty :scene="$asked ? 'search_none' : 'receipt'" :title="translate($asked ? 'no_data_found' : 'its_book_is_still_empty')" :text="translate($asked ? 'no_sale_of_this_shop_fits' : 'every_sale_is_written_here')">
                     <x-slot:action>@if ($asked) <x-k.button variant="secondary" :href="$here">{{ translate('clear_all') }}</x-k.button> @endif</x-slot:action>
@@ -57,11 +57,11 @@
                 <table class="k-table k-table--folds k-sales">
                     <thead>
                     <tr>
-                        <th>{{ translate('order') }}</th>
+                        <x-k.sort :order="$sorting" by="number">{{ translate('order') }}</x-k.sort>
                         <th class="k-cell--grows">{{translate('customer_name')}}</th>
                         <th>{{ translate('paid_by') }}</th>
-                        <th class="k-table__num">{{translate('order_amount')}}</th>
-                        <th class="k-table__num">{{ translate('to_the_shop') }}</th>
+                        <x-k.sort :order="$sorting" by="amount" class="k-table__num">{{translate('order_amount')}}</x-k.sort>
+                        <x-k.sort :order="$sorting" by="kept" class="k-table__num">{{ translate('to_the_shop') }}</x-k.sort>
                         <th>{{ translate('taken_from_it') }}</th>
                     </tr>
                     </thead>

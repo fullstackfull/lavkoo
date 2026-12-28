@@ -67,8 +67,8 @@ class FulfillmentController extends BaseController
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'order_id' => 'required|integer',
-            'seller_id' => 'nullable|integer',
+            'order_id' => 'required|integer|exists:orders,id',
+            'seller_id' => 'nullable|integer|exists:sellers,id',
             'warehouse_id' => 'nullable|integer',
         ]);
 

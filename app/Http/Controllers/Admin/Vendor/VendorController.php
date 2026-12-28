@@ -10,6 +10,7 @@ use App\Enums\PagedList;
 use App\Enums\SellerPushSubject;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Http\Requests\Admin\VendorAddRequest;
+use App\Models\Order;
 use App\Models\VendorLedgerEntry;
 use App\Services\AuditLogger;
 use App\Services\DeliveryCountryCodeService;
@@ -20,6 +21,8 @@ use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Notification\SellerPhones;
 use App\Services\OrderEditService;
 use App\Services\OrderService;
+use App\Services\Panel\MarketsOfTheReader;
+use App\Services\Panel\OrderOfAList;
 use App\Traits\OrderEditManager;
 use Exception;
 use App\Traits\CommonTrait;
@@ -110,6 +113,7 @@ class VendorController extends BaseController
         private readonly AuditLogger                              $audit,
         private readonly WhatABalanceIsCountedIn                  $countedIn,
         private readonly SellerPhones                             $sellerPhones,
+        private readonly MarketsOfTheReader                       $marketsOfTheReader,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -312,7 +316,7 @@ class VendorController extends BaseController
     public function exportOrderList(Request $request, $vendorId): BinaryFileResponse
     {
         $shop = $this->shopRepo->getFirstWhere(params: ['seller_id' => $vendorId]);
-        $orders = $this->orderRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: ['seller_id' => $vendorId, 'seller_is' => 'seller', 'order_status' => $request['order_status']], dataLimit: 'all');
+        $orders = $this->orderRepo->getListWhere(orderBy: $this->orderOfTheSales(request: $request, sellerId: $vendorId)->orderBy(), searchValue: requestString('searchValue') ?: null, filters: ['seller_id' => $vendorId, 'seller_is' => 'seller', 'order_status' => $request['order_status']], dataLimit: 'all');
         $statusArray = [
             'pending' => 0,
             'confirmed' => 0,
@@ -545,8 +549,9 @@ class VendorController extends BaseController
 
     public function getOrderListTabView(Request $request, $seller): View
     {
+        $sorting = $this->orderOfTheSales(request: $request, sellerId: $seller['id']);
         $orders = $this->orderRepo->getListWhere(
-            orderBy: ['id' => 'desc'],
+            orderBy: $sorting->orderBy(),
             searchValue: requestString('searchValue') ?: null,
             filters: ['seller_id' => $seller['id'], 'seller_is' => 'seller', 'order_type' => 'default_type', 'order_status' => $request['order_status']],
             relations: ['details', 'customer', 'seller.shop', 'orderEditHistory'],
@@ -599,7 +604,19 @@ class VendorController extends BaseController
             'failed_order' => $statusCounts['failed'] ?? 0,
         ];
 
-        return view('admin-views.vendor.view.order', compact('seller', 'orders', 'allOrdersInfo'));
+        return view('admin-views.vendor.view.order', compact('seller', 'orders', 'allOrdersInfo', 'sorting'));
+    }
+
+    private function orderOfTheSales(Request $request, int|string $sellerId, bool $areSettlements = false): OrderOfAList
+    {
+        $markets = $this->marketsOfTheReader->ofRows(rows: Order::query()->where(['seller_id' => $sellerId, 'seller_is' => 'seller']));
+        $areOfOneMoney = $this->marketsOfTheReader->shareOneMoney(markets: $markets);
+
+        return OrderOfAList::asked(request: $request, columns: [
+            'number' => ['created_at', OrderOfAList::DAYS],
+            'amount' => $areOfOneMoney ? ['order_amount', OrderOfAList::FIGURES] : null,
+            'kept' => $areOfOneMoney && $areSettlements ? ['seller_amount', OrderOfAList::FIGURES] : null,
+        ], byItself: '-number');
     }
 
     public function getProductListTabView(Request $request, $seller): View
@@ -666,8 +683,9 @@ class VendorController extends BaseController
             'customer_id' => requestString('customer_id') ?: null,
             'created_between' => $period ? [$period->from, $period->to] : null,
         ]);
+        $sorting = $this->orderOfTheSales(request: $request, sellerId: $seller['id'], areSettlements: true);
         $transactions = $this->orderTransactionRepo->getListWhere(
-            orderBy: ['id' => 'desc'],
+            orderBy: $sorting->orderBy(),
             searchValue: $searchValue,
             filters: $filters,
             relations: ['order.customer'],
@@ -678,6 +696,7 @@ class VendorController extends BaseController
 
         return view('admin-views.vendor.view.transaction', [
             'seller' => $seller,
+            'sorting' => $sorting,
             'transactions' => $transactions,
             'customers' => $customers,
             'period' => $period,

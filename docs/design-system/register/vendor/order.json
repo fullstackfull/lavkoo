@@ -3,7 +3,7 @@
         "name": "Order: invoice",
         "kind": "paper",
         "tables": 17,
-        "old look": 11,
+        "old look": 9,
         "state": "waits"
     },
     "resources/views/vendor-views/order/list.blade.php": {

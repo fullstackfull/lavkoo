@@ -46,7 +46,8 @@ return [
                 '$amount',
             ],
             'resources/views/admin-views/commerce/campaign-coupons.blade.php' => [
-                '$spend === null ? \'—\' : $spend[\'spent\'] . \' / \' . $spend[\'budget\']',
+                '$spend[\'budget\']',
+                '$spend[\'spent\']',
             ],
             'resources/views/admin-views/coupon/details-quick-view.blade.php' => [
                 '$spend[\'budget\']',
@@ -393,7 +394,8 @@ return [
                 'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRating, 2, \'.\', \' \')',
+                'number_format((float) $averageRating, 1, \'.\', \' \')',
+                'number_format((float) $averageRating, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/view.blade.php' => [
                 'number_format($dm->rating[0]->average, 2, \'.\', \' \')',

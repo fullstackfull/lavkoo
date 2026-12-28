@@ -86,17 +86,35 @@ final class RidersOnTheRoad
      */
     public function carriedBy(Collection $riderIds): Collection
     {
+        return $this->underway(riderIds: $riderIds)->groupBy('delivery_man_id')->map(static fn (Collection $carried): array => array_merge(
+            array_fill_keys(array_keys(self::STRETCHES), 0),
+            $carried->countBy('stretch')->all(),
+        ));
+    }
+
+    /** @return Collection<string, Collection<int, object>> the orders one rider has on them, by the stretch of the road they lie on, the one that left first in front */
+    public function parcelsOf(int|string $riderId): Collection
+    {
+        return $this->underway(riderIds: collect([$riderId]))->sortBy('left_at')->groupBy('stretch');
+    }
+
+    /**
+     * @param Collection<int, int|string> $riderIds
+     * @return Collection<int, object> every order on its way with one of them, with `left_at` and `stretch`
+     */
+    private function underway(Collection $riderIds): Collection
+    {
         $orders = Order::query()->whereIn('delivery_man_id', $riderIds)->where('order_status', 'out_for_delivery')->toBase()->get(['id', 'delivery_man_id', 'updated_at']);
         $left = OrderStatusHistory::query()->whereIn('order_id', $orders->pluck('id'))->where('status', 'out_for_delivery')
             ->groupBy('order_id')->selectRaw('order_id, MAX(created_at) AS left_at')->toBase()->pluck('left_at', 'order_id');
 
-        return $orders->groupBy('delivery_man_id')->map(static fn (Collection $carried): array => array_merge(
-            array_fill_keys(array_keys(self::STRETCHES), 0),
-            $carried->countBy(static fn (object $order): string => self::stretchOf(leftAt: $left[$order->id] ?? $order->updated_at))->all(),
-        ));
+        return $orders->each(static function (object $order) use ($left): void {
+            $order->left_at = $left[$order->id] ?? $order->updated_at;
+            $order->stretch = self::stretchOf(leftAt: $order->left_at);
+        });
     }
 
-    public static function stretchOf(string $leftAt): string
+    private static function stretchOf(string $leftAt): string
     {
         $days = (int) CarbonImmutable::parse($leftAt)->startOfDay()->diffInDays(now()->startOfDay());
 

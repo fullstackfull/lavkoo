@@ -11,6 +11,7 @@ use App\Exports\CategoryListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\CategoryAddRequest;
 use App\Http\Requests\Admin\CategoryUpdateRequest;
+use App\Services\Catalogue\CategoryTree;
 use App\Services\CategoryService;
 use App\Services\ProductService;
 use App\Services\SeoMetaInfoService;
@@ -55,9 +56,9 @@ class CategoryController extends BaseController
         $taxVats = $taxData['taxVats'];
 
         $categories = $this->categoryRepo->getListWhere(
-            orderBy: ['id' => 'desc'],
+            orderBy: ['home_status' => 'desc', 'priority' => 'asc', 'id' => 'asc'],
             searchValue: requestString('searchValue') ?: null,
-            filters: ['position' => 0],
+            filters: ['position' => CategoryTree::MAIN],
             relations: $categoryWiseTax ? ['taxVats' => function ($query) {
                 return $query->with(['tax'])->wherehas('tax', function ($query) {
                     return $query->where('is_active', 1);
@@ -66,36 +67,25 @@ class CategoryController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
 
-        $categories->loadCount('product');
-
-        $categoriesWithTrans = $this->categoryRepo->getListWhere(
-            orderBy: ['id' => 'desc'],
-            searchValue: requestString('searchValue') ?: null,
-            filters: ['position' => 0],
-            relations: $categoryWiseTax ? ['taxVats' => function ($query) {
-                return $query->with(['tax'])->wherehas('tax', function ($query) {
-                    return $query->where('is_active', 1);
-                });
-            }, 'translations', 'seo'] : ['translations', 'seo'],
-            dataLimit: PagedList::sizeOrTheShopsDefault()
-        );
+        $categories->loadCount(['product', 'childes']);
 
         $languages = webConfigList(name: 'pnc_language');
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         return view('admin-views.category.view', [
             'categories' => $categories,
-            'categoriesWithTrans' => $categoriesWithTrans,
+            'thirdsUnder' => CategoryTree::thirdsUnder(mainIds: $categories->pluck('id')),
+            'heights' => CategoryTree::heights(),
+            'neighbours' => CategoryTree::neighbours(height: CategoryTree::MAIN),
             'languages' => $languages,
             'defaultLanguage' => $defaultLanguage,
             'taxVats' => $taxVats,
             'categoryWiseTax' => $categoryWiseTax,
-            'categoryPosition' => 0,
         ]);
     }
 
     public function getUpdateView(Request $request): View|RedirectResponse
     {
-        $category = $this->categoryRepo->getFirstWhere(params: ['id' => $request['id']], relations: ['translations']);
+        $category = $this->categoryRepo->getFirstWhere(params: ['id' => $request['id']], relations: ['translations', 'seo', 'taxVats', 'parent.parent', 'childes']);
 
         // Opened without an id, or with one that no longer exists (a deleted category, a stale
         // bookmark, the bare /category/update URL): the form reads $category['position'] and
@@ -108,8 +98,14 @@ class CategoryController extends BaseController
         $languages = webConfigList(name: 'pnc_language');
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
 
+        $taxData = $this->getTaxSystemType();
+
         return view('admin-views.category.category-edit', [
             'category' => $category,
+            'heights' => CategoryTree::heights(),
+            'neighbours' => CategoryTree::neighbours(height: (int) $category['position']),
+            'taxVats' => $taxData['taxVats'],
+            'categoryWiseTax' => $taxData['categoryWiseTax'],
             'languages' => $languages,
             'defaultLanguage' => $defaultLanguage,
             // A sub-category's form offers the main category it sits under, so it can be moved.

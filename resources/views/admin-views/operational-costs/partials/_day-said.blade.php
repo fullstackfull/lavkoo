@@ -1,0 +1,2 @@
+{{-- What a day field says: its day written out, with the browser's own field lying unseen over it. Stands in a <label class="k-day k-cost-day"> before that field. Expects $label, for who only hears it. --}}
+<span class="visually-hidden">{{ $label }}</span><b class="k-day__said" data-nothing="{{ translate('choose_a_day') }}">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" />

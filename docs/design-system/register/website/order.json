@@ -13,7 +13,7 @@
         "name": "Order: invoice",
         "kind": "paper",
         "tables": 17,
-        "old look": 11,
+        "old look": 9,
         "state": "waits"
     },
     "resources/themes/default/web-views/order/tracking-page.blade.php": {

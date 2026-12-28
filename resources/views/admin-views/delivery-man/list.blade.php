@@ -104,7 +104,3 @@
         </x-k.data-view>
     </div>
 @endsection
-
-@push('script_2')
-    <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/admin/deliveryman.js') }}"></script>
-@endpush

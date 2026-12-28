@@ -1,31 +1,22 @@
-{{-- Read from the middleware each route runs, which matters here more than usual: this
-     application authenticates the customer API and the vendor API by two entirely different
-     mechanisms, and a developer told otherwise loses a day. --}}
-<x-k.card :title="translate('how_this_api_authenticates')">
-    <p class="dev-note">{{ translate('these_are_the_schemes_the_routes_actually_use_counted_from_the_live_middleware_not_from_configuration') }}</p>
-
-    @foreach ($data['schemes'] as $middleware => $scheme)
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
+{{-- One card for each key the addresses really ask for, read from what stands before them and not from a setting. --}}
+<ul class="k-keys">
+    @foreach (collect($data['schemes'])->sortByDesc(fn (array $scheme): int => $data['usage'][$scheme['mechanism']] ?? 0)->unique('mechanism') as $scheme)
         @php($count = $data['usage'][$scheme['mechanism']] ?? 0)
         @if ($count > 0)
-            <div class="dev-scheme">
-                <div class="dev-scheme__head">
-                    <strong>{{ translate($scheme['mechanism']) }}</strong>
-                    <x-k.badge tone="neutral">{{ $count }} {{ translate('endpoints') }}</x-k.badge>
-                    <x-k.badge tone="info">{{ translate($scheme['actor']) }}</x-k.badge>
-                </div>
-                <pre class="dev-code"><code>{{ $scheme['header'] }}</code></pre>
-                <p>{{ $scheme['note'] }}</p>
-            </div>
+            @php($key = Words::ofAuth(mechanism: $scheme['mechanism'], note: $scheme['note']))
+            <li class="k-pane">
+                <header><x-k.icon name="key" :size="20" /><h2>{{ $key['name'] }}</h2><span>{{ translate('it_opens') }} <b class="k-num">{{ $count }}</b></span></header>
+                <p>{{ $key['says'] }}</p>
+                @if (str_starts_with($scheme['header'], 'Authorization'))@include('admin-views.telemetry.developer._code', ['code' => $scheme['header'], 'language' => 'http'])@endif
+                <footer>{{ translate('who_carries_it') }}: <b>{{ Words::ofCaller(audience: $scheme['actor']) }}</b></footer>
+            </li>
         @endif
     @endforeach
-
     @if (($data['usage']['public'] ?? 0) > 0)
-        <div class="dev-scheme">
-            <div class="dev-scheme__head">
-                <strong>{{ translate('Public') }}</strong>
-                <x-k.badge tone="neutral">{{ $data['usage']['public'] }} {{ translate('endpoints') }}</x-k.badge>
-            </div>
-            <p>{{ translate('no_credentials_required_some_of_these_still_behave_differently_when_a_customer_token_is_sent_and_say_so_on_their_own_page') }}</p>
-        </div>
+        <li class="k-pane is-open">
+            <header><x-k.icon name="globe" :size="20" /><h2>{{ translate('open_to_everybody') }}</h2><span>{{ translate('endpoints') }} <b class="k-num">{{ $data['usage']['public'] }}</b></span></header>
+            <p>{{ translate('they_ask_for_no_key_some_answer_differently_when_a_customer_shows_one_and_say_so_on_their_own_page') }}</p>
+        </li>
     @endif
-</x-k.card>
+</ul>

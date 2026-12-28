@@ -12,6 +12,7 @@
     ];
     $asked = requestString('stands');
     $comma = session('direction') === 'rtl' ? '، ' : ', ';
+    $seesOnlySome = app(StaffCountryScope::class)->restricts();
     $most = max(1, (int) $onTheirWay->max('underway_count'));
 @endphp
 <svg class="k-tonight__moulds" width="0" height="0" aria-hidden="true" focusable="false">
@@ -46,7 +47,7 @@
             <ol class="k-tonight__lanes">
                 @foreach ($onTheirWay as $rider)
                     @php $name = trim($rider['f_name'] . ' ' . $rider['l_name']); @endphp
-                    <li><a href="{{ route('admin.delivery-man.earning-statement-overview', ['id' => $rider['id']]) }}" style="--k-load:{{ round($rider->underway_count / $most, 2) }}"
+                    <li><a href="{{ $seesOnlySome ? route('admin.delivery-man.order-history-log', ['id' => $rider['id']]) : route('admin.delivery-man.earning-statement-overview', ['id' => $rider['id']]) }}" style="--k-load:{{ round($rider->underway_count / $most, 2) }}"
                            data-k-tip="{{ $name . $comma . translate('orders_with_them_now') }}: {{ $rider->underway_count }}" aria-label="{{ $name . $comma . translate('orders_with_them_now') }}: {{ $rider->underway_count }}">
                         <b><span class="k-num">{{ $rider->underway_count }}</span></b><svg viewBox="0 0 92 70" aria-hidden="true"><use href="#k-scooter"/></svg>
                     </a></li>
@@ -57,6 +58,6 @@
     <p class="k-tonight__key">
         <span>{{ translate('the_higher_the_box_the_more_orders_the_rider_has_on_them') }}</span>
         @if ($stands[RidersOnTheRoad::ROAD] > $onTheirWay->count())<span>{{ translate('further_riders_on_the_road') }}: <span class="k-num">{{ $stands[RidersOnTheRoad::ROAD] - $onTheirWay->count() }}</span></span>@endif
-        @if (app(StaffCountryScope::class)->restricts())<span>{{ translate('counted_from_the_orders_of_your_countries') }}</span>@endif
+        @if ($seesOnlySome)<span>{{ translate('counted_from_the_orders_of_your_countries') }}</span>@endif
     </p>
 </section>

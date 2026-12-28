@@ -1,35 +1,20 @@
-{{-- A real first hour, not a marketing page. Each step is the smallest thing that can be verified
-     before moving to the next, because a developer whose third call fails needs to know which of
-     the first two was wrong. --}}
-<x-k.card :title="translate('quick_start')">
-    <ol class="dev-steps">
+{{-- The smallest step that can be checked before the next one: whoever fails at the third knows that the first two were right. --}}
+@php
+    $base = $data['base_url'];
+    $steps = [
+        [translate('this_is_where_everything_begins'), translate('every_address_in_this_manual_goes_on_from_here'), $base, 'http'],
+        [translate('get_a_key'), translate('the_customer_and_the_vendor_have_different_keys_and_none_opens_the_door_of_the_other'), "curl -X POST '{$base}/api/v1/auth/login' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"email_or_phone\":\"customer@example.com\",\"password\":\"your-password\",\"type\":\"email\"}'", 'bash'],
+        [translate('show_the_key'), translate('send_the_version_of_your_app_along_from_the_start_only_so_can_an_old_endpoint_be_taken_away_one_day'), "curl '{$base}/api/v1/customer/info' \\\n  -H \"Authorization: Bearer \$TOKEN\" \\\n  -H 'X-App-Version: 1.0.0'", 'bash'],
+        [translate('expect_the_errors_this_shop_really_sends'), translate('a_wrong_field_answers_with_403_and_not_with_422_and_always_in_this_form'), "{\n  \"errors\": [\n    { \"code\": \"password\", \"message\": \"The password must be at least 6 characters.\" }\n  ]\n}", 'json'],
+        [translate('keep_the_number_of_the_request'), translate('every_answer_carries_it_with_it_the_very_request_can_be_found_again'), 'X-Request-Id: a1b2c3d4e5f60718', 'http'],
+    ];
+@endphp
+<ol class="k-pane k-first-hour">
+    @foreach ($steps as [$title, $says, $code, $language])
         <li>
-            <h4>{{ translate('point_at_this_installation') }}</h4>
-            <p>{{ translate('every_path_in_this_portal_is_relative_to_this_base_url') }}</p>
-            <pre class="dev-code"><code>{{ $data['base_url'] }}</code></pre>
+            <div><h2>{{ $title }}</h2><p>{{ $says }}</p></div>
+            @include('admin-views.telemetry.developer._code', ['code' => $code, 'language' => $language])
         </li>
-        <li>
-            <h4>{{ translate('get_a_token') }}</h4>
-            <p>{{ translate('customer_and_vendor_tokens_are_different_mechanisms_and_are_not_interchangeable_see_authentication') }}</p>
-            <pre class="dev-code"><code>curl -X POST '{{ $data['base_url'] }}/api/v1/auth/login' \
-  -H 'Content-Type: application/json' \
-  -d '{"email_or_phone":"customer@example.com","password":"your-password","type":"email"}'</code></pre>
-        </li>
-        <li>
-            <h4>{{ translate('make_an_authenticated_call') }}</h4>
-            <pre class="dev-code"><code>curl '{{ $data['base_url'] }}/api/v1/customer/info' \
-  -H 'Authorization: Bearer $TOKEN' \
-  -H 'X-App-Version: 1.0.0'</code></pre>
-            <p class="dev-note">{{ translate('send_x_app_version_from_the_start_it_is_what_lets_an_old_endpoint_be_retired_safely_later') }}</p>
-        </li>
-        <li>
-            <h4>{{ translate('handle_the_errors_this_api_actually_returns') }}</h4>
-            <p>{{ translate('validation_failures_come_back_as_403_not_422_and_the_body_is_always_the_same_shape') }}</p>
-            <pre class="dev-code"><code>{"errors":[{"code":"password","message":"The password must be at least 6 characters."}]}</code></pre>
-        </li>
-        <li>
-            <h4>{{ translate('keep_the_request_id') }}</h4>
-            <p>{{ translate('every_response_carries_x_request_id_quote_it_when_reporting_a_problem_and_the_exact_request_can_be_found_in_monitoring') }}</p>
-        </li>
-    </ol>
-</x-k.card>
+    @endforeach
+</ol>
+<p class="k-manual__next"><a href="{{ route('admin.developer.section', ['section' => 'authentication']) }}">{{ translate('all_the_keys') }}</a> <a href="{{ route('admin.developer.section', ['section' => 'errors']) }}">{{ translate('all_the_errors') }}</a> <a href="{{ route('admin.developer.section', ['section' => 'explorer']) }}">{{ translate('all_the_endpoints') }}</a></p>

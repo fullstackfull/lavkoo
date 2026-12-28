@@ -1,10 +1,10 @@
-{{-- The place the digital file of one line is laid down in. multiple-document-upload.js reads its classes. Expects $detail. --}}
+{{-- The place the digital file of one line is laid down in. multiple-document-upload.js reads its classes. Expects $detail; $isSoldAtTheTill says that the platform lays the file down whoever sells. --}}
 @php
     $soldProduct = json_decode($detail?->product_details, true);
     $kept = $detail?->digital_file_after_sell_full_url;
     $keptKey = $kept['key'] ?? '';
     $keptKind = ['jpg' => 'image', 'jpeg' => 'image', 'png' => 'image', 'gif' => 'image', 'pdf' => 'pdf', 'zip' => 'zip'][strtolower(pathinfo($keptKey, PATHINFO_EXTENSION))] ?? 'file';
-    $isOurs = ($soldProduct['added_by'] == 'admin') && $detail->seller_id == 1;
+    $isOurs = ($isSoldAtTheTill ?? false) || ($soldProduct['added_by'] == 'admin' && $detail->seller_id == 1);
 @endphp
 <x-k.dialog id="fileUploadModal-{{ $detail->id }}" :title="translate('File_Upload')" :lead="$isOurs ? translate('Upload_the_product_file_that_customers_will_receive.') : null">
     <form action="{{ route('admin.orders.digital-file-upload-after-sell') }}" method="post" enctype="multipart/form-data"

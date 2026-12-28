@@ -9403,8 +9403,8 @@ return [
 	"when_on_web_checkout_charges_the_zone_rate_for_the_destination_falling_back_to_the_chosen_method_where_no_zone_matches_off_by_default" => "عند التفعيل، يحتسب الدفع على الويب سعر المنطقة حسب الوجهة، ويعود إلى طريقة الشحن المختارة عند عدم تطابق أي منطقة. مُعطَّل افتراضيًا",
 	"zone_shipping_enabled" => "تم تفعيل الشحن حسب المنطقة",
 	"zone_shipping_disabled" => "تم تعطيل الشحن حسب المنطقة",
-	"turn_on" => "تفعيل",
-	"turn_off" => "تعطيل",
+	"turn_on" => 'تشغيل',
+	"turn_off" => 'إيقاف',
 	"enabled" => "مُفعَّل",
 	"disabled" => "مُعطَّل",
 

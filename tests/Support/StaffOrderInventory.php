@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Http\Controllers\Admin\ChattingController;
+use App\Http\Controllers\Admin\Commerce\SegmentController;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardFiguresController;
@@ -177,6 +178,10 @@ final class StaffOrderInventory
         TorodMatchingController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
             'reason' => 'The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes.',
+        ],
+        SegmentController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'The page of the customer groups counts the customers of the whole shop in each group by their orders (SegmentSizes). Only an employee who holds every country and may open the customer screens is given the counts; an employee of some countries sees the groups without them. A group itself carries no market.',
         ],
         AbandonedCartSettingsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
