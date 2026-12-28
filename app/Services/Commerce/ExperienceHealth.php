@@ -218,11 +218,11 @@ class ExperienceHealth
         }
 
         $findings = [];
+        $servable = ExperienceCampaign::query()->whereIn('status', ExperienceCampaign::SERVABLE_STATUSES)->get();
+        $markets = app(CampaignMarkets::class)->forTheList(promotions: $servable);
 
-        foreach (ExperienceCampaign::query()
-            ->whereIn('status', ExperienceCampaign::SERVABLE_STATUSES)
-            ->get() as $campaign) {
-            $conflicts = $this->campaignRules->conflictsFor($campaign);
+        foreach ($servable as $campaign) {
+            $conflicts = $this->campaignRules->conflictsAmong(campaign: $campaign, rivals: $servable, markets: $markets);
 
             if ($conflicts !== []) {
                 $findings[] = [

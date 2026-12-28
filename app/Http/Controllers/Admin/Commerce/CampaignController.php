@@ -53,12 +53,12 @@ class CampaignController extends BaseController
     {
         $ready = $this->ready();
         $theme = $this->themes->activeTheme();
-        $campaigns = $ready
-            ? $this->markets->listedFor(ExperienceCampaign::query()->orderByDesc('id')->get())
-            : collect();
+        $everyOne = $ready ? ExperienceCampaign::query()->orderByDesc('id')->get() : collect();
+        $markets = $this->markets->forTheList(promotions: $everyOne);
+        $campaigns = $markets->listedFor($everyOne);
 
         return view('admin-views.commerce.campaigns', [
-            ...$this->askedFor(campaigns: $campaigns),
+            ...$this->askedFor(campaigns: $campaigns, markets: $markets),
             'collectionNames' => $this->namesOfTheCollections(),
             'ready'     => $ready,
             'enabled'   => (bool) config('commerce.enabled', true),
@@ -68,15 +68,15 @@ class CampaignController extends BaseController
             'campaigns' => $campaigns,
             // The markets half (I1-15): which markets this operator may run a campaign in, and which ones each
             // campaign already runs in.
-            'marketChoices' => $this->markets->choices(),
-            'campaignMarkets' => $this->markets,
+            'marketChoices' => $markets->choices(),
+            'campaignMarkets' => $markets,
             'pages'     => $theme
                 ? array_column($this->pages->forChannel($theme->id, Channel::CUSTOMER_APP), 'slug')
                 : ExperiencePage::SYSTEM_SLUGS,
             'slots'     => CampaignRules::SLOTS,
             'types'     => CampaignRules::OVERRIDE_TYPES,
             'mayLinkCoupons' => $this->coupons->mayLink(),
-            'editable'  => $this->permissions->canEdit(countries: $this->markets->choices()) && $this->markets->mayCreate(),
+            'editable'  => $this->permissions->canEdit(countries: $markets->choices()) && $markets->mayCreate(),
         ]);
     }
 
@@ -337,17 +337,16 @@ class CampaignController extends BaseController
      * The shop that is looked at, what hangs in it, and the lines of the list below. Without a shop, every shop beside each other.
      *
      * @param Collection<int, ExperienceCampaign> $campaigns those the employee is shown
+     * @param CampaignMarkets $markets what has read the markets of all of them
      * @return array<string, mixed>
      */
-    private function askedFor(Collection $campaigns): array
+    private function askedFor(Collection $campaigns, CampaignMarkets $markets): array
     {
-        $choices = $this->markets->choices();
+        $choices = $markets->choices();
         $market = in_array(requestString('market'), $choices, true) ? requestString('market') : (count($choices) === 1 ? $choices[0] : null);
-        $ofTheShop = fn (?string $shop): Collection => $shop === null ? $campaigns : $campaigns->filter(function (ExperienceCampaign $campaign) use ($shop): bool {
-            $runsIn = $this->markets->of($campaign);
-
-            return $runsIn === [] || in_array($shop, $runsIn, true);
-        })->values();
+        $ofTheShop = fn (?string $shop): Collection => $shop === null ? $campaigns : $campaigns->filter(
+            static fn (ExperienceCampaign $campaign): bool => $markets->shareAMarket(markets: $markets->of($campaign), others: [$shop]),
+        )->values();
         $inTheShop = $ofTheShop($market);
         $state = in_array(requestString('state'), CampaignCalendar::ALL, true) ? requestString('state') : null;
         $words = mb_strtolower(trim(requestString('search')));

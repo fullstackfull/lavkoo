@@ -38,7 +38,7 @@ final class RidersOfAShop
     public function each(Collection $riders, int $sellerId): Collection
     {
         $riderIds = $riders->pluck('id');
-        $riders->loadMissing('wallet');
+        $accounts = $this->balances->accountOfEach(riders: $riders);
         $parcels = $this->road->parcelsOfEach(riderIds: $riderIds);
         $handedOver = $this->road->cashOf(riderIds: $riderIds);
         $asks = WithdrawRequest::query()->where('seller_id', $sellerId)->whereIn('delivery_man_id', $riderIds)->where('approved', 0)
@@ -46,16 +46,10 @@ final class RidersOfAShop
 
         return $riders->mapWithKeys(fn (DeliveryMan $rider): array => [$rider['id'] => [
             'parcels' => $parcels->get($rider['id'], collect()),
-            'account' => $this->accountOf(rider: $rider),
+            'account' => self::linesOf(account: $accounts[$rider['id']], rider: $rider, withdrawable: (float) $this->withdrawals->withdrawableOf($rider->wallet)),
             'asks' => (int) ($asks[$rider['id']] ?? 0),
             'since' => $handedOver[$rider['id']]['since'],
         ]]);
-    }
-
-    /** @return Collection<int, array<string, mixed>> */
-    private function accountOf(DeliveryMan $rider): Collection
-    {
-        return self::linesOf(account: $this->balances->accountOf(deliveryManId: $rider['id']), rider: $rider, withdrawable: (float) $this->withdrawals->withdrawableOf($rider->wallet));
     }
 
     /**

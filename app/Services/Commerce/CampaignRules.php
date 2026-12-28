@@ -109,8 +109,7 @@ class CampaignRules
      */
     public function conflictsFor(ExperienceCampaign $campaign): array
     {
-        $slots = array_column($campaign->overrideRows(), 'slot');
-        if ($slots === []) {
+        if ($campaign->overrideRows() === []) {
             return [];
         }
 
@@ -124,16 +123,30 @@ class CampaignRules
             return [];
         }
 
+        return $this->conflictsAmong(campaign: $campaign, rivals: $rivals, markets: app(CampaignMarkets::class)->forTheList(promotions: [$campaign, ...$rivals]));
+    }
+
+    /**
+     * {@see conflictsFor()} among campaigns that have been read already, the campaign itself and those of other pages included.
+     *
+     * @param iterable<ExperienceCampaign> $rivals servable ones
+     * @param CampaignMarkets $markets what has read the markets of all of them
+     * @return array<int, string>
+     */
+    public function conflictsAmong(ExperienceCampaign $campaign, iterable $rivals, CampaignMarkets $markets): array
+    {
+        $slots = array_column($campaign->overrideRows(), 'slot');
         $conflicts = [];
 
         foreach ($rivals as $rival) {
-            if (!$this->windowsOverlap($campaign, $rival) || !$this->marketsOverlap($campaign, $rival)) {
+            $isRival = !$rival->is($campaign) && $rival->page === $campaign->page && (int) $rival->priority === (int) $campaign->priority;
+            if (!$isRival || !$this->windowsOverlap($campaign, $rival) || !$this->marketsOverlap(first: $campaign, second: $rival, markets: $markets)) {
                 continue;
             }
 
             $contested = array_intersect($slots, array_column($rival->overrideRows(), 'slot'));
 
-            if ($contested !== [] && (int) $rival->priority === (int) $campaign->priority) {
+            if ($contested !== []) {
                 $conflicts[] = $rival->name . ' (' . implode(', ', $contested) . ')';
             }
         }
@@ -150,10 +163,8 @@ class CampaignRules
      * A campaign naming no market runs everywhere, so it overlaps everything -- which keeps the platform's own answer for every installation
      * that has never named a market.
      */
-    private function marketsOverlap(ExperienceCampaign $first, ExperienceCampaign $second): bool
+    private function marketsOverlap(ExperienceCampaign $first, ExperienceCampaign $second, CampaignMarkets $markets): bool
     {
-        $markets = app(CampaignMarkets::class);
-
         return $markets->shareAMarket(markets: $markets->of($first), others: $markets->of($second));
     }
 

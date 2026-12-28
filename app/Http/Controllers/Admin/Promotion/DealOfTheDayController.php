@@ -55,6 +55,7 @@ class DealOfTheDayController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $niches = app(NichesOfTheDay::class);
+        $niches->readTheMarketsOf(deals: $deals);
 
         return view('admin-views.deal.day-index', compact('deals', 'products', 'niches'));
     }

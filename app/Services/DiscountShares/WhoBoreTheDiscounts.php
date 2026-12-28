@@ -81,13 +81,17 @@ class WhoBoreTheDiscounts
     }
 
     /**
-     * Reads the records of many orders at once, so that a report asks for each of them without a query of its own.
+     * Reads the records of many orders at once, so that a report asks for each of them without a query of its own. What it has read already it does not read again.
      *
      * @param iterable<object> $orders
      */
     public function read(iterable $orders): void
     {
-        $orders = collect($orders);
+        $orders = collect($orders)->reject(fn (object $order): bool => isset($this->readAhead[$order]));
+        if ($orders->isEmpty()) {
+            return;
+        }
+
         $shares = $this->sharesOf($orders->pluck('id')->filter()->values()->all());
         foreach ($orders as $order) {
             $this->readAhead[$order] = $shares[$order->id ?? 0] ?? [];

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsStorefrontCatalog;
+use Tests\Support\CountsQueries;
 use Tests\TestCase;
 
 /**
@@ -26,6 +27,7 @@ class ThePeopleOfTheHouseStandWhereTheyWorkTest extends TestCase
 {
     use BuildsStaffScopeWorld;
     use BuildsStorefrontCatalog;
+    use CountsQueries;
 
     protected function setUp(): void
     {
@@ -57,6 +59,17 @@ class ThePeopleOfTheHouseStandWhereTheyWorkTest extends TestCase
         $this->assertSame($employees->filter(static fn (Admin $admin): bool => $scope->countriesHeldBy(admin: $admin) === null)->count(), $byMarket->everywhere());
         $this->assertSame([], $byMarket->of(employees: $employees)[5], 'whose rows have all ended works nowhere');
         $this->assertNull($byMarket->of(employees: $employees)[6]);
+    }
+
+    public function test_the_markets_of_a_whole_list_are_asked_for_once(): void
+    {
+        $byMarket = app(StaffByMarket::class);
+        $employees = Admin::query()->where('id', '!=', 1)->get();
+        $byMarket->of(employees: $employees);
+        $ofOne = $this->queriesOf(static fn (): array => $byMarket->of(employees: $employees->take(1)));
+
+        $this->assertGreaterThan(3, $employees->count());
+        $this->assertSame($ofOne, $this->queriesOf(static fn (): array => $byMarket->of(employees: $employees)));
     }
 
     public function test_the_list_of_a_market_holds_its_people(): void

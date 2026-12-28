@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\BuildsTheAnalyticsTables;
+use Tests\Support\CountsQueries;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -30,6 +31,7 @@ class WhatThePagesOfTheVisitsTellTest extends TestCase
 {
     use BuildsSellerMarketWorld;
     use BuildsTheAnalyticsTables;
+    use CountsQueries;
     use RestoresLanguageFiles;
 
     protected function setUp(): void
@@ -154,6 +156,31 @@ class WhatThePagesOfTheVisitsTellTest extends TestCase
         $this->assertSame(['here' => 1, 'people' => 2], array_intersect_key($pages['/shop-cart'], ['here' => 0, 'people' => 0]));
         $this->assertSame(2, $pages['/api']['people']);
         $this->assertCount(2, $pages);
+    }
+
+    public function test_the_live_feed_asks_once_for_the_money_of_events_that_name_none(): void
+    {
+        $this->mock(AnalyticsPermissionService::class)->shouldReceive(['can' => true, 'capabilityForSection' => 'analytics.view']);
+        $feed = fn (): array => app(AnalyticsController::class)->live(new Request())->getData(assoc: true);
+        $this->sales(from: 1, to: 2);
+        $feed();
+        $ofTwo = $this->queriesOf($feed);
+        $this->sales(from: 3, to: 20);
+        $told = [];
+
+        $ofMany = $this->queriesOf(static function () use ($feed, &$told): void {
+            $told = $feed();
+        });
+
+        $this->assertSame($ofTwo, $ofMany);
+        $this->assertSame(['KWD' => 10, 'SAR' => 10], collect($told['events'])->countBy('currency')->sortKeys()->all());
+    }
+
+    private function sales(int $from, int $to): void
+    {
+        foreach (range($from, $to) as $sale) {
+            $this->aVisit(at: '2026-12-20 11:50:00', session: ['orders' => 1], sold: [$sale, $sale % 2 === 0 ? 'KWD' : 'single_c']);
+        }
     }
 
     public function test_an_address_the_app_asked_is_no_place_a_reader_is_told(): void

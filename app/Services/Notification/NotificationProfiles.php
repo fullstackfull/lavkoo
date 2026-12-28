@@ -101,6 +101,22 @@ final class NotificationProfiles
             ->all();
     }
 
+    /**
+     * The markets whose messages of this channel leave through an account of their own: what {@see for()} answers for each, asked once for the page that lists them and
+     * kept nowhere. The default market is none of them, because the shared account is its account.
+     *
+     * @return list<string>
+     */
+    public function marketsServedByTheirOwnAccount(string $channel): array
+    {
+        return !$this->isEnabled() ? [] : DB::table(self::TABLE)
+            ->where(['channel' => $channel, 'active' => true])
+            ->whereNotIn('country', [self::PLATFORM_WIDE, StorefrontResolver::fromConfig()->defaultCountry()])
+            ->pluck('country')
+            ->map(static fn (mixed $country): string => (string) $country)
+            ->all();
+    }
+
     /** Whether this channel has a shared account at all, which is what a market without one of its own would use. */
     public function hasSharedAccount(string $channel): bool
     {

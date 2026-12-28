@@ -44,10 +44,16 @@ class DashboardFiguresController extends Controller
     public function goods(DashboardPeriodRequest $request): JsonResponse
     {
         $period = $request->period();
+        // An employee bound to some markets is given no sum that was made for another: who reads is told by the countries they are held to and by those their orders are read of.
+        $goods = $this->goods->keptFor(readers: [
+            $this->staffScope->boundCountries(),
+            $this->staffScope->narrowedCountries(subject: StaffCountryScope::SUBJECT_ORDERS),
+            $this->staffScope->narrowedCountries(subject: StaffCountryScope::SUBJECT_ORDER_LINES),
+        ]);
         $answer = [
             'period' => $period->described(),
-            'products' => $this->goods->bestProducts(period: $period),
-            ...$this->goods->bestCategories(period: $period),
+            'products' => $goods->bestProducts(period: $period),
+            ...$goods->bestCategories(period: $period),
             'stock' => null,
         ];
 

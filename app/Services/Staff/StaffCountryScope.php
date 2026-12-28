@@ -289,6 +289,29 @@ final class StaffCountryScope
     }
 
     /**
+     * {@see countriesHeldBy} for the employees of a list, asked once for all of them: whether somebody has rows and which of them are still in force stay two questions.
+     *
+     * @param iterable<Admin> $admins
+     * @return array<int, list<string>|null> by employee
+     */
+    public function countriesHeldByEach(iterable $admins): array
+    {
+        $admins = collect($admins)->keyBy(static fn (Admin $admin): int => (int) $admin->getKey());
+        if (!$this->enabled()) {
+            return $admins->map(fn (Admin $admin): ?array => $this->countriesHeldBy(admin: $admin))->all();
+        }
+
+        $held = $admins->reject(fn (Admin $admin): bool => $this->isMasterAdmin(roleId: $admin->admin_role_id))->keys();
+        $rows = DB::table(self::TABLE)->whereIn('admin_id', $held);
+        $stored = (clone $rows)->distinct()->pluck('admin_id')->flip();
+        $inForce = $this->onlyWhatIsStillInForce(rows: $rows)->orderBy('country')->get(['admin_id', 'country'])->groupBy('admin_id');
+
+        return $admins->map(fn (Admin $admin, int $id): ?array => $stored->has($id)
+            ? $this->storefrontsOf(countries: $inForce->get($id, collect())->map(static fn (object $row): string => (string) $row->country)->all())
+            : null)->all();
+    }
+
+    /**
      * What the shared layout of every admin page reads of the orders (the counters of its sidebar and the latest pending orders of its header) is narrowed to the employee's
      * countries on the screens that no middleware bound: the layout is rendered after the screen, so it binds the request itself, once, when nothing has.
      *
@@ -326,7 +349,16 @@ final class StaffCountryScope
             return null;
         }
 
-        $countries = array_intersect($this->countriesStillInForceFor(adminId: $adminId), $this->configuredCountries());
+        return $this->storefrontsOf(countries: $this->countriesStillInForceFor(adminId: $adminId));
+    }
+
+    /**
+     * @param list<string> $countries those of the rows in force
+     * @return list<string> the storefronts of the ones that are configured
+     */
+    private function storefrontsOf(array $countries): array
+    {
+        $countries = array_intersect($countries, $this->configuredCountries());
         $granted = array_values(array_unique(array_merge([], ...array_map(StorefrontCountry::storefrontsIn(...), array_values($countries)))));
         sort($granted);
 
@@ -349,17 +381,16 @@ final class StaffCountryScope
      */
     public function countriesStillInForceFor(int $adminId): array
     {
-        if (!$this->rowsRecordTheirGrant()) {
-            return $this->storedCountriesOf(adminId: $adminId);
-        }
-
-        return DB::table(self::TABLE)
-            ->where('admin_id', $adminId)
-            ->where(static fn (QueryBuilder $row) => $row->whereNull(self::EXPIRES_AT)->orWhere(self::EXPIRES_AT, '>', now()))
-            ->orderBy('country')
+        return $this->onlyWhatIsStillInForce(rows: DB::table(self::TABLE)->where('admin_id', $adminId)->orderBy('country'))
             ->pluck('country')
             ->map(static fn ($country): string => (string) $country)
             ->all();
+    }
+
+    private function onlyWhatIsStillInForce(QueryBuilder $rows): QueryBuilder
+    {
+        return $rows->when($this->rowsRecordTheirGrant(), static fn (QueryBuilder $rows): QueryBuilder => $rows
+            ->where(static fn (QueryBuilder $row) => $row->whereNull(self::EXPIRES_AT)->orWhere(self::EXPIRES_AT, '>', now())));
     }
 
     /** Forgets what was read about the scope table's shape, for a test that migrates it mid-run. */

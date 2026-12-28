@@ -1572,6 +1572,13 @@ class ReportController extends Controller
 
         $this->whoBore->read($orders);
         $sellers = Seller::query()->whereIntegerInRaw('id', $orders->pluck('seller_id')->unique()->all())->get()->keyBy('id');
+        $sellerOf = static function (int|string|null $sellerId) use ($sellers): ?Seller {
+            if ($sellerId !== null && !$sellers->has($sellerId)) {
+                $sellers->put($sellerId, Seller::query()->find($sellerId));
+            }
+
+            return $sellerId === null ? null : $sellers->get($sellerId);
+        };
         foreach ($orders as $order) {
             $sellerId = $order->seller_id;
             $key = $this->earningRowKey($sellerId, $order->currency_code, $order->currency_rate, $perCurrency);
@@ -1616,7 +1623,7 @@ class ReportController extends Controller
         // deleted because its `max(created_at)` is one of the four repairs MoneyReportsGroupOnlyWhatTheySelectTest counts.
         $discount_given_bearer_admin_table = array();
         foreach ($discount_given_bearer_admin as $data) {
-            $seller = Seller::find($data->seller_id);
+            $seller = $sellerOf($data->seller_id);
             $discount_given_bearer_admin_table[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->discount_amount
@@ -1643,7 +1650,7 @@ class ReportController extends Controller
                 $shippingKey = $this->earningRowKey($shippingSellerId, $order->currency_code, $order->currency_rate, $perCurrency);
 
                 if (!isset($shippingEarnTable[$shippingKey])) {
-                    $seller = Seller::find($shippingSellerId);
+                    $seller = $sellerOf($shippingSellerId);
                     $shippingEarnTable[$shippingKey] = [
                         'name' => $seller ? $seller->f_name . ' ' . $seller->l_name : '',
                         'amount' => 0
@@ -1672,7 +1679,7 @@ class ReportController extends Controller
 
         $deliveryman_incentive = [];
         foreach ($deliveryman_incentives as $data) {
-            $seller = Seller::find($data->seller_id);
+            $seller = $sellerOf($data->seller_id);
             $deliveryman_incentive[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->deliveryman_incentive
@@ -1721,7 +1728,7 @@ class ReportController extends Controller
 
         $total_tax_table = array();
         foreach ($taxes as $data) {
-            $seller = Seller::find($data->seller_id);
+            $seller = $sellerOf($data->seller_id);
             $total_tax_table[$this->earningRowKey($data->seller_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->total_tax
@@ -1738,7 +1745,7 @@ class ReportController extends Controller
 
         $total_refund_table = array();
         foreach ($refunds as $data) {
-            $seller = Seller::find($data->payer_id);
+            $seller = $sellerOf($data->payer_id);
             $total_refund_table[$this->earningRowKey($data->payer_id, $data->currency_code ?? null, $data->currency_rate ?? null, $perCurrency)] = array(
                 'name' => !empty($seller) ? $seller->f_name . ' ' . $seller->l_name : '',
                 'amount' => $data->refund_amount,

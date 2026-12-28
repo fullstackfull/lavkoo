@@ -76,6 +76,8 @@ class BannerController extends BaseController
             whereInFilters: ['banner_type' => array_keys($bannerTypes)] + ($isAsked ? ['id' => $asked->modelKeys()] : []),
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
+        $everyBanner->loadMissing('storage');
+        $banners->loadMissing('storage');
         $window = $this->bannersByTheirPlace->window(banners: $this->bannersByTheirPlace->narrow(banners: $everyBanner, market: $market));
         // A category page banner heads whichever page the shopper is standing on —
         // main, sub or sub-sub — so the picker offers the whole tree, each entry
@@ -97,7 +99,7 @@ class BannerController extends BaseController
         return view(
             'admin-views.banner.view',
             compact('banners', 'categories', 'shops', 'brands', 'products', 'bannerTypes', 'themeUsage', 'themeGroups', 'leadTo', 'window', 'market', 'state', 'isAsked')
-                + ['promotionMarkets' => $this->markets, 'places' => $this->bannersByTheirPlace],
+                + ['promotionMarkets' => $this->markets->forTheList(promotions: $everyBanner->toBase()->concat($banners->items())), 'places' => $this->bannersByTheirPlace],
         );
     }
 

@@ -339,7 +339,7 @@ class ProductRepository implements ProductRepositoryInterface
                 return $query->with($relations['reviews'], function ($query) use ($relations) {
                     return $query->active();
                 });
-            })->when(in_array('clearanceSale', $relations), function ($query) {
+            })->when(in_array('clearanceSale', $relations, true) || isset($relations['clearanceSale']), function ($query) {
                 return $query->with('clearanceSale', function ($query) {
                     return $query->active();
                 });

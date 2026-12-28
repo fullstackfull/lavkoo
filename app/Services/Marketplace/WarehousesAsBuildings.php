@@ -34,12 +34,13 @@ final readonly class WarehousesAsBuildings
             : collect();
         $perBox = self::roundedUp(units: (int) ceil(max(1, (int) $held->max('units')) / self::BOXES));
         $bound = $this->staff->boundCountries();
+        $marketsOfEach = $this->markets->marketsOfEach(warehouseIds: $held->where('units', '!=', 0)->keys()->all());
 
         return [
             'per_box' => $perBox,
-            'houses' => $warehouses->mapWithKeys(function (Warehouse $warehouse) use ($held, $perBox, $bound): array {
+            'houses' => $warehouses->mapWithKeys(function (Warehouse $warehouse) use ($held, $perBox, $bound, $marketsOfEach): array {
                 $units = (int) ($held[$warehouse->id]->units ?? 0);
-                $markets = $units === 0 ? [] : $this->markets->marketsOf(warehouseId: $warehouse->id);
+                $markets = $marketsOfEach[$warehouse->id] ?? [];
 
                 return [$warehouse->id => [
                     'units' => $units,

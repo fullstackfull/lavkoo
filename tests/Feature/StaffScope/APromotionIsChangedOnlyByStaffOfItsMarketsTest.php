@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffScopeWorld;
+use Tests\Support\CountsQueries;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -46,6 +47,7 @@ use Tests\TestCase;
 class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
 {
     use BuildsStaffScopeWorld;
+    use CountsQueries;
     use RestoresLanguageFiles;
 
     private const SAUDI = 1;
@@ -261,6 +263,32 @@ class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
             self::EVERYWHERE => ['markets' => translate('every_market'), 'may change' => true],
             self::KUWAITI_AND_SAUDI => ['markets' => 'KW, SA', 'may change' => true],
         ], $this->listed($kind));
+    }
+
+    #[DataProvider('everyKind')]
+    public function test_the_list_asks_no_more_for_many_live_promotions_than_for_two(string $kind): void
+    {
+        $this->switchStaffScopesOn();
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        $list = fn (): DOMXPath => $this->page(self::KINDS[$kind]['list']);
+        $this->livePromotions(like: $kind, from: 101, to: 102);
+        $list();
+        $ofTwo = $this->queriesOf($list);
+        $this->livePromotions(like: $kind, from: 103, to: 112);
+        $list();
+
+        $this->assertLessThanOrEqual($ofTwo, $this->queriesOf($list));
+        $this->assertCount(16, $this->listed($kind));
+    }
+
+    private function livePromotions(string $like, int $from, int $to): void
+    {
+        ['table' => $table, 'live' => $column, 'from' => $first, 'entity' => $entity] = self::KINDS[$like];
+        $stored = (array) DB::table($table)->find(self::SAUDI + $first);
+        foreach (range($from, $to) as $id) {
+            DB::table($table)->insert(['id' => $id, $column => 1] + $stored);
+            StorefrontVisibility::set(entityType: $entity, entityId: $id, countries: [$id % 2 === 0 ? 'KW' : 'SA']);
+        }
     }
 
     #[DataProvider('everyKind')]

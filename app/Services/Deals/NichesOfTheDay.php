@@ -16,6 +16,9 @@ final class NichesOfTheDay
     /** How far back it is looked for what stood in a niche before. */
     private const LOOKED_BACK = 60;
 
+    /** @var array<int|string, string> by product, for the one page this is made for */
+    private array $marketOfEach = [];
+
     public function __construct(private readonly InventoryLocationMarket $productMarket, private readonly FlashDealMarkets $markets)
     {
     }
@@ -23,11 +26,12 @@ final class NichesOfTheDay
     /** @return Collection<string, array{market: ?string, deal: DealOfTheDay, isSeen: bool, before: ?DealOfTheDay}> */
     public function all(): Collection
     {
-        $standing = DealOfTheDay::with(['product.seller.shop'])->where('status', 1)->latest('id')->get()
-            ->unique(fn (DealOfTheDay $deal): string => $this->marketOf(deal: $deal));
+        $standing = DealOfTheDay::with(['product.seller.shop'])->where('status', 1)->latest('id')->get();
+        $before = DealOfTheDay::with(['product'])->has('product')->where('status', 0)->latest('updated_at')->latest('id')->limit(self::LOOKED_BACK)->get();
+        $this->readTheMarketsOf(deals: $standing->toBase()->concat($before));
+        $standing = $standing->unique(fn (DealOfTheDay $deal): string => $this->marketOf(deal: $deal));
         $seen = DealOfTheDay::running()->whereKey($standing->modelKeys())->pluck('id');
-        $before = DealOfTheDay::with(['product'])->has('product')->where('status', 0)->latest('updated_at')->latest('id')->limit(self::LOOKED_BACK)->get()
-            ->unique(fn (DealOfTheDay $deal): string => $this->marketOf(deal: $deal))
+        $before = $before->unique(fn (DealOfTheDay $deal): string => $this->marketOf(deal: $deal))
             ->keyBy(fn (DealOfTheDay $deal): string => $this->marketOf(deal: $deal));
 
         $order = array_flip($this->markets->choices());
@@ -48,6 +52,13 @@ final class NichesOfTheDay
 
     public function marketOf(DealOfTheDay $deal): string
     {
-        return $this->productMarket->marketOfProduct(productId: $deal->product_id);
+        return $this->marketOfEach[$deal->product_id] ??= $this->productMarket->marketOfProduct(productId: $deal->product_id);
+    }
+
+    /** @param iterable<DealOfTheDay> $deals those of the page */
+    public function readTheMarketsOf(iterable $deals): void
+    {
+        $unread = collect($deals)->pluck('product_id')->filter()->unique()->reject(fn (int $productId): bool => isset($this->marketOfEach[$productId]))->values()->all();
+        $this->marketOfEach += $this->productMarket->marketsOfProducts(productIds: $unread);
     }
 }

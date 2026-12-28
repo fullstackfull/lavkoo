@@ -174,8 +174,41 @@ class DeliveryManBalanceService
             return null;
         }
 
-        $wallet = DeliverymanWallet::query()->where('delivery_man_id', $deliveryManId)->first();
-        $others = DeliverymanBalance::query()->where('delivery_man_id', $deliveryManId)->orderBy('currency_code')->get();
+        return $this->accountFrom(
+            wallet: DeliverymanWallet::query()->where('delivery_man_id', $deliveryManId)->first(),
+            others: DeliverymanBalance::query()->where('delivery_man_id', $deliveryManId)->orderBy('currency_code')->get(),
+            only: $only,
+        );
+    }
+
+    /**
+     * {@see accountOf()} for the riders of a list, whose wallets are loaded and whose other balances are asked for once.
+     *
+     * @param Collection<int, DeliveryMan> $riders
+     *
+     * @return Collection<int, Collection<int, array<string, mixed>>|null> by rider
+     */
+    public function accountOfEach(Collection $riders): Collection
+    {
+        $riders->loadMissing('wallet');
+        $isKeptApart = $this->isKeptPerCurrency();
+        $others = $isKeptApart
+            ? DeliverymanBalance::query()->whereIn('delivery_man_id', $riders->pluck('id'))->orderBy('currency_code')->get()->groupBy('delivery_man_id')
+            : collect();
+
+        return $riders->mapWithKeys(fn (DeliveryMan $rider): array => [
+            $rider['id'] => $isKeptApart ? $this->accountFrom(wallet: $rider->wallet, others: $others->get($rider['id'], collect()), only: null) : null,
+        ]);
+    }
+
+    /**
+     * @param Collection<int, DeliverymanBalance> $others
+     * @param list<string>|null $only
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function accountFrom(?DeliverymanWallet $wallet, Collection $others, ?array $only): Collection
+    {
         $lines = $this->inTheStoresOwnMoney(fn (): Collection => collect([$this->lineOf(row: $wallet, currencyCode: null)])
             ->concat($others->map(fn (DeliverymanBalance $balance): array => $this->lineOf(row: $balance, currencyCode: $balance->currency_code))))
             ->filter(static fn (array $line): bool => $only === null || in_array($line['currency_code'], $only, true));
