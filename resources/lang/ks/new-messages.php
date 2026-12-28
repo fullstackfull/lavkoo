@@ -13077,4 +13077,12 @@ return [
 	'the_second_button_beside_the_first' => 'الأزرار الثانية بجانب الأولى',
 	'your_app_at_the_foot_of_the_site' => 'تطبيقك في أسفل الموقع',
 	'a_button_stands_there_once_its_switch_is_on_and_its_link_is_filled_in' => 'يظهر زر التنزيل هناك عندما تشغّل مفتاحه وتكتب رابطه.',
+	'the_page_of_a_product' => 'صفحة المنتج في متجرك',
+	'each_setting_stands_beside_the_part_of_the_page_it_makes_what_you_switch_off_leaves_the_page' => 'كل إعداد بجانب الجزء الذي يظهره من الصفحة، وما توقفه يختفي منها.',
+	'perfume' => 'عطر',
+	'viewing_now' => 'يشاهدونه الآن',
+	'piece' => 'قطعة',
+	'ask_to_restock_when_there_are_left' => 'نبّه إلى إعادة التخزين عندما يبقى',
+	'what_a_shop_may_do' => 'ما يستطيعه كل متجر',
+	'a_window_is_lit_while_the_shops_have_this_right' => 'النافذة المضاءة صلاحية ممنوحة لكل البائعين.',
 ];

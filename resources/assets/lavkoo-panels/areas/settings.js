@@ -35,4 +35,7 @@
         face.style.setProperty(`--k-${place}`, colour);
         face.style.setProperty(`--k-ink-${place}`, inkOn(colour));
     })));
+
+    // ---- as many things are drawn as the figure beside them says
+    onStart('[data-k-as-many]', (row) => whenChanged(row.closest('[data-k-bench]'), () => row.querySelectorAll('i').forEach((thing, place) => { thing.hidden = place >= Number(valueOf(row.dataset.kAsMany, row)); })));
 })();

@@ -5913,4 +5913,12 @@ return [
 	'the_second_button_beside_the_first' => 'প্রথমটির পাশের দ্বিতীয় বোতামগুলো',
 	'your_app_at_the_foot_of_the_site' => 'সাইটের নিচে আপনার অ্যাপ',
 	'a_button_stands_there_once_its_switch_is_on_and_its_link_is_filled_in' => 'সুইচ চালু ও লিংক দেওয়া হলে সেখানে ডাউনলোড বোতাম দেখা যায়।',
+	'the_page_of_a_product' => 'আপনার দোকানে পণ্যের পাতা',
+	'each_setting_stands_beside_the_part_of_the_page_it_makes_what_you_switch_off_leaves_the_page' => 'প্রতিটি সেটিং পাতার যে অংশ তৈরি করে তার পাশে আছে। যা বন্ধ করেন তা পাতা থেকে সরে যায়।',
+	'perfume' => 'সুগন্ধি',
+	'viewing_now' => 'এখন দেখছেন',
+	'piece' => 'টি',
+	'ask_to_restock_when_there_are_left' => 'পুনরায় মজুতের কথা বলুন যখন বাকি থাকে',
+	'what_a_shop_may_do' => 'একটি দোকান কী করতে পারে',
+	'a_window_is_lit_while_the_shops_have_this_right' => 'আলোকিত জানালা মানে এই অধিকার সব দোকানের আছে।',
 ];

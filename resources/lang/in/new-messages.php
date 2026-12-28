@@ -5764,4 +5764,12 @@ return [
 	'the_second_button_beside_the_first' => 'पहले के साथ वाले दूसरे बटन',
 	'your_app_at_the_foot_of_the_site' => 'साइट के नीचे आपका ऐप',
 	'a_button_stands_there_once_its_switch_is_on_and_its_link_is_filled_in' => 'स्विच चालू और लिंक भरा होने पर वहाँ डाउनलोड बटन दिखता है।',
+	'the_page_of_a_product' => 'आपकी दुकान में उत्पाद का पृष्ठ',
+	'each_setting_stands_beside_the_part_of_the_page_it_makes_what_you_switch_off_leaves_the_page' => 'हर सेटिंग पृष्ठ के उस हिस्से के पास है जिसे वह बनाती है। जो बंद करते हैं वह पृष्ठ से हट जाता है।',
+	'perfume' => 'इत्र',
+	'viewing_now' => 'अभी देख रहे हैं',
+	'piece' => 'नग',
+	'ask_to_restock_when_there_are_left' => 'फिर से भरने को कहें जब बचें',
+	'what_a_shop_may_do' => 'एक दुकान क्या कर सकती है',
+	'a_window_is_lit_while_the_shops_have_this_right' => 'जली हुई खिड़की का मतलब है कि यह अधिकार सभी दुकानों के पास है।',
 ];

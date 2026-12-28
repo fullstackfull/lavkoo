@@ -13079,4 +13079,12 @@ return [
 	'the_second_button_beside_the_first' => 'Los botones secundarios junto a los primeros',
 	'your_app_at_the_foot_of_the_site' => 'Tu aplicación al pie del sitio',
 	'a_button_stands_there_once_its_switch_is_on_and_its_link_is_filled_in' => 'El botón de descarga aparece ahí cuando su interruptor está activo y su enlace está escrito.',
+	'the_page_of_a_product' => 'La página de un producto en tu tienda',
+	'each_setting_stands_beside_the_part_of_the_page_it_makes_what_you_switch_off_leaves_the_page' => 'Cada ajuste está junto a la parte de la página que crea. Lo que apagas desaparece de ella.',
+	'perfume' => 'Perfume',
+	'viewing_now' => 'Viéndolo ahora',
+	'piece' => 'unidades',
+	'ask_to_restock_when_there_are_left' => 'Avisar para reponer cuando queden',
+	'what_a_shop_may_do' => 'Lo que puede hacer una tienda',
+	'a_window_is_lit_while_the_shops_have_this_right' => 'Una ventana encendida es un permiso que tienen todas las tiendas.',
 ];

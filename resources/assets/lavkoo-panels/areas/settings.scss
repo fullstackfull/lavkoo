@@ -1,6 +1,8 @@
 // The pages of the settings.
 @import "../mixins";
 @import "settings/face";
+@import "settings/product";
+@import "settings/house";
 
 // ---- the door of the shop: open it throws light on the floor, shut it says for how long
 .k-door { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 26px; min-height: 138px; margin-bottom: 18px; padding: 10px 26px 10px 18px; border-radius: var(--p-r-stage); overflow: hidden; }
