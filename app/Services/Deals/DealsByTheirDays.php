@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Services\Deals;
+
+use App\Models\FlashDeal;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+
+/**
+ * Where the days of the flash deals and of the featured deals stand, for the head of their lists. Every deal is in exactly one of the four: it
+ * runs, it is switched off inside its days, its days are still to come, or they are over. The days are whole days, as the shop reads them.
+ */
+final class DealsByTheirDays
+{
+    public const RUNNING = 'running';
+
+    public const RESTING = 'resting';
+
+    public const COMING = 'coming';
+
+    public const OVER = 'over';
+
+    public const ALL = [self::RUNNING, self::RESTING, self::COMING, self::OVER];
+
+    public static function narrow(Builder $deals, string $days): Builder
+    {
+        $today = now()->toDateString();
+        [$begins, $ends, $status] = array_map(array: ['start_date', 'end_date', 'status'], callback: $deals->qualifyColumn(...));
+
+        return match ($days) {
+            self::RUNNING => $deals->where($status, 1)->whereDate($begins, '<=', $today)->whereDate($ends, '>=', $today),
+            self::RESTING => $deals->where($status, 0)->whereDate($begins, '<=', $today)->whereDate($ends, '>=', $today),
+            self::COMING => $deals->whereDate($begins, '>', $today)->whereDate($ends, '>=', $today),
+            self::OVER => $deals->whereDate($ends, '<', $today),
+        };
+    }
+
+    public static function stateOf(FlashDeal $deal): string
+    {
+        $today = now()->startOfDay();
+
+        return match (true) {
+            $deal->end_date->lt($today) => self::OVER,
+            $deal->start_date->gt($today) => self::COMING,
+            default => $deal->status ? self::RUNNING : self::RESTING,
+        };
+    }
+
+    /** @return array{running: int, resting: int, coming: int, over: int} */
+    public static function count(string $kind): array
+    {
+        $today = now()->toDateString();
+        $row = self::ofTheKind(kind: $kind)->toBase()->selectRaw(
+            'SUM(CASE WHEN DATE(start_date) <= ? AND DATE(end_date) >= ? AND status = 1 THEN 1 ELSE 0 END) AS running_now, '
+            . 'SUM(CASE WHEN DATE(start_date) <= ? AND DATE(end_date) >= ? AND status = 0 THEN 1 ELSE 0 END) AS switched_off, '
+            . 'SUM(CASE WHEN DATE(start_date) > ? AND DATE(end_date) >= ? THEN 1 ELSE 0 END) AS not_begun, '
+            . 'SUM(CASE WHEN DATE(end_date) < ? THEN 1 ELSE 0 END) AS gone_by',
+            array_fill(start_index: 0, count: 7, value: $today),
+        )->first();
+
+        return [
+            self::RUNNING => (int) $row->running_now,
+            self::RESTING => (int) $row->switched_off,
+            self::COMING => (int) $row->not_begun,
+            self::OVER => (int) $row->gone_by,
+        ];
+    }
+
+    /**
+     * The deals a customer can open at this moment, the one that ends first in front, each with some of the products a customer sees in it.
+     *
+     * @return Collection<int, FlashDeal>
+     */
+    public static function running(string $kind, int $howMany = 10, int $products = 7): Collection
+    {
+        return self::narrow(deals: self::ofTheKind(kind: $kind), days: self::RUNNING)
+            ->withCount('activeProducts')
+            ->with(['activeProducts' => static fn ($members) => $members->with('product')->orderByDesc('id')->limit($products)])
+            ->orderBy('end_date')
+            ->orderBy('id')
+            ->limit($howMany)
+            ->get();
+    }
+
+    /** The deal whose days begin next, for a head that has nothing running to show. */
+    public static function next(string $kind): ?FlashDeal
+    {
+        return self::narrow(deals: self::ofTheKind(kind: $kind), days: self::COMING)->orderBy('start_date')->orderBy('id')->first();
+    }
+
+    private static function ofTheKind(string $kind): Builder
+    {
+        return FlashDeal::query()->where('deal_type', $kind);
+    }
+}
