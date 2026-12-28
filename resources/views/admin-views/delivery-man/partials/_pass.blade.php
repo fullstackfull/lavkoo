@@ -13,7 +13,7 @@
     <div class="k-lanyard__card">
         <i class="k-lanyard__hole" aria-hidden="true"></i>
         <x-k.avatar :name="$name" :src="$deliveryMan['image'] ? getStorageImages(path: $deliveryMan->image_full_url, type: 'backend-profile') : null" />
-        <h2 dir="auto">{{ $name }}</h2>
+        <h2><bdi>{{ $name }}</bdi></h2>
         <p class="k-lanyard__stand"><i aria-hidden="true"></i>{{ $standName }}</p>
         <ul>
             @if ($phone)<li><x-k.icon name="phone" :size="15" /><a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a></li>@endif

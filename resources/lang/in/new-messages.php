@@ -8769,4 +8769,7 @@ return [
 	'secret_key_id' => 'कुंजी संख्या (key_id)',
 	'secret_private_key' => 'निजी कुंजी (private_key)',
 	'secret_project_code' => 'प्रोजेक्ट कोड (project_code)',
+	'no_orders_with_them' => 'उनके पास कोई ऑर्डर नहीं',
+	'choose_a_role_and_its_doors_light_up' => 'कोई भूमिका चुनें, उसके दरवाज़े रोशन हो जाएँगे',
+	'every_order_and_what_it_brought_them' => 'हर ऑर्डर और उससे उनकी कमाई',
 ];

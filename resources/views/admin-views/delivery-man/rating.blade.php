@@ -11,7 +11,7 @@
     <x-k.area name="team" script />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('their_file')" :back="route('admin.delivery-man.list')" :backLabel="translate('delivery_men')" />
+        @include('admin-views.delivery-man.partials._head')
 
         <div class="k-riders-file">
             @include('admin-views.delivery-man.partials._pass')
@@ -65,13 +65,13 @@
                                 @endphp
                                 <li @class(['is-low' => $review->rating <= 2])>
                                     <span class="k-stars" style="--k-part:{{ $review->rating * 20 }}%" role="img" aria-label="{{ translate('stars') }}: {{ $review->rating }}"></span>
-                                    <blockquote dir="auto">
+                                    <blockquote>
                                         @if ($said === '')
                                             <span class="is-none">{{ translate('left_stars_and_no_words') }}</span>
                                         @elseif (mb_strlen($said) > 200)
-                                            {{ mb_substr($said, 0, 200) }}<span id="show-more-{{ $review->id }}" data-id="{{ $review->id }}" class="toggle-more">... <a href="javascript:void(0)">{{ translate('show_more') }}</a></span><span id="show-more-content-{{ $review->id }}" class="show-more-content">{{ mb_substr($said, 200) }} <span id="show-less-{{ $review->id }}" data-id="{{ $review->id }}" class="toggle-less"><a href="javascript:void(0)">{{ translate('show_less') }}</a></span></span>
+                                            <bdi>{{ mb_substr($said, 0, 200) }}<span id="show-more-{{ $review->id }}" data-id="{{ $review->id }}" class="toggle-more">... <a href="javascript:void(0)">{{ translate('show_more') }}</a></span><span id="show-more-content-{{ $review->id }}" class="show-more-content">{{ mb_substr($said, 200) }} <span id="show-less-{{ $review->id }}" data-id="{{ $review->id }}" class="toggle-less"><a href="javascript:void(0)">{{ translate('show_less') }}</a></span></span></bdi>
                                         @else
-                                            {{ $said }}
+                                            <bdi>{{ $said }}</bdi>
                                         @endif
                                     </blockquote>
                                     <footer>

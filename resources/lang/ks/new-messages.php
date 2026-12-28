@@ -16160,4 +16160,7 @@ return [
 	'secret_key_id' => 'رقم المفتاح (key_id)',
 	'secret_private_key' => 'المفتاح الخاص (private_key)',
 	'secret_project_code' => 'رمز المشروع (project_code)',
+	'no_orders_with_them' => 'لا طلبات معه',
+	'choose_a_role_and_its_doors_light_up' => 'اختر دورًا فتضيء أبوابه',
+	'every_order_and_what_it_brought_them' => 'كل طلب وما كسبه منه',
 ];

@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('employee_list'))
+@section('title', translate('employees'))
 
 @section('content')
     @php
@@ -17,7 +17,7 @@
     @endphp
     <x-k.area name="team" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('who_works_with_us_and_where')" :subtitle="translate('employees') . ': ' . $people->sum()">
+        <x-k.page-header :title="translate('employees')" :subtitle="translate('who_works_with_us_and_where')">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download" :href="route('admin.employee.export', array_filter(['role' => request('admin_role_id'), 'searchValue' => request('searchValue'), 'market' => $market]))">{{ translate('export') }}</x-k.button>
                 <x-k.button variant="primary" icon="plus" :href="route('admin.employee.add-new')">{{ translate('take_on_somebody_new') }}</x-k.button>
@@ -43,7 +43,7 @@
                 <x-k.icon name="search" :size="15" />
                 <input type="search" name="searchValue" class="k-input" placeholder="{{ translate('search_by_name_or_email_or_phone') }}" aria-label="{{ translate('search_by_name_or_email_or_phone') }}" value="{{ $search }}">
             </form>
-            <nav class="k-staff__roles" aria-label="{{ translate('role') }}">
+            <nav class="k-staff__roles k-view__quick" aria-label="{{ translate('role') }}">
                 <a href="{{ $asked(['admin_role_id' => null]) }}" @if ($role === 'all') aria-current="true" @endif>{{ translate('every_role') }}</a>
                 @foreach ($employee_roles as $employee_role)
                     @if (($people[$employee_role['id']] ?? 0) || $role == $employee_role['id'])

@@ -16083,4 +16083,7 @@ return [
 	'secret_key_id' => 'Número de la clave (key_id)',
 	'secret_private_key' => 'Clave privada (private_key)',
 	'secret_project_code' => 'Código del proyecto (project_code)',
+	'no_orders_with_them' => 'Sin pedidos encima',
+	'choose_a_role_and_its_doors_light_up' => 'Elige un rol y se iluminan sus puertas',
+	'every_order_and_what_it_brought_them' => 'Cada pedido y lo que le dejó',
 ];

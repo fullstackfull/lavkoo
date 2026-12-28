@@ -5,5 +5,6 @@
     <b dir="auto" data-k-mirror="name"></b>
     <span class="k-doorplate__role" dir="auto" data-k-its-role></span>
     @include('admin-views.custom-role.partials._corridor', ['open' => []])
+    <p class="k-doorplate__names" data-k-names="{{ session('direction') === 'rtl' ? '، ' : ', ' }}" data-k-nothing="{{ translate('choose_a_role_and_its_doors_light_up') }}"></p>
     <small data-k-off hidden>{{ translate('this_role_is_switched_off_so_nothing_opens') }}</small>
 </div>

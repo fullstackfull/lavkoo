@@ -13,7 +13,7 @@
     <x-k.area name="team" script />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('their_file')" :back="route('admin.delivery-man.list')" :backLabel="translate('delivery_men')" />
+        @include('admin-views.delivery-man.partials._head')
 
         <div class="k-riders-file">
             @include('admin-views.delivery-man.partials._pass')

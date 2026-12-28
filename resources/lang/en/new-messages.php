@@ -19723,4 +19723,7 @@ return [
 	'secret_key_id' => 'Key number (key_id)',
 	'secret_private_key' => 'Private key (private_key)',
 	'secret_project_code' => 'Project code (project_code)',
+	'no_orders_with_them' => 'No orders on them',
+	'choose_a_role_and_its_doors_light_up' => 'Choose a role and its doors light up',
+	'every_order_and_what_it_brought_them' => 'Every order and what it brought them',
 ];

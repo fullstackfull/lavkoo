@@ -8917,4 +8917,7 @@ return [
 	'secret_key_id' => 'কী নম্বর (key_id)',
 	'secret_private_key' => 'ব্যক্তিগত কী (private_key)',
 	'secret_project_code' => 'প্রকল্প কোড (project_code)',
+	'no_orders_with_them' => 'তার কাছে কোনো অর্ডার নেই',
+	'choose_a_role_and_its_doors_light_up' => 'একটি ভূমিকা বেছে নিন, তার দরজাগুলো আলোকিত হবে',
+	'every_order_and_what_it_brought_them' => 'প্রতিটি অর্ডার এবং তা থেকে তার আয়',
 ];
