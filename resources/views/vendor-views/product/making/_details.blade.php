@@ -20,7 +20,7 @@
                 <input type="text" name="barcode" id="barcode" class="form-control" dir="ltr" maxlength="64" placeholder="6291234567890"
                        value="{{ $product ? (request('product-gallery') ? '' : old('barcode', $product->barcode)) : old('barcode') }}">
             </x-k.field>
-            <x-k.field class="physical_product_show" :label="translate('unit')" for="unit" required>
+            <x-k.field class="physical_product_show" :label="translate('Unit')" for="unit" required>
                 <select class="custom-select" name="unit" id="unit" data-placeholder="{{ translate('choose') }}">
                     @foreach (units() as $unit)
                         <option value="{{ $unit }}" @selected(($product->unit ?? old('unit')) == $unit)>{{ $unit }}</option>

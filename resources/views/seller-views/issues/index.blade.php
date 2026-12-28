@@ -8,6 +8,8 @@
 
     $sorts = ['impact' => translate('impact'), 'due' => translate('due'), 'detected' => translate('detected'), 'affected' => translate('affected')];
     $isNarrowed = $filters->isFiltered();
+    /* All of one matter that is still open: its name stands above, so every line shows its thing and not the name again. */
+    $isOneMatter = is_string(request('kind')) && $currentView !== 'resolved';
     $icons = ['orders' => 'orders', 'shipping' => 'truck', 'inventory' => 'layers', 'catalog' => 'catalog', 'pricing' => 'tag', 'returns' => 'undo', 'finance' => 'bank', 'integrations' => 'plug'];
 @endphp
 
@@ -26,7 +28,10 @@
                 <x-slot:filters>@include('seller-views.partials._narrowed')</x-slot:filters>
             @endif
 
-            @if ($state === 'normal')
+            @if ($piles !== [])
+                @include('seller-views.issues._piles')
+            @elseif ($state === 'normal')
+                @if ($isOneMatter)<ol class="k-pile__same">@foreach ($issues as $issue)@include('seller-views.issues._one', ['as' => 'slip'])@endforeach</ol>@else
                 <ul class="k-post__list">
                     @foreach ($issues as $issue)
                         @php
@@ -55,6 +60,7 @@
                         </li>
                     @endforeach
                 </ul>
+                @endif
                 <x-slot:pager><x-sc.pager :paginator="$issues" /></x-slot:pager>
             @elseif ($isNarrowed)
                 <x-k.empty scene="search_none" :title="translate('no_issues_match_these_filters')" :text="translate('adjust_or_clear_the_filters_to_see_more')">

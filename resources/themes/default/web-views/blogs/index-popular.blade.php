@@ -9,7 +9,7 @@
 @endpush
 
 @section('content')
-    <x-lk.area name="pages" />
+    <x-lk.area name="journal" />
 
     @include('web-views.blogs.partials._app-blog-preloader')
 
@@ -61,7 +61,7 @@
                         <ul class="blog-top-nav d-flex gap-3">
                             <li class="{{ request('category') == '' ? 'active' : ''}}">
                                 <a href="{{ route('frontend.blog.popular-blog') }}" class="border rounded-10 px-3 py-2">
-                                    <span class="opacity-60">All</span>
+                                    <span class="opacity-60">{{ translate('all') }}</span>
                                 </a>
                             </li>
                             @foreach($blogCategoryList as $blogCategory)

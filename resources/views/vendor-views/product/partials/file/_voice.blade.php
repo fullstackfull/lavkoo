@@ -29,7 +29,7 @@
                     <label class="form-group k-field"><span class="k-field__label">{{ translate('your_answer') }}</span>
                         <textarea class="form-control k-textarea" rows="3" name="reply_text" dir="auto" placeholder="{{ translate('Write_the_reply_of_the_product_review') }}">{{ $review?->reply?->reply_text ?? '' }}</textarea>
                     </label>
-                    <button type="submit" class="k-btn k-btn--primary">{{ $review?->reply?->reply_text ? translate('Update') : translate('submit') }}</button>
+                    <button type="submit" class="k-btn k-btn--primary">{{ $review?->reply?->reply_text ? translate('save_the_answer') : translate('send_the_answer') }}</button>
                 </form>
             </div>
         @endif

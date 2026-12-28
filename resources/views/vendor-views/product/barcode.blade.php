@@ -46,12 +46,12 @@
                         <div class="barcode-a4">
                             @for ($i = 0; $i < count($array); $i++)
                                 <div class="item style24">
-                                    <span class="barcode_site text-capitalize"><bdi>{{ $shopName }}</bdi></span>
-                                    <span class="barcode_name text-capitalize"><bdi>{{ Str::limit($product->name, 20) }}</bdi></span>
-                                    <div class="barcode_price text-capitalize">{{ productMoney(product: $product, amount: $product->unit_price) }}</div>
+                                    <span class="barcode_site"><bdi>{{ $shopName }}</bdi></span>
+                                    <span class="barcode_name"><bdi>{{ Str::limit($product->name, 20) }}</bdi></span>
+                                    <div class="barcode_price">{{ productMoney(product: $product, amount: $product->unit_price) }}</div>
                                     @if ($product->scan_code !== null)
                                         <div class="barcode_image">{!! DNS1D::getBarcodeHTML($product->scan_code, 'C128') !!}</div>
-                                        <div class="barcode_code text-capitalize">{{ $label }} : <bdi dir="ltr">{{ $product->scan_code }}</bdi></div>
+                                        <div class="barcode_code">{{ $label }}: <bdi dir="ltr">{{ $product->scan_code }}</bdi></div>
                                     @else
                                         <p class="barcode_none">{{ translate('please_update_product_code') }}</p>
                                     @endif

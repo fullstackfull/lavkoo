@@ -22,11 +22,26 @@ final class InWords
     {
         return match (true) {
             $seconds > 0 && $seconds < 1 => self::took(milliseconds: $seconds * 1000),
-            $seconds < 90 => countOf(of: 'second', count: (int) round($seconds)),
-            $seconds < 5400 => countOf(of: 'minute', count: (int) round($seconds / 60)),
-            $seconds < 172800 => countOf(of: 'hour', count: (int) round($seconds / 3600)),
-            default => countOf(of: 'day', count: (int) round($seconds / 86400)),
+            $seconds < 90 => self::counted(of: 'second', count: (int) round($seconds)),
+            $seconds < 5400 => self::counted(of: 'minute', count: (int) round($seconds / 60)),
+            $seconds < 172800 => self::counted(of: 'hour', count: (int) round($seconds / 3600)),
+            default => self::counted(of: 'day', count: (int) round($seconds / 86400)),
         };
+    }
+
+    /** How many of something, in a sentence: Arabic has a word of its own for two and writes no figure beside it. */
+    public static function counted(string $of, int $count): string
+    {
+        $two = $count !== 2 ? null : match ($of) {
+            'second' => translate('two_seconds'),
+            'minute' => translate('two_minutes'),
+            'hour' => translate('two_hours'),
+            'day' => translate('two_days'),
+            'time' => translate('two_times'),
+            default => null,
+        };
+
+        return $two ?? countOf(of: $of, count: $count);
     }
 
     /** @return array{0: string, 1: string} the figure of a duration and its unit: 218 milliseconds, 2.4 seconds */
@@ -61,8 +76,12 @@ final class InWords
         return $bytes === null ? null : self::kept(implode("\u{00A0}", self::weight(bytes: $bytes)));
     }
 
-    public static function figure(int|float $value): string
+    public static function figure(int|float|null $value): ?string
     {
+        if ($value === null) {
+            return null;
+        }
+
         return is_int($value) || floor($value) == $value ? number_format($value) : rtrim(rtrim(number_format($value, 2), '0'), '.');
     }
 

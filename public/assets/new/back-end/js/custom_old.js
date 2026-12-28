@@ -395,8 +395,8 @@ function deleteDataWithoutForm() {
         let dataFrom = $(this).data("from");
         const asked = PanelConfirmation.fieldsOf(this);
         Swal.fire({
-            title: getText.data("sure"),
-            text: getText.data("text"),
+            title: $(this).data("sure") ?? getText.data("sure"),
+            text: $(this).data("text") ?? getText.data("text"),
             html: asked ? PanelConfirmation.under(getText.data("text"), asked) : undefined,
             icon: "warning",
             showCancelButton: true,

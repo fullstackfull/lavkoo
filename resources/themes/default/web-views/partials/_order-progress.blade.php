@@ -1,24 +1,10 @@
-@php
-    $onlyDigital = $order->details->isNotEmpty() && $order->details->every(fn($detail) => (json_decode($detail->product_details)->product_type ?? 'physical') !== 'physical');
-    $orderSteps = array_values(array_filter([
-        'pending' => [translate('order_placed'), 'bag'],
-        'confirmed' => [translate('confirmed'), 'check'],
-        'processing' => !$onlyDigital ? [translate('packaging'), 'box'] : null,
-        'out_for_delivery' => !$onlyDigital ? [translate('out_for_delivery'), 'truck'] : null,
-        'delivered' => [translate('delivered'), 'home'],
-    ]));
-    $orderStepNames = !$onlyDigital ? ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered'] : ['pending', 'confirmed', 'delivered'];
-    $orderStepReached = array_search(needle: $order['order_status'], haystack: $orderStepNames, strict: true);
-@endphp
-
-@if ($order['order_type'] === 'default_type' && $orderStepReached !== false)
-    <ol class="lk-way" aria-label="{{ translate('track_order') }}">
-        @foreach ($orderSteps as $position => [$name, $icon])
-            <li class="{{ $position < $orderStepReached ? 'is-done' : ($position === $orderStepReached ? 'is-here' : '') }}"
-                @if ($position === $orderStepReached) aria-current="step" @endif>
-                <i class="lk-i lk-i-{{ $icon }}" aria-hidden="true"></i>
-                <span>{{ $name }}</span>
-            </li>
+{{-- How far one order of a list has come: the small road, with its stations said for whoever hears the page. --}}
+@php($road = \App\Services\Storefront\OrderOnItsRoad::byItsState($order))
+@if ($order['order_type'] === 'default_type' && $road !== null)
+    <x-lk.garden shape="low" :stations="count($road->stations)" :reached="$road->reached" />
+    <ol class="lk-unseen" aria-label="{{ translate('track_order') }}">
+        @foreach ($road->stations as $position => $station)
+            <li @if ($position + 1 === $road->reached) aria-current="step" @endif>{{ $station['name'] }}</li>
         @endforeach
     </ol>
 @endif

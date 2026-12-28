@@ -36,7 +36,7 @@
                 @endphp
                 <tr>
                     <td class="k-cell--place"><a class="k-num" href="{{ route('vendor.orders.details', ['id' => $transaction->id]) }}">#{{ $transaction->id }}</a></td>
-                    <td>{{ implode(', ', $kinds) }}</td>
+                    <td>{{ \App\Http\Controllers\Admin\OperationalCosts\CostLabels::listed($kinds) }}</td>
                     <td><time class="k-quiet" datetime="{{ $transaction->updated_at?->toIso8601String() }}">{{ $transaction->updated_at ? dateForItsReaders($transaction->updated_at, 'j F Y H:i') : '' }}</time></td>
                     <td class="k-stubs__number"><span class="k-num">{{ $transaction->orderTransaction->transaction_id }}</span></td>
                     <td class="k-table__num k-cell--total">{{ orderMoney(order: $transaction, amount: $whoBore->borneBy(order: $transaction, party: 'shop') + ($transaction->free_delivery_bearer == 'seller' ? $transaction->extra_discount : 0)) }}</td>

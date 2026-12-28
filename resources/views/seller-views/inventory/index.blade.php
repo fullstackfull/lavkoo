@@ -65,7 +65,7 @@
                             $editUrl = url('vendor/products/update/' . $product->id);
                         @endphp
                         <tr data-k-goes="{{ $editUrl }}">
-                            <td class="k-cell--flask"><i @class(['k-flask', 'is-low' => $standing !== 'healthy']) style="--k-full:{{ $full }}" aria-hidden="true"></i></td>
+                            <td class="k-cell--flask"><span class="k-cellar__face"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy"><i @class(['k-flask', 'is-low' => $standing !== 'healthy']) style="--k-full:{{ $full }}" aria-hidden="true"></i></span></td>
                             <td class="k-cell--grows"><a href="{{ $editUrl }}" dir="auto">{{ $product->getRawOriginal('name') }}</a>@if ($product->code)<span class="k-table__under"><bdi class="k-num" dir="ltr">{{ $product->code }}</bdi></span>@endif</td>
                             <td class="k-table__num k-cell--first"><span class="k-num">{{ number_format($available) }}</span></td>
                             <td class="k-table__num k-cell--quiet">@if ($held > 0)<span class="k-num">{{ number_format($held) }}</span>@endif</td>

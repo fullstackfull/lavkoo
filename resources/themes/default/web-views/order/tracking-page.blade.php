@@ -1,6 +1,6 @@
 @extends('layouts.front-end.app')
 
-@section('title', translate('track_Order_Result'))
+@section('title', translate('track_Order'))
 
 @push('css_or_js')
     <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
@@ -11,76 +11,42 @@
     <meta property="twitter:title" content="{{$web_config['company_name']}}"/>
     <meta property="twitter:url" content="{{url()->current()}}">
     <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
-    <link rel="stylesheet" media="screen" href="{{theme_asset(path: 'public/assets/front-end/vendor/nouislider/distribute/nouislider.min.css')}}"/>
 @endpush
 
 @section('content')
     <x-lk.area name="orders" />
-
-
-<style>
-.iti__flag{
-
-background-image: url('{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/img/flags.png') }}');
-
-}
-
-</style>
-    <div class="container rtl pt-4 pb-5 text-align-direction tracking-page">
-        <div class="card border-0 box-shadow-lg">
-            <div class="card-body py-5">
-                <div class="">
-                    <h6 class="text-end small mb-0 font-bold fs-14">
-                        <a href="{{ route('track-order.index') }}">
-                            <span class="text-primary"><i class="tio-refresh"></i></span>
-                            {{ translate('clear') }}
-                        </a>
-                    </h6>
-                </div>
-                <div class="mw-1000 mx-auto">
-                    <h3 class="text-center text-capitalize fw-semibold fs-25">{{translate('track_order')}}</h3>
-                    <form action="{{ route('track-order.result') }}" type="submit" method="get" class="p-3">
-                        @csrf
-
-                        @if(session()->has('Error'))
-                            <div class="alert alert-danger alert-block">
-                                <span type="" class="closet __closet" data-dismiss="alert">×</span>
-                                <strong>{{ session()->get('Error') }}</strong>
-                            </div>
-                        @endif
-                        <div class="bg-section2 p-xl-4 p-3 rounded">
-                            <div class="row g-3 p-xxl-3 p-lg-2 p-0 justify-content-between">
-                                <div class="col-lg-5 col-md-4 col-sm-6">
-                                    <input class="form-control form-control-sm prepended-form-control" type="number" value="{{ request('order_id') }}" name="order_id"
-                                        placeholder="{{translate('order_id')}}" required>
-                                </div>
-                                <div class="col-lg-5 col-md-4 col-sm-6">
-                                    <input class="form-control form-control-sm prepended-form-control" name="phone_number" type="tel" value="{{ request('phone_number') }}"
-                                        placeholder="{{ translate('your_phone_number') }}" required>
-                                </div>
-                                <div class="col-lg-2 col-md-3">
-                                    <button class="btn btn--primary btn-sm w-100 font-bold" type="submit" name="trackOrder">{{translate('track_order')}}</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mt-5 pt-md-5 mx-auto text-center max-width-350px">
-                            <img class="mb-2" src="{{theme_asset(path: 'public/assets/front-end/img/track-truck.svg')}}" alt="">
-                            <div class="opacity-50">
-                                {{translate('enter_your_order_ID_&_phone_number_to_get_delivery_updates')}}
-                            </div>
-                        </div>
-                    </form>
-                </div>
+    {{-- The garden lies dark until one says which order is asked for; then the lamps it has passed are lit (tracking.blade.php). --}}
+    <div class="container py-2 py-md-4 lk-orders-page">
+        <x-lk.trail :to="[translate('track_order') => null]" />
+        <div class="lk-follow is-asking">
+            <div class="lk-stage lk-follow__road" data-lk-scheme="dark">
+                <x-lk.garden shape="tall" :reached="0" />
+                <x-lk.garden shape="low" :reached="0" />
             </div>
+            <section class="lk-pane lk-follow__sheet">
+                <div>
+                    <h1 class="lk-where__now">{{ translate('where_is_your_order') }}</h1>
+                    <p class="lk-follow__soon">{{ translate('enter_your_order_ID_&_phone_number_to_get_delivery_updates') }}</p>
+                </div>
+                {{-- Who comes back here with a number was told that no order goes with it. --}}
+                @if(session()->has('Error') || request()->filled('order_id'))
+                    <x-lk.notice kind="wrong" :title="session()->get('Error') ?? translate('we_found_no_order_with_this_number_and_telephone')">
+                        <p>{{ translate('look_at_both_again_the_number_stands_in_the_message_that_confirmed_your_order') }}</p>
+                    </x-lk.notice>
+                @endif
+                @include('web-views.order._ask', ['number' => request('order_id'), 'phone' => request('phone_number')])
+                <div class="lk-ask__else">
+                    @if(auth('customer')->check())
+                        <x-lk.button kind="text" :href="route('account-oder')">{{ translate('see_all_your_orders') }}</x-lk.button>
+                    @endif
+                    @if(request()->filled('order_id'))
+                        <x-lk.button kind="text" :href="route('track-order.index')">{{ translate('clear') }}</x-lk.button>
+                    @endif
+                </div>
+            </section>
         </div>
     </div>
-
 @endsection
-
-
-@push('script')
-    <script src="{{theme_asset(path: 'public/assets/front-end/vendor/nouislider/distribute/nouislider.min.js')}}"></script>
-@endpush
 
 @push('phone_input_assets')
     @include('layouts.front-end.partials._phone-input-assets')

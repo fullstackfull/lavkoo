@@ -6,8 +6,9 @@
             "digital-product-download-pos.index"
         ],
         "fields": 2,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A night shelf that opens with the number and the e-mail and lays the bought files out, says when one is still awaited and when nothing was found."
     },
     "resources/themes/default/web-views/order/invoice.blade.php": {
         "name": "Order: invoice",
@@ -25,8 +26,9 @@
             "track-order.result"
         ],
         "fields": 2,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two fields beside the garden with its lamps still dark: the number and the telephone, and a wrong pair is said beside them in a sentence."
     },
     "resources/themes/default/web-views/order/tracking.blade.php": {
         "name": "Track Order",
@@ -39,9 +41,9 @@
             "customer.customer-order-edit-pay-amount",
             "track-order.result"
         ],
-        "tables": 2,
-        "fields": 6,
-        "old look": 28,
-        "state": "waits"
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same road through the garden a signed-in customer sees, the goods and the receipt in a window that also takes what is still owed, and the code for a file."
     }
 }

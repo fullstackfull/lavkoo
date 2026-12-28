@@ -1,44 +1,25 @@
-{{--
-    Brand landing header: the brand's banner and the categories its products
-    actually live in, as a filter strip. The categories come from the catalogue
-    (BrandPageService), so a chip can never lead to an empty result. Selecting
-    one narrows the list below through the page's own category_ids filter.
---}}
-@php($brandBanner = $brandPageHeader['banner'] ?? null)
-@php($brandCategories = $brandPageHeader['categories'] ?? collect())
-@php($brandOfPage = $brandPageHeader['brand'] ?? null)
-@php($activeBrandCategoryId = $brandPageHeader['activeCategoryId'] ?? null)
-
-@if ($brandOfPage && ($brandBanner || $brandCategories->count() > 0))
-    <div class="category-header mb-3 mb-md-4" dir="{{ session('direction') }}">
-        @if ($brandBanner)
-            {{-- Links to the brand page itself, not to the generic listing url the
-                 banner CRUD generates: this banner heads that page, so sending the
-                 visitor to a different listing of the same products is a dead end. --}}
-            <a class="category-header__banner d-block"
-               href="{{ route('brand-products', ['slug' => $brandOfPage['slug']]) }}">
-                {{-- The header banner is the page's largest paint; lazy-loading it
-                     delays the very thing the visitor is waiting for. --}}
-                <img loading="eager" fetchpriority="high"
-                     src="{{ getStorageImages(path: $brandBanner->photo_full_url, type: 'banner') }}"
-                     alt="{{ $brandBanner['title'] ?: $brandOfPage['name'] }}">
-            </a>
-        @endif
-
-        @if ($brandCategories->count() > 0)
-            <nav class="brand-header__filters" aria-label="{{ translate('categories') }}">
-                <a class="brand-header__chip {{ $activeBrandCategoryId ? '' : 'brand-header__chip--active' }}"
-                   href="{{ route('brand-products', ['slug' => $brandOfPage['slug']]) }}">
-                    {{ translate('all') }}
-                </a>
-                @foreach ($brandCategories as $brandCategory)
-                    <a class="brand-header__chip {{ $activeBrandCategoryId === (int) $brandCategory['id'] ? 'brand-header__chip--active' : '' }}"
-                       href="{{ route('brand-products', ['slug' => $brandOfPage['slug'], 'category_ids' => [$brandCategory['id']]]) }}">
-                        {{ $brandCategory['name'] }}
-                        <span class="brand-header__chip-count">{{ $brandCategory['products_count'] }}</span>
-                    </a>
+{{-- The head of a brand: its own plate, hung as a sign in the evening, and the departments its products really stand in (BrandPageService), so none of them leads to an empty list. --}}
+@php
+    $__brand = $brandPageHeader['brand'];
+    $__banner = $brandPageHeader['banner'] ?? null;
+    $__departments = $brandPageHeader['categories'] ?? collect();
+    $__now = $brandPageHeader['activeCategoryId'] ?? null;
+@endphp
+<header @class(['lk-sign', 'has-photo' => $__banner]) data-lk-scheme="dark">
+    @if ($__banner)
+        <span class="lk-sign__photo"><img loading="eager" fetchpriority="high" width="1200" height="400" src="{{ getStorageImages(path: $__banner->photo_full_url, type: 'banner') }}" alt=""></span>
+    @endif
+    <span class="lk-sign__plate"><img src="{{ getStorageImages(path: $__brand->image_full_url, type: 'brand') }}" alt="" width="220" height="220"></span>
+    <div class="lk-sign__said">
+        <x-lk.trail :to="[translate('brands') => route('brands'), $__brand['name'] => null]" />
+        <h1 class="lk-dept__name" dir="auto">{{ $__brand['name'] }}</h1>
+        @if ($__departments->isNotEmpty())
+            <nav class="lk-chips" aria-label="{{ translate('categories') }}">
+                <x-lk.chip :href="route('brand-products', ['slug' => $__brand['slug']])" :on="!$__now">{{ translate('all') }}</x-lk.chip>
+                @foreach ($__departments as $__department)
+                    <x-lk.chip :href="route('brand-products', ['slug' => $__brand['slug'], 'category_ids' => [$__department['id']]])" :on="$__now === (int) $__department['id']" :count="$__department['products_count']"><bdi>{{ $__department['name'] }}</bdi></x-lk.chip>
                 @endforeach
             </nav>
         @endif
     </div>
-@endif
+</header>
