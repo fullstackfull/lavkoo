@@ -141,7 +141,7 @@
                                 <fieldset>
                                     <legend>{{ DoorsOfTheShop::door(group: $group)['name'] }}</legend>
                                     @foreach ($perms as $perm)
-                                        <label><input type="checkbox" name="permissions[]" value="{{ $perm }}"> {{ DoorsOfTheShop::right(key: $perm) }}</label>
+                                        <label><input type="checkbox" class="k-tick" name="permissions[]" value="{{ $perm }}"> {{ DoorsOfTheShop::right(key: $perm) }}</label>
                                     @endforeach
                                 </fieldset>
                             </li>

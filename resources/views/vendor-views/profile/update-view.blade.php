@@ -16,12 +16,12 @@
         </x-k.way>
 
         @if(empty(request('tab')) || request('tab') != 'password')
-            <div class="k-mine" data-k-bench>
+            <div class="k-mine k-mine--beside" data-k-bench>
                 <div class="k-pane k-night k-mine__stage">
                     <div class="k-mycard">
                         <span class="k-mycard__face" aria-hidden="true"><x-k.icon name="user" :size="30" /><img data-k-mirror-picture="image" @if ($vendor->image) src="{{ getStorageImages(path: $vendor->image_full_url, type: 'backend-profile') }}" @else hidden @endif alt=""></span>
                         <img class="k-mycard__mark" src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') }}" alt="">
-                        <p><b><bdi data-k-mirror="f_name">{{ $vendor->f_name }}</bdi> <bdi data-k-mirror="l_name">{{ $vendor->l_name }}</bdi></b><span dir="auto">{{ $vendor->shop?->name }}</span></p>
+                        <p><b><bdi><span data-k-mirror="f_name">{{ $vendor->f_name }}</span> <span data-k-mirror="l_name">{{ $vendor->l_name }}</span></bdi></b><span dir="auto">{{ $vendor->shop?->name }}</span></p>
                         <p class="k-mycard__reach"><bdi dir="ltr" data-k-mirror="phone"></bdi><bdi dir="ltr" data-k-mirror="email"></bdi></p>
                     </div>
                 </div>

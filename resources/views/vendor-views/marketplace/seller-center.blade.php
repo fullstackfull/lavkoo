@@ -64,9 +64,7 @@
                     @endforeach
                     @if (!$account)<p class="k-house__state">{{ translate('no_earnings_yet') }}</p>@endif
                     <dl>
-                        @foreach ($account as $code => $held)
-                            <div><dt>{{ translate('pending') }}</dt><dd class="k-num">{{ accountMoney((string) $code, $held['pending']) }}</dd></div>
-                        @endforeach
+                        @if ($account)<div><dt>{{ translate('pending') }}</dt><dd>@foreach ($account as $code => $held)<span class="k-num">{{ accountMoney((string) $code, $held['pending']) }}</span>@endforeach</dd></div>@endif
                         @if ($whereTheLastOneIs)<div><dt>{{ translate('last_payout') }}</dt><dd>{{ $whereTheLastOneIs }}</dd></div>@endif
                     </dl>
                     <a class="k-house__go" href="{{ route('vendor.business-settings.payouts.index') }}">{{ translate('payouts') }}</a>
