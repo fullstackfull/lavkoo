@@ -46,7 +46,7 @@ class WhatBrokeAndWhereARequestWentIsToldTest extends TestCase
     {
         $this->assertSame(InWords::took(milliseconds: 300), InWords::lasting(seconds: .3));
         $this->assertSame(countOf(of: 'second', count: 0), InWords::lasting(seconds: 0));
-        $this->assertSame(countOf(of: 'second', count: 1), InWords::lasting(seconds: 1.2));
+        $this->assertSame(InWords::counted(of: 'second', count: 1), InWords::lasting(seconds: 1.2));
     }
 
     public function test_a_moment_of_a_request_stands_at_its_share_of_the_way(): void
