@@ -45,6 +45,7 @@ class ProductReportController extends Controller
         $sorting = $this->orderOfTheProducts(request: $request);
         $wanted = $sorting->of(rows: $this->mostSoldFirst(products: $this->reports->productQuery(sellerId: $sellerId, window: $window, search: $search)));
         $products = $wanted
+            ->latest('id')
             ->paginate(Helpers::pagination_limit())
             ->appends([
                 'search' => $search,
