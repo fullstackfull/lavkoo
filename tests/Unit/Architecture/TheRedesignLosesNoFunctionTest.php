@@ -48,6 +48,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_BENCH_READS_IT = 'the part is still there under this name; what hides it and what writes in it is said on the part itself, for forms.js, and no script looks for the name any more';
 
+    private const THE_STATES_ARE_LINKS = 'the four states stand beside each other as links to the same address with ?approved=, which a script sent from a select before; the search stays with them';
+
+    private const THE_ANSWER_STANDS_ON_THE_CHEQUE = 'the same form with the same two fields stands on the page itself, beside the cheque, where a window had to be opened for it';
+
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
@@ -164,6 +168,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/vendor/partials/offcanvas/_filter-product-offcanvas.blade.php :: the whole page' => self::A_FILTER_NOTHING_OPENED,
         'resources/views/admin-views/vendor/partials/offcanvas/_withdraw-request-preview.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
+        'resources/views/admin-views/vendor/withdraw-view.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-view.blade.php :: opens #exampleModal' => self::THE_ANSWER_STANDS_ON_THE_CHEQUE,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: .withdraw-status-filter' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: data-action' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: field withdraw_status_filter' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: field {{ $key }}' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: field {{ $searchName }}' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
         'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: #discount-symbol' => self::A_WINDOW_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: #discount-update-modal' => self::A_WINDOW_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: #discount_type' => self::A_WINDOW_NOBODY_COULD_OPEN,

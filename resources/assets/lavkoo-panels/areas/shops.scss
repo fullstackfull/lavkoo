@@ -1,6 +1,9 @@
 // The shops that sell here: their fronts, their files, what they are paid and how.
 @import "../mixins";
 
+// the paper of a bank: fine lines that cross, and one thin frame
+@mixin paper { background: repeating-radial-gradient(circle at 0 130%, transparent 0 7px, var(--p-line) 7px 7.8px) , repeating-radial-gradient(circle at 100% -40%, transparent 0 9px, var(--p-line) 9px 9.8px), var(--p-pane-over); box-shadow: 0 0 0 1px var(--p-line-strong), 0 10px 22px -16px rgb(0 0 0 / .45); }
+
 // ---- the front of a shop: a sign, an awning, a window with its banner and a door with its logo. How the door stands is seen before it is read
 .k-front {
   --k-cloth: var(--p-em);
@@ -154,6 +157,42 @@ dl.k-tome__page { display: grid; align-content: center; > div { display: flex; a
 .k-reduced__what { display: flex; align-items: center; gap: 14px; min-width: 0; img { flex: none; width: 52px; height: 64px; object-fit: cover; border-radius: 26px 26px 6px 6px; box-shadow: 0 0 0 1px var(--p-line-strong); filter: brightness(var(--p-photo)); } }
 .k-reduced .k-reduced__by { padding: 4px 11px; border-radius: 4px 12px 12px 4px; background: var(--p-lamp); color: var(--p-lamp-ink); font-weight: 700; }
 
+// ---- what waits to be paid: a stack of cheques for every money
+.k-stacks { display: grid; grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); gap: 22px 26px; margin: 20px 0 32px; padding: 0; list-style: none; }
+.k-stacks__one { position: relative; max-width: 420px; padding: calc(var(--k-sheets) * 4px) 0 0; }
+.k-stacks__sheets { position: absolute; inset: 0; b { position: absolute; inset-inline: calc((var(--k-sheets) - var(--k-at)) * 4px); top: calc(var(--k-at) * 4px); height: 60px; border-radius: 7px 7px 0 0; background: var(--p-pane-over); box-shadow: 0 0 0 1px var(--p-line-strong); } }
+.k-stacks__top { position: relative; container-type: inline-size; padding: 13px 18px 12px; border-radius: 7px; @include paper; p { margin: 0; font-size: 13px; color: var(--p-text-2); } .k-stacks__sum { margin-bottom: 4px; font-size: min(25px, 158cqi / var(--k-letters)); font-weight: 400; line-height: 35px; white-space: nowrap; color: var(--p-text); } .k-stacks__none { margin-bottom: 8px; font-size: 16px; font-weight: 600; color: var(--p-text); } }
+.k-payouts__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; .k-search { flex: 1 1 220px; max-width: 400px; margin-inline-start: auto; } }
+.k-payouts__done { margin-top: 38px; .k-title { margin-bottom: 12px; } }
+
+// ---- a cheque: from whom, to whom, how much. Fine lines run through its paper
+.k-cheque { position: relative; display: grid; grid-template: "head head" auto "to to" auto "on on" auto "sign sum" auto "date sum" auto / minmax(0, 1fr) auto; gap: 5px 18px; padding: 16px 20px 14px; border-radius: 7px; font-size: 13px; color: var(--p-text-2); @include paper; p { min-width: 0; margin: 0; } }
+.k-cheque__head { grid-area: head; display: flex; justify-content: space-between; gap: 14px; margin-bottom: 5px; font-weight: 700; color: var(--p-link); bdi { letter-spacing: .02em; } .k-cheque__no { font-size: 12.5px; font-weight: 400; white-space: nowrap; color: var(--p-muted); b { color: var(--p-text-2); } } }
+.k-cheque__to, .k-cheque__on { display: flex; align-items: baseline; gap: 10px; > span { flex: none; color: var(--p-muted); } > :last-child { flex: 1; min-width: 0; padding-bottom: 3px; border-bottom: 1px solid var(--p-line-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--p-text); } }
+.k-cheque__to { grid-area: to; b { font-size: 17px; font-weight: 600; } }
+.k-cheque__on { grid-area: on; align-self: end; }
+.k-cheque__sum { grid-area: sum; align-self: end; padding: 5px 13px; border: 1.5px solid var(--p-link); border-radius: 4px; background: var(--p-pane-over); font-size: 17px; font-weight: 700; white-space: nowrap; color: var(--p-text); }
+.k-cheque__date { grid-area: date; align-self: end; font-size: 12.5px; time { white-space: nowrap; } }
+.k-cheque__sign { grid-area: sign; align-self: end; margin-top: 8px; font-weight: 600; line-height: 1.4; color: var(--p-text); }
+.k-cheque__stamp { display: inline-block; margin: 0 6px 5px; padding: 1px 14px; border: 2px solid currentColor; border-radius: 5px; font-size: 15px; font-weight: 800; rotate: -5deg; color: var(--p-em); .is-refused & { color: var(--p-bad); } }
+.k-cheque.is-large { grid-template: "head head" auto "to to" auto "on sum" auto "date sign" 1fr / minmax(0, 1fr) auto; min-height: 296px; padding: 30px 36px 26px; gap: 16px 32px; font-size: 14.5px; .k-cheque__head { font-size: 18px; } .k-cheque__no { font-size: 14px; } .k-cheque__to b { font-size: clamp(22px, 2.3vw, 30px); } .k-cheque__on bdi { font-size: 16px; } .k-cheque__sum { padding: 9px 20px; font-size: clamp(22px, 2.3vw, 30px); } .k-cheque__sign { min-width: 200px; max-width: 280px; min-height: 30px; border-bottom: 1px solid var(--p-line-strong); font-size: 15px; font-weight: 400; text-align: center; &:has(.k-cheque__stamp) { overflow: visible; } } .k-cheque__stamp { padding: 3px 22px; font-size: 22px; } }
+
+// ---- whoever asked first stands first; the sand beside a cheque shows how much longer it waits than the others
+.k-cheques { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px 24px; margin: 14px 0 0; padding: 0; list-style: none; }
+.k-cheques__one { position: relative; .k-cheque { transition: translate var(--p-base) var(--p-ease), box-shadow var(--p-base); } &:hover .k-cheque { translate: 0 -4px; } }
+.k-cheques__wait { position: relative; display: flex; align-items: center; gap: 6px; margin: 0 4px 7px; padding-bottom: 6px; font-size: 13.5px; font-weight: 600; color: var(--p-accent-text); &::before, &::after { content: ""; position: absolute; bottom: 0; inset-inline-start: 0; height: 3px; border-radius: 2px; } &::before { width: 100%; background: var(--p-fill-2); } &::after { width: calc(6px + (100% - 6px) * var(--k-waited)); background: var(--p-sand); } }
+.k-cheques__open { position: absolute; inset: 0; border-radius: 7px; &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 4px; } }
+
+// ---- the cheque with its stub, on which the platform answers
+.k-chequebook { display: grid; grid-template-columns: minmax(0, 1fr) 356px; align-items: stretch; max-width: 1200px; margin-top: 24px; .k-cheque { border-start-end-radius: 0; border-end-end-radius: 0; } }
+.k-counterfoil { position: relative; display: grid; align-content: start; gap: 14px; padding: 26px 28px 22px; border-radius: 0 7px 7px 0; @include paper; [dir="rtl"] & { border-radius: 7px 0 0 7px; } &::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -1px; border-inline-start: 2.5px dotted var(--p-shade); } form { display: grid; gap: 9px; } .k-btn { justify-self: start; margin-top: 6px; } .k-quiet { margin: 0; font-size: 12.5px; } }
+.k-counterfoil__name { margin: 0; font-size: 17px; font-weight: 700; }
+.k-counterfoil__ways { display: grid; gap: 4px; margin-inline: -10px; label { position: relative; display: grid; gap: 1px; margin: 0; padding: 9px 42px 9px 10px; border-radius: 8px; cursor: pointer; [dir="rtl"] & { padding: 9px 10px 9px 42px; } &:hover { background: var(--p-fill-2); } &:has(:checked) { background: var(--p-ok-soft); } &.is-no:has(:checked) { background: var(--p-bad-soft); } } .form-check-input { position: absolute; top: 12px; inset-inline-end: 12px; margin: 0; } b { font-size: 15px; font-weight: 600; } small { font-size: 12.5px; line-height: 1.55; color: var(--p-muted); } }
+.k-counterfoil__note { margin: 8px 0 0; font-size: 13.5px; font-weight: 500; }
+.k-counterfoil__told { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: 600; }
+.k-counterfoil__said { display: grid; gap: 14px; margin: 0; dt { font-size: 13px; font-weight: 400; color: var(--p-muted); } dd { margin: 0; line-height: 1.7; } }
+.k-payee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 56px; max-width: 1200px; margin-top: 44px; dl { display: grid; margin: 12px 0 0; } dl > div { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--p-line); } dt { font-size: 13.5px; font-weight: 400; color: var(--p-muted); } dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; text-align: start; } }
+
 @media (max-width: 767px) {
   .k-street { grid-template-columns: minmax(0, 1fr); row-gap: 30px; }
   .k-street__shop .k-round { width: 44px; height: 44px; }
@@ -176,6 +215,14 @@ dl.k-tome__page { display: grid; align-content: center; > div { display: flex; a
   .k-tome__marks { padding-inline: 12px; }
   .k-tome__pages { grid-template-columns: minmax(0, 1fr); &::after { inset-inline: 0; inset-block: 50% auto; width: auto; height: 34px; margin: -17px 0 0; background: linear-gradient(transparent, rgb(0 0 0 / .12) 50%, transparent); } }
   .k-tome__page { padding: 22px 20px 26px; p { font-size: 32px; } }
+  .k-cheques { grid-template-columns: minmax(0, 1fr); }
+  .k-chequebook { grid-template-columns: minmax(0, 1fr); .k-cheque { border-radius: 7px 7px 0 0; } }
+  .k-counterfoil { border-radius: 0 0 7px 7px; [dir="rtl"] & { border-radius: 0 0 7px 7px; } &::before { inset: -1px 0 auto; border-inline-start: 0; border-top: 2.5px dotted var(--p-shade); } }
+  .k-stacks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .k-stacks__top { padding: 9px 12px; p { font-size: 12px; } }
+  .k-cheque.is-large { grid-template: "head head" auto "to to" auto "on on" auto "sum sum" auto "date sign" auto / minmax(0, 1fr) auto; min-height: 0; padding: 20px; gap: 14px; .k-cheque__to { display: block; b { display: block; margin-top: 3px; white-space: normal; } } .k-cheque__sum { justify-self: start; font-size: 25px; } .k-cheque__sign { min-width: 110px; } }
+  .k-payee { grid-template-columns: minmax(0, 1fr); dl > div { grid-template-columns: 116px minmax(0, 1fr); } }
+  .k-payouts__ask .k-search { order: 3; flex-basis: 100%; max-width: none; }
   .k-sales :is(.k-cell--grows, .k-sales__way) { width: auto; }
   .k-sales .k-cell--taken { width: auto; dl { width: 100%; } }
   .k-rule { grid-template-columns: minmax(0, 1fr); padding: 26px 2px; > i { justify-self: start; } }

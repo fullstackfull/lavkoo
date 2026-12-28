@@ -178,24 +178,26 @@
         "kind": "page",
         "address": "/admin/vendors/withdraw-view/2/2",
         "seen by": "the head office",
-        "windows": [
-            "exampleModal"
-        ],
         "forms": [
             "admin.vendors.withdraw_status"
         ],
-        "fields": 2,
-        "old look": 12,
-        "state": "waits"
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One payout is a cheque: from, to, sum and account, with its counterfoil on which the platform answers; below it the account in full and who asks."
     },
     "resources/views/admin-views/vendor/withdraw.blade.php": {
         "name": "Withdraw Request",
         "kind": "page",
         "address": "/admin/vendors/withdraw-list",
         "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
         "tables": 1,
         "fields": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What waits to be paid lies in stacks of cheques, one per currency; under them every request as a cheque, the one that waits longest first, and what is already decided as a quiet list."
     }
 }

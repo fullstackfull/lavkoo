@@ -164,9 +164,9 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->aSaleIsSettled(orderId: 501, currency: null);
         $this->theWalletHolds(total: 1234.567, pending: 50.5);
         $this->insertRequest(id: 71, sellerId: self::TILL_SELLER, amount: 50.5, approved: 0);
-        $asEver = static fn (float $amount): string => setCurrencySymbol(
+        $asEver = static fn (float $amount): string => str_replace("\u{00A0}", '', setCurrencySymbol(
             amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode(type: 'default'),
-        );
+        ));
 
         $withdrawals = $this->vendorPage('vendor.business-settings.withdraw.index');
         $this->assertStringContainsString($asEver(1234.567) . ' Current Balance', $withdrawals);
@@ -411,7 +411,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->insertRequest(id: 71, sellerId: self::TILL_SELLER, amount: 500, approved: 0);
         DB::table('withdraw_requests')->update(['created_at' => now()->subMonths(2), 'updated_at' => now()->subMonths(2)]);
         $this->aSaleIsSettled(orderId: 502, currency: 'KWD', on: now()->subDay());
-        $asAsked = setCurrencySymbol(amount: usdToDefaultCurrency(amount: 500), currencyCode: getCurrencyCode(type: 'default'));
+        $asAsked = str_replace("\u{00A0}", '', setCurrencySymbol(amount: usdToDefaultCurrency(amount: 500), currencyCode: getCurrencyCode(type: 'default')));
 
         foreach (['before the decision', 'after it'] as $when) {
             foreach ([
@@ -613,6 +613,6 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
     private function textOf(string $html): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html))));
+        return trim((string) preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", '', html_entity_decode(strip_tags($html)))));
     }
 }

@@ -32,6 +32,7 @@ use App\Services\Storefront\MarketOfASettingsRow;
 use App\Services\Reports\ReportWindow;
 use App\Services\Vendor\MarketsOfTheShops;
 use App\Services\Vendor\ShopsByTheirDoor;
+use App\Services\Vendor\WhoWaitsForMoney;
 use App\Services\VendorService;
 use App\Services\Staff\PickerChoices;
 use App\Exports\VendorListExport;
@@ -744,10 +745,10 @@ class VendorController extends BaseController
         return back();
     }
 
-    public function getWithdrawListView(Request $request): View
+    public function getWithdrawListView(Request $request, WhoWaitsForMoney $whoWaits): View
     {
         $withdrawRequests = $this->withdrawRequestRepo->getListWhereNull(
-            orderBy: ['id' => 'desc'],
+            orderBy: ['whoever_waits_longest' => 'asc'],
             searchValue: requestString('searchValue') ?: null,
             filters: ['approved' => $request['approved']],
             nullFilters: ['delivery_man_id'],
@@ -756,6 +757,7 @@ class VendorController extends BaseController
         );
         return view('admin-views.vendor.withdraw', [
             'withdrawRequests' => $withdrawRequests,
+            'stacks' => $whoWaits->stacks(),
             'requestMoney' => $this->countedIn->theRequests(requests: $withdrawRequests),
         ]);
     }
@@ -772,9 +774,9 @@ class VendorController extends BaseController
 
         $requestMoney = $this->countedIn->theRequests(requests: $withdrawRequests);
         $withdrawRequests->map(function ($query) use ($requestMoney) {
-            $query->shop_name = isset($query->seller) ? $query->seller->shop->name : '';
-            $query->shop_phone = isset($query->seller) ? $query->seller->shop->contact : '';
-            $query->shop_address = isset($query->seller) ? $query->seller->shop->address : '';
+            $query->shop_name = $query->seller?->shop?->name ?? '';
+            $query->shop_phone = $query->seller?->shop?->contact ?? '';
+            $query->shop_address = $query->seller?->shop?->address ?? '';
             $query->shop_email = isset($query->seller) ? $query->seller->email : '';
             $query->withdrawal_amount = $requestMoney[$query->id]->written(amount: $query->amount);
             $query->status = $query->approved == 0 ? 'Pending' : ($query->approved == 1 ? 'Approved' : 'Denied');
