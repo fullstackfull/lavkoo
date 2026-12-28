@@ -60,6 +60,9 @@ if (!document.getElementById('ql-table-custom-styles')) {
     document.head.appendChild(tableStyleInjected);
 }
 
+// What the windows of the editor say, in the language of the page where the page knows it.
+const saidByTheEditor = (sentence) => (window.inTheirWords ? window.inTheirWords(sentence) : sentence);
+
 $(document).ready(function () {
 
     $('.quill-editor').each(function (index) {
@@ -98,7 +101,7 @@ $(document).ready(function () {
                         'delete-column': function() { this.quill.getModule('table').deleteColumn(); },
                         'delete-table': function() { this.quill.getModule('table').deleteTable(); },
                         image: function () {
-                            var range = this.quill.getSelection();
+                            var range = this.quill.getSelection(true);
                             var input = document.createElement('input');
                             input.setAttribute('type', 'file');
                             input.setAttribute('accept', 'image/*');
@@ -117,7 +120,7 @@ $(document).ready(function () {
                             };
                         },
                         video: function () {
-                            var range = this.quill.getSelection();
+                            var range = this.quill.getSelection(true);
                             openVideoModal(range.index, this.quill);
                         }
                     }
@@ -151,10 +154,10 @@ $(document).ready(function () {
         var modalHTML = `
             <div class="alt-text-modal-overlay">
                 <div class="alt-text-modal">
-                    <h2>Enter Alt Text for the ${type === 'image' ? 'Image' : 'Video'}</h2>
-                    <input type="text" id="alt-text-input" placeholder="Enter alt text...">
-                    <button id="save-alt-text-btn">Save</button>
-                    <button id="cancel-alt-text-btn">Cancel</button>
+                    <h2>${saidByTheEditor('What is to be seen there?')}</h2>
+                    <input type="text" id="alt-text-input" aria-label="${saidByTheEditor('What is to be seen there?')}">
+                    <button type="button" id="save-alt-text-btn">${saidByTheEditor('Put it in')}</button>
+                    <button type="button" id="cancel-alt-text-btn">${saidByTheEditor('Cancel')}</button>
                 </div>
             </div>
         `;
@@ -199,10 +202,10 @@ $(document).ready(function () {
         var modalHTML = `
             <div class="video-url-modal-overlay">
                 <div class="video-url-modal">
-                    <h2>Enter YouTube Video URL</h2>
-                    <input type="text" id="video-url-input" placeholder="Enter YouTube URL...">
-                    <button id="save-video-url-btn">Save</button>
-                    <button id="cancel-video-url-btn">Cancel</button>
+                    <h2>${saidByTheEditor('The address of the film on YouTube')}</h2>
+                    <input type="text" id="video-url-input" dir="ltr" placeholder="https://www.youtube.com/watch?v=…" aria-label="${saidByTheEditor('The address of the film on YouTube')}">
+                    <button type="button" id="save-video-url-btn">${saidByTheEditor('Put it in')}</button>
+                    <button type="button" id="cancel-video-url-btn">${saidByTheEditor('Cancel')}</button>
                 </div>
             </div>
         `;
@@ -220,7 +223,9 @@ $(document).ready(function () {
                 // Insert the video into the Quill editor
                 quill.insertEmbed(index, 'customVideo', iframeElement, Quill.sources.USER);
             } else {
-                alert('Invalid YouTube URL');
+                $('#video-url-input').attr('aria-invalid', 'true').trigger('focus');
+                window.toastMagic?.error(saidByTheEditor('This is no address of a film on YouTube.'));
+                return;
             }
             closeVideoModal();
         });
