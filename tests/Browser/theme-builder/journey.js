@@ -3,6 +3,8 @@
  *
  *   node tests/Browser/theme-builder/journey.js [component,component]
  *   node tests/Browser/theme-builder/journey.js publish          after the components: publish, compare with the preview, restore, look at the other themes
+ *
+ * STUDIO_MARKET names another market than SA whose shop shows the published theme for a while, with a STUDIO_OUT of its own.
  */
 const { execFileSync } = require('child_process');
 const { BASE, OUT, facts, haveLookedAt, picturesAreIn, read, schema, signIn, write } = require('./lib');
@@ -363,6 +365,7 @@ const partsAt = (one, other, counts = () => true) => {
 };
 
 async function publishing(session) {
+    const SHOP = process.env.STUDIO_MARKET && process.env.STUDIO_MARKET !== 'SA' ? `${BASE}/${process.env.STUDIO_MARKET.toLowerCase()}` : BASE;
     const steps = {};
     const step = async (name, work) => { try { const answer = await work(); steps[name] = answer === true ? 'yes' : answer; } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 260)}`; await page.screenshot({ path: `${OUT}/fail-publish-${name}.png` }).catch(() => {}); } console.log(`${name}: ${steps[name]}`); };
     const need = (truth, words) => { if (!truth) throw new Error(words); return true; };
@@ -378,7 +381,7 @@ async function publishing(session) {
         return shownHome(one); };
     // Both have looked at the same products, or a section that remembers them is there for one and not for the other.
     await buyer.addCookies((await session.context.cookies()).filter(({ name }) => name === 'k_vid'));
-    const older = await visit(customer, BASE);
+    const older = await visit(customer, SHOP);
     let previewed; let published;
 
     await step('the draft is not what customers see', async () => {
@@ -398,7 +401,7 @@ async function publishing(session) {
         return need(published.length === 1 && published[0].id === world.version, `published: ${JSON.stringify(published)}`);
     });
     await step('customers see what the preview showed', async () => {
-        const now = await visit(customer, BASE);
+        const now = await visit(customer, SHOP);
         const apart = partsAt(previewed, now);
         return need(!apart, apart);
     });
@@ -409,21 +412,21 @@ async function publishing(session) {
     await step('an earlier version is restored', async () => {
         // A second version is published, so that there is an earlier one.
         const next = shop('second', world.theme);
-        const changed = await visit(customer, BASE);
+        const changed = await visit(customer, SHOP);
         need(changed.length === 1, `the second version shows ${changed.length} sections`);
         await page.goto(`${BASE}/admin/theme`, { waitUntil: 'load' });
         const form = page.locator(`form[action$="version/restore"]:has(input[name=version_id][value="${world.version}"])`);
         await form.first().evaluate((node) => node.submit()); await page.waitForLoadState('load'); await page.waitForTimeout(1500);
         const draft = shop('versions', world.theme).filter((version) => version.status === 'draft').pop();
         need(draft && draft.id > next.version, 'no draft was made of it');
-        need((await visit(customer, BASE)).length === 1, 'restoring published it by itself');
+        need((await visit(customer, SHOP)).length === 1, 'restoring published it by itself');
         await page.goto(`${BASE}/admin/theme/builder?version=${draft.id}&page=home`, { waitUntil: 'load' });
         const restored = await visit(calm, await page.getAttribute('#tb-frame', 'src'));
         const apart = partsAt(previewed, restored, (name) => /^(words|size)/.test(name));
         return need(!apart, `the restored draft: ${apart}`);
     });
     await step('the other themes are untouched', async () => { const now = shop('others', world.theme); return need(JSON.stringify(now) === JSON.stringify(world.others), `${JSON.stringify(world.others)} became ${JSON.stringify(now)}`); });
-    if (world.shown) await step('the earlier theme is shown again', async () => { shop('show', world.shown); return need(JSON.stringify(await visit(customer, BASE)) === JSON.stringify(older), 'the shop does not look as it did before the run'); });
+    if (world.shown) await step('the earlier theme is shown again', async () => { shop('show', world.shown); return need(JSON.stringify(await visit(customer, SHOP)) === JSON.stringify(older), 'the shop does not look as it did before the run'); });
     write('publish.json', steps);
 }
 

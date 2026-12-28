@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Services\Catalog\FilmOfAProduct;
 use App\Services\Catalog\UploadsAnInstallationWillTake;
 use Illuminate\Validation\Validator;
 
@@ -251,7 +252,7 @@ trait RefusesWhatBothProductFormsRefuse
     private function refuseAVideoLinkThatIsNotAYoutubeEmbed(Validator $validator): void
     {
         if ($this['video_url']) {
-            if (!str_contains($this['video_url'], 'youtube.com/embed/')) {
+            if (!is_string($this['video_url']) || FilmOfAProduct::addressOf($this['video_url']) === null) {
                 $validator->errors()->add(
                     'video_url',
                     translate('Please_provide_valid_youtube_embed_link')

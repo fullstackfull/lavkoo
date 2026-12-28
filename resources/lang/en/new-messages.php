@@ -23629,4 +23629,12 @@ return [
 	'the_most_here_is' => 'The most here is',
 	'the_fewest_letters_here' => 'The fewest letters here',
 	'this_does_not_fit_here' => 'This does not fit here',
+	'switch_it_off_and_customers_see_that_you_are_closed_and_cannot_order_until_you_open_again' => 'Switch it off and customers see that you are closed, and cannot order until you open again.',
+	'holiday_of_the_shop' => 'A holiday of the shop',
+	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'During a holiday customers see your products, but cannot order until it ends.',
+	'your_shop_opens_on_the_website_as_customers_see_it' => 'Your shop opens on the website, as customers see it.',
+	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'Change the name, the pictures, the telephone and the address there.',
+	'sync_count_unidentified' => 'Without a number to tell them by',
+	'sync_count_pages' => 'Pages read',
+	'the_address_of_the_film_is_no_youtube_film' => 'The address is not a YouTube video, so customers do not see it',
 ];

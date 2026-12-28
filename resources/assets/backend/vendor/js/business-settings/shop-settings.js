@@ -22,19 +22,19 @@ $(document).ready(function () {
             customTimeRangeEnd.val(formattedEnd).prop('readonly', false).prop('required', true);
             $('.custom-time-range-container').removeClass('opacity');
             $('.vacation-time-required').removeClass('d-none');
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         } else if (selectedOption?.toString() === 'until_change') {
             customTimeRangeStart.val('').prop('readonly', true).prop('required', false);
             customTimeRangeEnd.val('').prop('readonly', true).prop('required', false);
             $('.custom-time-range-container').addClass('opacity');
             $('.vacation-time-required').addClass('d-none');
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         } else if (selectedOption?.toString() === 'custom') {
             customTimeRangeStart.prop('readonly', false).prop('required', true);
             customTimeRangeEnd.prop('readonly', false).prop('required', true);
             $('.custom-time-range-container').removeClass('opacity');
             $('.vacation-time-required').removeClass('d-none');
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         }
     }
 
@@ -45,12 +45,12 @@ $(document).ready(function () {
             // A beginning that is chosen first may lie behind the end that stood there: the end follows it, a day later.
             end = new Date(start.getTime() + 86400000 - start.getTimezoneOffset() * 60000);
             customTimeRangeEnd.val(end.toISOString().slice(0, 16));
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         } else if (start > end) {
-            dateErrorSection.show();
+            dateErrorSection.prop('hidden', false);
             customTimeRangeEnd.val('');
         } else {
-            dateErrorSection.hide();
+            dateErrorSection.prop('hidden', true);
         }
     }
 

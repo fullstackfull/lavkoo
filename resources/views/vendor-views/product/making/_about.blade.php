@@ -1,3 +1,4 @@
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
 {{-- What it is: a thing or a file, what is said of it, where it stands in the shop, and the words it is found by. --}}
 @php
     $product ??= null;
@@ -35,9 +36,9 @@
                     <x-k.field :label="count($languages) > 1 ? translate('description') . ' (' . $called . ')' : translate('description')" :for="$code . '_description'" :required="$isTheFirst">
                         <x-slot:beside><x-k.writes class="auto_fill_description" id="description-{{ $code }}-action-btn" :asks="route('vendor.product.description-auto-fill')" :lang="$code" :item="['description' => $details]" /></x-slot:beside>
                         <div class="outline-wrapper" id="editor-container-{{ $code }}">
-                            <div id="description-{{ $code }}-editor" class="quill-editor editor-min-h-80">{!! $details !!}</div>
+                            <div id="description-{{ $code }}-editor" class="quill-editor editor-min-h-80">{!! HtmlSanitizer::ofAnEditor($details) !!}</div>
                             <textarea name="description[]" id="description-{{ $code }}" class="{{ $isTheFirst ? 'product-description-default-language' : '' }}"
-                                      data-required-msg="{{ translate('Description_field_is_required') }}" {{ $product ? 'required' : '' }}>{!! $details !!}</textarea>
+                                      data-required-msg="{{ translate('Description_field_is_required') }}" {{ $product ? 'required' : '' }}>{{ HtmlSanitizer::ofAnEditor($details) }}</textarea>
                         </div>
                     </x-k.field>
                 </div>

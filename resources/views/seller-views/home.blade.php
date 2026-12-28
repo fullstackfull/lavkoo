@@ -172,16 +172,23 @@
                         @include('seller-views.partials._not-answered', ['words' => translate('the_balance_service_did_not_answer')])
                     @else
                         @foreach ($balances ?: [$currency => []] as $code => $held)
+                            @php
+                                $held += ['pending' => 0.0, 'available' => 0.0, 'reserved' => 0.0, 'paid' => 0.0, 'withdrawable' => 0.0, 'balance' => 0.0];
+                                $rows = \App\Services\Marketplace\VendorLedger::rowsOf(held: $held);
+                            @endphp
                             <div class="k-purse__one">
-                                @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $held['available'] ?? 0, 'held' => $held['pending'] ?? 0, 'away' => abs($held['reserved'] ?? 0)])
+                                @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $rows['available'] + min(0, $held['reserved']), 'held' => $held['pending'], 'away' => abs($held['reserved'])])
                                 <div class="k-purse__said">
                                     <h2>{{ translate('vendor_Wallet') }} ({{ $code }})</h2>
-                                    <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, $held['withdrawable'] ?? 0) }}</b> <span>{{ ($held['withdrawable'] ?? 0) < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
+                                    <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, $held['withdrawable']) }}</b> <span>{{ $held['withdrawable'] < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
                                     <dl>
-                                        <div class="is-free"><dt>{{ translate('available') }}</dt><dd class="k-num">{{ accountMoney($code, $held['available'] ?? 0) }}</dd></div>
-                                        <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending'] ?? 0) }}</dd></div>
-                                        <div class="is-away"><dt>{{ translate('reserved_for_payouts') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['reserved'] ?? 0)) }}</dd></div>
-                                        <div class="is-paid"><dt>{{ translate('paid_out') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['paid'] ?? 0)) }}</dd></div>
+                                        <div class="is-free"><dt>{{ translate('the_return_period_is_over') }}</dt><dd class="k-num">{{ accountMoney($code, $rows['available']) }}</dd></div>
+                                        @if ($rows['settling'] > 0)
+                                            <div class="is-within"><dt>{{ translate('in_a_settlement_being_prepared') }}</dt><dd class="k-num">{{ accountMoney($code, $rows['settling']) }}</dd></div>
+                                        @endif
+                                        <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending']) }}</dd></div>
+                                        <div class="is-away"><dt>{{ translate('reserved_for_payouts') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['reserved'])) }}</dd></div>
+                                        <div class="is-paid"><dt>{{ translate('paid_out') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['paid'])) }}</dd></div>
                                     </dl>
                                 </div>
                             </div>

@@ -10,6 +10,8 @@ use App\Http\Middleware\MonitorRequest;
 use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
+use App\Models\PurchaseOrder;
+use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -273,6 +275,37 @@ class StaffMarketplaceStockScreensTest extends TestCase
         $this->get('/admin/marketplace/purchase-orders/3')->assertNotFound('the mixed order: one line is not theirs');
         $this->get('/admin/marketplace/purchase-orders/4')->assertNotFound('an order that buys nothing from the catalogue belongs to no market');
         $this->get('/admin/marketplace/purchase-orders/999')->assertNotFound();
+    }
+
+    /** The list leads to what opens: an order the employee is refused at its own address is not on it either. */
+    public function test_the_list_of_purchase_orders_holds_only_those_the_employee_may_open(): void
+    {
+        $listed = null;
+        View::composer('admin-views.marketplace.purchase-orders', static function (ViewContract $view) use (&$listed): void {
+            $listed = $view->getData()['orders']->pluck('id')->sort()->values()->all();
+        });
+
+        $this->asKuwaitStockHand()->get('/admin/marketplace/purchase-orders');
+        $this->assertSame([1], $listed);
+
+        $this->signInAsStaff(adminId: 1)->get('/admin/marketplace/purchase-orders');
+        $this->assertSame([1, 2, 3, 4], $listed);
+    }
+
+    /** The suppliers are the platform's and everybody reads them; what is on its way from them is told as the employee's own lists tell it. */
+    public function test_the_goods_on_their_way_from_a_supplier_are_those_of_the_employees_products(): void
+    {
+        DB::table('purchase_orders')->update(['status' => PurchaseOrder::STATUS_ORDERED]);
+        $products = null;
+        View::composer('admin-views.marketplace.suppliers', static function (ViewContract $view) use (&$products): void {
+            $products = collect($view->getData()['coming'])->pluck('products')->flatten()->unique()->sort()->values()->all();
+        });
+
+        $this->asKuwaitStockHand()->get('/admin/marketplace/suppliers');
+        $this->assertSame([2], $products);
+
+        $this->signInAsStaff(adminId: 1)->get('/admin/marketplace/suppliers');
+        $this->assertSame([1, 2], $products);
     }
 
     public function test_placing_receiving_or_cancelling_another_markets_purchase_order_is_refused(): void

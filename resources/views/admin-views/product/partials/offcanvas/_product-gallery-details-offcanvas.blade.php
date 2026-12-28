@@ -1,3 +1,4 @@
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
 {{-- One product of the wall, read before it is taken as the pattern of a new one. --}}
 @php
     use App\Services\Storefront\StorefrontChoice;
@@ -32,7 +33,7 @@
         @if ($market = $marketOf($product))<span class="k-land k-pattern__land"><x-k.flag :market="$market" size="20" /> {{ StorefrontChoice::nameOf(country: $market) }}</span>@endif
 
         @if (trim(strip_tags((string) $product['details'])) !== '')
-            <details class="k-pattern__words"><summary>{{ translate('description') }} <x-k.icon name="chevron-down" :size="16" /></summary><div class="rich-editor-html-content" dir="auto">{!! $product['details'] !!}</div></details>
+            <details class="k-pattern__words"><summary>{{ translate('description') }} <x-k.icon name="chevron-down" :size="16" /></summary><div class="rich-editor-html-content" dir="auto">{!! HtmlSanitizer::ofAnEditor($product['details']) !!}</div></details>
         @endif
 
         <x-k.facts lines>

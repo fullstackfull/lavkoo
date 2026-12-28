@@ -20067,4 +20067,12 @@ return [
 	'the_most_here_is' => 'Lo máximo aquí es',
 	'the_fewest_letters_here' => 'El mínimo de letras aquí',
 	'this_does_not_fit_here' => 'Esto no encaja aquí',
+	'switch_it_off_and_customers_see_that_you_are_closed_and_cannot_order_until_you_open_again' => 'Si lo apagas, los clientes ven que tu tienda está cerrada y no pueden pedir hasta que la abras de nuevo.',
+	'holiday_of_the_shop' => 'Vacaciones de la tienda',
+	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'Durante las vacaciones los clientes ven tus productos, pero no pueden pedir hasta que terminen.',
+	'your_shop_opens_on_the_website_as_customers_see_it' => 'Tu tienda se abre en el sitio web tal como la ven los clientes.',
+	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'Cambia allí el nombre, las imágenes, el teléfono y la dirección.',
+	'sync_count_unidentified' => 'Sin número que las identifique',
+	'sync_count_pages' => 'Páginas leídas',
+	'the_address_of_the_film_is_no_youtube_film' => 'La dirección no es un vídeo de YouTube, por eso los clientes no la ven',
 ];
