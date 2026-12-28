@@ -45,7 +45,7 @@
         <div class="v2-dropdown">
             <button class="v2-avatar-wrap" type="button" data-v2-dropdown-toggle data-v2-tooltip="{{ translate('account') }}" aria-label="{{ translate('account') }} {{ $scName }}">
                 <span class="v2-avatar"><img src="{{ getStorageImages(path: $scStaff ? '' : ($scSeller->image_full_url ?? ''), type: 'backend-profile') }}" alt=""></span>
-                <span class="v2-profile-inline" aria-hidden="true"><span class="v2-profile-inline-name">{{ $scStaff?->name ?? $scSeller->f_name ?? '' }}</span><span class="v2-profile-inline-role">{{ $scRoleLabel ?? translate('owner') }}</span></span>
+                <span class="v2-profile-inline" aria-hidden="true"><span class="v2-profile-inline-name" dir="auto">{{ $scStaff?->name ?? $scSeller->f_name ?? '' }}</span><span class="v2-profile-inline-role">{{ $scRoleLabel ?? translate('owner') }}</span></span>
                 <span class="v2-avatar-caret" aria-hidden="true"><x-k.icon name="chevron-down" :size="12" /></span>
             </button>
             <div class="v2-dropdown-menu k-account">

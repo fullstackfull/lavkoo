@@ -81,17 +81,17 @@
         form.addEventListener('click', (event) => {
             if (!event.target.closest('.form-submit, .form-alert, [type="submit"]')) return;
             const fields = [...form.elements].filter((field) => field.name || field.type === 'tel');
-            fields.forEach((field) => field.removeAttribute('aria-invalid'));
+            fields.forEach(panels.quiet);
             const wrong = fields.filter((field) => wrongOf(field));
             if (!wrong.length) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            wrong.forEach((field) => field.setAttribute('aria-invalid', 'true'));
+            const isTold = wrong.map((field) => panels.tell(field, field.validity.valueMissing ? panels.whatIsWrong(field) : wrongOf(field)));
             wrong[0].closest('.k-field')?.scrollIntoView({ block: 'center' });
             wrong[0].focus({ preventScroll: true });
-            window.toastMagic.error(wrongOf(wrong[0]));
+            if (!isTold[0]) window.toastMagic.error(wrongOf(wrong[0]));
         }, true);
-        form.addEventListener('input', ({ target }) => wrongOf(target) || target.removeAttribute('aria-invalid'));
+        form.addEventListener('input', ({ target }) => wrongOf(target) || panels.quiet(target));
     });
 
     // ---- the rights of a role: a door brings some of them with it, and the plate beside the form follows every tick

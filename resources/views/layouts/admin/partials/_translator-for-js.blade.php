@@ -80,7 +80,7 @@
 
 <span id="get-product-stock-limit-title" data-title="{{ translate('warning') }}"></span>
 <span id="get-product-stock-limit-image" data-warning-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/warning-2.png') }}"></span>
-<span id="get-product-stock-limit-message" data-message-for-multiple="{{ translate('there_is_not_enough_quantity_on_stock') . ' . ' . translate('please_check_products_in_limited_stock') . '.' }}"
+<span id="get-product-stock-limit-message" data-message-for-multiple="{{ translate('there_is_not_enough_quantity_on_stock') . '. ' . translate('please_check_products_in_limited_stock') . '.' }}"
       data-message-for-three-plus-product="{{ translate('_more_products_have_low_stock') }}"
       data-message-for-one-product="{{ translate('this_product_is_low_on_stock') }}">
         </span>

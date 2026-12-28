@@ -212,7 +212,7 @@
                     <span class="v2-avatar-status" aria-hidden="true"></span>
                 </span>
                 <span class="v2-profile-inline" aria-hidden="true">
-                    <span class="v2-profile-inline-name">{{ auth('admin')->user()->name }}</span>
+                    <span class="v2-profile-inline-name" dir="auto">{{ auth('admin')->user()->name }}</span>
                     <span class="v2-profile-inline-role">{{ ucwords(auth('admin')->user()?->role?->name ?? '') }}</span>
                 </span>
                 <span class="v2-avatar-caret" aria-hidden="true">
