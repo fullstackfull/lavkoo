@@ -3,57 +3,46 @@
 @section('title', translate('reconciliation'))
 
 @section('content')
+    <x-k.area name="trade" />
     <div class="content container-fluid">
-        <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div>
-                <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-balance-scale-right"></i> {{ translate('financial_reconciliation') }}</h1>
-                <p class="mb-0 fs-12">{{ translate('integrity_checks_over_the_ledger_commissions_and_settlements') }}.</p>
-            </div>
-            <span class="k-badge k-badge--{{ $clean ? 'success' : 'danger' }} fs-14 px-3 py-2">
-                {{ $clean ? translate('all_reconciled') : translate('discrepancies_found') }}
-            </span>
-        </div>
+        <x-k.page-header :title="translate('financial_reconciliation')" :subtitle="translate('worked_out_now_and_nothing_is_written')" />
 
-        @foreach ($results as $r)
-            @php($ok = empty($r['discrepancies']))
-            <div class="card mb-3">
-                <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <div>
-                        <span class="k-badge k-badge--{{ $ok ? 'success' : 'danger' }} me-2">{{ $ok ? '✓' : '!' }}</span>
-                        <strong>{{ translate($r['label']) }}</strong>
-                        <span class="fs-11 text-muted">— {{ translate($r['scope']) }}</span>
+        <div class="k-books">
+            <header class="k-books__head">
+                <span>{{ translate('what_it_should_be') }}</span>
+                <x-k.scene :name="$clean ? 'rings_link' : 'rings_apart'" height="96" />
+                <span>{{ translate('what_the_books_say') }}</span>
+                <h2>{{ $clean ? translate('the_two_columns_say_the_same') : translate('the_two_columns_do_not_say_the_same') }}</h2>
+            </header>
+
+            @foreach ($pairs as $pair)
+                <section class="k-pair {{ $pair['differences'] === [] ? 'is-one' : 'is-two' }}">
+                    <h3><span>{{ translateIfKnown($pair['sides'][0]) }}</span></h3>
+                    <div class="k-pair__knot">
+                        <svg viewBox="0 0 64 34" width="64" height="34" aria-hidden="true"><circle cx="{{ $pair['differences'] === [] ? 25 : 16 }}" cy="17" r="13" /><circle cx="{{ $pair['differences'] === [] ? 39 : 48 }}" cy="17" r="13" /></svg>
+                        <b>{{ $pair['differences'] === [] ? translate('all_reconciled') : translate('discrepancies_found') }}</b>
+                        <small>{{ translate('looked_at') }} <span class="k-num">{{ $pair['checked'] }}</span></small>
                     </div>
-                    <span class="fs-12 text-muted">{{ $r['checked'] }} {{ translate('checked') }}</span>
-                </div>
-                @unless ($ok)
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead><tr>
-                                    <th>{{ translate('reference') }}</th>
-                                    <th class="text-end">{{ translate('expected') }}</th>
-                                    <th class="text-end">{{ translate('actual') }}</th>
-                                    <th class="text-end">{{ translate('delta') }}</th>
-                                </tr></thead>
-                                <tbody>
-                                @foreach ($r['discrepancies'] as $d)
-                                    <tr>
-                                        <td>{{ $d['ref'] }}</td>
-                                        <td class="text-end">{{ $d['expected'] }}</td>
-                                        <td class="text-end">{{ $d['actual'] }}</td>
-                                        <td class="text-end text-danger fw-bold">{{ $d['delta'] > 0 ? '+' : '' }}{{ $d['delta'] }}</td>
-                                    </tr>
-                                @endforeach
-                                </tbody>
-                            </table>
+                    <h3><span>{{ translateIfKnown($pair['sides'][1]) }}</span></h3>
+                    @foreach ($pair['differences'] as $find)
+                        @php
+                            $written = fn ($figure): string => $find['currency'] ? amountWithCode($figure, $find['currency']) : (string) $figure;
+                        @endphp
+                        <div class="k-pair__find">
+                            @if ($find['whose'])
+                                <p class="k-pair__whose">
+                                    @if ($find['address'])<a href="{{ $find['address'] }}"><bdi>{{ $find['whose'] }}</bdi></a>@else<bdi>{{ $find['whose'] }}</bdi>@endif
+                                    @if ($find['counts_entries'])<small>{{ translate('number_of_entries') }}</small>@endif
+                                    @if ($find['company'])<small>{{ translate('company') }} <span class="k-num">{{ $find['company'] }}</span></small>@endif
+                                </p>
+                            @endif
+                            <b class="k-num"><small>{{ translate('expected') }}</small>{{ $written($find['expected']) }}</b>
+                            <span class="k-pair__gap"><small>{{ translate('between_them') }}</small><span class="k-num">{{ $find['delta'] > 0 ? '+' : '' }}{{ $written($find['delta']) }}</span></span>
+                            <b class="k-num"><small>{{ translate('actual') }}</small>{{ $written($find['actual']) }}</b>
                         </div>
-                    </div>
-                @else
-                    <div class="card-body py-2"><span class="fs-12 text-success">{{ translate('no_discrepancies') }}</span></div>
-                @endunless
-            </div>
-        @endforeach
-
-        <p class="fs-12 text-muted">{{ translate('this_report_is_read_only_and_computes_live_it_writes_nothing') }}.</p>
+                    @endforeach
+                </section>
+            @endforeach
+        </div>
     </div>
 @endsection

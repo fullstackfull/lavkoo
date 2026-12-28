@@ -99,6 +99,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Marketplace/PayoutDestinations.php' => 'which account the money of a country is paid into: the company that pays stands in a country, whichever of its shops the sale was made in',
         'app/Services/Marketplace/PayoutService.php' => 'the country whose company owes a seller a balance; a shop key a grant names is turned into its country first',
         'app/Services/Marketplace/SellerMarketConfig.php' => 'the seller app writes addresses and numbers with the country code; the shop is `market`',
+        'app/Services/Marketplace/ThreadsOfPayment.php' => 'a rule may name the country an order goes to, and what is sold in a shop is sent inside the country it stands in',
         'app/Services/Marketplace/VendorWithdrawalMethod.php' => 'a withdrawal is sent by the company of the country that owes it',
         'app/Services/Markets/MarketConfirmations.php' => 'cash and transfers are collected in a country, for every shop of it',
         'app/Services/Markets/MarketRegisterWriter.php' => 'a country whose own shop is retired has no second shop left standing in it',
