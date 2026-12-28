@@ -1,4 +1,4 @@
-{{-- Every line of what it cost, the sum, and how it was paid, on one paper. What is zero is not printed. --}}
+{{-- Every line of what it cost, the sum, and how it was paid, on one paper. What is zero is not printed. `isLookedUp`: read by somebody who is not signed in, so nothing can be done here. --}}
 @php($orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order))
 @php($orderTax = \App\Services\Shipping\OrderCustomsQuote::taxOf($order['id']))
 @php($isPartlyPaid = $order->edited_status == 1 && $order->edit_due_amount > 0 && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" && $order?->latestEditHistory?->order_due_payment_status == "unpaid")
@@ -85,13 +85,16 @@
                 <div class="lk-receipt__line"><dt>{{translate('change_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['changeAmount']) }}</dd></div>
             @endif
         </dl>
+        @unless ($isLookedUp ?? false)
         @if($order->payment_method == 'offline_payment' && isset($order->offlinePayments))
             <x-lk.button kind="text" data-toggle="modal" data-target="#verifyViewModal">{{ translate('see_payment_details') }}</x-lk.button>
         @endif
         @if($order?->latestEditHistory?->order_due_payment_method == "offline_payment" && $order?->latestEditHistory?->order_due_payment_info)
             <x-lk.button kind="text" data-toggle="modal" data-target="#orderDuePaymentInfoModal">{{ translate('see_how_the_rest_was_paid') }}</x-lk.button>
         @endif
+        @endunless
     </div>
+    @unless ($isLookedUp ?? false)
     <div class="lk-bill__do">
         @if($order->order_status == 'delivered')
             <x-lk.button kind="main" wide icon="repeat" class="get-order-again-function" data-id="{{ $order->id }}">{{ translate('order_the_same_again') }}</x-lk.button>
@@ -100,4 +103,5 @@
             <x-lk.button kind="back" wide class="call-route-alert" data-route="{{ route('order-cancel',[$order->id]) }}" data-message="{{translate('want_to_cancel_this_order?')}}">{{translate('cancel_order')}}</x-lk.button>
         @endif
     </div>
+    @endunless
 </div>

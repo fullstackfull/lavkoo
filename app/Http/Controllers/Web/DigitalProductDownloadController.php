@@ -45,14 +45,14 @@ class DigitalProductDownloadController extends Controller
             $isDigitalProductReadyCount = 0;
             $isDigitalProductExist = 0;
             foreach($orderDetails as $orderDetail) {
-                if ($orderDetail->product->product_type == 'digital') {
-                    $isDigitalProductExist++;
+                // A product taken off the shelf since then is still what was bought: the order keeps its own description.
+                $asItWasBought = json_decode($orderDetail->product_details, true) ?? [];
+                if (($orderDetail->product?->product_type ?? $asItWasBought['product_type'] ?? null) != 'digital') {
+                    continue;
                 }
-                if ($orderDetail->product->product_type == 'digital' && $orderDetail->product->digital_product_type == 'ready_after_sell' && $orderDetail->digital_file_after_sell) {
-                    $isDigitalProductReadyCount++;
-                }
-
-                if ($orderDetail->product->product_type == 'digital' && $orderDetail->product->digital_product_type == 'ready_product') {
+                $isDigitalProductExist++;
+                $digitalProductType = $orderDetail->product?->digital_product_type ?? $asItWasBought['digital_product_type'] ?? null;
+                if ($digitalProductType == 'ready_product' || ($digitalProductType == 'ready_after_sell' && $orderDetail->digital_file_after_sell)) {
                     $isDigitalProductReadyCount++;
                 }
             }
@@ -64,7 +64,10 @@ class DigitalProductDownloadController extends Controller
                 'isDigitalProductReadyCount' => $isDigitalProductReadyCount,
             ]);
         } else {
-            Toastr::warning(translate('invalid_order'));
+            if ($request->filled('order_id')) {
+                Toastr::warning(translate('invalid_order'));
+            }
+
             return view(VIEW_FILE_NAMES['digital_product_download']);
         }
     }

@@ -10,7 +10,7 @@
 .k-sold__said > b { display: block; font-size: clamp(56px, 8vw, 104px); font-weight: 200; line-height: 1; letter-spacing: -.055em; color: var(--p-text); }
 .k-sold__slip { justify-self: start; min-width: min(250px, 100%); padding: 18px 22px 24px; background: var(--p-pane-over); box-shadow: var(--p-pane-shadow); rotate: -1.2deg; border-radius: 12px 12px 0 0;
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; > b { display: block; margin-top: 4px; font-size: 24px; font-weight: 400; letter-spacing: -.03em; color: var(--p-text); }
-  dl { display: grid; gap: 4px; margin: 6px 0 0; } dl > div { display: flex; justify-content: space-between; gap: 18px; } dt { font-weight: 500; font-size: 13px; color: var(--p-muted); } dd { margin: 0; font-weight: 600; color: var(--p-text); } }
+  dl { display: grid; gap: 4px; margin: 6px 0 0; } dl > div { display: flex; justify-content: space-between; gap: 18px; } dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } dd { margin: 0; font-weight: 600; color: var(--p-text); } }
 .k-sold__goods { grid-column: 1 / -1; }
 .k-came-in { min-width: 0; h2 { margin: 0 0 8px; font-size: 14px; font-weight: 500; color: var(--p-muted); }
   ol { display: grid; grid-template-columns: repeat(var(--k-many), minmax(0, 1fr)); gap: 3px; height: 132px; margin: 0; padding: 0; list-style: none; }

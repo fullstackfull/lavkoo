@@ -297,6 +297,13 @@ function initOrderChoosePaymentMethodModal(modal) {
 
     function clearActive() {
         modal.querySelectorAll('.payment-method-active').forEach(el => el.classList.remove('payment-method-active'));
+        modal.querySelectorAll('input[name="way_of_paying"]').forEach(way => way.checked = false);
+        payOfflineCards.forEach(card => card.classList.add('d-none'));
+    }
+
+    function tick(card) {
+        const way = card.querySelector('input[name="way_of_paying"]');
+        if (way) way.checked = true;
     }
 
     function hideWalletInfo() {
@@ -361,6 +368,7 @@ function initOrderChoosePaymentMethodModal(modal) {
     codCards.forEach(codCard => {
         codCard.addEventListener('click', function () {
             clearActive();
+            tick(this);
             this.classList.add('payment-method-active');
             hideWalletInfo();
             enableProceedButtons();
@@ -386,6 +394,7 @@ function initOrderChoosePaymentMethodModal(modal) {
             clearActive();
             enableProceedButtons();
             hideDigitalInfo();
+            tick(this);
             this.classList.add('payment-method-active');
             bringChangeSections.forEach(section => {
                 section.style.display = 'none';
@@ -426,6 +435,9 @@ function initOrderChoosePaymentMethodModal(modal) {
             const methodId = this.dataset.methodId;
 
             clearActive();
+            paymentRadios.forEach(radio => {
+                if (radio.type === 'radio') radio.checked = false;
+            });
             hideWalletInfo();
             disableProceedButtons();
             hideDigitalInfo();

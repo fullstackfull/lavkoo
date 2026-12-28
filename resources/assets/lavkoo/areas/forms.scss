@@ -1,0 +1,8 @@
+// A form of the shop that says what is wrong beside its fields, for the pages with areas/forms.js.
+@import "../mixins";
+
+body.lk [data-lk-asks] {
+  .lk-field__box { flex-wrap: wrap; > .iti { width: 100%; } > input:has(~ .lk-door__eye) { padding-inline-end: 52px; } }
+  .lk-field__box > button.lk-door__eye { top: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--lk-muted-text); cursor: pointer; &:hover { color: var(--lk-text); background: var(--lk-fill); } .lk-icon + .lk-icon, &[aria-pressed="true"] .lk-icon { display: none; } &[aria-pressed="true"] .lk-icon + .lk-icon { display: block; } }
+  .lk-field input.is-invalid:focus { border-color: var(--lk-primary); }
+}

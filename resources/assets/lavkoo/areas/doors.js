@@ -2,30 +2,8 @@
 document.addEventListener("DOMContentLoaded", () => {
     "use strict";
 
-    const words = document.getElementById("text-validate-translate").dataset;
+    const { wrong } = window.lk;
     const seen = (field) => field.offsetParent !== null || field.type === "hidden";
-
-    /* ---- what is wrong --------------------------------------------------------------------------------------------------------------------------------------- */
-    const quiet = (frame) => {
-        frame.querySelectorAll(":scope > .lk-field__wrong").forEach((said) => said.remove());
-        frame.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
-    };
-    const wrong = (field, text) => {
-        const frame = field.closest(".lk-field"), shown = field.type === "hidden" ? frame && frame.querySelector("input:not([type='hidden'])") : field;
-        if (!frame) return false;
-        quiet(frame);
-        const said = Object.assign(document.createElement("span"), { className: "lk-field__wrong", id: `wrong-${field.name || field.id}`.replace(/\W+/g, "-"), textContent: text });
-        said.setAttribute("role", "alert");
-        frame.append(said);
-        shown.setAttribute("aria-invalid", "true");
-        shown.setAttribute("aria-describedby", said.id);
-        return shown;
-    };
-    const lacks = (field) => {
-        if (field.validity.valueMissing) return words.required;
-        if (field.validity.customError) return field.validationMessage;
-        return field.type === "email" && field.validity.typeMismatch ? words.validEmail : field.validationMessage;
-    };
 
     document.querySelectorAll("[data-lk-door]").forEach((door) => {
         const gate = door.querySelector(".lk-gate"), trouble = door.querySelector("[data-lk-trouble]");
@@ -40,39 +18,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const fields = asked();
             if (fields.length) open(fields.filter(isWritten).length / fields.length);
         };
-        door.addEventListener("input", ({ target }) => { const frame = target.closest(".lk-field"); if (frame) quiet(frame); measure(); });
-        door.addEventListener("focusout", ({ target }) => { if (target.type === "tel" && target.value && target.classList.contains("is-invalid")) wrong(target, trouble.dataset.phone); });
+        door.addEventListener("input", measure);
         door.addEventListener("click", ({ target }) => { if (target.closest(".otp-login-btn, .manual-login-btn")) { say(""); setTimeout(measure); } });
         setTimeout(measure, 350);
-
-        /* ---- the password, shown and hidden --------------------------------------------------------------------------------------------------------------------- */
-        door.querySelectorAll(".lk-door__eye").forEach((eye) => eye.addEventListener("click", () => {
-            const field = eye.closest(".lk-field__box").querySelector("input"), shows = field.type === "password";
-            field.type = shows ? "text" : "password";
-            eye.setAttribute("aria-pressed", shows);
-            eye.setAttribute("aria-label", shows ? eye.dataset.hide : eye.dataset.show);
-        }));
-
-        const chosen = door.querySelector("input[name='password']"), again = door.querySelector("input[name='con_password'], input[name='confirm_password']");
-        if (again) {
-            const compare = () => again.setCustomValidity(again.value && again.value !== chosen.value ? words.passwordsDoNotMatch : "");
-            [chosen, again].forEach((field) => field.addEventListener("input", compare));
-            again.addEventListener("change", () => { if (again.validity.customError) wrong(again, again.validationMessage); });
-        }
 
         /* A code asked for anew changes where its form goes; what is confirmed goes to the place for confirming. */
         door.querySelectorAll("form[data-verify]").forEach((form) => form.addEventListener("submit", ({ submitter }) => { if (submitter) form.action = form.dataset.verify; }));
 
-        /* ---- what the form lacks, and what the shop answers ------------------------------------------------------------------------------------------------------- */
-        let told = false;
-        door.addEventListener("invalid", (event) => {
-            const field = event.target;
-            if (!field.closest(".lk-field")) return;
-            event.preventDefault();
-            const shown = wrong(field, lacks(field));
-            if (!told) { told = true; shown.focus(); setTimeout(() => { told = false; }); }
-        }, true);
-
+        /* ---- what the shop answers ----------------------------------------------------------------------------------------------------------------------- */
         door.addEventListener("lk:answer", (event) => {
             const answer = event.detail, mistakes = Array.isArray(answer.errors) ? answer.errors : [];
             say("");

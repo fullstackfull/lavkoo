@@ -579,7 +579,7 @@ return [
 	"Edit_Withdraw_Information" => "تحرير معلومات السحب",
 	"Edit_additional_images_for_this_product_from_here." => "قم بتحرير الصور الإضافية لهذا المنتج من هنا.",
 	"Edit_product_thumbnail_images_for_this_product." => "تحرير الصور المصغرة للمنتج لهذا المنتج.",
-	"Edit_this_order" => "تحرير هذا الطلب",
+	"Edit_this_order" => 'تعديل هذا الطلب',
 	"Edited" => 'معدّل',
 	"Edited_Status" => "الحالة المعدلة",
 	"Editor" => "محرر",

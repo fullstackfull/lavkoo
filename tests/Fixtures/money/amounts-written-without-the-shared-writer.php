@@ -175,9 +175,6 @@ return [
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
             ],
-            'resources/views/admin-views/monitoring/sections/alerts.blade.php' => [
-                'number_format($value, 3, \'.\', \',\')',
-            ],
             'resources/views/admin-views/monitoring/sections/backups.blade.php' => [
                 'number_format($percent, 1)',
                 'number_format($value / 1024, 1)',
@@ -393,6 +390,9 @@ return [
             ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
+            ],
+            'resources/views/vendor-views/shop/index.blade.php' => [
+                'number_format($averageRating, 1)',
             ],
         ],
         'not an amount' => [

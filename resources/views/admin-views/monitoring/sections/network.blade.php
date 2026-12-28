@@ -34,7 +34,7 @@
             <article class="k-pipe">
                 <h2>{{ translate('connection') }} <code dir="ltr">{{ $pipe['label'] }}</code></h2>
                 @foreach (['in' => ['comes_in', 'rx_bytes_per_s'], 'out' => ['goes_out', 'tx_bytes_per_s']] as $way => [$word, $name])
-                    <div class="k-pipe__way is-{{ $way }}" style="--k-thick: {{ $thick($pipe[$way]) }}px">
+                    <div class="k-pipe__way is-{{ $way }} {{ $pipe[$way] === null ? 'is-unread' : '' }}" style="--k-thick: {{ $thick($pipe[$way]) }}px">
                         <span>{{ translate($word) }}</span><i aria-hidden="true"></i>
                         <b>@if ($pipe[$way] === null){{ InWords::missing(state: ($pipe['rates'][$name] ?? null)?->state) }}@else<span class="k-num">{{ InWords::reading(metric: $pipe['rates'][$name])[0] }}</span> <small>{{ InWords::reading(metric: $pipe['rates'][$name])[1] }}</small>@endif</b>
                     </div>

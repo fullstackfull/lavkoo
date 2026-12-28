@@ -36,6 +36,7 @@
                 default => translate('whether_somebody_serves_the_queue_is_not_known'),
             } }}</h2>
             <p>{{ translate('letters_messages_and_the_work_after_an_order_stand_in_this_line') }}</p>
+            @if ($workers['verdict'] === 'stalled' && $workers['process_count'])<p>{{ translate('workers_run_here_but_none_of_them_takes_from_this_line') }}</p>@endif
             <x-mon.server-says :note="$workers['note'] ?? null" :remedy="$workers['remedy'] ?? null" :source="$workers['source'] ?? null" />
         </div>
         @if ($throughput['state'] === 'ok')
@@ -90,12 +91,13 @@
     @if ($failures['state'] === 'ok' && !empty($failures['rows']))
         <ol>
             @foreach ($failures['rows'] as $failure)
+                @php $job = \Illuminate\Support\Str::headline(class_basename($failure['job'])); @endphp
                 <li>
                     <svg viewBox="0 0 20 34" aria-hidden="true"><use href="#k-person" /></svg>
                     <div>
-                        <b dir="auto">{{ \Illuminate\Support\Str::headline(class_basename($failure['job'])) }}</b>
+                        <b dir="auto">{{ $job }}</b>
                         <small>@if ($failure['failed_at'])<time>{{ dateForItsReaders(date: $failure['failed_at'], format: 'j M, H:i') }}</time>@endif<bdi>{{ $failure['queue'] }}</bdi></small>
-                        <q dir="ltr" lang="en">{{ $failure['exception'] }}</q>
+                        @if (trim((string) $failure['exception'], " .") !== $job)<q dir="ltr" lang="en">{{ $failure['exception'] }}</q>@endif
                     </div>
                     @if ($mayRetry && !empty($failure['uuid']))
                         <div class="k-fallen__do">
@@ -158,7 +160,7 @@
         </x-mon.fold>
     @endif
     <x-mon.fold :title="translate('who_serves')" :said="$workers['process_count_known'] ? strtr(translate('running_on_this_server_:count'), [':count' => $figure($workers['process_count'])]) : InWords::missing(state: $workers['processes']?->state)"
-                :lead="match (true) { !$workers['process_count_known'] => translate('the_programs_of_the_server_could_not_be_counted_so_there_may_be_workers'), $workers['process_count'] === 0 => translate('the_programs_were_counted_and_no_worker_is_among_them'), default => translate('only_the_workers_of_this_server_are_counted') }">
+                :lead="match (true) { !$workers['process_count_known'] => translate('the_programs_of_the_server_could_not_be_counted_so_there_may_be_workers'), $workers['process_count'] === 0 => translate('the_programs_were_counted_and_no_worker_is_among_them'), $workers['verdict'] === 'stalled' => translate('workers_run_here_but_none_of_them_takes_from_this_line'), default => translate('only_the_workers_of_this_server_are_counted') }">
         <x-mon.readings :metrics="array_filter(['workers_consuming' => $workers['consuming'], 'worker_processes' => $workers['processes']])" />
     </x-mon.fold>
     @if (!empty($panel['headline']))

@@ -16,7 +16,7 @@ class MonitoringNavigation
 {
     /** The rooms that still wear the sheet from before the machine house; the frame loads it for them alone. */
     public const ROOMS_OF_THE_OLD_SHEET = [
-        'alerts', 'incidents', 'timeline', 'sla', 'synthetics', 'deployments', 'backups', 'security', 'integrations',
+        'incidents', 'timeline', 'sla', 'synthetics', 'deployments', 'backups', 'security', 'integrations',
         'payments', 'orders', 'inventory', 'energy', 'android', 'ios', 'settings',
     ];
 
