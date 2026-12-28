@@ -15556,7 +15556,7 @@ return [
 	'nobody_waits_for_a_product' => 'Nobody is waiting for a product',
 	'when_customers_ask_for_a_sold_out_product_they_stand_here' => 'When customers ask for a sold-out product, their request appears here',
 	'every_bottle_is_full_enough' => 'No product is running low',
-	'shipping_cost_the_shops_ask_for' => 'A new shipping cost the shops ask for',
+	'shipping_cost_the_shops_ask_for' => 'New shipping costs the shops ask for',
 	'no_change_waits_for_an_answer' => 'No change waits for an answer',
 	'how_much_did_the_platform_earn' => 'How much did the platform earn?',
 	'how_it_came_to_this' => 'How it came to this',

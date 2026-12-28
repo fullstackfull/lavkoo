@@ -11954,7 +11954,7 @@ return [
 	'nobody_waits_for_a_product' => 'Nadie espera un producto',
 	'when_customers_ask_for_a_sold_out_product_they_stand_here' => 'Cuando un cliente pide un producto agotado, su petición aparece aquí',
 	'every_bottle_is_full_enough' => 'Ningún producto está por agotarse',
-	'shipping_cost_the_shops_ask_for' => 'Un nuevo coste de envío que piden las tiendas',
+	'shipping_cost_the_shops_ask_for' => 'Nuevos costes de envío que piden las tiendas',
 	'no_change_waits_for_an_answer' => 'Ningún cambio espera respuesta',
 	'how_much_did_the_platform_earn' => '¿Cuánto ganó la plataforma?',
 	'how_it_came_to_this' => 'Cómo se llegó a esta cifra',
