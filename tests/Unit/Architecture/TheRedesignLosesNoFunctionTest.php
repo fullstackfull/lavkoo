@@ -123,9 +123,60 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const NO_SCRIPT_LOOKS_FOR_THIS_TABLE = 'only the script of a part nobody included looked for a table by this name; the list is searched, sorted and exported by its own page';
 
+    private const THE_NAME_THE_CONFIRM_WINDOW_READS = 'the word on the button of the window that asks once more: it now stands in data-on-confirm-text and data-off-confirm-text, the only names custom-modal-plugin.js reads, and before the button said OK whatever the page had written';
+
+    private const THE_STEPS_STAND_UNDER_EACH_OTHER = 'the four slides of the way to set the mail server up stand under each other in one window, so nothing slides and nothing has to be turned';
+
+    private const GOOGLE_IS_ASKED_ONLY_WITH_A_KEY = 'the map is tried only when it is on and has a key; without one Google was asked with an empty key and answered with an error window';
+
+    private const ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE = 'Google, Facebook and Apple are drawn by one file, social-login/_house, which posts to the same two addresses and opens the same windows by the name of the house';
+
+    private const THE_FIELD_STANDS_BESIDE_THE_SWITCH = 'one line for every house that counts visits: its number stands beside its switch, so nothing has to be unfolded first';
+
+    private const ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS = 'the eight equal forms are drawn by one file, analytics/_tool, which posts to the same address and opens the same window by the name of the house';
+
+    private const ONE_WORD_FOR_EVERY_WAY_TO_SIGN_IN = 'the two branches differed by a picture only; the words and the way out are the same for all';
+
+    private const THE_PHONE_IS_CHOSEN_BY_A_WAY = 'Android and iOS are two pages side by side; the form carries which one is open, and the only kind of app there was needs no list';
+
+    private const THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY = 'components/k/gallery.blade.php shows the same pictures and films at full size, turned by its buttons, the arrow keys and a swipe, with the same way to keep each file';
+
+    private const THE_ROAD_OF_A_RETURN = 'where the return stands, and when it came to each place, is read by App\\Services\\Refund\\RoadOfRefunds and drawn as the road at the head of the page';
+
+    private const ASKED_BEFORE_THE_PAGE = 'the page is only opened for a request that was found, so nothing on it has to ask again whether there is one';
+
+    private const THE_OTHER_HALF_OF_THE_SAME_QUESTION = 'the page asks whether the product is still there, and does what it did when it is not';
+
+    private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
+
     private const THE_LIST_STANDS_OPEN = 'the products that can come in stand open on the page, with their search over them, so no button has to open a list first';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/refund/details.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgView-owl-next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgView-owl-prev' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgView-slider' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .imgViewModal' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .nav--tab__next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .nav--tab__prev' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .next_btn' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .onerror-image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .prev_btn' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: .refund-image-wrapper' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: when count($refund->images_full_url) > 1' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/refund/details.blade.php :: opens #note-modal-{{ $status[\'id\'] }}' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/refund/details.blade.php :: opens #refund-reason-modal' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/refund/details.blade.php :: when Str::length($refund->refund_reason) > 100' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/refund/details.blade.php :: when Str::length($status->message) > 100' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund[\'status\'] == \'approved\'' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund[\'status\'] == \'pending\'' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund[\'status\'] == \'refunded\'' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund[\'status\'] == \'rejected\'' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when isset($refundLogTones[$status[\'status\']])' => self::THE_ROAD_OF_A_RETURN,
+        'resources/views/admin-views/refund/details.blade.php :: when $refund' => self::ASKED_BEFORE_THE_PAGE,
+        'resources/views/admin-views/refund/details.blade.php :: when is_null($refund->product)' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
+        'resources/views/admin-views/refund/details.blade.php :: when $refundDetailsSummery[\'cashier_discount\'] != 0' => self::A_LINE_OF_THE_RECEIPT,
         'resources/views/admin-views/deal/add-product.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -215,6 +266,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/customer/customer-view.blade.php :: .custom-scrollable' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/customer/list.blade.php :: data-off-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
+        'resources/views/admin-views/customer/list.blade.php :: data-on-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
         'resources/views/admin-views/customer/loyalty/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         "resources/views/admin-views/customer/loyalty/report.blade.php :: form GET {{route('admin.customer.loyalty.report')}}" => self::ONE_FILTER_OF_BOTH_BOOKS,
         'resources/views/admin-views/customer/wallet/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
@@ -263,6 +316,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/order/partials/_quick-view.blade.php :: .pos-alert-message' => self::A_HOOK_OF_THE_TILL,
         'resources/views/admin-views/order/partials/_quick-view.blade.php :: .product-stock-message' => self::A_HOOK_OF_THE_TILL,
         'resources/views/admin-views/vendor/view/order.blade.php :: .custom-select' => self::CHOSEN_FROM_WHAT_IS_SEEN,
+        'resources/themes/default/layouts/front-end/app.blade.php :: .category-menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
+        'resources/themes/default/layouts/front-end/app.blade.php :: .mega_menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
+        'resources/themes/default/web-views/home.blade.php :: .category-menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
+        'resources/themes/default/web-views/home.blade.php :: .mega_menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
+        'resources/themes/default/layouts/front-end/app.blade.php :: .close-icon' => 'the cross of the menu is drawn by the icon of the house; the scripts that look for the name belong to the blog',
+        'resources/themes/default/layouts/front-end/app.blade.php :: setting loader_gif' => 'the rings of the shop turn while one waits; the uploaded picture already stood only on pages without the look, and stays in the auction',
+        'resources/themes/default/layouts/front-end/app.blade.php :: when $data[\'status\'] == 1' => 'the languages that are not published are taken out before the list is drawn',
         'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
@@ -275,6 +335,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #bonus-title-percent' => self::THE_BENCH_READS_IT,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #max-bonus-amount-area' => self::THE_BENCH_READS_IT,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-off-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-on-button-text' => self::THE_NAME_THE_CONFIRM_WINDOW_READS,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-placement' => 'the hint of a switch that cannot be moved is written by data-k-tip, which finds its own place',
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
@@ -614,6 +676,33 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/transaction/order_wise_pdf.blade.php :: address /' => self::THE_FOOT_OF_A_PAPER,
         'resources/views/vendor-views/transaction/order_wise_pdf.blade.php :: setting company_web_logo' => self::THE_LOGO_OF_A_PAPER,
         'resources/views/vendor-views/transaction/order_wise_pdf.blade.php :: when in_array($transaction->order->payment_method, [\'cash\', \'cash_on_delivery\', \'pay_by_wallet\', \'offline_payment\'])' => self::THE_LINES_OF_A_PAPER,
+        'resources/views/admin-views/third-party/mail/index.blade.php :: .instruction-carousel' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/mail/index.blade.php :: .instruction-pagination-custom' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/mail/index.blade.php :: .swiper-slide' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/map-api/index.blade.php :: when getWebConfig(\'map_api_status\') == 1' => self::GOOGLE_IS_ASKED_ONLY_WITH_A_KEY,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: form POST {{ route(\'admin.third-party.social-login.update\',[$socialLoginService[\'login_medium\']]) }}' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: form POST {{ route(\'admin.third-party.social-login.update-apple\', [$appleLoginService[\'login_medium\']]) }}' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: opens #{{ $appleLoginService[\'login_medium\'] }}-modal' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: opens #{{ $socialLoginService[\'login_medium\'] }}-modal' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/social-login/view.blade.php :: route home' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .instruction-carousel' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .swiper-slide' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/firebase-configuration/index.blade.php :: .instruction-carousel' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/firebase-configuration/index.blade.php :: .swiper-slide' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .view-btn' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .view-details' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .view-details-container' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForFacebookMeta' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForGoogleAnalytics' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForGoogleTagManager' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForLinkedInInsight' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForPinterestPixel' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForSnapchatPixel' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForTikTokPixel' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForTwitterPixel' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/firebase-configuration/config-validation.blade.php :: when $data[\'type\'] == \'firebase\'' => self::ONE_WORD_FOR_EVERY_WAY_TO_SIGN_IN,
+        'resources/views/admin-views/third-party/meta-app/index.blade.php :: #app_type' => self::THE_PHONE_IS_CHOSEN_BY_A_WAY,
+        'resources/views/admin-views/third-party/meta-app/index.blade.php :: #platform' => self::THE_PHONE_IS_CHOSEN_BY_A_WAY,
     ];
 
     /**

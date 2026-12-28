@@ -1,0 +1,22 @@
+// ---- a town drawn by ourselves, with what each of the two keys does written on it
+.k-atlas { position: relative; min-height: 400px; margin-bottom: 30px; overflow: hidden; isolation: isolate; padding: clamp(20px, 2.6vw, 34px); }
+.k-atlas__town { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .45; path { fill: none; vector-effect: non-scaling-stroke; } .is-water { fill: rgb(130 190 196 / .16); } .is-park { fill: rgb(120 190 140 / .18); } .is-lane { stroke: rgb(247 244 234 / .13); stroke-width: 1.4; } .is-road { stroke: rgb(247 244 234 / .3); stroke-width: 7; } .is-way { stroke: #f0cfa3; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 0 100; } .is-on > & { opacity: 1; .is-way { stroke-dasharray: 100 0; animation: k-atlas-way 1.5s var(--p-ease) both; } } }
+@keyframes k-atlas-way { from { stroke-dasharray: 0 100; } }
+.k-atlas__pin { position: absolute; top: 134px; left: 61%; translate: -50% -100%; filter: grayscale(.9) opacity(.5); .is-on > & { filter: drop-shadow(0 16px 12px rgb(0 0 0 / .5)); animation: k-atlas-pin 620ms 900ms var(--p-spring) both; } }
+@keyframes k-atlas-pin { from { opacity: 0; transform: translateY(-46px); } }
+.k-atlas__card { position: absolute; bottom: clamp(18px, 2.6vw, 30px); inset-inline-start: clamp(18px, 2.6vw, 30px); width: min(420px, calc(100% - 36px)); padding: 20px 22px; border-radius: 24px; background: rgb(6 28 20 / .86); box-shadow: 0 0 0 1px rgb(247 244 234 / .16), 0 30px 40px -26px #000; > p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.75; color: var(--p-text-2); } }
+.k-atlas__switch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; h2 { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.4; &.is-bad { color: var(--p-bad); } } }
+.k-atlas__tag { position: absolute; display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 700; line-height: 1.5; background: rgb(247 244 234 / .16); color: var(--p-text-2); &.is-lit { background: #fbf8ef; color: #06291b; box-shadow: 0 18px 22px -14px #000; } }
+.k-atlas__tag--find { top: clamp(20px, 2.6vw, 34px); inset-inline-start: clamp(20px, 2.6vw, 34px); min-width: min(330px, 40%); padding-block: 12px; }
+.k-atlas__tag--pin { top: 146px; left: 61%; translate: -50% 0; }
+@media (max-width: 767px) { .k-atlas { min-height: 520px; } .k-atlas__tag--find { inset-inline: 16px; top: 16px; } .k-atlas__pin { top: 196px; left: 50%; } .k-atlas__tag--pin { top: 206px; left: 50%; white-space: nowrap; } }
+.k-legs ~ .k-save { margin-inline: 0; }
+// what each key opens, beside each other, parted by a single line
+.k-legs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(28px, 5vw, 72px); margin-bottom: 26px; }
+.k-leg { min-width: 0; header { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; } h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.45; color: var(--p-text); } + .k-leg { padding-inline-start: clamp(28px, 5vw, 72px); border-inline-start: 1px solid var(--p-line); } }
+.k-leg__state { margin: 0; font-size: 13px; font-weight: 600; color: var(--p-warn); &.is-good { color: var(--p-ok); } }
+.k-leg__rule { margin: 12px 0 0; font-size: 13px; line-height: 1.75; color: var(--p-muted); b { color: var(--p-text-2); } }
+@media (max-width: 767px) { .k-legs { grid-template-columns: minmax(0, 1fr); } .k-leg + .k-leg { padding: 24px 0 0; border: 0; border-top: 1px solid var(--p-line); } }
+.k-atlas-try { display: grid; gap: 12px; > #location-map-canvas { min-height: min(56vh, 460px); border-radius: 18px; overflow: hidden; background: var(--p-well); } }
+.k-atlas-try__place { display: flex; gap: 22px; margin: 0; > div { display: flex; gap: 8px; } dt { font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-weight: 700; } }
+@media (prefers-reduced-motion: reduce) { .k-atlas :is(.is-way, .k-atlas__pin), .k-atlas__pin { animation: none !important; } }

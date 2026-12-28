@@ -4,7 +4,6 @@
 
 @section('content')
     @php
-        use App\Services\Address\AddressCountry;
         use App\Services\Customer\WhatACustomerBought;
         use Illuminate\Support\Facades\Session;
 
@@ -130,14 +129,13 @@
                             <div class="k-clients__who">
                                 @include('admin-views.customer.partials._face')
                                 <span>
-                                    <a class="k-table__key" dir="auto" href="{{ route('admin.customer.view', [$customer['id']]) }}">{{ $name }}</a>
+                                    <span class="k-clients__name">
+                                        <a class="k-table__key" dir="auto" href="{{ route('admin.customer.view', [$customer['id']]) }}">{{ $name }}</a>
+                                        @if ($customer['country'])@include('admin-views.customer.partials._country', ['country' => $customer['country']])@endif
+                                    </span>
                                     <span class="k-table__under">
-                                        @if ($customer['phone'])
-                                            <a dir="ltr" href="tel:{{ $customer->phone }}">{{ $customer->phone }}</a>
-                                        @else
-                                            <a dir="ltr" href="mailto:{{ $customer->email }}">{{ $customer->email }}</a>
-                                        @endif
-                                        @if ($customer['country'])<bdi>{{ AddressCountry::readable($customer['country']) }}</bdi>@endif
+                                        @if ($customer['phone'])<a dir="ltr" href="tel:{{ $customer->phone }}">{{ $customer->phone }}</a>@endif
+                                        @if ($customer['email'])<a dir="ltr" href="mailto:{{ $customer->email }}">{{ $customer->email }}</a>@endif
                                     </span>
                                 </span>
                             </div>
@@ -147,7 +145,7 @@
                             @include('admin-views.customer.partials._beats')
                             <span class="k-table__under">
                                 @if ($bought->last)
-                                    <time datetime="{{ $bought->last->toIso8601String() }}" title="{{ dateForItsReaders($bought->last, 'l j F Y g:i A') }}">{{ translate('last_purchase') }} {{ dateForItsReaders($bought->last, $bought->last->isCurrentYear() ? 'j F' : 'j F Y') }}</time>
+                                    <time datetime="{{ $bought->last->toIso8601String() }}" title="{{ dateForItsReaders($bought->last, 'l j F Y g:i A') }}">{{ translate('last_order_placed') }} {{ dateForItsReaders($bought->last, $bought->last->isCurrentYear() ? 'j F' : 'j F Y') }}</time>
                                 @else
                                     {{ translate('joined') }} {{ dateForItsReaders($customer['created_at'], 'j F Y') }}
                                 @endif
@@ -186,8 +184,8 @@
                                                data-off-title="{{ translate('want_to_block') . ' ' . $customer['f_name'] . ' ' . $customer['l_name'] . $asks }}"
                                                data-on-message="<p>{{ translate('they_can_sign_in_again_and_are_told_by_email') }}</p>"
                                                data-off-message="<p>{{ translate('they_are_signed_out_now_cannot_sign_in_and_are_told_by_email') }}</p><p>{{ translate('their_orders_their_wallet_and_their_points_stay_as_they_are') }}</p>"
-                                               data-on-button-text="{{ translate('unblock') }}"
-                                               data-off-button-text="{{ translate('block') }}">
+                                               data-on-confirm-text="{{ translate('unblock') }}"
+                                               data-off-confirm-text="{{ translate('block') }}">
                                         <span class="switcher_control"></span>
                                     </label>
                                 </form>

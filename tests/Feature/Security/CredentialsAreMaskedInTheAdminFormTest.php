@@ -3,6 +3,10 @@
 namespace Tests\Feature\Security;
 
 use App\Services\Settings\MaskedCredentials;
+use App\Services\SocialLoginService;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -35,9 +39,19 @@ class CredentialsAreMaskedInTheAdminFormTest extends TestCase
     /** The gateway form's own field, and the save path that writes what it posts. */
     private const WIRED = [
         'resources/views/admin-views/third-party/payment-method/_payment-gateways-offcanvas.blade.php',
-        'resources/views/admin-views/third-party/sms-index.blade.php',
+        'resources/views/admin-views/third-party/sms/_provider.blade.php',
+        'resources/views/admin-views/third-party/mail/_account.blade.php',
+        'resources/views/admin-views/third-party/map-api/index.blade.php',
+        'resources/views/admin-views/third-party/social-login/_house.blade.php',
+        'resources/views/admin-views/third-party/firebase-configuration/index.blade.php',
+        'resources/views/admin-views/third-party/meta-app/index.blade.php',
         'app/Http/Controllers/Admin/ThirdParty/PaymentMethodController.php',
         'app/Http/Controllers/Admin/ThirdParty/SMSModuleController.php',
+        'app/Http/Controllers/Admin/ThirdParty/MailController.php',
+        'app/Http/Controllers/Admin/ThirdParty/GoogleMapAPIController.php',
+        'app/Services/SocialLoginService.php',
+        'app/Http/Controllers/Admin/ThirdParty/MetaAppIntegrationController.php',
+        'app/Http/Controllers/Admin/Notification/PushNotificationSettingsController.php',
     ];
 
     private MaskedCredentials $credentials;
@@ -256,11 +270,48 @@ class CredentialsAreMaskedInTheAdminFormTest extends TestCase
     /** Neither form may print a stored value straight into the field any more, which is the line the defect was on. */
     public function test_neither_credential_form_prints_a_stored_value_unmasked(): void
     {
-        foreach (['resources/views/admin-views/third-party/payment-method/_payment-gateways-offcanvas.blade.php', 'resources/views/admin-views/third-party/sms-index.blade.php'] as $form) {
+        foreach (['resources/views/admin-views/third-party/payment-method/_payment-gateways-offcanvas.blade.php', 'resources/views/admin-views/third-party/sms/_provider.blade.php'] as $form) {
             $source = (string) file_get_contents(base_path($form));
 
             $this->assertStringNotContainsString('showDemoModeInputValue(value: $value)', $source, "{$form} prints a stored credential straight into the field.");
         }
+    }
+
+    /** The password of the mail server is not in the page while the masks are on, and it is there as it always was while they are off. */
+    public function test_the_mail_form_hides_the_password_of_the_server(): void
+    {
+        Schema::dropIfExists('business_settings');
+        Schema::create('business_settings', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('type');
+            $table->longText('value')->nullable();
+            $table->timestamps();
+        });
+        $account = array_fill_keys(['name', 'host', 'driver', 'port', 'username', 'email_id', 'encryption'], 'open') + ['password' => self::SECRET];
+        $form = fn (): string => view('admin-views.third-party.mail._account', ['account' => $account, 'of' => 'smtp', 'passwordId' => 'smtpPassword'])->render();
+
+        $this->assertStringContainsString(self::SECRET, $form());
+
+        $this->switchItOn();
+
+        $this->assertStringNotContainsString(self::SECRET, $form());
+        $this->assertStringContainsString(MaskedCredentials::MASK, $form());
+    }
+
+    /** A sign-in secret that comes back as the mask is the secret that is kept, a new one takes its place, and the other house is not touched. */
+    public function test_the_secret_of_a_sign_in_house_survives_a_form_that_showed_a_mask(): void
+    {
+        $this->switchItOn();
+        $kept = (object) ['value' => json_encode([
+            ['login_medium' => 'google', 'client_id' => 'old', 'client_secret' => self::SECRET, 'status' => 1],
+            ['login_medium' => 'facebook', 'client_id' => 'theirs', 'client_secret' => 'another', 'status' => 1],
+        ])];
+        $sent = fn (string $secret): array => app(SocialLoginService::class)
+            ->getUpdateData(request: new Request(['client_id' => 'new', 'client_secret' => $secret]), socialLogin: $kept, service: 'google');
+
+        $this->assertSame(['new', self::SECRET], [$sent(MaskedCredentials::MASK)[0]['client_id'], $sent(MaskedCredentials::MASK)[0]['client_secret']]);
+        $this->assertSame('written-anew', $sent('written-anew')[0]['client_secret']);
+        $this->assertSame('another', $sent(MaskedCredentials::MASK)[1]['client_secret']);
     }
 
     private function switchItOn(): void

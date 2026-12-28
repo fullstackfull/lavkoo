@@ -47,10 +47,10 @@
 // ---- what is read there: a line for when, the way it came, what comes next, whom it is for, what is in it, what it costs
 .k-glance { display: grid; gap: 18px; }
 .k-glance__lead { display: grid; gap: 8px; }
-.k-glance__lead--pictured { grid-template-columns: 116px minmax(0, 1fr); align-items: end; gap: 14px; img { width: 116px; height: 140px; object-fit: cover; border-radius: 60px 60px 12px 12px; box-shadow: 0 0 0 1px var(--p-line-strong); } }
+.k-glance__lead--pictured { grid-template-columns: 116px minmax(0, 1fr); align-items: end; gap: 14px; > img { width: 116px; height: 140px; object-fit: cover; border-radius: 60px 60px 12px 12px; box-shadow: 0 0 0 1px var(--p-line-strong); } }
 .k-glance__figure { font-size: 34px; font-weight: 250; line-height: 1.15; letter-spacing: -.045em; white-space: nowrap; color: var(--p-text); }
 .k-glance__when { margin: 0; font-size: 14px; color: var(--p-text-2); }
-.k-glance__tags { display: flex; flex-wrap: wrap; gap: 6px; &:empty { display: none; } }
+.k-glance__tags { display: flex; flex-wrap: wrap; gap: 6px; .k-badge > img { border-radius: 50%; } &:empty { display: none; } }
 .k-glance > .k-stages { margin-inline: -12px; time { display: none; } .is-now time, .is-left time { display: block; } }
 .k-glance__part { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--p-line); }
 .k-glance__title { margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); }

@@ -483,7 +483,6 @@ box-shadow: #f3bef8 0px 30px 60px -12px inset, #998f99 0px 18px 36px -18px inset
         </script>
         @php(\Illuminate\Support\Facades\Cookie::queue('popup_banner', 'off', 1))
     @endif
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/owl.carousel.min.js') }}"></script>
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/home.js') }}"></script>
 
     <script>

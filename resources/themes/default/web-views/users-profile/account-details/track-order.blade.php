@@ -3,6 +3,7 @@
 @section('title', translate('order_Details'))
 
 @section('content')
+    <x-lk.area name="orders" />
 
     <div class="container pb-5 mb-2 mb-md-4 mt-3 rtl __inline-47 text-align-direction">
         <div class="row g-3">

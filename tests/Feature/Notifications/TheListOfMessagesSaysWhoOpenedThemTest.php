@@ -18,9 +18,9 @@ class TheListOfMessagesSaysWhoOpenedThemTest extends TestCase
         Schema::dropIfExists('notification_seens');
         Schema::create('notification_seens', static function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('seller_id')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
-            $table->unsignedBigInteger('notification_id')->nullable();
+            $table->integer('seller_id')->nullable();
+            $table->integer('user_id')->nullable();
+            $table->integer('notification_id');
             $table->timestamps();
         });
         DB::table('notification_seens')->insert([

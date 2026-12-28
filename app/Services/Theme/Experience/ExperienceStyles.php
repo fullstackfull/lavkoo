@@ -23,8 +23,8 @@ final class ExperienceStyles
     public static function css(array $experience): string
     {
         $mode = $experience['appearance']['color_mode'] === 'dark' ? 'dark' : 'light';
-        $light = self::palette($experience['light'], $experience['glass']) + ['color-scheme' => 'light'];
-        $dark = self::palette($experience['dark'], $experience['glass']) + ['color-scheme' => 'dark'];
+        $light = self::palette($experience['light'], GardenPalette::DAY, $experience['glass']) + ['color-scheme' => 'light'];
+        $dark = self::palette($experience['dark'], GardenPalette::NIGHT, $experience['glass']) + ['color-scheme' => 'dark'];
 
         $rules = [
             self::rule(':root', self::measures($experience) + ($mode === 'dark' ? $dark : $light)),
@@ -32,7 +32,7 @@ final class ExperienceStyles
             self::rule('html[data-lk-mode=dark]', $dark),
             self::rule('body.lk [data-lk-scheme=light]', $light),
             self::rule('body.lk [data-lk-scheme=dark]', $dark),
-            self::rule('body.lk [data-lk-scheme=brand]', self::palette(self::brand($experience['light']), $experience['glass']) + ['color-scheme' => 'dark']),
+            self::rule('body.lk [data-lk-scheme=brand]', self::palette(self::brand((new GardenPalette($experience['light'], GardenPalette::DAY))->worn()), GardenPalette::NIGHT, $experience['glass']) + ['color-scheme' => 'dark']),
             '@media(max-width:991.98px){' . self::rule(':root', ['--lk-columns' => $experience['layout']['columns_tablet']]) . '}',
             '@media(max-width:767.98px){' . self::rule(':root', [
                 '--lk-columns' => $experience['layout']['columns_mobile'],
@@ -171,7 +171,8 @@ final class ExperienceStyles
         ] + $colors;
     }
 
-    private static function mix(string $over, string $color, int $share): string
+    /** One colour laid over another, `share` percent of it. */
+    public static function mix(string $over, string $color, int $share): string
     {
         [$below, $above] = array_map(static fn (string $hex): array => array_map(hexdec(...), str_split(ltrim($hex, '#'), 2)), [$over, $color]);
 
@@ -179,9 +180,15 @@ final class ExperienceStyles
     }
 
     /** @return array<string, string> */
-    private static function palette(array $colors, array $glass): array
+    private static function palette(array $asked, string $light, array $glass): array
     {
+        $garden = new GardenPalette($asked, $light);
+        $colors = $garden->worn();
         $variables = [];
+
+        foreach ($garden->lights() as $name => $value) {
+            $variables["--lk-{$name}"] = $value;
+        }
 
         foreach ($colors as $role => $color) {
             $variables['--lk-' . str_replace('_', '-', $role)] = $color;
@@ -257,7 +264,8 @@ final class ExperienceStyles
         return rtrim(rtrim(number_format($percent / 100, 2, '.', ''), '0'), '.');
     }
 
-    private static function channels(string $hex): string
+    /** The three numbers of a colour, as rgb() takes them. */
+    public static function channels(string $hex): string
     {
         return implode(',', array_map(hexdec(...), str_split(ltrim($hex, '#'), 2)));
     }

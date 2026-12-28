@@ -50,6 +50,9 @@ return [
             'resources/views/admin-views/analytics/sections/_trend.blade.php' => [
                 '$revenueLine',
             ],
+            'resources/views/components/lk/price.blade.php' => [
+                '$amount',
+            ],
             'resources/views/admin-views/commerce/campaign-coupons.blade.php' => [
                 '$spend === null ? \'—\' : $spend[\'spent\'] . \' / \' . $spend[\'budget\']',
             ],

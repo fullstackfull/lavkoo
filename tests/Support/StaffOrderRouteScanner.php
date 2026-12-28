@@ -25,6 +25,7 @@ final class StaffOrderRouteScanner extends StaffRouteScanner
             'repository' => '/\b(?:' . self::REPOSITORIES . ')Repo\b|\b(?:' . self::INTERFACES . ')RepositoryInterface\b/',
             'table' => '/(?:table|from|join|leftJoin|rightJoin)\(\s*[\'"](?:orders|order_details|order_transactions|refund_requests|refund_transactions|order_status_histories)[\'"]/',
             'relation' => '/->(?:orders|orderDetails|deliveredOrders|orderDelivered|refundRequest)\b|[\'"](?:orders|orderDetails|orderDelivered|deliveredOrders|refundRequest|orders_count)[\'"]\s*(?:=>|,|\))/',
+            'the order behind a row' => '/\brelations:\s*\[[^\]]*[\'"]order(?:\.[a-zA-Z]+)*[\'"]/',
             'service' => '/\b(?:OrderService|OrderManager|OrderDetailsService|DashboardService|EarningReportsService|TransactionReportService|RefundTransactionService|RefundStatusService)\b/',
             'wallet' => '/\b(?:SellerWallet|AdminWallet|DeliverymanWallet|adminWalletRepo|vendorWalletRepo|AdminWalletRepositoryInterface|VendorWalletRepositoryInterface)\b/',
             'order id in the request' => '/[\'"](?:order_id|orderId|order_ids|orderIds)[\'"]/',

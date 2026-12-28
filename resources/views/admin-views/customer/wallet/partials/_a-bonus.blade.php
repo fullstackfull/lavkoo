@@ -13,7 +13,7 @@
     $atTheMost = strtr(e(translate('and_this_at_the_most')), [':cap' => $strong($printed($item->max_bonus_amount))]);
 @endphp
 <li @class(['k-rules__one', 'is-on' => $item->is_active, 'is-over' => $isOver]) data-k-bonus="{{ $item->id }}">
-    @component('admin-views.customer.wallet.partials._rise', ['starts' => $rise->starts])
+    @component('admin-views.customer.wallet.partials._rise', ['starts' => $rise->starts, 'stacks' => $item->is_active ? 15 : 10])
         <span class="k-rise__from"><b class="k-num">{{ $printed($item->min_add_money_amount) }}</b></span>
         @if ($rise->stopsAt !== null)
             <span class="k-rise__stops"><b class="k-num" data-k-tip="{{ translate('from_here_on_the_bonus_grows_no_more') }}">{{ $printed($rise->stopsAt) }}</b></span>
@@ -46,8 +46,8 @@
                            data-off-title="{{ translate('are_you_sure_to_turn_off_this_bonus_status') . '?' }}"
                            data-on-message="<p>{{ translate('when_you_turn_on_the_bonus,_customer_will_receive_this_bonus_&_enjoy_it') . '.' }}</p>"
                            data-off-message="<p>{{ translate('when_you_turn_off_the_bonus,_this_bonus_offer_will_be_hidden_for_all_customer') . '.' }}</p>"
-                           data-on-button-text="{{ translate('turn_on') }}"
-                           data-off-button-text="{{ translate('turn_off') }}"
+                           data-on-confirm-text="{{ translate('turn_on') }}"
+                           data-off-confirm-text="{{ translate('turn_off') }}"
                        @endunless>
                 <span class="switcher_control"></span>
             </label>

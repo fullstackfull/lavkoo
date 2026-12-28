@@ -88,8 +88,8 @@
                                                data-modal-form="#product-status{{ $product['id'] }}-form"
                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-on.png') }}"
                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-off.png') }}"
-                                               data-on-title="{{ translate('Want_to_Turn_ON').' '.$product['name'].' '.translate('status') }}"
-                                               data-off-title="{{ translate('Want_to_Turn_OFF').' '.$product['name'].' '.translate('status') }}"
+                                               data-on-title="{{ translate('Want_to_Turn_ON').' '.$product['name'] . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+                                               data-off-title="{{ translate('Want_to_Turn_OFF').' '.$product['name'] . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
                                                data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                                                data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>"
                                                data-on-button-text="{{ translate('turn_on') }}"
@@ -132,7 +132,7 @@
             <div class="rest-part-content"></div>
             <footer>
                 <button type="button" class="k-btn k-btn--secondary" data-bs-dismiss="modal">{{ translate('close') }}</button>
-                <button class="k-btn k-btn--primary" type="submit">{{ translate('submit') }}</button>
+                <button class="k-btn k-btn--primary" type="submit">{{ translate('update') }}</button>
             </footer>
         </form>
     </x-k.dialog>

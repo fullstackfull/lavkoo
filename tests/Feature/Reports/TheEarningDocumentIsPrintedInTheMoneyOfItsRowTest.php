@@ -67,11 +67,11 @@ class TheEarningDocumentIsPrintedInTheMoneyOfItsRowTest extends ApiAddressTestCa
         $documents = array_map($this->documentOf(...), $this->linesOfTheScreen());
 
         $this->assertCount(2, $documents, 'the premise: one line for each currency of the period');
-        foreach (['KD' => ['20.255KD', '1.505KD'], 'SAR' => ['90.25SAR', '4.75SAR']] as $sign => $figures) {
+        foreach (['KD' => ["20.255\u{00A0}KD", "1.505\u{00A0}KD"], 'SAR' => ["90.25\u{00A0}SAR", "4.75\u{00A0}SAR"]] as $sign => $figures) {
             $itsOwn = array_values(array_filter($documents, static fn (array $figuresOf): bool => str_contains(implode($figuresOf), $sign)));
             $this->assertCount(1, $itsOwn, $sign);
             $this->assertSame($figures, [$itsOwn[0][0], $itsOwn[0][1]], 'the in-house earning and the commission');
-            $this->assertCount(8, preg_grep('/\d' . $sign . '$/', $itsOwn[0]), 'not one of the eight figures is in another money');
+            $this->assertCount(8, preg_grep('/\d\x{00A0}' . $sign . '$/u', $itsOwn[0]), 'not one of the eight figures is in another money');
         }
     }
 
@@ -117,9 +117,9 @@ class TheEarningDocumentIsPrintedInTheMoneyOfItsRowTest extends ApiAddressTestCa
     /** @return iterable<string, array{0: list<array<string, mixed>>, 1: string, 2: string}> what was sold in, what the three figures end with, the chart's sign */
     public static function whatTheShopsSoldIn(): iterable
     {
-        yield 'riyals alone' => [[self::RIYALS], '1,234.50SAR', 'SAR'];
-        yield 'sales that record nothing' => [[self::NOTHING_RECORDED], '1,234.50SAR', 'SAR'];
-        yield 'dinars alone' => [[self::DINARS], '1,234.500KD', 'KD'];
+        yield 'riyals alone' => [[self::RIYALS], "1,234.50\u{00A0}SAR", 'SAR'];
+        yield 'sales that record nothing' => [[self::NOTHING_RECORDED], "1,234.50\u{00A0}SAR", 'SAR'];
+        yield 'dinars alone' => [[self::DINARS], "1,234.500\u{00A0}KD", 'KD'];
         yield 'both' => [[self::RIYALS, self::DINARS], '1,234.500 (Several currencies added together)', 'Several currencies added together'];
     }
 
