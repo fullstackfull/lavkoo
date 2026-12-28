@@ -277,14 +277,16 @@
     "resources/views/admin-views/monitoring/sections/timeline.blade.php": {
         "name": "Timeline",
         "kind": "answer",
-        "forms": [
-            "admin.monitoring.actions.annotate",
-            "to its own address"
+        "windows": [
+            "k-note"
         ],
-        "tables": 3,
-        "fields": 6,
-        "old look": 7,
-        "state": "waits"
+        "forms": [
+            "admin.monitoring.actions.annotate"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One strip with a thread for every kind of event under one clock, beads that gather what stands close, incidents as bars, and under it the same events as a diary of sentences"
     },
     "resources/views/admin-views/monitoring/sections/traces.blade.php": {
         "name": "Traces",

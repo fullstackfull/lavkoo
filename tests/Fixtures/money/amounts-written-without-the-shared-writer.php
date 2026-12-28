@@ -199,9 +199,6 @@ return [
                 'number_format((float) $value, 1)',
                 'number_format((float) $value, 2, \'.\', \',\')',
             ],
-            'resources/views/admin-views/monitoring/sections/timeline.blade.php' => [
-                'number_format((int) $value / 60, 1)',
-            ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [
             'app/Console/Commands/OrderTaxRowsReconcileCommand.php' => [
