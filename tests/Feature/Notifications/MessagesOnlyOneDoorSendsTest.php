@@ -22,7 +22,8 @@ class MessagesOnlyOneDoorSendsTest extends TestCase
     {
         parent::setUp();
         $this->openTheWholeShop();
-        config(['mail.default' => 'array']);
+        // Whole, not by its default alone: on MySQL the rows of the shop before this one are still there when the application starts, and its mail account is set over the file's.
+        config(['mail' => ['default' => 'array', 'mailers' => ['array' => ['transport' => 'array']], 'from' => ['address' => 'shop@example.test', 'name' => 'Test shop']]]);
         Mail::purge();
     }
 
