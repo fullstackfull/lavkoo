@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin\Marketplace;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeGovernanceToStaffCountries;
 use App\Models\AuditLog;
+use App\Services\Marketplace\TheTrailAsAStory;
 use App\Services\Staff\StaffCountryScope;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -63,6 +65,7 @@ class AuditLogController extends BaseController
 
         return view('admin-views.marketplace.audit-log', [
             'entries' => $entries,
+            'days' => TheTrailAsAStory::of(lines: $entries instanceof LengthAwarePaginator ? $entries->items() : $entries),
             'modules' => $modules,
             'filters' => [
                 'module' => $request?->get('module'),
