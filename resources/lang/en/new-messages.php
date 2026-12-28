@@ -23534,4 +23534,8 @@ return [
 	'the_price_in_the_currency_of_its_market' => 'The price in the currency of its market.',
 	'the_switch' => 'The switch',
 	'hides_the_way_from_the_checkout_or_brings_it_back' => 'Hides the way from the checkout, or brings it back.',
+	'every_mark_stands_for' => 'Each mark stands for :count',
+	'the_firsts_of_the_shop' => 'The front row',
+	'counted_reviews' => 'review|reviews',
+	'out_of_five' => 'out of 5',
 ];

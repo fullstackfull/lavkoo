@@ -12803,4 +12803,9 @@ return [
 	'the_price_in_the_currency_of_its_market' => 'তার বাজারের মুদ্রায় দাম।',
 	'the_switch' => 'সুইচ',
 	'hides_the_way_from_the_checkout_or_brings_it_back' => 'চেকআউট থেকে পদ্ধতিটি লুকায় বা ফিরিয়ে আনে।',
+	'what_is_new' => 'নতুন কী',
+	'every_mark_stands_for' => 'প্রতিটি চিহ্ন :count টি বোঝায়',
+	'the_firsts_of_the_shop' => 'সবার আগে যারা',
+	'counted_reviews' => 'রিভিউ',
+	'out_of_five' => '৫-এর মধ্যে',
 ];

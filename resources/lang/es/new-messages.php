@@ -19971,4 +19971,9 @@ return [
 	'the_price_in_the_currency_of_its_market' => 'El precio en la moneda de su mercado.',
 	'the_switch' => 'El interruptor',
 	'hides_the_way_from_the_checkout_or_brings_it_back' => 'Oculta el método al finalizar la compra o lo vuelve a mostrar.',
+	'what_is_new' => 'Qué hay de nuevo',
+	'every_mark_stands_for' => 'Cada marca representa :count',
+	'the_firsts_of_the_shop' => 'Los primeros',
+	'counted_reviews' => 'reseña|reseñas',
+	'out_of_five' => 'de 5',
 ];

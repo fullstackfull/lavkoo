@@ -21009,4 +21009,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_price_in_the_currency_of_its_market' => 'السعر بعملة السوق.',
 	'the_switch' => 'المفتاح',
 	'hides_the_way_from_the_checkout_or_brings_it_back' => 'يخفي الطريقة عن العميل عند إتمام الشراء، أو يعيدها.',
+	'what_is_new' => 'ما الجديد',
+	'every_mark_stands_for' => 'كل رمز يمثل :count',
+	'the_firsts_of_the_shop' => 'الأوائل',
+	'counted_reviews' => 'تقييم|تقييمات|تقييمًا',
+	'out_of_five' => 'من 5',
 ];

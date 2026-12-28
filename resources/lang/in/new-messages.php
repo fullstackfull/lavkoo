@@ -12654,4 +12654,9 @@ return [
 	'the_price_in_the_currency_of_its_market' => 'उसके बाज़ार की मुद्रा में कीमत।',
 	'the_switch' => 'स्विच',
 	'hides_the_way_from_the_checkout_or_brings_it_back' => 'तरीके को चेकआउट से छिपाता है या वापस लाता है।',
+	'what_is_new' => 'नया क्या है',
+	'every_mark_stands_for' => 'हर चिह्न :count दर्शाता है',
+	'the_firsts_of_the_shop' => 'सबसे आगे',
+	'counted_reviews' => 'समीक्षा',
+	'out_of_five' => '5 में से',
 ];
