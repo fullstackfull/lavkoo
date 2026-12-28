@@ -354,7 +354,8 @@
         "seen by": "the head office",
         "windows": [
             "maker-checker",
-            "payment-terms"
+            "payment-terms",
+            "payment-terms-drawer"
         ],
         "forms": [
             "admin.marketplace.settlements.calculate",
@@ -363,8 +364,9 @@
         ],
         "tables": 1,
         "fields": 6,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of a shop's money as a chain of rings, each ring the filter of the list; the periods of the statements lie over one strip of time; terms and separation of duties wait in a drawer."
     },
     "resources/views/admin-views/marketplace/settlements/ledger.blade.php": {
         "name": "Vendor ledger",
@@ -387,8 +389,9 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A statement on paper, opening to closing with a line for each kind of entry, beside the chain it hangs on, which carries the one thing that can be done now."
     },
     "resources/views/admin-views/marketplace/shipping-zones.blade.php": {
         "name": "Shipping zones",
