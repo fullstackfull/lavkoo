@@ -38,7 +38,7 @@ class PanelPosOrderDisplayTest extends PanelAddressTestCase
         return $this->linesOfTheLabel($html);
     }
 
-    /** The platform's page writes the copy on the label of the parcel, one named row for each line; the lines are read here in the order of the vendor's card. */
+    /** Both pages write the copy on the label of the parcel, one named row for each line. */
     private function linesOfTheLabel(string $html): array
     {
         $this->assertSame(1, preg_match('/Shipping address\s*<\/h4>.*?<tbody>(.*?)<\/tbody>/s', $html, $label));

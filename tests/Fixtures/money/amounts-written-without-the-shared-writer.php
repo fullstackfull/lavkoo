@@ -21,10 +21,6 @@ return [
                 '$priceFilterSign',
                 '$priceFilterSign',
             ],
-            'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
-                '$minutes($row[\'budget_minutes_at_probe_interval\'])',
-                'number_format((float) $row[\'budget_probes\'], 2)',
-            ],
             'resources/views/admin-views/operational-costs/entries/show.blade.php' => [
                 '$costComponent ? translate($costComponent->costClass()->labelKey()) : $entry->cost_class',
             ],
@@ -64,9 +60,6 @@ return [
                 'PointsOnStrings::says($transaction[\'balance\'])',
                 'PointsOnStrings::says($transaction[\'credit\'])',
                 'PointsOnStrings::says($transaction[\'debit\'])',
-            ],
-            'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
-                '$item[\'debit\'] != 0 ? \' - \'.$item[\'debit\'] : \' + \'.$item[\'credit\']',
             ],
             'resources/views/file-exports/customer-transactions.blade.php' => [
                 '$item->balance',
@@ -175,33 +168,6 @@ return [
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
             ],
-            'resources/views/admin-views/monitoring/sections/backups.blade.php' => [
-                'number_format($percent, 1)',
-                'number_format($value / 1024, 1)',
-                'number_format($value / 1048576, 1)',
-                'number_format($value / 1073741824, 2)',
-                'number_format($value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
-                'number_format($value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
-                'number_format($seconds / 3600, 1)',
-                'number_format($seconds / 60, 1)',
-                'number_format($seconds, 1)',
-                'number_format((float) $row[\'budget_probes\'], 2)',
-                'number_format((float) $value / 60, 1)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 3, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/synthetics.blade.php' => [
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 2, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/timeline.blade.php' => [
-                'number_format((int) $value / 60, 1)',
-            ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [
             'app/Console/Commands/OrderTaxRowsReconcileCommand.php' => [
@@ -248,13 +214,6 @@ return [
             ],
             'app/Services/Theme/Experience/ExperienceStyles.php' => [
                 'number_format($percent / 100, 2, \'.\', \'\')',
-            ],
-            'resources/themes/default/web-views/products/partials/_flash-deal-countdown.blade.php' => [
-                'number_format($flashDealsPercentage, 2)',
-            ],
-            'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
-                'number_format($vendorItem[\'products_count\']/1000 , 1)',
-                'number_format($vendorItem[\'review_count\']/1000 , 1)',
             ],
             'resources/views/admin-views/marketplace/exchange-rates.blade.php' => [
                 'number_format((float) $h->new_rate, 6)',
@@ -327,7 +286,7 @@ return [
             'app/Utils/product.php' => [
                 'number_format($rating / $totalRating, 2)',
             ],
-            'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
+            'resources/themes/default/web-views/seller-view/partials/_shop-front.blade.php' => [
                 'number_format($vendorItem[\'average_rating\'],1)',
             ],
             'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php' => [
@@ -384,9 +343,6 @@ return [
             ],
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
                 'number_format((float) $averageRatting, 1, \'.\', \' \')',
-            ],
-            'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
-                'number_format($card[\'avg_rating\'], 2)',
             ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',

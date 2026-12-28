@@ -90,6 +90,12 @@ final class AccountsPerMarket
         return $this->countriesHeld() === null || $this->markets->holdsEveryMarket();
     }
 
+    /** Whether the panel takes from whoever is asking what belongs to every market of the shop: the question its gate asks ({@see \App\Http\Middleware\EnsureSellerHoldsTheMarketNamed}). */
+    public function opensWhatIsTheWholeShops(): bool
+    {
+        return !self::isOn() || $this->mayServeEveryMarket();
+    }
+
     /** The country a request names, or null when it names none. An older app sends no field at all, which `$request->has()` tells apart. */
     public function countryNamedIn(Request $request): ?string
     {

@@ -18,7 +18,7 @@ final class GardenRoad
         ],
         'wide' => [
             'width' => 960, 'height' => 300, 'far' => [912, 86], 'near' => [-60, 330], 'places' => [[806, 122], [646, 144], [474, 184], [288, 208], [108, 268]],
-            'exits' => [[706, 226], [540, 250], [352, 280], [140, 288], [30, 290]], 'hills' => ['M0 92C150 40 300 44 470 70S800 84 960 48', 'M0 150C200 112 380 140 540 138S820 116 960 104', 'M0 226C180 196 420 232 620 206S880 172 960 176'],
+            'exits' => [[706, 226], [540, 250], [440, 262], [330, 262], [290, 268]], 'hills' => ['M0 92C150 40 300 44 470 70S800 84 960 48', 'M0 150C200 112 380 140 540 138S820 116 960 104', 'M0 226C180 196 420 232 620 206S880 172 960 176'],
             'moon' => [180, 44], 'lying' => true,
         ],
         'low' => [
@@ -33,6 +33,9 @@ final class GardenRoad
     /** What stands behind the middle of the road at a place: how far the order has come beyond its lamp. */
     private const BESIDE_THE_LAMP = .42;
 
+    /** Where along the road an order that has arrived turns to the door. */
+    private const TURNS_TO_THE_DOOR = 4.6;
+
     /** @var array<string, mixed> */
     private readonly array $shape;
 
@@ -45,7 +48,7 @@ final class GardenRoad
     /**
      * @param  int  $stations  five for what is carried, three for what is read on a screen
      * @param  int  $reached  how many of them are behind the order
-     * @param  bool  $left  whether it left the road after the last of them
+     * @param  bool  $left  whether it left the road after the last of them; one that came back had been at the door
      */
     public function __construct(string $shape, int $stations, private readonly int $reached, private readonly bool $left = false)
     {
@@ -57,9 +60,10 @@ final class GardenRoad
     /** @return array<string, mixed> */
     public function drawn(): array
     {
-        $lit = $this->litSoFar();
-        $behind = array_values(array_filter($this->middle, static fn (array $point): bool => $point[2] <= $lit));
         $last = $this->reached > 0 ? $this->places[$this->reached - 1] : null;
+        $lit = $last === 4 ? self::TURNS_TO_THE_DOOR : $this->litSoFar();
+        $behind = array_values(array_filter($this->middle, static fn (array $point): bool => $point[2] <= $lit));
+        $behind = $last === 4 ? [...$behind, ...$this->turnToTheDoor(from: end($behind))] : $behind;
 
         return [
             'width' => $this->shape['width'],
@@ -98,20 +102,46 @@ final class GardenRoad
         return $words;
     }
 
-    /** @return array{at: float, down: float}|null where the words of an order stand that left the road */
+    /** @return array{at: float, down: float, side: string}|null where the words of an order stand that left the road, and on which side of its end there is room for them */
     public function wordsOfTheEnd(): ?array
     {
         if (!$this->left || $this->reached < 1) {
             return null;
         }
-        [$x, $y] = $this->shape['exits'][$this->places[$this->reached - 1]];
+        $place = $this->places[$this->reached - 1];
+        [$x, $y] = $this->shape['exits'][$place];
 
-        return ['at' => round(100 - $x / $this->shape['width'] * 100, 2), 'down' => round($y / $this->shape['height'] * 100, 2)];
+        return ['at' => round(100 - $x / $this->shape['width'] * 100, 2), 'down' => round($y / $this->shape['height'] * 100, 2), 'side' => $place < 2 ? 'after' : 'before'];
     }
 
     private function litSoFar(): float
     {
         return $this->reached > 0 ? $this->places[$this->reached - 1] + 1 + ($this->left ? 0 : self::BESIDE_THE_LAMP) : 0;
+    }
+
+    /**
+     * The last steps, off the middle of the road and up to the sill.
+     *
+     * @param  array{0: float, 1: float, 2: float}  $from
+     * @return list<array{0: float, 1: float, 2: float}>
+     */
+    private function turnToTheDoor(array $from): array
+    {
+        [$doorX, $doorY] = $this->footOfTheDoor();
+        [$placeX, $placeY] = $this->shape['places'][4];
+        $turn = $this->shape['lying'] ? [$doorX, $from[1] + ($placeY - $from[1]) * .5] : [$placeX, $placeY + 14];
+        $steps = [];
+        for ($step = 1; $step <= 12; $step++) {
+            $part = $step / 12;
+            $rest = 1 - $part;
+            $steps[] = [
+                $rest ** 2 * $from[0] + 2 * $rest * $part * $turn[0] + $part ** 2 * $doorX,
+                $rest ** 2 * $from[1] + 2 * $rest * $part * $turn[1] + $part ** 2 * $doorY,
+                $from[2] + $part * (5 - $from[2]),
+            ];
+        }
+
+        return $steps;
     }
 
     /** @return list<array{0: float, 1: float, 2: float}> */
@@ -211,7 +241,7 @@ final class GardenRoad
     {
         [$x, $y] = $this->footOfTheDoor();
 
-        return ['x' => $x, 'y' => $y, 'near' => $this->doorScale(), 'lit' => !$this->left && $this->reached === count($this->places)];
+        return ['x' => $x, 'y' => $y, 'near' => $this->doorScale(), 'lit' => $this->reached === count($this->places)];
     }
 
     private function doorScale(): float

@@ -16,7 +16,7 @@ class PanelBladeCompileTest extends TestCase
     private const TEMPLATES = [
         'resources/views/admin-views/order/order-details.blade.php',
         'resources/views/admin-views/order/invoice.blade.php',
-        'resources/views/admin-views/order/partials/_invoice-address-rows.blade.php',
+        'resources/views/components/paper/invoice.blade.php',
         'resources/views/vendor-views/order/order-details.blade.php',
         'resources/views/vendor-views/order/invoice.blade.php',
         'resources/views/admin-views/pos/order/order-details.blade.php',

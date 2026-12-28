@@ -115,10 +115,10 @@ const NEXT = '.action-checkout-function:visible, .proceed_to_next_button:visible
 const toTheAddress = async (site, market, method = 1) => {
     await open(site, `${shopOf(market)}/shop-cart`);
     await ready(site);
-    const sending = site.locator('select.action-set-shipping-id:visible').first();
+    const sending = site.locator('.setShippingIdFunctionCartDetails:visible').nth(method - 1);
     if (await sending.count()) {
-        await Promise.all([site.waitForNavigation({ waitUntil: 'domcontentloaded' }), sending.selectOption({ index: method })]);
-        await ready(site);
+        await Promise.all([site.waitForResponse((answer) => answer.url().includes('set-shipping-method')), sending.click()]);
+        await site.waitForFunction(() => !document.querySelector('[data-lk-sums].is-counting'));
     }
     const basket = await site.locator('body').innerText();
     await after(site, /checkout-details/, () => site.locator(NEXT).first().click());
@@ -129,6 +129,9 @@ const toTheAddress = async (site, market, method = 1) => {
 
 /** Writes a new address the way a person does: the country the page offers is left as it is. */
 const writeAddress = async (site, market, { name, number, email }) => {
+    // Whoever has saved addresses is shown those, and writes a new one behind the blank label.
+    const blank = site.locator('[data-lk-new-address="shipping"]:visible');
+    if (await blank.count()) await blank.click();
     await site.fill('#name', name);
     await site.fill('#phone', phoneOf(market, number));
     if (email) await site.fill('#email', email);
@@ -155,16 +158,17 @@ const payOnTheSite = {
         await after(site, isBack, () => site.locator(NEXT).first().click());
     },
     wallet: async (site) => {
-        await site.locator('[data-target="#wallet_submit_button"]').click();
-        await after(site, isBack, () => site.locator('#wallet_submit_button button[type=submit]:visible').click());
+        await site.locator('#wallet').check({ force: true });
+        await after(site, isBack, () => site.locator(NEXT).first().click());
     },
     offline: async (site) => {
         await site.locator('#pay_offline').check({ force: true });
-        await site.locator('.offline_payment_button').first().click();
-        const form = site.locator('#selectPaymentMethod form');
+        // The only way to pay by hand is opened by itself; of several one is chosen.
+        if (await site.locator('.offline_payment_button').count() > 1) await site.locator('.offline_payment_button').first().click();
+        const form = site.locator('#pay_offline_form');
         await form.locator('input[type=text]:visible').first().waitFor();
         for (const field of await form.locator('input[type=text]:visible').all()) await field.fill('TEST-REFERENCE-1');
-        await after(site, isBack, () => form.locator('button[type=submit]:visible').click());
+        await after(site, isBack, () => site.locator(NEXT).first().click());
     },
 };
 

@@ -3,15 +3,17 @@
         "name": "Blogs: blog layouts",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The frame in which the app opens the same journal, in its own light and dark, faded in when the page has come"
     },
     "resources/themes/default/web-views/blogs/details.blade.php": {
         "name": "Blogs: details",
         "kind": "page",
         "address": "/blog/read-a-label",
         "seen by": "a visitor",
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An article in a measure one can read in: a large first picture, the contents beside it that say where one is, a line that fills while reading, sharing and copying at the other side, and three stories to read next"
     },
     "resources/themes/default/web-views/blogs/index-popular.blade.php": {
         "name": "Popular Blogs",
@@ -19,11 +21,12 @@
         "address": "/popular-blog",
         "seen by": "a visitor",
         "forms": [
-            "app.blog.popular-blog"
+            "to its own address"
         ],
         "fields": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What is read most stands as an order: the place as a large drawn numeral, then the title, then the picture"
     },
     "resources/themes/default/web-views/blogs/index.blade.php": {
         "name": "Blogs",
@@ -31,10 +34,11 @@
         "address": "/blog",
         "seen by": "a visitor",
         "forms": [
-            "app.blog.index"
+            "to its own address"
         ],
         "fields": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A magazine: one large story whose words lie on a paper laid over its picture, two beneath it in unequal sizes, the rest as rows with the newest in a side column; subjects on one line, a search, and an own picture when nothing is found"
     }
 }

@@ -18,7 +18,7 @@
 @endphp
 <article class="k-receipt" dir="{{ session('direction') ?? 'ltr' }}">
     <header>
-        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url, type: 'backend-logo') : null) ?: getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
+        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url ?? null, type: 'backend-logo') : null) ?: getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
         <h2>{{ $company }}</h2>
         @if (!$isPlaceSaid)
             <p>{{ $standsAt }}</p>
@@ -77,6 +77,6 @@
     <footer>
         <i aria-hidden="true">{!! DNS1DFacade::getBarcodeSVG((string) $order['id'], 'C128', 1.6, 40, '#000', false) !!}</i>
         <p>{{ translate('thank_you_for_buying._please_visit') }} {{ $company }} <span class="is-again">{{ translate('again') }}</span>.</p>
-        <p>{{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}, {{ translate('phone') }}: <span dir="ltr">{{ getWebConfig('company_phone') }}</span></p>
+        <p>{{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}{{ session('direction') === 'rtl' ? '،' : ',' }} {{ translate('phone') }}: <span dir="ltr">{{ getWebConfig('company_phone') }}</span></p>
     </footer>
 </article>

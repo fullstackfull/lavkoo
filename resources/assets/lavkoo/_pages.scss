@@ -1,6 +1,6 @@
 // The surfaces every inner page builds itself from, in the theme's own colours.
 body.lk {
-  .cz-sidebar, .wishlist-item, .restock-request-item, .__customer-sidebar, .__inline-31, .__cart-total, .cart_total, .search-page-header, .sorting-item, .login-card, .my-wallet-card, .flash_deal_product, .checkout-steps-custom, .address-card, .order-card, .seller-card, .__shipping-address { border-color: var(--lk-border) !important; background-color: var(--lk-surface) !important; color: var(--lk-text); }
+  .cz-sidebar, .wishlist-item, .restock-request-item, .__customer-sidebar, .__inline-31, .search-page-header, .sorting-item, .login-card, .my-wallet-card, .flash_deal_product, .checkout-steps-custom, .address-card, .order-card, .seller-card, .__shipping-address { border-color: var(--lk-border) !important; background-color: var(--lk-surface) !important; color: var(--lk-text); }
   .container.py-2.py-md-4.p-0, .__feature-product-banner { background-color: transparent !important; }
   .bg-primary-light, .my-wallet-card-content, .bg-ECF1F6, .bg-soft-primary, .bg-F1F7FF, .bg-soft-secondary { background-color: var(--lk-surface-alt) !important; }
   del, .category-single-product-price, .refer_and_earn_section .text-secondary-color, .__color-9B9B9B, .text-9B9B9B, .product-description-label { color: var(--lk-muted-text) !important; }
@@ -27,11 +27,7 @@ body.lk .nav--tabs { gap: 6px !important; margin-inline: auto; padding: 5px; wid
 
 body.lk .flash_deal_product { position: relative; margin-bottom: 10px !important; border: var(--lk-hairline) !important; border-radius: calc(var(--lk-r-card) * .8) !important; box-shadow: none !important; overflow: hidden; :is(.for-discount-value) { top: 10px !important; inset-inline: 10px auto !important; padding: 1px 8px !important; font-size: calc(11px * var(--lk-scale, 1)) !important; } }
 
-body.lk .cart-qty-input, body.lk .cart-quantity-web { border: var(--lk-hairline) !important; border-radius: 12px !important; background: var(--lk-surface) !important; color: var(--lk-text) !important; }
-
 body.lk .cart-table thead th, body.lk .__cart-table thead th, body.lk .table.__table thead th { border: 0 !important; background: var(--lk-surface-alt) !important; &:first-child { border-start-start-radius: 14px; border-end-start-radius: 14px; } &:last-child { border-start-end-radius: 14px; border-end-end-radius: 14px; } }
-
-body.lk .qty_input { border: var(--lk-hairline) !important; border-radius: 12px !important; background: var(--lk-surface) !important; color: var(--lk-text) !important; }
 
 body.lk .document-upload-wrapper { border-radius: var(--lk-r-card); background: var(--lk-surface-alt); color: var(--lk-text); .textbox { background: none; } }
 
@@ -44,11 +40,11 @@ body.lk .badge.badge-info.rounded { border-radius: 999px !important; background:
 
 // Conversations, tracking and the shops list
 body.lk {
-  .bg-section2, .others-store-card .info-item, .info-item { background: var(--lk-surface-alt) !important; color: var(--lk-text); }
+  .bg-section2, .info-item { background: var(--lk-surface-alt) !important; color: var(--lk-text); }
   .other-store-logo { background: var(--lk-surface); }
-  .others-store-card :is(h5, h6, small), .info-item :is(h5, h6, small) { color: var(--lk-text) !important; }
+  .info-item :is(h5, h6, small) { color: var(--lk-text) !important; }
   .info-item small { color: var(--lk-muted-text) !important; }
-  .search--brand-list .text-start, .brand_div .text-start, li .text-start, label.text-start, .custom-control .text-start { color: var(--lk-text); }
+  .search--brand-list .text-start, li .text-start, label.text-start, .custom-control .text-start { color: var(--lk-text); }
   .iti__selected-dial-code, .iti__country { color: var(--lk-text); }
   .iti__selected-country, .iti__selected-flag { background: var(--lk-surface-alt); }
   .iti__dropdown-content, .iti__country-list { border: var(--lk-hairline); background: var(--lk-surface); color: var(--lk-text); }
@@ -77,8 +73,6 @@ body.lk .opacity-50 { color: var(--lk-muted-text); opacity: 1 !important; }
 body.lk [role="link"].get-view-by-onclick { min-height: 24px; }
 
 body.lk .iti input.iti__tel-input { padding-right: 16px !important; }
-
-body.lk .qty:has(.qty_input) { display: inline-flex !important; gap: 0 !important; padding: 3px; border: var(--lk-hairline); border-radius: 999px; background: var(--lk-surface); .qty_input { width: 40px; min-height: 0; border: 0 !important; background: none !important; font-weight: 700; text-align: center; } :is(.qty_minus, .qty_plus) { display: grid; place-items: center; width: 38px; height: 38px; padding: 0 !important; border-radius: 50%; cursor: pointer; &:hover { background: var(--lk-on-tint); } } }
 
 @each $icon in (home, bag, check, wallet, award, ticket, chat, box, truck, bell, gift, pin, help, left) { .lk-i-#{$icon}::before { @include icon($icon); } }
 

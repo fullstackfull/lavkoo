@@ -40,7 +40,7 @@ return [
     'app/Http/Controllers/RestAPI/v3/seller/ShippingMethodController.php' => ['STOREFRONT' => ['store' => 1, 'update' => 1]],
     'app/Http/Controllers/RestAPI/v3/seller/VendorPaymentInfoController.php' => ['STOREFRONT' => ['getWithdrawalMethods' => 1]],
     'app/Http/Controllers/RestAPI/v3/seller/shippingController.php' => ['STOREFRONT' => ['all_category_cost' => 5, 'marketOfTheCategoryCosts' => 1]],
-    'app/Http/Controllers/Vendor/Order/OrderController.php' => ['STOREFRONT' => ['getView' => 2]],
+    'app/Http/Controllers/Vendor/Order/OrderController.php' => ['STOREFRONT' => ['getView' => 3]],
     'app/Http/Controllers/Vendor/Order/OrderEditController.php' => ['STOREFRONT' => ['getSearchEditOrderProductsView' => 1]],
     'app/Http/Middleware/ApplySeoRedirects.php' => ['STOREFRONT' => ['activeRules' => 1, 'rulesServedIn' => 1]],
     'app/Http/Middleware/ScopeGatewaySettingsToStaffCountries.php' => ['COUNTRY' => ['holdsTheAccount' => 1]],

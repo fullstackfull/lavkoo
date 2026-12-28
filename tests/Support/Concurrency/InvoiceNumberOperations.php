@@ -29,9 +29,9 @@ final class InvoiceNumberOperations
     }
 
     /**
-     * What one paper of the order prints as its number, off the line it includes for it: the row of an invoice, or the line of a till's receipt.
+     * What one paper of the order prints as its number, off the part it prints it with: the number under the name of an invoice, or the line of a till's receipt.
      *
-     * @param array{order: int, series: string, format: string, paper: string, entity: int, placed_at?: string} $args `paper` is the view of that line
+     * @param array{order: int, series: string, format: string, paper: string, entity: int, placed_at?: string} $args `paper` is the view of that part
      * @return array{order: int, formatted: string}
      */
     public static function printOnAPaper(array $args): array
@@ -39,9 +39,9 @@ final class InvoiceNumberOperations
         self::switchTheSeriesOn(format: (string) $args['format']);
         session(['local' => 'en']);
 
-        $line = strip_tags(view((string) $args['paper'], ['order' => self::orderOf($args)])->render());
+        $paper = Str::of(view((string) $args['paper'], ['order' => self::orderOf($args)])->render());
 
-        return ['order' => (int) $args['order'], 'formatted' => Str::match('/[A-Z]{2}\d{2}-\d{4}-\d+/', $line)];
+        return ['order' => (int) $args['order'], 'formatted' => $paper->match('/(?:deed-number"[^>]*|<bdi)>([^<]*)/')->trim()->toString()];
     }
 
     /**

@@ -5,6 +5,9 @@
 body.lk .lk-reach { display: grid; gap: 36px; padding-block: clamp(28px, 4vw, 64px) clamp(48px, 6vw, 96px); > * { min-width: 0; }
   @media (min-width: 992px) { grid-template: "head letter" auto "ways letter" 1fr / minmax(0, 6fr) minmax(0, 7fr); gap: 40px clamp(48px, 7vw, 112px); .lk-letter { grid-area: letter; } } }
 body.lk .lk-reach__head { h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1.25; text-wrap: balance; } p { max-width: 38ch; margin: 14px 0 0; color: var(--lk-second-ink); font-size: calc(17px * var(--lk-scale, 1)); line-height: 1.8; } }
+// A banner of the editor that already says it stands over the page: its words are the head, and the page's own title stays for whoever listens.
+body.lk .ml-sections:has(.tbs:last-child :is(.ml-strip, .ml-hero, .ml-split) h2) ~ .lk-screen .lk-reach, body.lk .ml-sections:has(.tbs:last-child :is(.ml-strip, .ml-hero, .ml-split) h2) ~ .lk-reach { padding-top: 12px; .lk-reach__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } @media (min-width: 992px) { grid-template: "ways letter" auto / minmax(0, 6fr) minmax(0, 7fr); } }
+@media (max-width: 767.98px) { body.lk .ml-sections:has(~ .lk-screen .lk-reach, ~ .lk-reach) .ml-strip.ml-strip:not(.is-placed-center) { padding-top: 84px; } }
 body.lk .lk-reach__ways { margin: 0; padding: 0; list-style: none; li + li { border-top: 1px solid var(--lk-hair-strong); } }
 body.lk .lk-reach__way { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 20px; padding: 18px 0; color: var(--lk-text); text-decoration: none;
   > :first-child { display: grid; place-items: center; width: 52px; height: 66px; padding: 14px; border-radius: 999px 999px 15px 15px; background: var(--lk-lamp) 50% 100% / 100% var(--lit, 0%) no-repeat, var(--lk-fill-strong); color: var(--lk-text); font-size: 24px; line-height: 1; transition: background-size .45s var(--lk-ease, ease), color .3s; }
@@ -29,11 +32,6 @@ body.lk .lk-asking { &.lk-stage { padding-bottom: clamp(56px, 7vw, 96px); } .lk-
 body.lk .lk-asking__search { position: relative; display: block; max-width: 560px; margin: 22px 0 0; > .lk-icon { position: absolute; top: 19px; inset-inline-start: 22px; font-size: 22px; pointer-events: none; }
   input { width: 100%; height: 60px; padding: 0; padding-inline: 58px 22px; border: 1px solid var(--lk-hair-strong); border-radius: 999px; background: var(--lk-fill-strong); color: var(--lk-text); font-size: calc(17px * var(--lk-scale, 1)); outline: 0; &::placeholder { color: var(--lk-second-ink); opacity: 1; } &:focus { border-color: var(--lk-sand-bright); box-shadow: 0 0 0 4px var(--lk-fill-strong); } } }
 body.lk .lk-answers { max-width: 980px; padding-block: 12px clamp(48px, 6vw, 96px); }
-body.lk .lk-faq__one { border-bottom: 1px solid var(--lk-hair-strong); &[hidden] { display: none; } h2 { margin: 0; font-size: inherit; } }
-body.lk .lk-faq__ask { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 20px; width: 100%; min-height: 84px; padding: 18px 0; border: 0; background: none; color: var(--lk-text); font-size: clamp(1.1rem, 1rem + .6vw, 1.45rem); font-weight: 700; line-height: 1.55; text-align: start; cursor: pointer; }
-body.lk .lk-faq__sign { position: relative; width: 44px; height: 44px; border: 1px solid var(--lk-hair-strong); border-radius: 999px 999px 13px 13px; transition: background-color .25s; &::before, &::after { content: ""; position: absolute; inset: 20px 12px; background: currentColor; transition: transform .3s var(--lk-ease, ease); } &::after { transform: rotate(90deg); } }
-body.lk .lk-faq__ask:hover .lk-faq__sign { background: var(--lk-fill-strong); } body.lk .lk-faq__ask[aria-expanded="true"] .lk-faq__sign { background: var(--lk-lamp); color: var(--lk-lamp-ink); &::after { transform: none; } }
-body.lk .lk-faq__answer { max-width: 68ch; padding: 0 0 30px; color: var(--lk-second-ink); font-size: calc(17px * var(--lk-scale, 1)); line-height: 1.95; white-space: pre-line; overflow-wrap: anywhere; }
 body.lk .lk-answers__else { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: clamp(36px, 5vw, 64px); h2 { flex: 1 1 260px; margin: 0; font-size: clamp(1.25rem, 1.1rem + .8vw, 1.7rem); } @media (max-width: 575.98px) { .lk-btn { flex: 1 1 100%; } } }
 
 // ---- a page of the shop ----------------------------------------------------------------------------------------------------------------------------------------
@@ -45,7 +43,6 @@ body.lk .lk-told__body:has(> .lk-told__contents[hidden]) { display: block; }
 body.lk .lk-told__contents { margin-bottom: 28px; b { display: block; margin-bottom: 8px; } ol { margin: 0; padding: 0; list-style: none; } a { display: block; padding: 10px 0; padding-inline-start: 18px; border-inline-start: 2px solid var(--lk-hair-strong); color: var(--lk-second-ink); line-height: 1.6; text-decoration: none; &:hover { color: var(--lk-text); } &.is-here { border-color: var(--lk-sand); color: var(--lk-text); font-weight: 700; } }
   @media (min-width: 992px) { position: sticky; top: calc(var(--lk-top, 120px) + 28px); align-self: start; max-height: calc(100vh - var(--lk-top, 120px) - 60px); overflow: auto; grid-row: 1; } }
 body.lk .lk-prose { @include prose; }
-body.lk .lk-told { @include drawn; }
 body.lk .lk-told__others { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; margin-top: clamp(40px, 6vw, 88px); padding-top: 22px; border-top: 1px solid var(--lk-hair-strong); a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lk-text); text-decoration: underline; text-decoration-color: var(--lk-sand); text-underline-offset: 6px; } }
 
 // ---- as the editor arranges these pages ---------------------------------------------------------------------------------------------------------------------------

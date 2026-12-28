@@ -1,6 +1,6 @@
 {{-- The head of an invoice or a credit note: whose paper it is, what it is, and its number. --}}
 @use('App\Services\Documents\PaperLogo')
-@props(['title', 'number'])
+@props(['title', 'number' => null, 'order' => null])
 @php($logo = PaperLogo::path())
 <table>
     <tr>
@@ -12,7 +12,7 @@
             @endif
         </td>
         <td width="45%" class="is-end">
-            <span class="deed-title">{{ $title }}</span><br><span class="deed-number" dir="ltr">{{ $number }}</span>
+            <span class="deed-title">{{ $title }}</span><br><x-paper.invoice-number :number="$number" :order="$order"/>
         </td>
     </tr>
 </table>

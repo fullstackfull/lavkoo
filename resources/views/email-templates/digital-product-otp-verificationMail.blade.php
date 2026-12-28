@@ -1,8 +1,9 @@
-<x-letter :title="translate('your_OTP_Verification_Code')">
-    <div class="lk-mail-body">
-        <x-letter.opening icon="code">{{ translate('your_OTP_Verification_Code') }}</x-letter.opening>
-        <div class="lk-mail-code" dir="ltr">{{ $token }}</div>
-        <p>{{ translate('Thanks_&_Regards') }} <br> {{ getWebConfig(name: 'company_name') }}</p>
-    </div>
+{{-- The ticket that opens a download. --}}
+<x-letter :title="translate('your_OTP_Verification_Code')" :glimpse="translate('letter_code_is_for_you_alone')">
+    <x-letter.opening scene="ticket" ground="round">{{ translate('your_OTP_Verification_Code') }}</x-letter.opening>
+    <x-letter.body>
+        <x-letter.code>{{ $token }}</x-letter.code>
+        <x-letter.note/>
+    </x-letter.body>
     <x-letter.closing/>
 </x-letter>

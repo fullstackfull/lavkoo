@@ -14,7 +14,7 @@
 
 @section('content')
     @if ($userVerify == 0)
-        <x-lk.door object="chat" :title="translate('write_the_code')" :steps="$steps" :at="1">
+        <x-lk.door object="lock" :title="translate('write_the_code')" :steps="$steps" :at="1">
             <p class="lk-door__text">{{ translate('we_have_sent_it_to') }} <bdi dir="ltr">{{ '******' . substr(base64_decode($identity), -4) }}</bdi></p>
             <form class="otp-form" method="post" id="customer-otp-login-form" action="{{ $verifyRoute }}" data-verify="{{ $verifyRoute }}" data-resend="{{ $resendRoute }}" data-lk-waits>
                 @csrf

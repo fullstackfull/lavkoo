@@ -45,6 +45,23 @@ final class LetterBrand
         return dynamicAsset(path: self::FOLDER . $name . '.png');
     }
 
+    /** The light a letter opens in: niche, round, dusk, lamp or street. All are drawn by scripts/art/letters.py. */
+    public static function ground(string $name): string
+    {
+        return dynamicAsset(path: self::FOLDER . "ground-{$name}.jpg");
+    }
+
+    public static function scene(string $name): string
+    {
+        return self::picture(name: "scene-{$name}");
+    }
+
+    /** The photograph beside the invented product of an example. */
+    public static function example(): string
+    {
+        return dynamicAsset(path: self::FOLDER . 'example.jpg');
+    }
+
     public static function social(string $name): string
     {
         return in_array($name, self::SOCIAL, true)

@@ -82,6 +82,7 @@
                         </a>
                         <div class="lk-drop is-end dropdown-menu" aria-labelledby="profileDropdownButton">
                             <p class="lk-drop__hello">{{ translate('hello')}} <b dir="auto">{{ Str::limit(auth('customer')->user()->f_name, 10) }}</b></p>
+                            <a href="{{ route('my-account') }}"><x-lk.icon name="grid" />{{ translate('account')}}</a>
                             <a href="{{ route('account-oder') }}"><x-lk.icon name="orders" />{{ translate('my_Order')}}</a>
                             <a href="{{ route('user-account') }}"><x-lk.icon name="user" />{{ translate('my_Profile')}}</a>
                             <a class="is-apart" href="{{ route('customer.auth.logout') }}"><x-lk.icon name="power" />{{ translate('logout')}}</a>
@@ -273,7 +274,7 @@
 
                 <div class="lk-nav__own">
                     @if(auth('customer')->check())
-                        <a href="{{route('user-account')}}"><x-lk.icon name="user" />{{ translate('user_profile')}}</a>
+                        <a href="{{route('my-account')}}"><x-lk.icon name="user" />{{ translate('account')}}</a>
                         <a href="{{route('wishlists')}}"><x-lk.icon name="heart" />{{ translate('Wishlist')}}</a>
                     @else
                         <a href="{{route('customer.auth.login')}}"><x-lk.icon name="user" />{{ translate('sign_in')}}</a>

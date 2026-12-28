@@ -357,11 +357,11 @@ class DashboardController extends BaseController
             : 0;
         app(StaffCountryScope::class)->readFor(request: request(), admin: $admin, module: 'catalog');
         $restockProductList = Helpers::module_permission_check(mod_name: 'catalog')
-            ? $this->restockProductRepo->getListWhere(filters: ['added_by' => 'in_house'], dataLimit: 'all')->groupBy('product_id')
+            ? $this->restockProductRepo->getListWhere(filters: ['added_by' => 'in_house'], dataLimit: 'all')->where('restock_product_customers_count', '>', 0)->groupBy('product_id')
             : collect();
         $restockProduct = [];
         if (count($restockProductList) == 1) {
-            $products = $this->restockProductRepo->getListWhere(orderBy: ['updated_at' => 'desc'], filters: ['added_by' => 'in_house'], relations: ['product'], dataLimit: 'all');
+            $products = $this->restockProductRepo->getListWhere(orderBy: ['updated_at' => 'desc'], filters: ['added_by' => 'in_house'], relations: ['product'], dataLimit: 'all')->where('restock_product_customers_count', '>', 0);
             $firstProduct = $products->first();
             $count = $products?->sum('restock_product_customers_count') ?? 0;
             $restockProduct = [

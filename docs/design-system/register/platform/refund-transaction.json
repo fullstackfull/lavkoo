@@ -12,6 +12,7 @@
         "name": "Refund transaction: refund transaction summary report pdf",
         "kind": "paper",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What went back to customers, a figure for every currency at the head, the days the refunds stand between, and one table with a line for each currency."
     }
 }

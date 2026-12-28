@@ -35,6 +35,7 @@ class LogUserBrowsingNavigationMiddleware
                 'customer/auth/*',
                 'customer/reward-points/*',
                 'vendor/auth/*',
+                'my-account',
                 'user-account',
                 'user-profile',
                 'account-oder*',
