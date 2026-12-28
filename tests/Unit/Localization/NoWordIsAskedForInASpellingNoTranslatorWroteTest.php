@@ -821,7 +821,6 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      */
     private const ANSWERED_LINES_THAT_WERE_REPLACED = [
         'JPG,_JPEG,_PNG_image_size_:_max_2_MB' => 'F-035: what fits an upload field is written beside it from one table, with the size, the shape, the formats and the weight the server takes',
-        'to_save_the_changes.' => 'F-061: the page that sets up a transfer account shows the account as the slip its customer will meet, and its guide tells how a transfer goes in four moments instead of six written steps',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
