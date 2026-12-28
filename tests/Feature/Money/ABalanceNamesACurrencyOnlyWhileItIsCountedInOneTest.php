@@ -158,6 +158,13 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->assertEqualsWithDelta(
             (float) OrderTransaction::query()->where('currency_code', 'SAR')->sum('seller_amount'), array_sum($earnings['SAR']['income']), 0.0005,
         );
+
+        $this->assertStringContainsString('data-target="#balance-modal"', $page->getContent(), 'the one wallet can be drawn from while balances are not kept apart');
+        config(['gcc.ledgers.keyed_by_entity_and_currency' => true]);
+        $apart = $this->actingAsTheShop()->get(route('vendor.dashboard.index'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('balance-modal', $apart, 'a window whose request is refused is not opened');
+        $this->assertStringContainsString(e(translate('this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them')), $apart);
+        $this->assertStringContainsString('href="' . route('vendor.business-settings.payouts.index') . '"', $apart);
     }
 
     /** What these pages wrote before any balance was asked what it is in, for a shop that sells where the store does. */

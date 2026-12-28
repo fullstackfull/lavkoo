@@ -60,7 +60,7 @@
             @endif
         </div>
 
-        @if ($doors->may('payouts.request'))
+        @if ($doors->may('payouts.request') && $whyClosed === null && $dashboardData['totalEarning'] > 0)
             <x-k.dialog id="balance-modal" :title="translate('draw_your_balance')">
                 <form action="{{ route('vendor.dashboard.withdraw-request') }}" method="post" class="k-draw">
                     @csrf
