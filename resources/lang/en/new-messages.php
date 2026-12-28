@@ -21641,4 +21641,5 @@ return [
 	'say_how_it_was_beside_each_piece_of_the_order' => 'Open the order summary and choose Give Review beside the item',
 	'you_can_rate_the_pieces_once_they_have_arrived' => 'You can rate the items once they have arrived',
 	'tell_the_shop_what_is_wrong_and_see_what_you_get_back' => 'Tell the shop what is wrong and see what you get back',
+	'all_the_movements' => 'Movements',
 ];

@@ -25,7 +25,7 @@
                     <a class="k-quick" href="{{ $typeUrl($type) }}" @if (request('type') === $type) aria-current="true" @endif>{{ translate($type) }}</a>
                 @endforeach
             </x-slot:quick>
-            <x-slot:actions><span class="k-note">{{ translate('movements') }}: <b class="k-num">{{ number_format($movements->total()) }}</b></span></x-slot:actions>
+            <x-slot:actions><span class="k-note">{{ translate('all_the_movements') }}: <b class="k-num">{{ number_format($movements->total()) }}</b></span></x-slot:actions>
             @if (request('product_id'))
                 <x-slot:filters><x-k.chip :key="translate('product')" :without="request()->fullUrlWithQuery(['product_id' => null, 'page' => null])">{{ $only?->getRawOriginal('name') ?: '#' . requestString('product_id') }}</x-k.chip></x-slot:filters>
             @endif
