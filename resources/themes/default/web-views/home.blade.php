@@ -86,7 +86,9 @@
     session()->forget('order_success_ids');
     session()->forget('isNewCustomerInSession');
 ?>
-@include("web-views.partials._order-success-modal",['orderSuccessIds' => $orderSuccessIds,'isNewCustomerInSession' => $isNewCustomerInSession])
+@if ($orderSuccessIds)
+    @include("web-views.partials._order-success-modal",['orderSuccessIds' => $orderSuccessIds,'isNewCustomerInSession' => $isNewCustomerInSession])
+@endif
 
 @if ($__themedHome === '')
     {{-- The home of a shop that composed none: what the panel holds, in the parts every theme draws with. Each stands only where the panel has something for it. --}}
