@@ -13,11 +13,13 @@
     <tr>
         <td align="{{ $isRightToLeft ? 'right' : 'left' }}">
             <div class="paper-title">{{ $title }}</div>
-            <div class="paper-quiet">{{ translate('date') }} : <span dir="ltr">{{ date('Y-m-d') }}</span></div>
+            <div class="paper-quiet">{{ translate('date') }} : <span>{{ dateForItsReaders(date: now(), format: 'j F Y') }}</span></div>
         </td>
         <td align="{{ $isRightToLeft ? 'left' : 'right' }}">
             @if ($logo = PaperLogo::path())
                 <img height="42" src="{{ $logo }}" alt="">
+            @else
+                <span class="paper-mark">{{ getWebConfig(name: 'company_name') }}</span>
             @endif
         </td>
     </tr>

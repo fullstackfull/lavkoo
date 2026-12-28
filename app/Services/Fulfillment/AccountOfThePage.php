@@ -111,6 +111,6 @@ final class AccountOfThePage
     /** A carrier's name on a page about this account: with the country where it is one country's, alone where there is nothing to tell apart. */
     public function titled(string $carrier): string
     {
-        return $this->isPlatformWide() ? $carrier : $carrier . ' · ' . $this->label();
+        return $this->isPlatformWide() ? $carrier : "$carrier ({$this->label()})";
     }
 }

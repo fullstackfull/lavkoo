@@ -11,17 +11,17 @@
             'verified' => translate('verified'), 'pending' => translate('waits_for_an_answer'), 'rejected' => translate('rejected'),
             'unverified' => translate('unverified'), 'not_required' => translate('not_required'),
         ];
-        $scene = match ($overallStatus) { 'verified', 'not_required' => 'door_open', 'pending' => 'hourglass', default => 'card' };
+        $missing = $overallStatus === 'not_required' ? collect() : collect($requiredDocuments)->diff($documents->pluck('document_type'));
+        $scene = match ($overallStatus) { 'verified', 'not_required' => 'door_open', 'pending' => $missing->isEmpty() ? 'hourglass' : 'card', default => 'card' };
         $lead = match ($overallStatus) {
             'verified' => translate('your_papers_are_in_order'),
             'not_required' => translate('no_paper_is_asked_of_you'),
-            'pending' => translate('we_are_reading_your_papers'),
+            'pending' => $missing->isEmpty() ? translate('we_are_reading_your_papers') : translate('some_papers_are_still_missing'),
             'rejected' => translate('a_paper_came_back_look_why_and_send_it_again'),
             default => translate('some_papers_are_still_missing'),
         };
         // The newest of a kind lies on the table, what was sent of it before lies under it.
         $lying = $documents->sortByDesc('id')->groupBy(fn ($doc): string => $doc->document_type . '|' . $doc->country);
-        $missing = $overallStatus === 'not_required' ? collect() : collect($requiredDocuments)->diff($documents->pluck('document_type'));
     @endphp
     <x-k.area name="shop-self" script />
     <div class="content container-fluid">

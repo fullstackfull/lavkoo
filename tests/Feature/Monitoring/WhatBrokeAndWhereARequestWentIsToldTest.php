@@ -46,7 +46,7 @@ class WhatBrokeAndWhereARequestWentIsToldTest extends TestCase
     {
         $this->assertSame(InWords::took(milliseconds: 300), InWords::lasting(seconds: .3));
         $this->assertSame(countOf(of: 'second', count: 0), InWords::lasting(seconds: 0));
-        $this->assertSame(countOf(of: 'second', count: 1), InWords::lasting(seconds: 1.2));
+        $this->assertSame(InWords::counted(of: 'second', count: 1), InWords::lasting(seconds: 1.2));
     }
 
     public function test_a_moment_of_a_request_stands_at_its_share_of_the_way(): void
@@ -75,8 +75,9 @@ class WhatBrokeAndWhereARequestWentIsToldTest extends TestCase
 
     public function test_two_of_a_thing_is_a_word_of_its_own(): void
     {
-        $this->assertSame(translate('two_hours'), InWords::lasting(seconds: 7200));
-        $this->assertSame(translate('two_times'), InWords::counted(of: 'time', count: 2));
+        session()->put('local', 'sa');
+        $this->assertSame('ساعتين', InWords::lasting(seconds: 7200));
+        $this->assertSame('مرتين', InWords::counted(of: 'time', count: 2));
         $this->assertSame(countOf(of: 'hour', count: 3), InWords::lasting(seconds: 10800));
     }
 

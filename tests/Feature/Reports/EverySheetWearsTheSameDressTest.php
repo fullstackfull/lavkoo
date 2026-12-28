@@ -46,7 +46,7 @@ final class EverySheetWearsTheSameDressTest extends TestCase
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
-        DB::table('currencies')->insert([['name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR'], ['name' => 'Kuwaiti dinar', 'symbol' => 'KWD', 'code' => 'KWD']]);
+        DB::table('currencies')->insert([['name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => '1'], ['name' => 'Kuwaiti dinar', 'symbol' => 'KWD', 'code' => 'KWD', 'exchange_rate' => '1']]);
     }
 
     protected function tearDown(): void

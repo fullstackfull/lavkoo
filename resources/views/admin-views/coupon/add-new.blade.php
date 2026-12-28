@@ -109,10 +109,8 @@
                                            aria-label="{{ translate('status') }} {{ $coupon['code'] }}"
                                            data-modal-type="input-change-form"
                                            data-modal-form="#coupon_status{{ $coupon['id'] }}-form"
-                                           data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/coupon-status-on.png') }}"
-                                           data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/coupon-status-off.png') }}"
-                                           data-on-title="{{ translate('Want_to_Turn_ON_Coupon_Status') . '?' }}"
-                                           data-off-title="{{ translate('Want_to_Turn_OFF_Coupon_Status') . '?' }}"
+                                           data-on-title="{{ asked(translate('Want_to_Turn_ON_Coupon_Status')) }}"
+                                           data-off-title="{{ asked(translate('Want_to_Turn_OFF_Coupon_Status')) }}"
                                            data-on-message="<p>{{ translate('if_enabled_this_coupon_will_be_available_on_the_website_and_customer_app') }}</p>"
                                            data-off-message="<p>{{ translate('if_disabled_this_coupon_will_be_hidden_from_the_website_and_customer_app') }}</p>"
                                            data-on-button-text="{{ translate('turn_on') }}"
@@ -170,8 +168,7 @@
             var endpoint = @json(route('admin.coupon.bulk-status'));
             var csrf = document.querySelector('meta[name="csrf-token"]');
             var labels = {
-                confirm: @json(translate('apply_this_to')),
-                coupons: @json(translate('coupons')),
+                confirm: @json(translate('apply_this_to_the_:count_chosen')),
                 working: @json(translate('updating_coupons')),
                 failed: @json(translate('could_not_update_the_coupons')),
             };
@@ -182,7 +179,7 @@
 
                 var ids = Kohl.selectedIds(view);
                 if (!ids.length) return;
-                if (!confirm(labels.confirm + ' ' + ids.length + ' ' + labels.coupons + '?')) return;
+                if (!confirm(labels.confirm.replace(':count', ids.length))) return;
 
                 trigger.disabled = true;
                 Kohl.toast({title: labels.working, duration: 2000});

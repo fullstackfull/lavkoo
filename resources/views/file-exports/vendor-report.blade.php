@@ -16,7 +16,7 @@
         @if($data['vendor'] == 'all')
         <td> {{translate('vendor_Info')}}    </td>
         @endif
-        <td> {{translate('total_Order')}}    </td>
+        <td> {{translate('total_Order_Amount')}}    </td>
         <td> {{translate('commission')}}</td>
         <td> {{translate('refund_Rate')}}</td>
     </tr>

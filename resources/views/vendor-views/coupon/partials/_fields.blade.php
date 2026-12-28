@@ -33,7 +33,7 @@
                 <option value="percentage" @selected($discountType === 'percentage')>{{ translate('percentage') }} (%)</option>
             </select>
         </x-k.field>
-        <x-k.field class="free_delivery" :label="translate('discount_Amount')" for="discount" :error="$errors->first('discount')" required>
+        <x-k.field class="free_delivery" :label="translate('discount')" for="discount" :error="$errors->first('discount')" required>
             <span class="k-unit">
                 <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="{{ $least }}" max="1000000" name="discount" class="form-control" id="discount" value="{{ $discount }}"
                        data-example-amount="{{ translate('ex') }}: 500" data-example-percentage="{{ translate('ex') }}: 10" placeholder="{{ translate('ex') }}: 500">

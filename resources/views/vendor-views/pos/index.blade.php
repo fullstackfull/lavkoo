@@ -26,7 +26,7 @@
                 <div class="k-till__name">
                     <h1>{{ translate('point_of_sale') }}</h1>
                     @if ($soldToday['many'] > 0)
-                        <p class="k-till__today"><span>{{ translate('sales_today') }}: <b class="k-num">{{ $soldToday['many'] }}</b></span>@foreach ($soldToday['sums'] as $sum)<b class="k-num">{{ $sum }}</b>@endforeach</p>
+                        <p class="k-till__today"><span>{{ translate('sales_today') }}: <b class="k-num">{{ $soldToday['many'] }}</b></span><span>@foreach ($soldToday['sums'] as $sum)<b class="k-num">{{ $sum }}</b>@endforeach</span></p>
                     @endif
                 </div>
                 <div class="k-till__rail" data-k-rail data-k-resume="{{ translate('resume') }}" data-k-many="{{ (int) $totalHoldOrder }}"></div>

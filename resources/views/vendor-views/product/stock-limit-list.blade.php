@@ -10,7 +10,6 @@
         $list = static fn (array $filters): string => route('vendor.products.stock-limit-list', $filters);
         $sorting = array_diff_key($asked, ['sortOrderQty' => true]);
         $shapes = ['drop', 'square', 'round', 'pump'];
-        $asks = Session::get('direction') === 'rtl' ? '؟' : '?';
     @endphp
 
     <x-k.area name="shelf" script />
@@ -97,8 +96,8 @@
                                            {{ $product->request_status != 1 && $product['status'] != 1 ? 'disabled' : '' }}
                                            data-modal-id="toggle-status-modal"
                                            data-toggle-id="product-status{{ $product['id'] }}"
-                                           data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . $productName . $asks }}"
-                                           data-off-title="{{ translate('Want_to_Turn_OFF') . ' ' . $productName . $asks }}"
+                                           data-on-title="{{ asked(translate('Want_to_Turn_ON') . ' ' . $productName) }}"
+                                           data-off-title="{{ asked(translate('Want_to_Turn_OFF') . ' ' . $productName) }}"
                                            data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                                            data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>">
                                     <span class="switcher_control"></span>

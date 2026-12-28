@@ -12,15 +12,15 @@
 @endphp
 <section class="k-pane k-purse">
     @foreach ($account as $code => $held)
-        @php $inASettlement = round($held['balance'] - $held['pending'] - $held['withdrawable'], 4); @endphp
+        @php ['available' => $available, 'settling' => $inASettlement] = \App\Services\Marketplace\VendorLedger::rowsOf(held: $held); @endphp
         <div class="k-purse__one">
-            @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $held['available'], 'held' => $held['pending'], 'away' => abs($held['reserved'])])
+            @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $available + min(0, $held['reserved']), 'held' => $held['pending'], 'away' => abs($held['reserved'])])
             <div class="k-purse__said">
                 <h2>{{ translate('vendor_Wallet') }} ({{ $code }})</h2>
                 <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, $held['withdrawable']) }}</b> <span>{{ $held['withdrawable'] < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
                 <dl>
                     <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending']) }}</dd></div>
-                    <div class="is-free"><dt>{{ translate('available') }}</dt><dd class="k-num">{{ accountMoney($code, $held['available']) }}</dd></div>
+                    <div class="is-free"><dt>{{ translate('the_return_period_is_over') }}</dt><dd class="k-num">{{ accountMoney($code, $available) }}</dd></div>
                     @if ($inASettlement > 0)
                         <div class="is-within"><dt>{{ translate('in_a_settlement_being_prepared') }}</dt><dd class="k-num">{{ accountMoney($code, $inASettlement) }}</dd></div>
                     @endif

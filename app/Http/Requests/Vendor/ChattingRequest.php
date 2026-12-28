@@ -31,7 +31,7 @@ class ChattingRequest extends FormRequest
             'media.*' => 'bail|max:' . $maximumUploadSize . '|mimes:' .
                 str_replace('.', '', implode(',', GlobalConstant::MEDIA_EXTENSION)),
 
-            'file.*' => 'bail|file|max:2048|mimes:' .
+            'file.*' => 'bail|file|max:' . getFileUploadMaxSize(unit: 'kb') . '|mimes:' .
                 str_replace('.', '', implode(',', GlobalConstant::DOCUMENT_EXTENSION)),
         ];
     }
@@ -56,7 +56,7 @@ class ChattingRequest extends FormRequest
                 translate('supported_format_are') . ' ' .
                 str_replace('.', '', implode(',', GlobalConstant::DOCUMENT_EXTENSION)),
 
-            'file.*.max' => translate('file_maximum_size_') . ' 2 MB',
+            'file.*.max' => translate('file_maximum_size_') . ' ' . getFileUploadMaxSize() . ' MB',
         ];
     }
 

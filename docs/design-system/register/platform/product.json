@@ -62,7 +62,7 @@
         "fields": 19,
         "old look": 0,
         "state": "composed",
-        "composed": "One shelf over the list: goods that stand well, run low (by the shop's own limit), are sold out or hidden, each filled as it is and pressed to show its rows; every row a photograph in its niche, the market by its flag and name, and the rarer facts read beside the list."
+        "composed": "The shelf with its bottles over the list of the goods. The requests of the shops and what was refused are papers on a counter: an arch, the shop and its market, the price, how long it has waited or the note it was refused with, and one button into its file, where it is decided."
     },
     "resources/views/admin-views/product/partials/_digital-variation-combination.blade.php": {
         "name": "Digital variation combination",
@@ -92,8 +92,7 @@
     "resources/views/admin-views/product/partials/_update-stock.blade.php": {
         "name": "Partials: update stock",
         "kind": "answer",
-        "tables": 2,
-        "fields": 8,
+        "fields": 4,
         "old look": 0,
         "state": "composed",
         "composed": "The counting sheet at the side of the page: every kind with its own number and a total that follows, the price in the money of the product."
@@ -151,7 +150,7 @@
         "fields": 3,
         "old look": 0,
         "state": "composed",
-        "composed": "What must be ordered first: gone and running low as two counts that narrow the list, each row a bottle with its level and the quantity changed where it stands."
+        "composed": "Bottles that are empty and bottles that run dry as the two filters; the three that are gone and asked for most stand in front in large arches, the rest under them, each with its bottle and a count that is corrected in its place."
     },
     "resources/views/admin-views/product/update/index.blade.php": {
         "name": "Update: index",

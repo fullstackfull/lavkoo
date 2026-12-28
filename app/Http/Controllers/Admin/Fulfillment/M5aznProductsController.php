@@ -109,12 +109,12 @@ class M5aznProductsController extends Controller
     public function importAll(Request $request): RedirectResponse
     {
         $stats = $this->importer->importPending(actorId: auth('admin')->id(), account: $this->pageOf($request)->of(ProviderCode::M5azn));
-        SafeToast::success(translate('import_finished'), collect([
+        SafeToast::success(translate('import_finished'), sideBySide(collect([
             'products_imported' => $stats['imported'],
             'products_updated' => $stats['updated'],
             'products_that_need_a_review' => $stats['needs_review'],
             'products_that_were_not_accepted' => $stats['blocked'],
-        ])->map(fn (int $count, string $words): string => translate($words) . ' ' . $count)->implode(' · '));
+        ])->map(fn (int $count, string $words): string => translate($words) . ' ' . $count)->all()));
 
         return back();
     }

@@ -32,8 +32,8 @@
                    {{ getWebConfig(name: 'blog_feature_active_status') == 1 ? 'checked' : '' }}
                    data-modal-type="input-change-form"
                    data-modal-form="#blog-custom-status-form"
-                   data-on-title="{{ translate('show_the_blog_in_the_shop') }}"
-                   data-off-title="{{ translate('take_the_blog_out_of_the_shop') }}"
+                   data-on-title="{{ asked(translate('show_the_blog_in_the_shop')) }}"
+                   data-off-title="{{ asked(translate('take_the_blog_out_of_the_shop')) }}"
                    data-on-message="<p>{{ translate('the_shop_shows_the_blog_and_its_articles_can_be_opened') }}</p>"
                    data-off-message="<p>{{ translate('the_blog_leaves_the_shop_and_the_app_and_its_articles_stay_here') }}</p>">
             <span class="switcher_control"></span>

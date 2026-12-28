@@ -24,8 +24,6 @@ class SettlementCurrency
 
     private const NOT_KNOWN = '—';
 
-    private const BETWEEN_CURRENCIES = ' · ';
-
     private ?string $baseCurrency = null;
 
     public function __construct(private readonly VendorLedger $ledger)
@@ -102,7 +100,7 @@ class SettlementCurrency
      */
     public function formatEach(array $amounts): string
     {
-        return implode(self::BETWEEN_CURRENCIES, array_map(
+        return sideBySide(array_map(
             fn (string|int $currency): string => $this->format(amount: $amounts[$currency], currency: (string) $currency),
             array_keys($amounts),
         ));

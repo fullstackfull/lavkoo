@@ -68,6 +68,10 @@ function requestNotificationPermission() {
 }
 
 function subscribeToNotificationTopics(topics) {
+    if (!messaging) {
+        return;
+    }
+
     requestNotificationPermission().then(permissionGranted => {
         if (permissionGranted) {
             messaging.getToken().then(token => {
@@ -112,7 +116,7 @@ function displayNotification(notification) {
 }
 
 
-messaging.onMessage(function (payload) {
+messaging?.onMessage(function (payload) {
     if (payload?.data?.type?.includes('product_restock')) {
         productRestockStockLimitStatus(payload.data);
     }

@@ -541,7 +541,7 @@ class ThemeBuilderController extends BaseController
                 ->map(fn ($category) => [
                     'value' => $category->id,
                     // The level tells a merchant why two categories share a name.
-                    'label' => $category->name . ($category->position ? ' · ' . translate('Sub_category') : ''),
+                    'label' => $category->name . ($category->position ? ' (' . translate('Sub_category') . ')' : ''),
                 ]),
             'brand' => $this->selection->narrowOffered(\App\Models\Brand::query(), \App\Services\Storefront\StorefrontVisibility::BRAND)
                 ->when($term !== '', fn ($query) => $query->where('name', 'like', $like))
@@ -562,7 +562,7 @@ class ThemeBuilderController extends BaseController
                 ->take($limit)->get()
                 ->map(fn ($shop) => [
                     'value' => $shop->id,
-                    'label' => $shop->name . ' · ' . $shop->products_count . ' ' . translate('products'),
+                    'label' => $shop->name . ' (' . countOf(of: 'product', count: $shop->products_count) . ')',
                 ]),
             'flash_deal' => $this->selection->narrowOffered(\App\Models\FlashDeal::where('deal_type', 'flash_deal'), \App\Services\Storefront\StorefrontVisibility::FLASH_DEAL)
                 ->when($term !== '', fn ($query) => $query->where('title', 'like', $like))
@@ -570,7 +570,7 @@ class ThemeBuilderController extends BaseController
                 ->take($limit)->get(['id', 'title', 'status', 'end_date'])
                 ->map(fn ($deal) => [
                     'value' => $deal->id,
-                    'label' => $deal->title . ' · ' . ($deal->status ? translate('active') : translate('inactive')),
+                    'label' => $deal->title . ' (' . ($deal->status ? translate('active') : translate('inactive')) . ')',
                 ]),
             // Dynamic collections a section can be sourced from (Phase 3.1). Live ones only:
             // offering a disabled collection would compose a section that renders nothing.
@@ -582,7 +582,7 @@ class ThemeBuilderController extends BaseController
                     ->take($limit)->get(['id', 'name', 'sort_by'])
                     ->map(fn ($row) => [
                         'value' => $row->id,
-                        'label' => $row->name . ' · ' . translate($row->sort_by),
+                        'label' => $row->name . ' (' . translate($row->sort_by) . ')',
                     ]),
 
             // Pages the merchant composed. Valued by slug rather than id: the slug is what both
@@ -598,7 +598,7 @@ class ThemeBuilderController extends BaseController
                     // header and footer are fragments of other pages, not destinations.
                     && $page['kind'] === \App\Models\ExperiencePage::KIND_CUSTOM
                     && ($term === '' || str_contains(strtolower($page['title'] . ' ' . $page['slug']), strtolower($term))))
-                ->map(fn (array $page) => ['value' => $page['slug'], 'label' => $page['title'] . ' · /p/' . $page['slug']])
+                ->map(fn (array $page) => ['value' => $page['slug'], 'label' => $page['title'] . ' (/p/' . $page['slug'] . ')'])
                 ->values(),
 
             default => collect(),

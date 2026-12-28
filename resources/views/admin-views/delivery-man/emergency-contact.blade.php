@@ -3,7 +3,6 @@
 @section('title',translate('Emergency_Contact'))
 
 @section('content')
-    @php $asks = session('direction') === 'rtl' ? '؟' : '?'; @endphp
     <x-k.area name="team" script />
 
     <div class="content container-fluid">
@@ -28,8 +27,8 @@
                                                {{ $contact['status'] == 1 ? 'checked' : '' }} aria-label="{{ translate('riders_see_this_number') }}: {{ $contact['name'] }}"
                                                data-modal-type="input-change-form"
                                                data-modal-form="#emergency-contact-status{{$contact->id}}-form"
-                                               data-on-title="{{ translate('show_this_number_to_the_riders') . $asks }}"
-                                               data-off-title="{{ translate('hide_this_number_from_the_riders') . $asks }}"
+                                               data-on-title="{{ asked(translate('show_this_number_to_the_riders')) }}"
+                                               data-off-title="{{ asked(translate('hide_this_number_from_the_riders')) }}"
                                                data-on-message="<p>{{ translate('they_find_it_in_their_app_at_once') }}</p>"
                                                data-off-message="<p>{{ translate('they_no_longer_find_it_in_their_app_and_it_stays_in_this_book') }}</p>"
                                                data-on-button-text="{{ translate('show') }}"

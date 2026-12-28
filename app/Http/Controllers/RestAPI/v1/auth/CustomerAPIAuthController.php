@@ -251,7 +251,7 @@ class CustomerAPIAuthController extends Controller
             $errors = [];
             $errors[] = [
                 'code' => 'otp',
-                'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')
+                'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)
             ];
             return response()->json([
                 'errors' => $errors
@@ -336,7 +336,7 @@ class CustomerAPIAuthController extends Controller
                 $errors = [];
                 $errors[] = [
                     'code' => 'otp',
-                    'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')
+                    'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)
                 ];
                 return response()->json([
                     'errors' => $errors
@@ -890,7 +890,7 @@ class CustomerAPIAuthController extends Controller
 
             if (isset($passwordVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($passwordVerificationData?->created_at)) {
                 $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($passwordVerificationData?->created_at);
-                return response()->json(['errors' => [['code' => 'otp', 'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')]]], 403);
+                return response()->json(['errors' => [['code' => 'otp', 'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)]]], 403);
             }
 
             $token = (config('app.mode') == 'live') ? random_int(100000, 999999) : 123456;

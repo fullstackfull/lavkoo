@@ -43,10 +43,8 @@
                                {{ $gateway['is_active'] == 1 ? 'checked' : '' }}
                                data-modal-type="input-change-form"
                                data-modal-form="#payment-{{ $gateway->key_name}}-status-form"
-                               data-on-image="{{ $gatewayImgPath }}"
-                               data-off-image="{{ $gatewayImgPath }}"
-                               data-on-title="{{ translate('want_to_Turn_ON_') }}{{ $gatewayName }}{{ translate('_as_the_Digital_Payment_method').$questionMark}}"
-                               data-off-title="{{ translate('want_to_Turn_OFF_') }}{{ $gatewayName }}{{ translate('_as_the_Digital_Payment_method').$questionMark}}"
+                               data-on-title="{{ asked(translate('want_to_Turn_ON_') . $gatewayName . translate('_as_the_Digital_Payment_method')) }}"
+                               data-off-title="{{ asked(translate('want_to_Turn_OFF_') . $gatewayName . translate('_as_the_Digital_Payment_method')) }}"
                                data-on-message="<p>{{ translate('if_enabled_customers_can_use_this_payment_method') }}</p>"
                                data-off-message="<p>{{ translate('if_disabled_this_payment_method_will_be_hidden_from_the_checkout_page') }}</p>">
                         <span class="switcher_control"></span>

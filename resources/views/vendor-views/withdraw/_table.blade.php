@@ -22,17 +22,16 @@
                     <button type="button" class="k-round delete show-delete-data-alert" aria-label="{{ translate('take_the_request_back') }}" data-k-tip="{{ translate('take_the_request_back') }}"
                             data-alert-title="{{ translate('do_you_take_this_request_back') }}"
                             data-alert-text="{{ translate('the_amount_returns_to_your_balance_and_you_can_ask_for_it_again') }}"
+                            data-alert-confirm="{{ translate('yes_take_it_back') }}" data-alert-cancel="{{ translate('leave_the_request') }}"
                             data-id="vendor-withdraw-delete-form-{{ $withdrawRequest['id'] }}"><x-k.icon name="trash" :size="17" /></button>
                 @endif
             </div>
             @if ($withdrawRequest->approved != 0 && $withdrawRequest->transaction_note)
                 <p class="k-draws__note"><x-k.icon name="message" :size="16" /><span dir="auto">{{ $withdrawRequest->transaction_note }}</span></p>
             @endif
-            @if ($withdrawRequest->approved == 0)
-                <form id="vendor-withdraw-delete-form-{{ $withdrawRequest['id'] }}" method="POST" hidden action="{{ route('vendor.business-settings.withdraw.close', [$withdrawRequest['id']]) }}">
-                    @csrf
-                </form>
-            @endif
+            <form id="vendor-withdraw-delete-form-{{ $withdrawRequest['id'] }}" method="POST" hidden action="{{ route('vendor.business-settings.withdraw.close', [$withdrawRequest['id']]) }}">
+                @csrf
+            </form>
         </li>
     @endforeach
 </ul>

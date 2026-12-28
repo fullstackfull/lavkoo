@@ -1,7 +1,7 @@
 // The page a merchant composed: the band every section stands in, its heading, its row and its columns. What only sections that sell wear stands in
 // areas/home.scss, what only those that tell wear in areas/story.scss; the page asks for each where a section of the kind stands on it.
 @mixin section-colours {
-  --ml-primary: var(--lk-primary); --ml-secondary: var(--lk-accent); --ml-on-grad: var(--lk-on-primary); --ml-grad: linear-gradient(120deg, var(--lk-primary), color-mix(in srgb, var(--lk-primary) 72%, #1E5B4C)); --ml-dark: linear-gradient(140deg, #053522, #0B2E22);
+  --ml-primary: var(--lk-primary); --ml-secondary: var(--lk-accent); --ml-on-grad: var(--lk-on-primary); --ml-grad: linear-gradient(120deg, var(--lk-primary), color-mix(in srgb, var(--lk-primary) 72%, #1E5B4C)); --ml-dark: linear-gradient(140deg, var(--lk-evening-ink), var(--lk-evening));
   --ml-ink: var(--lk-text); --ml-ink2: var(--lk-text); --ml-muted: var(--lk-muted-text); --ml-line: var(--lk-border); --ml-sand: var(--lk-surface-alt); --ml-paper: var(--lk-surface); --ml-gold: var(--lk-primary); --ml-gold-soft: var(--lk-accent); --ml-gold-dark: var(--lk-primary);
   --ml-serif: var(--lk-font); --ml-shadow: var(--lk-shadow-1); --ml-shadow-lg: var(--lk-shadow-2); --ml-glow: var(--lk-shadow-1); --ml-ease: var(--lk-ease); --ml-spring: var(--lk-ease);
 }
@@ -35,6 +35,9 @@ body.lk .ml-sections {
   .tbs-head-editorial .ml-sec-head { flex-direction: column; align-items: center; text-align: center; margin-bottom: clamp(24px, 3vw, 44px); > div:first-child { flex: none; } h2 { font-size: clamp(1.9rem, 1.2rem + 2.8vw, 3.4rem); } p { margin-inline: auto; } .ml-rule { display: block; width: 1px; height: 34px; margin: 0 auto 10px; background: var(--lk-sand); order: -1; } }
   .tbs-head-compact .ml-sec-head { align-items: center; margin-bottom: 12px; h2 { font-size: calc(18px * var(--lk-scale, 1)); } p { display: none; } }
   .tbs-head-compact .ml-eyebrow { display: none; }
+  // The two that say their title on their own card follow the same three ways.
+  .tbs-head-editorial { .ml-flash:not(.ml-flash--grid) .ml-flash__copy { align-items: center; text-align: center; h3, p { align-self: stretch; text-align: center; } } .ml-flash h3 { font-size: clamp(2.1rem, 1.2rem + 3.2vw, 4rem); } .ml-cutoff__words { text-align: center; b { font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2.1rem); } } }
+  .tbs-head-compact { .ml-flash h3 { font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); } .ml-flash__copy > p { display: none; } .ml-cutoff__words { b { font-size: calc(17px * var(--lk-scale, 1)); } span { display: none; } } }
   .ml-viewall { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--lk-primary); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 700; text-decoration: none; white-space: nowrap;
     &::after { content: ""; position: absolute; inset: auto 2px 9px; height: 1.5px; background: currentColor; opacity: .35; transition: opacity var(--lk-swift); } &:hover::after { opacity: 1; } }
 
@@ -83,7 +86,17 @@ body.lk [data-lk-border="accent"] > div { border: 2px solid var(--lk-accent); }
 body.lk [data-lk-shadow="soft"] > div { box-shadow: var(--lk-shadow-1); }
 body.lk [data-lk-shadow="deep"] > div { box-shadow: 0 2px 6px rgb(5 53 34 / .1), 0 34px 60px -30px rgb(5 53 34 / .5); }
 body.lk [data-lk-frame="box"][data-lk-pane="glass"] > div { @include glass(var(--lk-r-frame, var(--lk-r-glass))); }
-body.lk [data-lk-pane="glass"] .ml-split__body { @include glass; }
+body.lk [data-lk-pane="glass"] :is(.ml-split__body, .ml-usp.is-boxed) { @include glass; }
+// What a section is made of is clear where its merchant asks for glass and closed where they ask for none. The attribute stands there twice because an area names its panes by where they stand.
+body.lk [data-lk-pane="glass"][data-lk-pane][data-lk-pane] :is(.ml-card, .ml-cat-card, .ml-coupon, .ml-vendor:is(.is-storefront, .is-compact), .ml-storycard, .ml-price-tile, .ml-cutoff, .lk-offer:not(.has-colour) .lk-offer__words, .lk-count.is-card, .lk-story, .lk-step__product, .ml-faq--cards details, .is-card .lk-column:not(.has-colour), .is-card .lk-area:not(.has-colour), .lk-tabs__bar) { @include glass-face; }
+body.lk [data-lk-pane="solid"][data-lk-pane][data-lk-pane] :is(.lk-takeover__words, .ml-cutoff, .ml-chip, .ml-rail-btn, .lk-pause, .lk-floating) { background: var(--lk-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+// The words of an opening stand free; asked for, they stand on a pane, and then in the ink of the page.
+body.lk [data-lk-pane="solid"][data-lk-pane][data-lk-pane] .ml-hero .ml-hero__cap { @include solid; }
+body.lk [data-lk-pane="glass"][data-lk-pane][data-lk-pane] .ml-hero .ml-hero__cap { @include glass; @include glass-live; html.lk-lite & { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--lk-surface); } }
+body.lk [data-lk-pane][data-lk-pane][data-lk-pane] .ml-hero .ml-hero__cap { --lk-ink: var(--lk-text); padding: clamp(20px, 3vw, 44px); color: var(--lk-text); text-shadow: none; }
+// A chosen shape of the pictures counts for every picture that stands in a row of its like. One that fills its section keeps the height it was given.
+body.lk [data-lk-ratio][data-lk-ratio][data-lk-ratio] :is(.lk-offers .lk-offer__media, .ml-vendor .ml-vendor__cover, .ml-cats--tiles .ml-cat__art, .ml-cats--rail .ml-cat__art, .ml-cat-card .ml-cat__art) { aspect-ratio: var(--lk-ratio); }
+body.lk [data-lk-ratio][data-lk-ratio][data-lk-ratio] :is(.ml-banners--tiles, .ml-banners--rail, .ml-banners--overlap):not(.is-alone) > .ml-tile > .lk-picture { aspect-ratio: var(--lk-ratio); }
 body.lk .ml-sections :is(.ml-split__body, .ml-news) :is(h2, h3, p, span) { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
 
 // The clock of whatever ends: each figure stands over the name of its unit, and none of them moves the others.

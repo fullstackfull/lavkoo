@@ -29,26 +29,10 @@ final class InWords
         };
     }
 
-    /** How many of something, in a sentence: Arabic says one and two with a word and writes no figure beside them. */
+    /** How many of something, in a sentence, where a thing that happened once is said to have happened once. */
     public static function counted(string $of, int $count): string
     {
-        return match ([$of, $count]) {
-            ['second', 1] => translate('one_second'),
-            ['second', 2] => translate('two_seconds'),
-            ['minute', 1] => translate('one_minute'),
-            ['minute', 2] => translate('two_minutes'),
-            ['hour', 1] => translate('one_hour'),
-            ['hour', 2] => translate('two_hours'),
-            ['day', 1] => translate('a_single_day'),
-            ['day', 2] => translate('two_days'),
-            ['time', 1] => self::small(word: 'one_time'),
-            ['time', 2] => translate('two_times'),
-            ['piece', 1] => translate('one_piece'),
-            ['piece', 2] => translate('two_pieces'),
-            ['order', 1] => translate('one_order'),
-            ['order', 2] => translate('two_orders'),
-            default => countOf(of: $of, count: $count),
-        };
+        return $of === 'time' && $count === 1 ? self::small(word: 'one_time') : countOf(of: $of, count: $count);
     }
 
     /** @return array{0: string, 1: string} the figure of a duration and its unit: 218 milliseconds, 2.4 seconds */

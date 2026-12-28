@@ -20,6 +20,27 @@ class ThePanelsWearTheirOwnSourcesTest extends TestCase
         }
     }
 
+    /** What is not built from resources/assets lies there as a copy of the served file. Somebody who reads the copy reads what the browser gets. */
+    public function test_a_kept_copy_is_the_file_that_is_served(): void
+    {
+        $others = [];
+        $compared = 0;
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(resource_path('assets'), RecursiveDirectoryIterator::SKIP_DOTS)) as $copy) {
+            $name = str_replace(resource_path('assets') . '/', '', $copy->getPathname());
+            $served = public_path("assets/$name");
+            if (str_starts_with($name, 'lavkoo') || !is_file($served)) {
+                continue;
+            }
+            $compared++;
+            if (filesize($served) !== $copy->getSize() || md5_file($served) !== md5_file($copy->getPathname())) {
+                $others[] = $name;
+            }
+        }
+
+        $this->assertGreaterThan(1000, $compared);
+        $this->assertSame([], $others, 'change the served file, then run: scripts/level-kept-copies.sh');
+    }
+
     /** A family of pages has its own sheet and, where it needs one, its own script; both are loaded by the page itself through x-k.area. */
     public function test_every_family_of_pages_has_its_sheet_and_its_script_built(): void
     {

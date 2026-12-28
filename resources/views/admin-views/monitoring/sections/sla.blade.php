@@ -150,7 +150,7 @@
         @endif
         <x-mon.readings :metrics="$panel['headline'] ?? []" />
         <x-mon.server-says :note="$excluded['note'] ?? null" :remedy="$excluded['remedy'] ?? null" :source="$basis['rule_source']" />
-        @if (!empty($availability['resolutions_present']))<x-mon.server-says :source="collect($availability['resolutions_present'])->map(fn ($probes, $resolution) => $resolution . ' ' . $probes)->implode(', ')" />@endif
+        @if (!empty($availability['resolutions_present']))<x-mon.server-says :source="sideBySide(collect($availability['resolutions_present'])->map(fn ($probes, $resolution) => $resolution . ' ' . $probes)->all())" />@endif
     </x-mon.fold>
     @include('admin-views.monitoring.partials._unrendered')
 </div>

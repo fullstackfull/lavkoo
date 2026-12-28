@@ -370,7 +370,11 @@ class SettingsController extends Controller
             return back();
         }
 
-        ToastMagic::success(translate('checked') . ': ' . $tally['checked'] . ' · ' . translate('settled') . ': ' . $tally['settled'] . ' · ' . translate('still_pending') . ': ' . $tally['pending']);
+        ToastMagic::success(sideBySide([
+            translate('checked') . ': ' . $tally['checked'],
+            translate('settled') . ': ' . $tally['settled'],
+            translate('still_pending') . ': ' . $tally['pending'],
+        ]));
 
         return back();
     }

@@ -4,9 +4,9 @@
     @php($shipping = $order->shippingAddressSnapshot())
     @php($billing = $order->billingAddressSnapshot())
     @if($shipping || $billing)
-        <section class="lk-label" aria-label="{{ translate('shipping_address') }}">
+        <section class="lk-waybill" aria-label="{{ translate('shipping_address') }}">
             @if($shipping)
-                <div class="lk-label__to">
+                <div class="lk-waybill__to">
                     <h2>{{ translate('shipping_address') }}</h2>
                     <address>
                         <strong dir="auto">{{ $shipping['contact_person_name'] ?? '' }}</strong>
@@ -17,7 +17,7 @@
                 </div>
             @endif
             @if($billing)
-                <div class="lk-label__bill">
+                <div class="lk-waybill__bill">
                     <h2>{{ translate('billing_address') }}</h2>
                     @if(AddressSnapshotLines::same($billing, $shipping))
                         <p>{{ translate('same_as_shipping_address') }}</p>
@@ -31,7 +31,7 @@
                     @endif
                 </div>
             @endif
-            <span class="lk-label__number"><bdi>#{{ $order->id }}</bdi></span>
+            <span class="lk-waybill__number"><bdi>#{{ $order->id }}</bdi></span>
         </section>
     @endif
 @endif

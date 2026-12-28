@@ -230,7 +230,7 @@ class StorefrontThemeAppCompatibilityTest extends TestCase
         $this->assertSame(translate('App') . ' 2/5', $this->textOf(node: $badge));
 
         $publish = $xpath->query('//form[contains(@action, "version/publish")]')->item(0);
-        $this->assertSame("return confirm('" . translate('publish_this_draft') . '? 2 ' . translate('section_types_will_not_appear_in_the_mobile_app') . "')", $publish->getAttribute('onsubmit'));
+        $this->assertSame("return confirm('" . translate('publish_this_draft') . '? ' . strtr(translate('the_app_will_not_show_:sections'), [':sections' => countOf(of: 'section', count: 2)]) . "')", $publish->getAttribute('onsubmit'));
 
         $lines = array_map(fn (DOMNode $item): string => $this->textOf(node: $item), iterator_to_array($xpath->query('//li')));
         $counted = array_count_values($lines);

@@ -67,7 +67,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
 
         $this->assertStringContainsString(e(translate('attention_stock_deficit')), $html);
         $this->assertStringContainsString('Product 50', $html);
-        $this->assertStringContainsString('1 ' . e(translate('units_promised_beyond_the_stock')), $html);
+        $this->assertStringContainsString(e(strtr(translate(':pieces_promised_beyond_the_stock'), [':pieces' => countOf(of: 'piece', count: 1)])), $html);
         $this->assertStringContainsString(e(translate('held_by_orders')) . ': ORD-B, ORD-A', $html, 'the order that arrived last is first');
         $this->assertSame(0, InventoryReservation::where('state', 'released')->count(), 'the hub only reads');
         Http::assertNothingSent();
@@ -171,7 +171,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_unattributed')), $html);
-        $this->assertStringContainsString('4 ' . e(translate('units_on_orders_linked_to_no_product_or_place')), $html);
+        $this->assertStringContainsString(e(strtr(translate(':pieces_on_orders_tied_to_no_product_or_place'), [':pieces' => countOf(of: 'piece', count: 4)])), $html);
     }
 
     public function test_the_hub_lists_reservations_held_for_days(): void
@@ -186,7 +186,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
 
         $this->assertStringContainsString(e(translate('attention_stock_aged_holds')), $html);
         $this->assertStringContainsString('ORD-OLD', $html);
-        $this->assertStringContainsString('2 ' . e(translate('units_held_since')) . ' ' . now()->subDays(10)->format('Y-m-d'), $html);
+        $this->assertStringContainsString(e(strtr(translate(':pieces_held_since_:date'), [':pieces' => countOf(of: 'piece', count: 2), ':date' => dateForItsReaders(now()->subDays(10), 'j F Y')])), $html);
         $this->assertNotNull($mapping);
     }
 

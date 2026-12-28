@@ -5,6 +5,7 @@ namespace Tests\Feature\Catalog;
 use App\Models\Product;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -122,6 +123,6 @@ class PosRowsCountryLabelTest extends TestCase
         DB::table('products')->where('id', 1)->update(['storefront_country' => '']);
 
         $this->assertSame('', app(ProductCodeScope::class)->countryTag(Product::withoutGlobalScopes()->findOrFail(1)));
-        $this->assertSame(' · SA', app(ProductCodeScope::class)->countryTag(Product::withoutGlobalScopes()->findOrFail(2)));
+        $this->assertSame(' (' . StorefrontChoice::nameOf(country: 'SA') . ')', app(ProductCodeScope::class)->countryTag(Product::withoutGlobalScopes()->findOrFail(2)));
     }
 }

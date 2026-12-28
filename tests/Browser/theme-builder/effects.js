@@ -6,7 +6,7 @@
  * Two untouched copies stand on each page, and whatever differs between those two is noise, not an effect.
  */
 const { execFileSync } = require('child_process');
-const { BASE, facts, haveLookedAt, picturesAreIn, read, schema, signIn, write } = require('./lib');
+const { BASE, facts, haveLookedAt, isSeen, picturesAreIn, read, schema, signIn, write } = require('./lib');
 
 const pass = process.argv[2] || 'desktop';
 const only = (process.argv[3] || '').split(',').filter(Boolean);
@@ -257,7 +257,8 @@ async function onEachPage(page, section) {
             if (!inThis.length) continue;
             // What a trial is laid beside is drawn twice: whatever differs between those two is noise.
             const bases = [...new Set(inThis.map((one) => one.base))];
-            const placed = [...needed, ...bases];
+            // The section a page opens with may be drawn otherwise than the ones under it: an untouched one takes that place and is not looked at.
+            const placed = [0, ...needed, ...bases];
             const open = () => shop.goto(address(section.type, placed.map((place) => trials[place])), { waitUntil: 'domcontentloaded', timeout: 90000 });
             const answer = await open().catch(open);
             await shop.waitForLoadState('load', { timeout: 20000 }).catch(() => {});
@@ -276,7 +277,7 @@ async function onEachPage(page, section) {
             } else { await picturesAreIn(shop); await shop.addStyleTag({ content: '*,*::before,*::after{transition:none!important}img{content-visibility:visible}' }); }
             await shop.waitForTimeout(250);
             const seen = [];
-            for (let place = 0; place < placed.length; place++) seen.push(await shop.evaluate(motion ? (id) => window.__entrances(id) : facts, -1 - place));
+            for (let place = 1; place < placed.length; place++) seen.push(await shop.evaluate(motion ? (id) => window.__entrances(id) : facts, -1 - place));
             const at = (trial) => seen[needed.indexOf(trial)];
             const apart = (one, other) => [...new Set([...Object.keys(one || {}), ...Object.keys(other || {})])].filter((name) => (one || {})[name] !== (other || {})[name]);
             const noiseOf = new Map(bases.map((base, place) => [base, new Set([...apart(at(0), at(1)), ...apart(at(base), seen[needed.length + place])])]));
@@ -295,7 +296,8 @@ async function onEachPage(page, section) {
         results[section.type] = { settings: found, broken: [...new Set(broken)], ranForeignScript: probed };
         write(`effects-${pass}.json`, results);
         const still = found.filter((one) => !one.changes.length).map((one) => `${one.key}=${String(one.value).slice(0, 14)}`);
-        console.log(section.type, found.length, 'none:', still.join(' ') || '-', broken.length ? `BROKEN ${broken[0]}` : '');
+        const written = [...new Set(found.map(({ key }) => key))].filter((key) => { const all = found.filter((one) => one.key === key); return all.some(({ changes }) => changes.length) && !all.some(({ changes }) => isSeen(changes)); });
+        console.log(section.type, found.length, 'none:', still.join(' ') || '-', motion || !written.length ? '' : `| written and not seen: ${written.join(' ')}`, broken.length ? `BROKEN ${broken[0]}` : '');
     }
     await browser.close();
 })().catch((error) => { console.error(error.message.slice(0, 600)); process.exit(1); });

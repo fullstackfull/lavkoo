@@ -111,7 +111,7 @@
                         data-bs-title="{{ translate('Cancel your most recent bid (available only if allowed by auction rules).') }}"
                         data-url="{{ route('auction.bids.withdraw') }}"
                         data-auction-product-id="{{ $auctionProduct->id }}"
-                        data-confirm-title="{{ translate('are_you_sure') }}?"
+                        data-confirm-title="{{ asked(translate('are_you_sure')) }}"
                         data-confirm-message="{{ translate('Are you sure you want to withdraw your bid?') }}"
                         data-confirm-button="{{ translate('Yes, Withdraw') }}"
                         data-cancel-button="{{ translate('No') }}"

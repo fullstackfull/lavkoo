@@ -119,8 +119,6 @@ function fetchSocialMedia() {
                                         <input type="checkbox" class="switcher_input toggle-switch-message" id="social-media-status${data[count].id}" name="status" value="1" ${data[count].active_status === 1 ? "checked" : ""}
                                            data-modal-id = "toggle-status-modal"
                                            data-toggle-id = "social-media-status${data[count].id}"
-                                           data-on-image = "category-status-on.png"
-                                           data-off-image = "category-status-off.png"
                                            data-on-title = "${getToggleStatusText.data('turn-on-text')+' '+data[count].name+' '+getToggleStatusText.data('status')}"
                                            data-off-title = "${getToggleStatusText.data('turn-off-text')+' '+data[count].name+' '+getToggleStatusText.data('status')}"
                                            data-on-message = "<p>${getToggleStatusText.data('on-message')}</p>"
@@ -134,16 +132,13 @@ function fetchSocialMedia() {
                 $('tbody').html(html);
                 $('.toggle-switch-message').on('click',function (event){
                     event.preventDefault();
-                    let rootPath = $('#get-root-path-for-toggle-modal-image').data('path');
                     const modalId = $(this).data('modal-id')
                     const toggleId = $(this).data('toggle-id');
-                    const onImage = rootPath +'/'+$(this).data('on-image');
-                    const offImage = rootPath +'/'+$(this).data('off-image');
                     const onTitle = $(this).data('on-title');
                     const offTitle = $(this).data('off-title');
                     const onMessage = $(this).data('on-message');
                     const offMessage = $(this).data('off-message');
-                    toggleModal(modalId, toggleId, onImage, offImage, onTitle, offTitle, onMessage, offMessage)
+                    toggleModal(modalId, toggleId, onTitle, offTitle, onMessage, offMessage)
                 });
             }
         }

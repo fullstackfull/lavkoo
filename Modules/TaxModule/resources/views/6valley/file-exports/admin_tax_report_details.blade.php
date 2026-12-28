@@ -4,14 +4,14 @@
         translate('Summary') => [
             translate('from') => SheetFacts::day(date: $data['startDate'] ?? null),
             translate('to') => SheetFacts::day(date: $data['endDate'] ?? null),
-            translate('Total_Tax_Amount') => $data['reportMoney']->printed(figures: $data['totalTaxAmount']),
-            translate($data['taxSource'] == 'admin_commission' ? 'Total_Commission' : 'total_Delivery_Charge') => $data['reportMoney']->printed(figures: $data['totalAmount']),
         ],
+        translate('Total_Tax_Amount') => SheetFacts::amounts(written: $data['reportMoney']->printed(figures: $data['totalTaxAmount'])),
+        translate($data['taxSource'] == 'admin_commission' ? 'Total_Commission' : 'total_Delivery_Charge') => SheetFacts::amounts(written: $data['reportMoney']->printed(figures: $data['totalAmount'])),
     ];
 @endphp
 <table>
     <thead>
-    <x-sheet.head :title="translate($data['taxSource']) . ' ' . translate('Tax_Details_Report')" :facts="$facts"/>
+    <x-sheet.head :title="translate('Tax_Details_Report') . ' – ' . translate($data['taxSource'])" :facts="$facts"/>
     <tr>
         <th>{{ translate('SL') }}</th>
         <th>{{ translate('Order_ID') }}</th>

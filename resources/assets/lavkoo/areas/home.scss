@@ -12,9 +12,9 @@
 
 @mixin on-the-picture {
   .ml-hero__slide:not(.is-drawn) { --lk-ink: var(--lk-said);
-    .ml-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, color-mix(in srgb, #053522 calc(var(--lk-over) * 1.6), transparent), color-mix(in srgb, #053522 calc(var(--lk-over) * .5), transparent) 70%); }
-    &.is-left .ml-hero__media::after { transform: scaleX(-1); } &.is-center .ml-hero__media::after { background: color-mix(in srgb, #053522 calc(var(--lk-over) * 1.2), transparent); }
-    @media (max-width: 767.98px) { position: relative; justify-content: flex-end; min-height: calc(var(--lk-photo) * 1.25 + var(--lk-under)); padding-bottom: 18px; .ml-hero__media.ml-hero__media { position: absolute; inset: 0; height: auto; margin: 0; -webkit-mask: none; &::after { background: linear-gradient(to top, color-mix(in srgb, #053522 calc(var(--lk-over) * 2.2), transparent), color-mix(in srgb, #053522 calc(var(--lk-over) * .4), transparent) 80%); } } .ml-hero__cap.ml-hero__cap { margin-top: 40svh; } } }
+    .ml-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * 1.6), transparent), color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * .5), transparent) 70%); }
+    &.is-left .ml-hero__media::after { transform: scaleX(-1); } &.is-center .ml-hero__media::after { background: color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * 1.2), transparent); }
+    @media (max-width: 767.98px) { position: relative; justify-content: flex-end; min-height: calc(var(--lk-photo) * 1.25 + var(--lk-under)); padding-bottom: 18px; .ml-hero__media.ml-hero__media { position: absolute; inset: 0; height: auto; margin: 0; -webkit-mask: none; &::after { background: linear-gradient(to top, color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * 2.2), transparent), color-mix(in srgb, var(--lk-evening-ink) calc(var(--lk-over) * .4), transparent) 80%); } } .ml-hero__cap.ml-hero__cap { margin-top: 40svh; } } }
 }
 
 body.lk .ml-hero {

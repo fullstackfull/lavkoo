@@ -2,7 +2,6 @@
 @php
     $rider = $details?->deliveryMan;
     $phone = $rider ? $rider->countryCodeWithItsPlus($rider->country_code) . $rider->phone : null;
-    $asks = session('direction') === 'rtl' ? '؟' : '?';
     $nothing = translate('no_data_found');
 @endphp
 <div class="withdraw-info-sidebar-overlay"></div>
@@ -37,8 +36,8 @@
         @endif
         @if ($details['approved'] == 0)
             <div class="k-reply__do">
-                <button type="button" class="k-btn k-btn--primary open-note" data-id="approval-note" data-message="{{ translate('want_to_approve_this_withdraw_request') . $asks }}">{{ translate('pay_the_rider') }}</button>
-                <button type="button" class="k-btn k-btn--ghost open-note" data-id="denial-note" data-message="{{ translate('want_to_deny_this_withdraw_request') . $asks }}">{{ translate('Deny') }}</button>
+                <button type="button" class="k-btn k-btn--primary open-note" data-id="approval-note" data-message="{{ asked(translate('want_to_approve_this_withdraw_request')) }}">{{ translate('pay_the_rider') }}</button>
+                <button type="button" class="k-btn k-btn--ghost open-note" data-id="denial-note" data-message="{{ asked(translate('want_to_deny_this_withdraw_request')) }}">{{ translate('Deny') }}</button>
             </div>
         @endif
     </div>
@@ -51,7 +50,7 @@
                 <p>{{ translate('the_sum_counts_as_paid_and_leaves_what_the_rider_is_owed') }}</p>
                 <x-k.field :label="translate('Approval_Note')" for="k-note-yes"><textarea name="note" id="k-note-yes" class="form-control" rows="4" dir="auto" placeholder="{{ translate('for_example_paid_in_cash_today') }}"></textarea></x-k.field>
                 <div class="k-reply__do">
-                    <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="approval-note-form" data-message="{{ translate('want_to_approve_this_withdraw_request') . $asks }}">{{ translate('send_the_answer') }}</button>
+                    <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="approval-note-form" data-message="{{ asked(translate('want_to_approve_this_withdraw_request')) }}">{{ translate('send_the_answer') }}</button>
                     <button type="button" class="k-btn k-btn--ghost back-to-details">{{translate('back')}}</button>
                 </div>
             </div>
@@ -64,7 +63,7 @@
                 <p>{{ translate('the_sum_goes_back_to_what_the_rider_can_withdraw') }}</p>
                 <x-k.field :label="translate('denial_note')" for="k-note-no"><textarea name="note" id="k-note-no" class="form-control" rows="4" dir="auto" placeholder="{{ translate('tell_them_why_so_they_can_ask_again') }}"></textarea></x-k.field>
                 <div class="k-reply__do">
-                    <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="denial-note-form" data-message="{{ translate('want_to_deny_this_withdraw_request') . $asks }}">{{ translate('send_the_answer') }}</button>
+                    <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="denial-note-form" data-message="{{ asked(translate('want_to_deny_this_withdraw_request')) }}">{{ translate('send_the_answer') }}</button>
                     <button type="button" class="k-btn k-btn--ghost back-to-details">{{translate('back')}}</button>
                 </div>
             </div>

@@ -56,7 +56,7 @@
                     </header>
                     @if ($missing)
                         <a class="k-harbour__first" href="{{ $card['page']->url('admin.fulfillment-providers.show', [$card['slug']]) }}">
-                            <span><b>{{ translate('the_first_step') }}</b>{{ translate('write_down') }}: {{ collect($card['readiness']->missing)->map(fn ($key) => translate('setting_' . $key))->implode(', ') }}</span><x-k.icon name="arrow-end" :size="19" :directional="true" />
+                            <span><b>{{ translate('the_first_step') }}</b>{{ translate('write_down') }}: {{ sideBySide(collect($card['readiness']->missing)->map(fn ($key) => translate('setting_' . $key))->all()) }}</span><x-k.icon name="arrow-end" :size="19" :directional="true" />
                         </a>
                     @endif
                     @if ($card['lastError'])

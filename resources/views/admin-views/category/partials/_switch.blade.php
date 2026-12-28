@@ -12,8 +12,8 @@
         <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="{{ $of }}" id="{{ $id }}" {{ $category[$of] == 1 ? 'checked' : '' }}
                aria-label="{{ $word }}: {{ $category['defaultname'] }}"
                data-modal-type="input-change-form" data-modal-form="#{{ $id }}-form"
-               data-on-title="{{ translate('show_on_the_home_page') }}: {{ $about }}"
-               data-off-title="{{ translate('take_off_the_home_page') }}: {{ $about }}"
+               data-on-title="{{ asked(translate('show_on_the_home_page') . ': ' . $about) }}"
+               data-off-title="{{ asked(translate('take_off_the_home_page') . ': ' . $about) }}"
                data-on-message="<p>{{ translate($isAuction ? 'This_category_will_be_visible_in_the_auction_category_wise_section_on_the_website.' : 'if_enabled_this_category_it_will_be_visible_from_the_category_wise_product_section_in_the_website_and_customer_app_in_the_homepage') }}</p>"
                data-off-message="<p>{{ translate($isAuction ? 'This_category_will_be_hidden_from_the_auction_category_wise_section_on_the_website.' : 'if_disabled_this_category_it_will_be_hidden_from_the_category_wise_product_section_in_the_website_and_customer_app_in_the_homepage') }}</p>">
         <span class="switcher_control"></span>

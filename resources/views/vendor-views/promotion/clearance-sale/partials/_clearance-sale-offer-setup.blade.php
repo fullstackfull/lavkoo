@@ -39,10 +39,10 @@
                 </div>
             </div>
             <div class="clearance-sale-discount-flat {{ $kindOfDiscount === 'product_wise' ? 'd--none' : '' }}">
-                <x-k.field :label="translate('Discount_Amount')" for="clearance_discount_amount" :error="$errors->first('discount_amount')" required>
+                <x-k.field :label="translate('discount')" for="clearance_discount_amount" :error="$errors->first('discount_amount')" required>
                     <span class="k-share-field"><input type="text" inputmode="numeric" class="form-control" min="0" max="100" pattern="[0-9]*" id="clearance_discount_amount"
-                           name="discount_amount" placeholder="{{ translate('ex') }} : {{ '10' }}"
-                           value="{{ old('discount_amount', $clearanceConfig?->discount_amount ?? 0) }}"><b>%</b></span>
+                           name="discount_amount" placeholder="{{ translate('ex') }}: 10"
+                           value="{{ old('discount_amount', $clearanceConfig?->discount_amount) }}"><b>%</b></span>
                 </x-k.field>
             </div>
         </section>
@@ -52,11 +52,11 @@
             <p>{{ translate('outside_them_the_products_have_their_usual_price') }}</p>
             <div class="k-choices" role="radiogroup" aria-label="{{ translate('Offer_Active_Time') }}">
                 <div class="k-choice">
-                    <input type="radio" class="form-check-input offer-active-time" value="always" name="offer_active_time" data-k-name="{{ translate('Offer_Active_Time') }}" id="always" @checked($kindOfHours !== 'specific_time')>
+                    <input type="radio" class="form-check-input offer-active-time" value="always" name="offer_active_time" data-k-name="{{ translate('in_which_hours') }}" id="always" @checked($kindOfHours !== 'specific_time')>
                     <label for="always">{{ translate('the_whole_day') }}</label>
                 </div>
                 <div class="k-choice">
-                    <input type="radio" class="form-check-input offer-active-time" value="specific_time" name="offer_active_time" data-k-name="{{ translate('Offer_Active_Time') }}" id="specificTime" @checked($kindOfHours === 'specific_time')>
+                    <input type="radio" class="form-check-input offer-active-time" value="specific_time" name="offer_active_time" data-k-name="{{ translate('in_which_hours') }}" id="specificTime" @checked($kindOfHours === 'specific_time')>
                     <label for="specificTime">{{ translate('some_hours_of_every_day') }}</label>
                 </div>
             </div>

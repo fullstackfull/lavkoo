@@ -170,6 +170,14 @@ class AShopsCouponScreensHoldItsOwnCouponsTest extends TestCase
         $this->assertArrayNotHasKey('MINE', $this->storedCoupons());
     }
 
+    public function test_a_refused_coupon_is_told_in_the_words_of_its_form(): void
+    {
+        $this->from(route('vendor.coupon.index'))->post(route('vendor.coupon.add'), ['title' => 'Test', 'code' => ''])
+            ->assertRedirect(route('vendor.coupon.index'))->assertSessionHasErrors('code');
+
+        $this->assertStringContainsString(translate('coupon_code'), session('errors')->first('code'));
+    }
+
     /** With the setting off the answer has neither the flag nor the second list: an installed app reads what it has always read. */
     public function test_off_the_app_is_answered_as_it_always_was(): void
     {

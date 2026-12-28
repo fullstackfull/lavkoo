@@ -75,7 +75,7 @@
         const withdrawUrl = btn.data('withdraw-url');
 
         Swal.fire({
-            title: '{{ translate('are_you_sure') }}?',
+            title: '{{ asked(translate('are_you_sure')) }}',
             text: '{{ translate('Do you want to withdraw your bid from this auction?') }}',
             icon: 'warning',
             showCancelButton: true,

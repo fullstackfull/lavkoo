@@ -23,9 +23,16 @@ $('#banner_type_select').on('change', function () {
 $(".js-example-theme-single").select2({theme: "classic"});
 $(".js-example-responsive").select2({width: 'resolve'});
 
-$('#main-banner-add').on('click', function () {
-    $('#main-banner').slideToggle();
-});
+// A category or a brand banner heads the page it names, so it can lead to nothing else, and the answer is given as soon as such a place is chosen.
+const bannerLeadsOnlyTo = window.bannerLeadsOnlyTo ?? {};
+const lockWhereTheBannerLeads = () => {
+    const only = bannerLeadsOnlyTo[$('#banner_type_select').val()] || null;
+    const leadsTo = $('select[name="resource_type"]');
+    leadsTo.find('option').prop('disabled', function () { return only ? this.value !== only : this.value === ''; });
+    if (only && leadsTo.val() !== only) leadsTo.val(only).trigger('change');
+};
+$('#banner_type_select').on('change', lockWhereTheBannerLeads);
+$(lockWhereTheBannerLeads);
 
 $('.action-display-data').on('change', function () {
     let data = $(this).val();
@@ -83,13 +90,15 @@ $('#banner').on('change', function(){
 $('.banner-delete-button').on('click', function () {
     let bannerId = $(this).attr("id");
     Swal.fire({
-        title: messageAreYouSureDeleteThis,
+        title: $(this).data('ask') || messageAreYouSureDeleteThis,
+        imageUrl: $(this).data('picture'),
+        imageHeight: 110,
         text: messageYouWillNotAbleRevertThis,
         showCancelButton: true,
         confirmButtonColor: '#1455AC',
         cancelButtonColor: '#d33',
-        confirmButtonText: getYesWord,
-        cancelButtonText: getNoWord,
+        confirmButtonText: $(this).data('yes') || getYesWord,
+        cancelButtonText: $(this).data('yes') ? $('#message-cancel-word').data('text') : getNoWord,
         type: 'warning',
         reverseButtons: true
     }).then((result) => {
@@ -106,6 +115,9 @@ $('.banner-delete-button').on('click', function () {
                 success: function (response) {
                     toastMagic.success(response.message);
                     location.reload();
+                },
+                error: function (response) {
+                    toastMagic.error(response.responseJSON?.message);
                 }
             });
         }
@@ -122,7 +134,11 @@ $('.most-demanded-product-delete-button').on('click', function () {
     Swal.fire({
         title: $(this).data('warning-text'),
         text:  $(this).data('text'),
+        imageUrl: $(this).data('picture'),
+        imageHeight: 90,
         showCancelButton: true,
+        confirmButtonText: $(this).data('yes'),
+        cancelButtonText: $('#message-cancel-word').data('text'),
         confirmButtonColor: '#1455AC',
         cancelButtonColor: '#d33',
         type: 'warning',

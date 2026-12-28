@@ -184,8 +184,8 @@ class DeveloperPortalController extends BaseController
 
         $message = $result['first']
             ? translate('first_snapshot_captured_there_is_nothing_to_compare_it_against_yet')
-            : translate('snapshot_captured') . ': ' . $result['changes'] . ' ' . translate('change_s_recorded')
-                . ($result['breaking'] > 0 ? ' — ' . $result['breaking'] . ' ' . translate('breaking') : '');
+            : translate('snapshot_captured') . ': ' . countOf(of: 'change', count: $result['changes'])
+                . ($result['breaking'] > 0 ? ' (' . translate('breaking') . ': ' . $result['breaking'] . ')' : '');
 
         return redirect()->route('admin.developer.section', ['section' => 'changelog'])->with('success', $message);
     }

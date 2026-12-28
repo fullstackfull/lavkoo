@@ -94,4 +94,15 @@
     all('[data-lk-open="delete-ticket"]').forEach(function (button) {
         button.addEventListener("click", function () { document.getElementById("delete-ticket-link").href = button.dataset.link; });
     });
+
+    // The smiles open over their own button, inside the page.
+    var smile = document.getElementById("trigger");
+    if (smile) {
+        smile.addEventListener("click", function () {
+            var at = smile.getBoundingClientRect(), wide = Math.min(377, innerWidth - 14), look = document.documentElement.style;
+            look.setProperty("--lk-smiles-up", innerHeight - at.top + 12 + "px");
+            setTimeout(function () { all(".picmo__closeButton").forEach(function (shut) { shut.setAttribute("aria-label", smile.dataset.wordClose); }); }, 400);
+            look.setProperty("--lk-smiles-at", Math.max(7, Math.min(at.left + at.width / 2 - wide / 2, innerWidth - wide - 7)) + "px");
+        }, true);
+    }
 })();

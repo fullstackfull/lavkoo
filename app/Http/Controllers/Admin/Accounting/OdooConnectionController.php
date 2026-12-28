@@ -231,7 +231,7 @@ class OdooConnectionController extends Controller
     /** What was read, as a line a person can check against the instance they meant to connect. */
     private function readFigures(OdooPreflight $preflight): string
     {
-        return implode(' · ', [
+        return sideBySide([
             translate('odoo_company') . ': ' . (string) ($preflight->company['name'] ?? ''),
             translate('odoo_accounts_read') . ': ' . $preflight->accountsRead,
             translate('odoo_taxes_read') . ': ' . $preflight->taxesRead,
@@ -240,7 +240,7 @@ class OdooConnectionController extends Controller
             // one this instance offers, which is the difference between a foreign-currency cost posting and being refused.
             translate('odoo_currencies_read') . ': ' . ($preflight->currencies === []
                 ? (string) $preflight->currenciesRead
-                : implode(', ', array_keys($preflight->currencies))),
+                : sideBySide(array_keys($preflight->currencies))),
         ]);
     }
 }

@@ -83,7 +83,7 @@ class ExperienceHealth
                     'key'      => 'broken_collection_ref_' . $section->id,
                     'severity' => self::CRITICAL,
                     'label'    => 'a_live_section_is_sourced_from_a_collection_that_was_deleted_or_disabled',
-                    'detail'   => $section->page . ' · ' . $section->type . ' · #' . $section->sort_order,
+                    'detail'   => sideBySide([$section->page, $section->type, '#' . $section->sort_order]),
                 ];
             }
         }
@@ -114,7 +114,7 @@ class ExperienceHealth
                     'key'      => 'unavailable_pins_' . $collection->id,
                     'severity' => self::WARNING,
                     'label'    => 'pinned_products_are_no_longer_purchasable',
-                    'detail'   => $collection->name . ' · #' . implode(', #', $missing),
+                    'detail'   => sideBySide([$collection->name, ...array_map(static fn (int|string $id): string => '#' . $id, $missing)]),
                 ];
             }
         }
@@ -146,7 +146,7 @@ class ExperienceHealth
                     'label'    => $config['fallback']['kind'] === 'hide'
                         ? 'a_collection_is_below_its_minimum_and_its_sections_are_hidden'
                         : 'a_collection_is_below_its_minimum_and_its_fallback_is_showing',
-                    'detail'   => $collection->name . ' · ' . $resolved->count() . ' / ' . $config['min_items'],
+                    'detail'   => sideBySide([$collection->name, $resolved->count() . ' / ' . $config['min_items']]),
                 ];
             }
         }
@@ -229,7 +229,7 @@ class ExperienceHealth
                     'key'      => 'campaign_contest_' . $campaign->id,
                     'severity' => self::WARNING,
                     'label'    => 'campaigns_contest_a_slot_at_equal_priority_the_older_one_is_winning',
-                    'detail'   => $campaign->name . ' ↔ ' . implode(' · ', $conflicts),
+                    'detail'   => $campaign->name . ' ↔ ' . sideBySide($conflicts),
                 ];
                 break; // one row describes the whole contest; a row per rival would double it
             }

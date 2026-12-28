@@ -67,8 +67,8 @@
             [translate('measuring_visits'), $values['analytics_enabled'] ? translate('switched_on') : translate('switched_off')],
             [translate('bots_excluded_from_reports'), $values['analytics_exclude_bots'] ? translate('yes') : translate('no')],
             [translate('staff_excluded_from_reports'), $values['analytics_exclude_internal'] ? translate('yes') : translate('no')],
-            [translate('a_visit_ends_after'), $values['analytics_session_gap_minutes'] . ' ' . translate('minutes_of_inactivity')],
-            [translate('engaged_after'), $values['analytics_engaged_after_seconds'] . ' ' . translate('seconds_or_a_second_page')],
+            [translate('a_visit_ends_after'), strtr(translate('after_:time_without_a_move'), [':time' => countOf(of: 'minute', count: (int) $values['analytics_session_gap_minutes'])])],
+            [translate('engaged_after'), strtr(translate('after_:time_or_a_second_page'), [':time' => countOf(of: 'second', count: (int) $values['analytics_engaged_after_seconds'])])],
         ]" />
     </div>
     <div>

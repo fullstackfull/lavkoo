@@ -70,10 +70,8 @@
                                        aria-label="{{ translate('status') }}: {{ $product?->name }}"
                                        data-modal-id="toggle-status-modal"
                                        data-toggle-id="clearance-sale-product-status{{ $clearanceProduct['id'] }}"
-                                       data-on-image="clearance-sale-on.png"
-                                       data-off-image="clearance-sale-off.png"
-                                       data-on-title="{{ translate('show_this_product_in_the_window') }}"
-                                       data-off-title="{{ translate('hide_this_product_from_the_window') }}"
+                                       data-on-title="{{ asked(translate('show_this_product_in_the_window')) }}"
+                                       data-off-title="{{ asked(translate('hide_this_product_from_the_window')) }}"
                                        data-on-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('customers_buy_it_at_its_last_price') }}</p>"
                                        data-off-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('it_goes_back_to_its_usual_price_and_keeps_its_place_here') }}</p>">
                                 <span class="switcher_control"></span>
@@ -95,7 +93,7 @@
                                data-discount-type="{{ $clearanceProduct->discount_type }}"
                                data-currency-symbol="{{ $unit->symbolOf(product: $clearanceProduct?->product) }}"><x-k.icon name="edit" :size="15" /></a>
                         @endif
-                        <button type="button" class="k-round k-round--small stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-k-tip="{{ translate('take_it_out_of_the_window') }}" aria-label="{{ translate('take_it_out_of_the_window') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
+                        <button type="button" class="k-round k-round--small stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-sure="{{ translate('do_you_take_it_out_of_the_window') }}" data-text="{{ translate('it_goes_back_to_its_usual_price_and_can_be_put_in_again') }}" data-confirm="{{ translate('take_it_out_of_the_window') }}" data-k-tip="{{ translate('take_it_out_of_the_window') }}" aria-label="{{ translate('take_it_out_of_the_window') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
                         <form action="{{ route('vendor.clearance-sale.clearance-delete',[$clearanceProduct->product_id]) }}"
                               method="post" id="clearance-product-{{ $clearanceProduct->id}}" hidden>
                             @csrf @method('delete')

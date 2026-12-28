@@ -73,10 +73,8 @@
                                         {{ $method->status == 1 ? 'checked':'' }}
                                         data-modal-type="input-change-form"
                                         data-modal-form="#method-status{{$method['id']}}-form"
-                                        data-on-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/receipt.webp') }}"
-                                        data-off-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/receipt.webp') }}"
-                                        data-on-title="{{ translate('show_this_account_to_your_customers') }}: {{ $method['method_name'] }}"
-                                        data-off-title="{{ translate('hide_this_account_from_your_customers') }}: {{ $method['method_name'] }}"
+                                        data-on-title="{{ asked(translate('show_this_account_to_your_customers') . ': ' . $method['method_name']) }}"
+                                        data-off-title="{{ asked(translate('hide_this_account_from_your_customers') . ': ' . $method['method_name']) }}"
                                         data-on-message="<p>{{ translate('customers_will_find_it_at_checkout_and_send_their_money_to_it') }}</p>"
                                         data-off-message="<p>{{ translate('customers_will_no_longer_find_it_at_checkout') }}</p>"
                                         data-on-button-text="{{ translate('turn_on') }}"
