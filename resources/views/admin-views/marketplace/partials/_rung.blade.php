@@ -13,7 +13,7 @@
             @if ($rule->scope_type === 'global')
                 <span>{{ translate('in_every_shop') }}</span>
             @else
-                · <span>{{ translate($rule->scope_type) }}</span> <strong><bdi>{{ $names[$rule->id] ?? '' }}</bdi></strong> <small class="k-num">#{{ $rule->scope_id }}</small>
+                <span>{{ translate($rule->scope_type) }}</span> <strong><bdi>{{ $names[$rule->id] ?? '' }}</bdi></strong> <small class="k-num">#{{ $rule->scope_id }}</small>
             @endif
         </p>
         <p class="k-rung__more">

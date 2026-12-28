@@ -87,7 +87,9 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->assertPageSays(
             [
                 'Pending 7.005KD', 'Available 11.303KD', 'Reserved -5.125KD', 'Total balance 13.183KD',
-                'order_details #1 12.220KD — 12.220KD', 'order_details #1 — 0.917KD 11.303KD', 'order_details #2 7.005KD — 18.308KD',
+                'Order line #1 #1 12:00 Available Credit 12.220KD Balance after 12.220KD',
+                'Order line #1 #2 12:00 Available Debit 0.917KD Balance after 11.303KD',
+                'Order line #2 #3 12:00 Pending Credit 7.005KD Balance after 18.308KD',
             ],
             $this->ledgerOfTheAdminPanel(),
         );
@@ -110,7 +112,9 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->assertPageSays(
             [
                 'Pending 1,200.55SR', 'Available 91.02SR', 'Reserved -41.01SR', 'Total balance 1,250.56SR',
-                'order_details #1 98.40SR — 98.40SR', 'order_details #1 — 7.38SR 91.02SR', 'order_details #2 1,200.55SR — 1,291.57SR',
+                'Order line #1 #1 12:00 Available Credit 98.40SR Balance after 98.40SR',
+                'Order line #1 #2 12:00 Available Debit 7.38SR Balance after 91.02SR',
+                'Order line #2 #3 12:00 Pending Credit 1,200.55SR Balance after 1,291.57SR',
             ],
             $this->ledgerOfTheAdminPanel(),
         );
@@ -143,8 +147,10 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->assertPageSays(['Available 11.303KD · 91.02SR', 'Withdrawable now 11.303KD · 91.02SR'], $payouts);
         $this->assertPageSays(
             [
-                'Total balance 11.303KD · 91.02SR',
-                'order_details #1 — 7.38SR 91.02SR', 'order_details #2 12.220KD — 12.220KD', 'order_details #2 — 0.917KD 11.303KD',
+                'Total balance 11.303KD', 'Total balance 91.02SR',
+                'Order line #1 #2 12:00 Available Debit 7.38SR Balance after 91.02SR',
+                'Order line #2 #3 12:00 Available Credit 12.220KD Balance after 12.220KD',
+                'Order line #2 #4 12:00 Available Debit 0.917KD Balance after 11.303KD',
             ],
             $ledger,
         );
@@ -171,7 +177,11 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             $this->theVendorsPayoutForm(),
         );
         $this->assertPageSays(
-            ['Total balance 184.03SR', 'order_details #2 100.55SR — 191.57SR', 'order_details #2 — 7.54SR 184.03SR'],
+            [
+                'Total balance 184.03SR',
+                'Order line #2 #3 12:00 Available Credit 100.55SR Balance after 191.57SR',
+                'Order line #2 #4 12:00 Available Debit 7.54SR Balance after 184.03SR',
+            ],
             $this->ledgerOfTheAdminPanel(),
         );
         $this->assertPageSays(['184.03 Withdrawable'], $this->overviewOfTheVendorPanel());
@@ -213,7 +223,14 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->enter(VendorLedgerEntry::TYPE_MANUAL_ADJUSTMENT, VendorLedgerEntry::STATUS_AVAILABLE, 'SAR', credit: 5, reference: ['payout_release', 1]);
 
         $this->assertMatchesRegularExpression('/step="0\.001" min="0\.01" max="11\.303"[^>]*id="amount" name="amount"\s+required/', $this->theVendorsPayoutForm());
-        $this->assertPageSays(['Total balance 11.303KD', 'payout_reserve #1 — 5.000KD 6.303KD', 'payout_release #1 5.000KD — 11.303KD'], $this->ledgerOfTheAdminPanel());
+        $this->assertPageSays(
+            [
+                'Total balance 11.303KD',
+                'Payout request #1 #3 12:00 Reserved Debit 5.000KD Balance after 6.303KD',
+                'Payout request #1 #4 12:00 Available Credit 5.000KD Balance after 11.303KD',
+            ],
+            $this->ledgerOfTheAdminPanel(),
+        );
         $this->assertPageSays(['11.303 KWD Withdrawable'], $this->overviewOfTheVendorPanel());
     }
 

@@ -2,6 +2,7 @@
 @php
     use App\Services\Storefront\StorefrontChoice;
 
+    $flagOf = static fn (string $market): string => dynamicAsset(path: 'public/assets/front-end/img/flags/' . strtolower(substr($market, 0, 2)) . '.png');
     $step = 58;
     $height = max(count($markets), count($gateways)) * $step;
     $at = static fn (int $place, int $of): float => round($height / $of * ($place + .5), 1);
@@ -13,7 +14,7 @@
         <ul>
             @foreach ($markets as $market)
                 <li class="{{ array_diff($market['threads'], ['cut']) === [] ? 'is-bare' : '' }}">
-                    <b>{{ StorefrontChoice::nameOf(country: $market['market']) }}</b>
+                    <b><img src="{{ $flagOf($market['market']) }}" alt="" width="26" height="26" loading="lazy">{{ StorefrontChoice::nameOf(country: $market['market']) }}</b>
                     @if (array_diff($market['threads'], ['cut']) === [])<small>{{ translate('no_company_takes_its_money') }}</small>@endif
                     <span class="visually-hidden">
                         @foreach ($market['threads'] as $gateway => $state)
@@ -40,7 +41,7 @@
         <ul>
             @foreach ($gateways as $gateway)
                 @php $taking = count(array_filter($markets, static fn (array $market): bool => !in_array($market['threads'][$gateway] ?? 'cut', ['cut'], true))); @endphp
-                <li class="{{ $taking === 0 ? 'is-bare' : '' }}"><b><bdi>{{ $companyOf($gateway) }}</bdi></b><small>{{ translate('markets') }} <span class="k-num">{{ $taking }}</span></small></li>
+                <li class="{{ $taking === 0 ? 'is-bare' : '' }}"><b><bdi>{{ $companyOf($gateway) }}</bdi></b><small>{{ translate('markets') }}: <span class="k-num">{{ $taking }}</span></small></li>
             @endforeach
         </ul>
     </div>

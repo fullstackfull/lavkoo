@@ -14,7 +14,7 @@
                 <p class="k-boughs__root">
                     <span>{{ translate('the_rule_of_the_whole_shop') }}</span>
                     @if ($globalReturnDays > 0)
-                        <b><span>{{ translate('goods_come_back_within') }}</span> <span class="k-num">{{ $globalReturnDays }}</span> {{ translate('days') }}</b>
+                        <b><span>{{ translate('days_to_send_goods_back') }}:</span> <span class="k-num">{{ $globalReturnDays }}</span></b>
                     @else
                         <b>{{ translate('goods_do_not_come_back') }}</b>
                     @endif

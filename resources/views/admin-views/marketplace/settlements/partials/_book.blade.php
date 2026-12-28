@@ -45,8 +45,10 @@
                                     @if ($entry->settlement_id)<a href="{{ route('admin.marketplace.settlements.show', $entry->settlement_id) }}">{{ translate('settlement') }} <span class="k-num">#{{ $entry->settlement_id }}</span></a>@endif
                                 </small>
                             </div>
+                            <span class="visually-hidden">{{ translate($entry->credit > 0 ? 'credit' : 'debit') }}</span>
                             <strong class="k-num">{{ accountMoney($currencies[$entry->id], $entry->credit > 0 ? $entry->credit : $entry->debit) }}</strong>
                         </div>
+                        <span class="visually-hidden">{{ translate('balance_after') }}</span>
                         <span class="k-book__after k-num" data-k-name="{{ translate('balance_after') }}">{{ accountMoney($currencies[$entry->id], $ownBalances[$entry->id] ?? $entry->balance_after) }}</span>
                     </li>
                 @endforeach
