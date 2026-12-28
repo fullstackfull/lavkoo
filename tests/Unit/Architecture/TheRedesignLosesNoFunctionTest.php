@@ -44,11 +44,19 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_BLOCK_NOBODY_COULD_SEE = 'three forms of the technicians that stood in a block hidden from every reader since the page was written; their addresses still answer, and none of them was ever offered by the panel';
 
+    private const THE_WORDS_ARE_CHOSEN_IN_THE_PART = 'The question still stands there, now where the part takes its words, or as a value.';
+
+    private const A_BAR_THAT_NEVER_MOVED = 'The drawers of the file room had a bar for the way up that no script ever moved, the form is sent by the browser.';
+
+    private const ONE_SWITCH_FOR_ALL_THE_SHEETS = 'custom.js opens the sheet of a language by the id of its tab; the second way did the same once more.';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
 
     private const THE_MARK_OF_AN_ORDER = 'components/k/state.blade.php chooses the mark of the state, and one expression writes its word, for every state there is';
+
+    private const A_PICTURE_FOR_EACH_KIND_OF_FILE = 'One sheet of paper carries the ending of the file itself, so there is no picture of its own for each kind any more.';
 
     private const A_CLASS_OF_THE_OLD_LOOK = 'a class of the old look that no script of the page reads';
 
@@ -232,6 +240,17 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_SWITCH_FOR_ALL_THE_SHEETS,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[cancellation_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[contact_us]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[privacy_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[refund_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .instruction-carousel' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .instruction-pagination' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .instruction-pagination-custom' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .swiper-button-next' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .swiper-button-prev' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .swiper-slide' => self::A_WINDOW_NOBODY_COULD_OPEN,
         'resources/themes/default/web-views/home.blade.php :: .get-view-by-onclick' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
         'resources/themes/default/web-views/home.blade.php :: .title' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
         'resources/themes/default/web-views/home.blade.php :: data-bg-img' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
@@ -251,6 +270,36 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/home.blade.php :: when getProductPriceByType(product: $dealOfTheDay?->product, type: \'discount\', result: \'value\') > 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
         'resources/themes/default/web-views/home.blade.php :: when getProductPriceByType(product: $product, type: \'discount\', result: \'value\') > 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
         'resources/themes/default/web-views/home.blade.php :: when isset($recommendedProduct->discount_type)' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/file-manager/index.blade.php :: .progress-bar-container' => self::A_BAR_THAT_NEVER_MOVED,
+        'resources/views/admin-views/file-manager/index.blade.php :: .upload-progress-bar' => self::A_BAR_THAT_NEVER_MOVED,
+        'resources/views/admin-views/file-manager/index.blade.php :: .upload-progress-label' => self::A_BAR_THAT_NEVER_MOVED,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $singleItem[\'type\'] == \'Folder\' || $singleItem[\'type\'] == \'folder\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/system-setup/addons/index.blade.php :: when $addonData[\'is_published\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/system-setup/addons/index.blade.php :: when $addonData[\'is_published\'] == 1' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/system-setup/addons/index.blade.php :: when isset($addonData[\'module_name\'])' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/file-manager/index.blade.php :: .shortname' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/file-manager/index.blade.php :: .text' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/file-manager/index.blade.php :: .upload-file-textbox' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/file-manager/index.blade.php :: .view-img-wrap' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/system-setup/addons/addon-activation.blade.php :: .view-btn' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/system-setup/addons/addon-activation.blade.php :: .view-details' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/system-setup/addons/addon-activation.blade.php :: .view-details-container' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $fileItem[\'type\'] == \'application\' && $fileItem[\'extension\'] == \'docx\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $fileItem[\'type\'] == \'application\' && $fileItem[\'extension\'] == \'pdf\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $fileItem[\'type\'] == \'application\' && $fileItem[\'extension\'] == \'xlsx\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $fileItem[\'type\'] == \'application\' && $fileItem[\'extension\'] == \'zip\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $fileItem[\'type\'] == \'application\' && ($fileItem[\'extension\'] == \'pptx\' || $fileItem[\'extension\'] == \'ppt\')' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $fileItem[\'type\'] == \'audio\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $fileItem[\'type\'] == \'text\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $fileItem[\'type\'] == \'video\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $recentFile[\'type\'] == \'application\' && $recentFile[\'extension\'] == \'docx\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $recentFile[\'type\'] == \'application\' && $recentFile[\'extension\'] == \'pdf\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $recentFile[\'type\'] == \'application\' && $recentFile[\'extension\'] == \'xlsx\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $recentFile[\'type\'] == \'application\' && $recentFile[\'extension\'] == \'zip\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $recentFile[\'type\'] == \'application\' && ($recentFile[\'extension\'] == \'pptx\' || $recentFile[\'extension\'] == \'ppt\')' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $recentFile[\'type\'] == \'audio\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $recentFile[\'type\'] == \'text\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
+        'resources/views/admin-views/file-manager/index.blade.php :: when $recentFile[\'type\'] == \'video\'' => self::A_PICTURE_FOR_EACH_KIND_OF_FILE,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: field app_name' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: field app_url' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: field db_connection' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,

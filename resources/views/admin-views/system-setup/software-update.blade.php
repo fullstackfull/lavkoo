@@ -26,7 +26,7 @@
 
             <div class="k-update__file file-upload-parent {{ $conditionOne && $conditionTwo ? "" : 'disabled' }}">
                 <div class="custom-file-upload k-zip">
-                    <input type="file" data-picture="software_archive" accept=".zip" data-max-file-size="512MB" name="update_file" id="input-file" aria-label="{{ translate('put_the_zip_file_of_the_new_version_here') }}">
+                    <input type="file" data-picture="software_archive" accept=".zip" data-max-file-size="512MB" name="update_file" id="input-file" data-k-name="{{ translate('the_zip_file') }}" aria-label="{{ translate('put_the_zip_file_of_the_new_version_here') }}">
                     <x-k.scene name="parcel" :height="96" />
                     <b>{{ translate('drop_the_zip_file_here') }}</b>
                     <span class="k-btn k-btn--secondary trigger_input_btn">{{ translate('Select_File') }}</span>
@@ -41,14 +41,7 @@
             </div>
 
             <div class="k-update__server">
-                <h2>{{ translate('what_the_server_must_allow') }}</h2>
-                @foreach (['upload_max_filesize' => [$conditionOne, 'size_of_one_file'], 'post_max_size' => [$conditionTwo, 'size_of_one_sending']] as $setting => [$isEnough, $itsName])
-                    <p @class(['is-short' => !$isEnough])>
-                        <x-k.icon :name="$isEnough ? 'check-circle' : 'close-circle'" :size="22" />
-                        <span><b>{{ translate($itsName) }}</b><small>{{ translate('at_least') }}: <bdi dir="ltr">200 MB</bdi>. {{ translate('now') }}: <bdi dir="ltr">{{ ini_get($setting) }}B</bdi></small></span>
-                        <code dir="ltr">{{ $setting }}</code>
-                    </p>
-                @endforeach
+                @include('admin-views.system-setup.partials._what-the-server-allows', ['needed' => 200])
                 <div class="k-fields">
                     <x-k.field class="form-group" :label="translate('buyer')" for="username"><input type="text" class="form-control" dir="ltr" id="username" value="{{ env('BUYER_USERNAME') }}" name="username" required readonly></x-k.field>
                     <x-k.field class="form-group" :label="translate('purchase_code')" for="purchase_key"><input type="password" class="form-control" dir="ltr" id="purchase_key" value="{{env('PURCHASE_CODE')}}" name="purchase_key" autocomplete="off" required readonly></x-k.field>

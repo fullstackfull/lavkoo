@@ -8,8 +8,9 @@
             "admin.system-setup.addon-activation.activation"
         ],
         "fields": 5,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet for the bought courier app: what stands still while it is off, one switch, and the four answers about who bought it. When nothing waits, an empty shelf says it."
     },
     "resources/views/admin-views/system-setup/addons/index.blade.php": {
         "name": "System Addons",
@@ -28,8 +29,9 @@
         ],
         "fields": 2,
         "uploads": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each part that was brought into the shop is a plate with its plug, green when it is in and grey when it is out; pulling, plugging and deleting ask with the name of the part and what follows. Below lies the place for a new part beside the limits of the server; without any part an empty shelf says so. Parts were seen with two of my own, none is installed on the desk."
     },
     "resources/views/admin-views/system-setup/addons/partials/activation-modal-data.blade.php": {
         "name": "Activation modal data",
