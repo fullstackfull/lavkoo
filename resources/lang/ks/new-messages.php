@@ -19723,4 +19723,10 @@ return [
 	'your_letter_is_with_us_we_answer_here' => 'وصلتنا رسالتك. سيظهر الرد هنا.',
 	'we_have_answered' => 'وصلك ردنا',
 	'said_in_a_few_words' => 'باختصار',
+	'made_on' => 'أُعدّ في',
+	'active_vendors' => 'البائعون النشطون',
+	'inactive_vendors' => 'البائعون غير النشطين',
+	'total_refund_requests' => 'عدد طلبات الاسترداد',
+	'earning_received' => 'استُلم',
+	'earnings_of_the_delivery_man' => 'أرباح المندوب',
 ];

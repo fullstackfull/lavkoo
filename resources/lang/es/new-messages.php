@@ -19723,4 +19723,10 @@ return [
 	'said_in_a_few_words' => 'En pocas palabras',
 	'source' => 'Origen',
 	'files' => 'Archivos',
+	'made_on' => 'creado el',
+	'active_vendors' => 'Vendedores activos',
+	'inactive_vendors' => 'Vendedores inactivos',
+	'total_refund_requests' => 'Solicitudes de reembolso',
+	'earning_received' => 'Recibido',
+	'earnings_of_the_delivery_man' => 'Ganancias del repartidor',
 ];

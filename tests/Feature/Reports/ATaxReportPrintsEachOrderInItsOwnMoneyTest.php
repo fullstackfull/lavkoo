@@ -83,17 +83,17 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
 
         foreach (['excel', 'csv'] as $format) {
             $cells = $this->cellsOf($this->asTheAdmin($behindTheCommissions . '&export_type=' . $format));
-            $this->assertSame(['#203', '0.555KD', "Total Tax (20%):0.111KD\nVAT (15%):0.083KD\nMunicipality fee (5%):0.028KD"],
+            $this->assertSame(['#203', '0.555KD', "Total Tax (20%): 0.111KD\nVAT (15%): 0.083KD\nMunicipality fee (5%): 0.028KD"],
                 [$cells['B4'], $cells['D4'], $cells['E4']], $format);
-            $this->assertSame(['#201', '1.064KD', "Total Tax (20%):0.212KD\nVAT (15%):0.159KD\nMunicipality fee (5%):0.053KD"],
+            $this->assertSame(['#201', '1.064KD', "Total Tax (20%): 0.212KD\nVAT (15%): 0.159KD\nMunicipality fee (5%): 0.053KD"],
                 [$cells['B6'], $cells['D6'], $cells['E6']], $format);
-            $this->assertSame(['#101', '37.54SR', "Total Tax (20%):7.50SR\nVAT (15%):5.63SR\nMunicipality fee (5%):1.87SR"],
+            $this->assertSame(['#101', '37.54SR', "Total Tax (20%): 7.50SR\nVAT (15%): 5.63SR\nMunicipality fee (5%): 1.87SR"],
                 [$cells['B10'], $cells['D10'], $cells['E10']], $format);
 
             $cells = $this->cellsOf($this->asTheAdmin($behindTheDeliveryCharges . '&export_type=' . $format));
-            $this->assertSame(['#203', '0.444KD', "Total Tax (5%):0.022KD\nMunicipality fee (5%):0.022KD"],
+            $this->assertSame(['#203', '0.444KD', "Total Tax (5%): 0.022KD\nMunicipality fee (5%): 0.022KD"],
                 [$cells['B4'], $cells['D4'], $cells['E4']], $format);
-            $this->assertSame(['#101', '20.37SR', "Total Tax (5%):1.01SR\nMunicipality fee (5%):1.01SR"],
+            $this->assertSame(['#101', '20.37SR', "Total Tax (5%): 1.01SR\nMunicipality fee (5%): 1.01SR"],
                 [$cells['B11'], $cells['D11'], $cells['E11']], $format);
 
             foreach ([

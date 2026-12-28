@@ -23285,4 +23285,10 @@ return [
 	'your_letter_is_with_us_we_answer_here' => 'We have your message. The reply will appear here.',
 	'we_have_answered' => 'We replied',
 	'said_in_a_few_words' => 'In a few words',
+	'made_on' => 'made on',
+	'active_vendors' => 'Active vendors',
+	'inactive_vendors' => 'Inactive vendors',
+	'total_refund_requests' => 'Refund requests',
+	'earning_received' => 'Received',
+	'earnings_of_the_delivery_man' => 'Earnings of the delivery man',
 ];

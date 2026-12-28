@@ -53,10 +53,6 @@ return [
                 '$leadAmount',
                 '$row[\'amount\']',
             ],
-            'resources/views/file-exports/customer-transactions.blade.php' => [
-                'translate(\'total_Credit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'credit\']',
-                'translate(\'total_Debit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'debit\']',
-            ],
         ],
         'loyalty points' => [
             'resources/views/admin-views/customer/loyalty/report.blade.php' => [

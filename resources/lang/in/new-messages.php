@@ -12405,4 +12405,10 @@ return [
 	'we_have_answered' => 'हमने जवाब दिया',
 	'said_in_a_few_words' => 'कुछ शब्दों में',
 	'source' => 'स्रोत',
+	'made_on' => 'बनाया गया',
+	'active_vendors' => 'सक्रिय विक्रेता',
+	'inactive_vendors' => 'निष्क्रिय विक्रेता',
+	'total_refund_requests' => 'रिफ़ंड अनुरोधों की संख्या',
+	'earning_received' => 'प्राप्त',
+	'earnings_of_the_delivery_man' => 'डिलीवरी कर्मी की कमाई',
 ];

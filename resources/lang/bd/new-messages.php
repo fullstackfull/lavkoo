@@ -12554,4 +12554,10 @@ return [
 	'we_have_answered' => 'আমরা উত্তর দিয়েছি',
 	'said_in_a_few_words' => 'সংক্ষেপে',
 	'source' => 'উৎস',
+	'made_on' => 'তৈরি হয়েছে',
+	'active_vendors' => 'সক্রিয় বিক্রেতা',
+	'inactive_vendors' => 'নিষ্ক্রিয় বিক্রেতা',
+	'total_refund_requests' => 'রিফান্ড অনুরোধের সংখ্যা',
+	'earning_received' => 'পাওয়া গেছে',
+	'earnings_of_the_delivery_man' => 'ডেলিভারি ম্যানের আয়',
 ];

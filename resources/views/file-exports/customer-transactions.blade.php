@@ -1,48 +1,19 @@
-<html>
-    <table>
-        <thead>
-            <tr>
-                <th style="font-size:18px">{{translate($data['type'].'_'.'Transactions')}}</th>
-            </tr>
-            <tr>
-                <th>{{translate('Search_Criteria').' '.'-'}}</th>
-                <th></th>
-                <th>
-
-                    {{translate('customer').' '.'-'.' '.ucwords($data['customer'] == 'all_customers' ? translate('All_Customers') : $data['customer']['f_name'].' '.$data['customer']['l_name'])}}
-                    <br>
-                    {{translate('transaction_type').' '.'-'.' '.!empty($data['transaction_type']) ?  translate($data['transaction_type']) : translate('all')}}
-                    <br>
-
-                        {{translate('from').' '.'-'.' '. ($data['from'] ? date('d M, Y',strtotime($data['from'])) : '') }}
-                    <br>
-                        {{translate('to').' '.'-'.' '.($data['to'] ? date('d M, Y',strtotime($data['to'])) : '') }}
-                    <br>
-                </th>
-            </tr>
-            <tr>
-                <th>{{ translate('search_Summary').' '.'-' }}</th>
-                <th></th>
-                <th>
-                    @foreach ($totals as $total)
-                    {{translate('total_Debit').($total['caption'] === null ? '' : ' ('.$total['caption'].')').' '.'-'.' '.$total['debit']}}
-                    @if (!$loop->last)
-                    <br>
-                    @endif
-                    @endforeach
-                </th>
-                <th></th>
-                <th></th>
-                <th>
-                    @foreach ($totals as $total)
-                    {{translate('total_Credit').($total['caption'] === null ? '' : ' ('.$total['caption'].')').' '.'-'.' '.$total['credit']}}
-                    @if (!$loop->last)
-                    <br>
-                    @endif
-                    @endforeach
-                </th>
-            </tr>
-
+@use('App\Services\Documents\SheetFacts')
+@php
+    $totalsOf = fn (string $side): array => collect($totals)->map(fn (array $total): array => [translate($side === 'debit' ? 'total_Debit' : 'total_Credit') . ($total['caption'] === null ? '' : ' (' . $total['caption'] . ')'), $total[$side]])->all();
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('customer') => SheetFacts::person(person: $data['customer'] ?? null) ?? translate('All_Customers'),
+            translate('transaction_type') => translateIfKnown(empty($data['transaction_type']) ? 'all' : $data['transaction_type']),
+            translate('from') => SheetFacts::day(date: $data['from'] ?? null),
+            translate('to') => SheetFacts::day(date: $data['to'] ?? null),
+        ],
+        translate('Summary') => [$totalsOf('debit'), null, null, $totalsOf('credit')],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate($data['type'].'_'.'Transactions')" :facts="$facts"/>
             <tr>
                 <td> {{translate('SL')}}	</td>
                 <td> {{translate('transaction_ID')}}	</td>
@@ -75,4 +46,3 @@
             @endforeach
         </thead>
     </table>
-</html>
