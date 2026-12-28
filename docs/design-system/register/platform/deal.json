@@ -168,8 +168,8 @@
             "admin.deal.status-update"
         ],
         "tables": 1,
-        "fields": 16,
-        "old look": 3,
+        "fields": 6,
+        "old look": 1,
         "state": "waits"
     },
     "resources/views/admin-views/deal/flash-update.blade.php": {

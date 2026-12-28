@@ -29,7 +29,7 @@
             <div class="k-glance__tags">
                 <x-k.badge :tone="$state[0]">{{ $state[1] }}</x-k.badge>
                 @if ($product['storefront_country'])
-                    <x-k.badge :dot="false">{{ StorefrontChoice::nameOf(country: $product['storefront_country']) }}</x-k.badge>
+                    <x-k.badge :dot="false"><x-k.flag :market="$product['storefront_country']" size="16" /> {{ StorefrontChoice::nameOf(country: $product['storefront_country']) }}</x-k.badge>
                 @endif
                 @if ($product->clearanceSale)
                     <x-k.badge tone="accent" :dot="false">{{ translate('Clearance_Sale') }}</x-k.badge>

@@ -1,5 +1,7 @@
 {{-- One product of the wall, read before it is taken as the pattern of a new one. --}}
 @php
+    use App\Services\Storefront\StorefrontChoice;
+
     $imageSources = ($product->product_type === 'physical' && !empty($product->color_image) && count($product->color_images_full_url) > 0)
         ? $product->color_images_full_url
         : $product->images_full_url;
@@ -16,7 +18,7 @@
 @endphp
 <div class="offcanvas offcanvas-end k-pattern" tabindex="-1" id="offcanvasProductGalleryDetails{{ $product['id'] }}" aria-labelledby="offcanvasProductGalleryDetails{{ $product->id }}Label">
     <div class="offcanvas-header">
-        <h3 id="offcanvasProductGalleryDetails{{ $product->id }}Label" dir="auto">{{ $product['name'] }}{{ app(\App\Services\Catalog\ProductCodeScope::class)->countryTag(product: $product) }}</h3>
+        <h3 id="offcanvasProductGalleryDetails{{ $product->id }}Label" dir="auto">{{ $product['name'] }}</h3>
         <button type="button" class="k-round" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
     </div>
     <div class="offcanvas-body" id="product-gallery-offcanvas-item-{{ $product->id }}">
@@ -27,6 +29,7 @@
         </div>
 
         <strong class="k-pattern__price k-num">{{ productMoney(product: $product, amount: $product->unit_price) }}</strong>
+        @if ($market = $marketOf($product))<span class="k-land k-pattern__land"><x-k.flag :market="$market" size="20" /> {{ StorefrontChoice::nameOf(country: $market) }}</span>@endif
 
         @if (trim(strip_tags((string) $product['details'])) !== '')
             <details class="k-pattern__words"><summary>{{ translate('description') }}</summary><div class="rich-editor-html-content" dir="auto">{!! $product['details'] !!}</div></details>

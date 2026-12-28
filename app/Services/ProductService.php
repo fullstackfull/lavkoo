@@ -967,7 +967,7 @@ class ProductService
 
         return [
             'status' => true,
-            'message' => count($products) . ' - ' . translate('products_imported_successfully'),
+            'message' => translate('products_imported_successfully') . ': ' . count($products),
             'products' => $importCountry === null ? $products : array_map(static fn (array $row): array => $row + [StorefrontCatalog::COLUMN => $importCountry], $products),
             'productsTax' => $productsTax,
         ];
