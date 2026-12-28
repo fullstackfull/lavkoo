@@ -17719,4 +17719,5 @@ return [
 	'given_back_to' => 'Given back to',
 	'a_credit_note_goes_with_its_invoice' => 'Keep this note with its invoice: it takes the amount above off it.',
 	'invoice_total' => 'Invoice total',
+	'delivery_Man_Earnings' => 'Delivery Man Earnings',
 ];

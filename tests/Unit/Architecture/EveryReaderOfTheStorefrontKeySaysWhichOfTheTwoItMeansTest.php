@@ -509,6 +509,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/admin-views/partials/_fulfillment-provider.blade.php' => 'an employee chooses the provider of a product of a shop they work with',
         'resources/views/admin-views/partials/_market-of-a-settings-row.blade.php' => 'the field that chooses the market of a settings row',
         'resources/views/admin-views/partials/_product-filters-sections.blade.php' => 'products are filtered by the shop that sells them',
+        'resources/views/admin-views/pos/order/order-details.blade.php' => 'a counter sale is shown with the shop it was made in',
         'resources/views/admin-views/pos/partials/_cart.blade.php' => 'the wallet is offered under the settings of the shop whose goods are on the counter',
         'resources/views/admin-views/pos/partials/_search-product.blade.php' => 'a code that two shops use is told apart by the shop its product is sold in',
         'resources/views/admin-views/pos/partials/_single-product.blade.php' => 'a product on the shelf wears the flag of the shop it is sold in',

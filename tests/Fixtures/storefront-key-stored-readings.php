@@ -418,6 +418,7 @@ return [
     'resources/views/admin-views/support-ticket/partials/_open.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/partials/_market-of-a-settings-row.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'resources/views/admin-views/partials/_product-filters-sections.blade.php' => ['STOREFRONT' => ['-' => 1]],
+    'resources/views/admin-views/pos/order/order-details.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/pos/partials/_cart.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/pos/partials/_search-product.blade.php' => ['STOREFRONT' => ['-' => 3]],
     'resources/views/admin-views/pos/partials/_single-product.blade.php' => ['STOREFRONT' => ['-' => 3]],
