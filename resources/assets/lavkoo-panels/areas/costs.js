@@ -155,4 +155,52 @@
         form.addEventListener('change', write);
         write();
     });
+
+    // Goods that came in: the product is looked up while one types, and what they are worth together adds itself up.
+    onStart('[data-k-came-in]', (form) => {
+        const search = form.querySelector('[data-product-search]'), found = document.getElementById('product-results'), number = document.getElementById('product_id'), chosen = document.getElementById('product-chosen');
+        const choose = (id, name) => { number.value = id; chosen.textContent = name; found.hidden = true; };
+        let waiting = null;
+        search.addEventListener('input', () => {
+            clearTimeout(waiting);
+            const term = search.value.trim();
+            if (term.length < 2) { found.hidden = true; return; }
+            waiting = setTimeout(async () => {
+                const products = await (await fetch(`${search.dataset.url}?q=${encodeURIComponent(term)}`, { headers: { Accept: 'application/json' } })).json();
+                if (search.value.trim() !== term) { return; }
+                found.replaceChildren(...products.map((product) => {
+                    const row = document.createElement('li'), button = document.createElement('button');
+                    button.type = 'button';
+                    button.append(...[`${product.name}${product.country_tag || ''}`, product.code, `#${product.id}`].filter(Boolean).map((said, index) => {
+                        const piece = document.createElement(index ? 'small' : 'b');
+                        piece.textContent = said;
+                        piece.dir = 'auto';
+                        return piece;
+                    }));
+                    button.addEventListener('click', () => choose(product.id, `${product.name}${product.country_tag || ''}`));
+                    row.append(button);
+                    return row;
+                }));
+                if (!products.length) { const row = document.createElement('li'); row.textContent = search.dataset.nothing; found.append(row); }
+                found.hidden = false;
+            }, 250);
+        });
+        number.addEventListener('input', () => { chosen.textContent = ''; });
+        document.querySelectorAll('[data-k-cost-of]').forEach((link) => link.addEventListener('click', (event) => {
+            event.preventDefault();
+            const receiving = document.getElementById('receiving');
+            receiving.open = true;
+            choose(link.dataset.kCostOf, link.dataset.kNamed);
+            receiving.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            document.getElementById('quantity').focus({ preventScroll: true });
+        }));
+        const sum = form.querySelector('[data-k-sum]'), typed = (id) => Number(document.getElementById(id).value) || 0;
+        const add = () => {
+            const worth = typed('quantity') * (typed('unit_cost') + typed('landed_unit_cost'));
+            sum.hidden = !(worth > 0);
+            sum.querySelector('b').textContent = `${document.getElementById('currency').value.trim().toUpperCase()}\u00a0${worth.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`.trim();
+        };
+        form.addEventListener('input', add);
+        add();
+    });
 })();

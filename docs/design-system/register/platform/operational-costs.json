@@ -155,17 +155,17 @@
             "admin.operational-costs.product-costs.index",
             "admin.operational-costs.product-costs.store"
         ],
-        "tables": 1,
         "fields": 17,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The stock as boxes on a shelf, each as wide as its worth and filled with what is left; goods without a cost come first; every batch lays cost and landed cost along its selling price, so what is between them is seen."
     },
     "resources/views/admin-views/operational-costs/product-costs/show.blade.php": {
         "name": "Cost layer",
         "kind": "page",
-        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One batch as a standing glass that empties sale by sale, one unit on its line from cost to price, and below it what took units out and what put them back."
     },
     "resources/views/admin-views/operational-costs/profit/index.blade.php": {
         "name": "Profitability",
