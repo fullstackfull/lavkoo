@@ -1,0 +1,2 @@
+{{-- Out of a way to pay that cannot be used: where a payment that fails is taken too, for the shop's site and for the app that opened this page. $payment: the payment that was asked for. --}}
+<a class="lk-button" href="{{ in_array($payment->payment_platform, ['web', 'app']) && $payment->external_redirect_link ? $payment->external_redirect_link . '?flag=fail' : route('payment-fail') }}">{{ translate('back_to_the_shop_to_pay_another_way') }}</a>

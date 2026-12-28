@@ -41,15 +41,19 @@
 
     @else
         <div class="lk-card">
-            <h1>{{ translate('the_provider_gave_no_page_to_pay_on') }}</h1>
+            <h1>{{ translate('the_way_you_chose_cannot_be_used_right_now') }}</h1>
+            <p>{{ translate('nothing_was_taken_from_you') }}</p>
+            @include('payment.layouts._back', ['payment' => $payment_data])
         </div>
     @endif
 
+    @if(isset($config))
     <script type="text/javascript">
         document.addEventListener("DOMContentLoaded", function () {
             const senangPayForm = document.getElementById("form");
             senangPayForm.submit();
         });
     </script>
+    @endif
 
 @endsection
