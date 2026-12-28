@@ -21,6 +21,8 @@ use Tests\TestCase;
  */
 final class TheRedesignLosesNoFunctionTest extends TestCase
 {
+    private const ANSWERS_A_FEW_TIMES_A_MINUTE = 'the same address, name and guards; one place may ask it ten times a minute';
+
     private const ASKED_BY_POST = 'it changes data, and a GET does that for whoever opens the link; the same address, name and guards are asked by POST with the token of the page';
 
     private const A_FILTER_NOBODY_READ = 'the page held five invented rows and read none of its filters; it filters by country, customer, payment method, period and two days '
@@ -366,6 +368,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const WHAT_IT_WAS_BOUGHT_FOR = 'beside a bought piece stood what the product is reduced by today; the file of an order says the price and the discount it was bought at (orders/_things, _piece, _back)';
 
+    private const ASKED_BY_ONE_FORM_FOR_A_GUEST = 'order/_ask is the one form with the same two fields and the same name on its button; what was wrong is written beside it and not in a box one closes, and the road opens #order-details by its first button';
+
     private const THE_FILE_OF_AN_ORDER_ASKS_ONCE = 'asked once at the head of the part that draws it (orders/_open, _receipt, _transfer, seller-info), in the same words or as two halves of one question';
 
     private const THE_ARTICLE_STANDS_ON_ONE_SHEET = 'the article is written on one sheet that three pages share (partials/_sheet, _seo-section, _proof); the control stands there or in the window that asks first';
@@ -373,6 +377,30 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify-failed.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/themes/default/web-views/order/digital-product-download.blade.php :: data-toggle' => self::ASKED_BY_ONE_FORM_FOR_A_GUEST,
+        'resources/themes/default/web-views/order/digital-product-download.blade.php :: when $productDetails[\'digital_product_type\'] == \'ready_after_sell\'' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
+        'resources/themes/default/web-views/order/digital-product-download.blade.php :: when $productDetails[\'digital_product_type\'] == \'ready_product\'' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
+        'resources/themes/default/web-views/order/tracking-page.blade.php :: data-dismiss' => self::ASKED_BY_ONE_FORM_FOR_A_GUEST,
+        'resources/themes/default/web-views/order/tracking-page.blade.php :: field trackOrder' => self::ASKED_BY_ONE_FORM_FOR_A_GUEST,
+        'resources/themes/default/web-views/order/tracking.blade.php :: field trackOrder' => self::ASKED_BY_ONE_FORM_FOR_A_GUEST,
+        'resources/themes/default/web-views/order/tracking.blade.php :: form GET {{route(\'track-order.result\')}}' => self::ASKED_BY_ONE_FORM_FOR_A_GUEST,
+        'resources/themes/default/web-views/order/tracking.blade.php :: opens #order-details' => self::ASKED_BY_ONE_FORM_FOR_A_GUEST,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when !$isTerminalStatus || !$statusData[\'status\']' => self::THE_ROAD_OF_AN_ORDER,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $isTerminalStatus && $statusData[\'status\']' => self::THE_ROAD_OF_AN_ORDER,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $orderDetails->edited_status == 1 && $orderDetails->edit_due_amount > 0 && $orderDetails?->latestEditHistory?->order_due_payment_method != …' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $orderDetails->edited_status == 1 && $orderDetails?->latestEditHistory?->order_return_payment_status == "returned"' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $orderDetails[\'order_type\'] == \'POS\'' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $orderDetails[\'order_type\'] == \'default_type\' && $orderDetails[\'is_shipping_free\'] != 1' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $orderDetails[\'payment_status\']=="paid"' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $statusData[\'date_time\']' => self::THE_ROAD_OF_AN_ORDER,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $statusData[\'status\']' => self::THE_ROAD_OF_AN_ORDER,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $statusKey === \'order_canceled\'' => self::THE_ROAD_OF_AN_ORDER,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $statusKey === \'order_failed\'' => self::THE_ROAD_OF_AN_ORDER,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $statusKey === \'order_is_on_the_way\' && $statusData[\'status\'] && !$trackOrderArray[\'is_digital_order\']' => self::THE_ROAD_OF_AN_ORDER,
+        'resources/themes/default/web-views/order/tracking.blade.php :: when $statusKey === \'order_returned\'' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'confirmed\' || $order[\'order_status\'] == \'delivered\' || $order[\'order_status\'] == \'processing\' ? \'badge-soft-succ…' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'failed\' || $order[\'order_status\'] == \'canceled\' || $order[\'order_status\'] == \'returned\' ? \'badge-soft-danger\':\'\'' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'pending\' || $order[\'order_status\'] == \'out_for_delivery\' ? \'badge-soft-primary\':\'\'' => self::THE_ROAD_OF_AN_ORDER,
@@ -2208,6 +2236,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     ];
 
     private const ROUTES_CHANGED_ON_PURPOSE = [
+        'POST digital-product-download-otp-verify | digital-product-download-otp-verify | web, storefront, storefront.session, logUserBrowsingNavigation, maintenance_mode, guestCheck' => self::ANSWERS_A_FEW_TIMES_A_MINUTE,
         'GET api/platform-admin/v1/alerts | platform_admin.alerts.view | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
         'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
         'GET api/platform-admin/v1/audit-logs | platform_admin.audit_logs.view | platform_admin, platform_admin_auth, platform_admin_can:audit' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,

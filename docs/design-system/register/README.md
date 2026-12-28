@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 849 | 492 | 55 | 302 | 462 | 925 | 306 | 3564 | 177 |
+| **All** | 849 | 507 | 55 | 287 | 462 | 925 | 304 | 3563 | 177 |
 | [The platform panel](#the-platform-panel) | 487 | 405 | 23 | 59 | 295 | 691 | 158 | 2492 | 120 |
 | [The vendor panel](#the-vendor-panel) | 108 | 13 | 0 | 95 | 71 | 121 | 77 | 480 | 24 |
-| [The website](#the-website) | 205 | 74 | 32 | 99 | 96 | 113 | 35 | 592 | 33 |
+| [The website](#the-website) | 205 | 89 | 32 | 84 | 96 | 113 | 33 | 591 | 33 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
 
 ## The platform panel
@@ -119,18 +119,18 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [checkout](website/checkout.json) | 4 | 0 | 0 | 4 | 2 | 8 | 0 | 53 | 0 |
 | [customer-views](website/customer-views.json) | 9 | 0 | 0 | 9 | 0 | 8 | 0 | 43 | 0 |
 | [errors](website/errors.json) | 11 | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 |
-| [order](website/order.json) | 4 | 0 | 0 | 4 | 2 | 4 | 19 | 10 | 0 |
+| [order](website/order.json) | 4 | 3 | 0 | 1 | 2 | 4 | 17 | 12 | 0 |
 | [pages](website/pages.json) | 5 | 1 | 0 | 4 | 1 | 2 | 1 | 5 | 0 |
 | [partials](website/partials.json) | 9 | 0 | 0 | 9 | 1 | 2 | 0 | 9 | 0 |
 | [payment](website/payment.json) | 8 | 0 | 0 | 8 | 0 | 3 | 1 | 0 | 0 |
 | [payment-methods](website/payment-methods.json) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 0 |
-| [pieces](website/pieces.json) | 37 | 3 | 31 | 3 | 43 | 31 | 2 | 215 | 12 |
+| [pieces](website/pieces.json) | 37 | 5 | 31 | 1 | 43 | 31 | 2 | 212 | 12 |
 | [products](website/products.json) | 6 | 0 | 0 | 6 | 4 | 6 | 0 | 38 | 0 |
 | [seller-view](website/seller-view.json) | 3 | 0 | 0 | 3 | 2 | 4 | 0 | 35 | 4 |
 | [system-partials](website/system-partials.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [taxmodule](website/taxmodule.json) | 12 | 6 | 0 | 6 | 6 | 9 | 9 | 24 | 0 |
 | [theme-sections](website/theme-sections.json) | 64 | 64 | 0 | 0 | 0 | 4 | 1 | 5 | 0 |
-| [users-profile](website/users-profile.json) | 22 | 0 | 0 | 22 | 35 | 28 | 1 | 137 | 17 |
+| [users-profile](website/users-profile.json) | 22 | 10 | 0 | 12 | 35 | 28 | 1 | 137 | 17 |
 | [web-views](website/web-views.json) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 
 ## Letters and sheets

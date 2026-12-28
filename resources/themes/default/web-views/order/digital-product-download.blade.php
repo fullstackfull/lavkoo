@@ -11,127 +11,89 @@
     <meta property="twitter:title" content="{{$web_config['company_name']}}"/>
     <meta property="twitter:url" content="{{url()->current()}}">
     <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
-    <link rel="stylesheet" media="screen" href="{{theme_asset(path: 'public/assets/front-end/vendor/nouislider/distribute/nouislider.min.css')}}"/>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/plugin/intl-tel-input/css/intlTelInput.css') }}">
 @endpush
 
 @section('content')
     <x-lk.area name="orders" />
-    <div class="container pt-4 pb-5 rtl">
-        <div class="card border-0 box-shadow-lg">
-            <div class="card-body py-5">
-
-                <div class="mx-auto mw-1000">
-                    <h2 class="text-center font-bold fs-20 pb-3">{{ translate('download_your_product')}}</h2>
-
-                    <form action="{{ route('digital-product-download-pos.index') }}" type="submit" method="get" class="py-5 border p-4 rounded mb-5">
-                        <div class="row g-3">
-                            <div class="col-md-5 col-sm-6">
-                                <input class="form-control form-control-sm prepended-form-control" type="text" name="order_id"
-                                       placeholder="{{ translate('order_ID') }}" value="{{ request('order_id') }}" required>
-                            </div>
-                            <div class="col-md-5 col-sm-6">
-                                <input class="form-control form-control-sm prepended-form-control" type="email"
-                                       placeholder="{{ translate('email_address') }}" value="{{ request('email') }}" name="email"
-                                       required>
-                            </div>
-                            <div class="col-md-2">
-                                <button class="btn btn--primary btn-sm w-100 font-bold" type="submit">
-                                    {{ isset($order) ? translate('verified') : translate('verify') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-
-
-                    @if(isset($orderDetails))
-                        @if($isDigitalProductExist != 0)
-                            @if($isDigitalProductReadyCount == 0)
-                                <div class="rounded px-3 py-3 fs-15 text-base font-weight-medium custom-light-primary-color mb-3 d-flex align-items-center gap-3">
-                                    <img src="{{ theme_asset('public/assets/front-end/img/icons/info-light.svg') }}" alt="" class="px-2">
-                                    <span>
-                                        {{ translate('your_digital_product_is_ready.') }}
-                                            {{ translate('once_the_seller_has_uploaded_the_product__you_will_be_able_to_download_here_by_using_your_order_info.') }}
-                                            {{ translate('if_you_face_any_issue_during_download_please_until_wait_or_contact_admin_via') }}
-
-                                            @if(auth('customer')->check())
-                                                <a class="text-base fw-bold text-underline" href="{{route('account-tickets')}}">
-                                                {{ translate('support_ticket')}}
-                                            </a>
-                                            @else
-                                                <a class="text-base fw-bold text-underline" href="{{route('customer.auth.login')}}">
-                                                {{ translate('support_ticket')}}
-                                            </a>
-                                            @endif
-                                    </span>
-                                </div>
-                            @else
-                                <div class="d-flex flex-column gap-2 bg-secondary p-4 rounded border">
-                                    @foreach($orderDetails as $index => $orderDetail)
-                                        <div class="d-flex justify-content-between align-items-center gap-2">
-                                            <div class="d-flex justify-content-between align-items-center gap-2">
-                                                <img width="50" src="{{ getValidImage(path: 'storage/app/public/product/thumbnail/'.$orderDetail->product->thumbnail, type: 'product') }}" alt="" class="border rounded">
-                                                <a class="fs-13 font-semi-bold" href="{{ route('product', $orderDetail->product->slug) }}">
-                                                    {{ $orderDetail->product->name }}
-                                                </a>
-                                            </div>
-                                            <div>
-                                                @php($productDetails = json_decode($orderDetail->product_details, true))
-
-                                                @if($productDetails['digital_product_type'] == 'ready_product')
-                                                    <?php
-                                                        $checkFilePath = app(\App\Services\DigitalFileAddressService::class)->answerForTheBuyer(orderDetail: $orderDetail);
-                                                        $filePath = $checkFilePath['path'];
-                                                        $fileExist = $checkFilePath['status'] == 200;
-                                                        $fileName = $checkFilePath['key'];
-                                                    ?>
-                                                    @if ($fileExist)
-                                                        <span class="btn p-0 getDownloadFileUsingFileUrl" data-toggle="tooltip" title="{{ translate('download') }}" data-file-path="{{ $filePath }}">
-                                                            <img src="{{ theme_asset(path: 'public/assets/front-end/img/icons/download-green.svg') }}" alt="">
-                                                        </span>
-                                                    @else
-                                                        <a class="btn p-0" data-toggle="tooltip" title="{{ translate('File_not_found') }}" href="javascript:" disabled>
-                                                            <img src="{{ theme_asset(path: 'public/assets/front-end/img/icons/download-green.svg') }}" alt="">
-                                                        </a>
-                                                    @endif
-                                                @elseif($productDetails['digital_product_type'] == 'ready_after_sell')
-                                                    @if($orderDetail->digital_file_after_sell)
-                                                        <?php
-                                                            $checkFilePath = app(\App\Services\DigitalFileAddressService::class)->answerForTheBuyer(orderDetail: $orderDetail);
-                                                            $filePath = $checkFilePath['path'];
-                                                            $fileName = $checkFilePath['key'];
-                                                            $fileExist = $checkFilePath['status'] == 200;
-                                                        ?>
-                                                        <span class="btn p-0 getDownloadFileUsingFileUrl" data-toggle="tooltip" title="{{ translate('download') }}" data-file-path="{{ $filePath }}">
-                                                            <img src="{{ theme_asset(path: 'public/assets/front-end/img/icons/download-green.svg') }}" alt="">
-                                                        </span>
-                                                    @else
-                                                        <a class="btn p-0" href="javascript:" data-toggle="tooltip" title="{{ translate('product_not_uploaded_yet') }}" disabled>
-                                                            <img src="{{ theme_asset(path: 'public/assets/front-end/img/icons/download-green.svg') }}" alt="">
-                                                        </a>
-                                                    @endif
-                                                @endif
-
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
-                        @else
-                            <div class="rounded px-3 py-3 fs-15 text-base font-weight-medium custom-light-primary-color mb-3 d-flex align-items-center gap-3">
-                                <img src="{{ theme_asset('public/assets/front-end/img/icons/info-light.svg') }}" alt="" class="px-2">
-                                <span>
-                                    {{ translate('you_have_no_digital_products_in_your_order') }}
-                                </span>
-                            </div>
-                        @endif
-
-                    @endif
-
-                </div>
-
+    <div class="container py-2 py-md-4 lk-orders-page">
+        <x-lk.trail :to="[translate('download_your_product') => null]" />
+        <section class="lk-stage lk-locker" data-lk-scheme="dark">
+            <div class="lk-locker__said">
+                <h1 class="lk-where__now">{{ translate(isset($orderDetails) && $isDigitalProductReadyCount ? 'here_is_what_you_bought_to_read_on_a_screen' : 'your_files_lie_here_for_you') }}</h1>
+                <p>{{ translate('write_the_number_on_the_receipt_and_the_e_mail_you_gave_at_the_till') }}</p>
+                <form action="{{ route('digital-product-download-pos.index') }}" method="get" class="lk-ask">
+                    <x-lk.field :label="translate('order_number')" for="locker-order-id">
+                        <input id="locker-order-id" type="text" inputmode="numeric" name="order_id" value="{{ request('order_id') }}" autocomplete="off" required>
+                    </x-lk.field>
+                    <x-lk.field :label="translate('email_address')" for="locker-email">
+                        <input id="locker-email" type="email" name="email" value="{{ request('email') }}" autocomplete="email" required>
+                    </x-lk.field>
+                    <x-lk.button :kind="isset($order) ? 'line' : 'main'" type="submit" class="lk-ask__send">{{ translate(isset($order) ? 'look_again' : 'show_my_files') }}</x-lk.button>
+                </form>
+                @if(!isset($order) && request()->filled('order_id'))
+                    <x-lk.notice kind="wrong" :title="translate('we_found_no_order_with_this_number_and_e_mail')"><p>{{ translate('look_at_both_again_they_stand_on_the_receipt') }}</p></x-lk.notice>
+                @endif
             </div>
-        </div>
-    </div>
+            <x-lk.scene :name="isset($order) ? 'parcel_open' : 'parcel'" :height="220" class="lk-locker__scene" />
+        </section>
 
+        @if(isset($orderDetails))
+            @if($isDigitalProductExist != 0)
+                @if($isDigitalProductReadyCount == 0)
+                    <x-lk.notice kind="warning" class="lk-locker__wait" :title="translate('the_shop_has_not_uploaded_the_file_yet')">
+                        <p>{{ translate('come_back_here_with_the_same_number_and_e_mail_and_it_will_be_waiting_for_you') }}
+                            @if(auth('customer')->check())
+                                <a href="{{route('account-tickets')}}">{{ translate('Open_Support_Ticket')}}</a>
+                            @else
+                                <a href="{{route('customer.auth.login')}}">{{ translate('Open_Support_Ticket')}}</a>
+                            @endif
+                        </p>
+                    </x-lk.notice>
+                @else
+                    <section class="lk-pane lk-things">
+                        <div class="lk-pane__head"><h2 class="lk-pane__title">{{ translate('order') }} <bdi>#{{ $order['id'] }}</bdi></h2></div>
+                        <ul>
+                            @foreach($orderDetails as $orderDetail)
+                                @php($productDetails = json_decode($orderDetail->product_details, true))
+                                @continue(($orderDetail->product?->product_type ?? ($productDetails['product_type'] ?? null)) != 'digital')
+                                <?php
+                                $isTheFileThere = in_array($productDetails['digital_product_type'] ?? '', ['ready_product', 'ready_after_sell']);
+                                $isUploaded = ($productDetails['digital_product_type'] ?? '') == 'ready_product' || $orderDetail->digital_file_after_sell;
+                                ?>
+                                <li class="lk-thing">
+                                    <x-lk.arch class="lk-thing__photo" :src="getStorageImages(path: $orderDetail->product?->thumbnail_full_url, type: 'product')" :width="168" :height="210" />
+                                    <div class="lk-thing__said">
+                                        @if($orderDetail->product?->status)
+                                            <a class="lk-thing__name" dir="auto" href="{{ route('product', $orderDetail->product->slug) }}">{{ $orderDetail->product->name }}</a>
+                                        @else
+                                            <b class="lk-thing__name" dir="auto">{{ $orderDetail->product?->name ?? $productDetails['name'] }}</b>
+                                        @endif
+                                        @if($isTheFileThere && !$isUploaded)
+                                            <p class="lk-state is-waiting"><x-lk.icon name="hourglass" />{{ translate('the_shop_has_not_uploaded_the_file_yet') }}</p>
+                                        @endif
+                                    </div>
+                                    @if($isTheFileThere && $isUploaded)
+                                        <?php
+                                        $checkFilePath = app(\App\Services\DigitalFileAddressService::class)->answerForTheBuyer(orderDetail: $orderDetail);
+                                        $filePath = $checkFilePath['path'];
+                                        $fileExist = $checkFilePath['status'] == 200;
+                                        ?>
+                                        <div class="lk-thing__sum">
+                                            @if ($fileExist)
+                                                <x-lk.button kind="main" icon="download" class="getDownloadFileUsingFileUrl" data-file-path="{{ $filePath }}">{{ translate('download') }}</x-lk.button>
+                                            @else
+                                                <span class="lk-state is-back"><x-lk.icon name="close-circle" />{{ translate('File_not_found') }}</span>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+            @else
+                <x-lk.notice class="lk-locker__wait"><p>{{ translate('you_have_no_digital_products_in_your_order') }}</p></x-lk.notice>
+            @endif
+        @endif
+    </div>
 @endsection
