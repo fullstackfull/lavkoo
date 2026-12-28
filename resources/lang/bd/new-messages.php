@@ -10529,4 +10529,7 @@ return [
 	'reading_largest_contentful_paint_good_share' => 'যে ভিজিটে ছবি সময়মতো এসেছে',
 	'reading_interaction_to_next_paint_good_share' => 'যে ভিজিটে দ্রুত সাড়া মিলেছে',
 	'reading_cumulative_layout_shift_good_share' => 'যে ভিজিটে পাতা স্থির ছিল',
+	'kind' => 'ধরন',
+	'increase' => 'বাড়ান',
+	'decrease' => 'কমান',
 ];
