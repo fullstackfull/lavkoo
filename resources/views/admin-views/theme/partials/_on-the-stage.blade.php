@@ -14,7 +14,7 @@
         <h2 class="k-atelier__name"><bdi>{{ $theme->name }}</bdi></h2>
         @if ($theme->description)<p class="k-atelier__about" dir="auto">{{ $theme->description }}</p>@endif
         @if ($storefrontThemes->keepsThemesByStorefront())
-            <p class="k-atelier__market"><x-k.icon name="pin" :size="15" /><span dir="ltr" data-theme-storefront="{{ $storefrontThemes->storefrontOf(theme: $theme) }}">{{ ProductCountry::label(country: $storefrontThemes->storefrontOf(theme: $theme)) }}</span></p>
+            <p class="k-atelier__market"><x-k.icon name="pin" :size="15" /><span data-theme-storefront="{{ $storefrontThemes->storefrontOf(theme: $theme) }}">{{ ProductCountry::label(country: $storefrontThemes->storefrontOf(theme: $theme)) }}</span></p>
         @endif
 
         <ol class="k-chain" aria-label="{{ translate('versions') }}">

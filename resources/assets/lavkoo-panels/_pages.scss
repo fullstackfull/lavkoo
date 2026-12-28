@@ -92,7 +92,7 @@
 .k-leader__who { min-width: 0; display: grid; }
 .k-leader__name { font-weight: 600; color: var(--p-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-leader__sub { font-size: 13px; color: var(--p-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.k-leader__value { font-weight: 700; color: var(--p-text); white-space: nowrap; small { font-weight: 500; color: var(--p-muted); } }
+.k-leader__value { font-weight: 700; color: var(--p-text); white-space: nowrap; text-align: center; small { display: block; font-size: 12.5px; font-weight: 500; color: var(--p-muted); } }
 .k-leader__star { color: #b07f2c; }
 .k-leader__heart { color: var(--p-bad); }
 @media (max-width: 575px) { .k-stat { padding: 14px; .k-stat__value { font-size: clamp(17px, 5.2vw, 24px); overflow-wrap: anywhere; } } }
