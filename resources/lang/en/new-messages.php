@@ -22257,4 +22257,13 @@ return [
 	'there_is_no_order_to_show_here' => 'There is no order to show here',
 	'look_for_it_with_its_number_and_your_telephone' => 'Look for it with its number and your phone number.',
 	'the_payment_did_not_go_through' => 'The payment did not go through',
+	'two_pieces' => '2 pieces',
+	'two_orders' => '2 orders',
+	'bought_inside_the_shop' => 'Bought inside the shop',
+	'your_order_lies_in_the_shop' => 'The shop has your order',
+	'the_shop_noted_no_courier_for_this_order' => 'No courier is noted for this order',
+	'it_had_arrived_and_went_back_to_the_shop' => 'It had reached you and went back to the shop',
+	'this_parcel_holds_a_part_of_your_order_only' => 'This parcel holds only a part of your order',
+	'and_these_you_have_not_rated_yet' => 'You have not rated these yet',
+	'how_do_you_like_what_you_bought' => 'How do you like what you bought?',
 ];

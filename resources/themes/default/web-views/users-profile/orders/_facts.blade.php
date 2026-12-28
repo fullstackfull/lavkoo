@@ -2,7 +2,7 @@
 <h{{ $level ?? 3 }} class="lk-order__number"><a href="{{ route('account-order-details', ['id'=>$order->id]) }}">{{ translate('order') }} <bdi>#{{$order['id']}}</bdi></a></h{{ $level ?? 3 }}>
 <p class="lk-order__facts">
     <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders(date: $order['created_at'], format: 'l j F') }}</time>
-    <span>{{ countOf('piece', (int) $order->order_details_sum_qty) }}</span>
+    <span>{{ \App\Services\Monitoring\InWords::counted('piece', (int) $order->order_details_sum_qty) }}</span>
     @if($order->seller_is == 'seller')
         <span class="lk-order__shop"><img alt="" width="22" height="22" loading="lazy" src="{{ getStorageImages(path: $order?->seller?->shop->image_full_url, type: 'shop') }}"><bdi>{{ $order?->seller?->shop?->name }}</bdi></span>
     @elseif($order->seller_is == 'admin')

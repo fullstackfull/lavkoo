@@ -1,7 +1,7 @@
 {{-- What one gets back for a piece, reckoned as on a receipt. What is zero is not printed. --}}
 <div class="lk-receipt lk-getback">
     <dl>
-        <div class="lk-receipt__line"><dt>{{ translate('price_of_what_goes_back') }}</dt><dd>{{ webCurrencyConverter(amount: $refundDetailsSummery['product_price'] * $order_details->qty) }}</dd></div>
+        <div class="lk-receipt__line"><dt>{{ translate('item_price') }}</dt><dd>{{ webCurrencyConverter(amount: $refundDetailsSummery['product_price'] * $order_details->qty) }}</dd></div>
         @foreach (['product_discount' => 'product_discount', 'coupon_discount' => 'coupon_discount', 'referral_discount' => 'referral_discount'] as $deduction => $label)
             @if ($deduction === 'coupon_discount' && $refundDetailsSummery['tax'] > 0)
                 <div class="lk-receipt__line"><dt>{{ translate('tax') }}</dt><dd>{{ webCurrencyConverter(amount: $refundDetailsSummery['tax']) }}</dd></div>

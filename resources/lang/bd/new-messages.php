@@ -11517,4 +11517,13 @@ return [
 	'there_is_no_order_to_show_here' => 'এখানে দেখানোর মতো কোনো অর্ডার নেই',
 	'look_for_it_with_its_number_and_your_telephone' => 'অর্ডার নম্বর ও আপনার ফোন নম্বর দিয়ে খুঁজুন।',
 	'the_payment_did_not_go_through' => 'অর্থপ্রদান সম্পন্ন হয়নি',
+	'two_pieces' => '2টি',
+	'two_orders' => '2টি অর্ডার',
+	'bought_inside_the_shop' => 'দোকানের ভেতর থেকে কেনা',
+	'your_order_lies_in_the_shop' => 'আপনার অর্ডার দোকানে আছে',
+	'the_shop_noted_no_courier_for_this_order' => 'এই অর্ডারের জন্য কোনো কুরিয়ার লেখা নেই',
+	'it_had_arrived_and_went_back_to_the_shop' => 'এটি আপনার কাছে পৌঁছেছিল, তারপর দোকানে ফিরে গেছে',
+	'this_parcel_holds_a_part_of_your_order_only' => 'এই চালানে আপনার অর্ডারের একটি অংশ আছে',
+	'and_these_you_have_not_rated_yet' => 'এগুলো আপনি এখনো রেট করেননি',
+	'how_do_you_like_what_you_bought' => 'যা কিনেছেন তা কেমন লাগছে?',
 ];

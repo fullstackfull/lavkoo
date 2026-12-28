@@ -16,19 +16,19 @@
         <dl>
             <div class="lk-receipt__line"><dt>{{translate('item_price')}}</dt><dd>{{ webCurrencyConverter(amount: $orderTotalPriceSummary['itemPrice']) }}</dd></div>
             @if($orderTotalPriceSummary['itemDiscount'] > 0)
-                <div class="lk-receipt__line is-saving"><dt>{{translate('item_discount')}}</dt><dd><bdi dir="ltr">- {{ webCurrencyConverter(amount: $orderTotalPriceSummary['itemDiscount']) }}</bdi></dd></div>
+                <div class="lk-receipt__line is-saving"><dt>{{translate('item_discount')}}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount: $orderTotalPriceSummary['itemDiscount']) }}</bdi></dd></div>
             @endif
             @if($order->order_type != 'default_type' && $orderTotalPriceSummary['extraDiscount'] > 0)
-                <div class="lk-receipt__line is-saving"><dt>{{translate('extra_discount')}}</dt><dd><bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['extraDiscount']) }}</bdi></dd></div>
+                <div class="lk-receipt__line is-saving"><dt>{{translate('extra_discount')}}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['extraDiscount']) }}</bdi></dd></div>
             @endif
             @if($orderTotalPriceSummary['subTotal'] != $orderTotalPriceSummary['itemPrice'])
                 <div class="lk-receipt__line"><dt>{{translate('subtotal')}}</dt><dd>{{ webCurrencyConverter(amount: $orderTotalPriceSummary['subTotal']) }}</dd></div>
             @endif
             @if($orderTotalPriceSummary['couponDiscount'] > 0)
-                <div class="lk-receipt__line is-saving"><dt>{{translate('coupon_discount')}}</dt><dd><bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['couponDiscount']) }}</bdi></dd></div>
+                <div class="lk-receipt__line is-saving"><dt>{{translate('coupon_discount')}}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['couponDiscount']) }}</bdi></dd></div>
             @endif
             @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
-                <div class="lk-receipt__line is-saving"><dt>{{ translate('referral_discount') }}</dt><dd><bdi dir="ltr">- {{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}</bdi></dd></div>
+                <div class="lk-receipt__line is-saving"><dt>{{ translate('referral_discount') }}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}</bdi></dd></div>
             @endif
             <div class="lk-receipt__line"><dt>{{translate('tax_fee')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['taxTotal']) }}</dd></div>
             @if ($orderTax !== null)<div class="lk-bill__tax" data-kept-tax>@include('partials.order._tax-in-words', ['orderTax' => $orderTax])</div>@endif
@@ -80,9 +80,11 @@
                     @endif
                 @endif
             @endif
-            @if ($order->order_type == 'POS' || $order->order_type == 'pos')
+            @if (in_array($order->order_type, ['POS', 'pos']) && $orderTotalPriceSummary['paidAmount'] > 0)
                 <div class="lk-receipt__line"><dt>{{translate('paid_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['paidAmount']) }}</dd></div>
-                <div class="lk-receipt__line"><dt>{{translate('change_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['changeAmount']) }}</dd></div>
+                @if (round($orderTotalPriceSummary['changeAmount'], 2) > 0)
+                    <div class="lk-receipt__line"><dt>{{translate('change_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['changeAmount']) }}</dd></div>
+                @endif
             @endif
         </dl>
         @unless ($isLookedUp ?? false)
