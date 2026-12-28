@@ -1457,7 +1457,7 @@ return [
 	'store_stats' => 'Store stats',
 	'counters_that_count_up_products_brands_customers_and_anything_you_add' => 'Counters that count up: products, brands, customers, and anything you add',
 	'count_up_when_it_scrolls_into_view' => 'Count up when it scrolls into view',
-	'bundle_buy_the_set' => 'Bundle (buy the set)',
+	'bundle_buy_the_set' => 'পুরো সেটটি কিনুন',
 	'pick_the_products_of_a_set_show_what_it_costs_and_add_them_all_with_one_button' => 'Pick the products of a set, show what it costs, and add them all with one button',
 	'pick_at_least_two_products_they_are_added_to_the_cart_together' => 'Pick at least two products — they are added to the cart together',
 	'bundle_discount_percent' => 'Bundle discount (%)',

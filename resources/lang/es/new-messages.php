@@ -7534,7 +7534,7 @@ return [
 	'title_leave_empty_for_the_deal_title' => 'Title (leave empty for the deal title)',
 	'store_stats' => 'Store stats',
 	'count_up_when_it_scrolls_into_view' => 'Count up when it scrolls into view',
-	'bundle_buy_the_set' => 'Bundle (buy the set)',
+	'bundle_buy_the_set' => 'Comprar el conjunto',
 	'bundle_discount_percent' => 'Bundle discount (%)',
 	'shop_by_interest' => 'Shop by interest',
 	'tile_height' => 'Tile height',
