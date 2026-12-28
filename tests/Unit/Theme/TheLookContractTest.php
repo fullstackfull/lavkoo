@@ -11,6 +11,7 @@ use App\Services\Theme\Experience\ExperienceMotion;
 use App\Services\Theme\Experience\ExperiencePresets;
 use App\Services\Theme\Experience\ExperienceResolver;
 use App\Services\Theme\Experience\ExperienceStyles;
+use App\Services\Theme\Experience\GardenPalette;
 use App\Services\Theme\StorefrontThemeRenderer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -117,6 +118,8 @@ class TheLookContractTest extends TestCase
         $this->assertSame([], ExperienceContract::refused(ExperiencePresets::valuesOf($preset)));
         $this->assertSame([], (new ExperienceContrast())->failures($look));
         $this->assertSame([], (new ExperienceContrast())->glassIsTooClearIn($look));
+        $this->assertSame([], (new ExperienceContrast())->failures($this->asWorn($look)), 'and as the garden draws it');
+        $this->assertSame([], (new ExperienceContrast())->glassIsTooClearIn($this->asWorn($look)));
         $this->assertSame(array_keys((new ExperienceResolver())->resolve(own: [])), array_keys($look), 'an app that knows no name of a look finds every value where it was');
     }
 
@@ -223,8 +226,8 @@ class TheLookContractTest extends TestCase
     /** A control that moves nothing is worse than none, so every name a look is written with has to be read by what draws the pages. */
     public function test_everything_a_look_says_is_read_by_what_draws_the_pages(): void
     {
-        $styles = (string) file_get_contents(public_path('assets/lavkoo/css/signature.css'));
-        $script = (string) file_get_contents(resource_path('assets/lavkoo/signature.js'));
+        $styles = $this->everyBuilt(files: 'css/signature.css', areas: 'css/areas/*.css');
+        $script = $this->everyBuilt(files: 'js/signature.js', areas: 'js/areas/*.js');
         $groups = ExperienceContract::groups();
         $isStyled = static fn (string $attribute, string $value, string $how = '='): bool => preg_match("/\\[{$attribute}{$how}\"?{$value}\"?\\]/", $styles) === 1;
         preg_match_all('/(--lk-[a-z0-9-]+):/', ExperienceStyles::css((new ExperienceResolver())->resolve(own: [])), $written);
@@ -265,8 +268,24 @@ class TheLookContractTest extends TestCase
     /** The closed menu of the departments lay unseen over the page, and a press on "Apply" of a coupon opened a department: an inner list that calls itself visible is so inside a hidden one. */
     public function test_what_stands_inside_the_closed_menu_of_the_departments_is_closed_with_it(): void
     {
-        preg_match('/body\.lk \.category-menu-wrap \.mega_menu \{[^}]*?visibility: (\w+)/', (string) file_get_contents(resource_path('assets/lavkoo/_shop.scss')), $list);
+        preg_match('/body\.lk \.category-menu-wrap \.mega_menu \{[^}]*?visibility: (\w+)/', (string) file_get_contents(resource_path('assets/lavkoo/_shell.scss')), $list);
 
         $this->assertSame('inherit', $list[1]);
+    }
+
+    /** The look with the colours a page is really drawn in: where a look says nothing of its own, the garden's. */
+    private function asWorn(array $look): array
+    {
+        foreach ([GardenPalette::DAY, GardenPalette::NIGHT] as $light) {
+            $look[$light] = (new GardenPalette($look[$light], $light))->worn();
+        }
+
+        return $look;
+    }
+
+    /** What a browser may receive of the look: the sheet and script of every page, and those of the single families. */
+    private function everyBuilt(string $files, string $areas): string
+    {
+        return implode("\n", array_map('file_get_contents', [public_path("assets/lavkoo/{$files}"), ...glob(public_path("assets/lavkoo/{$areas}"))]));
     }
 }

@@ -148,7 +148,7 @@ const PROBES = {
         jQuery(document).trigger('ajaxSuccess', [{ responseJSON: { value: 1 } }, { url: document.getElementById('route-store-wishlist').dataset.url, data: `product_id=${id}` }]);
         return document.querySelectorAll('.lk-heart').length;
     }),
-    page: async (page) => { await page.evaluate(() => scrollTo(0, 0)); await page.evaluate(() => { location.href = document.querySelector('.navbar-brand').href; }).catch(() => {}); await page.waitForTimeout(2500); return page.evaluate(() => window.__arrived); },
+    page: async (page) => { await page.evaluate(() => scrollTo(0, 0)); await page.evaluate(() => { location.href = document.querySelector('.lk-top__logo').href; }).catch(() => {}); await page.waitForTimeout(2500); return page.evaluate(() => window.__arrived); },
     gallery: async (page) => page.evaluate(async () => {
         const { swiper } = document.querySelector('.quickviewSlider2'); const pause = () => new Promise((done) => setTimeout(done, 500));
         swiper.slideTo(1); const time = getComputedStyle(swiper.wrapperEl).transitionDuration; await pause(); swiper.slideTo(0); await pause();

@@ -1,36 +1,19 @@
 @php($cart=\App\Utils\CartManager::getCartListQuery())
 @php($cartList=\App\Utils\CartManager::getCartListQuery(type: 'checked'))
 
-<div class="navbar-tool dropdown me-2 {{Session::get('direction') === "rtl" ? 'mr-md-3' : 'ml-md-3'}}">
+<div class="lk-top__cart dropdown">
     @if($web_config['guest_checkout_status'] || auth('customer')->check())
-        {{-- The links keep their shop-cart href: without JS they still reach the
-             cart page; with it, the click opens the drawer instead. --}}
-        <a class="navbar-tool-icon-box bg-secondary dropdown-toggle action-open-cart-drawer" href="{{route('shop-cart') }}"
-           aria-haspopup="dialog">
-            <span class="navbar-tool-label">
-                {{ $cart->count() }}
-            </span>
-            <i class="navbar-tool-icon czi-cart"></i>
-        </a>
-        <a class="navbar-tool-text ms-2 action-open-cart-drawer" aria-haspopup="dialog"
-           href="{{route('shop-cart') }}"><small>{{ translate('my_cart') }}</small>
-            <span class="cart-total-price font-bold fs-14">
-                {{ webCurrencyConverter(amount: \App\Utils\CartManager::getCartListTotalAppliedDiscount($cart)) }}
-            </span>
+        {{-- The link keeps its shop-cart href: without JS it still reaches the cart page; with it, the click opens the drawer instead. --}}
+        <a class="lk-top__tool navbar-tool-icon-box action-open-cart-drawer" href="{{route('shop-cart') }}" aria-haspopup="dialog" aria-label="{{ translate('my_cart') }}">
+            <x-lk.icon name="orders" size="21" />
+            <span class="lk-top__lamp navbar-tool-label">{{ $cart->count() }}</span>
+            <span class="lk-top__sum cart-total-price">{{ webCurrencyConverter(amount: \App\Utils\CartManager::getCartListTotalAppliedDiscount($cart)) }}</span>
         </a>
     @else
-        <a class="navbar-tool-icon-box bg-secondary dropdown-toggle" href="{{ route('customer.auth.login') }}">
-            <span class="navbar-tool-label">
-                {{ $cart->count() }}
-            </span>
-            <i class="navbar-tool-icon czi-cart"></i>
-        </a>
-        <a class="navbar-tool-text ms-2"
-           href="{{ route('customer.auth.login') }}">
-            <small>{{ translate('my_cart') }}</small>
-            <span class="cart-total-price font-bold fs-14">
-                {{ webCurrencyConverter(amount: \App\Utils\CartManager::getCartListTotalAppliedDiscount($cartList)) }}
-            </span>
+        <a class="lk-top__tool navbar-tool-icon-box" href="{{ route('customer.auth.login') }}" aria-label="{{ translate('my_cart') }}">
+            <x-lk.icon name="orders" size="21" />
+            <span class="lk-top__lamp navbar-tool-label">{{ $cart->count() }}</span>
+            <span class="lk-top__sum cart-total-price">{{ webCurrencyConverter(amount: \App\Utils\CartManager::getCartListTotalAppliedDiscount($cartList)) }}</span>
         </a>
     @endif
 

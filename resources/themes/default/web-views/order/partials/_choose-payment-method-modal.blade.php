@@ -1,3 +1,4 @@
+<x-lk.area name="buying" />
 @use('App\Services\Storefront\StorefrontPaymentMethods')
 @php($customer_balance = app(\App\Services\Wallet\MarketBalanceReader::class)->forTheOrder(kind: \App\Enums\Wallet\MarketBalanceKind::Wallet, customer: auth('customer')->user(), orderId: $order['id']) ?? 0)
 @php($couponAmount = session()->has('coupon_discount') ? session('coupon_discount') : 0)

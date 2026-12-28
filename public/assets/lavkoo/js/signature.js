@@ -16,6 +16,212 @@
         } catch (unavailable) { /* the choice lasts for this page */ }
     };
 
+    /* ---- what every page may use: window.lk ------------------------------------------------------------------------------------------------------------- */
+    const once = new WeakMap();
+    /** Does something with an element only the first time it is met, however often a page says that something new arrived. */
+    const first = (element, name) => {
+        const known = once.get(element) || once.set(element, new Set()).get(element);
+        return known.has(name) ? false : Boolean(known.add(name));
+    };
+    const each = (part, selector, name, work) => [...(part.matches && part.matches(selector) ? [part] : []), ...part.querySelectorAll(selector)].forEach((element) => first(element, name) && work(element));
+    const DIGIT = /[0-9\u0660-\u0669]/;
+
+    /** Writes `text` where an amount stands, digit by digit; what is left there is exactly the text that was given, in the parts <x-lk.price> has. */
+    const roll = (element, text) => {
+        const wanted = String(text).trim(), before = element.textContent.trim(), parts = /^(\D*)([\d,\u066c\u0660-\u0669]+)([.\u066b][\d\u0660-\u0669]+)?(\D*)$/.exec(wanted);
+        if (before === wanted) return;
+        const write = () => {
+            if (!parts || !element.classList.contains("lk-price__now")) return void (element.textContent = wanted);
+            element.replaceChildren(...[parts[1], parts[2], parts[3], parts[4]].map((part, place) => part && (place === 1 ? document.createTextNode(part) : Object.assign(document.createElement("i"), { textContent: part }))).filter(Boolean));
+        };
+        element.setAttribute("aria-label", wanted);
+        if (still() || document.hidden || !before || !element.offsetWidth) return write();
+        write();
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), nodes = [], old = [...before].filter((sign) => DIGIT.test(sign)), fresh = [...wanted].filter((sign) => DIGIT.test(sign));
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        let place = 0;
+        nodes.forEach((node) => node.replaceWith(...[...node.textContent].map((sign) => {
+            if (!DIGIT.test(sign)) return document.createTextNode(sign);
+            const was = old[old.length - fresh.length + place], order = place++;
+            if (was === sign) return document.createTextNode(sign);
+            const cell = document.createElement("span");
+            cell.className = "lk-rolls__digit";
+            cell.innerHTML = "<b></b><i></i><i></i>";
+            cell.children[0].textContent = cell.children[2].textContent = sign;
+            cell.children[1].textContent = was || "";
+            const up = was === undefined || sign > was ? 1 : -1, timing = { duration: 420, delay: Math.min(order * 28, 160), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
+            cell.children[1].animate([{ transform: "none" }, { transform: `translateY(${-105 * up}%)` }], timing);
+            cell.children[2].animate([{ transform: `translateY(${105 * up}%)` }, { transform: "none" }], timing);
+            return cell;
+        })));
+        clearTimeout(element.lkRolls);
+        element.lkRolls = setTimeout(write, 640);
+    };
+
+    /** A value that follows its goal like something with weight and never passes it. `draw(value)` is called with each step; the answer sets a new goal, also on the way. */
+    const follow = (start, draw, { stiffness = 220 } = {}) => {
+        let at = start, speed = 0, goal = start, running = 0, then = 0;
+        const step = (now) => {
+            const passed = Math.min((now - then) / 1000, .032), damping = 2 * Math.sqrt(stiffness);
+            then = now;
+            speed += (stiffness * (goal - at) - damping * speed) * passed;
+            at += speed * passed;
+            if (Math.abs(goal - at) < .001 && Math.abs(speed) < .01) { at = goal; speed = running = 0; } else running = requestAnimationFrame(step);
+            draw(at);
+        };
+        return (to, jump = false) => {
+            goal = to;
+            if (jump || still() || document.hidden) { cancelAnimationFrame(running); running = 0; at = to; speed = 0; return draw(to); }
+            if (!running) { then = performance.now(); running = requestAnimationFrame(step); }
+        };
+    };
+
+    /** Counts a whole number up to the one the server wrote, once, when it is seen. */
+    const count = (element) => {
+        const wanted = element.textContent.trim(), number = Number(wanted.replaceAll(",", ""));
+        if (still() || !/^[\d,]+$/.test(wanted) || !number) return;
+        const write = follow(0, (value) => { element.textContent = value === number ? wanted : Math.round(value).toLocaleString("en-US"); }, { stiffness: 60 });
+        write(number);
+    };
+
+    /** Says something small at the foot of the page and takes it away again: lk.say("…", { kind: "good" | "warning" | "wrong", action: { text, run } }). */
+    const say = (text, { kind = "good", action = null, stay = action ? 7000 : 4200 } = {}) => {
+        const place = document.querySelector(".lk-sayings") || body.appendChild(Object.assign(document.createElement("div"), { className: "lk-sayings" }));
+        place.setAttribute("aria-live", kind === "wrong" ? "assertive" : "polite");
+        const said = document.createElement("div"), mark = document.createElement("span");
+        said.className = `lk-said is-${kind}`;
+        mark.className = "lk-said__mark";
+        mark.innerHTML = `<i class="lk-i lk-i-${kind === "good" ? "check" : kind === "wrong" ? "close" : "bell"}" aria-hidden="true"></i>`;
+        said.append(mark, Object.assign(document.createElement("span"), { textContent: text }));
+        const go = () => { said.classList.add("is-going"); setTimeout(() => said.remove(), still() ? 0 : 260); };
+        if (action) {
+            const button = Object.assign(document.createElement("button"), { type: "button", textContent: action.text });
+            button.addEventListener("click", () => { action.run(); go(); });
+            said.append(button);
+        }
+        place.append(said);
+        while (place.children.length > 3) place.firstElementChild.remove();
+        let leave = setTimeout(go, stay);
+        said.addEventListener("pointerenter", () => clearTimeout(leave));
+        said.addEventListener("pointerleave", () => { leave = setTimeout(go, 1600); });
+        return go;
+    };
+
+    /** A button that is at work, and one that has finished. */
+    const waits = (button, does = true) => { button.classList.toggle("is-waiting", does); does ? button.setAttribute("aria-busy", "true") : button.removeAttribute("aria-busy"); };
+    const done = (button) => { waits(button, false); button.classList.add("is-done"); setTimeout(() => button.classList.remove("is-done"), 1800); };
+
+    /** Opens and shuts a <x-lk.window>. */
+    const shut = (panel) => {
+        if (!panel.open || panel.classList.contains("is-going")) return;
+        if (still()) return panel.close();
+        panel.classList.add("is-going");
+        const end = () => { panel.classList.remove("is-going"); if (panel.open) panel.close(); };
+        const leave = setTimeout(end, 400);
+        panel.addEventListener("animationend", ({ target }) => { if (target === panel) { clearTimeout(leave); end(); } }, { once: true });
+    };
+    const open = (id, by = null) => {
+        const panel = document.getElementById(id);
+        if (!panel || panel.open) return;
+        if (by && panel.classList.contains("is-near")) {
+            const box = by.getBoundingClientRect(), wide = Math.min(parseFloat(getComputedStyle(panel).getPropertyValue("--lk-window")) || 380, innerWidth - 32);
+            panel.style.setProperty("--lk-x", Math.max(16, Math.min(innerWidth - wide - 16, box.left + box.width / 2 - wide / 2)) + "px");
+            panel.style.setProperty("--lk-y", box.bottom + 12 + "px");
+        }
+        panel.showModal();
+        panel.dispatchEvent(new CustomEvent("lk:open", { bubbles: true }));
+        start(panel);
+    };
+    document.addEventListener("click", (event) => {
+        const by = event.target.closest("[data-lk-open]"), away = event.target.closest("[data-lk-shut]");
+        if (by) { event.preventDefault(); open(by.dataset.lkOpen, by); }
+        if (away) shut(away.closest("dialog"));
+        if (event.target.matches && event.target.matches("dialog.lk-window[open]")) {
+            const box = event.target.getBoundingClientRect();
+            if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) shut(event.target);
+        }
+    });
+    document.addEventListener("cancel", (event) => { if (event.target.matches("dialog.lk-window")) { event.preventDefault(); shut(event.target); } }, true);
+
+    /** One small note for the whole page: any element with `data-lk-tip` is explained by it under the pointer and under the keyboard. */
+    let note = null, noted = 0;
+    const tip = (element, text = element.dataset.lkTip) => {
+        note = note || body.appendChild(Object.assign(document.createElement("div"), { className: "lk-tip", role: "tooltip" }));
+        const shelf = element.closest("dialog[open]") || body;
+        if (note.parentElement !== shelf) shelf.append(note);
+        note.textContent = text;
+        const box = element.getBoundingClientRect(), own = note.getBoundingClientRect(), above = box.top - own.height - 10;
+        note.style.left = Math.max(12, Math.min(innerWidth - own.width - 12, box.left + box.width / 2 - own.width / 2)) + "px";
+        note.style.top = (above > 8 ? above : box.bottom + 10) + "px";
+        note.classList.add("is-shown");
+    };
+    const untip = () => { clearTimeout(noted); if (note) note.classList.remove("is-shown"); };
+    document.addEventListener("pointerover", (event) => {
+        const element = event.pointerType === "mouse" && event.target instanceof Element && event.target.closest("[data-lk-tip]");
+        untip();
+        if (element) noted = setTimeout(() => tip(element), 350);
+    });
+    document.addEventListener("focusin", (event) => { const element = event.target.closest("[data-lk-tip]"); if (element && element.matches(":focus-visible")) tip(element); });
+    ["focusout", "pointerdown", "scroll", "keydown"].forEach((name) => addEventListener(name, untip, { passive: true, capture: true }));
+
+    /** The lit pill of a row goes to what is chosen there, whoever changes the choice. */
+    const CHOSEN = ".active:not(.disabled), .is-active, [aria-selected='true'], [aria-current]";
+    const pills = (row) => {
+        const pill = Object.assign(document.createElement("span"), { className: "lk-pill" });
+        pill.setAttribute("aria-hidden", "true");
+        row.prepend(pill);
+        let asked = null;
+        const go = () => {
+            const chosen = asked || row.querySelector(CHOSEN);
+            row.classList.toggle("has-pill", Boolean(chosen && chosen.offsetWidth));
+            if (!chosen || !chosen.offsetWidth) return;
+            const box = chosen.getBoundingClientRect(), frame = row.getBoundingClientRect();
+            row.style.setProperty("--lk-at", box.left - frame.left - row.clientLeft + row.scrollLeft + "px");
+            row.style.setProperty("--lk-wide", box.width + "px");
+        };
+        const rest = () => { asked = null; go(); };
+        if (row.dataset.lkPill === "follows") {
+            row.addEventListener("pointerover", ({ target, pointerType }) => { const item = target.closest("[data-lk-stop]"); if (item && pointerType === "mouse" && !still()) { asked = item; go(); } });
+            row.addEventListener("pointerleave", rest);
+        }
+        new MutationObserver(rest).observe(row, { subtree: true, attributes: true, attributeFilter: ["class", "aria-selected", "aria-current"] });
+        if (window.ResizeObserver) new ResizeObserver(go).observe(row);
+        if (document.fonts) document.fonts.ready.then(go);
+        go();
+        const chosen = row.querySelector(CHOSEN);
+        if (chosen && row.scrollWidth > row.clientWidth) row.scrollLeft += chosen.getBoundingClientRect().left + chosen.offsetWidth / 2 - row.getBoundingClientRect().left - row.clientWidth / 2;
+    };
+
+    /** A strip of pictures plays when it is seen, as often as it says, and rests on its last. */
+    const scenes = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
+        scenes.unobserve(target);
+        if (still()) return;
+        const frames = Number(target.dataset.lkFrames), length = target.offsetWidth * frames;
+        target.animate([{ backgroundPositionX: "0px" }, { backgroundPositionX: `${-length}px` }], { duration: Number(target.dataset.lkSeconds) * 1000, iterations: Number(target.dataset.lkRounds) || 1, easing: `steps(${frames})` });
+    }), { threshold: .4 }) : null;
+
+    /** Wakes the parts inside `part`. A page calls it for what arrived later: lk.start(element). */
+    const start = (part = document) => {
+        each(part, "[data-lk-pill]", "pill", pills);
+        each(part, "[data-lk-seconds]", "scene", (scene) => scenes && scenes.observe(scene));
+        each(part, "[data-lk-count]", "count", count);
+        document.dispatchEvent(new CustomEvent("lk:start", { detail: part }));
+    };
+    document.addEventListener("click", (event) => {
+        const button = event.target.closest(".lk-stepper [data-lk-step]"), field = button && button.closest(".lk-stepper").querySelector("input");
+        if (!field) return;
+        const wanted = (Number(field.value) || 0) + Number(button.dataset.lkStep);
+        field.value = Math.min(field.max === "" ? Infinity : Number(field.max), Math.max(field.min === "" ? -Infinity : Number(field.min), wanted));
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    document.addEventListener("submit", (event) => {
+        const button = event.target.matches("[data-lk-waits]") && (event.submitter || event.target.querySelector('[type="submit"]'));
+        if (button) setTimeout(() => { if (!event.defaultPrevented) waits(button); });
+    });
+    addEventListener("pageshow", ({ persisted }) => { if (persisted) document.querySelectorAll(".is-waiting").forEach((button) => waits(button, false)); });
+    window.lk = { start, roll, count, follow, say, tip, waits, done, open, shut: (id) => shut(document.getElementById(id)), can, still };
+
     /* ---- header and dock ------------------------------------------------------------------------------------------------------------------------------ */
     let last = scrollY, waiting = false;
     const settle = () => {
@@ -28,7 +234,19 @@
         if (down || up) root.classList.toggle("lk-returning", up && now > innerHeight / 2);
         if (now + innerHeight > root.scrollHeight - 80) root.classList.remove("lk-returning");
         if (down || up) last = now;
+        nightfall();
     };
+    /* What floats wears the night for as long as something of the night lies under it: the stage a page begins with, the garden it ends in. */
+    const head = document.querySelector(".lk-top"), bottomBar = document.querySelector(".lk-dock"), garden = document.querySelector("footer[data-lk-scheme='dark']");
+    const firstStage = head && head.matches("[data-lk-over]") ? document.querySelector(".lk-stage.is-first, [data-lk-begins-at-night]") : null;
+    const wearsNight = (one, night) => { if (night !== (one.dataset.lkScheme === "dark")) night ? one.dataset.lkScheme = "dark" : delete one.dataset.lkScheme; };
+    const nightfall = () => {
+        const gardenTop = garden ? garden.getBoundingClientRect().top : Infinity;
+        if (head) wearsNight(head, Boolean(firstStage) && firstStage.getBoundingClientRect().bottom > head.offsetHeight * .7 || gardenTop < head.offsetHeight * .7);
+        if (bottomBar) wearsNight(bottomBar, gardenTop < innerHeight - bottomBar.offsetHeight * .7);
+        root.classList.toggle("lk-at-end", scrollY > 0 && scrollY + innerHeight > root.scrollHeight - 160);
+    };
+    nightfall();
     addEventListener("scroll", () => {
         if (!waiting) {
             waiting = true;
@@ -93,13 +311,38 @@
     if (bar && window.jQuery) {
         jQuery(bar).on("shown.bs.dropdown hidden.bs.dropdown", (event) => bar.classList.toggle("is-open", event.type === "shown"));
     }
+    /* The drawer of the menu goes by Escape and by a press beside it, and nothing else does while it is open. */
+    const drawer = document.getElementById("navbarCollapse"), way = document.querySelector(".lk-top__departments");
+    const folded = () => drawer && window.jQuery && drawer.classList.contains("show") && jQuery(drawer).collapse("hide");
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest("#navbarCollapse, [data-target='#navbarCollapse'], .lk-window")) folded();
+        const pane = document.querySelector(".megamenu-wrap.show");
+        if (pane && !event.target.closest(".megamenu-wrap, .category-menu-toggle-btn")) pane.classList.remove("show");
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        folded();
+        const pane = document.querySelector(".megamenu-wrap.show");
+        if (pane) {
+            pane.classList.remove("show");
+            if (way) way.focus();
+        }
+    });
+    if (way && window.MutationObserver) {
+        const pane = document.querySelector(".megamenu-wrap");
+        new MutationObserver(() => way.setAttribute("aria-expanded", String(pane.classList.contains("show")))).observe(pane, { attributes: true, attributeFilter: ["class"] });
+    }
+    /* A lamp with nothing waiting is out. */
+    const lamps = () => document.querySelectorAll(".lk-top__lamp").forEach((lamp) => lamp.classList.toggle("is-none", !parseInt(lamp.textContent, 10)));
+    lamps();
 
     const dock = document.querySelector(".lk-dock");
-    const count = dock && dock.querySelector("[data-lk-cart-count]");
+    const tally = dock && dock.querySelector("[data-lk-cart-count]");
     const cartCount = () => {
         const label = document.querySelector("#cart_items .navbar-tool-label");
         const amount = label ? parseInt(label.textContent, 10) || 0 : 0;
-        if (count) count.textContent = amount ? String(amount) : "";
+        if (tally) tally.textContent = amount ? String(amount) : "";
+        lamps();
     };
     if (dock) {
         const tabs = [...dock.querySelectorAll(".lk-dock__tab")], active = tabs.findIndex((tab) => tab.classList.contains("is-active"));
@@ -123,7 +366,7 @@
     const allowed = parseInt(body.dataset.lkLivePanes, 10) || 3;
     const budget = () => {
         let live = 0;
-        document.querySelectorAll(".lk-pane, .lk-dock__pane, .product-details-sticky-section, .ml-hero__slide.is-active .ml-hero__cap").forEach((pane) => {
+        document.querySelectorAll(".lk-top__glass, .lk-dock__pane, .product-details-sticky-section, .ml-hero__slide.is-active .ml-hero__cap").forEach((pane) => {
             const box = pane.getBoundingClientRect(), seen = box.height > 0 && getComputedStyle(pane).display !== "none";
             pane.classList.toggle("is-flat", seen && ++live > allowed);
         });
@@ -208,6 +451,7 @@
         jQuery(document).ajaxSuccess((event, request, settings) => {
             const answer = request.responseJSON || {};
             if (same(settings.url, address("route-cart-add")) && Number(answer.status) === 1) {
+                root.classList.remove("lk-away");
                 travel();
                 if (pressed && can("add_to_cart")) {
                     const button = pressed;
@@ -683,4 +927,12 @@
             body.appendChild(spark);
         }
     }
+
+    /* A phone folds what the foot lists; the same phone turned on its side has room for it again and nothing to open it with. */
+    const narrow = matchMedia("(max-width: 767.98px)"), foldTheFoot = () => document.querySelectorAll(".lk-foot__way:not(.is-talk)").forEach((way) => { way.open = !narrow.matches; });
+    foldTheFoot();
+    narrow.addEventListener("change", foldTheFoot);
+    const words = document.querySelector(".lk-nav .navbar-nav");
+    if (words && matchMedia("(min-width: 992px)").matches) words.dataset.lkPill = "follows";
+    start(document);
 })(document.documentElement, document.body);

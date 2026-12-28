@@ -8,6 +8,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="account" />
 
     <?php
     $customerManualLogin = $web_config['customer_login_options']['manual_login'] ?? 0;

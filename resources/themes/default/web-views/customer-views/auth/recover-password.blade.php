@@ -2,6 +2,7 @@
 
 @section('title', translate('forgot_Password'))
 @section('content')
+    <x-lk.area name="account" />
     <div class="container py-4 py-lg-5 my-4 rtl">
         <div class="row justify-content-center">
             <div class="col-lg-8 col-md-10 text-start card login-card lk-recover">

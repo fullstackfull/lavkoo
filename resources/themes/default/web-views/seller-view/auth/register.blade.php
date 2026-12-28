@@ -12,6 +12,7 @@
 
 
 @section('content')
+    <x-lk.area name="pages" />
     <form id="seller-registration" action="{{ route('vendor.auth.registration.add') }}" method="POST" class="form-advance-validation form-advance-file-validation"
         enctype="multipart/form-data">
         @csrf

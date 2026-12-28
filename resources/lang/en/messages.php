@@ -3,7 +3,7 @@
 return [
     "i_Accept" => "i Accept",
     "no_thanks" => "no thanks",
-    "Your_Privacy_Matter" => "Your Privacy Matter",
+    "Your_Privacy_Matter" => 'Your privacy matters',
     "yes" => "yes",
     "copied_successfully" => "copied successfully",
     "or_drag_and_drop" => "or drag and drop",

@@ -27,44 +27,7 @@
 @endphp
 
 @if (!empty($__footerSections))
-<style>
-    .tb-footer{ background:#182b47; color:#cfd8e6; }
-    .tb-footer a{ color:#cfd8e6; }
-    .tb-footer a:hover{ color:#fff; text-decoration:none; }
-    .tb-footer h5{ color:#fff; font-size:.95rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-bottom:1rem; }
-    .tb-footer .tb-footer__section{ padding-block:2.25rem; }
-    .tb-footer .tb-footer__grid{ display:grid; gap:1.5rem; grid-template-columns:repeat(var(--tb-cols,4),minmax(0,1fr)); }
-    @media (max-width:767.98px){ .tb-footer .tb-footer__grid{ grid-template-columns:repeat(var(--tb-cols-sm,2),minmax(0,1fr)); } }
-    .tb-footer .tbf-align-center{ text-align:center; }
-    .tb-footer .tbf-align-center .tb-footer__social,.tb-footer .tbf-align-center .tb-news-form{ justify-content:center; margin-inline:auto; }
-    .tb-footer .tbf-align-end{ text-align:end; }
-    .tb-footer .tbf-align-end .tb-footer__social{ justify-content:flex-end; }
-    .tb-footer .tb-footer__section + .tb-footer__section{ border-top:1px solid rgba(255,255,255,.08); }
-    .tb-footer ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.55rem; }
-    .tb-footer .tb-footer__contact li{ display:flex; gap:.5rem; align-items:baseline; }
-    .tb-footer .tb-footer__social{ flex-direction:row; gap:.75rem; }
-    .tb-footer .ml-getapp__told{ flex-flow:row wrap; gap:.4rem 1.25rem; margin-top:.5rem; font-size:.85rem; }
-    .tb-footer .tb-footer__social a{ display:inline-flex; align-items:center; justify-content:center;
-        inline-size:38px; block-size:38px; border-radius:50%; border:1px solid rgba(255,255,255,.25); }
-    .tb-footer .tb-footer__social a:hover{ background:#fff; color:#182b47; }
-    .tb-footer .tb-news-form{ display:flex; gap:.5rem; max-width:420px; }
-    .tb-footer .tb-news-form input{ flex:1; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08);
-        color:#fff; padding:.7rem 1.1rem; border-radius:100px; }
-    .tb-footer .tb-news-form input::placeholder{ color:rgba(255,255,255,.55); }
-    .tb-footer .tb-news-form button{ border:0; border-radius:100px; padding:.7rem 1.5rem; font-weight:700;
-        background:var(--web-primary, #673ab7); color:#fff; }
-    .tb-footer .tb-news--inline{ justify-content:space-between; }
-    .tb-footer .tb-news--inline > *{ flex:0 1 auto; width:auto; }
-    .tb-footer .tb-news--inline .tb-news-form{ min-width:min(420px,80vw); }
-    @media (min-width:768px){ .tb-footer .tb-news--split > :first-child{ flex:0 0 66.66%; max-width:66.66%; } .tb-footer .tb-news--split > :last-child{ flex:0 0 33.33%; max-width:33.33%; } }
-    .tb-footer .tb-news--split h5{ font-size:1.4rem; text-transform:none; letter-spacing:0; }
-    .tb-footer .tb-news--split .tb-news-form{ flex-direction:column; }
-    .tb-footer .tb-apps__picture{ display:block; max-width:100%; max-height:120px; margin-bottom:.75rem; border-radius:12px; }
-    .tb-footer .tb-footer__bottom{ border-top:1px solid rgba(255,255,255,.08); padding-block:1rem; font-size:.85rem; }
-    .tb-footer .tb-apps img{ max-height:44px; }
-</style>
-
-<footer class="tb-footer rtl">
+<footer class="tb-footer rtl" role="contentinfo" @if (($__look['components']['footer'] ?? 'brand') === 'brand') data-lk-scheme="dark" @endif>
     @foreach ($__footerSections as $__section)
         @php
             $type = $__section['type'] ?? null;
@@ -90,7 +53,7 @@
         @if ($breakpointCss)<style>{!! $breakpointCss !!}</style>@endif
         <div id="{{ $sectionKey }}" class="tb-footer__section tbf-align-{{ $align }}"
              data-tb-section="{{ $__section['id'] ?? '' }}" style="{{ $sectionStyle }}">
-            <div class="{{ ($s['width'] ?? 'container') === 'full' ? 'container-fluid' : 'container' }}" @if (($s['width'] ?? '') === 'narrow') style="max-width:820px" @endif>
+            <div class="{{ ($s['width'] ?? 'container') === 'full' ? 'container-fluid' : 'container' }}{{ ($s['width'] ?? '') === 'narrow' ? ' is-narrow' : '' }}" >
                 @switch($type)
 
                     @case('footer_columns')
@@ -117,14 +80,14 @@
                                             @break
 
                                         @case('text')
-                                            <div class="mobile-fs-12">{{ $b['content'] ?? '' }}</div>
+                                            <div class="tb-footer__words">{{ $b['content'] ?? '' }}</div>
                                             @break
 
                                         @case('contact')
                                             <ul class="tb-footer__contact">
-                                                @if (!empty($b['address']))<li><i class="fi fi-rr-marker"></i><span>{{ $b['address'] }}</span></li>@endif
-                                                @if (!empty($b['phone']))<li><i class="fi fi-rr-phone-call"></i><a class="direction-ltr" href="tel:{{ $b['phone'] }}">{{ $b['phone'] }}</a></li>@endif
-                                                @if (!empty($b['email']))<li><i class="fi fi-rr-envelope"></i><a href="mailto:{{ $b['email'] }}">{{ $b['email'] }}</a></li>@endif
+                                                @if (!empty($b['address']))<li><x-lk.icon name="pin" /><span>{{ $b['address'] }}</span></li>@endif
+                                                @if (!empty($b['phone']))<li><x-lk.icon name="phone" /><a dir="ltr" href="tel:{{ $b['phone'] }}">{{ $b['phone'] }}</a></li>@endif
+                                                @if (!empty($b['email']))<li><x-lk.icon name="mail" /><a href="mailto:{{ $b['email'] }}">{{ $b['email'] }}</a></li>@endif
                                             </ul>
                                             @break
 
@@ -140,7 +103,7 @@
 
                                         @case('apps')
                                             @if (!empty($b['image']))<img class="tb-apps__picture" src="{{ $b['image'] }}" alt="" loading="lazy">@endif
-                                            <div class="d-flex flex-wrap gap-2 tb-apps">
+                                            <div class="tb-apps">
                                                 @if (!empty($b['google_play']))
                                                     <a href="{{ $b['google_play'] }}" target="_blank" rel="noopener">
                                                         <img src="{{ dynamicAsset(path: 'public/assets/front-end/png/google_app.png') }}" alt="Google Play">
@@ -160,16 +123,16 @@
                         @break
 
                     @case('newsletter')
-                        <div class="row align-items-center g-3 tb-news--{{ $s['style'] ?? 'panel' }}">
-                            <div class="col-md-6">
-                                <h5 class="mb-1">{{ $s['title'] ?: translate('newsletter') }}</h5>
-                                <div class="mobile-fs-12">{{ $s['subtitle'] ?: translate('subscribe_to_our_new_channel_to_get_latest_updates') }}</div>
+                        <div class="tb-news tb-news--{{ $s['style'] ?? 'panel' }}">
+                            <div>
+                                <h5>{{ $s['title'] ?: translate('newsletter') }}</h5>
+                                <div class="tb-footer__words">{{ $s['subtitle'] ?: translate('subscribe_to_our_new_channel_to_get_latest_updates') }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <form class="tb-news-form ms-md-auto" action="{{ route('subscription') }}" method="post">
+                            <div>
+                                <form class="tb-news-form" data-lk-waits action="{{ route('subscription') }}" method="post">
                                     @csrf
-                                    <input type="email" name="subscription_email" placeholder="{{ translate('your_Email_Address') }}" required>
-                                    <button type="submit">{{ translate('subscribe') }}</button>
+                                    <input type="email" name="subscription_email" placeholder="{{ translate('your_Email_Address') }}" aria-label="{{ translate('newsletter') }}" required>
+                                    <x-lk.button type="submit" kind="main" class="lk-keep">{{ translate('subscribe') }}</x-lk.button>
                                 </form>
                             </div>
                         </div>
@@ -181,25 +144,25 @@
                             [$androidUrl, $iosUrl] = [$storeLinks->storeUrl('android'), $storeLinks->storeUrl('ios')];
                         @endphp
                         @if ($androidUrl || $iosUrl)
-                            <div class="d-flex flex-wrap align-items-center gap-4 tb-getapp">
-                                @if (!empty($s['image']))<img src="{{ $s['image'] }}" alt="" loading="lazy" style="max-height:120px">@endif
-                                <div class="flex-grow-1">
+                            <div class="tb-getapp">
+                                @if (!empty($s['image']))<img class="tb-apps__picture" src="{{ $s['image'] }}" alt="" loading="lazy">@endif
+                                <div class="tb-getapp__said">
                                     @if (!empty($s['eyebrow']))<small>{{ $s['eyebrow'] }}</small>@endif
-                                    <h5 class="mb-1">{{ $s['title'] ?: translate('get_the_app') }}</h5>
-                                    @if (!empty($s['subtitle']))<div class="mobile-fs-12">{{ $s['subtitle'] }}</div>@endif
+                                    <h5>{{ $s['title'] ?: translate('get_the_app') }}</h5>
+                                    @if (!empty($s['subtitle']))<div class="tb-footer__words">{{ $s['subtitle'] }}</div>@endif
                                     @include('theme-sections.partials.app-figures')
                                 </div>
-                                <div class="d-flex flex-wrap gap-2 tb-apps {{ ($s['style'] ?? 'split') === 'strip' ? '' : 'flex-column' }}">
+                                <div class="tb-apps {{ ($s['style'] ?? 'split') === 'strip' ? '' : 'is-upright' }}">
                                     @if ($androidUrl)<a href="{{ $androidUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/png/google_app.png') }}" alt="Google Play"></a>@endif
                                     @if ($iosUrl)<a href="{{ $iosUrl }}" rel="noopener"><img src="{{ dynamicAsset(path: 'public/assets/front-end/png/apple_app.png') }}" alt="App Store"></a>@endif
                                 </div>
-                                @if ($s['qr'] ?? true)<div class="tb-getapp__qr" style="padding:8px;border-radius:10px;background:#fff;line-height:0">{!! app(\App\Services\Analytics\Support\QrCode::class)->svg(url('/'), 96) !!}</div>@endif
+                                @if ($s['qr'] ?? true)<div class="tb-getapp__qr" >{!! app(\App\Services\Analytics\Support\QrCode::class)->svg(url('/'), 96) !!}</div>@endif
                             </div>
                         @endif
                         @break
 
                     @case('custom_html')
-                        <div class="mobile-fs-12">{!! \App\Services\Fulfillment\Support\HtmlSanitizer::clean($s['content'] ?? '') !!}</div>
+                        <div class="tb-footer__words">{!! \App\Services\Fulfillment\Support\HtmlSanitizer::clean($s['content'] ?? '') !!}</div>
                         @break
 
                 @endswitch
@@ -208,7 +171,7 @@
     @endforeach
 
     <div class="tb-footer__bottom">
-        <div class="container text-center">{{ $web_config['copyright_text'] ?? '' }}</div>
+        <div class="container">{{ $web_config['copyright_text'] ?? '' }}</div>
     </div>
 </footer>
 @endif
