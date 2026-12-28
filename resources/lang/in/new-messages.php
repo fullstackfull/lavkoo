@@ -12748,4 +12748,5 @@ return [
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'वहाँ नाम, तस्वीरें, फ़ोन और पता बदलें।',
 	'sync_count_unidentified' => 'पहचान संख्या के बिना',
 	'sync_count_pages' => 'पढ़े गए पृष्ठ',
+	'the_address_of_the_film_is_no_youtube_film' => 'यह पता YouTube वीडियो नहीं है, इसलिए ग्राहक इसे नहीं देखते',
 ];

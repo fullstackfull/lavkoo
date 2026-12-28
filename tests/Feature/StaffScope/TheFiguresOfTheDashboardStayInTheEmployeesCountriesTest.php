@@ -5,7 +5,9 @@ namespace Tests\Feature\StaffScope;
 use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Dashboard\SalesGoals;
 use App\Services\Reports\ReportWindow;
+use App\Services\Staff\StaffPermissionService;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -104,6 +106,28 @@ class TheFiguresOfTheDashboardStayInTheEmployeesCountriesTest extends TestCase
 
         $this->assertNotEquals([0], $everywhere);
         $this->assertNotEquals($everywhere, $earned());
+    }
+
+    /** Two employees of one country may still read different money: a role can hold the transactions of every country. */
+    public function test_what_was_earned_is_kept_apart_for_a_role_that_reads_the_money_of_every_country(): void
+    {
+        $colleague = (array) DB::table('admins')->where('id', 9)->first();
+        $role = (array) DB::table('admin_roles')->where('id', $colleague['admin_role_id'])->first();
+        $everyCountry = json_encode([...json_decode($role['module_access'], true), StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY]);
+        DB::table('admin_roles')->insert(['id' => 991, 'module_access' => $everyCountry] + $role);
+        DB::table('admins')->insert(['id' => 99, 'email' => 'the-books@example.test', 'admin_role_id' => 991] + $colleague);
+        $earned = fn (): array => array_column($this->getJson('/admin/dashboard/earnings?period=' . ReportWindow::THIS_YEAR)->assertOk()->json('earnings'), 'value');
+
+        $this->signInForKuwait();
+        $ofKuwait = $earned();
+        Cache::flush();
+        $this->giveCountries(adminId: 99, countries: ['KW']);
+        $this->signInAsStaff(adminId: 99);
+        $ofEveryCountry = $earned();
+        $this->signInForKuwait();
+
+        $this->assertNotEquals($ofKuwait, $ofEveryCountry);
+        $this->assertEquals($ofKuwait, $earned());
     }
 
     public function test_a_goal_is_set_by_those_who_hold_the_settings_and_see_the_whole_platform(): void

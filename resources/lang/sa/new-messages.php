@@ -21104,4 +21104,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'غيّر هناك الاسم والصور ورقم الهاتف والعنوان.',
 	'sync_count_unidentified' => 'بلا رقم يعرّفها',
 	'sync_count_pages' => 'الصفحات المقروءة',
+	'the_address_of_the_film_is_no_youtube_film' => 'العنوان ليس فيديو على يوتيوب، لذلك لا يُعرض للعملاء',
 ];

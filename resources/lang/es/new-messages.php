@@ -20066,4 +20066,5 @@ return [
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'Cambia allí el nombre, las imágenes, el teléfono y la dirección.',
 	'sync_count_unidentified' => 'Sin número que las identifique',
 	'sync_count_pages' => 'Páginas leídas',
+	'the_address_of_the_film_is_no_youtube_film' => 'La dirección no es un vídeo de YouTube, por eso los clientes no la ven',
 ];

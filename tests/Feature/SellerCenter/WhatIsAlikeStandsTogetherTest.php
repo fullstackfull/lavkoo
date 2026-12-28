@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\SellerCenter;
 
+use App\Http\Controllers\Seller\IssueController;
+use App\Http\Middleware\SellerApiAuthMiddleware;
 use App\Models\Seller;
 use App\Models\SellerInsight;
+use App\Models\SellerStaff;
 use App\Services\Marketplace\SellerPrincipal;
 use App\Services\SellerCenter\IssuePiles;
 use App\Services\SellerCenter\IssueSubjects;
@@ -77,6 +80,24 @@ final class WhatIsAlikeStandsTogetherTest extends TestCase
 
         $this->assertSame([$own->id], array_keys($subjects));
         $this->assertSame('Test cream', $subjects[$own->id]['name']);
+    }
+
+    public function test_the_page_of_an_issue_names_the_goods_only_to_whoever_may_read_them(): void
+    {
+        DB::table('products')->where('id', WholeShop::PRODUCT)->update(['added_by' => 'seller', 'user_id' => WholeShop::SHOP_ID, 'name' => 'Test cream']);
+        $issue = $this->noticed('insight_out_of_stock', 'high', ['entity_type' => 'product', 'entity_id' => WholeShop::PRODUCT]);
+        $seller = Seller::findOrFail(WholeShop::SHOP_ID);
+        $clerk = (new SellerStaff())->forceFill(['id' => 5, 'seller_id' => WholeShop::SHOP_ID, 'name' => 'Test clerk']);
+        $named = function (SellerPrincipal $reader) use ($issue): array {
+            $request = Request::create("/vendor/issues/{$issue->id}");
+            $request->attributes->set(SellerApiAuthMiddleware::PRINCIPAL, $reader);
+
+            return app(IssueController::class)->show($request, $issue->id)->getData()['touched']['products']->pluck('name')->all();
+        };
+
+        $this->assertSame(['Test cream'], $named(SellerPrincipal::owner($seller)));
+        $this->assertSame(['Test cream'], $named(SellerPrincipal::staff($seller, $clerk, ['products.view'])));
+        $this->assertSame([], $named(SellerPrincipal::staff($seller, $clerk, ['orders.view'])));
     }
 
     /** @return list<array<string, mixed>> */

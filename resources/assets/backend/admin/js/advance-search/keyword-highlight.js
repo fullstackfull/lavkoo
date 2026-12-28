@@ -81,6 +81,7 @@ window.addEventListener("load", function () {
 
         while (walker.nextNode()) {
             const node = walker.currentNode;
+            regex.lastIndex = 0;
             if (regex.test(node.nodeValue)) {
                 nodesToReplace.push(node);
             }
@@ -89,7 +90,17 @@ window.addEventListener("load", function () {
         nodesToReplace.forEach(node => {
             const span = document.createElement("span");
             span.className = 'kw-hl-wrap';
-            span.innerHTML = node.nodeValue.replace(regex, '<mark class="kw-hl">$1</mark>');
+            // Built of text nodes: what a page printed as text never becomes markup here.
+            node.nodeValue.split(regex).forEach((part, index) => {
+                if (index % 2 === 0) {
+                    span.append(part);
+                    return;
+                }
+                const mark = document.createElement("mark");
+                mark.className = "kw-hl";
+                mark.textContent = part;
+                span.append(mark);
+            });
             node.parentNode.replaceChild(span, node);
         });
     }

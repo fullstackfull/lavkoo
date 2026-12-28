@@ -20069,4 +20069,5 @@ return [
 	'cross_border_shipping_rates' => 'سعر الشحن بين بلدين',
 	'storefront_destination_pairs' => 'الشحن بين بلدين',
 	'sync_count_pages' => 'الصفحات المقروءة',
+	'the_address_of_the_film_is_no_youtube_film' => 'العنوان ليس فيديو على يوتيوب، لذلك لا يُعرض للعملاء',
 ];

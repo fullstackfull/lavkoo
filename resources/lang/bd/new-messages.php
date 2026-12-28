@@ -12897,4 +12897,5 @@ return [
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'সেখানে নাম, ছবি, ফোন ও ঠিকানা পরিবর্তন করুন।',
 	'sync_count_unidentified' => 'শনাক্তকারী নম্বর ছাড়া',
 	'sync_count_pages' => 'পড়া পৃষ্ঠা',
+	'the_address_of_the_film_is_no_youtube_film' => 'ঠিকানাটি কোনো YouTube ভিডিও নয়, তাই গ্রাহকরা এটি দেখেন না',
 ];

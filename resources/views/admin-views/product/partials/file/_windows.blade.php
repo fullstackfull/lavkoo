@@ -1,3 +1,4 @@
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
 {{-- The whole text in every language, and the note a shop reads when its product is refused. --}}
 <div class="offcanvas offcanvas-end k-reading" tabindex="-1" id="offcanvasProductDetails" aria-label="{{ translate('product_details') }}">
     <div class="offcanvas-header">
@@ -21,7 +22,7 @@
             @foreach ($languages as $language)
                 <div class="tab-pane fade language-wise-offcanvas-details {{ $language == $defaultLanguage ? 'show active' : '' }}" id="{{ $language }}-offcanvas-form" aria-labelledby="{{ $language }}-link" role="tabpanel">
                     <div class="rich-editor-html-content" dir="auto">
-                        {!! $toldIn($language) !!}
+                        {!! HtmlSanitizer::ofAnEditor($toldIn($language)) !!}
                     </div>
                 </div>
             @endforeach
