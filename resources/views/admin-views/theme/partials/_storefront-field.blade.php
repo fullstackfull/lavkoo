@@ -6,12 +6,11 @@
 @use('App\Services\Theme\StorefrontThemeResolver')
 @use('App\Services\Theme\ThemeStorefrontSelection')
 @if (app(StorefrontThemeResolver::class)->keepsThemesByStorefront())
-    <div>
-        <label class="form-label mb-1" for="theme-storefront">{{ translate('theme_storefront') }}</label>
-        <select class="form-control form-control-sm" name="storefront_country" id="theme-storefront" title="{{ translate('the_storefront_a_theme_is_made_for_it_cannot_be_changed_after_the_theme_is_created') }}">
+    <x-k.field :label="translate('theme_storefront')" for="theme-storefront" :hint="translate('the_storefront_a_theme_is_made_for_it_cannot_be_changed_after_the_theme_is_created')">
+        <select class="k-select" name="storefront_country" id="theme-storefront">
             @foreach (app(ThemeStorefrontSelection::class)->options() as $country => $label)
                 <option value="{{ $country }}" @selected(old('storefront_country', $selectedStorefront) === $country)>{{ $label }}</option>
             @endforeach
         </select>
-    </div>
+    </x-k.field>
 @endif

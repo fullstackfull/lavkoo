@@ -766,6 +766,18 @@
         whenSeen(host, () => host.classList.add('is-in'));
     };
 
+    // One bottle for one thing: `data-k-bottle` names its shape, `data-k-level` says how full it is from 0 to 1, `data-k-state` that it is full, low or gone.
+    const pour = (host, { level = Number(host.dataset.kLevel || 0), state = host.dataset.kState || 'full' } = {}) => {
+        const ids = Object.fromEntries(['full', 'low', 'cap', 'void'].map((name) => [name, nameFor(name)]));
+        const sheet = picture(`<defs>${liquids(ids)}</defs>${bottle(host.dataset.kBottle || 'drop', state === 'gone' ? 0 : clamp(level, .05, 1), state, ids)}`);
+        sheet.setAttribute('viewBox', '0 5 44 92');
+        sheet.setAttribute('aria-hidden', 'true');
+        Object.assign(host.dataset, { kLevel: level, kState: state });
+        host.classList.remove('is-in');
+        host.replaceChildren(sheet);
+        whenSeen(host, () => host.classList.add('is-in'));
+    };
+
     // Light rises in a drawing once, when it is first seen. Until then, and without motion, it stands complete.
     const whenSeen = (host, act) => {
         if (isStill()) return act();
@@ -1027,8 +1039,9 @@
         },
     });
 
-    Object.assign(panels, { words: WORDS, sum, short, skyline, spark, heat, road, goal, shelf, bottle, ring, linked, falls, table, lineChart, donut, whenSeen });
+    Object.assign(panels, { words: WORDS, sum, short, skyline, spark, heat, road, goal, shelf, bottle, pour, ring, linked, falls, table, whenSeen, lineChart, donut });
 
     onStart('[data-k-spark]', (host) => spark(host, { kind: host.dataset.kKind, colour: host.dataset.kColour })(JSON.parse(host.dataset.kSpark)));
+    onStart('[data-k-bottle]', (host) => pour(host));
     onStart('[data-k-road]', (host) => { host.kRoad = road(host); });
 })();
