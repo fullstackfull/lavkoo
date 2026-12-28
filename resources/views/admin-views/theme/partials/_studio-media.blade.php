@@ -8,7 +8,7 @@
     <div class="tb-dialog ts-media" role="dialog" aria-modal="true" aria-labelledby="ts-media-title">
         <div class="tb-dialog__head">
             <span class="tb-dialog__title" id="ts-media-title" data-film="{{ translate('choose_a_film') }}" data-picture-title="{{ translate('choose_an_image') }}">{{ translate('choose_an_image') }}</span>
-            <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><i class="fi fi-rr-cross-small"></i></button>
+            <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><x-k.icon name="close" :size="16" /></button>
         </div>
         <div class="ts-media__tools">
             <input type="search" class="tb-input" id="ts-media-search" data-for-pictures="{{ translate('search_pictures_by_description') }}" data-for-films="{{ translate('search_films_by_description') }}" placeholder="{{ translate('search_pictures_by_description') }}" aria-label="{{ translate('search_pictures_by_description') }}">
@@ -17,7 +17,7 @@
                 <button type="button" data-shelf="ready" aria-pressed="false">{{ translate('demonstration_pictures') }}</button>
             </div>
             @if($editable)
-                <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-media-add"><i class="fi fi-rr-upload"></i>{{ translate('upload') }}</button>
+                <button type="button" class="tb-icon-btn tb-icon-btn--primary" id="ts-media-add"><x-k.icon name="upload" :size="16" />{{ translate('upload') }}</button>
                 <input type="file" data-picture="theme_picture" id="tb-file" accept="{{ $uploadAccept }}" multiple hidden>
                 <input type="file" data-picture="theme_film" id="ts-film-file" accept="{{ $filmGuide->accept() }}" hidden>
             @endif
@@ -65,7 +65,7 @@
                     @if($editable)
                         <div id="ts-media-ready" hidden>
                             <p class="tb-hint">{{ translate('made_for_this_theme_to_show_it_it_shows_no_real_product_replace_it_with_your_own_before_you_open') }}</p>
-                            <button type="button" class="tb-icon-btn" id="ts-media-adopt"><i class="fi fi-rr-copy-alt"></i>{{ translate('copy_to_my_pictures_to_crop_it') }}</button>
+                            <button type="button" class="tb-icon-btn" id="ts-media-adopt"><x-k.icon name="copy" :size="16" />{{ translate('copy_to_my_pictures_to_crop_it') }}</button>
                         </div>
                         <div id="ts-media-own">
                         <label for="ts-media-words" id="ts-media-words-label" data-film="{{ translate('what_the_film_shows') }}" data-picture-title="{{ translate('what_the_picture_shows') }}">{{ translate('what_the_picture_shows') }}</label>
@@ -74,10 +74,10 @@
                         <p class="tb-hint" id="ts-media-cropped" hidden>{{ translate('this_picture_was_cropped_from_another_one_that_is_still_kept') }}</p>
                         </div>
                         <div class="ts-media__actions">
-                            <button type="button" class="tb-icon-btn" id="ts-media-original" hidden><i class="fi fi-rr-undo"></i>{{ translate('go_back_to_the_original_picture') }}</button>
-                            <button type="button" class="tb-icon-btn" id="ts-media-crop"><i class="fi fi-rr-scissors"></i>{{ translate('crop') }}</button>
+                            <button type="button" class="tb-icon-btn" id="ts-media-original" hidden><x-k.icon name="undo" :size="16" />{{ translate('go_back_to_the_original_picture') }}</button>
+                            <button type="button" class="tb-icon-btn" id="ts-media-crop"><x-k.icon name="crop" :size="16" />{{ translate('crop') }}</button>
                             <button type="button" class="tb-icon-btn" id="ts-media-exchange" hidden>{{ translate('replace_everywhere_in_this_draft') }}</button>
-                            <button type="button" class="tb-icon-btn tb-icon-btn--danger" id="ts-media-remove"><i class="fi fi-rr-trash"></i>{{ translate('delete') }}</button>
+                            <button type="button" class="tb-icon-btn tb-icon-btn--danger" id="ts-media-remove"><x-k.icon name="trash" :size="16" />{{ translate('delete') }}</button>
                         </div>
                     @endif
                 </div>

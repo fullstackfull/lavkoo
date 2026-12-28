@@ -35,39 +35,38 @@
             \App\Models\BnplAttemptOperation::FAILED => ['danger', translate('failed')],
         ];
     @endphp
-    <div class="card" id="pay-later">
-        <div class="card-body">
-            <div class="d-flex gap-2 align-items-center justify-content-between mb-3">
-                <h4 class="fs-14 fw-bold mb-0">{{ translate('buy_now_pay_later') }} · {{ $promise->provider }}</h4>
+    <section class="k-order__promise" id="pay-later" aria-labelledby="k-promise-title">
+            <header>
+                <h2 class="k-order__title" id="k-promise-title">{{ translate('buy_now_pay_later') }} <small dir="auto">{{ $promise->provider }}</small></h2>
                 <x-k.badge :tone="$promiseTone">{{ $promiseState }}</x-k.badge>
-            </div>
+            </header>
 
             @if ($noMoneyFor)
-                <div class="alert alert-danger fs-12">{{ $noMoneyFor }}</div>
+                <p class="k-order__bad" role="alert">{{ $noMoneyFor }}</p>
             @endif
 
-            <div class="d-grid gap-2 fs-12 mb-3">
+            <div class="k-order__promises">
                 @foreach ($figures as $name => $amount)
-                    <div class="d-flex gap-3 align-items-center overflow-wrap-anywhere">
+                    <div class="k-order__promised">
                         <span class="w-120 flex-shrink-0">{{ $name }}</span>
                         <span>:</span>
                         <span class="fw-semibold">{{ $amount }} {{ $promiseCurrency }}</span>
                     </div>
                 @endforeach
                 @if ($promise->expires_at && $paidLater->hasSomethingToGiveUp())
-                    <div class="d-flex gap-3 align-items-center overflow-wrap-anywhere">
+                    <div class="k-order__promised">
                         <span class="w-120 flex-shrink-0">{{ translate('valid_until') }}</span>
                         <span>:</span>
                         <span class="fw-semibold">{{ $promise->expires_at->format('d M, Y h:i A') }}</span>
                     </div>
                 @endif
                 @if ($paidLater->othersOfTheSamePromise()->isNotEmpty())
-                    <div class="d-flex gap-3 align-items-center overflow-wrap-anywhere">
+                    <div class="k-order__promised">
                         <span class="w-120 flex-shrink-0">{{ translate('other_orders_this_payment_covers') }}</span>
                         <span>:</span>
                         <span class="fw-semibold">
                             @foreach ($paidLater->othersOfTheSamePromise() as $sharing)
-                                <a href="{{ route('admin.orders.details', ['id' => $sharing->id]) }}">#{{ $sharing->id }}</a>
+                                <a href="{{ route('admin.orders.details', ['id' => $sharing->id]) }}" class="k-num">{{ $sharing->id }}</a>
                             @endforeach
                         </span>
                     </div>
@@ -75,17 +74,17 @@
             </div>
 
             @if ($promise->operations->isNotEmpty())
-                <ul class="list-unstyled fs-12 d-flex flex-column gap-2 mb-3">
+                <ul class="k-order__done">
                     @foreach ($promise->operations->sortBy('id') as $operation)
-                        <li class="d-flex gap-2 align-items-center justify-content-between p-2 bg-section rounded">
+                        <li>
                             <span>
                                 {{ $operationNames[$operation->operation] }}
                                 @if ($operation->operation !== \App\Enums\Bnpl\Operation::Cancel->value)
                                     {{ $operation->amount }} {{ $operation->currency }}
                                 @endif
-                                <span class="text-muted d-block">
-                                    {{ $operation->created_at?->format('d M, Y h:i A') }}{{ $operation->last_error_code ? ' · ' . $operation->last_error_code : '' }}
-                                </span>
+                                <small>
+                                    {{ $operation->created_at?->format('d M, Y h:i A') }}{{ $operation->last_error_code ? ' – ' . $operation->last_error_code : '' }}
+                                </small>
                             </span>
                             <x-k.badge :tone="$answers[$operation->state][0]">{{ $answers[$operation->state][1] }}</x-k.badge>
                         </li>
@@ -94,34 +93,34 @@
             @endif
 
             @if ($paidLater->mayBeCaptured())
-                <form method="POST" action="{{ route('admin.orders.pay-later.capture', ['id' => $order['id']]) }}" class="mb-2">
+                <form method="POST" action="{{ route('admin.orders.pay-later.capture', ['id' => $order['id']]) }}">
                     @csrf
                     <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
-                    <div class="input-group input-group-sm mb-1">
+                    <div class="k-unit">
                         <input class="form-control" type="number" name="amount" required aria-label="{{ translate('amount') }}"
                                step="{{ $paidLater->smallestAmount() }}" min="{{ $paidLater->smallestAmount() }}"
                                max="{{ $promise->capturableRemainder() }}" value="{{ $payLaterDesk->amountToCapture($paidLater) }}">
-                        <span class="input-group-text">{{ $promiseCurrency }}</span>
+                        <span class="k-unit__of">{{ $promiseCurrency }}</span>
                     </div>
                     <x-k.step-up id="pay-later-capture" />
-                    <button class="btn btn-primary btn-sm w-100" type="submit">{{ translate('capture_this_amount') }}</button>
+                    <button class="k-btn k-btn--primary k-btn--block" type="submit">{{ translate('capture_this_amount') }}</button>
                 </form>
             @endif
 
             @if ($paidLater->mayBeRefunded())
-                <form method="POST" action="{{ route('admin.orders.pay-later.refund', ['id' => $order['id']]) }}" class="mb-2"
+                <form method="POST" action="{{ route('admin.orders.pay-later.refund', ['id' => $order['id']]) }}"
                       onsubmit="return confirm(@js(translate('Are_you_sure')))">
                     @csrf
                     <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
-                    <div class="input-group input-group-sm mb-1">
+                    <div class="k-unit">
                         <input class="form-control" type="number" name="amount" required aria-label="{{ translate('amount') }}"
                                step="{{ $paidLater->smallestAmount() }}" min="{{ $paidLater->smallestAmount() }}"
                                max="{{ $promise->refundableRemainder() }}">
-                        <span class="input-group-text">{{ $promiseCurrency }}</span>
+                        <span class="k-unit__of">{{ $promiseCurrency }}</span>
                     </div>
-                    <input class="form-control form-control-sm mb-1" name="reason" maxlength="255" placeholder="{{ translate('Refund_reason') }}">
+                    <input class="form-control" name="reason" maxlength="255" placeholder="{{ translate('Refund_reason') }}">
                     <x-k.step-up id="pay-later-refund" :asks="app(\App\Services\Approvals\RefundApproval::class)->aPayLaterRefundMayWait($promise)" />
-                    <button class="btn btn-outline-danger btn-sm w-100" type="submit">{{ translate('refund') }}</button>
+                    <button class="k-btn k-btn--danger k-btn--block" type="submit">{{ translate('refund') }}</button>
                 </form>
             @endif
 
@@ -131,9 +130,8 @@
                     @csrf
                     <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                     <x-k.step-up id="pay-later-cancel" />
-                    <button class="btn btn-outline-danger btn-sm w-100" type="submit">{{ translate('cancel_this_payment_at_the_provider') }}</button>
+                    <button class="k-btn k-btn--danger k-btn--block" type="submit">{{ translate('cancel_this_payment_at_the_provider') }}</button>
                 </form>
             @endif
-        </div>
-    </div>
+    </section>
 @endif

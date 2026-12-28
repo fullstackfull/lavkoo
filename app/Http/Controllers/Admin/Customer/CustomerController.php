@@ -18,6 +18,12 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use App\Traits\PaginatorTrait;
 use App\Services\CustomerAccountDeletionService;
+use App\Services\Customer\CustomerAtAGlance;
+use App\Services\Customer\CustomersByTheirOrders;
+use App\Services\Customer\OrdersOnALine;
+use App\Services\Customer\WhatACustomerBought;
+use App\Services\Customer\WhatACustomerHolds;
+use App\Services\Customer\WhatACustomerSaid;
 use App\Services\CustomerService;
 use Illuminate\Http\JsonResponse;
 use App\Traits\EmailTemplateTrait;
@@ -38,6 +44,9 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use App\Repositories\ShippingAddressRepository;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Illuminate\Support\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Session;
 use App\Http\Requests\Admin\CustomerUpdateSettingsRequest;
 use App\Contracts\Repositories\CurrencyRepositoryInterface;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
@@ -93,6 +102,7 @@ class CustomerController extends BaseController
             'is_active' => $request['is_active'] ?? null,
             'order_date' => $request['order_date'],
             'sort_by' => $request['sort_by'] ?? null,
+            'buys' => $this->scalarOrNull($request->get('buys')),
             'avoid_walking_customer' => 1,
         ];
         $takeItem = $this->scalarOrNull($request->get('choose_first'));
@@ -123,10 +133,28 @@ class CustomerController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault(),
             appends: $request->all(),
         );
-        $totalCustomers = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total();
+        $howManyBuy = CustomersByTheirOrders::count();
+
         return view('admin-views.customer.list', [
             'customers' => $customers,
-            'totalCustomers' => $totalCustomers,
+            'totalCustomers' => $howManyBuy['all'],
+            'howManyBuy' => $howManyBuy,
+        ]);
+    }
+
+    /** The customer as they are read beside their list. */
+    public function getQuickView(string|int $id, CustomerAtAGlance $glance): JsonResponse
+    {
+        $customer = $this->customerRepo->getFirstWhere(params: ['id' => $id], relations: CustomerAtAGlance::RELATIONS);
+        abort_if(boolean: is_null($customer), code: 404);
+
+        $name = trim($customer['f_name'] . ' ' . $customer['l_name']);
+
+        return response()->json([
+            'title' => $name,
+            'name' => $name,
+            'href' => route('admin.customer.view', ['user_id' => $customer['id']]),
+            'view' => view('admin-views.customer.partials._glance', $glance->of(customer: $customer))->render(),
         ]);
     }
 
@@ -217,11 +245,16 @@ class CustomerController extends BaseController
         ]);
     }
 
-    public function getView(Request $request, $id): View|RedirectResponse
+    public function getView(Request $request, WhatACustomerHolds $holds, $id): View|RedirectResponse
     {
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $id], relations: ['addresses' => static fn ($query) => $query->where('is_guest', 0)]);
         if (isset($customer)) {
-            $orders = $this->orderRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: $this->searchValue($request), filters: ['customer_id' => $id, 'is_guest' => '0'], dataLimit: 'all');
+            // The figures and the drawing are of everything this customer ordered; what is searched for narrows the list under them only.
+            $orders = $this->orderRepo->getListWhere(orderBy: ['id' => 'desc'], filters: ['customer_id' => $id, 'is_guest' => '0'], dataLimit: 'all');
+            $bought = WhatACustomerBought::of(orders: $orders);
+            $line = OrdersOnALine::of(orders: $orders, fromRightToLeft: Session::get('direction') === 'rtl');
+            $said = WhatACustomerSaid::of(customer: $customer);
+            $held = $holds->of(customer: $customer);
             $orderStatusArray = [
                 'total_order' => 0,
                 'ongoing' => 0,
@@ -247,31 +280,37 @@ class CustomerController extends BaseController
             $from = $request['from'];
             $to = $request['to'];
             $orderStatus = $request['order_current_status'] ?? [];
-            $filterWhereIn['order_status'] = $orderStatus;
 
-            $orders = $this->orderRepo->getListWhereIn(
-                orderBy: ['id' => 'desc'],
-                searchValue: $this->searchValue($request),
-                filters: ['customer_id' => $id, 'is_guest' => '0',  'from' => $request['from'], 'to' => $request['to'],'date_type' => $dateType],
-                whereIn: $filterWhereIn,
-                relations: ['details', 'customer', 'seller.shop'],
-                dataLimit: PagedList::sizeOrTheShopsDefault());
+            $orders = $this->askedOrdersOf(request: $request, customerId: $id, dataLimit: PagedList::sizeOrTheShopsDefault());
             $addressCopies = $customer->addresses->mapWithKeys(static fn (ShippingAddress $address): array => [$address->id => AddressSnapshot::build($address)])->all();
             $incompleteAddressIds = $customer->addresses
                 ->filter(fn (ShippingAddress $address): bool => $this->addressGuard->problems(address: $address, channel: AddressChannel::Panel) !== [])
                 ->pluck('id')
                 ->all();
 
-            return view('admin-views.customer.customer-view', compact('customer', 'orders', 'orderStatusArray', 'orderStatus', 'filter', 'dateType', 'from', 'to', 'addressCopies', 'incompleteAddressIds'));
+            return view('admin-views.customer.customer-view', compact('customer', 'orders', 'orderStatusArray', 'orderStatus', 'filter', 'dateType', 'from', 'to', 'addressCopies', 'incompleteAddressIds', 'bought', 'line', 'said', 'held'));
         }
         ToastMagic::error(translate('Customer_not_found!'));
         return back();
     }
 
+    /** The orders under the portrait of a customer, narrowed to what was asked for. The file that is taken along holds the same rows. */
+    private function askedOrdersOf(Request $request, int|string $customerId, int|string $dataLimit): Collection|LengthAwarePaginator
+    {
+        return $this->orderRepo->getListWhereIn(
+            orderBy: ['id' => 'desc'],
+            searchValue: $this->searchValue($request),
+            filters: ['customer_id' => $customerId, 'is_guest' => '0', 'from' => $request['from'], 'to' => $request['to'], 'date_type' => $request['date_type']],
+            whereIn: ['order_status' => $request['order_current_status'] ?? []],
+            relations: ['details', 'customer', 'seller.shop'],
+            dataLimit: $dataLimit,
+        );
+    }
+
     public function exportOrderList(Request $request, $id): BinaryFileResponse
     {
         $customer = $this->customerRepo->getFirstWhere(params: ['id' => $id]);
-        $orders = $this->orderRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: $this->searchValue($request), filters: ['customer_id' => $id, 'is_guest' => '0'], dataLimit: 'all');
+        $orders = $this->askedOrdersOf(request: $request, customerId: $id, dataLimit: 'all');
         $data = [
             'customer' => $customer,
             'searchValue' => $request->get('searchValue'),
@@ -397,6 +436,7 @@ class CustomerController extends BaseController
             // read, which is what this export wants -- it has nowhere to put a refusal.
             'order_date' => $request['order_date'],
             'sort_by' => $request['sort_by'] ?? null,
+            'buys' => $this->scalarOrNull($request->get('buys')),
             'avoid_walking_customer' => 1,
         ];
         $takeItem = $this->scalarOrNull($request->get('choose_first'));

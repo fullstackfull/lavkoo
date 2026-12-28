@@ -6,6 +6,7 @@ use App\Models\ShippingAddress;
 use App\Models\User;
 use App\Services\Address\AddressSchema;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 use Illuminate\Support\Facades\View;
 
 /**
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\View;
  */
 class PanelUnmigratedStoreTest extends PanelAddressTestCase
 {
+    use BuildsWhatACustomerSaidAndHolds;
+
     protected function buildAddressSchema(): void
     {
         $this->resetAddressTestDatabase();
@@ -89,6 +92,7 @@ class PanelUnmigratedStoreTest extends PanelAddressTestCase
 
     public function test_the_customer_page_lists_the_old_addresses(): void
     {
+        $this->buildWhatACustomerSaidAndHolds();
         $customerId = User::unguarded(static fn () => User::create(['f_name' => 'Sara', 'l_name' => 'Alharbi', 'email' => 'sara@example.test', 'phone' => '0551234567']))->id;
         $this->makeLegacyAddress($customerId);
 

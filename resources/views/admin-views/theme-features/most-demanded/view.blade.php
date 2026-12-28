@@ -3,213 +3,83 @@
 @section('title', translate('most_demanded'))
 
 @section('content')
-<div class="content container-fluid">
-    <div class="mb-3">
-        <h1 class="h1 mb-0 text-capitalize d-flex gap-2">
-            {{ translate('most_demanded') }}
-        </h1>
-    </div>
+    @php $asked = requestString('searchValue'); @endphp
+    <x-k.area name="windows" script />
+    <div class="content container-fluid k-banners">
+        <x-k.page-header :title="translate('most_demanded')" :subtitle="translate('only_one_product_is_shown_at_a_time')">
+            <x-slot:actions><x-k.button variant="primary" icon="plus" data-k-make>{{ translate('choose_a_product') }}</x-k.button></x-slot:actions>
+        </x-k.page-header>
 
-    <div class="k-desk">
-        <div class="k-desk__make">
-            <div class="row mb-3">
-                <div class="col-md-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <form action="{{route('admin.most-demanded.store') }}" method="post" class="text-start" enctype="multipart/form-data">
-                                @csrf
-                                <div class="row g-4">
-                                    <div class="col-lg-6">
-                                        <div class="h-100">
-                                            <label for="name" class="form-label">{{ translate('products') }}</label>
-                                            <select
-                                                class="custom-select"
-                                                name="product_id">
-                                                <option value="" disabled selected>
-                                                    {{ translate('select_Product') }}
-                                                </option>
-                                                @foreach ($products as $key => $product)
-                                                    <option value="{{ $product->id }}">
-                                                        {{ $product['name']}}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-6">
-                                        <div class="d-flex flex-column gap-30 bg-section rounded-8 p-20 w-100 h-100">
-                                            <div>
-                                                <label for="banner-image" class="form-label fw-semibold mb-1 d-flex align-items-center justify-content-center gap-1">
-                                                    {{ translate('banner') }}
-                                                </label>
-                                            </div>
-                                            <div class="upload-file">
-                                                <input type="file" data-picture="most_demanded" name="image" id="banner-image" class="upload-file__input single_file_input"
-                                                    accept=".webp, .jpg, .png, .jpeg, .gif">
-                                                <label
-                                                    class="upload-file__wrapper ratio-4-1">
-                                                    <div class="upload-file-textbox text-center">
-                                                        <img width="34" height="34" class="svg" src="{{dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg')}}" alt="image upload">
-                                                        <h6 class="mt-1 fw-medium lh-base text-center">
-                                                            <span class="text-info">{{ translate('Click to upload') }}</span>
-                                                            <br>
-                                                            {{ translate('or drag and drop') }}
-                                                        </h6>
-                                                    </div>
-                                                    <img class="upload-file-img" loading="lazy" src="" data-default-src="" alt="">
-                                                </label>
-                                                <div class="overlay">
-                                                    <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-                                                        <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                                                            <i class="fi fi-sr-eye"></i>
-                                                        </button>
-                                                        <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                                                            <i class="fi fi-rr-camera"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <x-media-guide for="most_demanded" />
-                                        </div>
-                                    </div>
-                                </div>
+        <x-k.maker :open="$mostDemandedProducts->total() === 0 && $asked === ''">
+            <x-k.bench>
+                <form action="{{route('admin.most-demanded.store') }}" method="post" enctype="multipart/form-data" class="k-pane k-sheet">
+                    @csrf
+                    @include('admin-views.theme-features.most-demanded.partials._fields', ['mostDemandedProduct' => null])
+                    <x-k.save :making="true">
+                        <button type="reset" id="reset" class="btn btn-secondary px-4">{{ translate('reset') }}</button>
+                        <button type="submit" class="btn btn-primary px-4">{{ translate('submit') }}</button>
+                    </x-k.save>
+                </form>
+                <x-slot:side>@include('admin-views.theme-features.most-demanded.partials._seen', ['mostDemandedProduct' => null, 'picture' => null])</x-slot:side>
+            </x-k.bench>
+        </x-k.maker>
 
-                                <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
-                                    <button type="reset" id="reset" class="btn btn-secondary px-4">{{ translate('reset') }}</button>
-                                    <button type="submit" class="btn btn-primary px-4">{{ translate('submit') }}</button>
-                                </div>
-                            </form>
-                        </div>
+        <x-k.data-view :title="translate('the_products_that_were_chosen')" :count="$mostDemandedProducts->total()" :searchable="false">
+            <x-slot:actions>
+                <form action="{{route('admin.most-demanded.index') }}" method="GET" role="search">
+                    <div class="k-search">
+                        <x-k.icon name="search" :size="15" />
+                        <input id="datatableSearch_" type="search" name="searchValue" class="k-input" value="{{ $asked }}" placeholder="{{ translate('search_by_product_name') }}" aria-label="{{ translate('search_by_product_name') }}">
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="k-desk__list">
-            <div class="card">
-                <div class="card-body d-flex flex-column gap-20">
-                    <div class="d-flex justify-content-between align-items-center gap-20 flex-wrap">
-                        <h3 class="mb-0">
-                            {{ translate('most_demanded_table') }}
-                            <span class="badge text-dark bg-body-secondary fw-semibold rounded-50">{{ $mostDemandedProducts->total() }}</span>
-                        </h3>
-                        <div class="d-flex flex-wrap gap-3 align-items-center justify-content-sm-end flex-grow-1">
-                            <div class="flex-grow-1 max-w-300 min-w-100-mobile">
-                                <form action="{{route('admin.most-demanded.index') }}" method="GET">
-                                    <div class="input-group">
-                                        <input id="datatableSearch_" type="search" name="searchValue"
-                                                       class="form-control" value="{{ requestString('searchValue') }}"
-                                                       placeholder="{{ translate('search_by_product_name') }}"
-                                                       aria-label="{{ translate('search_orders') }}">
-                                        <div class="input-group-append search-submit">
-                                            <button type="submit">
-                                                <i class="fi fi-rr-search"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </form>
+                </form>
+            </x-slot:actions>
+            @if (count($mostDemandedProducts) > 0)
+                <div class="k-alcoves">
+                    @foreach ($mostDemandedProducts as $key => $mostDemanded)
+                        @php $picture = getStorageImages(path: $mostDemanded->banner_full_url, type: 'backend-banner'); @endphp
+                        <article id="data-{{ $mostDemanded->id }}" @class(['k-alcove', 'k-pane k-night is-shown' => $mostDemanded['status'] == 1])>
+                            <div class="k-alcove__arch">
+                                @if (isset($mostDemanded->product->name))
+                                    <img src="{{ getStorageImages(path: $mostDemanded->product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
+                                @else
+                                    <x-k.icon name="image" :size="26" />
+                                @endif
                             </div>
-                        </div>
-                    </div>
-                    @if(count($mostDemandedProducts)>0)
-                    <div class="k-table-wrap">
-                        <table id="columnSearchDatatable"
-                            class="k-table">
-                            <thead>
-                            <tr>
-                                <th class="pl-xl-5">{{ translate('SL') }}</th>
-                                <th>{{ translate('banner') }}</th>
-                                <th>{{ translate('product') }}</th>
-                                <th class="text-center">{{ translate('published') }}</th>
-                                <th class="text-center">{{ translate('action') }}</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach($mostDemandedProducts as $key=>$mostDemanded)
-                                <tr id="data-{{ $mostDemanded->id}}">
-                                    <td class="pl-xl-5">{{ $mostDemandedProducts->firstItem()+ $key}}</td>
-                                    <td>
-                                        <img class="ratio-4:1" width="80" alt=""
-                                             src="{{ getStorageImages(path:$mostDemanded->banner_full_url,type: 'backend-banner')}}">
-                                    </td>
-                                    <td>
-                                        @if(isset($mostDemanded->product->name))
-                                            {{ $mostDemanded->product->name }}
-                                        @else
-                                            {{ translate('no_product_found') }}
-                                        @endif
-                                    </td>
-                                    <td>
-                                            <div class="d-flex justify-content-center align-items-center">
-                                                @if(isset($mostDemanded->product->status ) && $mostDemanded->product->status == 1)
-                                            <form action="{{route('admin.most-demanded.status-update') }}" method="post" id="most-demanded{{ $mostDemanded['id']}}-form"
-                                                  class="most-demanded-status-form">
-                                                @csrf
-                                                <input type="hidden" name="id" value="{{ $mostDemanded['id']}}">
-                                                <label class="switcher mx-auto" for="most-demanded{{ $mostDemanded['id']}}">
-                                                    <input
-                                                        class="switcher_input custom-modal-plugin"
-                                                        type="checkbox" value="1" name="status"
-                                                        id="most-demanded{{ $mostDemanded['id'] }}"
-                                                        {{ $mostDemanded['status'] == 1 ? 'checked' : '' }}
-                                                        data-modal-type="input-change-form"
-                                                        data-modal-form="#most-demanded{{ $mostDemanded['id']}}-form"
-                                                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/most-demanded-on.png') }}"
-                                                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/most-demanded-off.png') }}"
-                                                        data-on-title="{{ translate('Want_to_Turn_ON_Most_Demanded_Product_Status') }}"
-                                                        data-off-title="{{ translate('Want_to_Turn_OFF_Most_Demanded_Product_Status') }}"
-                                                        data-on-message="<p>{{ translate('if_enabled_this_most_demanded_product_will_be_available_on_the_website_and_customer_app') }}</p>"
-                                                        data-off-message="<p>{{ translate('if_disabled_this_most_demanded_product_will_be_hidden_from_the_website_and_customer_app') }}</p>"
-                                                        data-on-button-text="{{ translate('turn_on') }}"
-                                                        data-off-button-text="{{ translate('turn_off') }}">
-                                                    <span class="switcher_control"></span>
-                                                </label>
-                                            </form>
-                                            @else
-                                            <label class="switcher">
-                                                <input type="checkbox" class="switcher_input status" name="status" id="{{ $mostDemanded->id}}" disabled>
-                                                <span class="switcher_control"></span>
-                                            </label>
-                                            @endif
-                                            </div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex gap-10 justify-content-center">
-                                            <a class="btn btn-outline-primary icon-btn cursor-pointer edit"
-                                            title="{{ translate('edit') }}"
-                                            href="{{route('admin.most-demanded.edit',[$mostDemanded['id']]) }}">
-                                                <i class="fi fi-rr-pencil"></i>
-                                            </a>
-                                            <a class="btn btn-outline-danger icon-btn cursor-pointer most-demanded-product-delete-button"
-                                            title="{{ translate('delete') }}"
-                                               data-warning-text ="{{ translate('are_you_sure_delete_this_most_demanded_product') }}"
-                                               data-text ="{{ translate('you_will_not_be_able_to_revert_this') }}"
-                                            id="{{ $mostDemanded['id'] }}">
-                                                <i class="fi fi-rr-trash"></i>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                <div class="table-responsive mt-4">
-                    <div class="px-4 d-flex justify-content-lg-end">
-                        {{ $mostDemandedProducts->links() }}
-                    </div>
+                            <div class="k-alcove__shelf">
+                                <img src="{{ $picture }}" alt="{{ translate('banner') }}" loading="lazy">
+                                <h3 class="k-alcove__name" dir="auto">
+                                    @if (isset($mostDemanded->product->name))
+                                        {{ $mostDemanded->product->name }}
+                                    @else
+                                        {{ translate('no_product_found') }}
+                                    @endif
+                                </h3>
+                                <div class="k-alcove__ways">
+                                    @include('admin-views.theme-features.most-demanded.partials._switch')
+                                    <span>{{ $mostDemanded['status'] == 1 ? translate('customers_see_it_now') : translate('hidden') }}</span>
+                                    <a class="k-round k-round--sm edit" title="{{ translate('edit') }}" aria-label="{{ translate('edit') }}" href="{{ route('admin.most-demanded.edit', [$mostDemanded['id']]) }}"><x-k.icon name="edit" :size="16" /></a>
+                                    <button type="button" class="k-round k-round--sm most-demanded-product-delete-button" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}"
+                                            data-warning-text="{{ translate('are_you_sure_delete_this_most_demanded_product') }}"
+                                            data-text="{{ translate('you_will_not_be_able_to_revert_this') }}"
+                                            id="{{ $mostDemanded['id'] }}"><x-k.icon name="trash" :size="16" /></button>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
                 </div>
-                @endif
-                @if(count($mostDemandedProducts)==0)
-                    @include('layouts.admin.partials._empty-state',['text'=>'no_data_found'],['image'=>'default'])
-                @endif
-                </div>
-            </div>
-        </div>
+            @endif
+            @if (count($mostDemandedProducts) == 0)
+                <x-k.empty :scene="$asked !== '' ? 'search_none' : 'shelf'" :title="translate('no_data_found')">
+                    @if ($asked !== '')
+                        <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('admin.most-demanded.index') }}">{{ translate('show_all') }}</a></x-slot:action>
+                    @endif
+                </x-k.empty>
+            @endif
+            <x-slot:pager><div>{{ $mostDemandedProducts->links() }}</div></x-slot:pager>
+        </x-k.data-view>
     </div>
-</div>
 
-<span id="route-admin-most-demanded-delete" data-url="{{ route('admin.most-demanded.delete') }}"></span>
+    <span id="route-admin-most-demanded-delete" data-url="{{ route('admin.most-demanded.delete') }}"></span>
 @endsection
 
 @push('script')

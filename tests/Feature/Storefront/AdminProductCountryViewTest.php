@@ -3,6 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\Product;
+use App\Services\Catalog\ProductShelf;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -79,6 +80,7 @@ class AdminProductCountryViewTest extends TestCase
         return view('admin-views.product.list', [
             'products' => $products, 'sellers' => collect(), 'brands' => collect(), 'categories' => collect(),
             'subCategories' => collect(), 'subSubCategories' => collect(), 'filters' => [], 'type' => $type, 'productWiseTax' => false,
+            'shelf' => array_fill_keys(ProductShelf::ALL, 0), 'requests' => [],
         ])->render();
     }
 
@@ -265,7 +267,11 @@ class AdminProductCountryViewTest extends TestCase
         $this->seedProducts();
         request()->merge(['filter_storefront_countries' => ['KW']]);
 
-        $this->assertStringNotContainsString('filter_storefront_countries', $this->renderList());
+        $list = $this->renderList();
+
+        $this->assertStringNotContainsString('name="filter_storefront_countries[]"', $list, 'no box to tick');
+        $this->assertStringNotContainsString('id="storefrontCountry', $list);
+        $this->assertStringNotContainsString('KW · KWD', $list, 'and no word that the list is narrowed by it');
     }
 
     public function test_the_words_the_admin_reads_are_in_the_language_files(): void

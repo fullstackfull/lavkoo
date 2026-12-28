@@ -95,7 +95,7 @@
         ],
         "tables": 1,
         "fields": 21,
-        "old look": 37,
+        "old look": 34,
         "state": "waits"
     },
     "resources/views/admin-views/vendor/view/product.blade.php": {
@@ -119,8 +119,8 @@
         "address": "/admin/vendors/view/1/review",
         "seen by": "the head office",
         "windows": [
-            "review-update-for-{{ $review['id'] }}",
-            "review-view-for-{{ $review['id'] }}"
+            "'review-view-for-' . $review['id']",
+            "review-update-for-{{ $review['id'] }}"
         ],
         "forms": [
             "admin.reviews.add-review-reply",
@@ -130,7 +130,7 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 27,
+        "old look": 22,
         "state": "waits"
     },
     "resources/views/admin-views/vendor/view/setting.blade.php": {
@@ -196,7 +196,7 @@
         ],
         "tables": 1,
         "fields": 2,
-        "old look": 1,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/vendor/withdraw-view.blade.php": {

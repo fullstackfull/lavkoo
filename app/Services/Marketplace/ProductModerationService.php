@@ -109,6 +109,7 @@ class ProductModerationService
                 Product::where('id', $product->id)->update($updates);
             }
 
+            $moderator = auth('admin')->user();
             $event = ProductModerationEvent::create([
                 'product_id' => $product->id,
                 'action' => $action,
@@ -116,6 +117,9 @@ class ProductModerationService
                 'note' => $note,
                 'previous_request_status' => $previous,
                 'new_request_status' => $newRequestStatus ?? $previous,
+                'moderator_type' => $moderator ? 'admin' : null,
+                'moderator_id' => $moderator?->id,
+                'moderator_name' => $moderator?->name,
             ]);
 
             $this->audit->record(

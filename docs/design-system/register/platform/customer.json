@@ -23,20 +23,23 @@
         ],
         "forms": [
             "admin.customer.profile-update",
-            "admin.customer.view",
-            "to its own address"
+            "admin.customer.view"
         ],
         "tables": 1,
-        "fields": 15,
+        "fields": 7,
         "uploads": 1,
-        "old look": 40,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A portrait beside a line of time: a circle for every order as large as its sum; two vessels of the wallet and the points, the addresses as parcel labels, what the customer told the shop, and the orders with quick view, filters and export."
     },
     "resources/views/admin-views/customer/list.blade.php": {
         "name": "Customer List",
         "kind": "page",
         "address": "/admin/customer/list",
         "seen by": "the head office",
+        "windows": [
+            "offcanvasCustomersFilter"
+        ],
         "forms": [
             "admin.customer.delete",
             "admin.customer.status-update",
@@ -44,8 +47,9 @@
         ],
         "tables": 1,
         "fields": 8,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The customers as a garden: forty-four plants for everybody, seeds that never bought, sprouts, flowers and bent ones, each a filter; every row has the line of its last half year, the file is read beside it."
     },
     "resources/views/admin-views/customer/loyalty/report.blade.php": {
         "name": "Customer Loyalty Point Report",
@@ -59,6 +63,13 @@
         "fields": 3,
         "old look": 9,
         "state": "waits"
+    },
+    "resources/views/admin-views/customer/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "Read beside the list: face, line of the half year, sums in each money, last orders, what they hold, open tickets."
     },
     "resources/views/admin-views/customer/subscriber-list.blade.php": {
         "name": "Subscriber list",
@@ -121,7 +132,7 @@
         ],
         "tables": 1,
         "fields": 13,
-        "old look": 9,
+        "old look": 8,
         "state": "waits"
     }
 }

@@ -13,58 +13,50 @@
                 default => 'info',
             };
         @endphp
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex gap-2 align-items-center justify-content-between mb-3">
-                    <h4 class="fs-14 fw-bold mb-0">{{ translate('provider_fulfillments') }}</h4>
-                    <x-k.badge :tone="$summaryTone">{{ translate('fulfillment_summary_' . $fulfillmentSummary->status) }}</x-k.badge>
-                </div>
-
-                @if ($fulfillmentSummary->mixed)
-                    <p class="fs-12 text-muted mb-3">{{ translate('mixed_provider_order_admin_hint') }}</p>
-                @endif
-                @if ($fulfillmentSummary->deliveryBlockedReason && $order['order_status'] !== 'delivered')
-                    <p class="fs-12 text-danger mb-3">{{ translate($fulfillmentSummary->deliveryBlockedReason) }}</p>
-                @endif
-
-                <div class="d-flex flex-column gap-3">
-                    @foreach ($fulfillmentSummary->fulfillments as $providerFulfillment)
-                        <div class="p-2 bg-section rounded">
-                            <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                                <strong class="fs-12">
-                                    {{ config("fulfillment.providers.{$providerFulfillment->provider}.label", $providerFulfillment->provider) }}
-                                    · {{ $providerFulfillment->reference }}
-                                </strong>
-                                @include('admin-views.fulfillment.partials._status-badge', ['status' => $providerFulfillment->status])
-                            </div>
-                            @if ($providerFulfillment->hold_reason && $providerFulfillment->status === \App\Enums\Fulfillment\FulfillmentStatus::Held)
-                                <div class="fs-12 text-muted mt-1">{{ translate($providerFulfillment->hold_reason) }}</div>
-                            @endif
-                            <ul class="fs-12 mt-2 mb-0 ps-3">
-                                @foreach ($providerFulfillment->items as $fulfillmentItem)
-                                    <li>{{ $fulfillmentItem->name }} × {{ $fulfillmentItem->quantity }}</li>
-                                @endforeach
-                            </ul>
+        <section class="k-order__shipments" aria-labelledby="k-shipments-title">
+            <header>
+                <h2 class="k-order__title" id="k-shipments-title">{{ translate('provider_fulfillments') }}</h2>
+                <x-k.badge :tone="$summaryTone">{{ translate('fulfillment_summary_' . $fulfillmentSummary->status) }}</x-k.badge>
+            </header>
+            @if ($fulfillmentSummary->mixed)
+                <p class="k-note">{{ translate('mixed_provider_order_admin_hint') }}</p>
+            @endif
+            @if ($fulfillmentSummary->deliveryBlockedReason && $order['order_status'] !== 'delivered')
+                <p class="k-order__bad">{{ translate($fulfillmentSummary->deliveryBlockedReason) }}</p>
+            @endif
+            <ul>
+                @foreach ($fulfillmentSummary->fulfillments as $providerFulfillment)
+                    <li>
+                        <div class="k-order__shipment">
+                            <b dir="auto">{{ config("fulfillment.providers.{$providerFulfillment->provider}.label", $providerFulfillment->provider) }}</b>
+                            <bdi class="k-num">{{ $providerFulfillment->reference }}</bdi>
+                            @include('admin-views.fulfillment.partials._status-badge', ['status' => $providerFulfillment->status])
+                        </div>
+                        @if ($providerFulfillment->hold_reason && $providerFulfillment->status === \App\Enums\Fulfillment\FulfillmentStatus::Held)
+                            <p class="k-order__bad">{{ translate($providerFulfillment->hold_reason) }}</p>
+                        @endif
+                        <p>
+                            @foreach ($providerFulfillment->items as $fulfillmentItem)
+                                <span dir="auto">{{ $fulfillmentItem->name }}</span> <span class="k-num">× {{ $fulfillmentItem->quantity }}</span>@if (!$loop->last)<br>@endif
+                            @endforeach
+                        </p>
+                        <x-k.facts lines>
                             @if ($providerFulfillment->tracking_number)
-                                <div class="fs-12 mt-2">
-                                    {{ translate('tracking_number') }}:
-                                    @if ($providerFulfillment->tracking_url)
-                                        <a href="{{ $providerFulfillment->tracking_url }}" target="_blank" rel="noopener noreferrer">{{ $providerFulfillment->tracking_number }}</a>
-                                    @else
-                                        {{ $providerFulfillment->tracking_number }}
-                                    @endif
+                                <div>
+                                    <dt>{{ translate('tracking_number') }}</dt>
+                                    <dd dir="ltr">@if ($providerFulfillment->tracking_url)<a href="{{ $providerFulfillment->tracking_url }}" target="_blank" rel="noopener noreferrer">{{ $providerFulfillment->tracking_number }}</a>@else{{ $providerFulfillment->tracking_number }}@endif</dd>
                                 </div>
                             @endif
                             @if ($providerFulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)
-                                <div class="fs-12 mt-1">{{ translate('cash_to_collect') }}: {{ number_format((float) $providerFulfillment->cod_amount, $providerFulfillment->money_decimals) }} {{ $providerFulfillment->currency }}</div>
+                                <div><dt>{{ translate('cash_to_collect') }}</dt><dd class="k-num">{{ number_format((float) $providerFulfillment->cod_amount, $providerFulfillment->money_decimals) }} {{ $providerFulfillment->currency }}</dd></div>
                             @endif
-                            @if ($canManageFulfillments)
-                                <a class="fs-12 d-inline-block mt-2" href="{{ route('admin.fulfillment-providers.fulfillments.show', $providerFulfillment->id) }}">{{ translate('view_shipment_details') }}</a>
-                            @endif
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
+                        </x-k.facts>
+                        @if ($canManageFulfillments)
+                            <a href="{{ route('admin.fulfillment-providers.fulfillments.show', $providerFulfillment->id) }}">{{ translate('view_shipment_details') }}</a>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </section>
     @endif
 @endif

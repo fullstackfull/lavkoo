@@ -4,28 +4,35 @@
     A value is printed only where the change itself listed it as readable (`PanelChange`). Everything else on the form is named and its value is
     not here to print, because the rest of these forms is keys and passwords. A payout carries none of this and its line reads as it did.
 --}}
-@php($what = $req->payload ?? [])
-@php($said = static fn (mixed $value): mixed => is_bool($value) ? translate($value ? 'on' : 'off') : $value)
-@php($settings = array_map(static fn (array $setting): string => $said($setting['from']) . ' → ' . $said($setting['to']), array_column($what['settings'] ?? [], null, 'label')))
+@php
+    $what = $req->payload ?? [];
+    $said = static fn (mixed $value): mixed => is_bool($value) ? ($value ? translate('on') : translate('off')) : $value;
+@endphp
 @if (\App\Services\Approvals\GuardedAction::ofWorkflow($req->workflow))
-    <div class="text-muted mt-1">
-        @if ($asker)<div>{{ translate('asked_by') }}: <span class="text-body">{{ $asker }}</span></div>@endif
-        <div>{{ translate('reason') }}: <span class="text-body">{{ $req->request_note }}</span></div>
-        @if (!empty($what['about']))<div>{{ translate('who_or_what_it_changes') }}: <span class="text-body">{{ $what['about'] }}</span></div>@endif
-        @foreach (($what['shown'] ?? []) + $settings as $name => $value)
+    <blockquote class="k-deed__why"><p><bdi>{{ $req->request_note }}</bdi></p>@if ($asker)<cite>{{ translate('asked_by') }}: <b dir="auto">{{ $asker }}</b></cite>@endif</blockquote>
+    @if (!empty($what['settings']))
+        <dl class="k-deed__changes">
+            @foreach ($what['settings'] as $setting)
+                <div><dt>{{ translate($setting['label']) }}</dt><dd><s>{{ $said($setting['from']) }}</s><x-k.icon name="arrow-end" :size="16" :directional="true" /><b>{{ $said($setting['to']) }}</b></dd></div>
+            @endforeach
+        </dl>
+    @endif
+    <dl class="k-deed__facts">
+        @if (!empty($what['about']))<div><dt>{{ translate('who_or_what_it_changes') }}</dt><dd><bdi>{{ $what['about'] }}</bdi></dd></div>@endif
+        @foreach (($what['shown'] ?? []) as $name => $value)
             @if (is_string($value) && mb_strlen($value) > 300)
-                <details><summary>{{ translate($name) }}</summary><div class="text-body overflow-auto" style="max-height: 24rem; white-space: pre-wrap;" dir="auto">{{ $value }}</div></details>
+                <div class="is-long"><dt>{{ translate($name) }}</dt><dd><details><summary>{{ translate('view') }}</summary><p dir="auto">{{ $value }}</p></details></dd></div>
             @else
-                <div>{{ translate($name) }}: <span class="text-body">{{ $said($value) }}</span></div>
+                <div><dt>{{ translate($name) }}</dt><dd><bdi>{{ $said($value) }}</bdi></dd></div>
             @endif
         @endforeach
-        @if (!empty($what['fields']))<div>{{ translate('fields_filled_in_and_not_shown') }}: <code>{{ implode(', ', $what['fields']) }}</code></div>@endif
-        <div>{{ translate('where_it_is_done') }}: <code>{{ $what['screen'] ?? $what['operation'] ?? '' }}</code></div>
-        <div>{{ translate('market') }}: <span class="text-body">{{ $req->country ?? translate('every_market') }}</span></div>
+        <div><dt>{{ translate('market') }}</dt><dd>{{ $req->country ?? translate('every_market') }}</dd></div>
         @if ($req->used_at)
-            <div>{{ translate('this_approval_was_used') }}: <span class="text-body" dir="ltr">{{ $req->used_at->format('Y-m-d H:i') }}</span></div>
+            <div><dt>{{ translate('this_approval_was_used') }}</dt><dd><time>{{ dateForItsReaders($req->used_at, 'j M Y, H:i') }}</time></dd></div>
         @elseif ($req->expires_at)
-            <div>{{ translate('it_counts_until') }}: <span class="text-body" dir="ltr">{{ $req->expires_at->format('Y-m-d H:i') }}</span></div>
+            <div><dt>{{ translate('it_counts_until') }}</dt><dd><time>{{ dateForItsReaders($req->expires_at, 'j M Y, H:i') }}</time></dd></div>
         @endif
-    </div>
+        @if (!empty($what['fields']))<div class="is-long"><dt>{{ translate('fields_filled_in_and_not_shown') }}</dt><dd><code>{{ implode(', ', $what['fields']) }}</code></dd></div>@endif
+        <div class="is-long"><dt>{{ translate('where_it_is_done') }}</dt><dd><code>{{ $what['screen'] ?? $what['operation'] ?? '' }}</code></dd></div>
+    </dl>
 @endif

@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
-use App\Models\Seller;
 use App\Models\VendorPayoutRequest;
 use App\Services\Marketplace\PayoutDestinations;
 use App\Services\Marketplace\PayoutService;
+use App\Services\Marketplace\ShopsByName;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -39,7 +39,7 @@ class PayoutController extends BaseController
 
         if (!Schema::hasTable('vendor_payout_requests')) {
             return view('admin-views.marketplace.payouts', [
-                'payouts' => collect(), 'sellers' => collect(), 'counts' => [], 'status' => null, 'unavailable' => true,
+                'payouts' => collect(), 'shops' => [], 'counts' => [], 'status' => null, 'unavailable' => true,
             ]);
         }
 
@@ -47,17 +47,18 @@ class PayoutController extends BaseController
         $payouts = VendorPayoutRequest::query()
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($request->get('seller_id'), fn ($q) => $q->where('seller_id', $request->get('seller_id')))
+            // Who still waits stands first, and among them who has waited longest; what is over comes after, the last of it first.
+            ->orderByRaw("CASE WHEN status IN ('requested', 'under_review', 'approved', 'processing') THEN 0 ELSE 1 END")
+            ->orderByRaw("CASE WHEN status IN ('requested', 'under_review', 'approved', 'processing') THEN id END")
             ->latest('id')
             ->paginate(20)
             ->appends($request->all());
 
         $accountsPaidInto = collect($payouts->items())->mapWithKeys(fn (VendorPayoutRequest $payout): array => [$payout->id => $this->destinations->asWrittenOn($payout)]);
-        $sellerIds = $payouts->pluck('seller_id')->unique()->filter()->all();
-        $sellers = Seller::with('shop:id,seller_id,name')->whereIn('id', $sellerIds)->get(['id', 'f_name', 'l_name'])->keyBy('id');
 
         return view('admin-views.marketplace.payouts', [
             'payouts' => $payouts,
-            'sellers' => $sellers,
+            'shops' => ShopsByName::of(sellerIds: $payouts->pluck('seller_id')),
             'counts' => $this->statusCounts(),
             'status' => $status,
             'unavailable' => false,
