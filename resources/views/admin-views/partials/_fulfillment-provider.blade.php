@@ -1,88 +1,67 @@
-{{-- "Fulfillment provider" card of the in-house product forms. Expects $product on edit; omit it on create. --}}
-@if (\App\Services\Fulfillment\FulfillmentSchema::productColumnReady() && !request('product-gallery') && ($product->added_by ?? 'admin') === 'admin')
+{{-- Who packs and sends a product of the platform. Expects $product on edit; omit it on create. --}}
+@php
+    use App\Services\Fulfillment\FulfillmentSchema;
+    use App\Services\Fulfillment\ProductFormProviderSelection;
+    use App\Services\Fulfillment\ProductFulfillmentPanel;
+@endphp
+@if (FulfillmentSchema::productColumnReady() && !request('product-gallery') && ($product->added_by ?? 'admin') === 'admin')
     @php
-        $fulfillmentPanel = app(\App\Services\Fulfillment\ProductFulfillmentPanel::class)->for(isset($product) ? (int) $product->id : null);
-        $canChooseProvider = app(\App\Services\Fulfillment\ProductFormProviderSelection::class)->mayChoose($product->storefront_country ?? null);
+        $fulfillmentPanel = app(ProductFulfillmentPanel::class)->for(isset($product) ? (int) $product->id : null);
+        $canChooseProvider = app(ProductFormProviderSelection::class)->mayChoose($product->storefront_country ?? null);
+        $nameOfProvider = static fn (?string $provider): string => config("fulfillment.providers.{$provider}.label", translate('fulfillment_provider_default'));
     @endphp
-    <div class="card card-body mt-3 rest-part">
-        <div>
-            <h2 class="mb-1">{{ translate('fulfillment_provider') }}</h2>
-            <p class="fs-12 mb-3">{{ translate('fulfillment_provider_help') }}</p>
-        </div>
-        <div class="bg-section rounded-10 p-12 p-sm-20">
-            <div class="d-flex flex-column gap-3">
-                @foreach ($fulfillmentPanel['choices'] as $choice)
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="{{ \App\Services\Fulfillment\ProductFormProviderSelection::FIELD }}"
-                               id="fulfillment_provider_{{ $choice['value'] }}" value="{{ $choice['value'] }}"
-                               @checked($choice['value'] === $fulfillmentPanel['current']) @disabled(!$canChooseProvider || !$choice['selectable'])>
-                        <label class="form-check-label" for="fulfillment_provider_{{ $choice['value'] }}">
-                            {{ $choice['provider'] ? $choice['provider']->label() : translate('fulfillment_provider_default') }}
-                            <span class="d-block fs-12 text-muted">
-                                {{ translate($choice['provider'] ? 'fulfillment_provider_hint_' . $choice['provider']->value : 'fulfillment_provider_hint_default') }}
-                            </span>
-                            @if ($choice['reason'])
-                                <span class="d-block fs-12 text-danger">{{ translate($choice['reason']) }}</span>
-                            @elseif ($choice['warning'] ?? null)
-                                <span class="d-block fs-12 text-warning">{{ translate($choice['warning']) }}
-                                    ({{ $choice['kept_with_the_old_provider'] }})</span>
-                            @endif
-                        </label>
+    <div class="k-field k-packs">
+        <span class="k-field__label">{{ translate('fulfillment_provider') }}</span>
+        <p class="k-field__hint">{{ translate('fulfillment_provider_help') }}</p>
+        <div class="k-choices" role="radiogroup" aria-label="{{ translate('fulfillment_provider') }}">
+            @foreach ($fulfillmentPanel['choices'] as $choice)
+                <div class="k-choice">
+                    <input class="form-check-input" type="radio" name="{{ \App\Services\Fulfillment\ProductFormProviderSelection::FIELD }}" id="fulfillment_provider_{{ $choice['value'] }}" value="{{ $choice['value'] }}"
+                           @checked($choice['value'] === $fulfillmentPanel['current']) @disabled(!$canChooseProvider || !$choice['selectable'])>
+                    <label for="fulfillment_provider_{{ $choice['value'] }}">{{ $choice['provider'] ? $choice['provider']->label() : translate('fulfillment_provider_default') }}</label>
+                    <div class="k-choice__more">
+                        {{ translate($choice['provider'] ? 'fulfillment_provider_hint_' . $choice['provider']->value : 'fulfillment_provider_hint_default') }}
+                        @if ($choice['reason'])
+                            <b class="is-bad">{{ translate($choice['reason']) }}</b>
+                        @elseif ($choice['warning'] ?? null)
+                            <b class="is-warned">{{ translate($choice['warning']) }} ({{ $choice['kept_with_the_old_provider'] }})</b>
+                        @endif
                     </div>
-                @endforeach
-            </div>
-            @unless ($canChooseProvider)
-                <p class="fs-12 text-muted mt-3 mb-0">{{ translate('fulfillment_provider_permission_required') }}</p>
-            @endunless
-        </div>
-
-        @if ($fulfillmentPanel['stockControlledBy'])
-            <div class="alert alert-info fs-12 py-2 mt-3 mb-0">{{ translate('stock_controlled_by_warehouse_notice') }}</div>
-        @endif
-
-        @if ($fulfillmentPanel['mappings']->isNotEmpty())
-            <div class="mt-3">
-                <h3 class="fs-14 fw-bold">{{ translate('provider_product_links') }}</h3>
-                <div class="table-responsive">
-                    <table class="table table-sm align-middle mb-0">
-                        <thead>
-                        <tr>
-                            <th>{{ translate('provider') }}</th>
-                            <th>{{ translate('provider_product_id') }}</th>
-                            <th>{{ translate('SKU') }}</th>
-                            <th>{{ translate('status') }}</th>
-                            <th>{{ translate('provider_stock') }}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach ($fulfillmentPanel['mappings'] as $mapping)
-                            <tr>
-                                <td>{{ config("fulfillment.providers.{$mapping->provider}.label", $mapping->provider) }}</td>
-                                <td>{{ $mapping->external_id }}</td>
-                                <td>{{ $mapping->external_sku ?? '—' }}</td>
-                                <td>{{ translate('mapping_status_' . $mapping->status->value) }}</td>
-                                <td>{{ $mapping->provider_stock ?? '—' }}
-                                    <span class="d-block fs-12 text-muted">{{ translate('stock_source_' . $mapping->stock_source->value) }}</span></td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
                 </div>
-            </div>
+            @endforeach
+        </div>
+        @unless ($canChooseProvider)
+            <x-k.word>{{ translate('fulfillment_provider_permission_required') }}</x-k.word>
+        @endunless
+        @if ($fulfillmentPanel['stockControlledBy'])
+            <x-k.word>{{ translate('stock_controlled_by_warehouse_notice') }}</x-k.word>
         @endif
-
+        @if ($fulfillmentPanel['mappings']->isNotEmpty())
+            <h3 class="k-packs__title">{{ translate('provider_product_links') }}</h3>
+            <ul class="k-packs__links">
+                @foreach ($fulfillmentPanel['mappings'] as $mapping)
+                    <li>
+                        <strong>{{ $nameOfProvider($mapping->provider) }}</strong>
+                        <span class="k-packs__state">{{ translate('mapping_status_' . $mapping->status->value) }}</span>
+                        <dl>
+                            <div><dt>{{ translate('provider_product_id') }}</dt><dd><bdi>{{ $mapping->external_id }}</bdi></dd></div>
+                            @if ($mapping->external_sku)<div><dt>{{ translate('SKU') }}</dt><dd><bdi>{{ $mapping->external_sku }}</bdi></dd></div>@endif
+                            <div><dt>{{ translate('provider_stock') }}</dt><dd>@if ($mapping->provider_stock !== null)<bdi class="k-num">{{ $mapping->provider_stock }}</bdi>@endif {{ translate('stock_source_' . $mapping->stock_source->value) }}</dd></div>
+                        </dl>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         @if ($fulfillmentPanel['history']->isNotEmpty())
-            <div class="mt-3">
-                <h3 class="fs-14 fw-bold">{{ translate('fulfillment_provider_history') }}</h3>
-                <ul class="fs-12 mb-0 ps-3">
-                    @foreach ($fulfillmentPanel['history'] as $change)
-                        <li>{{ $change->created_at?->format('Y-m-d H:i') }} —
-                            {{ config("fulfillment.providers.{$change->from_provider}.label", translate('fulfillment_provider_default')) }}
-                            → {{ config("fulfillment.providers.{$change->to_provider}.label", translate('fulfillment_provider_default')) }}
-                            ({{ $change->actor_type }}{{ $change->actor_id ? ' #' . $change->actor_id : '' }})</li>
-                    @endforeach
-                </ul>
-            </div>
+            <h3 class="k-packs__title">{{ translate('fulfillment_provider_history') }}</h3>
+            <ol class="k-packs__history">
+                @foreach ($fulfillmentPanel['history'] as $change)
+                    <li>
+                        <span>{{ translate('from') }} <b>{{ $nameOfProvider($change->from_provider) }}</b> {{ translate('to') }} <b>{{ $nameOfProvider($change->to_provider) }}</b></span>
+                        <time datetime="{{ $change->created_at?->toIso8601String() }}">{{ $change->created_at?->translatedFormat('j F Y, H:i') }}</time>
+                    </li>
+                @endforeach
+            </ol>
         @endif
     </div>
 @endif
