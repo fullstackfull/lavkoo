@@ -140,7 +140,7 @@
             find("ts-media-picture").src = item.url;
         }
         find("ts-media-picture").alt = item.label || "";
-        find("ts-media-facts").textContent = [item.isDemo ? words.demonstration_picture : "", item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(" · ");
+        find("ts-media-facts").textContent = [item.isDemo ? words.demonstration_picture : "", item.type, item.width ? `${item.width} × ${item.height}` : "", item.size].filter(Boolean).join(document.documentElement.dir === "rtl" ? "، " : ", ");
         find("ts-media-use").hidden = !handTo;
         if (find("ts-media-words")) find("ts-media-words").value = item.label || "";
         if (find("ts-media-crop")) {
