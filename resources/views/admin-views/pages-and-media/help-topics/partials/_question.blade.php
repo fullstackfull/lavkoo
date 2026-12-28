@@ -31,7 +31,6 @@
                 </label>
                 <label for="help-topic-status{{$help['id']}}">{{ ($ofSellers ?? false) ? translate('sellers_see_it') : translate('customers_see_it') }}</label>
             </form>
-            <x-k.button size="sm" icon="trash" data-bs-toggle="modal" :data-bs-target="'#deleteModal' . $help['id']">{{ translate('Delete') }}</x-k.button>
         </div>
         <details class="k-qa__change" id="offcanvasFaqEdit-{{ $help['id'] }}">
             <summary><x-k.icon name="edit" :size="16" />{{ translate('change_the_question') }}</summary>
@@ -43,6 +42,7 @@
                     <button type="submit" class="btn btn-primary">{{ translate('update') }}</button>
                 </footer>
             </form>
-        </details></div>
+        </details>
+        <x-k.button size="sm" icon="trash" class="k-qa__drop" data-bs-toggle="modal" :data-bs-target="'#deleteModal' . $help['id']">{{ translate('Delete') }}</x-k.button></div>
     </details>
 </li>

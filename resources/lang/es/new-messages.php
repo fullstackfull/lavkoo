@@ -16655,4 +16655,5 @@ return [
 	'pay_online_or_on_delivery' => 'Paga en línea o al recibirlo',
 	'ask_the_shop' => 'Pregunta a la tienda',
 	'your_message' => 'Tu mensaje',
+	'products_that_carry_permissions' => 'Productos con permisos de envío',
 ];

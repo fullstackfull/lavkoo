@@ -9489,4 +9489,5 @@ return [
 	'pay_online_or_on_delivery' => 'অনলাইনে বা ডেলিভারির সময় পেমেন্ট',
 	'ask_the_shop' => 'দোকানকে জিজ্ঞাসা করুন',
 	'your_message' => 'আপনার বার্তা',
+	'products_that_carry_permissions' => 'যেসব পণ্যের শিপিং অনুমতি আছে',
 ];

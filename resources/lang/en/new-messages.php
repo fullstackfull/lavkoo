@@ -20285,4 +20285,5 @@ return [
 	'pay_online_or_on_delivery' => 'Pay online or on delivery',
 	'ask_the_shop' => 'Ask the shop',
 	'your_message' => 'Your message',
+	'products_that_carry_permissions' => 'Products with shipping permissions',
 ];

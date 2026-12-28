@@ -17758,4 +17758,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'pay_online_or_on_delivery' => 'الدفع إلكترونيًا أو عند الاستلام',
 	'ask_the_shop' => 'اسأل المتجر',
 	'your_message' => 'رسالتك',
+	'products_that_carry_permissions' => 'منتجات لها أذونات شحن',
 ];

@@ -9341,4 +9341,5 @@ return [
 	'pay_online_or_on_delivery' => 'ऑनलाइन या डिलीवरी पर भुगतान',
 	'ask_the_shop' => 'दुकान से पूछें',
 	'your_message' => 'आपका संदेश',
+	'products_that_carry_permissions' => 'जिन उत्पादों के पास शिपिंग अनुमति है',
 ];
