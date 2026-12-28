@@ -20085,4 +20085,5 @@ return [
 	'placed_from' => 'Pedido desde',
 	'placed_to' => 'Pedido hasta',
 	'orders_on_this_sheet' => 'Pedidos en esta hoja',
+	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'Este precio se elimina y ya no se aplica a los pedidos entre estos dos mercados.',
 ];

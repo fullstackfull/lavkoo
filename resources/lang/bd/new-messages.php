@@ -12916,4 +12916,5 @@ return [
 	'placed_from' => 'অর্ডারের তারিখ থেকে',
 	'placed_to' => 'অর্ডারের তারিখ পর্যন্ত',
 	'orders_on_this_sheet' => 'এই শিটের অর্ডার',
+	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'এই দাম মুছে যাবে, এবং এই দুই বাজারের মধ্যে অর্ডারে তা আর ধরা হবে না।',
 ];

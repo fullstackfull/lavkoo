@@ -6,6 +6,7 @@ use App\Models\Seller;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\ViewErrorBag;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\Support\GrantsSellerMarkets;
 use Tests\TestCase;
@@ -100,6 +101,21 @@ class VendorPanelProductMarketTest extends TestCase
 
         $this->assertArrayHasKey(SellerMarketScope::REQUEST_FIELD, $this->refusalsOfTheForm(market: null));
         $this->assertArrayNotHasKey(SellerMarketScope::REQUEST_FIELD, $this->refusalsOfTheForm(market: 'KW'));
+    }
+
+    public function test_a_refused_form_still_stands_in_the_market_that_was_chosen(): void
+    {
+        $this->switchMarketScopesOn();
+        $this->grantMarket(sellerId: self::SELLER, market: 'AE');
+        $this->grantMarket(sellerId: self::SELLER, market: 'KW');
+        $this->actingAsTheShopInThePanel();
+        session()->put('_old_input', [SellerMarketScope::REQUEST_FIELD => 'KW']);
+        request()->setLaravelSession(session()->driver());
+
+        $choice = view('vendor-views.partials._market-of-a-new-row', ['errors' => new ViewErrorBag()])->render();
+
+        $this->assertMatchesRegularExpression('/value="KW"\s+selected/', $choice);
+        $this->assertStringContainsString('data-k-keeps-typed', $choice, 'the choice reads the page anew, and what was typed beside it is given back');
     }
 
     public function test_a_shop_with_no_grant_takes_exactly_what_it_always_took(): void

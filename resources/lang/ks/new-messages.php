@@ -2899,7 +2899,7 @@ return [
 	'api_url' => 'Api url',
 	'serial' => 'Serial',
 	'this_email_already_taken' => 'البريد الإلكتروني مستخدم',
-	'الاسم_الأخير_مطلوب' => 'الاسم الأخير مطلوب',
+	'الاسم_الأخير_مطلوب' => 'اسم العائلة مطلوب',
 	'The_phone_has_already_been_taken.' => 'The phone has already been taken.',
 	'Customer_Registration_Successfully_Completed' => 'اكتمل تسجيل العميل',
 	'thank_you_for_joining' => 'شكرًا لانضمامك',
@@ -20083,4 +20083,5 @@ return [
 	'no_error_is_kept_here' => 'لا خطأ محفوظ هنا',
 	'a_longer_time_changes_nothing_on_this_page' => 'وهي أطول مدة تعرضها هذه الصفحة، حتى لو اخترت أطول منها.',
 	'orders_on_this_sheet' => 'الطلبات في هذه الورقة',
+	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'يُحذف هذا السعر، ولا يُحتسب بعد ذلك على الطلبات بين هذين السوقين.',
 ];

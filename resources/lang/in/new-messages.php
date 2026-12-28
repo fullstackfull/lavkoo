@@ -12767,4 +12767,5 @@ return [
 	'placed_from' => 'ऑर्डर की तारीख से',
 	'placed_to' => 'ऑर्डर की तारीख तक',
 	'orders_on_this_sheet' => 'इस शीट के ऑर्डर',
+	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'यह कीमत हटा दी जाएगी और इन दो बाज़ारों के बीच के ऑर्डर पर अब लागू नहीं होगी।',
 ];

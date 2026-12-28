@@ -5521,7 +5521,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'Invoice_of' => 'قيمة الفاتورة',
 	'Item_Description' => 'وصف المنتج',
 	'Language_field_is_required' => 'حقل اللغة مطلوب',
-	'Last_Name' => 'الاسم الأخير',
+	'Last_Name' => 'اسم العائلة',
 	'Leading' => 'المتصدر',
 	'Loyalty_Point_Report' => 'تقرير نقاط الولاء',
 	'Mail_Configuration_Check' => 'فحص إعدادات البريد',
@@ -21121,4 +21121,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'no_error_is_kept_here' => 'لا خطأ محفوظ هنا',
 	'a_longer_time_changes_nothing_on_this_page' => 'وهي أطول مدة تعرضها هذه الصفحة، حتى لو اخترت أطول منها.',
 	'orders_on_this_sheet' => 'الطلبات في هذه الورقة',
+	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'يُحذف هذا السعر، ولا يُحتسب بعد ذلك على الطلبات بين هذين السوقين.',
 ];
