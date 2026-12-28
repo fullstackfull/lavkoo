@@ -46,7 +46,8 @@ return [
                 '$amount',
             ],
             'resources/views/admin-views/commerce/campaign-coupons.blade.php' => [
-                '$spend === null ? \'—\' : $spend[\'spent\'] . \' / \' . $spend[\'budget\']',
+                '$spend[\'budget\']',
+                '$spend[\'spent\']',
             ],
             'resources/views/admin-views/coupon/details-quick-view.blade.php' => [
                 '$spend[\'budget\']',
