@@ -25,7 +25,7 @@
         "fields": 42,
         "old look": 0,
         "state": "composed",
-        "composed": "a counter: goods in lit niches with their price tag, categories as arches on a string, the receipt grows out of the slot, held sales hang on a rail, one lamp completes the sale; phone: receipt in a sheet"
+        "composed": "a counter: goods in lit niches with their price tag, categories as arches on a string, the receipt grows out of the slot and keeps its sum in sight, a mistake is said at its field, held sales hang on a rail, one lamp completes the sale; phone: receipt in a sheet"
     },
     "resources/views/admin-views/pos/order/order-details.blade.php": {
         "name": "Order Details",
@@ -73,6 +73,6 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "each held sale is a ticket with its goods, sum and hour; resume or cancel after a second ask"
+        "composed": "each held sale is a ticket with its goods, its hour and the same sum its receipt shows; resume or cancel after a second ask"
     }
 }

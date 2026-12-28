@@ -6246,7 +6246,7 @@ return [
 	'test_without_sending' => 'Test without sending',
 	'text_column' => 'Text column',
 	'Thanks_for_the_purchase' => 'Thanks for the purchase',
-	'thank_you_for_buying._please_visit' => 'Thank you for buying. please visit',
+	'thank_you_for_buying._please_visit' => 'Thank you for buying. Please visit',
 	'Thank_You_For_Your_Purchase!' => 'Thank You For Your Purchase!',
 	'that_endpoint_is_not_in_the_manifest' => 'That endpoint is not in the manifest',
 	'that_job_is_no_longer_in_the_failed_list' => 'That job is no longer in the failed list — somebody may have already dealt with it.',
