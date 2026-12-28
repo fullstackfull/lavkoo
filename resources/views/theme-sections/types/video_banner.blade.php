@@ -15,7 +15,7 @@
             @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
             @if (!empty($s['title']))<h2>{{ $s['title'] }}</h2>@endif
             @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
-            @if (!empty($s['link']))<a href="{{ $s['link'] }}" class="ml-btn">{{ $s['button_text'] ?: translate('discover') }}<x-lk.icon name="arrow-end" directional /></a>@endif
+            @if (!empty($s['link']))<a href="{{ $s['link'] }}" class="ml-btn">{{ $s['button_text'] ?: translate('discover') }}</a>@endif
         </div>
     @endif
     @if (!empty($s['video']))
