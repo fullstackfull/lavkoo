@@ -1049,8 +1049,8 @@ product manager, the products table, and a product id in a request. The first fo
 typed property or parameter of its own -- because a route whose service reads products reads products; the fifth is not, because one hop out `'product_ids'` is as likely to be
 the name of a field in a form's schema as a product a route was handed.
 
-**54 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 10 scoped in slice 3, 9 scoped in slice 4, 8 scoped in slice 5, 11 scoped in slice 6, 8 not needed, 0 out of slice 6.**
-**173 routes read or name a product: 49 scoped in slice 1, 15 scoped in slice 2, 14 scoped in slice 3, 23 scoped in slice 4, 18 scoped in slice 5, 29 scoped in slice 6, 25 not needed, 0 out of slice 6.**
+**53 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 9 scoped in slice 3, 9 scoped in slice 4, 8 scoped in slice 5, 11 scoped in slice 6, 8 not needed, 0 out of slice 6.**
+**172 routes read or name a product: 49 scoped in slice 1, 15 scoped in slice 2, 13 scoped in slice 3, 23 scoped in slice 4, 18 scoped in slice 5, 29 scoped in slice 6, 25 not needed, 0 out of slice 6.**
 
 The slices that follow slice 3 (the people, the dashboard, the reports and the shared layout), in the order proposed:
 
@@ -1086,7 +1086,6 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\POS\CartController` | 9 | 3 | scoped in slice 2 | The POS cart takes, prices and counts a product by id: a product of another country is refused. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 1 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. Its product read is `App\Services\Pos\TillSaleWriter`'s rather than its own, so it was listed among the controllers found by hand while the scan read an action's own source alone; it is back in this table because the scan now follows the markers that name a call one delegation hop out. |
 | `Admin\DashboardController` | 5 | 2 | scoped in slice 3 | The counters of products, stock and restock requests, and the top lists of products, narrowed to the employee's countries (the request is bound). Every action has a rule in StaffOrderRoutes. |
-| `Admin\DashboardFiguresController` | 3 | 1 | scoped in slice 3 | The best products and categories of a period and the state of the stock, narrowed to the employee's countries (the request is bound); the stock is told only to those who hold the catalogue. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ReportController` | 7 | 1 | scoped in slice 3 | The earning and product counts of the reports are narrowed to the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ProductReportController` | 2 | 2 | scoped in slice 3 | The all-products report and its export list the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ProductStockReportController` | 2 | 2 | scoped in slice 3 | The stock report and its export list the products of the employee's countries. Every action has a rule in StaffOrderRoutes. |
@@ -1146,7 +1145,6 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | Controller | Routes that read or name a product |
 |---|---|
 | `Admin\DashboardController` | `GET admin/dashboard`<br>`GET admin/dashboard/real-time-activities` |
-| `Admin\DashboardFiguresController` | `GET admin/dashboard/goods` |
 | `Admin\ReportController` | `GET admin/report/vendor-earning` |
 | `Admin\ProductReportController` | `GET admin/report/all-product`<br>`GET admin/report/all-product-excel` |
 | `Admin\ProductStockReportController` | `GET admin/stock/product-stock`<br>`GET admin/stock/product-stock-export` |
@@ -1212,6 +1210,7 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\V2AdvancedSearchController` | scoped in slice 3 | The header search of the new layout is the same search (StaffSearchHits). |
 | `Admin\Commerce\CollectionController` | scoped in slice 4 | The preview of a collection resolves its products through CollectionResolver, which reads them with the model, so the product scope narrows the preview as soon as the request is bound. Scoped in slice 4; a collection itself has no market. |
 | `Admin\Order\RefundController` | scoped in slice 2 | A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes. |
+| `Admin\DashboardFiguresController` | scoped in slice 3 | The best products and categories of a period and the state of the stock, read by `App\Services\Dashboard\GoodsFigures` in the copy that keeps its sums for the readers who see the same orders, narrowed to the employee's countries (the request is bound); the stock is told only to those who hold the catalogue. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Telemetry\AnalyticsController` | scoped in slice 3 | The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes). |
 | `Admin\Marketplace\GoodsController` | scoped in slice 5 | Finds a product by its name for the forms of the marketplace desk that keep it by its number (GoodsByNumber, read with the model): `list` in StaffMarketplaceRoutes, so an employee finds the products of their own countries only. |
 | `Admin\Settings\SeoTranslationController` | scoped in slice 4 | Lists the products whose SEO text can be translated, finds one by its name and names the one that is open; `App\Services\Seo\WhatCanBeFound` asks the model, so the scan of the controller itself sees no product. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |

@@ -182,10 +182,6 @@ final class StaffProductInventory
             'class' => self::SCOPED, 'slice' => 'slice 3',
             'reason' => 'The counters of products, stock and restock requests, and the top lists of products, narrowed to the employee\'s countries (the request is bound). Every action has a rule in StaffOrderRoutes.',
         ],
-        DashboardFiguresController::class => [
-            'class' => self::SCOPED, 'slice' => 'slice 3',
-            'reason' => 'The best products and categories of a period and the state of the stock, narrowed to the employee\'s countries (the request is bound); the stock is told only to those who hold the catalogue. Every action has a rule in StaffOrderRoutes.',
-        ],
         ReportController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 3',
             'reason' => 'The earning and product counts of the reports are narrowed to the employee\'s countries. Every action has a rule in StaffOrderRoutes.',
@@ -319,6 +315,7 @@ final class StaffProductInventory
         'App\Http\Controllers\Admin\V2AdvancedSearchController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the search', 'reason' => 'The header search of the new layout is the same search (StaffSearchHits).'],
         'App\Http\Controllers\Admin\Commerce\CollectionController' => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'The preview of a collection resolves its products through CollectionResolver, which reads them with the model, so the product scope narrows the preview as soon as the request is bound. Scoped in slice 4; a collection itself has no market.'],
         'App\Http\Controllers\Admin\Order\RefundController' => ['class' => self::SCOPED, 'slice' => 'slice 2', 'reason' => 'A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes.'],
+        DashboardFiguresController::class => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The best products and categories of a period and the state of the stock, read by `App\Services\Dashboard\GoodsFigures` in the copy that keeps its sums for the readers who see the same orders, narrowed to the employee\'s countries (the request is bound); the stock is told only to those who hold the catalogue. Every action has a rule in StaffOrderRoutes.'],
         'App\Http\Controllers\Admin\Telemetry\AnalyticsController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes).'],
         'App\Http\Controllers\Admin\Marketplace\GoodsController' => ['class' => self::SCOPED, 'slice' => 'slice 5', 'reason' => 'Finds a product by its name for the forms of the marketplace desk that keep it by its number (GoodsByNumber, read with the model): `list` in StaffMarketplaceRoutes, so an employee finds the products of their own countries only.'],
         SeoTranslationController::class => ['class' => self::SCOPED, 'slice' => 'slice 4', 'reason' => 'Lists the products whose SEO text can be translated, finds one by its name and names the one that is open; `App\Services\Seo\WhatCanBeFound` asks the model, so the scan of the controller itself sees no product. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market).'],
