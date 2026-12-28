@@ -26,7 +26,7 @@
         "fields": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "The shops as a street of shop fronts: awning, window with the shop's picture, its sign, stars and the number of its products, a plate on the door of one that is shut; narrowed by a word and by what is sold there, in an order one chooses."
+        "composed": "The shops as a street of shop fronts: awning, window with the shop's picture or a dressed shelf where it has none, its sign, stars and the number of its products, a plate on the door of one that is shut; narrowed by a word and by what is sold there, in an order one chooses."
     },
     "resources/themes/default/web-views/seller-view/shopview.blade.php": {
         "name": "Shop Page",

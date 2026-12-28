@@ -282,7 +282,7 @@ In `resources/views/components/lk`, dressed by `resources/assets/lavkoo/_lk.scss
 
 ### An area
 
-`resources/assets/lavkoo/areas/<area>.scss` begins with `@import "../mixins";` (glass, `phone`, `narrow`, `wide`), and a script of the same name may stand beside it. `scripts/build-look.sh <area>` builds it into `public/assets/lavkoo`, which is committed. Areas: `product`, `browse`, `buying`, `orders`, `account`, `pages`. What stands in an area is worn by its pages only; what a second area needs moves into `_lk.scss`. A picture is named from there as `../../scene/…`.
+`resources/assets/lavkoo/areas/<area>.scss` begins with `@import "../mixins";` (glass, `phone`, `narrow`, `wide`), and a script of the same name may stand beside it. `scripts/build-look.sh <area>` builds it into `public/assets/lavkoo`, which is committed. Areas: `product`, `browse`, `doors` (departments, brands and shops; worn beside `browse`), `buying`, `orders`, `account`, `pages`. What stands in an area is worn by its pages only; what a second area needs moves into `_lk.scss`. A picture is named from there as `../../scene/…`.
 
 ### Movement
 
