@@ -52,6 +52,27 @@ class TheShopWearsItsOwnSourcesTest extends TestCase
         $this->assertEqualsCanonicalizing($this->namesOf(files: resource_path('assets/lavkoo/areas/*.scss'), ending: '.scss'), array_keys($asked));
     }
 
+    /** The window that asks "are you sure" once shared its name with a form of the order pages: it lay unseen over all of them and took every click. */
+    public function test_what_every_page_wears_is_laid_out_by_no_family_under_the_same_name(): void
+    {
+        $laidOut = static function (string $source): array {
+            preg_match_all('~^body\.lk (\.lk-[a-z][\w-]*) \{(?=[^{}]*\bdisplay:)~m', $source, $names);
+
+            return $names[1];
+        };
+        $everywhere = [];
+        preg_match_all('~^body\.lk (\.lk-[a-z][\w-]*) \{~m', $this->read(files: resource_path('assets/lavkoo/_*.scss')), $everywhere);
+        $taken = [];
+
+        foreach ($this->namesOf(files: resource_path('assets/lavkoo/areas/*.scss'), ending: '.scss') as $family) {
+            foreach (array_intersect($laidOut($this->read(files: resource_path("assets/lavkoo/areas/{$family}.scss"))), $everywhere[1]) as $name) {
+                $taken[] = "{$family}.scss lays out {$name}, which every page wears already";
+            }
+        }
+
+        $this->assertSame([], $taken);
+    }
+
     public function test_every_part_and_every_token_of_the_sources_is_in_the_built_stylesheets(): void
     {
         foreach ([['_*.scss', 'signature.css'], ...array_map(static fn (string $area): array => ["areas/{$area}.scss", "areas/{$area}.css"], $this->namesOf(files: resource_path('assets/lavkoo/areas/*.scss'), ending: '.scss'))] as [$source, $built]) {

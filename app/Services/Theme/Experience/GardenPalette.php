@@ -49,6 +49,14 @@ final class GardenPalette
         ],
     ];
 
+    /** How far a chosen colour is darkened before white is written on it in an evening pane. */
+    private const EVENING_LEAST = 11.0;
+
+    /** The deep green the shop's stages, films and evening panes are built of, in every light; the sand is what is written and lit on it. */
+    private const EVENING = [
+        'evening-lit' => '#1A5B45', 'evening-soft' => '#0A4430', 'evening' => '#0A3527', 'evening-ink' => '#053522', 'evening-deep' => '#041A13', 'evening-sand' => '#EBCB9C',
+    ];
+
     private readonly ExperienceContrast $contrast;
 
     /** @param  array<string, string>  $asked  the palette the look asks for, as the contract names it */
@@ -84,11 +92,12 @@ final class GardenPalette
             $chosen['ground'] = $this->groundOf($worn['background']);
         }
         if (!$this->isUsual('accent')) {
+            $grounds = [$worn['surface'], $worn['background']];
             $chosen = [
                 'light-above' => $isNight ? $this->clear($worn['accent'], 14) : $this->clear($this->mixed($worn['accent'], '#FFFFFF', 55), 70),
-                'sand' => $this->readable($worn['accent'], on: $worn['surface'], ink: $worn['text'], least: ExperienceContrast::GRAPHICS),
-                'sand-bright' => $this->readable($worn['accent'], on: $worn['surface'], ink: $worn['text'], least: ExperienceContrast::TEXT),
-                'sand-text' => $this->readable($worn['accent'], on: $worn['surface'], ink: $worn['text'], least: ExperienceContrast::TEXT),
+                'sand' => $this->readable($worn['accent'], on: $grounds, ink: $worn['text'], least: ExperienceContrast::GRAPHICS),
+                'sand-bright' => $this->readable($worn['accent'], on: $grounds, ink: $worn['text'], least: ExperienceContrast::TEXT),
+                'sand-text' => $this->readable($worn['accent'], on: $grounds, ink: $worn['text'], least: ExperienceContrast::TEXT),
                 'lamp-card' => $this->lampOf($worn['accent'], share: 50),
             ] + $chosen;
         }
@@ -119,6 +128,30 @@ final class GardenPalette
         return $chosen + self::LIGHTS[$this->light] + ['lamp-ink' => $worn['on_primary'], 'lamp-card-ink' => $worn['on_accent']];
     }
 
+    /**
+     * The evening of the shop, made of the colours it wears by day: a stage is as dark in a light page as in a dark one.
+     *
+     * @return array<string, string>
+     */
+    public function evening(): array
+    {
+        $worn = $this->worn();
+        $chosen = [];
+
+        if (!$this->isUsual('primary')) {
+            $ink = $this->readable($worn['primary'], on: ['#FFFFFF'], ink: '#000000', least: self::EVENING_LEAST);
+            $chosen = [
+                'evening-lit' => $this->mixed($ink, '#FFFFFF', 18), 'evening-soft' => $this->mixed($ink, '#FFFFFF', 7), 'evening' => $ink, 'evening-ink' => $ink,
+                'evening-deep' => $this->mixed($ink, '#000000', 48),
+            ];
+        }
+        if (!$this->isUsual('accent')) {
+            $chosen['evening-sand'] = $this->readable($worn['accent'], on: [($chosen + self::EVENING)['evening-lit']], ink: '#FFFDF7', least: ExperienceContrast::TEXT);
+        }
+
+        return $chosen + self::EVENING;
+    }
+
     private function isUsual(string $role): bool
     {
         return ($this->asked[$role] ?? null) === ExperienceContract::defaults()[$this->light][$role];
@@ -140,12 +173,16 @@ final class GardenPalette
         return sprintf('linear-gradient(150deg,%s,%s 48%%,%s)', $this->mixed($colour, '#FFFFFF', $share), $this->mixed($colour, '#FFFFFF', (int) ($share * .4)), $colour);
     }
 
-    /** A colour brought towards the ink until it can be told from what it stands on. */
-    private function readable(string $colour, string $on, string $ink, float $least): string
+    /**
+     * A colour brought towards the ink until it can be told from whatever it stands on: a pane, or the page itself.
+     *
+     * @param  list<string>  $on
+     */
+    private function readable(string $colour, array $on, string $ink, float $least): string
     {
         for ($share = 0; $share < 100; $share += 10) {
             $brought = $this->mixed($colour, $ink, $share);
-            if ($this->contrast->ratio($brought, $on) >= $least) {
+            if (min(array_map(fn (string $ground): float => $this->contrast->ratio($brought, $ground), $on)) >= $least) {
                 return $brought;
             }
         }

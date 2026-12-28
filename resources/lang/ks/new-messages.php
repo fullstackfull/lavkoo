@@ -19655,4 +19655,7 @@ return [
 	'shall_customers_find_this_way_of_sending' => 'هل تعرض طريقة الشحن هذه على العميل؟',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'هل تخفي طريقة الشحن هذه عن العميل؟',
 	'no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on' => 'لا تعرض أي صفحة دخول هذا الفحص بعد. إذا شغّلته فلن يستطيع أحد الدخول، حتى أنت.',
+	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'يعمل على بطاقات هذا القسم وألواحه، والقسم الذي لا ألواح فيه يظهر عليه داخل صندوق',
+	'it_counts_for_pictures_in_rows_and_grids_a_picture_that_fills_the_section_keeps_its_height' => 'يعمل على الصور المصفوفة في صفوف وشبكات، والصورة التي تملأ القسم تبقى على ارتفاعها',
+	'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen' => 'في الموقع يعمل حين تقف الكلمات فوق الصورة: الواجهة الغامرة أو بملء الشاشة',
 ];

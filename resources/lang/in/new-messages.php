@@ -12334,4 +12334,7 @@ return [
 	'shall_customers_find_this_way_of_sending' => 'क्या भेजने का यह तरीका ग्राहकों को दिखाएँ?',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'क्या भेजने का यह तरीका ग्राहकों से छिपाएँ?',
 	'no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on' => 'कोई भी साइन-इन पेज अभी यह जाँच नहीं दिखाता। इसके चालू रहने पर कोई साइन इन नहीं कर पाएगा, आप भी नहीं।',
+	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'यह इस भाग के कार्ड और पैनल पर लागू होता है। कोई न हो तो बॉक्स में दिखता है',
+	'it_counts_for_pictures_in_rows_and_grids_a_picture_that_fills_the_section_keeps_its_height' => 'यह पंक्तियों और ग्रिड की तस्वीरों पर लागू होता है। पूरे भाग की तस्वीर अपनी ऊँचाई रखती है',
+	'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen' => 'वेबसाइट पर यह तब लागू होता है जब शब्द तस्वीर पर हों: इमर्सिव या पूरी स्क्रीन',
 ];

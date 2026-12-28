@@ -19651,4 +19651,7 @@ return [
 	'shall_customers_find_this_way_of_sending' => '¿Ofrecer esta forma de envío a los clientes?',
 	'shall_customers_no_longer_find_this_way_of_sending' => '¿Ocultar esta forma de envío a los clientes?',
 	'no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on' => 'Ninguna página de acceso muestra todavía esta comprobación. Mientras esté activa, nadie podrá entrar, tampoco usted.',
+	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'Se aplica a las tarjetas y paneles de esta sección. Si no tiene ninguno, se ve dentro de un recuadro',
+	'it_counts_for_pictures_in_rows_and_grids_a_picture_that_fills_the_section_keeps_its_height' => 'Se aplica a las imágenes en filas y cuadrículas. Una imagen que llena la sección conserva su altura',
+	'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen' => 'En el sitio web se aplica cuando el texto está sobre la imagen: inmersivo o pantalla completa',
 ];

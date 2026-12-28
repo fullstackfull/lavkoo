@@ -23217,4 +23217,7 @@ return [
 	'shall_customers_find_this_way_of_sending' => 'Offer this way of sending to customers?',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'Hide this way of sending from customers?',
 	'no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on' => 'No sign-in page draws this check yet. While it is on, nobody can sign in, not even you.',
+	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'It counts for the cards and panes of this section. One without any wears it in a box',
+	'it_counts_for_pictures_in_rows_and_grids_a_picture_that_fills_the_section_keeps_its_height' => 'It counts for pictures in rows and grids. A picture that fills the section keeps its height',
+	'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen' => 'On the website it counts where the words stand on the picture: immersive or full screen',
 ];
