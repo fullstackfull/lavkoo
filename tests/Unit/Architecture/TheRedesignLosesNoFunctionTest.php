@@ -178,6 +178,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/refund/details.blade.php :: when is_null($refund->product)' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
         'resources/views/admin-views/refund/details.blade.php :: when $refundDetailsSummery[\'cashier_discount\'] != 0' => self::A_LINE_OF_THE_RECEIPT,
         'resources/views/admin-views/deal/add-product.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
+        'resources/views/admin-views/deal/day-index.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
+        'resources/views/admin-views/deal/day-update.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .easyzoom' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,

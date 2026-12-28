@@ -76,7 +76,44 @@
         mark();
     };
 
+    // ---- one of many: the touched product is the one that is sent, and it steps into the niche beside the form
+    const oneOf = (part) => {
+        const [field, offered] = ['.product_id', '.k-offered'].map((one) => part.querySelector(one));
+        const [first, atFirst, niche] = [field.value, offered.innerHTML, part.closest('[data-k-bench]')?.querySelector('[data-k-niche]')];
+        const [picture, name] = ['[data-k-niche-picture]', '[data-k-niche-name]'].map((one) => niche.querySelector(one));
+        const [firstPicture, firstName, wasBare] = [picture.getAttribute('src'), name.textContent, picture.hidden];
+        const mark = () => offered.querySelectorAll('.select-product-item').forEach((row) => {
+            const isIt = Boolean(field.value) && idOf(row) === field.value;
+            row.classList.toggle('is-chosen', isIt);
+            if (idOf(row)) Object.assign(row, { tabIndex: 0, ariaPressed: String(isIt) }).setAttribute('role', 'button');
+        });
+        const choose = (row) => {
+            field.value = idOf(row);
+            Object.assign(picture, { src: row.querySelector('img').src, hidden: false });
+            name.textContent = row.querySelector('.product-name').textContent;
+            if (!isStill()) picture.animate([{ transform: 'translateY(16px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1)' });
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            mark();
+        };
+        offered.addEventListener('click', (touch) => { const row = touch.target.closest('.select-product-item'); if (row && idOf(row)) choose(row); });
+        offered.addEventListener('keydown', (press) => {
+            if (!['Enter', ' '].includes(press.key) || !press.target.matches('.select-product-item')) return;
+            press.preventDefault();
+            press.target.click();
+        });
+        part.querySelector('.search-all-type-product').addEventListener('input', ({ target }) => { if (!target.value) setTimeout(() => { offered.innerHTML = atFirst; }); });
+        field.form.addEventListener('reset', () => setTimeout(() => {
+            field.value = first;
+            Object.assign(picture, { src: firstPicture, hidden: wasBare });
+            name.textContent = firstName;
+            mark();
+        }));
+        new MutationObserver(mark).observe(offered, { childList: true });
+        mark();
+    };
+
     onStart('[data-k-left]', run);
+    onStart('[data-k-one-of]', oneOf);
     onStart('[data-k-counter]', counter);
     onStart('[data-k-span]', spans);
     onStart('[data-k-posters]', posters);

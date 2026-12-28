@@ -84,8 +84,9 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Daylight falls on today's niche with its product, title and price under a torn-off calendar leaf; what stood there before fades at one side, the bare place of the next one opens the form at the other, one market at a time."
     },
     "resources/views/admin-views/deal/day-update.blade.php": {
         "name": "Deal Update",
@@ -96,8 +97,9 @@
             "admin.deal.day-update"
         ],
         "fields": 3,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The niche stands beside its form and takes the product that is touched in the open list and the title as it is typed; the head says whether customers see it now."
     },
     "resources/views/admin-views/deal/feature-add.blade.php": {
         "name": "Feature Deal Add",
