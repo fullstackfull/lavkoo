@@ -54,6 +54,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM = 'the field is there under its name; the counting script finds it by the form it stands in (areas/system.js), not by an id';
 
+    private const THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA = 'the script that stood in the page is in resources/assets/lavkoo-panels/areas/system.js now: it reads the fields of the console by their names, opens the languages of a sample (data-k-tongues) and copies with the copy button of the kit';
+
+    private const THE_KEY_IS_SHOWN_ONLY_WHERE_IT_IS_A_HEADER = 'the condition still stands, narrower: what is copied is a line of a request, so a session or a secret that is agreed on elsewhere is told in words and not in a box of code';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -246,6 +250,29 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const A_CITY_IS_FOUND_AND_CHOSEN = 'a city or a product is found by its name in components/k/pick.blade.php and chosen from the list; areas/supply.js reads the same addresses, puts the number into the same field and lets a pair be sent when both are chosen, so no hook of the old script is looked for';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: when $endpoint[\'auth\'][\'header\']' => self::THE_KEY_IS_SHOWN_ONLY_WHERE_IT_IS_A_HEADER,
+        'resources/views/admin-views/telemetry/developer/customer_app.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/customer_app.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/delivery_app.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/delivery_app.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/deprecations.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/deprecations.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/explorer.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/explorer.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/pagination.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/pagination.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/partner.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/partner.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/uploads.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/uploads.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/uploads.blade.php :: when ($field[\'type\'] ?? null) === \'file\'' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/vendor_app.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/vendor_app.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-console-field' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-console-path' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-copy-target' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-panel' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-tab' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
         'resources/views/admin-views/seo-settings/templates.blade.php :: #description_template' => self::THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM,
         'resources/views/admin-views/seo-settings/templates.blade.php :: #title_template' => self::THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM,
         'resources/views/admin-views/seo-settings/robots-meta-content-view.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,

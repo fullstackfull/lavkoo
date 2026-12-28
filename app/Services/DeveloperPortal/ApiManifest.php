@@ -101,9 +101,11 @@ class ApiManifest
 
         foreach (['audience', 'version', 'group', 'visibility', 'surface', 'stability'] as $field) {
             if (!empty($filters[$field])) {
+                // The lists offer the endpoints whose address names no version under this word; asking for it used to find none of them.
+                $wanted = $field === 'version' && $filters[$field] === 'unversioned' ? null : $filters[$field];
                 $endpoints = array_values(array_filter(
                     $endpoints,
-                    static fn (array $endpoint) => ($endpoint[$field] ?? null) === $filters[$field],
+                    static fn (array $endpoint) => ($endpoint[$field] ?? null) === $wanted,
                 ));
             }
         }

@@ -210,4 +210,119 @@
     const leave = (picture) => picture.remove();
     document.addEventListener('error', ({ target }) => { if (target.matches?.('img[data-k-if-there]')) leave(target); }, true);
     onStart('img[data-k-if-there]', (picture) => { if (picture.complete && !picture.naturalWidth && picture.loading !== 'lazy') leave(picture); });
+
+    // ---- the manual of the API: code gets its colours, a language is chosen, an endpoint is tried
+    const COLOURS = [
+        ['note', /\/\/[^\n]*|\/\*[\s\S]*?\*\/|(?<![\w'"$])#[^\n]*/],
+        ['key', /"(?:[^"\\\n]|\\.)*"(?=\s*:)/],
+        ['text', /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/],
+        ['name', /\$\w+|(?<=\s)--?[A-Za-z][\w-]*/],
+        ['number', /\b\d+(?:\.\d+)?\b/],
+        ['word', /\b(?:await|async|const|let|var|val|final|import|from|use|new|return|if|else|for|foreach|echo|exit|try|catch|throw|func|fun|class|true|false|null|nil|curl|POST|GET|PUT|PATCH|DELETE|Bearer)\b/],
+        ['does', /\b[A-Za-z_]\w*(?=\()/],
+    ];
+    const HEADER = [['key', /^[\w-]+(?=: )/m], ['word', /\bBearer\b/], ['name', /<[^>]+>|\{[^}]+\}/]];
+    const paint = (code) => {
+        const colours = code.dataset.kCode === 'http' ? HEADER : COLOURS;
+        const every = new RegExp(colours.map(([name, form]) => `(?<${name}>${form.source})`).join('|'), 'gm');
+        const text = code.textContent, pieces = [];
+        let done = 0;
+        for (const found of text.matchAll(every)) {
+            const [colour] = Object.entries(found.groups).find(([, value]) => value !== undefined);
+            const piece = create('span', '', found[0]);
+            piece.dataset.kInk = colour;
+            pieces.push(text.slice(done, found.index), piece);
+            done = found.index + found[0].length;
+        }
+        code.replaceChildren(...pieces, text.slice(done));
+    };
+    onStart('[data-k-code]', paint);
+
+    onStart('[data-k-tongues]', (well) => {
+        const tongues = [...well.querySelectorAll('[role="tab"]')];
+        const speak = (tongue) => tongues.forEach((one) => {
+            one.setAttribute('aria-selected', String(one === tongue));
+            one.tabIndex = one === tongue ? 0 : -1;
+            document.getElementById(one.getAttribute('aria-controls')).hidden = one !== tongue;
+        });
+        const remember = (tongue) => { speak(tongue); try { localStorage.setItem('k-tongue', tongue.id); } catch { /* a browser that keeps nothing starts with the first one */ } };
+        well.addEventListener('click', (event) => { const tongue = event.target.closest('[role="tab"]'); if (tongue) remember(tongue); });
+        well.addEventListener('keydown', (event) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+            if (!step || event.target.getAttribute('role') !== 'tab') return;
+            const next = tongues[(tongues.indexOf(event.target) + step + tongues.length) % tongues.length];
+            remember(next);
+            next.focus();
+        });
+        let last = null;
+        try { last = localStorage.getItem('k-tongue'); } catch { /* the first one */ }
+        const known = tongues.find((tongue) => tongue.id === last);
+        if (known) speak(known);
+    });
+
+    // A list of filters asks by itself; what is left empty does not stand in the address.
+    onStart('form[data-k-sends-itself]', (form) => {
+        form.addEventListener('change', (event) => { if (event.target.matches('select')) form.requestSubmit(); });
+        form.addEventListener('formdata', ({ formData }) => { [...formData].forEach(([name, value]) => { if (value === '') formData.delete(name); }); });
+    });
+
+    // The contents are longer than a low window: the page one stands on is brought into sight in them, without moving the page itself.
+    onStart('.k-manual__contents nav a[aria-current]', (link) => {
+        const list = link.closest('nav');
+        const below = link.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+        if (below > -40) { list.scrollTop += below + list.clientHeight / 3; }
+    });
+
+    onStart('.k-manual__here', (button) => button.addEventListener('click', () => {
+        const isOpen = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(isOpen));
+    }));
+
+    // Every refusal shown here was decided by the server and is decided there again when the request is sent.
+    onStart('[data-console]', (form) => {
+        const verdicts = JSON.parse(form.dataset.verdicts || '{}');
+        const part = (name) => form.querySelector(`[data-console-${name}]`);
+        const method = part('method'), refusal = part('refusal'), confirm = part('confirm-field'), result = part('result');
+        const asked = (name) => Object.fromEntries([...form.querySelectorAll(`[data-console-${name}]`)].filter((field) => field.value !== '').map((field) => [field.getAttribute(`data-console-${name}`), field.value]));
+        const show = () => {
+            const verdict = verdicts[method.value] || { allowed: false };
+            part('form').hidden = !verdict.allowed;
+            refusal.hidden = Boolean(verdict.allowed);
+            refusal.querySelector('p').textContent = verdict.message || form.dataset.kRefused;
+            refusal.querySelector('a').hidden = !verdict.remedy;
+            confirm.hidden = !verdict.needs_confirmation;
+            part('confirm').placeholder = method.value;
+            part('tier').textContent = verdict.tier === 'write' ? form.dataset.kWrites : '';
+        };
+        const say = (status, took, text) => {
+            result.hidden = false;
+            part('status').textContent = status;
+            part('status').className = `k-num ${Number(status) >= 200 && Number(status) < 400 ? 'is-good' : 'is-bad'}`;
+            part('duration').textContent = took;
+            part('duration').parentElement.hidden = took === '';
+            part('body').textContent = text;
+            paint(part('body'));
+        };
+        method.addEventListener('change', show);
+        show();
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const send = part('send'), token = part('token');
+            send.disabled = true;
+            try {
+                const response = await fetch(form.dataset.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': form.elements._token.value },
+                    body: JSON.stringify({ method: method.value, path: asked('path'), payload: asked('field'), token: token.value, confirm: part('confirm').value }),
+                });
+                const answer = await response.json();
+                if (answer.ok) say(answer.response.status, answer.response.duration_ms, answer.response.json !== null ? JSON.stringify(answer.response.json, null, 2) : (answer.response.text || ''));
+                else say(response.status, '', answer.message || form.dataset.kRefused);
+            } catch {
+                say('', '', form.dataset.kBroken);
+            }
+            token.value = '';
+            send.disabled = false;
+        });
+    });
 })();
