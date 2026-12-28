@@ -59,8 +59,11 @@ final class GardenPalette
 
     private readonly ExperienceContrast $contrast;
 
-    /** @param  array<string, string>  $asked  the palette the look asks for, as the contract names it */
-    public function __construct(private readonly array $asked, private readonly string $light)
+    /**
+     * @param  array<string, string>  $asked  the palette the look asks for, as the contract names it
+     * @param  int|null  $depth  how deep the shop's shadows are; as deep as the garden's own when nothing is said
+     */
+    public function __construct(private readonly array $asked, private readonly string $light, private readonly ?int $depth = null)
     {
         $this->contrast = new ExperienceContrast();
     }
@@ -125,6 +128,11 @@ final class GardenPalette
             $chosen['lamp-glow'] = $this->clear($worn[$isNight ? 'accent' : 'primary'], 34);
         }
 
+        $usualDepth = ExperienceContract::defaults()['shape']['shadow'];
+        if ($this->depth !== null && $this->depth !== $usualDepth) {
+            $chosen['shade'] = $this->castAt($this->depth / $usualDepth);
+        }
+
         return $chosen + self::LIGHTS[$this->light] + ['lamp-ink' => $worn['on_primary'], 'lamp-card-ink' => $worn['on_accent']];
     }
 
@@ -165,6 +173,12 @@ final class GardenPalette
         $below = $this->mixed($background, '#000000', $isDark ? 16 : 4);
 
         return "linear-gradient(180deg,{$above},{$background} 46%,{$below})";
+    }
+
+    /** The garden's own shadow, as many times as dark. */
+    private function castAt(float $times): string
+    {
+        return (string) preg_replace_callback('/[\d.]+(?=\)$)/', static fn (array $share): string => (string) round(min(1, (float) $share[0] * $times), 3), self::LIGHTS[$this->light]['shade']);
     }
 
     /** A lamp in one colour: lit where the light falls on it, itself where it ends. */
