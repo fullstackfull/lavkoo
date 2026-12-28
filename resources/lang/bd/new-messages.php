@@ -12223,4 +12223,5 @@ return [
 	'reading_variant_stock_index' => 'ধরনের স্টকে দ্রুত প্রবেশ',
 	'reading_stored_inventory_history' => 'আগে স্টক কেমন ছিল',
 	'what_paytabs_answered_could_not_be_read' => 'PayTabs কী বলেছে পড়া যায়নি',
+	'source' => 'উৎস',
 ];
