@@ -190,14 +190,12 @@ class LanguageController extends BaseController
                 $dataFiltered[removeSpecialCharacters(text: $key)] = $data;
             }
             $dataFiltered[base64_decode($request['key'])] = removeSpecialCharacters($request['value']);
-            $this->languageService->updateAdvancedSearchKeyWords($lang, $textKey, removeSpecialCharacters($request['value']));
             $this->languageService->writeMessagesFile(path: base_path('resources/lang/' . $lang . '/messages.php'), messages: $dataFiltered);
         } elseif (array_key_exists($textKey, $newMessagesArray)) {
             foreach ($newMessagesArray as $key => $data) {
                 $dataFiltered[removeSpecialCharacters(text: $key)] = $data;
             }
             $dataFiltered[base64_decode($request['key'])] = removeSpecialCharacters($request['value']);
-            $this->languageService->updateAdvancedSearchKeyWords($lang, $textKey, removeSpecialCharacters($request['value']));
             $this->languageService->writeMessagesFile(path: base_path('resources/lang/' . $lang . '/new-messages.php'), messages: $dataFiltered);
         }
         return response()->json(['message' => translate('Message_Updated')]);
@@ -219,7 +217,6 @@ class LanguageController extends BaseController
                 }
 
                 $translated = autoTranslator($textKey, 'en', $langCode);
-                $this->languageService->updateAdvancedSearchKeyWords($lang,$textKey, removeSpecialCharacters($translated));
                 $dataFiltered[$textKey] = removeSpecialCharacters($translated);
 
                 $this->languageService->writeMessagesFile(path: base_path('resources/lang/' . $lang . '/messages.php'), messages: $dataFiltered);
@@ -230,7 +227,6 @@ class LanguageController extends BaseController
                 }
 
                 $translated = autoTranslator($textKey, 'en', $langCode);
-                $this->languageService->updateAdvancedSearchKeyWords($lang, $textKey, removeSpecialCharacters($translated));
                 $dataFiltered[$textKey] = removeSpecialCharacters($translated);
 
                 $this->languageService->writeMessagesFile(path: base_path('resources/lang/' . $lang . '/new-messages.php'), messages: $dataFiltered);
@@ -279,7 +275,7 @@ class LanguageController extends BaseController
         array_unshift($languages, 'en');
         $this->businessSettingRepo->updateOrInsert(type: 'pnc_language', value: json_encode($languages));
 
-        //language json file delete
+        // Until 2026-12 a language had an index of the search of its own; a server that still holds one loses it with the language.
         $filePath = public_path('json/admin/lang/' . $lang . '.json');
         if (file_exists($filePath)) {
             @unlink($filePath);

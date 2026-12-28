@@ -423,7 +423,7 @@
     }, true);
     const travel = () => {
         const card = pressed && (pressed.closest(".ml-card, .product-single-hover, .product-cart-option-container, .modal-body") || document);
-        const picture = card && (card.querySelector(".quickviewSlider2 .swiper-slide-active img, .ml-card__thumb img, .inline_product img, img") || document.querySelector(".quickviewSlider2 .swiper-slide-active img"));
+        const picture = card && (card.querySelector(".quickviewSlider2 .swiper-slide-active img, .ml-card__thumb img, img") || document.querySelector(".quickviewSlider2 .swiper-slide-active img"));
         const goal = cartIcon();
         if (!picture || !goal || !can("add_to_cart")) return;
         const from = picture.getBoundingClientRect(), to = goal.getBoundingClientRect();
@@ -453,7 +453,7 @@
             if (same(settings.url, address("route-cart-add")) && Number(answer.status) === 1) {
                 root.classList.remove("lk-away");
                 travel();
-                if (pressed && can("add_to_cart")) {
+                if (pressed && (can("add_to_cart") || pressed.matches(".ml-cart-btn"))) {
                     const button = pressed;
                     button.classList.add("lk-done");
                     setTimeout(() => button.classList.remove("lk-done"), 1600);
@@ -664,7 +664,7 @@
         card.querySelectorAll(".action-product-quick-view").forEach((button) => {
             chosen ? button.dataset.shade = shade.dataset.lkShade : delete button.dataset.shade;
         });
-        const picture = card.querySelector(".ml-card__thumb img, .inline_product a img");
+        const picture = card.querySelector(".ml-card__thumb img");
         show(picture.parentElement, 0);
         picture.dataset.first = picture.dataset.first || picture.src;
         const wanted = chosen && shade.dataset.picture || picture.dataset.first;
@@ -685,9 +685,9 @@
                 seen.unobserve(entry.target);
             });
         }, { rootMargin: "0px 0px -6% 0px", threshold: .06 });
-        const cards = document.querySelectorAll(".product-single-hover, .brand_div, .others-store-card");
+        const cards = document.querySelectorAll(".product-single-hover, .brand_div, .others-store-card, .ml-reveal");
         cards.forEach((card) => {
-            if (card.closest("[data-lk-enter]")) return;
+            if (card.closest("[data-lk-enter]") || card.parentElement.closest(".ml-rail, .ml-hero")) return;
             if (card.getBoundingClientRect().top > innerHeight) {
                 card.classList.add("lk-rise");
                 seen.observe(card);
@@ -863,7 +863,7 @@
         });
     });
 
-    document.querySelectorAll(".ml-card__thumb img, .inline_product a img, .ml-cat-tile img").forEach((image) => {
+    document.querySelectorAll(".ml-card__thumb img, .ml-cat-tile img").forEach((image) => {
         if (image.complete) return;
         const frame = image.closest("a, .ml-card__media");
         if (!frame) return;
@@ -927,6 +927,64 @@
             body.appendChild(spark);
         }
     }
+
+    /* ---- a composed page: its rows, its clocks and what goes on by itself -------------------------------------------------------------------------------- */
+    const forth = (row, step) => row.scrollBy({ left: step * Math.max(240, row.clientWidth * .8) * (getComputedStyle(row).direction === "rtl" ? -1 : 1), behavior: still() ? "auto" : "smooth" });
+    const sections = (part) => {
+        // What goes on by itself in a section stands still once somebody stopped it there.
+        each(part, "[data-lk-pause]", "pause", (button) => button.addEventListener("click", () => {
+            const held = button.closest(".tbs").classList.toggle("is-held");
+            button.setAttribute("aria-label", held ? button.dataset.goOn : button.dataset.stop);
+        }));
+        each(part, "[data-ml-rail]", "arrow", (button) => button.addEventListener("click", () => {
+            const row = document.getElementById(button.dataset.mlRail);
+            if (row) forth(row, Number(button.dataset.dir));
+        }));
+        // Arrows stand only beside a row that is longer than its place, and come and go with the width of the window.
+        each(part, ".ml-rail-btns", "arrows", (arrows) => {
+            const button = arrows.querySelector("[data-ml-rail]"), row = button && document.getElementById(button.dataset.mlRail);
+            if (row) new ResizeObserver(() => { arrows.hidden = row.scrollWidth <= row.clientWidth + 4; }).observe(row);
+        });
+        // One point for each width of the row, where the merchant asked for them.
+        each(part, "[data-ml-rail-dots]", "points", (host) => {
+            const row = document.getElementById(host.dataset.mlRailDots);
+            if (!row) return;
+            const tell = () => { const at = Math.round(Math.abs(row.scrollLeft) / Math.max(1, row.clientWidth)); [...host.children].forEach((point, place) => point.classList.toggle("is-active", place === at)); };
+            new ResizeObserver(() => {
+                const wanted = Math.ceil((row.scrollWidth - 4) / Math.max(1, row.clientWidth));
+                if (host.children.length !== (wanted > 1 ? wanted : 0)) host.replaceChildren(...Array.from({ length: wanted > 1 ? wanted : 0 }, (nothing, place) => {
+                    const point = Object.assign(document.createElement("button"), { type: "button" });
+                    point.setAttribute("aria-label", String(place + 1));
+                    point.addEventListener("click", () => row.scrollTo({ left: place * row.clientWidth * (getComputedStyle(row).direction === "rtl" ? -1 : 1), behavior: still() ? "auto" : "smooth" }));
+                    return point;
+                }));
+                tell();
+            }).observe(row);
+            row.addEventListener("scroll", () => requestAnimationFrame(tell), { passive: true });
+        });
+        // A row that goes on by itself waits while a finger or a pointer is on it, while nobody sees it and while the page is not looked at.
+        each(part, "[data-ml-rail-auto]", "goes", (row) => {
+            let seen = false, touched = false;
+            new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }, { threshold: .4 }).observe(row);
+            [["pointerenter", true], ["pointerleave", false], ["focusin", true], ["focusout", false], ["touchstart", true], ["touchend", false]].forEach(([name, does]) => row.addEventListener(name, () => { touched = does; }, { passive: true }));
+            setInterval(() => {
+                if (!seen || touched || document.hidden || still() || row.closest(".tbs.is-held")) return;
+                Math.abs(row.scrollLeft) + row.clientWidth >= row.scrollWidth - 8 ? row.scrollTo({ left: 0, behavior: "smooth" }) : forth(row, 1);
+            }, Math.max(2000, Number(row.dataset.mlRailAuto) || 4000));
+        });
+        // A clock counts down to the moment the server wrote and stops there.
+        each(part, "[data-ml-countdown]", "clock", (clock) => {
+            const end = Number(clock.dataset.mlCountdown) * 1000, units = [["days", 86400, Infinity], ["hours", 3600, 24], ["minutes", 60, 60], ["seconds", 1, 60]].map(([name, size, most]) => [clock.querySelector(`[data-unit="${name}"]`), size, most]);
+            if (!end) return;
+            const tell = () => {
+                const left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+                units.forEach(([element, size, most]) => { const text = String(Math.floor(left / size) % most).padStart(2, "0"); if (element && element.textContent !== text) element.textContent = text; });
+                if (left) setTimeout(tell, 1000 - Date.now() % 1000);
+            };
+            tell();
+        });
+    };
+    document.addEventListener("lk:start", ({ detail }) => sections(detail));
 
     /* A phone folds what the foot lists; the same phone turned on its side has room for it again and nothing to open it with. */
     const narrow = matchMedia("(max-width: 767.98px)"), foldTheFoot = () => document.querySelectorAll(".lk-foot__way:not(.is-talk)").forEach((way) => { way.open = !narrow.matches; });

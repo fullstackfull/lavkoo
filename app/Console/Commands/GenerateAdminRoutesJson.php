@@ -27,6 +27,21 @@ class GenerateAdminRoutesJson extends Command
 
     private const KEYWORDS_DELIMITER = "\x1F";
 
+    /** Pages whose own heading says too little, or the same as another one's, when it is read away from the page. */
+    private const NAMES_IN_THE_SEARCH = [
+        'admin/business-settings/inhouse-shop' => 'inhouse_shop',
+        'admin/business-settings/inhouse-shop/setup' => 'Shop_Settings',
+        'admin/delivery-man/withdraw-list' => 'delivery_Man_Withdraw_Request_List',
+        'admin/pages-and-media/add' => 'Add_New_Page',
+        'admin/pages-and-media/vendor-registration-settings/faq' => 'questions_a_new_vendor_asks',
+        'admin/pages-and-media/vendor-registration-settings/index' => 'vendor_Registration',
+        'admin/pages-and-media/vendor-registration-settings/with-us' => 'Why_Sell_With_Us',
+        'admin/third-party/firebase-configuration/setup' => 'Firebase_Configuration',
+        'admin/third-party/social-login/view' => 'Social_Media_Login',
+        'admin/third-party/withdraw-method/add' => 'Add_Withdraw_method',
+        'admin/vendors/withdraw-list' => 'vendor_Withdraw_Request',
+    ];
+
     /**response
      * Execute the console command.
      *
@@ -94,7 +109,10 @@ class GenerateAdminRoutesJson extends Command
         return [
             'admin/blog/edit',
             'admin/vat-tax',
-            'admin/report/get-tax-details'
+            'admin/report/get-tax-details',
+            'admin/addon', // the same page as admin/system-setup/addon
+            'admin/pages-and-media/update', // opens with the page that is chosen in the list
+            'admin/report/vendor-tax-report', // opens with the vendor who is chosen in the report of all of them
         ];
     }
 
@@ -113,7 +131,8 @@ class GenerateAdminRoutesJson extends Command
             }
             $fullPath = $this->getFullViewPath($viewPath);
             $keywords = File::exists($fullPath) ? $this->extractKeywordsFromView($fullPath) : '';
-            $pageTitle = File::exists($fullPath) ? $this->extractPageTitleFromView($fullPath) : $this->getRouteName($route->getName());
+            $pageTitle = self::NAMES_IN_THE_SEARCH[$route->uri()]
+                ?? (File::exists($fullPath) ? $this->extractPageTitleFromView($fullPath) : $this->getRouteName($route->getName()));
             return [
                 'page_title' => $pageTitle,
                 'page_title_value' => $pageTitle,
@@ -274,12 +293,10 @@ class GenerateAdminRoutesJson extends Command
         $file = file($filename);
         $codeBody = implode('', array_slice($file, $startLine - 1, $endLine - $startLine + 1));
 
-        if (preg_match("/view\\(['\"](.*?)['\"]/", $codeBody, $matches)) {
-            $bladePath = $matches[1];
-            return str_replace('.', '/', $bladePath);
-        }
+        preg_match_all("/view\\(['\"](.*?)['\"]/", $codeBody, $matches);
+        $bladePath = collect($matches[1])->first(fn (string $name): bool => !Str::endsWith($name, 'not-migrated')) ?? $matches[1][0] ?? null;
 
-        return null;
+        return $bladePath === null ? null : str_replace('.', '/', $bladePath);
     }
 
 
@@ -310,19 +327,11 @@ class GenerateAdminRoutesJson extends Command
 
         if (strpos($viewPath, '::') !== false) {
             [$moduleName, $viewName] = explode('::', $viewPath, 2);
-            $properModuleName = str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $moduleName)));
+            $properModuleName = basename(collect(File::directories(base_path('Modules')))->first(fn (string $directory): bool => strcasecmp(basename($directory), $moduleName) === 0, $moduleName));
             $viewFilePath = str_replace('.', '/', $viewName);
 
-            $modulePaths = [
-                base_path('Modules/' . $properModuleName . '/resources/views/' . $viewFilePath . '.blade.php'),
-                base_path('Modules/' . ucfirst($moduleName) . '/resources/views/' . $viewFilePath . '.blade.php'),
-                base_path('Modules/' . $moduleName . '/resources/views/' . $viewFilePath . '.blade.php'),
-                base_path('Modules/' . $properModuleName . '/Resources/views/' . $viewFilePath . '.blade.php'),
-                base_path('Modules/' . ucfirst($moduleName) . '/Resources/views/' . $viewFilePath . '.blade.php'),
-                base_path('Modules/' . $moduleName . '/Resources/views/' . $viewFilePath . '.blade.php'),
-            ];
-
-            foreach ($modulePaths as $path) {
+            foreach (['resources', 'Resources'] as $resources) {
+                $path = base_path('Modules/' . $properModuleName . '/' . $resources . '/views/' . $viewFilePath . '.blade.php');
                 if (File::exists($path)) {
                     return $path;
                 }
@@ -452,14 +461,13 @@ class GenerateAdminRoutesJson extends Command
         $title = '';
         $content = File::get($viewPath);
 
-        // 1. Match @section('title', translate('['))
-        if (preg_match("/@section\\('title',\\s*translate\\(['\"]([^'\"]*)['\"]\\)\\)/", $content, $matches)) {
-            $title = $matches[1];
-        } // 2. Match fallback pattern
-        elseif (preg_match("/@section\\('title',\\s*translate\\(['\"](.*?)['\"]\\)/", $content, $matches)) {
-            $title = $matches[1];
-        } // 3. Match <span class="page-header-title">...translate('[')...</span>
-        elseif (preg_match_all("/<span[^>]*class=[\"'][^\"']*page-header-title[^\"']*[\"'][^>]*>(.*?)<\/span>/s", $content, $spanMatches)) {
+        // The title of a page is one word of the language files, asked for the way translate() asks for it.
+        if (preg_match("/@section\\(['\"]title['\"],\\s*(?:ucfirst\\(|ucwords\\()?translate\\(['\"]([^'\"]*)['\"]\\)/", $content, $matches)) {
+            return str_replace(['"', ' '], ['', '_'], $matches[1]);
+        }
+
+        // Match <span class="page-header-title">...translate('[')...</span>
+        if (preg_match_all("/<span[^>]*class=[\"'][^\"']*page-header-title[^\"']*[\"'][^>]*>(.*?)<\/span>/s", $content, $spanMatches)) {
             $translated = [];
 
             foreach ($spanMatches[1] as $spanContent) {
@@ -540,114 +548,8 @@ class GenerateAdminRoutesJson extends Command
                 'view' => 'vendor-views.product.list',
                 'keywords' => ''
             ],
-            [
-                'page_title' => 'packaging_Orders',
-                'key' => base64_encode('admin/products/list/processing'),
-                'uri' => 'admin/products/list/processing',
-                'uri_count' => count(explode('/', 'admin/products/list/processing')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'failed_to_Deliver_Orders',
-                'key' => base64_encode('admin/products/list/failed'),
-                'uri' => 'admin/products/list/failed',
-                'uri_count' => count(explode('/', 'admin/products/list/failed')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'all_Orders',
-                'key' => base64_encode('admin/products/list/all'),
-                'uri' => 'admin/products/list/all',
-                'uri_count' => count(explode('/', 'admin/products/list/all')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'pending_Orders',
-                'key' => base64_encode('admin/orders/list/pending'),
-                'uri' => 'admin/orders/list/pending',
-                'uri_count' => count(explode('/', 'admin/orders/list/pending')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'confirmed_Orders',
-                'key' => base64_encode('admin/orders/list/confirmed'),
-                'uri' => 'admin/orders/list/confirmed',
-                'uri_count' => count(explode('/', 'admin/orders/list/confirmed')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'packaging_Orders',
-                'key' => base64_encode('admin/orders/list/processing'),
-                'uri' => 'admin/orders/list/processing',
-                'uri_count' => count(explode('/', 'admin/orders/list/processing')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'out_of_delivery_Orders',
-                'key' => base64_encode('admin/orders/list/out_for_delivery'),
-                'uri' => 'admin/orders/list/out_for_delivery',
-                'uri_count' => count(explode('/', 'admin/orders/list/out_for_delivery')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'delivered_Orders',
-                'key' => base64_encode('admin/orders/list/delivered'),
-                'uri' => 'admin/orders/list/delivered',
-                'uri_count' => count(explode('/', 'admin/orders/list/delivered')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'returned_Orders',
-                'key' => base64_encode('admin/orders/list/returned'),
-                'uri' => 'admin/orders/list/returned',
-                'uri_count' => count(explode('/', 'admin/orders/list/returned')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'failed_to_deliver_Orders',
-                'key' => base64_encode('admin/orders/list/failed'),
-                'uri' => 'admin/orders/list/failed',
-                'uri_count' => count(explode('/', 'admin/orders/list/failed')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'canceled_Orders',
-                'key' => base64_encode('admin/orders/list/canceled'),
-                'uri' => 'admin/orders/list/canceled',
-                'uri_count' => count(explode('/', 'admin/orders/list/canceled')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
-            [
-                'page_title' => 'canceled_Orders',
-                'key' => base64_encode('admin/refund-section/refund/list/pending'),
-                'uri' => 'admin/refund-section/refund/list/pending',
-                'uri_count' => count(explode('/', 'admin/refund-section/refund/list/pending')),
-                'method' => 'GET',
-                'view' => 'admin-views.order.list',
-                'keywords' => ''
-            ],
+            ...$this->listsOfTheOrdersByTheirState(),
+            ...$this->listsOfTheRefundsByTheirState(),
         ];
 
         if (function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction')) {
@@ -669,6 +571,43 @@ class GenerateAdminRoutesJson extends Command
             ];
         }
         return $result;
+    }
+
+    private function listsOfTheOrdersByTheirState(): array
+    {
+        return array_map(
+            fn (string $state): array => $this->listOfAState(uri: 'admin/orders/list/' . $state, title: 'orders_list_' . $state, view: 'admin-views.order.list'),
+            ['all', 'pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'returned', 'failed', 'canceled'],
+        );
+    }
+
+    private function listsOfTheRefundsByTheirState(): array
+    {
+        $titles = [
+            'pending' => 'refunds_that_wait_for_your_word',
+            'approved' => 'refunds_whose_money_still_has_to_go_back',
+            'refunded' => 'refunds_that_were_given_back',
+            'rejected' => 'refunds_that_were_refused',
+        ];
+
+        return array_map(
+            fn (string $state, string $title): array => $this->listOfAState(uri: 'admin/refund-section/refund/list/' . $state, title: $title, view: 'admin-views.refund.list'),
+            array_keys($titles),
+            $titles,
+        );
+    }
+
+    private function listOfAState(string $uri, string $title, string $view): array
+    {
+        return [
+            'page_title' => $title,
+            'key' => base64_encode($uri),
+            'uri' => $uri,
+            'uri_count' => count(explode('/', $uri)),
+            'method' => 'GET',
+            'view' => $view,
+            'keywords' => '',
+        ];
     }
 
     private function humanizeTranslationKey(string $key): string

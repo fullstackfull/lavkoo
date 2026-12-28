@@ -91,16 +91,17 @@ const number = (text) => Number(String(text).replace(/[^\d.-]/g, ''));
     const real = `is_bot = 0 and is_internal = 0 and date(started_at) = '${today}'`;
     const [visits] = rows(`select count(*) as sessions, count(distinct visitor_id) as visitors, sum(pageviews) as pageviews, sum(orders) as orders from analytics_sessions where ${real}`);
     await owner.goto(`${BASE}/admin/analytics?range=today`, { waitUntil: 'domcontentloaded' });
-    const cards = (await owner.locator('.ana-metric .k-num').allInnerTexts()).slice(0, 4).map(number);
+    const figure = async (place) => number(await owner.locator(place).first().innerText());
+    const cards = [await figure('[data-k-metric="visitors"]'), await figure('.k-day-stage__visits'), await figure('[data-k-metric="pageviews"]'), await figure('[data-k-metric="orders"]')];
     check('the overview: people, visits, pages and orders of today are those of the database', [['GET', '/admin/analytics']], [visits.visitors, visits.sessions, visits.pageviews, visits.orders].map(Number), cards, { evidence: await shot(owner, 'e2-visitors-overview') });
     const [sold] = [rows(`select currency_code, round(sum(order_amount), 3) as amount, count(*) as many from orders where date(created_at) = '${today}' group by currency_code order by currency_code`)];
-    const said = (await owner.locator('.ana-metric strong').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
+    const said = (await owner.locator('[data-k-metric="revenue"] strong').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
     console.log(`      the revenue of the overview: ${said.join(', ')}; the orders of today by money: ${sold.map(({ currency_code, amount, many }) => `${amount} ${currency_code} (${many})`).join(', ')}`);
     const taken = rows(`select currency, round(sum(value), 3) as amount from analytics_events where name = 'order_placed' and is_bot = 0 and is_internal = 0 and date(occurred_at) = '${today}' group by currency`);
     check('the overview: the revenue is said for each money by itself, and is the sum of its orders', [['GET', '/admin/analytics']], taken.map(({ amount }) => Number(amount)).sort((a, b) => a - b), said.map((text) => S.amounts(text)[0] ?? number(text)).sort((a, b) => a - b), { note: said.join(', ') });
 
     await owner.goto(`${BASE}/admin/analytics/funnel?range=today`, { waitUntil: 'domcontentloaded' });
-    const steps = (await owner.locator('.ana-funnel__bar span').allInnerTexts()).map(number);
+    const steps = await owner.locator('[data-k-reached]').evaluateAll((all) => all.map((step) => Number(step.dataset.kReached)));
     const reached = (name) => Number(rows(`select count(distinct e.session_id) as many from analytics_events e join analytics_sessions s on s.id = e.session_id or s.session_id = e.session_id where e.name = '${name}' and e.is_bot = 0 and e.is_internal = 0 and s.is_bot = 0 and s.is_internal = 0 and date(e.occurred_at) = '${today}' and date(s.started_at) = '${today}'`)[0].many);
     check('the funnel: each step is the number of visits that got there', [['GET', '/admin/analytics/{section}']], [Number(visits.sessions), ...['product_viewed', 'cart_added', 'checkout_started', 'checkout_payment_selected', 'order_placed'].map(reached)], steps, { evidence: await shot(owner, 'e2-visitors-funnel') });
 

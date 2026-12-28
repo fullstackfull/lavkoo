@@ -8,6 +8,7 @@ use App\Models\RefundRequest;
 use App\Models\User;
 use App\Packages\AdvanceSearch\AdvanceSearch;
 use App\Services\Staff\StaffSearchHits;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -17,7 +18,7 @@ use Tests\TestCase;
 
 /**
  * What the search of the admin header hands a restricted employee (GCC-14c, slice 3): an order, a refund request or a product of another country is not found by its number,
- * and the cache every employee shares is filled with every country's, so that one employee's scope never decides what another finds.
+ * and nothing a search finds is kept, so that one employee's scope never decides what another finds.
  *
  * Products: 1 SA, 2 KW, 3 KW, 4 AE. Orders: 101 SA, 102 KW, 103 KW, 104 SA and KW, 105 without a line, 109 AE. Refund requests: 1 about a Saudi line, 2 about a Kuwaiti line.
  */
@@ -56,58 +57,56 @@ class StaffSearchHitsTest extends TestCase
         $this->insertStaffRefund(id: 2, orderId: 102, aboutProduct: 2);
     }
 
-    /** @return list<int> */
-    private function idsOf(\Illuminate\Support\Collection $hits): array
+    /**
+     * @param class-string<Model> $model
+     * @param list<string>|null $countries
+     * @return list<int>
+     */
+    private function found(string $model, ?array $countries): array
     {
-        return $hits->pluck('id')->map(static fn ($id): int => (int) $id)->sort()->values()->all();
+        $rows = $model::query();
+        app(StaffSearchHits::class)->narrow(rows: $rows, model: $model, countries: $countries);
+
+        return $rows->orderBy($rows->getModel()->getQualifiedKeyName())->pluck($rows->getModel()->getQualifiedKeyName())->map(static fn ($id): int => (int) $id)->all();
     }
 
-    // ---- the filter --------------------------------------------------------------------------------------------------------------------
+    // ---- the question ------------------------------------------------------------------------------------------------------------------
 
     public function test_the_orders_found_are_the_ones_whose_every_line_is_a_product_of_the_employees_countries(): void
     {
-        $hits = Order::query()->get();
-
-        $this->assertSame([102, 103], $this->idsOf(app(StaffSearchHits::class)->keep(hits: $hits, model: Order::class, countries: ['KW'])));
-        $this->assertSame([101, 102, 103, 104], $this->idsOf(app(StaffSearchHits::class)->keep(hits: $hits, model: Order::class, countries: ['KW', 'SA'])));
-        $this->assertSame([], $this->idsOf(app(StaffSearchHits::class)->keep(hits: $hits, model: Order::class, countries: [])), 'restricted to nothing: no order');
+        $this->assertSame([102, 103], $this->found(model: Order::class, countries: ['KW']));
+        $this->assertSame([101, 102, 103, 104], $this->found(model: Order::class, countries: ['KW', 'SA']));
+        $this->assertSame([], $this->found(model: Order::class, countries: []), 'restricted to nothing: no order');
     }
 
     public function test_the_refund_requests_and_the_products_found_are_the_employees(): void
     {
-        $refunds = RefundRequest::query()->get();
-        $products = Product::query()->get();
-
-        $this->assertSame([2], $this->idsOf(app(StaffSearchHits::class)->keep(hits: $refunds, model: RefundRequest::class, countries: ['KW'])));
-        $this->assertSame([2, 3], $this->idsOf(app(StaffSearchHits::class)->keep(hits: $products, model: Product::class, countries: ['KW'])));
+        $this->assertSame([2], $this->found(model: RefundRequest::class, countries: ['KW']));
+        $this->assertSame([2, 3], $this->found(model: Product::class, countries: ['KW']));
     }
 
     public function test_what_is_not_an_order_a_refund_request_or_a_product_is_left_alone(): void
     {
-        $customers = User::query()->get();
-
-        $this->assertCount(1, app(StaffSearchHits::class)->keep(hits: $customers, model: User::class, countries: ['KW']));
+        $this->assertCount(1, $this->found(model: User::class, countries: ['KW']));
     }
 
-    public function test_an_employee_who_is_not_restricted_keeps_every_hit_and_nothing_is_asked_of_the_database(): void
+    public function test_the_question_of_an_employee_who_is_not_restricted_is_left_as_it_is(): void
     {
-        $hits = Order::query()->get();
+        $asked = Order::query()->toRawSql();
+        $rows = Order::query();
+        app(StaffSearchHits::class)->narrow(rows: $rows, model: Order::class, countries: null);
+
+        $this->assertSame($asked, $rows->toRawSql());
+        $this->assertCount(6, $this->found(model: Order::class, countries: null));
+    }
+
+    public function test_a_restricted_employee_costs_no_statement_more_whatever_the_number_of_rows(): void
+    {
+        $this->found(model: Order::class, countries: ['KW']);
         DB::flushQueryLog();
         DB::enableQueryLog();
 
-        $kept = app(StaffSearchHits::class)->keep(hits: $hits, model: Order::class, countries: null);
-
-        $this->assertCount(6, $kept);
-        $this->assertSame([], DB::getQueryLog());
-    }
-
-    public function test_a_restricted_employee_costs_one_statement_for_the_hits_of_a_kind_whatever_their_number(): void
-    {
-        $hits = Order::query()->get();
-        DB::flushQueryLog();
-        DB::enableQueryLog();
-
-        app(StaffSearchHits::class)->keep(hits: $hits, model: Order::class, countries: ['KW']);
+        $this->found(model: Order::class, countries: ['KW']);
 
         $this->assertCount(1, DB::getQueryLog());
     }
@@ -143,13 +142,13 @@ class StaffSearchHitsTest extends TestCase
         $this->assertContains('admin/orders/details/102', $own);
     }
 
-    public function test_the_cache_everybody_shares_is_filled_with_every_country_so_one_employees_scope_never_decides_what_another_finds(): void
+    public function test_one_employees_scope_never_decides_what_another_finds_after_them(): void
     {
         $this->switchStaffScopesOn();
         $this->giveCountries(adminId: 4, countries: ['KW']);
 
         $this->assertNotContains('admin/orders/details/101', $this->search(keyword: '101', adminId: 4));
-        $this->assertContains('admin/orders/details/101', $this->search(keyword: '101', adminId: 1), 'the master admin, after a restricted employee has filled the cache');
+        $this->assertContains('admin/orders/details/101', $this->search(keyword: '101', adminId: 1), 'the master admin, after a restricted employee has searched for the same');
     }
 
     public function test_the_master_admin_an_employee_with_no_country_and_the_switch_off_find_every_order(): void
@@ -185,12 +184,5 @@ class StaffSearchHitsTest extends TestCase
         // tables and must resolve the employee ONCE for all of them, which is `AdvanceSearch::staffCountries()`'s memo. Teeth: dropping
         // that memo so each table resolves again takes this to 6 and fails.
         $this->assertCount(2, $reads, 'three tables are searched, and the employee is resolved once: has-any-row and still-in-force');
-    }
-
-    public function test_the_search_of_the_header_narrows_what_it_hands_back_and_not_the_query_that_fills_the_cache(): void
-    {
-        $source = (string) file_get_contents(app_path('Packages/AdvanceSearch/AdvanceSearch.php'));
-
-        $this->assertMatchesRegularExpression('/Cache::remember\(\$cache_key.*?\)->values\(\);\s*\$filteredItems = app\(StaffSearchHits::class\)->keep\(/s', $source);
     }
 }

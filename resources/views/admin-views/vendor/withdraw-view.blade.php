@@ -3,192 +3,76 @@
 @section('title', translate('Withdraw information View'))
 
 @section('content')
+    @php
+        $seller = $withdrawRequest->seller;
+        $shop = $seller?->shop;
+    @endphp
+    <x-k.area name="shops" script />
+
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('withdraw')}}
-            </h1>
+        <x-k.page-header :title="translate('cheque_for_the_shop')" :back="route('admin.vendors.withdraw_list')" :backLabel="translate('all_requests')" />
+
+        <div class="k-chequebook">
+            @include('admin-views.vendor.partials._cheque', ['request' => $withdrawRequest, 'sum' => $requestMoney[$withdrawRequest['id']]->written(amount: $withdrawRequest['amount']), 'large' => true])
+
+            <section class="k-counterfoil" aria-labelledby="k-counterfoil-name">
+                <h2 class="k-counterfoil__name" id="k-counterfoil-name">{{ translate('your_answer') }}</h2>
+                @if ($withdrawRequest->approved == 0)
+                    <form action="{{route('admin.vendors.withdraw_status',[$withdrawRequest['id']])}}" method="POST">
+                        @csrf
+                        <div class="k-counterfoil__ways" role="radiogroup" aria-labelledby="k-counterfoil-name">
+                            <label><input type="radio" class="form-check-input" name="approved" value="1" required><b>{{ translate('pay_the_shop') }}</b><small>{{ translate('the_amount_counts_as_paid_out_and_leaves_what_the_shop_is_owed') }}</small></label>
+                            <label class="is-no"><input type="radio" class="form-check-input" name="approved" value="2" required><b>{{ translate('deny') }}</b><small>{{ translate('the_amount_goes_back_to_the_wallet_of_the_shop') }}</small></label>
+                        </div>
+                        <label class="k-counterfoil__note" for="message-text">{{ translate('note_about_transaction_or_request') }}</label>
+                        <textarea class="form-control" name="note" id="message-text" rows="3" dir="auto"></textarea>
+                        <button type="submit" class="k-btn k-btn--primary">{{ translate('send_the_answer') }}</button>
+                        <p class="k-quiet">{{ translate('the_answer_is_final') }}</p>
+                    </form>
+                @else
+                    <p class="k-counterfoil__told"><x-k.icon :name="$withdrawRequest?->approved == 1 ? 'check' : 'close'" :size="18" />{{translate($withdrawRequest?->approved == 1 ? 'approved' : 'denied')}}</p>
+                    <dl class="k-counterfoil__said">
+                        <div><dt>{{ translate('answered_on') }}</dt> <dd><time datetime="{{ $withdrawRequest->updated_at }}">{{ dateForItsReaders($withdrawRequest->updated_at, 'j M Y g:i A') }}</time></dd></div>
+                        <div><dt>{{ translate('note') }}</dt> <dd><bdi>{{ $withdrawRequest->transaction_note ?: translate('no_note_was_written') }}</bdi></dd></div>
+                    </dl>
+                @endif
+            </section>
         </div>
-        <div class="row">
-            <div class="col-md-12 mb-3">
-                <div class="card">
-                    <div class="card-body text-start">
-                        <div class="text-capitalize d-flex align-items-center justify-content-between gap-2 border-bottom pb-2 mb-4">
-                            <h3 class="text-capitalize">
-                                {{translate('vendor_withdraw_information')}}
-                            </h3>
-                            <i class="fi fi-rr-wallet fs-3"></i>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-4 mb-2 mb-md-0">
-                                <div class="d-flex gap-1 flex-wrap">
-                                    <h5 class="text-capitalize">{{translate('amount').':'.' '}}</h5>
-                                    <h5>
-                                        {{ $requestMoney[$withdrawRequest['id']]->written(amount: $withdrawRequest['amount']) }}
-                                    </h5>
-                                </div>
-                                <div class="d-flex gap-1 flex-wrap">
-                                    <h5 class="mb-0">{{translate('request_time').':'.' '}} </h5>
-                                    <div class="fs-12">{{$withdrawRequest->created_at}}</div>
-                                </div>
-                            </div>
-                            <div class="col-md-4 mb-2 mb-md-0">
-                                <div class="d-flex gap-1">
-                                    <div class="text-dark">{{translate('note').':'.' '}}</div>
-                                    <div>{{$withdrawRequest->transaction_note}}</div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                @if ($withdrawRequest->approved == 0)
-                                    <button type="button" class="btn btn-success" data-bs-toggle="modal"
-                                            data-bs-target="#exampleModal">{{translate('proceed')}}
-                                            <i class="fi fi-rr-angle-double-small-right"></i>
-                                    </button>
-                                @else
-                                    <div class="text-center float-end">
-                                        <label class="badge badge-{{$withdrawRequest?->approved == 1 ? 'success' : 'danger'}} text-bg-{{$withdrawRequest?->approved == 1 ? 'success' : 'danger'}}">
-                                            {{translate($withdrawRequest?->approved == 1 ? 'approved' : 'denied')}}
-                                        </label>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @if($withdrawalMethod)
-                @php($withdrawalMethod = is_array($withdrawalMethod) ? $withdrawalMethod : (is_object($withdrawalMethod) ? (array) $withdrawalMethod : json_decode($withdrawalMethod, true)))
-                <div class="col-md-4 mb-3">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <div class="text-capitalize d-flex align-items-center justify-content-between gap-2 border-bottom pb-3 mb-4">
-                                <h3 class="h3 mb-0">{{ $withdrawalMethod['method_name'].' '.' '.translate('info')}} </h3>
-                                <i class="fi fi-rr-usd-circle fs-5"></i>
-                            </div>
-                            <div class="mt-2">
-                                @foreach($withdrawalMethod as $key => $method)
-                                    <div class="d-flex gap-1 align-items-center flex-wrap">
-                                        <h5>{{ ucwords(str_replace('_',' ',$key)).' '.':' }}</h5>
-                                        <h5>{{ $method }}</h5>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @else
-                <div class="col-md-4 mb-3">
-                    <div class="card h-100">
-                        <div class="card-body text-start">
-                            <div class="text-capitalize d-flex align-items-center justify-content-between gap-2 border-bottom pb-3 mb-4">
-                                <h3 class="h3 mb-0">{{translate('my_bank_info')}} </h3>
-                                <i class="fi fi-rr-usd-circle fs-5"></i>
-                            </div>
 
-                            <div class="mt-2">
-                                <div class="d-flex gap-1 align-items-center flex-wrap">
-                                    <h5>{{translate('bank_name').' '.':'.' '}}</h5>
-                                    <h5>{{$withdrawRequest?->seller->bank_name ?? translate('no_data_found')}}</h5>
-                                </div>
-                                <div class="d-flex gap-1 align-items-center flex-wrap">
-                                    <h5>{{translate('branch').' '.':'.' '}}</h5>
-                                    <h5>{{$withdrawRequest?->seller->branch ?? translate('no_data_found')}}</h5>
-                                </div>
-                                <div class="d-flex gap-1 align-items-center flex-wrap">
-                                    <h5>{{translate('holder_name').' '.':'.' '}}</h5>
-                                    <h5>{{$withdrawRequest?->seller->holder_name ?? translate('no_data_found')}}</h5>
-                                </div>
-                                <div class="d-flex gap-1 align-items-center flex-wrap">
-                                    <h5>{{translate('account_no').' '.':'.' '}} </h5>
-                                    <h5>{{$withdrawRequest?->seller->account_no ?? translate('no_data_found')}}</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
-            @if($withdrawRequest->seller->shop)
-                <div class="col-md-4 mb-3">
-                    <div class="card h-100">
-                        <div class="card-body text-start">
-
-                            <div class="text-capitalize d-flex align-items-center justify-content-between gap-2 border-bottom pb-3 mb-4">
-                                <h3 class="h3 mb-0">{{translate('shop_info')}} </h3>
-                                <i class="fi fi-rr-shop fs-5"></i>
-                            </div>
-
-                            <div class="d-flex gap-1 align-items-center flex-wrap">
-                                <h5>{{translate('vendor').' '.':'.' '}} </h5>
-                                <h5>{{$withdrawRequest->seller->shop->name}}</h5>
-                            </div>
-                            <div class="d-flex gap-1 align-items-center flex-wrap">
-                                <h5>{{translate('phone').' '.':'.' '}}</h5>
-                                <h5>{{$withdrawRequest->seller->shop->contact}}</h5>
-                            </div>
-                            <div class="d-flex gap-1 align-items-center flex-wrap">
-                                <h5>{{translate('address').' '.':'.' '}}</h5>
-                                <h5>{{$withdrawRequest->seller->shop->address}}</h5>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            <div class="col-md-4 mb-3">
-                <div class="card h-100">
-                    <div class="card-body text-start">
-                        <div class="text-capitalize d-flex align-items-center justify-content-between gap-2 border-bottom pb-3 mb-4">
-                            <h3 class="h3 mb-0">{{translate('vendor_info')}} </h3>
-                            <i class="fi fi-sr-user fs-5"></i>
-                        </div>
-                        <div class="d-flex gap-1 align-items-center flex-wrap">
-                            <h5>{{translate('name').' '.':'}}</h5>
-                            <h5>{{$withdrawRequest->seller->f_name.' '.$withdrawRequest->seller->l_name}}</h5>
-                        </div>
-                        <div class="d-flex gap-1 align-items-center flex-wrap">
-                            <h5>{{translate('email').' '.':'}}</h5>
-                            <h5>{{$withdrawRequest->seller->email}}</h5>
-                        </div>
-                        <div class="d-flex gap-1 align-items-center flex-wrap">
-                            <h5>{{translate('phone').' '.':'}}</h5>
-                            <h5>{{$withdrawRequest->seller->phone}}</h5>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
-            <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h3 class="modal-title" id="exampleModalLabel">{{translate('withdraw_request_process')}}</h3>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"></button>
-                        </div>
-                        <form action="{{route('admin.vendors.withdraw_status',[$withdrawRequest['id']])}}" method="POST">
-                            @csrf
-                            <div class="modal-body">
-                                <div class="form-group">
-                                    <label for="recipient-name" class="col-form-label">{{translate('request')}}:</label>
-                                    <select name="approved" class="custom-select" id="inputGroupSelect02">
-                                        <option value="1">{{translate('approve')}}</option>
-                                        <option value="2">{{translate('deny')}}</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="message-text" class="col-form-label">{{translate('note_about_transaction_or_request')}}:</label>
-                                    <textarea class="form-control" name="note" id="message-text"></textarea>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{translate('close')}}</button>
-                                <button type="submit" class="btn btn-primary">{{translate('submit')}}</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+        <div class="k-payee">
+            <section aria-labelledby="k-payee-account">
+                <h2 class="k-title" id="k-payee-account">{{ translate('the_account_it_goes_to') }}</h2>
+                <dl>
+                    @if($withdrawalMethod)
+                        @php($withdrawalMethod = is_array($withdrawalMethod) ? $withdrawalMethod : (is_object($withdrawalMethod) ? (array) $withdrawalMethod : json_decode($withdrawalMethod, true)))
+                        @foreach($withdrawalMethod as $key => $method)
+                            <div><dt>{{ translateIfKnown(ucwords(str_replace('_', ' ', $key))) }}</dt> <dd dir="auto">{{ is_scalar($method) ? $method : '' }}</dd></div>
+                        @endforeach
+                    @else
+                        <div><dt>{{ translate('bank_name') }}</dt> <dd dir="auto">{{ $seller->bank_name ?? translate('no_data_found') }}</dd></div>
+                        <div><dt>{{ translate('branch') }}</dt> <dd dir="auto">{{ $seller->branch ?? translate('no_data_found') }}</dd></div>
+                        <div><dt>{{ translate('holder_name') }}</dt> <dd dir="auto">{{ $seller->holder_name ?? translate('no_data_found') }}</dd></div>
+                        <div><dt>{{ translate('account_no') }}</dt> <dd dir="auto">{{ $seller->account_no ?? translate('no_data_found') }}</dd></div>
+                    @endif
+                </dl>
+            </section>
+            <section aria-labelledby="k-payee-who">
+                <h2 class="k-title" id="k-payee-who">{{ translate('who_asks') }}</h2>
+                @if ($seller)
+                    <dl>
+                        <div><dt>{{ translate('request_time') }}</dt> <dd><time datetime="{{ $withdrawRequest->created_at }}">{{ dateForItsReaders($withdrawRequest->created_at, 'j M Y g:i A') }}</time></dd></div>
+                        <div><dt>{{ translate('name') }}</dt> <dd><a dir="auto" href="{{ route('admin.vendors.view', $seller['id']) }}">{{ $seller->f_name . ' ' . $seller->l_name }}</a></dd></div>
+                        <div><dt>{{ translate('phone') }}</dt> <dd><a dir="ltr" href="tel:{{ $seller->phone }}">{{ $seller->phone }}</a></dd></div>
+                        <div><dt>{{ translate('email') }}</dt> <dd><a dir="ltr" href="mailto:{{ $seller->email }}">{{ $seller->email }}</a></dd></div>
+                        @if($withdrawRequest->seller->shop)
+                            <div><dt>{{ translate('shop_Phone') }}</dt> <dd><a dir="ltr" href="tel:{{ $shop->contact }}">{{ $shop->contact }}</a></dd></div>
+                            <div><dt>{{ translate('address') }}</dt> <dd dir="auto">{{ $shop->address }}</dd></div>
+                        @endif
+                    </dl>
+                @else
+                    <p>{{ translate('the_seller_is_no_longer_here') }}</p>
+                @endif
+            </section>
         </div>
     </div>
 @endsection

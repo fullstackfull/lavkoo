@@ -7,7 +7,7 @@
     $written = json_decode((string) $line->product_details, true);
     $isTillCustomer = $customer?->email === 'walking@customer.com';
 @endphp
-<section @class(['k-return__table', 'has-photographs' => count($photographs) > 0]) aria-label="{{ translate('what_the_customer_sent') }}">
+<section @class(['k-return__table', 'has-photographs' => count($photographs) > 0, 'is-long' => mb_strlen((string) $refund->refund_reason) > 140]) aria-label="{{ translate('what_the_customer_sent') }}">
     @if (count($refund->images_full_url) > 0)
         <ul class="k-return__prints">
             @foreach ($photographs as $key => $photo)

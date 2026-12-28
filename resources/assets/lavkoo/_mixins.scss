@@ -52,3 +52,5 @@
 
 @mixin icon($name) { content: ""; font-family: inherit !important; display: inline-block; width: 1em; height: 1em; background: currentColor; -webkit-mask: var(--lk-i-#{$name}) center / contain no-repeat; mask: var(--lk-i-#{$name}) center / contain no-repeat; vertical-align: -.125em; }
 
+// The niche of the house: round above, small corners below.
+@mixin arch { border-radius: 999px 999px calc(var(--lk-r-card) * .8) calc(var(--lk-r-card) * .8); }

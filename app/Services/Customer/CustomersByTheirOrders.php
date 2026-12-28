@@ -47,7 +47,7 @@ final class CustomersByTheirOrders
 
         $row = User::query()
             ->leftJoinSub($bought, 'bought', 'bought.customer_id', '=', 'users.id')
-            ->where(static fn (Builder $customers): Builder => $customers->whereNull('users.email')->orWhere('users.email', '!=', 'walking@customer.com'))
+            ->withoutTheTillsOwnAccount()
             ->toBase()
             ->selectRaw(
                 'COUNT(*) AS everybody, '

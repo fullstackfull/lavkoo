@@ -1,18 +1,7 @@
-{{-- A visitor's own history, shown back to them. Scoped to their own first-party
-     cookie — reading anyone else's would be both wrong and a privacy failure. --}}
-
+{{-- What this visitor looked at, shown back to them, read from their own first-party cookie and nobody else's. --}}
 @php
-    $cardCart = (bool) ($s['add_to_cart'] ?? true);
     $seenRail = ($s['style'] ?? 'rail') !== 'grid';
+    $seenRailId = 'ml-seen-' . ($__section['id'] ?? $loop->index);
 @endphp
-<div class="ml-sec-head ml-reveal">
-    <div>
-        @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
-        <h2>{{ $s['title'] ?: translate('Recently_Viewed') }}</h2>
-    </div>
-</div>
-<div class="{{ $seenRail ? 'ml-rail' : 'ml-grid' }} ml-reveal">
-    @foreach ($seenProducts as $product)
-        @include('theme-sections.partials.product-card', ['product' => $product, 'addToCart' => $cardCart, 'wishlisted' => $__wishlisted])
-    @endforeach
-</div>
+@include('theme-sections.partials.heading', ['head' => ['title' => translate('Recently_Viewed'), 'row' => $seenRail ? $seenRailId : null]])
+@include('theme-sections.partials.shelf', ['rail' => $seenRail, 'id' => $seenRailId, 'products' => $seenProducts])

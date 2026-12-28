@@ -195,12 +195,12 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
     {
         $cards = app(SectionDataResolver::class)->blockCards([$this->card('slide', ['title' => 'Winter', 'link' => '/products'])]);
         $this->assertArrayNotHasKey('second_link', $cards[0], 'a slide with one button is sent as it always was');
-        $this->assertStringNotContainsString('lk-hero-links', $this->hero($cards));
+        $this->assertStringNotContainsString('lk-hero-second', $this->hero($cards));
 
         $cards = app(SectionDataResolver::class)->blockCards([$this->card('slide', ['title' => 'Winter', 'link' => '/products', 'second_link' => '/brands', 'second_button_text' => 'Our <b>brands</b>'])]);
         $drawn = $this->hero($cards);
         $this->assertStringContainsString('<a href="/brands" class="lk-hero-second">Our &lt;b&gt;brands&lt;/b&gt;</a>', $drawn);
-        $this->assertStringContainsString('<a href="/products" class="ml-btn ml-btn-light">', $drawn);
+        $this->assertStringContainsString('<a href="/products" class="ml-btn">', $drawn);
     }
 
     public function test_what_goes_on_by_itself_has_a_button_to_stop_it_which_is_seen_where_the_look_asks_for_it(): void

@@ -83,7 +83,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             ['Waiting for the return period to end 7.005KD', 'Available 11.303KD', 'Reserved for payouts -5.125KD', 'Withdrawable now 6.178KD', '5.125KD → 6.278 BHD'],
             $this->payoutsOfTheVendorPanel(),
         );
-        $this->assertPageSays(['5.125KD → 6.278 BHD @ 1.225'], $this->payoutsOfTheAdminPanel());
+        $this->assertPageSays(['5.125KD 6.278 BHD Exchange rate: 1.225'], $this->payoutsOfTheAdminPanel());
         $this->assertPageSays(
             [
                 'Pending 7.005KD', 'Available 11.303KD', 'Reserved -5.125KD', 'Total balance 13.183KD',
@@ -108,7 +108,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             ['Waiting for the return period to end 1,200.55SR', 'Available 91.02SR', 'Reserved for payouts -41.01SR', 'Withdrawable now 50.01SR', '41.01SR → 10.94 USD'],
             $this->payoutsOfTheVendorPanel(),
         );
-        $this->assertPageSays(['41.01SR → 10.94 USD @ 0.266667'], $this->payoutsOfTheAdminPanel());
+        $this->assertPageSays(['41.01SR 10.94 USD Exchange rate: 0.266667'], $this->payoutsOfTheAdminPanel());
         $this->assertPageSays(
             [
                 'Pending 1,200.55SR', 'Available 91.02SR', 'Reserved -41.01SR', 'Total balance 1,250.56SR',

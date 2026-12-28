@@ -97,7 +97,7 @@ class AdvancedSearchStoredHitsTest extends TestCase
     {
         $search = new AdvanceSearch(type: 'admin', keyword: '');
 
-        $this->assertEqualsCanonicalizing(['menu', 'page', ...array_keys($search->getModels())], $search->getResultTypes());
+        $this->assertEqualsCanonicalizing(['menu', 'page', 'mention', ...array_keys($search->getModels())], $search->getResultTypes());
         $this->assertSame(array_values(array_unique($search->getResultTypes())), $search->getResultTypes());
     }
 

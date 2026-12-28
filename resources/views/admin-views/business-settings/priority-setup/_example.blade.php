@@ -8,7 +8,7 @@
         ['scene' => 'star', 'latest_created' => 14, 'priority' => 4, 'most_order' => 25, 'reviews_count' => 19, 'rating' => 4.4, 'letter' => translate('letter_c'), 'place' => 3, 'keyword' => 4, 'waits' => 'vacation_mode_sorting'],
     ];
     $signs = ['out_of_stock_product' => translate('sold_out'), 'temporary_close_sorting' => translate('shop_closed'), 'vacation_mode_sorting' => translate('on_holiday')];
-    $meanings = ['latest_created' => 'days_since_it_was_added', 'priority' => 'the_number_you_gave_it', 'most_order' => 'orders', 'reviews_count' => 'reviews', 'rating' => 'stars_on_average', 'place' => 'the_first_letter_of_its_name', 'keyword' => 'how_near_it_is_to_the_word'];
+    $meanings = ['latest_created' => 'days_since_the_addition', 'priority' => 'the_number_you_gave_it', 'most_order' => 'orders', 'reviews_count' => 'reviews', 'rating' => 'stars_on_average', 'place' => 'the_first_letter_of_its_name', 'keyword' => 'how_near_it_is_to_the_word'];
 @endphp
 <div class="k-example" data-k-example hidden>
     <p>{{ translate('an_example') }}: @foreach ($meanings as $kind => $meaning)<span data-meaning="{{ $kind }}" hidden>{{ translate($meaning) }}</span>@endforeach</p>

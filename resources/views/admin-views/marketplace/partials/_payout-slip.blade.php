@@ -8,7 +8,7 @@
     <div class="k-slip__sum">
         <strong class="k-num">{{ accountMoney($payout->currency, $payout->amount) }}</strong>
         @if ($payout->payout_currency && $payout->payout_amount)
-            <span class="k-num">→ {{ amountWithCode($payout->payout_amount, $payout->payout_currency) }} <small>@ {{ rtrim(rtrim(number_format($payout->exchange_rate, 6), '0'), '.') }}</small></span>
+            <span><b class="k-num">{{ amountWithCode($payout->payout_amount, $payout->payout_currency) }}</b> <small>{{ translate('exchange_rate') }}: <span class="k-num">{{ rtrim(rtrim(number_format($payout->exchange_rate, 6), '0'), '.') }}</span></small></span>
         @endif
         <small><bdi>{{ $payout->reference }}</bdi> @if ($payout->created_at)<time>{{ dateForItsReaders($payout->created_at, 'j M Y, H:i') }}</time>@endif</small>
     </div>

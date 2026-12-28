@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
 use App\Models\BusinessSetting;
-use App\Models\Seller;
 use App\Models\SellerSlaBreach;
+use App\Services\Marketplace\OrdersAgainstTheClock;
+use App\Services\Marketplace\ShopsByName;
 use App\Services\Marketplace\SlaService;
 use App\Services\Platform\Policy;
 use App\Services\Platform\PolicyRegistry;
@@ -27,6 +28,7 @@ class SlaController extends BaseController
     public function __construct(
         private readonly SlaService $sla,
         private readonly Policy $policy,
+        private readonly OrdersAgainstTheClock $clock,
     ) {
     }
 
@@ -34,7 +36,6 @@ class SlaController extends BaseController
     {
         $breaches = collect();
         $paginator = null;
-        $sellers = collect();
 
         if (Schema::hasTable('seller_sla_breaches')) {
             $query = SellerSlaBreach::query()->orderByRaw("status = 'open' desc")->orderByDesc('id');
@@ -43,11 +44,6 @@ class SlaController extends BaseController
             }
             $paginator = $query->paginate(25)->withQueryString();
             $breaches = collect($paginator->items());
-
-            $sellerIds = $breaches->pluck('seller_id')->unique();
-            if (Schema::hasTable('sellers') && $sellerIds->isNotEmpty()) {
-                $sellers = Seller::whereIn('id', $sellerIds)->get()->keyBy('id');
-            }
         }
 
         return view('admin-views.marketplace.sla', [
@@ -56,9 +52,10 @@ class SlaController extends BaseController
             // they are the same policy, and the seller feels them the same way.
             'operations' => $this->policy->all(self::POLICY_GROUP),
             'operationFields' => PolicyRegistry::GROUPS[self::POLICY_GROUP]['policies'],
+            'standing' => $this->clock->standing(minutesCalledSoon: (int) $this->policy->all(self::POLICY_GROUP)['ops_sla_soon_minutes']),
+            'shops' => ShopsByName::of($breaches->pluck('seller_id')->unique()->values()->all()),
             'breaches' => $breaches,
             'paginator' => $paginator,
-            'sellers' => $sellers,
             'statusFilter' => $request?->input('status'),
             'openCount' => Schema::hasTable('seller_sla_breaches') ? SellerSlaBreach::open()->count() : 0,
         ]);

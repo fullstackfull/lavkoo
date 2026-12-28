@@ -36,6 +36,7 @@ use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Catalog\BulkImportCountry;
+use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
 use App\Services\Catalog\ProductShelf;
 use App\Services\DigitalProductFileService;
@@ -252,7 +253,7 @@ class ProductController extends BaseController
 
         updateSetupGuideCacheKey(key: 'add_new_product', panel: 'admin');
         ToastMagic::success(translate('product_added_successfully'));
-        return redirect()->route('admin.products.list', ['in_house']);
+        return redirect()->route('admin.products.list', ['in-house']);
     }
 
     /** A refused provider change never fails the product save: the product stays as it was and the admin is told why. */
@@ -359,7 +360,7 @@ class ProductController extends BaseController
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id], relations: ['digitalVariation', 'translations', 'seoInfo', 'digitalProductAuthors.author', 'digitalProductPublishingHouse.publishingHouse']);
         if (!$product) {
             ToastMagic::error(translate('product_not_found') . '!');
-            return redirect()->route('admin.products.list', ['in_house']);
+            return redirect()->route('admin.products.list', ['in-house']);
         }
         $productAuthorIds = $this->productService->getProductAuthorsInfo(product: $product)['ids'];
         $productPublishingHouseIds = $this->productService->getProductPublishingHouseInfo(product: $product)['ids'];
@@ -556,7 +557,7 @@ class ProductController extends BaseController
         $productActive = $this->productRepo->getFirstWhere(params: ['id' => $id], relations: ['digitalVariation', 'seoInfo']);
         if (!$productActive) {
             ToastMagic::error(translate('product_not_found') . '!');
-            return redirect()->route('admin.products.list', ['in_house']);
+            return redirect()->route('admin.products.list', ['in-house']);
         }
 
         $taxData = $this->getTaxSystemType();
@@ -604,6 +605,18 @@ class ProductController extends BaseController
             'href' => route('admin.products.view', ['addedBy' => $product['added_by'] === 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]),
             'view' => view('admin-views.product.partials._glance', $glance->of(product: $product))->render(),
         ]);
+    }
+
+    /** What a customer will read as the price while the figures are still being typed. It writes nothing. */
+    public function getPriceAsMet(Request $request): JsonResponse
+    {
+        $figures = $request->validate([
+            'unit_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'discount' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'discount_type' => ['required', 'in:percent,flat'],
+        ]);
+
+        return response()->json(PriceAsItIsMet::of(unitPrice: (float) ($figures['unit_price'] ?? 0), discount: (float) ($figures['discount'] ?? 0), discountType: $figures['discount_type']));
     }
 
     public function getSkuCombinationView(Request $request, ProductService $service): JsonResponse
@@ -934,7 +947,7 @@ class ProductController extends BaseController
             ToastMagic::error(translate('invalid_product'));
         }
         if ($addedBy === "admin") {
-            return redirect()->route('admin.products.list', ['type' => 'in_house']);
+            return redirect()->route('admin.products.list', ['type' => 'in-house']);
         } else {
             return redirect()->back();
         }

@@ -42,7 +42,7 @@ class TheDealsSayWhereTheirDaysStandTest extends TestCase
 
     public function test_every_deal_of_a_kind_is_counted_once(): void
     {
-        $this->assertSame(['running' => 2, 'resting' => 1, 'coming' => 2, 'over' => 1], DealsByTheirDays::count(kind: 'flash_deal'));
+        $this->assertSame(['running' => 2, 'resting' => 2, 'coming' => 1, 'over' => 1], DealsByTheirDays::count(kind: 'flash_deal'));
         $this->assertSame(['running' => 1, 'resting' => 0, 'coming' => 0, 'over' => 0], DealsByTheirDays::count(kind: 'feature_deal'));
     }
 
@@ -50,8 +50,8 @@ class TheDealsSayWhereTheirDaysStandTest extends TestCase
     {
         $expected = [
             DealsByTheirDays::RUNNING => ['LAST-DAY', 'FIRST-DAY'],
-            DealsByTheirDays::RESTING => ['SWITCHED-OFF'],
-            DealsByTheirDays::COMING => ['IN-MARCH', 'TOMORROW'],
+            DealsByTheirDays::RESTING => ['SWITCHED-OFF', 'IN-MARCH'],
+            DealsByTheirDays::COMING => ['TOMORROW'],
             DealsByTheirDays::OVER => ['YESTERDAY'],
         ];
 
@@ -60,6 +60,16 @@ class TheDealsSayWhereTheirDaysStandTest extends TestCase
             $this->assertSame($titles, $rows->pluck('title')->all());
             $this->assertSame([$days], $rows->map(static fn (FlashDeal $deal): string => DealsByTheirDays::stateOf(deal: $deal))->unique()->all());
         }
+    }
+
+    public function test_a_deal_counts_its_days_with_both_ends_and_those_that_are_over_before_today(): void
+    {
+        $length = static fn (string $title): array => DealsByTheirDays::lengthOf(deal: FlashDeal::query()->where('title', $title)->sole());
+
+        $this->assertSame(['long' => 10, 'gone' => 9], $length('LAST-DAY'));
+        $this->assertSame(['long' => 22, 'gone' => 0], $length('FIRST-DAY'));
+        $this->assertSame(['long' => 10, 'gone' => 0], $length('TOMORROW'));
+        $this->assertSame(['long' => 40, 'gone' => 40], $length('YESTERDAY'));
     }
 
     public function test_the_next_deal_is_the_one_that_begins_first(): void
