@@ -7123,7 +7123,6 @@ return [
 	'total_processes' => 'Total processes',
 	'Total_Product' => 'Total Product',
 	'Total_Product_Sale' => 'Pieces sold',
-	'Total_Product_Sale' => 'Products sold in all',
 	'Total_Product_Sales_Value' => 'Total Product Sales Value',
 	'total_refused' => 'Total refused',
 	'total_Restock_Request' => 'Total Restock Request',
