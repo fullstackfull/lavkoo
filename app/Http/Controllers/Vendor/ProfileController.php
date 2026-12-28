@@ -10,6 +10,7 @@ use App\Http\Requests\Vendor\VendorPasswordRequest;
 use App\Http\Requests\Vendor\VendorRequest;
 use App\Repositories\VendorRepository;
 use App\Services\Marketplace\SellerDevices;
+use App\Services\Marketplace\AccountsPerMarket;
 use App\Services\VendorService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,6 +32,7 @@ class ProfileController extends BaseController
         private readonly VendorService           $vendorService,
         private readonly ShopRepositoryInterface $shopRepo,
         private readonly SellerDevices           $devices,
+        private readonly AccountsPerMarket       $accounts,
     )
     {
     }
@@ -51,7 +53,7 @@ class ProfileController extends BaseController
     public function getListView(): View
     {
         $vendor = $this->vendorRepo->getFirstWhere(['id' => auth('seller')->id()]);
-        return view('vendor-views.profile.index', compact('vendor'));
+        return view('vendor-views.profile.index', ['vendor' => $vendor, 'isOpenToMe' => $this->accounts->opensWhatIsTheWholeShops()]);
     }
 
     /**
@@ -110,7 +112,7 @@ class ProfileController extends BaseController
             return redirect()->back();
         }
         $vendor = $this->vendorRepo->getFirstWhere(['id' => $vendorId]);
-        return view('vendor-views.profile.bank-info-update-view', compact('vendor'));
+        return view('vendor-views.profile.bank-info-update-view', ['vendor' => $vendor, 'isOpenToMe' => $this->accounts->opensWhatIsTheWholeShops()]);
     }
 
     /**

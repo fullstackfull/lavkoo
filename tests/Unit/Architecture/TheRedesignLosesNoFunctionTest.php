@@ -454,6 +454,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const MY_CARD_FOLLOWS_WHAT_IS_WRITTEN = 'The picture is laid down in the shared field, which shows it on the card at once; what the bubbles said stands under the fields; the rules of the password are the teeth of its key, which says itself what is missing.';
 
+    private const THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS = 'The four pages the windows lead to are routes of this repository itself; whether a paper is missing decides at the head of the page if the window is lit, and the state of the last payout is written in words there.';
+
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
@@ -469,6 +471,11 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $check[\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $freshness[\'newest\'][\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/backups.blade.php :: when in_array($status, [\'ok\', \'degraded\', \'failing\', \'unknown\', \'not_configured\', \'not_supported\'], true)' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when $f[\'recent_payout_status\']' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when $v[\'required_for_payout\'] && !in_array($v[\'status\'], [\'verified\', \'not_required\'])' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.payouts.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.seller-scorecard.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.seller-verification.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
         'resources/views/vendor-views/profile/update-view.blade.php :: #general-div' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
         'resources/views/vendor-views/profile/update-view.blade.php :: #viewer' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
         'resources/views/vendor-views/profile/update-view.blade.php :: .confirm-password-error' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,

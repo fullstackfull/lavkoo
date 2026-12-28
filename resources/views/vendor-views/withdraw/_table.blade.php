@@ -9,7 +9,7 @@
             </div>
             @include('vendor-views.partials._road-of-a-payout', [
                 'stops' => [
-                    [translate('you_asked_for_it'), $withdrawRequest->created_at],
+                    [translate('you_asked_for_this_payout'), $withdrawRequest->created_at],
                     [translate('under_review'), null],
                     $withdrawRequest->approved == 2 ? [translate('denied'), $withdrawRequest->updated_at] : [translate('sent_to_you'), $withdrawRequest->approved == 1 ? $withdrawRequest->updated_at : null],
                 ],
