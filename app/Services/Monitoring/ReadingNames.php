@@ -11,4 +11,10 @@ final class ReadingNames
 
         return trim(translate('reading_' . $reading) . ' ' . $part);
     }
+
+    /** An address of the shop as it was asked for; one that no page answers is written without the mark it is counted under. */
+    public static function address(string $route): string
+    {
+        return str_starts_with($route, '__unmatched__') ? (substr($route, strlen('__unmatched__')) ?: '/') : ($route === '__other__' ? translate('all_other_addresses') : $route);
+    }
 }

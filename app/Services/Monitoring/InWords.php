@@ -36,7 +36,11 @@ final class InWords
 
     public static function took(int|float|null $milliseconds): ?string
     {
-        return $milliseconds === null ? null : implode("\u{00A0}", self::duration(milliseconds: $milliseconds));
+        return match (true) {
+            $milliseconds === null => null,
+            $milliseconds > 0 && $milliseconds < .005 => strtr(translate('less_than_:time'), [':time' => '0.01' . "\u{00A0}" . self::small(word: 'unit_milliseconds')]),
+            default => implode("\u{00A0}", self::duration(milliseconds: $milliseconds)),
+        };
     }
 
     /** @return array{0: string, 1: string} */
@@ -49,7 +53,7 @@ final class InWords
 
     public static function weighs(int|float|null $bytes): ?string
     {
-        return $bytes === null ? null : implode("\u{00A0}", self::weight(bytes: $bytes));
+        return $bytes === null ? null : self::kept(implode("\u{00A0}", self::weight(bytes: $bytes)));
     }
 
     public static function figure(int|float $value): string
@@ -59,7 +63,7 @@ final class InWords
 
     public static function share(int|float|null $percent): ?string
     {
-        return $percent === null ? null : self::figure(value: round($percent, abs($percent) < 10 ? 2 : 1)) . '%';
+        return $percent === null ? null : self::kept(self::figure(value: round($percent, abs($percent) < 10 ? 2 : 1)) . '%');
     }
 
     /** @return array{0: string, 1: ?string} a reading as it stands on the page, and its unit; what is counted is named by the label beside it */
@@ -98,7 +102,13 @@ final class InWords
     /** A reading and its unit in one breath, or why there is none. */
     public static function reads(?Metric $metric): string
     {
-        return $metric?->isOk() ? implode("\u{00A0}", array_filter(self::reading(metric: $metric), static fn (?string $part): bool => $part !== null)) : self::missing(state: $metric?->state);
+        return $metric?->isOk() ? self::kept(implode("\u{00A0}", array_filter(self::reading(metric: $metric), static fn (?string $part): bool => $part !== null))) : self::missing(state: $metric?->state);
+    }
+
+    /** A figure with a Latin unit keeps its order inside an Arabic sentence: 107 MB, 3.6%. */
+    private static function kept(string $said): string
+    {
+        return (string) preg_replace('/[\d.,]+(?:\x{00A0}?%|\x{00A0}[KMGT]?B\b)/u', "\u{2066}$0\u{2069}", $said);
     }
 
     /** A unit stands after its figure, so it does not begin with a capital letter. */
