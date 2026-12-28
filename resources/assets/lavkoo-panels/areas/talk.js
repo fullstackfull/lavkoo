@@ -255,13 +255,17 @@
             }
             const pictures = [...keep.parentElement.querySelectorAll('[data-k-src]')].map((picture) => picture.dataset.kSrc);
             const zip = new window.JSZip();
-            await Promise.all(pictures.map(async (address, at) => {
+            const kept = await Promise.all(pictures.map(async (address, at) => {
                 const file = await fetch(address);
                 if (file.ok) zip.file(`${at + 1}-${decodeURIComponent(address.split('/').pop().split('?')[0])}`, await file.blob());
+                return file.ok;
             }));
+            if (!kept.includes(true)) throw new Error('none of the files arrived');
             const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(await zip.generateAsync({ type: 'blob' })), download: 'files.zip' });
             link.click();
             URL.revokeObjectURL(link.href);
+            // What arrived is handed over, and that something is missing from it is said.
+            if (kept.includes(false)) toast('error', window.inTheirWords('An unexpected error occurred. Please try again.'));
         } catch {
             toast('error', window.inTheirWords('An unexpected error occurred. Please try again.'));
         } finally {

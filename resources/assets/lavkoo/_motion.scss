@@ -21,6 +21,7 @@ body.lk[data-lk-loading="pulse"] .lk-waiting { animation: lk-pulse 1.3s ease-in-
 @keyframes lk-pulse { to { opacity: .55; } }
 html.lk-hidden body.lk *, html[data-lk-motion="off"] body.lk .lk-waiting { animation-play-state: paused !important; }
 // "Off" means off, for the parts too that brought a time of their own: everything is where it would have come to, at once.
+html[data-lk-motion="off"] { scroll-behavior: auto !important; }
 html[data-lk-motion="off"] body.lk :is(*, *::before, *::after) { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
 html[data-lk-motion="off"] body .swal2-container.swal2-container, html[data-lk-motion="off"] body .swal2-container .swal2-popup.swal2-popup { animation-duration: 0s !important; transition-duration: 0s !important; }
 
@@ -44,6 +45,7 @@ html.lk-turning::view-transition-new(root) { animation: lk-open calc(var(--lk-ti
 
 // The device's own request comes before the theme and before the visitor's choice here
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
   body.lk *, body.lk *::before, body.lk *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   body.lk[data-lk-reduced="none"] *, body.lk[data-lk-reduced="none"] *::before { transition-duration: .01ms !important; }
   body.lk[data-lk-reduced="fade"] * { transition-property: opacity, color, background-color, border-color !important; transition-duration: 120ms !important; transition-delay: 0s !important; }

@@ -1127,7 +1127,7 @@ $(".product-details-sticky-collapse-btn").on("click", function () {
 
 function hideProductDetailsStickySection() {
     if (document.querySelector("[data-lk-show]")) return;
-    $("html, body").animate({ scrollTop: 0 }, "slow");
+    $("html, body").animate({ scrollTop: 0 }, window.lk?.still() ? 0 : "slow");
     setTimeout(() => {
         $(".product-details-sticky-section").removeClass("active");
     });

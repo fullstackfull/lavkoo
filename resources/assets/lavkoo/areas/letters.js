@@ -57,23 +57,30 @@
         var button = event.target.closest(".zip-download");
         if (!button) { return; }
         var addresses = all(".zip-images img, .zip-images source, .zip-images video[src]", button.closest(".zip-wrapper")).map(function (piece) { return piece.src; });
+        var failed = function () { window.lk.say(window.inTheirWords("An unexpected error occurred. Please try again."), { kind: "wrong" }); };
         window.lk.waits(button);
         (window.JSZip ? Promise.resolve() : new Promise(function (done, failed) {
             var script = document.createElement("script");
             script.onload = done; script.onerror = failed; script.src = button.dataset.archive;
             document.head.append(script);
         })).then(function () {
-            var archive = new window.JSZip();
+            var archive = new window.JSZip(), missing = 0;
             return Promise.all(addresses.map(function (address) {
                 return fetch(address).then(function (answer) { return answer.ok ? answer.blob() : null; }).then(function (file) {
-                    if (file) { archive.file(decodeURIComponent(address.split("/").pop().split("?")[0]), file); }
+                    if (file) { archive.file(decodeURIComponent(address.split("/").pop().split("?")[0]), file); } else { missing += 1; }
                 });
-            })).then(function () { return archive.generateAsync({ type: "blob" }); });
+            })).then(function () {
+                // What arrived is handed over, and that something is missing from it is said.
+                if (missing) { failed(); }
+                if (missing && missing === addresses.length) { return null; }
+                return archive.generateAsync({ type: "blob" });
+            });
         }).then(function (file) {
+            if (!file) { return; }
             var way = document.createElement("a");
             way.href = URL.createObjectURL(file); way.download = "LAVKOO.zip"; way.click();
             setTimeout(function () { URL.revokeObjectURL(way.href); }, 4000);
-        }).catch(function () { window.lk.say(window.inTheirWords("An unexpected error occurred. Please try again."), { kind: "wrong" }); }).finally(function () { window.lk.waits(button, false); });
+        }).catch(failed).finally(function () { window.lk.waits(button, false); });
     });
 
     // The pictures of a letter, large: the one that was pressed first, the others beside it.

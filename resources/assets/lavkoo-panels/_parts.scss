@@ -173,6 +173,8 @@ body.v2-active .action-btn-wrapper.fixed { padding: 8px; border-radius: 999px; b
   body.v2-active .v2-main :is(.btn.icon-btn, .btn.square-btn, .btn.btn-circle, .btn.btn-icon) { min-width: 44px; display: inline-grid; place-items: center; }
   body.v2-active :is(.form-control, .form-select, .custom-select) { font-size: 16px; }
 }
+// The page itself scrolls smoothly by the older sheet, and `behavior: auto` in a script means whatever the sheet says.
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
 @media (prefers-reduced-motion: reduce) { body.v2-active, body.v2-active *, body.v2-active *::before, body.v2-active *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
 // SweetAlert keeps its sheet over the page until a movement ends; with .01ms and no movement none ever does, and the page could not be pressed.
 @media (prefers-reduced-motion: reduce) { body .swal2-container.swal2-container, body .swal2-container .swal2-popup.swal2-popup { animation-duration: 0s !important; transition-duration: 0s !important; } }
