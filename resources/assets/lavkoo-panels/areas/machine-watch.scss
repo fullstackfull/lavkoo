@@ -40,7 +40,8 @@
 .is-ringing .k-alarm__ruler > i { background: var(--p-sand); }
 .k-alarm__state { font-size: 13.5px; font-weight: 600; color: var(--p-muted); .is-ringing & { color: var(--p-warn); } .is-ringing[data-bell="critical"] & { color: var(--p-bad); } }
 .k-alarm__more { padding: 2px 58px 22px; dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 14px 28px; margin: 0; } dt { font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--p-muted); } dd { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--p-text); overflow-wrap: anywhere; } }
-.k-alarm__word { margin: 0 0 14px; font-size: 14px; color: var(--p-warn); }
+.k-alarm__more > .k-alarm__about { max-width: 68ch; margin: 0 0 16px; font-size: 14.5px; line-height: 1.75; color: var(--p-text-2); }
+.k-alarm__more > .k-alarm__word { margin: 0 0 14px; font-size: 14px; color: var(--p-warn); }
 .k-alarm__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; form { margin: 0; } }
 .k-alarm__more > .k-alarm__code { margin: 0; padding-top: 14px; font-size: 12.5px; line-height: 1.7; color: var(--p-muted); code { margin-right: 10px; color: var(--p-text-2); } [dir="rtl"] & { text-align: right; } }
 

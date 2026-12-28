@@ -2,13 +2,17 @@
 
 namespace Tests\Feature\Monitoring;
 
+use App\Services\Monitoring\Alerting\AlertEvaluator;
 use App\Services\Monitoring\AlarmsInWords;
 use App\Services\Monitoring\EventsInWords;
+use App\Services\Monitoring\InWords;
 use App\Services\Monitoring\Support\StripOfTime;
 use App\Services\Monitoring\Support\WallOfDays;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClassConstant;
+use ReflectionMethod;
 use Tests\TestCase;
 
 /** The diary of the monitoring keeps English titles; the panel tells them as sentences, and a day nobody looked at is no good day. */
@@ -38,6 +42,25 @@ class WhatHappenedIsToldInSentencesTest extends TestCase
     {
         $this->assertSame([translate('alarm_the_processor_is_overrun'), 'critical'], AlarmsInWords::title(title: '3 signals: 2 signals: CPU is saturated — critical'));
         $this->assertSame(['Test bell', null], AlarmsInWords::title(title: 'Test bell'), 'a name somebody gave stays as it was given');
+    }
+
+    public function test_a_rule_that_came_with_the_shop_says_in_the_language_of_the_reader_what_it_is_for(): void
+    {
+        $shipped = (new ReflectionMethod(AlertEvaluator::class, 'defaultRules'))->invoke(app(AlertEvaluator::class), []);
+        $this->assertNotEmpty($shipped);
+        foreach ($shipped as $rule) {
+            $this->assertNotSame($rule['description'], AlarmsInWords::about(description: $rule['description']), $rule['key'] . ' has no sentence of its own');
+            $this->assertArrayHasKey($rule['name'], (new ReflectionClassConstant(AlarmsInWords::class, 'NAMES'))->getValue(), $rule['key'] . ' has no name of its own');
+        }
+
+        $this->assertSame('Test: ask the host first', AlarmsInWords::about(description: 'Test: ask the host first'), 'what somebody wrote stays as it was written');
+        $this->assertNull(AlarmsInWords::about(description: null));
+    }
+
+    public function test_one_and_two_are_said_with_a_word_and_never_with_a_bare_figure(): void
+    {
+        $this->assertSame([lcfirst(translate('one_time')), translate('two_times'), countOf(of: 'time', count: 3)], array_map(static fn (int $count): string => InWords::counted(of: 'time', count: $count), [1, 2, 3]));
+        $this->assertSame(translate('one_hour'), InWords::counted(of: 'hour', count: 1));
     }
 
     #[DataProvider('titles')]

@@ -29,21 +29,26 @@ final class InWords
         };
     }
 
-    /** How many of something, in a sentence: Arabic has a word of its own for two and writes no figure beside it. */
+    /** How many of something, in a sentence: Arabic says one and two with a word and writes no figure beside them. */
     public static function counted(string $of, int $count): string
     {
-        $two = $count !== 2 ? null : match ($of) {
-            'second' => translate('two_seconds'),
-            'minute' => translate('two_minutes'),
-            'hour' => translate('two_hours'),
-            'day' => translate('two_days'),
-            'time' => translate('two_times'),
-            'piece' => translate('two_pieces'),
-            'order' => translate('two_orders'),
-            default => null,
+        return match ([$of, $count]) {
+            ['second', 1] => translate('one_second'),
+            ['second', 2] => translate('two_seconds'),
+            ['minute', 1] => translate('one_minute'),
+            ['minute', 2] => translate('two_minutes'),
+            ['hour', 1] => translate('one_hour'),
+            ['hour', 2] => translate('two_hours'),
+            ['day', 1] => translate('a_single_day'),
+            ['day', 2] => translate('two_days'),
+            ['time', 1] => self::small(word: 'one_time'),
+            ['time', 2] => translate('two_times'),
+            ['piece', 1] => translate('one_piece'),
+            ['piece', 2] => translate('two_pieces'),
+            ['order', 1] => translate('one_order'),
+            ['order', 2] => translate('two_orders'),
+            default => countOf(of: $of, count: $count),
         };
-
-        return $two ?? countOf(of: $of, count: $count);
     }
 
     /** @return array{0: string, 1: string} the figure of a duration and its unit: 218 milliseconds, 2.4 seconds */
