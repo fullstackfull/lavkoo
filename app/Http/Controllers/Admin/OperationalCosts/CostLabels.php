@@ -175,7 +175,11 @@ final class CostLabels
             : ['sales' => $incompleteSales, 'missing' => $missingCosts];
         $said = [(string) translate('incomplete')];
         foreach (array_filter($gaps, static fn (int $count): bool => $count > 0) as $thing => $count) {
-            $said[] = self::counted($count, translate($thing));
+            $said[] = self::counted($count, match ($thing) {
+                'sales' => (string) translate('sales'),
+                'missing' => (string) translate('missing'),
+                'pending' => (string) translate('pending'),
+            });
         }
 
         return self::listed($said);

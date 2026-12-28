@@ -60,6 +60,7 @@ class PlatformTablesStayThePlatformsTest extends TestCase
         'Http/Controllers/Admin/SalesChannels/Support/RuleSummary.php' => ['Product'],
         'Models/SalesChannelProductMapping.php' => ['Product'],
         'Services/OperationalCosts/InventoryCostLayerService.php' => ['Product'],
+        'Services/OperationalCosts/Reports/GoodsAtCost.php' => ['Product'],
         'Services/OperationalCosts/Shipments/ShipmentFactsFactory.php' => ['Order'],
     ];
 
