@@ -138,8 +138,8 @@
         "address": "/admin/system-setup/language?offcanvasShow=offcanvasSetupGuide",
         "seen by": "the head office",
         "windows": [
-            "languageDefaultModal{{ $language['id'] }}",
-            "languageDeleteModal{{ $language['id'] }}",
+            "'languageDefaultModal' . $language['id']",
+            "'languageDeleteModal' . $language['id']",
             "languageEditModal{{ $language['id'] }}"
         ],
         "forms": [
@@ -150,10 +150,10 @@
             "admin.system-setup.language.update-default-status",
             "admin.system-setup.language.update-status"
         ],
-        "tables": 1,
-        "fields": 13,
-        "old look": 17,
-        "state": "waits"
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One ring per language on a night stage says how much of the shop can be read in it; the one the shop opens in has its lamp lit."
     },
     "resources/views/admin-views/system-setup/language/translate.blade.php": {
         "name": "Language Translate",
@@ -167,8 +167,9 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The desk of the translator: the English line and the field beside it, still-English first with a mark of sand, a changed line lit until it is saved."
     },
     "resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php": {
         "name": "Login Settings",
