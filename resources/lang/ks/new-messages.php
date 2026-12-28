@@ -11929,4 +11929,8 @@ return [
 	'look_at_the_picture' => 'عرض الصورة',
 	'change_the_picture' => 'تغيير الصورة',
 	'remove_the_picture' => 'إزالة الصورة',
+	'enough_on_the_shelf' => 'متوفر بكمية كافية',
+	'hidden_from_customers' => 'مخفي عن العملاء',
+	'where_the_stock_stands' => 'حالة المخزون',
+	'sent_as_a_file' => 'يُرسل كملف',
 ];

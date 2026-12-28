@@ -4780,4 +4780,8 @@ return [
 	'change_the_picture' => 'ছবিটি বদলান',
 	'remove_the_picture' => 'ছবিটি সরান',
 	'languages' => 'ভাষাসমূহ',
+	'enough_on_the_shelf' => 'যথেষ্ট মজুদ আছে',
+	'hidden_from_customers' => 'গ্রাহকদের থেকে লুকানো',
+	'where_the_stock_stands' => 'মজুদের অবস্থা',
+	'sent_as_a_file' => 'ফাইল হিসেবে পাঠানো হয়',
 ];

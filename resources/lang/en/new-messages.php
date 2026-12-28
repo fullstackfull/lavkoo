@@ -15539,4 +15539,8 @@ return [
 	'look_at_the_picture' => 'Look at the picture',
 	'change_the_picture' => 'Change the picture',
 	'remove_the_picture' => 'Remove the picture',
+	'enough_on_the_shelf' => 'Enough in stock',
+	'hidden_from_customers' => 'Hidden from customers',
+	'where_the_stock_stands' => 'How the stock stands',
+	'sent_as_a_file' => 'Sent as a file',
 ];

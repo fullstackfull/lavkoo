@@ -19,6 +19,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Services\Catalog\ProductCodeScope;
+use App\Services\Catalog\ProductShelf;
 use App\Services\Fulfillment\ProductSource;
 
 class ProductRepository implements ProductRepositoryInterface
@@ -400,6 +401,7 @@ class ProductRepository implements ProductRepositoryInterface
             ->when(!empty($filters['fulfillment_sources']), function ($query) use ($filters) {
                 return ProductSource::narrow(query: $query, sources: $filters['fulfillment_sources']);
             })
+            ->when(isset($filters['shelf']), static fn ($query) => ProductShelf::narrow(products: $query, state: $filters['shelf']))
             ->when(isset($filters['brand_id']), function ($query) use ($filters) {
                 return $query->where(['brand_id' => $filters['brand_id']]);
             })->when(isset($filters['category_id']), function ($query) use ($filters) {
