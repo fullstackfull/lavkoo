@@ -89,7 +89,7 @@ body.v2-active .k-sky__handle:focus-visible { outline: 0; }
   .k-road.has-all .k-road__exit { align-items: start; line-height: 17px; .k-road__mark { margin-block-start: 6px; } a { max-width: 92px; white-space: normal; } &:last-child { --k-back: 14px; a { max-width: 78px; } } }
 }
 @container k-journey (max-width: 699px) {
-  .k-road:not(.has-all) {
+  .k-road:not(.has-all, [data-k-road-from]) {
     --k-road: tall;
     .k-road__stops { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px 0 0; }
     .k-road__stop a { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; justify-items: start; min-height: 46px; padding: 0; text-align: start; }
@@ -103,6 +103,8 @@ body.v2-active .k-sky__handle:focus-visible { outline: 0; }
     .k-road__exit { translate: none; min-height: 32px; .k-road__mark { border-radius: 50%; background: var(--p-fall); } }
     .k-road__leave, .k-road__end { display: none; }
   }
+  // The way back has three stops and lies on a phone too.
+  .k-road[data-k-road-from] { .k-road__leave { opacity: .4; } .k-road__stops { padding-inline: 60px; } .k-road__stop.k-road__stop a > b { font-size: 23px; } .k-road__stop a { padding-inline: 0; } .k-road__exits { inset-inline: 54px; } }
 }
 @media (max-width: 767px) { .k-journey:has(> .has-all) { margin-inline: calc(var(--p-frame, 8px) * -1); padding-inline: var(--p-frame, 8px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); > .k-road { min-width: 720px; } } }
 
