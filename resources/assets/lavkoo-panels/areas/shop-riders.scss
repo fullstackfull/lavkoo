@@ -97,20 +97,20 @@
 // ---- their deliveries: each order is a way from one door to the next
 .k-runs__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin: 22px 0 12px; h2 { margin: 0; font-size: 17px; font-weight: 700; } form { flex: 0 1 320px; margin: 0; } }
 .k-runs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 44px; margin: 0; padding: 0; list-style: none; }
-.k-run { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 14px; margin: 0; padding: 18px 0 16px; border-top: 1px solid var(--p-line); .k-state { justify-self: end; font-size: 13.5px; } p { margin: 0; font-size: 13.5px; color: var(--p-text-2); } }
+.k-run { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; gap: 4px 14px; margin: 0; padding: 18px 0 16px; border-top: 1px solid var(--p-line); .k-state { justify-self: end; font-size: 13.5px; } p { margin: 0; font-size: 13.5px; color: var(--p-text-2); } }
 .k-run__no { font-size: 18px; font-weight: 600; color: var(--p-text); &:hover { color: var(--p-link); text-decoration: underline; text-underline-offset: 4px; } }
 .k-run__way { grid-column: 1 / -1; display: flex; align-items: center; height: 26px; i { width: 13px; height: 17px; border-radius: 7px 7px 2px 2px; border: 2px solid var(--p-line-strong); } i:first-child { border-color: var(--p-sand); background: var(--p-sand); }
   span { position: relative; flex: 1; height: 2px; margin-inline: 6px; background: repeating-linear-gradient(90deg, var(--p-line-strong) 0 6px, transparent 6px 11px); }
   .is-there & { span { background: var(--p-em); } i:last-child { border-color: var(--p-em); background: var(--p-em); } }
   .is-out & span { background: linear-gradient(90deg, var(--p-sand) 55%, transparent 55%), repeating-linear-gradient(90deg, var(--p-line-strong) 0 6px, transparent 6px 11px); [dir="rtl"] & { background: linear-gradient(270deg, var(--p-sand) 55%, transparent 55%), repeating-linear-gradient(90deg, var(--p-line-strong) 0 6px, transparent 6px 11px); } &::after { content: ""; position: absolute; top: -7px; inset-inline-start: 53%; width: 18px; height: 15px; border-radius: 3px; background: var(--p-sand); } }
   .is-gone & span { background: linear-gradient(90deg, var(--p-fall) 40%, transparent 40%), repeating-linear-gradient(90deg, var(--p-line-strong) 0 6px, transparent 6px 11px); [dir="rtl"] & { background: linear-gradient(270deg, var(--p-fall) 40%, transparent 40%), repeating-linear-gradient(90deg, var(--p-line-strong) 0 6px, transparent 6px 11px); } } }
-.k-run__days { justify-self: end; min-height: 34px; padding: 0 4px; border: 0; background: none; font-size: 13.5px; font-weight: 600; color: var(--p-link); &:hover { text-decoration: underline; text-underline-offset: 4px; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 1px; border-radius: 6px; } }
+.k-run__days { justify-self: end; min-height: 34px; padding: 0; border: 0; background: none; font-size: 13.5px; font-weight: 600; color: var(--p-link); &:hover { text-decoration: underline; text-underline-offset: 4px; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 1px; border-radius: 6px; } }
 
 // ---- what they earned: the slip of paper with the sums, and the fee of every order beside it
 .k-payday { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 24px 52px; margin-top: 24px; }
 .k-payday__slip { position: relative; padding: 26px 24px 34px; background: var(--p-surface); color: var(--p-text); filter: drop-shadow(0 14px 20px var(--p-shade)); --k-tear: conic-gradient(from -45deg at 50% 100%, transparent 25%, #000 0) 0 0 / 16px 9px; mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 9px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) 0 100% / 16px 9px repeat-x;
   h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; text-align: center; } dl { margin: 0; padding: 14px 0; border-top: 1.5px dashed var(--p-line-strong); > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; } }
-  dt { font-size: 14px; font-weight: 500; color: var(--p-text-2); } dd { margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; } .is-lead { display: grid; justify-items: center; dd { font-size: 32px; font-weight: 300; line-height: 1.3; } } p { margin: 6px 0 0; padding-top: 14px; border-top: 1.5px dashed var(--p-line-strong); font-size: 13px; text-align: center; color: var(--p-muted); } }
+  dt { font-size: 14px; font-weight: 500; color: var(--p-text-2); } dd { margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; } dl > .is-lead { display: grid; justify-content: center; justify-items: center; gap: 0; dd { font-size: 32px; font-weight: 300; line-height: 1.3; } } p { margin: 6px 0 0; padding-top: 14px; border-top: 1.5px dashed var(--p-line-strong); font-size: 13px; text-align: center; color: var(--p-muted); } }
 :root[data-k-theme="dark"] .k-payday__slip { background: var(--p-pane-over); }
 .k-payday__fees { min-width: 0; header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-bottom: 10px; form { flex: 0 1 300px; margin: 0; } } h2 { margin: 0; font-size: 17px; font-weight: 700; }
   ol { margin: 0; padding: 0; list-style: none; } li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 52px; margin: 0; border-top: 1px solid var(--p-line); a { font-size: 15.5px; font-weight: 600; color: var(--p-text); &:hover { color: var(--p-link); } } b { font-size: 16px; font-weight: 500; white-space: nowrap; color: var(--p-muted); } &.is-theirs b { font-weight: 700; color: var(--p-text); } } }
@@ -119,6 +119,7 @@
 .k-cashbook { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 30px 56px; margin-top: 24px; h2 { margin: 0; font-size: 16px; font-weight: 700; } }
 .k-cashbook__count { padding: 26px 30px 30px; border-radius: 28px; background: var(--p-surface); box-shadow: var(--p-lift); > header { display: flex; align-items: center; gap: 24px; margin-bottom: 22px; .k-satchel { flex: none; width: 128px; margin: 0; } p { margin: 4px 0 0; } strong { display: block; font-size: 36px; font-weight: 300; line-height: 1.2; white-space: nowrap; & + strong { font-size: 26px; } } } }
 :root[data-k-theme="dark"] .k-cashbook__count { background: var(--p-pane-over); }
+.k-cash-in__unit { flex: none; font-size: 17px; font-weight: 600; color: var(--p-muted); &:empty { display: none; } }
 .k-cashbook__wrong p { margin: 0; font-size: 14px; color: var(--p-fall); }
 .k-cashbook__book { padding-top: 20px; > p { margin: 8px 0 0; color: var(--p-muted); } ol { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
   li { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin: 0; padding: 13px 18px; padding-inline-start: 38px; border-radius: 4px 12px 12px 4px; background: color-mix(in srgb, var(--p-sand) 20%, var(--p-surface)); [dir="rtl"] & { border-radius: 12px 4px 4px 12px; } &::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 24px; border-inline-start: 2px dashed var(--p-line-strong); } }
@@ -136,11 +137,11 @@
 
 // ---- they ask, the shop answers
 .k-talk__ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 18px 0 8px; .k-search { flex: 0 1 320px; } }
-.k-talk { max-width: 940px; margin: 0; padding: 0; list-style: none; }
-.k-talk__turn { display: grid; grid-template-columns: 50px minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 0 14px; margin: 0; padding: 9px 0; .k-avatar { width: 50px; height: 60px; border: 0; border-radius: 25px 25px 9px 9px; background: var(--p-fill-2); font-weight: 600; img { width: 100%; height: 100%; object-fit: cover; } } }
+.k-talk { margin: 0; padding: 0; list-style: none; }
+.k-talk__turn { display: grid; grid-template-columns: 50px fit-content(44%) minmax(24px, 1fr) fit-content(38%); align-items: start; gap: 0 14px; margin: 0; padding: 9px 0; &::after { content: ""; grid-area: 1 / 3; margin-top: 44px; border-top: 1.5px dashed var(--p-line-strong); } [dir="rtl"] & q { text-align: right; } .k-avatar { width: 50px; height: 60px; border: 0; border-radius: 25px 25px 9px 9px; background: var(--p-fill-2); font-weight: 600; img { width: 100%; height: 100%; object-fit: cover; } } }
 .k-talk__asks { justify-self: start; max-width: 100%; padding: 12px 20px 14px; border-radius: 6px 22px 22px 22px; background: var(--p-surface); box-shadow: var(--p-lift); [dir="rtl"] & { border-radius: 22px 6px 22px 22px; } p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 0; font-size: 14px; time { font-size: 13px; color: var(--p-muted); } } strong { font-size: 27px; font-weight: 300; line-height: 1.4; white-space: nowrap; } q { display: block; quotes: none; overflow-wrap: anywhere; font-size: 14.5px; color: var(--p-text-2); } }
 :root[data-k-theme="dark"] .k-talk__asks { background: var(--p-pane-over); }
-.k-talk__says { justify-self: end; display: grid; justify-items: end; gap: 4px; max-width: 100%; margin-top: 16px; padding: 12px 20px; border-radius: 22px 22px 6px 22px; background: var(--p-fill); font-size: 14.5px; [dir="rtl"] & { border-radius: 22px 22px 22px 6px; } > span { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; } q { quotes: none; overflow-wrap: anywhere; color: var(--p-text-2); } &.is-yes > span { color: var(--p-link); } &.is-no > span { color: var(--p-fall); }
+.k-talk__says { grid-area: 1 / 4; justify-self: end; display: grid; justify-items: end; gap: 4px; max-width: 100%; margin-top: 16px; padding: 12px 20px; border-radius: 22px 22px 6px 22px; background: var(--p-fill); font-size: 14.5px; [dir="rtl"] & { border-radius: 22px 22px 22px 6px; } > span { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; } q { quotes: none; overflow-wrap: anywhere; color: var(--p-text-2); } &.is-yes > span { color: var(--p-link); } &.is-no > span { color: var(--p-fall); }
   .is-open & { padding: 0; background: none; > span { color: var(--p-text-2); font-weight: 600; } .k-btn { min-width: 130px; margin-top: 4px; } } }
 .k-talk__more { min-height: 30px; padding: 0; border: 0; background: none; font-size: 13.5px; font-weight: 600; color: var(--p-link); &:hover { text-decoration: underline; text-underline-offset: 4px; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 6px; } }
 
@@ -149,6 +150,7 @@
   h3 { margin: 22px 0 8px; font-size: 15px; font-weight: 700; } dl { margin: 0; > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; font-size: 14px; } } dt { font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-weight: 600; text-align: end; overflow-wrap: anywhere; } p { font-size: 14px; } }
 :root[data-k-theme="dark"] .withdraw-info-sidebar.k-reply { background: #0b2a1f; }
 .withdraw-info-sidebar-overlay { z-index: 1055; }
+.k-reply .note-area > p { margin-bottom: 18px; }
 .k-reply__do { display: flex; gap: 10px; margin-top: 22px; .k-btn--primary { flex: 1; } }
 
 // ---- the numbers for a bad moment: the phone of the rider as they see it, and the desk where it is filled
@@ -180,7 +182,7 @@
   .k-payday__fees li { grid-template-columns: 70px minmax(0, 1fr) auto; gap: 8px; }
   .k-cashbook__count { padding: 20px 18px 24px; > header { gap: 14px; .k-satchel { width: 92px; } strong { font-size: 27px; & + strong { font-size: 22px; } } } }
   .k-runs__ask form, .k-payday__fees header form, .k-talk__ask .k-search { flex-basis: 100%; }
-  .k-talk__turn { grid-template-columns: 42px minmax(0, 1fr); .k-avatar { width: 42px; height: 50px; } } .k-talk__says { grid-column: 2; margin-top: 10px; }
+  .k-talk__turn { grid-template-columns: 42px minmax(0, 1fr); .k-avatar { width: 42px; height: 50px; } } .k-talk__turn::after { content: none; } .k-talk__says { grid-area: auto / 2; margin-top: 10px; }
   .k-handset { width: 100%; max-width: 290px; margin-inline: auto; } .k-handset__glass { min-height: 340px; } .k-help-line__desk { grid-row: 1; } .k-help-line__new form { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 420px) { .withdraw-info-sidebar.k-reply { padding: 20px; } .k-heard__stars li i { width: 44px; } }
