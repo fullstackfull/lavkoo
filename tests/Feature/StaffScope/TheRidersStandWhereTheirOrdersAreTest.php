@@ -125,4 +125,33 @@ class TheRidersStandWhereTheirOrdersAreTest extends TestCase
 
         Excel::assertDownloaded('Delivery-Man-List.xlsx', fn (object $file): bool => $file->view()->getData()['data']['delivery_men']->count() === 42);
     }
+
+    public function test_the_road_of_one_rider_holds_each_order_they_have_on_them_where_it_lies(): void
+    {
+        $this->renderNoViews();
+        $where = static fn ($page): array => $page->viewData('parcels')->map(static fn ($orders): array => $orders->pluck('id')->all())->all();
+
+        $all = $where($this->signInAsStaff(adminId: 1)->get('/admin/delivery-man/order-history-log/1')->assertOk());
+        ksort($all);
+        $this->assertSame(['longer' => [103], 'today' => [101], 'week' => [102]], $all);
+
+        $this->switchStaffScopesOn();
+        $this->giveCountries(adminId: 9, countries: ['KW']);
+        $this->assertSame(['longer' => [103]], $where($this->signInAsStaff(adminId: 9)->get('/admin/delivery-man/order-history-log/1')->assertOk()));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function pagesOfOneRider(): array
+    {
+        return array_map(static fn (string $page): array => [$page], [
+            'the money' => 'earning-statement-overview', 'the road' => 'order-history-log', 'the road as a file' => 'order-history-log-export',
+            'the earnings' => 'order-wise-earning', 'the cash' => 'collect-cash',
+        ]);
+    }
+
+    #[DataProvider('pagesOfOneRider')]
+    public function test_a_rider_nobody_has_leads_back_to_the_list(string $page): void
+    {
+        $this->signInAsStaff(adminId: 1)->get("/admin/delivery-man/{$page}/990")->assertRedirect(route('admin.delivery-man.list'));
+    }
 }

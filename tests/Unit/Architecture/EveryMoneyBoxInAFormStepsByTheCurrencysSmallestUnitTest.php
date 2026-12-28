@@ -50,6 +50,8 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
      *
      * The box of the till and the refund box of a MyFatoorah payment are not here: each steps by the coin of its own cart or payment, which
      * TheTillPricesItsCartInItsOwnMarketTest and CompanyAccountsOnTheAdminScreenTest hold.
+     * Nor is the overview of a rider: its box stood in a window that sent nothing and is gone. The form that takes the cash of a rider
+     * steps by "any", as it did, because one rider may hold several currencies and the box does not know which one is chosen.
      */
     private const ON_THE_HELPER = [
         'admin-views/business-settings/abandoned-cart.blade.php',
@@ -59,7 +61,6 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/customer/partials/offcanvas/_add-fund-offcanvas.blade.php',
         'admin-views/customer/wallet/partials/_rule-of-a-bonus.blade.php',
         'admin-views/deal/clearance-sale/partials/_select-product.blade.php',
-        'admin-views/delivery-man/earning-statement/overview.blade.php',
         'admin-views/marketplace/commission-rules.blade.php',
         'admin-views/marketplace/payment-routing.blade.php',
         'admin-views/marketplace/partials/supply/_order-line.blade.php',
