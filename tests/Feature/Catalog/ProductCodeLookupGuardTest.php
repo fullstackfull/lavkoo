@@ -182,7 +182,7 @@ class ProductCodeLookupGuardTest extends TestCase
         ],
         'D7' => [
             'app/Http/Controllers/Admin/SalesChannels/Support/ProductDirectory.php' => 'tagPickerRows(',
-            'resources/views/admin-views/sales-channels/partials/_product-picker-script.blade.php' => 'country_tag',
+            'resources/assets/lavkoo-panels/areas/channels.js' => 'country_tag',
         ],
         'F1' => [
             'app/Http/Controllers/Admin/OperationalCosts/ProductCostController.php' => 'tagPickerRows(',
