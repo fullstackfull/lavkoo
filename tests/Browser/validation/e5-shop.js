@@ -248,7 +248,7 @@ const groups = {
         check('points are changed into money', id('FM-03cf5ff961'), [300, true], [Number(now.loyalty_point), Number(now.wallet_balance) > Number(own.wallet_balance)], { note: `${own.wallet_balance} → ${now.wallet_balance}` });
         for (const [address, filter, close] of [['/wallet', 'FL-b8700aad46', 'BT-d694aafb1b'], ['/loyalty', 'FL-3230f4f554', 'BT-ef7c69cc64']]) {
             await open(page, address);
-            const box = page.locator('form:has(#filterCloseBtn)').first();
+            const box = page.locator('form:has([name="transaction_range"])').first();
             const words = async () => (await page.locator('body').innerText()).length;
             const all = await words();
             const names = await box.locator('input, select').evaluateAll((every) => every.map((one) => `${one.name}=${one.value}`));
@@ -257,13 +257,12 @@ const groups = {
             const few = await words();
             check(`${address}: another time shows its own lines`, id(filter), true, few < all, { note: `${all} → ${few}: ${names.join(' ')} ${page.url().slice(-120)}` });
             await open(page, address);
-            const menu = page.locator('.dropdown:has(#filterCloseBtn), .btn-group:has(#filterCloseBtn), div:has(> .dropdown-menu #filterCloseBtn)').last();
-            await tap(menu.locator('[data-toggle="dropdown"]'));
+            await tap(page.locator('#transactionFilterBtn'));
             await page.waitForTimeout(400);
-            const opened = await page.locator('#filterCloseBtn').isVisible();
-            await tap(page.locator('#filterCloseBtn'));
+            const opened = await box.isVisible();
+            await tap(page.locator('dialog:has([name="transaction_range"]) [data-lk-shut]').first());
             await page.waitForTimeout(500);
-            check(`${address}: the box of the filter closes`, id(close), [true, false], [opened, await page.locator('#filterCloseBtn').isVisible()]);
+            check(`${address}: the box of the filter closes`, id(close), [true, false], [opened, await box.isVisible()]);
         }
         await page.context().close();
     },
