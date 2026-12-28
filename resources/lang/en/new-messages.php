@@ -21861,4 +21861,6 @@ return [
 	'try_a_shorter_word_or_look_in_the_departments' => 'Try a shorter word, or look through the categories.',
 	'look_in_the_departments_meanwhile' => 'Look through our other categories in the meantime.',
 	'authors_and_artists' => 'Authors and artists',
+	'sales_today' => 'Sales today',
+	'what_do_you_look_for_on_the_shelf' => 'What do you look for on the shelf?',
 ];

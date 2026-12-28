@@ -10973,4 +10973,7 @@ return [
 	'try_a_shorter_word_or_look_in_the_departments' => 'छोटा शब्द आज़माएँ, या श्रेणियाँ देखें।',
 	'look_in_the_departments_meanwhile' => 'तब तक हमारी दूसरी श्रेणियाँ देखें।',
 	'authors_and_artists' => 'लेखक और कलाकार',
+	'sales_today' => 'आज की बिक्री',
+	'what_do_you_look_for_on_the_shelf' => 'शेल्फ़ पर क्या ढूँढ रहे हैं?',
+	'sku_not_found' => 'SKU नहीं मिला',
 ];

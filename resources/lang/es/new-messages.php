@@ -18289,4 +18289,7 @@ return [
 	'try_a_shorter_word_or_look_in_the_departments' => 'Prueba con una palabra más corta o mira las categorías.',
 	'look_in_the_departments_meanwhile' => 'Mientras tanto, mira nuestras otras categorías.',
 	'authors_and_artists' => 'Autores y artistas',
+	'sales_today' => 'Ventas de hoy',
+	'what_do_you_look_for_on_the_shelf' => '¿Qué buscas en el estante?',
+	'sku_not_found' => 'SKU no encontrado',
 ];

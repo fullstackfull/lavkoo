@@ -11122,4 +11122,7 @@ return [
 	'try_a_shorter_word_or_look_in_the_departments' => 'ছোট একটি শব্দ দিয়ে দেখুন, অথবা বিভাগগুলো দেখুন।',
 	'look_in_the_departments_meanwhile' => 'এর মধ্যে আমাদের অন্য বিভাগগুলো দেখুন।',
 	'authors_and_artists' => 'লেখক ও শিল্পী',
+	'sales_today' => 'আজকের বিক্রি',
+	'what_do_you_look_for_on_the_shelf' => 'তাকে কী খুঁজছেন?',
+	'sku_not_found' => 'SKU পাওয়া যায়নি',
 ];

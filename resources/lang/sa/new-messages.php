@@ -19335,4 +19335,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'try_a_shorter_word_or_look_in_the_departments' => 'جرّب كلمة أقصر، أو تصفّح الأقسام.',
 	'look_in_the_departments_meanwhile' => 'تصفّح أقسامنا الأخرى إلى أن يصل الجديد.',
 	'authors_and_artists' => 'المؤلفون والفنانون',
+	'sales_today' => 'مبيعات اليوم',
+	'what_do_you_look_for_on_the_shelf' => 'عمّ تبحث على الرف؟',
 ];

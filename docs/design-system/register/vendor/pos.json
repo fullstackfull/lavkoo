@@ -6,7 +6,6 @@
         "seen by": "a vendor",
         "windows": [
             "add-coupon-discount",
-            "add-customer",
             "add-discount",
             "clearCartModal",
             "hold-orders-modal",
@@ -19,14 +18,12 @@
         ],
         "forms": [
             "vendor.customer.add",
-            "vendor.pos.clear-cart-ids",
             "vendor.pos.index",
             "vendor.pos.new-cart-id",
             "vendor.pos.order-place"
         ],
-        "tables": 5,
-        "fields": 50,
-        "old look": 57,
+        "fields": 39,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/pos/order/order-details.blade.php": {
@@ -52,12 +49,12 @@
     },
     "resources/views/vendor-views/pos/partials/_quick-view.blade.php": {
         "name": "Quick view",
-        "kind": "window",
+        "kind": "answer",
         "forms": [
             "#add-to-cart-form"
         ],
         "fields": 5,
-        "old look": 14,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/pos/partials/_search-product.blade.php": {
@@ -69,17 +66,6 @@
     "resources/views/vendor-views/pos/partials/_view-hold-orders.blade.php": {
         "name": "View hold orders",
         "kind": "answer",
-        "tables": 1,
-        "old look": 1,
-        "state": "waits"
-    },
-    "resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php": {
-        "name": "Print invoice",
-        "kind": "paper",
-        "windows": [
-            "print-invoice"
-        ],
-        "tables": 4,
         "old look": 0,
         "state": "waits"
     }

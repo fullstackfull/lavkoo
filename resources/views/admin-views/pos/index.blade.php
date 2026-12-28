@@ -159,40 +159,13 @@
 <span id="route-admin-pos-get-variant-price" data-url="{{ route('admin.pos.get-variant-price') }}"></span>
 <span id="route-admin-pos-change-cart-editable" data-url="{{ route('admin.pos.change-cart').'/?cart_id=:value' }}"></span>
 
-<span id="message-cart-word" data-text="{{ translate('the_receipt') }}"></span>
-<span id="message-stock-out" data-text="{{ translate('stock_out') }}"></span>
-<span id="message-stock-id" data-text="{{ translate('in_stock') }}"></span>
-<span id="message-add-to-cart" data-text="{{ translate('add_to_the_receipt') }}"></span>
-<span id="message-cart-updated" data-text="{{ translate('the_receipt_was_changed') }}"></span>
-<span id="message-update-to-cart" data-text="{{ translate('change_it_on_the_receipt') }}"></span>
-<span id="message-cart-is-empty" data-text="{{ translate('the_receipt_is_empty') }}"></span>
-<span id="message-enter-valid-amount" data-text="{{ translate('please_enter_a_valid_amount') }}"></span>
-<span id="message-less-than-total-amount" data-text="{{ translate('paid_amount_is_less_than_total_amount') }}"></span>
-<span id="message-coupon-is-invalid" data-text="{{ translate('this_code_does_not_work_check_its_letters_and_its_dates') }}"></span>
-<span id="message-product-quantity-updated" data-text="{{ translate('product_quantity_updated') }}"></span>
-<span id="message-coupon-added-successfully" data-text="{{ translate('coupon_added_successfully') }}"></span>
-<span id="message-sorry-stock-limit-exceeded" data-text="{{ translate('sorry_stock_limit_exceeded') }}"></span>
-<span id="message-please-choose-all-the-options" data-text="{{ translate('please_choose_all_the_options') }}"></span>
-<span id="message-item-has-been-removed-from-cart" data-text="{{ translate('the_product_left_the_receipt') }}"></span>
-<span id="message-you-want-to-remove-all-items-from-cart" data-text="{{ translate('you_want_to_remove_all_items_from_cart') }}"></span>
-<span id="message-you-want-to-create-new-order" data-text="{{ translate('the_receipt_waits_on_the_rail_and_a_new_one_begins') }}"></span>
-<span id="message-product-quantity-is-not-enough" data-text="{{ translate('product_quantity_is_not_enough') }}"></span>
-<span id="message-sorry-product-is-out-of-stock" data-text="{{ translate('sorry_product_is_out_of_stock') }}"></span>
-<span id="message-item-has-been-added-in-your-cart" data-text="{{ translate('the_product_is_on_the_receipt') }}"></span>
-<span id="message-extra-discount-added-successfully" data-text="{{ translate('extra_discount_added_successfully') }}"></span>
-<span id="message-amount-can-not-be-negative-or-zero" data-text="{{ translate('amount_can_not_be_negative_or_zero') }}"></span>
-<span id="message-sorry-the-minimum-value-was-reached" data-text="{{ translate('sorry_the_minimum_value_was_reached') }}"></span>
-<span id="message-this-discount-is-not-applied-for-this-amount" data-text="{{ translate('the_discount_does_not_fit_the_sum_of_this_receipt') }}"></span>
-<span id="message-please-add-product-in-cart-before-applying-discount" data-text="{{ translate('put_a_product_on_the_receipt_first') }}"></span>
-<span id="message-please-add-product-in-cart-before-applying-coupon" data-text="{{ translate('put_a_product_on_the_receipt_first') }}"></span>
-<span id="message-product-quantity-cannot-be-zero-in-cart" data-text="{{ translate('product_quantity_can_not_be_less_then_one') }}"></span>
-<span id="message-product-quantity-cannot-be-less-then-one" data-text="{{ translate('product_quantity_can_not_be_less_then_one') }}"></span>
+@include('partials.till._words')
 
 @endsection
 
 @push('script')
     <script src="{{ dynamicAsset(path: 'public/assets/back-end/libs/printThis/printThis.js') }}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/admin/pos-script.js') }}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/pos-script.js') }}"></script>
     <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/easyzoom/easyzoom.min.js') }}"></script>
     <script>
         "use strict";

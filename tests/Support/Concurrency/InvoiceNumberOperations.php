@@ -41,7 +41,7 @@ final class InvoiceNumberOperations
 
         $line = strip_tags(view((string) $args['paper'], ['order' => self::orderOf($args)])->render());
 
-        return ['order' => (int) $args['order'], 'formatted' => Str::of($line)->after(':')->trim()->before("\n")->trim()->toString()];
+        return ['order' => (int) $args['order'], 'formatted' => Str::match('/[A-Z]{2}\d{2}-\d{4}-\d+/', $line)];
     }
 
     /**
