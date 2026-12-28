@@ -46,7 +46,7 @@
                                     <span>{{ translate('in_the_shop_of') }}</span> <b>{{ StorefrontChoice::nameOf(country: $r->storefront) }}</b>
                                 @endif
                             </p>
-                            <small><bdi>{{ $r->name }}</bdi> · {{ translate('priority') }} <span class="k-num">{{ $r->priority }}</span> · {{ translate($r->status) }}</small>
+                            <small class="k-cord__of"><bdi>{{ $r->name }}</bdi><span>{{ translate('priority') }}: <span class="k-num">{{ $r->priority }}</span></span><span>{{ translate($r->status) }}</span></small>
                             @if (!in_array($r->gateway_code, $gateways, true))
                                 <small class="k-cord__idle"><x-k.icon name="info" :size="15" />{{ translate('this_rule_names_no_company_the_shop_knows') }}</small>
                             @endif

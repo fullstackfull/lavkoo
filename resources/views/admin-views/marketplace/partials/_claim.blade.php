@@ -44,7 +44,7 @@
                 @csrf
                 <input type="hidden" name="claim_id" value="{{ $claim->id }}">
                 <label for="claim-until-{{ $claim->id }}">{{ translate('when_this_authority_runs_out_optional') }}</label>
-                <input type="date" name="expires_at" id="claim-until-{{ $claim->id }}" class="form-control">
+                <input type="date" name="expires_at" id="claim-until-{{ $claim->id }}" class="form-control" data-k-day="{{ translate('without_an_end') }}">
                 <button class="k-btn k-btn--primary"><x-k.icon name="check" :size="16" />{{ translate('approve') }}</button>
             </form>
             <button class="k-btn k-btn--ghost" type="button" data-bs-toggle="collapse" data-bs-target="#claim-no-{{ $claim->id }}" aria-expanded="false" aria-controls="claim-no-{{ $claim->id }}">{{ translate('reject') }}</button>
