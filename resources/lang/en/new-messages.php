@@ -23584,4 +23584,10 @@ return [
 	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'During a holiday customers see your products, but cannot order until it ends.',
 	'your_shop_opens_on_the_website_as_customers_see_it' => 'Your shop opens on the website, as customers see it.',
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'Change the name, the pictures, the telephone and the address there.',
+	'pc' => 'Piece',
+	'gms' => 'Gram',
+	'ltrs' => 'Litre',
+	'pair' => 'Pair',
+	'oz' => 'Ounce',
+	'lb' => 'Pound',
 ];

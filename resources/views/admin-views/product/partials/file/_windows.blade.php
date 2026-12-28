@@ -3,7 +3,7 @@
     <div class="offcanvas-header">
         <div>
             @foreach ($languages as $language)
-                <h3 id="product-name-heading-{{ $language }}" dir="auto" class="product-name-heading-title {{ $language == $defaultLanguage ? '' : 'd-none' }}">{{ $nameIn($language) }}</h3>
+                <h3 id="product-name-heading-{{ $language }}" dir="auto" class="product-name-heading-title {{ $language == $openLanguage ? '' : 'd-none' }}">{{ $nameIn($language) }}</h3>
             @endforeach
         </div>
         <button type="button" class="k-round" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
@@ -11,7 +11,7 @@
     <div class="offcanvas-body">
         <x-k.languages id="offcanvas-pills-tab">
             @foreach ($languages as $language)
-                <a class="nav-link action-for-lang-tab-offcanvas {{ $language == $defaultLanguage ? 'active' : '' }}" href="javascript:"
+                <a class="nav-link action-for-lang-tab-offcanvas {{ $language == $openLanguage ? 'active' : '' }}" href="javascript:"
                    data-name="{{ $nameIn($language) }}" data-name-field="#product-name-heading-{{ $language }}"
                    data-target-tab="#{{ $language }}-offcanvas-form" data-target-group=".language-wise-offcanvas-details"
                    data-bs-toggle="pill" role="tab" id="{{ $language }}-link">{{ languageNameForItsReaders(code: $language, name: ucfirst(getLanguageName($language))) }}</a>
@@ -19,7 +19,7 @@
         </x-k.languages>
         <div class="tab-content" id="offcanvas-pills-tabContent">
             @foreach ($languages as $language)
-                <div class="tab-pane fade language-wise-offcanvas-details {{ $language == $defaultLanguage ? 'show active' : '' }}" id="{{ $language }}-offcanvas-form" aria-labelledby="{{ $language }}-link" role="tabpanel">
+                <div class="tab-pane fade language-wise-offcanvas-details {{ $language == $openLanguage ? 'show active' : '' }}" id="{{ $language }}-offcanvas-form" aria-labelledby="{{ $language }}-link" role="tabpanel">
                     <div class="rich-editor-html-content" dir="auto">
                         {!! $toldIn($language) !!}
                     </div>

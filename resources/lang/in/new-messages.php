@@ -12704,4 +12704,10 @@ return [
 	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'छुट्टी के दौरान ग्राहक आपके उत्पाद देखते हैं, पर उसके ख़त्म होने तक ऑर्डर नहीं कर सकते।',
 	'your_shop_opens_on_the_website_as_customers_see_it' => 'आपकी दुकान वेबसाइट पर वैसे ही खुलती है जैसी ग्राहक देखते हैं।',
 	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'वहाँ नाम, तस्वीरें, फ़ोन और पता बदलें।',
+	'pc' => 'पीस',
+	'gms' => 'ग्राम',
+	'ltrs' => 'लीटर',
+	'pair' => 'जोड़ी',
+	'oz' => 'औंस',
+	'lb' => 'पाउंड',
 ];

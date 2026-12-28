@@ -231,19 +231,21 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 @container k-rows (min-width: 600px) and (max-width: 700px) { .k-table--folds.k-parcels .k-cell--goods { display: table-cell; } }
 @container k-rows (max-width: 599px) {
   .k-parcels.k-parcels.k-parcels {
-    tbody tr { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "pick key money" "pick goods money" "pick ends state"; gap: 10px 12px; padding: 18px 6px; }
+    tbody tr { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "pick key money" "pick goods goods" "pick ends state"; gap: 12px 12px; padding: 18px 6px; }
     tbody td { display: block; height: auto; text-align: start; &::before { display: none; } }
     .k-cell--pick { grid-area: pick; }
     .k-cell--key { grid-area: key; white-space: normal; }
     tbody .k-cell--goods { grid-area: goods; width: auto; min-width: 0; }
     .k-parcel__ends { grid-area: ends; width: auto; min-width: 0; }
-    .k-parcel__money { grid-area: money; align-self: start; justify-self: end; width: 112px; }
-    .k-cell--state { grid-area: state; align-self: center; justify-self: end; width: 112px; }
+    .k-parcel__money { grid-area: money; align-self: start; justify-self: end; width: auto; text-align: end; > b { text-align: end !important; } .k-pay { justify-content: flex-end; } }
+    .k-cell--state { grid-area: state; align-self: center; justify-self: end; width: auto; white-space: nowrap; }
     .k-cell--do { display: none; }
-    &:not(:has(tbody .k-cell--state)) tbody tr { grid-template-areas: "pick key money" "pick goods money" "pick ends ends"; }
+    &:not(:has(tbody .k-cell--state)) tbody tr { grid-template-areas: "pick key money" "pick goods goods" "pick ends ends"; }
   }
   .k-parcels .k-parcel__what { > b { display: -webkit-box; } small > span:not(.k-goods__many) { display: inline; } }
+  .k-parcels .k-cell--key { > .k-row { max-width: none; } time { white-space: nowrap; } }
   .k-parcel__end { align-items: center; > svg { margin-top: 0; } }
+  [dir="rtl"] .k-parcels .k-parcel__end a { justify-content: right; }
   .k-parcels .k-parcel__way { width: 90px; background-size: 18px 10px, calc(100% - 18px) 1.5px; &::before { background-size: 18px 10px, calc(100% - 18px) 2px; } }
 }
 
@@ -259,4 +261,4 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 .k-queue__group--longer { --k-tone: var(--p-sand); }
 .k-queue__group--week { --k-tone: var(--p-sand-lo); }
 .k-queue__group--days { --k-tone: var(--p-shelf); }
-@media (max-width: 599px) { .k-queue ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 0; } }
+@media (max-width: 599px) { .k-queue ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 0; } .k-queue__group > span { display: block; margin-inline-start: 6px; } }

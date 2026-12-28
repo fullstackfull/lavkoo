@@ -6,12 +6,12 @@
     <input type="hidden" name="id" value="{{ $product['id'] }}">
     <label class="switcher" for="products-status-update-{{ $product['id'] }}">
         <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status"
-               id="products-status-update-{{ $product['id'] }}" aria-label="{{ translate('status') }}: {{ $product['name'] }}"
+               id="products-status-update-{{ $product['id'] }}" aria-label="{{ translate('status') }}: {{ $product->nameForItsReader() }}"
                {{ $product['status'] == 1 ? 'checked' : '' }}
                data-modal-type="input-change-form"
                data-modal-form="#product-status{{ $product['id'] }}-form"
-               data-on-title="{{ asked(translate('Want_to_Turn_ON') . ' ' . str_replace("'", '`', $product['name'])) }}"
-               data-off-title="{{ asked(translate('Want_to_Turn_OFF') . ' ' . str_replace("'", '`', $product['name'])) }}"
+               data-on-title="{{ asked(translate('Want_to_Turn_ON') . ' ' . str_replace("'", '`', $product->nameForItsReader())) }}"
+               data-off-title="{{ asked(translate('Want_to_Turn_OFF') . ' ' . str_replace("'", '`', $product->nameForItsReader())) }}"
                data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>">
         <span class="switcher_control"></span>

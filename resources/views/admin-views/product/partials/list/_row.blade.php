@@ -25,7 +25,7 @@
         <span class="k-ware">
             <img class="k-ware__niche" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy" data-k-flies>
             <span class="k-ware__said">
-                <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</a>
+                <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product->nameForItsReader() }}">{{ $product->nameForItsReader() }}</a>
                 <span class="k-table__under">
                     @if ($soldIn)<i class="k-ware__land" title="{{ $soldIn }}"><x-k.flag :market="$product['storefront_country']" size="16" /><span class="visually-hidden">{{ $soldIn }}</span></i>@endif
                     <span class="k-num">{{ $product['id'] }}</span>
@@ -83,7 +83,7 @@
 
     <td class="k-cell--star">
         <span title="{{ $awaitingApproval ? translate('Non_approved_products_cannot_be_featured') : '' }}">
-            <input type="checkbox" class="product-status-checkbox k-star-box" aria-label="{{ translate('show_as_featured') }}: {{ $product['name'] }}"
+            <input type="checkbox" class="product-status-checkbox k-star-box" aria-label="{{ translate('show_as_featured') }}: {{ $product->nameForItsReader() }}"
                    data-id="{{ $product['id'] }}"
                    data-action="{{ route('admin.products.featured-status') }}"
                    {{ $product['featured'] == 1 ? 'checked' : '' }}

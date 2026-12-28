@@ -16,7 +16,7 @@
     <a class="k-asked__niche" href="{{ $viewUrl }}" tabindex="-1" aria-hidden="true"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="132" height="168" loading="lazy"></a>
     <div class="k-asked__said">
         <p class="k-asked__who">@if ($soldIn)<x-k.flag :market="$product['storefront_country']" size="18" /><span class="visually-hidden">{{ $soldIn }}</span>@endif <bdi>{{ $product->seller?->shop?->name ?? $product->brand?->default_name }}</bdi></p>
-        <h3><a href="{{ $viewUrl }}" dir="auto">{{ $product['name'] }}</a></h3>
+        <h3><a href="{{ $viewUrl }}" dir="auto">{{ $product->nameForItsReader() }}</a></h3>
         <p class="k-asked__price"><b class="k-num">{{ $reduced }}</b>@if ($reduced !== $before)<del class="k-num">{{ $before }}</del>@endif</p>
         <dl>
             <div><dt>{{ translate('product_Type') }}</dt><dd>{{ $product['product_type'] === 'digital' ? translate('digital') : translate('physical') }}@if ($source === ProductSource::UNKNOWN) <x-k.badge tone="danger">{{ ProductSource::label($source) }}</x-k.badge>@elseif ($source) / {{ ProductSource::label($source) }}@endif</dd></div>

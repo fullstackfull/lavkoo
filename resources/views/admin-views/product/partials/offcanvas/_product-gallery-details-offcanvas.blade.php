@@ -18,7 +18,7 @@
 @endphp
 <div class="offcanvas offcanvas-end k-pattern" tabindex="-1" id="offcanvasProductGalleryDetails{{ $product['id'] }}" aria-labelledby="offcanvasProductGalleryDetails{{ $product->id }}Label">
     <div class="offcanvas-header">
-        <h3 id="offcanvasProductGalleryDetails{{ $product->id }}Label" dir="auto">{{ $product['name'] }}</h3>
+        <h3 id="offcanvasProductGalleryDetails{{ $product->id }}Label" dir="auto">{{ $product->nameForItsReader() }}</h3>
         <button type="button" class="k-round" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
     </div>
     <div class="offcanvas-body" id="product-gallery-offcanvas-item-{{ $product->id }}">
