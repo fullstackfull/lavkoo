@@ -32,7 +32,7 @@ body.v2-active :is(input, textarea)[class]::placeholder { color: var(--p-muted);
 body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
-  padding-inline-end: 40px;
+  padding-inline-end: 40px !important;
   background-image: var(--p-chevron);
   background-repeat: no-repeat;
   // the old sheet of a shop's panel says both for every list of answers, with !important

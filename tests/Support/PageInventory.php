@@ -375,6 +375,9 @@ final class PageInventory
                 yield 'opens ' . $this->short($opens);
             }
         }
+        if ($tag === 'details' && isset($attributes['id'])) {
+            yield 'opens ' . $this->short('#' . $attributes['id']);
+        }
         if (isset($attributes['download'])) {
             yield 'download ' . $this->short($attributes['href'] ?? '');
         }
