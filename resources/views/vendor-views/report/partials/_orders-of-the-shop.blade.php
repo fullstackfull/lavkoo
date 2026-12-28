@@ -23,7 +23,6 @@
             <tbody>
             @foreach ($orders as $order)
                 @php
-                    $mark = match ($order['order_status']) { 'delivered' => 'k-mark--delivered', 'canceled', 'failed', 'returned' => 'k-mark--gone', default => 'k-mark--waiting' };
                     $stands = ['processing' => 'packaging', 'failed' => 'failed_to_deliver'][$order['order_status']] ?? $order['order_status'];
                     $figures = [
                         [translate('product_Discount'), $order->details_sum_discount], [translate('coupon_Discount'), $order->discount_amount], [translate('referral_Discount'), $order?->refer_and_earn_discount ?? 0],
@@ -33,7 +32,7 @@
                 @endphp
                 <tr data-k-line>
                     <td class="k-cell--place"><a class="k-num" href="{{ route('vendor.orders.details', [$order->id]) }}">#{{ $order->id }}</a><small class="k-line-by">{{ dateForItsReaders($order->created_at, 'j F Y') }}</small></td>
-                    <td><span class="k-line-paid"><small><i class="k-mark {{ $mark }}" aria-hidden="true"></i>{{ translate($stands) }}</small></span></td>
+                    <td><x-k.state :status="$order['order_status']">{{ translate($stands) }}</x-k.state></td>
                     <td class="k-table__num" @if (!(float) $tax) data-k-nothing @endif>{{ orderMoney(order: $order, amount: $tax) }}</td>
                     <td class="k-table__num" @if (!(float) $order->admin_commission) data-k-nothing @endif>{{ orderMoney(order: $order, amount: $order->admin_commission) }}</td>
                     <td class="k-table__num k-cell--total">{{ orderMoney(order: $order, amount: $order->order_amount) }}</td>

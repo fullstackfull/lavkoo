@@ -42,7 +42,7 @@
                 @include('admin-views.report.partials._sky', ['called' => translate('what_stays_with_you'), 'nothing' => translate('nothing_was_settled_in_this_period')])
             </section>
             <div class="k-report-side">
-                @include('admin-views.report.partials._how-it-was-paid', ['isWrittenOut' => true])
+                @include('admin-views.report.partials._how-it-was-paid')
                 @include('vendor-views.transaction.partials._goods-behind-it')
             </div>
         </div>

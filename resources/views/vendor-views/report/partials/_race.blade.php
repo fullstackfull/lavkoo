@@ -22,7 +22,7 @@
                     $pieces = (int) ($sums?->product_quantity ?? 0);
                     $soldFor = $sums?->total_sold_amount ?? 0;
                     $isDigital = $product->product_type == 'digital';
-                    $stars = count($product->rating) > 0 ? number_format($product->rating[0]->average, 1) : 0;
+                    $stars = count($product->rating) > 0 ? sprintf('%.1f', $product->rating[0]->average) : 0;
                 @endphp
                 <tr @class(['is-still' => !$pieces]) style="--k-share: {{ round($pieces / max(1, $most_pieces) * 100, 1) }}">
                     <td class="k-race__run">
