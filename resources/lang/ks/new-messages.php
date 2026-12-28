@@ -18627,4 +18627,9 @@ return [
 	'from_this_many_up_to_that_many' => 'من :least إلى :most',
 	'this_goes_into_your_wallet' => 'يدخل محفظتك',
 	'turn_them' => 'تحويل',
+	'what_place_is_it' => 'ما هذا المكان؟',
+	'who_receives_it' => 'اسم المستلم',
+	'what_is_it_for' => 'لماذا تستخدمه؟',
+	'where_shall_we_bring_your_order' => 'إلى أين نوصل طلبك؟',
+	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'احفظ عنوان المنزل أو العمل هنا، وتجده جاهزًا عند إتمام الشراء.',
 ];

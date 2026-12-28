@@ -8,23 +8,22 @@
             "address-update"
         ],
         "fields": 19,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The one form of the address book: what place it is, who receives it, where it is, what it is for"
     },
     "resources/themes/default/web-views/users-profile/account-address.blade.php": {
         "name": "My Address",
         "kind": "page",
         "address": "/account-address",
         "seen by": "a customer",
-        "windows": [
-            "exampleModal"
-        ],
         "forms": [
             "address-store"
         ],
         "fields": 19,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each address is the label of a parcel with a stamp that tells home from work, and a new one is written on the same form in a window"
     },
     "resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php": {
         "name": "Order Details",

@@ -18,8 +18,7 @@ final class EveryTypeOfAnAddressHasALineInEachFormOfTheWebsiteTest extends TestC
     {
         return [
             'the checkout, for sending and for the bill' => ['checkout/shipping', 2],
-            'a new address' => ['users-profile/account-address', 1],
-            'an address that is changed' => ['users-profile/account-address-edit', 1],
+            'the one form of the address book, new or changed' => ['partials/address/_account-address-form', 1],
         ];
     }
 
@@ -30,6 +29,13 @@ final class EveryTypeOfAnAddressHasALineInEachFormOfTheWebsiteTest extends TestC
 
         foreach (self::TYPES as $type) {
             $this->assertSame($lists, preg_match_all('~<(?:option|input[^>]*name="address_type")[^>]*value="' . $type . '"~', $form), $type);
+        }
+    }
+
+    public function test_a_new_address_and_a_changed_one_are_asked_by_the_same_form(): void
+    {
+        foreach (['account-address', 'account-address-edit'] as $page) {
+            $this->assertStringContainsString("@include('web-views.partials.address._account-address-form'", (string) file_get_contents(base_path("resources/themes/default/web-views/users-profile/{$page}.blade.php")), $page);
         }
     }
 

@@ -11301,4 +11301,9 @@ return [
 	'this_goes_into_your_wallet' => 'आपके वॉलेट में जाएगा',
 	'turn_them' => 'बदलें',
 	'save_changes' => 'बदलाव सहेजें',
+	'what_place_is_it' => 'यह कौन सी जगह है?',
+	'who_receives_it' => 'पार्सल कौन लेगा',
+	'what_is_it_for' => 'यह किसलिए है?',
+	'where_shall_we_bring_your_order' => 'आपका ऑर्डर कहाँ पहुँचाएँ?',
+	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'घर या दफ़्तर का पता सहेजें, चेकआउट पर तैयार मिलेगा।',
 ];

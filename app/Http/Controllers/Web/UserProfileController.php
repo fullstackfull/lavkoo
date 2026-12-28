@@ -213,7 +213,7 @@ class UserProfileController extends Controller
     {
         if ($refusal = $this->addressFormRefusal($request)) {
             Toastr::error($refusal);
-            return back();
+            return back()->withInput();
         }
 
         $this->storefrontAddresses->addToAddressBook(attributes: $this->addressAttributes($request), input: $this->structuredAddressInput($request));
@@ -253,7 +253,7 @@ class UserProfileController extends Controller
     {
         if ($refusal = $this->addressFormRefusal($request)) {
             Toastr::error($refusal);
-            return back();
+            return back()->withInput();
         }
 
         $address = $this->storefrontAddresses->findInAddressBook($request->id);

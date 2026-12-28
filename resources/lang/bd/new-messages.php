@@ -11450,4 +11450,9 @@ return [
 	'this_goes_into_your_wallet' => 'আপনার ওয়ালেটে যাবে',
 	'turn_them' => 'বদলান',
 	'save_changes' => 'পরিবর্তন সংরক্ষণ করুন',
+	'what_place_is_it' => 'এটা কোন জায়গা?',
+	'who_receives_it' => 'কে পার্সেল নেবেন',
+	'what_is_it_for' => 'এটা কীসের জন্য?',
+	'where_shall_we_bring_your_order' => 'অর্ডার কোথায় পৌঁছে দেব?',
+	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'বাসা বা অফিসের ঠিকানা রাখুন, চেকআউটে তৈরি পাবেন।',
 ];

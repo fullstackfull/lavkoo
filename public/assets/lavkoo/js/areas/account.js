@@ -4,6 +4,9 @@
     var lk = window.lk;
     var all = function (sel, at) { return Array.prototype.slice.call((at || document).querySelectorAll(sel)); };
 
+    // A window the page came back for: what was typed in it was not taken.
+    all("dialog[data-lk-now]").forEach(function (window) { lk.open(window.id); });
+
     // Two days as one range, the way the ledger of the wallet and of the points asks for it (d/m/Y - d/m/Y).
     all("[data-lk-days]").forEach(function (part) {
         var days = all('input[type="date"]', part), range = part.querySelector('[name="transaction_range"]'), chips = all("[data-days]", part);

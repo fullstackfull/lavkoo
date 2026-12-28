@@ -22189,4 +22189,9 @@ return [
 	'from_this_many_up_to_that_many' => 'From :least to :most',
 	'this_goes_into_your_wallet' => 'Goes into your wallet',
 	'turn_them' => 'Turn into credit',
+	'what_place_is_it' => 'What place is it?',
+	'who_receives_it' => 'Who receives the parcel',
+	'what_is_it_for' => 'What is it for?',
+	'where_shall_we_bring_your_order' => 'Where should we deliver?',
+	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'Save your home or work address and it will be ready at checkout.',
 ];
