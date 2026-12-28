@@ -894,6 +894,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             });
         });
 
+        // Finds a product by its name for the forms of this desk that keep it by its number.
+        Route::get('goods/find', [\App\Http\Controllers\Admin\Marketplace\GoodsController::class, 'find'])->name('goods.find');
+
         // Inventory adjustments + movement log (Stage C): reasoned stock changes with an auditable
         // history, seeded here and by purchase-order receipts.
         Route::group(['prefix' => 'inventory-adjustments', 'as' => 'inventory-adjustments.'], function () {
