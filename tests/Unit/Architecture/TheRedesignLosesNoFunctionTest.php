@@ -92,6 +92,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE = 'no script wrote into this line; the key under the two passwords says at once whether they were written alike';
 
+    private const THE_ROLE_IS_READ_BY_ONE_SERVICE = 'what a role opens is read by DoorsOfTheRoles, which answers for a role that keeps nothing and for a key nobody knows; the page asks what it answered';
+
     private const THE_CHOICES_STAND_OPEN = 'the states and the two ways of the payment stand over the list as ticks that are all seen, in the same #status and #payment the script reads; there is no list to unfold and no leaf to turn';
 
     private const A_WINDOW_THAT_SENT_NOTHING = 'its form named no address and no button opened it; the window #take-cash stands there now and sends the counted sum where the page of the hand-over does';
@@ -952,6 +954,26 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/delivery-man/index.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
         'resources/views/admin-views/delivery-man/index.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
         'resources/views/admin-views/delivery-man/edit.blade.php :: .pass' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
+        'resources/views/admin-views/custom-role/create.blade.php :: form GET {{url()->current() }}?search={{ requestString(\'searchValue\') }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/custom-role/create.blade.php :: when $role[\'module_access\'] != null' => self::THE_ROLE_IS_READ_BY_ONE_SERVICE,
+        'resources/views/admin-views/custom-role/create.blade.php :: when array_key_exists($module, $employeeRolePermission)' => self::THE_ROLE_IS_READ_BY_ONE_SERVICE,
+        'resources/views/admin-views/employee/add-new.blade.php :: #coba-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/employee/add-new.blade.php :: #extension-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/employee/add-new.blade.php :: #size-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/employee/add-new.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/employee/add-new.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/employee/add-new.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/employee/add-new.blade.php :: data-url' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/employee/edit.blade.php :: #extension-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/employee/edit.blade.php :: #size-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/employee/edit.blade.php :: .confirm-password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
+        'resources/views/admin-views/employee/edit.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/employee/edit.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/employee/edit.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
+        'resources/views/admin-views/employee/edit.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/employee/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/employee/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/employee/list.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
