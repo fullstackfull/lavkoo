@@ -12,8 +12,9 @@
         ],
         "fields": 3,
         "uploads": 1,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet of paper written as customers will read it: picture across the top, title, text in the editor; beside it stands whether customers see it."
     },
     "resources/views/admin-views/pages-and-media/company-reliability/index.blade.php": {
         "name": "Our Commitments",
@@ -127,7 +128,8 @@
         ],
         "fields": 4,
         "uploads": 1,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same sheet, with its address, when it was last changed, a word on what a new title does to old links, and what was typed comes back when the password was forgotten."
     }
 }
