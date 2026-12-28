@@ -41,8 +41,9 @@
             "#billing-address-form",
             "#coupon-code-ajax"
         ],
-        "fields": 42,
-        "old look": 16,
-        "state": "waits"
+        "fields": 35,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The saved addresses lie on the page as labels for the parcel, with a blank one for a new address; the form unfolds beneath the label it belongs to, the road and the receipt stand beside it, and a refusal marks each missing field."
     }
 }

@@ -129,6 +129,9 @@ const toTheAddress = async (site, market, method = 1) => {
 
 /** Writes a new address the way a person does: the country the page offers is left as it is. */
 const writeAddress = async (site, market, { name, number, email }) => {
+    // Whoever has saved addresses is shown those, and writes a new one behind the blank label.
+    const blank = site.locator('[data-lk-new-address="shipping"]:visible');
+    if (await blank.count()) await blank.click();
     await site.fill('#name', name);
     await site.fill('#phone', phoneOf(market, number));
     if (email) await site.fill('#email', email);

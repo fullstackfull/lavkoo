@@ -10796,4 +10796,11 @@ return [
 	'script_word_tick_what_you_want_first' => 'প্রথমে যা অর্ডার করতে চান তা বেছে নিন',
 	'script_word_choose_how_you_pay_first' => 'প্রথমে পেমেন্টের উপায় বেছে নিন',
 	'script_word_agree_to_the_terms_first' => 'প্রথমে শর্তাবলীতে সম্মত হন',
+	'where_shall_your_order_go' => 'আপনার অর্ডার কোথায় পাঠাব?',
+	'change_this_address' => 'এই ঠিকানা বদলান',
+	'who_receives_it' => 'কে গ্রহণ করবেন?',
+	'who_the_bill_is_for' => 'বিল কার নামে?',
+	'where_exactly' => 'ঠিক কোথায়?',
+	'next_time_your_address_and_your_orders_are_waiting' => 'পরের বার আপনার ঠিকানা ও অর্ডার প্রস্তুত থাকবে।',
+	'a_new_address' => 'নতুন ঠিকানা',
 ];

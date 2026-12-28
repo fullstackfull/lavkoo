@@ -174,7 +174,7 @@ class EveryApiPathThatMakesACustomerIsClassifiedTest extends TestCase
     {
         // The checkout draws the card that opens an account in one of two places: under the delivery address, or under the billing one of a
         // cart with nothing to deliver.
-        $timesDrawn = ['customer-views/auth/register' => 1, 'customer-views/auth/_otp-update-info' => 1, 'users-profile/user-account' => 1, 'checkout/shipping' => 2];
+        $timesDrawn = ['customer-views/auth/register' => 1, 'customer-views/auth/_otp-update-info' => 1, 'users-profile/user-account' => 1, 'partials/_account-from-the-order' => 1];
 
         foreach ($timesDrawn as $page => $times) {
             $this->assertSame(
@@ -186,6 +186,11 @@ class EveryApiPathThatMakesACustomerIsClassifiedTest extends TestCase
                 "{$page} registers or edits a customer and shows no box, or shows it twice",
             );
         }
+
+        $this->assertSame(2, substr_count(
+            (string) file_get_contents(resource_path('themes/default/web-views/checkout/shipping.blade.php')),
+            "@include('web-views.partials._account-from-the-order')",
+        ), 'the checkout draws the card that opens an account in one of two places');
     }
 
     public function test_the_three_routed_registration_paths_each_ask_once_per_customer_they_create(): void

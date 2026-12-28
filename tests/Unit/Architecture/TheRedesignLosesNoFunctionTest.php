@@ -388,6 +388,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_VAN_IS_ONE_DRAWING = 'how far a basket is from free delivery is drawn by partials/_way-to-free-delivery for the drawer and the page, which asks the same of $status';
 
+    private const THE_LABELS_STAND_OPEN = 'the saved addresses are labels that lie on the page and are pressed; they stood behind a button that opened a list';
+
+    private const SHIPPING_JS_HOLDS_THE_ACCOUNT = 'the tick and the two fields of an account from the order are held by shipping.js, where a script written into the page held them';
+
     private const ASKED_TOGETHER_WITH_THE_COUPON = 'who is signed in is asked in one breath with whether a coupon was taken: the field stands for the one, the torn-in ticket for the other';
 
     private const GONE_ON_PURPOSE = [
@@ -396,6 +400,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
         'resources/themes/default/web-views/checkout/payment.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
         'resources/themes/default/web-views/checkout/shipping.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
+        'resources/themes/default/web-views/checkout/shipping.blade.php :: #is_check_create_account' => self::SHIPPING_JS_HOLDS_THE_ACCOUNT,
+        'resources/themes/default/web-views/checkout/shipping.blade.php :: .is_check_create_account_password_group' => self::SHIPPING_JS_HOLDS_THE_ACCOUNT,
+        'resources/themes/default/web-views/checkout/shipping.blade.php :: data-toggle' => self::THE_LABELS_STAND_OPEN,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-placement' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-title' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-toggle' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,

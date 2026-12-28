@@ -19015,4 +19015,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'script_word_tick_what_you_want_first' => 'حدّد المنتجات التي تريد طلبها أولاً',
 	'script_word_choose_how_you_pay_first' => 'اختر طريقة الدفع أولاً',
 	'script_word_agree_to_the_terms_first' => 'وافق على الشروط والأحكام أولاً',
+	'where_shall_your_order_go' => 'إلى أين نوصل طلبك؟',
+	'change_this_address' => 'تعديل هذا العنوان',
+	'who_receives_it' => 'من سيستلم الطلب؟',
+	'who_the_bill_is_for' => 'باسم من الفاتورة؟',
+	'where_exactly' => 'أين بالتحديد؟',
+	'next_time_your_address_and_your_orders_are_waiting' => 'في المرة القادمة تجد عنوانك وطلباتك جاهزة.',
+	'a_new_address' => 'عنوان جديد',
 ];

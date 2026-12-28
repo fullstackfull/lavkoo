@@ -193,12 +193,13 @@ const groups = {
             return page.url().includes('checkout-details');
         });
         await step('BT-b813aface9,FM-2b4facd03b,FM-d9aa372213,BT-3d353c9921,SC-a765876387', 'a saved address is chosen, another is written for the bill, and both go on to the payment', [true, true, true], async () => {
-            await tap(at(page, 'BT-b813aface9'));
-            const listed = await seen(page, '.dropdown-menu.show .select_shipping_address');
-            await tap(page.locator('.dropdown-menu.show .select_shipping_address'));
+            const listed = await seen(page, '.lk-parcel-label.select_shipping_address');
+            await tap(page.locator('.lk-parcel-label.select_shipping_address:visible'));
             const same = page.locator('#same_as_shipping_address');
             if (await same.count() && await same.isChecked()) await tap(same);
             const bill = await seen(page, '#hide_billing_address');
+            const blank = page.locator('[data-lk-new-address="billing"]:visible');
+            if (await blank.count()) await tap(blank);
             for (const [field, value] of [['#billing_contact_person_name', 'Tick Payer'], ['#billing_phone', '500000001'], ['#billing_contact_email', 'tick@world.test'], ['#billing_city', 'الرياض'], ['#billing_zip', '12345'], ['#billing_address', 'Invented street 9']]) if (await page.locator(`${field}:visible`).count()) await page.fill(field, value);
             await S.after(page, /checkout-payment/, () => tap(page.locator('.action-checkout-function:visible, .proceed_to_next_button:visible')));
             await S.ready(page);

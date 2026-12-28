@@ -21541,4 +21541,11 @@ return [
 	'script_word_tick_what_you_want_first' => 'Tick what you want to order first',
 	'script_word_choose_how_you_pay_first' => 'Choose how you want to pay first',
 	'script_word_agree_to_the_terms_first' => 'Agree to the terms first',
+	'where_shall_your_order_go' => 'Where shall your order go?',
+	'change_this_address' => 'Change this address',
+	'who_receives_it' => 'Who receives it?',
+	'who_the_bill_is_for' => 'Who is the bill for?',
+	'where_exactly' => 'Where exactly?',
+	'next_time_your_address_and_your_orders_are_waiting' => 'Next time your address and your orders are waiting for you.',
+	'a_new_address' => 'A new address',
 ];

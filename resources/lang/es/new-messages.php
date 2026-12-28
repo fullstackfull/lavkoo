@@ -17964,4 +17964,11 @@ return [
 	'script_word_choose_how_you_pay_first' => 'Elige primero cómo quieres pagar',
 	'script_word_agree_to_the_terms_first' => 'Acepta primero los términos',
 	'place_order' => 'Hacer el pedido',
+	'where_shall_your_order_go' => '¿Adónde enviamos tu pedido?',
+	'change_this_address' => 'Cambiar esta dirección',
+	'who_receives_it' => '¿Quién lo recibe?',
+	'who_the_bill_is_for' => '¿A nombre de quién va la factura?',
+	'where_exactly' => '¿Dónde exactamente?',
+	'next_time_your_address_and_your_orders_are_waiting' => 'La próxima vez tu dirección y tus pedidos te estarán esperando.',
+	'a_new_address' => 'Una dirección nueva',
 ];
