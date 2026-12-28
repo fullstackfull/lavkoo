@@ -1,29 +1,12 @@
-@extends('errors::minimal')
-
-@section('title', translate('Method_Not_Allowed'))
-
-@section('message')
-    <div class="container">
-        <div class="row justify-content-center align-items-center vh-100">
-            <div class="col-12">
-                <div class="text-primary">
-                    @include('errors.405-icon')
-                </div>
-
-                <h2 class="text-center pt-3">{{ translate('Method_Not_Allowed') }}</h2>
-
-                <p class="text-center h4 lead py-2">
-                    {{ translate('we_are_sorry') }}, {{ translate('the_request_method_is_not_allowed_for_this_url') }}
-                    <br>
-                    {{ translate('please_go_back_to_the_homepage') }}
-                </p>
-                <div class="text-center">
-                    <a class="btn btn-primary font-weight-bold" href="{{ route('home') }}">
-                        <span class="mr-2"><i class="fa fa-home" aria-hidden="true"></i></span>
-                        {{ translate('home') }}
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-@endsection
+@use('App\Services\Storefront\LonePage')
+{{-- The address exists and was asked in a way it does not answer, as when a form address is opened by hand. --}}
+@php
+    LonePage::speak();
+@endphp
+<x-lk.lone :title="translate('Method_Not_Allowed')" :heading="translate('this_address_is_not_opened_this_way')" scene="pin" shape="arch" code="405">
+    <p>{{ translate('the_page_takes_a_form_and_not_a_visit') }}</p>
+    <x-slot:do>
+        <x-lk.button kind="main" :href="LonePage::home()">{{ translate('home') }}</x-lk.button>
+        @if (LonePage::before())<x-lk.button kind="line" :href="LonePage::before()">{{ translate('back_to_the_page_before') }}</x-lk.button>@endif
+    </x-slot:do>
+</x-lk.lone>

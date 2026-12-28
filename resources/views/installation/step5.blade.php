@@ -15,11 +15,11 @@
                 <div class="k-entry__input"><input type="text" id="first-name" class="form-control" name="company_name" autocomplete="organization" required></div>
             </div>
             <div class="k-entry__field">
-                <div class="k-entry__label"><label for="admin-name">{{ $say('your_name') }}</label></div>
+                <div class="k-entry__label"><label for="admin-name">{{ ucfirst($say('your_name')) }}</label></div>
                 <div class="k-entry__input"><input type="text" id="admin-name" class="form-control" name="admin_name" autocomplete="name" required></div>
             </div>
             <div class="k-entry__field">
-                <div class="k-entry__label"><label for="admin_phone">{{ $say('phone') }}</label></div>
+                <div class="k-entry__label"><label for="admin_phone">{{ ucfirst($say('phone')) }}</label></div>
                 <div class="k-entry__input"><input type="tel" id="admin_phone" class="form-control" name="admin_phone" autocomplete="tel" dir="ltr" required></div>
                 <span class="k-entry__hint">{{ $say('codes_for_signing_in_go_here') }}</span>
             </div>
@@ -29,7 +29,7 @@
                 <span class="k-entry__hint">{{ $say('codes_for_signing_in_go_here') }}</span>
             </div>
             <div class="k-entry__field">
-                <div class="k-entry__label"><label for="admin_password">{{ $say('password') }}</label></div>
+                <div class="k-entry__label"><label for="admin_password">{{ ucfirst($say('password')) }}</label></div>
                 <div class="k-entry__input"><input type="password" id="admin_password" class="form-control" name="admin_password" autocomplete="new-password" minlength="8" required><button type="button" class="togglePassword k-entry__eye" aria-label="{{ $say('show_or_hide_the_password') }}"><span class="eye"><x-k.icon name="eye" :size="20" /></span><span class="eye-off"><x-k.icon name="eye-off" :size="20" /></span></button></div>
                 <span class="k-entry__hint">{{ $say('at_least_eight_characters') }}</span>
             </div>

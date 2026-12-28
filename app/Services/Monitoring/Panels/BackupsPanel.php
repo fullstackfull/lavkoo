@@ -52,6 +52,9 @@ class BackupsPanel implements Panel
     /** How many recorded backups the history table carries. */
     private const MAX_HISTORY = 50;
 
+    /** The newest backups stand on the shelf however short the selected range is. */
+    private const ALWAYS_SHOWN = 16;
+
     /** Upper bound on the grouped read of check outcomes: there are six possible statuses. */
     private const MAX_CHECK_STATUSES = 10;
 
@@ -357,8 +360,9 @@ class BackupsPanel implements Panel
         }
 
         if ($history['state'] === 'ok' || $history['rows'] !== []) {
+            $inWindow = array_filter($history['rows'], static fn (array $row): bool => $row['in_window']);
             $headline['backups_recorded_in_this_window'] = Metric::of(
-                value: count($history['rows']),
+                value: count($inWindow),
                 source: self::SOURCE,
                 note: $history['truncated']
                     ? 'The window holds more backups than this page lists, so this counts the listed ones.'
@@ -366,7 +370,7 @@ class BackupsPanel implements Panel
             );
 
             $failed = 0;
-            foreach ($history['rows'] as $row) {
+            foreach ($inWindow as $row) {
                 if ($row['status'] === 'failed') {
                     $failed++;
                 }
@@ -510,10 +514,12 @@ class BackupsPanel implements Panel
     // Every backup recorded in the window
 
     /**
-     * The backups recorded inside the selected window, newest first.
+     * The backups recorded inside the selected window, newest first, and never fewer than the newest
+     * ALWAYS_SHOWN: a backup is taken once a day at most, and a page that hides a good one of yesterday
+     * because the last hour was chosen reads as if there were none. Each row says whether it lies inside
+     * the window, and what is counted for the window counts those alone.
      *
-     * Bounded three ways — the window, the indexed started_at it is bounded on, and a hard row
-     * limit — even though this is the smallest table in the store: a shop that backs up hourly and
+     * Bounded by a hard row limit on the indexed started_at, even though this is the smallest table in the store: a shop that backs up hourly and
      * keeps a year of rows is one query away from being the reason its own dashboard is slow.
      *
      * @return array<string, mixed>
@@ -522,7 +528,6 @@ class BackupsPanel implements Panel
     {
         try {
             $rows = $this->reader->connection()->table(self::SOURCE)
-                ->where('started_at', '>=', $this->reader->since($range))
                 ->orderByDesc('started_at')
                 ->limit(self::MAX_HISTORY + 1)
                 ->get();
@@ -532,13 +537,16 @@ class BackupsPanel implements Panel
             ]);
         }
 
-        $truncated = $rows->count() > self::MAX_HISTORY;
-        $listed = $rows->take(self::MAX_HISTORY);
+        $since = $this->reader->since($range)->toDateTimeString();
+        $isInWindow = static fn (object $row): bool => (string) $row->started_at >= $since;
+        $listed = $rows->filter(static fn (object $row, int $place): bool => $place < self::ALWAYS_SHOWN || $isInWindow($row));
+        $truncated = $listed->count() > self::MAX_HISTORY;
+        $listed = $listed->take(self::MAX_HISTORY);
 
         if ($listed->isEmpty()) {
             return array_merge($this->emptyHistory('no_data'), [
-                'note' => 'No backup was recorded inside this window. Backups are rare events and most windows on this page are shorter than the interval between them, so an empty table here is usually the range rather than a missing backup — the age above is measured against the whole table and is the figure that answers that.',
-                'remedy' => 'Widen the range, or add ' . self::RECORD_COMMAND . ' to the backup script if nothing is reporting at all.',
+                'note' => 'No backup was ever recorded here.',
+                'remedy' => 'Add ' . self::RECORD_COMMAND . ' to the backup script.',
             ]);
         }
 
@@ -549,7 +557,7 @@ class BackupsPanel implements Panel
         // part: a failed run's half-written artefact is not the size of a backup, and letting one
         // anchor the comparison would report the next good backup as having doubled.
         foreach ($listed->reverse() as $row) {
-            $summary = $this->summarise($row);
+            $summary = $this->summarise($row) + ['in_window' => $isInWindow($row)];
             $comparable = $summary['status'] === 'success' && $summary['size_bytes'] !== null;
 
             $summary['size_change_percent'] = $comparable
@@ -846,6 +854,9 @@ class BackupsPanel implements Panel
         $tested = 0;
         $untested = 0;
         foreach ($history['rows'] as $row) {
+            if (!$row['in_window']) {
+                continue;
+            }
             if ($row['restore_tested_at'] !== null) {
                 $tested++;
 

@@ -84,7 +84,7 @@ public function payment(Request $request)
             'payment-methods.mtn-cash.payment',
             [
                 'payment' => $payment,
-                'fatalError' => 'MTN Cash currently supports SYP payments only.',
+                'fatalError' => translate('mtn_cash_takes_only_syrian_pounds'),
             ],
             422
         );
@@ -97,7 +97,7 @@ public function payment(Request $request)
             'payment-methods.mtn-cash.payment',
             [
                 'payment' => $payment,
-                'fatalError' => 'MTN Cash terminal is not ready.',
+                'fatalError' => translate('mtn_cash_cannot_be_used_right_now'),
             ],
             422
         );

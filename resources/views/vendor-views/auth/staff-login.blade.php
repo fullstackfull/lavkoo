@@ -1,5 +1,7 @@
-<x-k.entry :title="translate('staff_login')" :heading="translate('staff_login')"
-           :lead="translate('sign_in_with_the_credentials_your_shop_owner_gave_you')" :line="translate('your_orders_products_and_payouts_in_one_place')">
+<x-k.entry :title="translate('staff_sign_in')" :heading="translate('staff_sign_in')"
+           :lead="translate('sign_in_with_what_the_owner_of_the_shop_gave_you')" :line="translate('everybody_finds_the_door_of_their_own_work')">
+    <x-slot:under>@include('vendor-views.auth.partials._work-doors')</x-slot:under>
+
     <form action="{{ route('vendor.staff-auth.login.submit') }}" method="post">
         @csrf
         <div class="k-entry__field">

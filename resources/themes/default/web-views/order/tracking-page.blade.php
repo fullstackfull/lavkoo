@@ -30,7 +30,7 @@
                 </div>
                 {{-- Who comes back here with a number was told that no order goes with it. --}}
                 @if(session()->has('Error') || request()->filled('order_id'))
-                    <x-lk.notice kind="wrong" :title="session()->get('Error') ?? translate('we_found_no_order_with_this_number_and_telephone')">
+                    <x-lk.notice kind="wrong" :title="request()->filled('order_id') ? translate('we_found_no_order_with_this_number_and_telephone') : session()->get('Error')">
                         <p>{{ translate('look_at_both_again_the_number_stands_in_the_message_that_confirmed_your_order') }}</p>
                     </x-lk.notice>
                 @endif

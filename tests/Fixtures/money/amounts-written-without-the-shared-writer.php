@@ -21,10 +21,6 @@ return [
                 '$priceFilterSign',
                 '$priceFilterSign',
             ],
-            'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
-                '$minutes($row[\'budget_minutes_at_probe_interval\'])',
-                'number_format((float) $row[\'budget_probes\'], 2)',
-            ],
             'resources/views/admin-views/operational-costs/entries/show.blade.php' => [
                 '$costComponent ? translate($costComponent->costClass()->labelKey()) : $entry->cost_class',
             ],
@@ -56,10 +52,6 @@ return [
             'resources/views/components/k/ledger.blade.php' => [
                 '$leadAmount',
                 '$row[\'amount\']',
-            ],
-            'resources/views/file-exports/customer-transactions.blade.php' => [
-                'translate(\'total_Credit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'credit\']',
-                'translate(\'total_Debit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'debit\']',
             ],
         ],
         'loyalty points' => [
@@ -93,6 +85,9 @@ return [
             'resources/views/vendor-views/promotion/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
             ],
+            'resources/views/vendor-views/promotion/clearance-sale/partials/_the-sign.blade.php' => [
+                '$clearanceConfig?->discount_amount ?? 0',
+            ],
             'resources/views/vendor-views/transaction/partials/_settled.blade.php' => [
                 '$transaction[\'order_amount\'] > 0 ? round(min(1, max(0, $transaction[\'vendor_net_income\'] / $transaction[\'order_amount\'])) * 100, 1) : 0',
             ],
@@ -104,10 +99,6 @@ return [
             ],
         ],
         'the price of electricity, in the currency and the decimals an operator typed for it' => [
-            'resources/views/admin-views/monitoring/sections/energy.blade.php' => [
-                '$number($windowEnergy[\'cost\'][\'amount\'], 4)',
-                '$number($windowEnergy[\'cost\'][\'price_per_kwh\'], 4)',
-            ],
         ],
         'read from the model in the decimals of its currency (App\\Casts\\BnplAmountInItsCurrency), the currency beside it' => [
             'resources/views/admin-views/order/_pay-later-card.blade.php' => [
@@ -172,20 +163,6 @@ return [
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
             ],
-            'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
-                'number_format($seconds / 3600, 1)',
-                'number_format($seconds / 60, 1)',
-                'number_format($seconds, 1)',
-                'number_format((float) $row[\'budget_probes\'], 2)',
-                'number_format((float) $value / 60, 1)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 3, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/synthetics.blade.php' => [
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 2, \'.\', \',\')',
-            ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [
             'app/Console/Commands/OrderTaxRowsReconcileCommand.php' => [
@@ -232,13 +209,6 @@ return [
             ],
             'app/Services/Theme/Experience/ExperienceStyles.php' => [
                 'number_format($percent / 100, 2, \'.\', \'\')',
-            ],
-            'resources/themes/default/web-views/products/partials/_flash-deal-countdown.blade.php' => [
-                'number_format($flashDealsPercentage, 2)',
-            ],
-            'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
-                'number_format($vendorItem[\'products_count\']/1000 , 1)',
-                'number_format($vendorItem[\'review_count\']/1000 , 1)',
             ],
             'resources/views/admin-views/marketplace/exchange-rates.blade.php' => [
                 'number_format((float) $h->new_rate, 6)',
@@ -311,7 +281,7 @@ return [
             'app/Utils/product.php' => [
                 'number_format($rating / $totalRating, 2)',
             ],
-            'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
+            'resources/themes/default/web-views/seller-view/partials/_shop-front.blade.php' => [
                 'number_format($vendorItem[\'average_rating\'],1)',
             ],
             'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php' => [
@@ -370,7 +340,8 @@ return [
                 'number_format((float) $averageRatting, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
-                'number_format($card[\'avg_rating\'], 2)',
+                'number_format($lines[\'watch\'][\'rating\'], 1)',
+                'number_format($marks[\'avg_rating\'], 2)',
             ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',

@@ -3,54 +3,21 @@
 @section('title', translate('edit_Shipping'))
 
 @section('content')
-<div class="content container-fluid">
-    <div class="mb-3">
-        <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-            {{translate('shipping_method_update')}}
-        </h1>
-    </div>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header text-capitalize">
-                    <h5 class="mb-0">{{translate('shipping_method_update')}}</h5>
-                </div>
-                <div class="card-body">
-                    <form action="{{route('vendor.business-settings.shipping-method.update',[$shippingMethod['id']])}}" method="post" class="text-start">
-                        @csrf
-                        <div class="form-group">
-                            <div class="row ">
-                                <div class="col-md-12">
-                                    <label for="title" class="title-color">{{translate('title')}}</label>
-                                    <input type="text" name="title" value="{{$shippingMethod['title']}}" class="form-control" placeholder="">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <div class="row ">
-                                <div class="col-md-12">
-                                    <label for="duration" class="title-color">{{translate('duration')}}</label>
-                                    <input type="text" name="duration" value="{{$shippingMethod['duration']}}" class="form-control" placeholder="{{translate('ex')}} : 4-6 {{translate('days')}}">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <div class="row ">
-                                <div class="col-md-12">
-                                    <label for="cost" class="title-color">{{translate('cost')}}</label>
-                                    <input type="text" min="0" max="1000000" name="cost" value="{{currencyConverter($shippingMethod['cost'])}}" class="form-control" placeholder="{{translate('ex').':'.usdToDefaultCurrency("10")}}">
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-end">
-                                <button type="submit" class="btn btn--primary mt-2">{{translate('update')}}</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
+    <x-k.area name="shop-self" />
+    <x-k.area name="shop-day" />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('change_this_delivery')" :subtitle="$shippingMethod['title']" :back="route('vendor.business-settings.shipping-method.index')" :backLabel="translate('shipping_methods')" />
+        <form action="{{route('vendor.business-settings.shipping-method.update',[$shippingMethod['id']])}}" method="post" class="k-pane k-way-of" data-k-bench>
+            @csrf
+            <div class="k-way-of__seen" aria-hidden="true">
+                <x-k.scene name="van" :height="120" />
+                <div class="k-tag"><b data-k-mirror="title" dir="auto">{{ $shippingMethod['title'] }}</b><span data-k-mirror="duration" dir="auto">{{ $shippingMethod['duration'] }}</span>
+                    <strong @class(['k-tag__typed', 'is-unit-last' => getWebConfig('currency_symbol_position') !== 'left']) dir="ltr"><small>{{ getCurrencySymbol(currencyCode: getCurrencyCode(type: 'default')) }}</small><span data-k-mirror="cost"></span></strong></div>
             </div>
-        </div>
+            <div class="k-way-of__asks">
+                @include('vendor-views.shipping-method._fields', ['method' => $shippingMethod])
+                <x-k.button type="submit" variant="primary">{{ translate('save_Changes') }}</x-k.button>
+            </div>
+        </form>
     </div>
-</div>
 @endsection

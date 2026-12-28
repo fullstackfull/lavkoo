@@ -17,485 +17,227 @@
      are the old ones, shown (and posted) for the other countries. --}}
 @php($otherRow = $unified_address ? ' data-ua-other' : '')
 @php($countryOfTheShop = \App\Services\Address\AddressCountry::ofANewAddress(isStructured: (bool) $unified_address))
-    <div class="container py-4 pt-3 rtl __inline-56 px-0 px-md-3 text-align-direction">
-        <div class="row mx-max-md-0">
-            <section class="col-lg-8 px-max-md-0">
-                <div class="checkout_details">
-                    <div class="px-3 px-md-3 mb-20">
-                        @include('web-views.partials._checkout-steps',['step'=>2])
-                    </div>
-                    @php($defaultLocation = getWebConfig(name: 'default_location'))
-
-                    @if($physical_product_view)
-                        <input type="hidden" id="physical_product" name="physical_product" value="{{ $physical_product_view ? 'yes':'no'}}">
-                        <div class="px-3 px-md-0">
-                            <h4 class="pb-2 mt-4 fs-18 text-capitalize">{{ translate('shipping_address')}}</h4>
-                        </div>
-
-                        @php($shippingAddresses = $shipping_addresses)
-                        <form method="post" class="card __card" id="address-form">
-                            <div class="card-body p-0">
-                                <ul class="list-group">
-                                    <li class="list-group-item add-another-address">
-                                        @if ($shippingAddresses->count() >0)
-                                            <div class="d-flex align-items-center justify-content-end gap-3">
-                                                <div class="dropdown">
-                                                    <button class="form-control dropdown-toggle text-capitalize" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        {{translate('saved_address')}}
-                                                    </button>
-
-                                                    <div class="dropdown-menu dropdown-menu-right saved-address-dropdown scroll-bar-saved-address" aria-labelledby="dropdownMenuButton">
-                                                        @foreach($shippingAddresses as $key => $address)
-                                                            <div class="dropdown-item select_shipping_address {{$key == 0 ? 'active' : ''}}" id="shippingAddress{{$key}}">
-                                                                <input type="hidden" class="selected_shippingAddress{{$key}}" value="{{ $saved_address_prefill[$address->id] }}">
-                                                                <input type="hidden" name="shipping_method_id" value="{{$address['id']}}">
-                                                                <div class="media gap-2">
-                                                                    <div class="">
-                                                                        <i class="tio-briefcase"></i>
-                                                                    </div>
-                                                                    <div class="media-body">
-                                                                        <div class="mb-1 text-capitalize">{{ addressTypeName(type: $address->address_type) }}</div>
-                                                                        <div class="text-muted fs-12 text-capitalize text-wrap">{{$address->address}}</div>
-                                                                        @if(in_array($address->id, $incomplete_address_ids))
-                                                                            <span class="badge badge-warning ua-badge">{{ translate('address_needs_completion') }}</span>
-                                                                        @endif
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endif
-                                        <div id="accordion">
-                                            <div class="">
-                                                <div class="mt-3">
-                                                    <div class="row">
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group">
-                                                                <label for="name">{{ translate('contact_person_name')}}
-                                                                    <span class="text-danger">*</span>
-                                                                </label>
-                                                                <input type="text" class="form-control" name="contact_person_name" {{$shippingAddresses->count()==0?'required':''}} id="name">
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <div class="form-group">
-                                                                <label for="phone">{{ translate('phone')}}
-                                                                    <span class="text-danger">*</span>
-                                                                </label>
-                                                                <input type="tel" class="form-control" id="phone" {{ $shippingAddresses->count()==0?'required':'' }} name="phone">
-                                                            </div>
-                                                        </div>
-                                                        @if(!auth('customer')->check())
-                                                            <div class="col-sm-12">
-                                                                <div class="form-group">
-                                                                    <label for="exampleInputEmail1">
-                                                                        {{ translate('email')}}
-                                                                        <span class="text-danger">*</span>
-                                                                    </label>
-                                                                    <input type="email" class="form-control"  name="email" id="email" {{$shippingAddresses->count()==0?'required':''}}>
-                                                                </div>
-                                                            </div>
-                                                        @endif
-                                                        <div class="col-6">
-                                                            <div class="form-group">
-                                                                <label for="address_type">{{ translate('address_type')}}</label>
-                                                                <select class="form-control" name="address_type" id="address_type">
-                                                                    <option value="permanent">{{ translate('permanent')}}</option>
-                                                                    <option value="home">{{ addressTypeName(type: 'home')}}</option>
-                                                                    <option value="office">{{ translate('office')}}</option>
-                                                                    <option value="others">{{ addressTypeName(type: 'others') }}</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6">
-                                                            <div class="form-group">
-                                                                <label for="country">{{ translate('country')}}
-                                                                    <span class="text-danger">*</span></label>
-                                                                <select name="country" id="country" class="form-control selectpicker" data-live-search="true" required>
-                                                                    <option value="" readonly>
-                                                                        {{ translate('Select Your Country') }}
-                                                                    </option>
-                                                                    @forelse(\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
-                                                                        <option value="{{ $country['name'] }}"{{ $country['code'] === $countryOfTheShop ? ' selected' : '' }}>{{ $country['label'] }}</option>
-                                                                    @empty
-                                                                        <option value="">{{ translate('no_country_to_deliver') }}</option>
-                                                                    @endforelse
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6"{{ $otherRow }}>
-                                                            <div class="form-group">
-                                                                <label for="city">{{ translate('city')}}<span  class="text-danger">*</span></label>
-                                                                <input type="text" class="form-control" name="city" id="city" {{$shippingAddresses->count()==0?'required':''}}>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6 {{ $zipFieldStatus ? '' : 'd-none' }}"{{ $otherRow }}>
-                                                            <div class="form-group">
-                                                                <label>{{ translate('zip_code')}}
-                                                                    @if($zip_restrict_status == 1)<span class="text-danger">*</span>@endif</label>
-                                                                @if($zip_restrict_status == 1)
-                                                                    <select name="zip" class="form-control selectpicker" data-live-search="true" id="select2-zip-container" required>
-                                                                        @forelse($zip_codes as $code)
-                                                                            <option value="{{ $code->zipcode }}">{{ $code->zipcode }}</option>
-                                                                        @empty
-                                                                            <option value="">{{ translate('no_zip_to_deliver') }}</option>
-                                                                        @endforelse
-                                                                    </select>
-                                                                @else
-                                                                    <input type="text" class="form-control"
-                                                                           name="zip" id="zip">
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                        @if($unified_address)
-                                                            <div class="col-12">
-                                                                <div data-ua-saudi hidden>
-                                                                    <div class="alert alert-warning ua-notice py-2 px-3 fs-12" role="alert" data-ua-complete-notice data-previous-city-label="{{ translate('address_previous_city') }}" hidden>{{ translate('address_complete_required') }}<div data-ua-previous-city></div></div>
-                                                                </div>
-                                                                @include('partials.address._unified-address-fields', ['address' => null, 'ui' => 'bs4', 'idPrefix' => 'ship', 'namePrefix' => '', 'countrySelector' => '#country'])
-                                                            </div>
-                                                        @endif
-                                                        <div class="col-12">
-                                                            <div class="form-group mb-1">
-                                                                <label for="address">{{ $unified_address ? translate('address_street_details') : translate('address') }}<span class="text-danger">*</span></label>
-                                                                <textarea class="form-control" id="address" type="text" name="address" {{$shippingAddresses->count()==0?'required':''}}></textarea>
-                                                                <span class="fs-14 text-danger font-semi-bold opacity-0 map-address-alert">
-                                                                    {{ translate('note') }}: {{ translate('you_need_to_select_address_from_your_selected_country') }}
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    @if(getWebConfig('map_api_status') ==1 )
-                                                        <div class="form-group location-map-canvas-area map-area-alert-border">
-                                                            <input id="pac-input" class="controls rounded __inline-46 location-search-input-field" title="{{translate('search_your_location_here')}}" type="text" placeholder="{{translate('search_here')}}"/>
-                                                            <div class="__h-200px" id="location_map_canvas"></div>
-                                                        </div>
-                                                    @endif
-
-                                                    <div class="d-flex gap-3 align-items-center">
-                                                        <label class="form-check-label d-flex gap-2 align-items-center" id="save_address_label">
-                                                            <input type="hidden" name="shipping_method_id" id="shipping_method_id" value="0">
-                                                            @if(auth('customer')->check())
-                                                                <input type="checkbox" name="save_address" id="save_address">
-                                                                {{ translate('save_this_Address') }}
-                                                            @endif
-                                                        </label>
-                                                    </div>
-
-                                                    <input type="hidden" id="latitude"
-                                                           name="latitude" class="form-control d-inline"
-                                                           placeholder="{{ translate('ex')}} : -94.22213"
-                                                           value="{{ $defaultLocation?$defaultLocation['lat']:0 }}" required
-                                                           readonly>
-                                                    <input type="hidden"
-                                                           name="longitude" class="form-control"
-                                                           placeholder="{{ translate('ex')}} : 103.344322" id="longitude"
-                                                           value="{{ $defaultLocation?$defaultLocation['lng']:0 }}" required
-                                                           readonly>
-
-                                                    <button type="submit" class="btn btn--primary d--none" id="address_submit"></button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>
-                                </ul>
-                            </div>
-                        </form>
-
-                        @if(!Auth::guard('customer')->check() && $web_config['guest_checkout_status'])
-                            <div class="card __card mt-3">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center flex-wrap justify-content-between gap-3">
-                                        <div class="min-h-45 form-check ps-0 pl-0 pr-0 d-flex gap-3 align-items-center cursor-pointer user-select-none">
-                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input position-static m-0" value="1">
-                                            <label class="form-check-label font-weight-bold fs-13" for="is_check_create_account">
-                                                {{translate('Create_an_account_with_the_above_info')}}
-                                            </label>
-                                        </div>
-
-                                        <div class="is_check_create_account_password_group d--none">
-                                            <div class="d-flex gap-3 flex-wrap flex-sm-nowrap">
-                                                <div class="w-100">
-                                                    <div class="password-toggle rtl">
-                                                        <input class="form-control text-align-direction" name="customer_password" type="password" id="customer_password" placeholder="{{ translate('new_Password') }}" required>
-                                                        <label class="password-toggle-btn">
-                                                            <input class="custom-control-input" type="checkbox">
-                                                            <i class="tio-hidden password-toggle-indicator"></i>
-                                                            <span class="sr-only">{{ translate('show_password') }}</span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <div class="w-100">
-                                                    <div class="password-toggle rtl">
-                                                        <input class="form-control text-align-direction w-100" name="customer_confirm_password" type="password" id="customer_confirm_password" placeholder="{{ translate('confirm_Password') }}" required>
-                                                        <label class="password-toggle-btn">
-                                                            <input class="custom-control-input" type="checkbox">
-                                                            <i class="tio-hidden password-toggle-indicator"></i>
-                                                            <span class="sr-only">{{ translate('show_password') }}</span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            @include('web-views.partials._marketing-consent-boxes')
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+@php($defaultLocation = getWebConfig(name: 'default_location'))
+    <div class="container lk-buys">
+        <x-lk.page-head :title="$physical_product_view ? translate('where_shall_your_order_go') : translate('billing_address')">
+            @include('web-views.partials._checkout-steps', ['step' => 2])
+        </x-lk.page-head>
+        <div class="lk-buying">
+            <div class="lk-addressed checkout_details">
+                @if ($physical_product_view)
+                    @php($shippingAddresses = $shipping_addresses)
+                    <input type="hidden" id="physical_product" name="physical_product" value="{{ $physical_product_view ? 'yes':'no' }}">
+                    <form method="post" class="lk-address add-another-address" id="address-form" aria-label="{{ translate('shipping_address') }}">
+                        @if ($shippingAddresses->count() > 0)
+                            @include('web-views.partials._parcel-labels', ['addresses' => $shippingAddresses, 'prefill' => $saved_address_prefill, 'incomplete' => $incomplete_address_ids, 'isBilling' => false])
                         @endif
-                    @endif
-
-                    @if($billingInputByCustomer)
-                        <div>
-                            <div class="billing-methods_label d-flex flex-wrap justify-content-between gap-2 mt-4 pb-3 px-3 px-md-0">
-                                <h4 class="mb-0 fs-18 text-capitalize">{{ translate('billing_address')}}</h4>
-
-                                @php($billingAddresses = $billing_addresses)
-                                @if($physical_product_view)
-                                    <div class="form-check d-flex gap-3 align-items-center">
-                                        {{-- Checked by default: same-as-shipping is what most orders want,
-                                             and unchecked meant every shopper faced the full duplicate
-                                             billing form from first paint. Unticking reveals it. --}}
-                                        <input type="checkbox" id="same_as_shipping_address" name="same_as_shipping_address"
-                                               class="form-check-input action-hide-billing-address mt-0" checked>
-                                        <label class="form-check-label user-select-none" for="same_as_shipping_address">
-                                            {{ translate('same_as_shipping_address')}}
-                                        </label>
-                                    </div>
-                                @endif
+                        <details class="lk-fold {{ $shippingAddresses->count() == 0 ? 'is-new' : '' }}" @if ($shippingAddresses->count() == 0 || in_array($shippingAddresses->first()?->id, $incomplete_address_ids)) open @endif>
+                            <summary><x-lk.icon name="edit" size="18" />{{ translate('change_this_address') }}</summary>
+                            <h3>{{ translate('who_receives_it') }}</h3>
+                            <div class="lk-pairs">
+                            <x-lk.field :label="translate('name_of_who_receives_it')" for="name" :needed="true">
+                                <input type="text" name="contact_person_name" id="name" autocomplete="name" aria-required="true" {{ $shippingAddresses->count()==0 ? 'required' : '' }}>
+                            </x-lk.field>
+                            <x-lk.field :label="translate('phone')" for="phone" :needed="true">
+                                <input type="tel" name="phone" id="phone" autocomplete="tel" aria-required="true" {{ $shippingAddresses->count()==0 ? 'required' : '' }}>
+                            </x-lk.field>
+                            @if (!auth('customer')->check())
+                                <x-lk.field class="is-wide" :label="translate('email')" for="email" :needed="true">
+                                    <input type="email" name="email" id="email" inputmode="email" autocomplete="email" aria-required="true" {{ $shippingAddresses->count()==0 ? 'required' : '' }}>
+                                </x-lk.field>
+                            @endif
                             </div>
-
-                            @if(!$physical_product_view)
-                                <div class="mb-3 alert--info">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <img class="mb-1" src="{{ theme_asset('public/assets/front-end/img/icons/info-light.svg') }}" alt="Info">
-                                        <span>{{ translate('When you input all the required information and save or update it, this billing address will be stored for future purchases.') }}</span>
+                            <h3>{{ translate('where_exactly') }}</h3>
+                            <div class="lk-pairs">
+                            <x-lk.field :label="translate('country')" for="country" :needed="true">
+                                <select name="country" id="country" class="form-control selectpicker" data-live-search="true" required>
+                                        <option value="" readonly>{{ translate('Select Your Country') }}</option>
+                                        @forelse (\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                            <option value="{{ $country['name'] }}"{{ $country['code'] === $countryOfTheShop ? ' selected' : '' }}>{{ $country['label'] }}</option>
+                                        @empty
+                                            <option value="">{{ translate('no_country_to_deliver') }}</option>
+                                        @endforelse
+                                </select>
+                            </x-lk.field>
+                            <div{{ $otherRow }}>
+                                <x-lk.field :label="translate('city')" for="city" :needed="true">
+                                    <input type="text" name="city" id="city" autocomplete="address-level2" aria-required="true" {{ $shippingAddresses->count()==0 ? 'required' : '' }}>
+                                </x-lk.field>
+                            </div>
+                            @if ($unified_address)
+                                <div class="is-wide">
+                                    <div data-ua-saudi hidden>
+                                        <x-lk.notice kind="warning" class="ua-notice" role="alert" data-ua-complete-notice data-previous-city-label="{{ translate('address_previous_city') }}" hidden>{{ translate('address_complete_required') }}<div data-ua-previous-city></div></x-lk.notice>
                                     </div>
+                                    @include('partials.address._unified-address-fields', ['address' => null, 'ui' => 'bs4', 'idPrefix' => 'ship', 'namePrefix' => '', 'countrySelector' => '#country'])
                                 </div>
                             @endif
-
-                            <form method="post" class="card __card" id="billing-address-form">
-                                <div id="hide_billing_address" class="">
-                                    <ul class="list-group">
-
-                                        <li class="list-group-item action-billing-address-hide">
-                                            @if ($billingAddresses->count() >0)
-                                                <div class="d-flex align-items-center justify-content-end gap-3">
-
-                                                    <div class="dropdown">
-                                                        <button class="form-control dropdown-toggle text-capitalize" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                            {{translate('saved_address')}}
-                                                        </button>
-
-                                                        <div class="dropdown-menu dropdown-menu-right saved-address-dropdown scroll-bar-saved-address" aria-labelledby="dropdownMenuButton">
-                                                            @foreach($billingAddresses as $key=>$address)
-                                                                <div class="dropdown-item select_billing_address {{$key == 0 ? 'active' : ''}}" id="billingAddress{{$key}}">
-                                                                    <input type="hidden" class="selected_billingAddress{{$key}}" value="{{ $saved_address_prefill[$address->id] }}">
-                                                                    <input type="hidden" name="billing_method_id" value="{{$address['id']}}">
-                                                                    <div class="media gap-2">
-                                                                        <div class="">
-                                                                            <i class="tio-briefcase"></i>
-                                                                        </div>
-                                                                        <div class="media-body">
-                                                                            <div class="mb-1 text-capitalize">{{ addressTypeName(type: $address->address_type) }}</div>
-                                                                            <div class="text-muted fs-12 text-capitalize text-wrap">{{$address->address}}</div>
-                                                                            @if(in_array($address->id, $incomplete_address_ids))
-                                                                                <span class="badge badge-warning ua-badge">{{ translate('address_needs_completion') }}</span>
-                                                                            @endif
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            @endforeach
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            @endif
-                                            <div id="accordion">
-                                                <div class="">
-                                                    <div class="">
-                                                        <div class="row">
-                                                            <div class="col-sm-6">
-                                                                <div class="form-group">
-                                                                    <label for="billing_contact_person_name">{{ translate('contact_person_name')}}<span class="text-danger">*</span></label>
-                                                                    <input type="text" class="form-control"
-                                                                           name="billing_contact_person_name" id="billing_contact_person_name"  {{$billingAddresses->count()==0?'required':''}}>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-sm-6">
-                                                                <div class="form-group">
-                                                                    <label for="billing_phone">{{ translate('phone')}}
-                                                                        <span class="text-danger">*</span>
-                                                                    </label>
-                                                                    <input type="tel" class="form-control phone-input-with-country-picker-2" name="billing_phone"
-                                                                           id="billing_phone" {{ $billingAddresses->count()==0 ? 'required' : '' }}>
-                                                                </div>
-                                                            </div>
-                                                            @if(!auth('customer')->check())
-                                                                <div class="col-sm-12">
-                                                                    <div class="form-group">
-                                                                        <label
-                                                                            for="exampleInputEmail1">{{ translate('email')}}
-                                                                            <span class="text-danger">*</span></label>
-                                                                        <input type="email" class="form-control"
-                                                                               name="billing_contact_email" id="billing_contact_email" id {{$billingAddresses->count()==0?'required':''}}>
-                                                                    </div>
-                                                                </div>
-                                                            @endif
-                                                            <div class="col-6">
-                                                                <div class="form-group">
-                                                                    <label for="billing_address_type">{{ translate('address_type')}}</label>
-                                                                    <select class="form-control" name="billing_address_type" id="billing_address_type">
-                                                                        <option value="permanent">{{ translate('permanent')}}</option>
-                                                                        <option value="home">{{ addressTypeName(type: 'home')}}</option>
-                                                                        <option value="office">{{ translate('office')}}</option>
-                                                                        <option value="others">{{ addressTypeName(type: 'others') }}</option>
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-6">
-                                                                <div class="form-group">
-                                                                    <label for="billing_country">{{ translate('country')}}<span class="text-danger">*</span></label>
-                                                                    <select name="billing_country" class="form-control selectpicker" data-live-search="true" id="billing_country">
-                                                                        <option value="" readonly>
-                                                                            {{ translate('Select Your Country') }}
-                                                                        </option>
-                                                                        @foreach(\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
-                                                                            <option value="{{ $country['name'] }}"{{ $country['code'] === $countryOfTheShop ? ' selected' : '' }}>{{ $country['label'] }}</option>
-                                                                        @endforeach
-                                                                    </select>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-6"{{ $otherRow }}>
-                                                                <div class="form-group">
-                                                                    <label for="billing_city">{{ translate('city')}}<span
-                                                                            class="text-danger">*</span></label>
-                                                                    <input type="text" class="form-control" id="billing_city"
-                                                                           name="billing_city" {{$billingAddresses->count()==0?'required':''}}>
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-6 {{ $zipFieldStatus ? '' : 'd-none' }}"{{ $otherRow }}>
-                                                                <div class="form-group">
-                                                                    <label>{{ translate('zip_code')}}
-                                                                        @if($zip_restrict_status)<span class="text-danger">*</span>@endif</label>
-                                                                    @if($zip_restrict_status)
-                                                                        <select name="billing_zip" class="form-control selectpicker" data-live-search="true" id="billing_zip">
-                                                                            @foreach($zip_codes as $code)
-                                                                                <option value="{{ $code->zipcode }}">{{ $code->zipcode }}</option>
-                                                                            @endforeach
-                                                                        </select>
-                                                                    @else
-                                                                        <input type="text" class="form-control" id="billing_zip"
-                                                                               name="billing_zip">
-                                                                    @endif
-                                                                </div>
-                                                            </div>
-                                                            @if($unified_address)
-                                                                <div class="col-12">
-                                                                    <div data-ua-saudi hidden>
-                                                                        <div class="alert alert-warning ua-notice py-2 px-3 fs-12" role="alert" data-ua-complete-notice data-previous-city-label="{{ translate('address_previous_city') }}" hidden>{{ translate('address_complete_required') }}<div data-ua-previous-city></div></div>
-                                                                    </div>
-                                                                    @include('partials.address._unified-address-fields', ['address' => null, 'ui' => 'bs4', 'idPrefix' => 'billing', 'namePrefix' => 'billing_', 'countrySelector' => '#billing_country'])
-                                                                </div>
-                                                            @endif
-                                                        </div>
-
-                                                        <div class="form-group mb-1">
-                                                            <label for="billing_address">{{ $unified_address ? translate('address_street_details') : translate('address') }}<span class="text-danger">*</span></label>
-                                                            <textarea class="form-control" id="billing_address" type="billing_text" name="billing_address" id="billing_address" {{$billingAddresses->count()==0?'required':''}}></textarea>
-
-                                                            <span class="fs-14 text-danger font-semi-bold opacity-0 map-address-alert">
-                                                            {{ translate('note') }}: {{ translate('you_need_to_select_address_from_your_selected_country') }}
-                                                        </span>
-                                                        </div>
-                                                        @if(getWebConfig('map_api_status') ==1 )
-                                                            <div class="form-group map-area-alert-border location-map-billing-canvas-area">
-                                                                <input id="pac-input-billing" class="controls rounded __inline-46 location-search-input-field"
-                                                                       title="{{translate('search_your_location_here')}}"
-                                                                       type="text"
-                                                                       placeholder="{{translate('search_here')}}"/>
-                                                                <div class="__h-200px" id="location_map_canvas_billing"></div>
-                                                            </div>
-                                                        @endif
-
-                                                        <input type="hidden" name="billing_method_id" id="billing_method_id" value="0">
-                                                        @if(auth('customer')->check())
-                                                            <div class=" d-flex gap-3 align-items-center">
-                                                                <label class="form-check-label d-flex gap-2 align-items-center" id="save-billing-address-label">
-                                                                    <input type="checkbox" name="save_address_billing" id="save_address_billing">
-                                                                    {{ translate('save_this_Address') }}
-                                                                </label>
-                                                            </div>
-                                                        @endif
-
-                                                        <input type="hidden" id="billing_latitude"
-                                                               name="billing_latitude" class="form-control d-inline"
-                                                               placeholder="{{ translate('ex')}} : -94.22213"
-                                                               value="{{ $defaultLocation?$defaultLocation['lat']:0 }}" required
-                                                               readonly>
-                                                        <input type="hidden"
-                                                               name="billing_longitude" class="form-control"
-                                                               placeholder="{{ translate('ex')}} : 103.344322" id="billing_longitude"
-                                                               value="{{ $defaultLocation?$defaultLocation['lng']:0 }}" required
-                                                               readonly>
-
-                                                        <button type="submit" class="btn btn--primary d--none" id="address_submit"></button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </form>
-                        </div>
-
-                        @if(!Auth::guard('customer')->check() && $web_config['guest_checkout_status'] && !$physical_product_view)
-                            <div class="card __card mt-3">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center flex-wrap justify-content-between gap-3">
-                                        <div class="min-h-45 form-check ps-0 pl-0 pr-0 d-flex gap-3 align-items-center cursor-pointer user-select-none">
-                                            <input type="checkbox" id="is_check_create_account" name="is_check_create_account" class="form-check-input position-static m-0" value="1">
-                                            <label class="form-check-label font-weight-bold fs-13" for="is_check_create_account">
-                                                {{translate('Create_an_account_with_the_above_info')}}
-                                            </label>
-                                        </div>
-
-                                        <div class="is_check_create_account_password_group d--none">
-                                            <div class="d-flex gap-3 flex-wrap flex-sm-nowrap">
-                                                <div class="w-100">
-                                                    <div class="password-toggle rtl">
-                                                        <input class="form-control text-align-direction" name="customer_password" type="password" id="customer_password" placeholder="{{ translate('new_Password')}}" required>
-                                                        <label class="password-toggle-btn">
-                                                            <input class="custom-control-input" type="checkbox">
-                                                            <i class="tio-hidden password-toggle-indicator"></i>
-                                                            <span class="sr-only">{{ translate('show_password') }}</span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <div class="w-100">
-                                                    <div class="password-toggle rtl">
-                                                        <input class="form-control text-align-direction" name="customer_confirm_password" type="password" id="customer_confirm_password" placeholder="{{ translate('confirm_Password')}}" required>
-                                                        <label class="password-toggle-btn">
-                                                            <input class="custom-control-input" type="checkbox">
-                                                            <i class="tio-hidden password-toggle-indicator"></i>
-                                                            <span class="sr-only">{{ translate('show_password') }}</span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            @include('web-views.partials._marketing-consent-boxes')
-                                        </div>
-                                    </div>
-                                </div>
+                            <x-lk.field class="is-wide" :label="$unified_address ? translate('address_street_details') : translate('address')" for="address" :needed="true">
+                                <textarea rows="2" id="address" name="address" autocomplete="street-address" aria-required="true" {{ $shippingAddresses->count()==0 ? 'required' : '' }}></textarea>
+                                <span class="lk-field__wrong map-address-alert opacity-0">{{ translate('you_need_to_select_address_from_your_selected_country') }}</span>
+                            </x-lk.field>
+                            <div class="{{ $zipFieldStatus ? '' : 'd-none' }}"{{ $otherRow }}>
+                                <x-lk.field :label="translate('zip_code')" :for="$zip_restrict_status == 1 ? 'select2-zip-container' : 'zip'" :needed="(bool) $zip_restrict_status">
+                                    @if ($zip_restrict_status == 1)
+                                        <select name="zip" id="select2-zip-container" class="form-control selectpicker" data-live-search="true" required>
+                                        @forelse ($zip_codes as $code)
+                                            <option value="{{ $code->zipcode }}">{{ $code->zipcode }}</option>
+                                        @empty
+                                            <option value="">{{ translate('no_zip_to_deliver') }}</option>
+                                        @endforelse
+                                        </select>
+                                    @else
+                                        <input type="text" name="zip" id="zip" inputmode="numeric" autocomplete="postal-code">
+                                    @endif
+                                </x-lk.field>
                             </div>
-                        @endif
+                            <x-lk.field :label="translate('address_type')" for="address_type">
+                                <x-lk.select><select name="address_type" id="address_type">
+                                    <option value="permanent">{{ translate('permanent') }}</option>
+                                    <option value="home">{{ addressTypeName(type: 'home') }}</option>
+                                    <option value="office">{{ translate('office') }}</option>
+                                    <option value="others">{{ addressTypeName(type: 'others') }}</option>
+                                </select></x-lk.select>
+                            </x-lk.field>
+                            </div>
+                            @if (getWebConfig('map_api_status') ==1 )
+                                <div class="lk-map location-map-canvas-area map-area-alert-border">
+                                    <input id="pac-input" class="controls location-search-input-field" title="{{ translate('search_your_location_here') }}" type="text" placeholder="{{ translate('search_here') }}">
+                                    <div class="lk-map__ground" id="location_map_canvas"></div>
+                                </div>
+                            @endif
+                            <label class="lk-choice is-many is-plain" id="save_address_label">
+                                <input type="hidden" name="shipping_method_id" id="shipping_method_id" value="0">
+                                @if (auth('customer')->check())
+                                    <input type="checkbox" name="save_address" id="save_address"><span class="lk-choice__mark" aria-hidden="true"></span><span class="lk-choice__said">{{ translate('save_this_Address') }}</span>
+                                @endif
+                            </label>
+                            <input type="hidden" id="latitude" name="latitude" value="{{ $defaultLocation?$defaultLocation['lat']:0 }}" required readonly>
+                            <input type="hidden" id="longitude" name="longitude" value="{{ $defaultLocation?$defaultLocation['lng']:0 }}" required readonly>
+                        </details>
+                    </form>
+
+                    @if (!Auth::guard('customer')->check() && $web_config['guest_checkout_status'])
+                        @include('web-views.partials._account-from-the-order')
                     @endif
-                </div>
-            </section>
+                @endif
+
+                @if ($billingInputByCustomer)
+                    @php($billingAddresses = $billing_addresses)
+                    <section class="lk-bill-to" aria-label="{{ translate('billing_address') }}">
+                        @if ($physical_product_view)
+                            <h2>{{ translate('billing_address') }}</h2>
+                            {{-- Ticked from the start: nearly every bill goes where the parcel goes. Without the tick its own form unfolds. --}}
+                            <label class="lk-choice is-many">
+                                <input type="checkbox" id="same_as_shipping_address" name="same_as_shipping_address" class="action-hide-billing-address" checked><span class="lk-choice__mark" aria-hidden="true"></span>
+                                <span class="lk-choice__said"><span class="lk-choice__title">{{ translate('same_as_shipping_address') }}</span></span>
+                            </label>
+                        @endif
+
+                        @if (!$physical_product_view)
+                            <x-lk.notice>{{ translate('When you input all the required information and save or update it, this billing address will be stored for future purchases.') }}</x-lk.notice>
+                        @endif
+
+                        <form method="post" class="lk-address" id="billing-address-form">
+                            <div id="hide_billing_address">
+                        @if ($billingAddresses->count() > 0)
+                            @include('web-views.partials._parcel-labels', ['addresses' => $billingAddresses, 'prefill' => $saved_address_prefill, 'incomplete' => $incomplete_address_ids, 'isBilling' => true])
+                        @endif
+                        <details class="lk-fold {{ $billingAddresses->count() == 0 ? 'is-new' : '' }}" @if ($billingAddresses->count() == 0 || in_array($billingAddresses->first()?->id, $incomplete_address_ids)) open @endif>
+                            <summary><x-lk.icon name="edit" size="18" />{{ translate('change_this_address') }}</summary>
+                            <h3>{{ translate('who_the_bill_is_for') }}</h3>
+                            <div class="lk-pairs">
+                            <x-lk.field :label="translate('full_name')" for="billing_contact_person_name" :needed="true">
+                                <input type="text" name="billing_contact_person_name" id="billing_contact_person_name" autocomplete="name" aria-required="true" {{ $billingAddresses->count()==0 ? 'required' : '' }}>
+                            </x-lk.field>
+                            <x-lk.field :label="translate('phone')" for="billing_phone" :needed="true">
+                                <input type="tel" class="phone-input-with-country-picker-2" name="billing_phone" id="billing_phone" autocomplete="tel" aria-required="true" {{ $billingAddresses->count()==0 ? 'required' : '' }}>
+                            </x-lk.field>
+                            @if (!auth('customer')->check())
+                                <x-lk.field class="is-wide" :label="translate('email')" for="billing_contact_email" :needed="true">
+                                    <input type="email" name="billing_contact_email" id="billing_contact_email" inputmode="email" autocomplete="email" aria-required="true" {{ $billingAddresses->count()==0 ? 'required' : '' }}>
+                                </x-lk.field>
+                            @endif
+                            </div>
+                            <h3>{{ translate('where_exactly') }}</h3>
+                            <div class="lk-pairs">
+                            <x-lk.field :label="translate('country')" for="billing_country" :needed="true">
+                                <select name="billing_country" id="billing_country" class="form-control selectpicker" data-live-search="true">
+                                        <option value="" readonly>{{ translate('Select Your Country') }}</option>
+                                        @foreach (\App\Services\Address\AddressCountry::inTheLanguageOfThePage(countries: $countries) as $country)
+                                            <option value="{{ $country['name'] }}"{{ $country['code'] === $countryOfTheShop ? ' selected' : '' }}>{{ $country['label'] }}</option>
+                                        @endforeach
+                                </select>
+                            </x-lk.field>
+                            <div{{ $otherRow }}>
+                                <x-lk.field :label="translate('city')" for="billing_city" :needed="true">
+                                    <input type="text" name="billing_city" id="billing_city" autocomplete="address-level2" aria-required="true" {{ $billingAddresses->count()==0 ? 'required' : '' }}>
+                                </x-lk.field>
+                            </div>
+                            @if ($unified_address)
+                                <div class="is-wide">
+                                    <div data-ua-saudi hidden>
+                                        <x-lk.notice kind="warning" class="ua-notice" role="alert" data-ua-complete-notice data-previous-city-label="{{ translate('address_previous_city') }}" hidden>{{ translate('address_complete_required') }}<div data-ua-previous-city></div></x-lk.notice>
+                                    </div>
+                                    @include('partials.address._unified-address-fields', ['address' => null, 'ui' => 'bs4', 'idPrefix' => 'billing', 'namePrefix' => 'billing_', 'countrySelector' => '#billing_country'])
+                                </div>
+                            @endif
+                            <x-lk.field class="is-wide" :label="$unified_address ? translate('address_street_details') : translate('address')" for="billing_address" :needed="true">
+                                <textarea rows="2" id="billing_address" name="billing_address" autocomplete="street-address" aria-required="true" {{ $billingAddresses->count()==0 ? 'required' : '' }}></textarea>
+                                <span class="lk-field__wrong map-address-alert opacity-0">{{ translate('you_need_to_select_address_from_your_selected_country') }}</span>
+                            </x-lk.field>
+                            <div class="{{ $zipFieldStatus ? '' : 'd-none' }}"{{ $otherRow }}>
+                                <x-lk.field :label="translate('zip_code')" :for="$zip_restrict_status ? 'billing_zip' : 'billing_zip'" :needed="(bool) $zip_restrict_status">
+                                    @if ($zip_restrict_status)
+                                        <select name="billing_zip" id="billing_zip" class="form-control selectpicker" data-live-search="true">
+                                        @foreach ($zip_codes as $code)
+                                            <option value="{{ $code->zipcode }}">{{ $code->zipcode }}</option>
+                                        @endforeach
+                                        </select>
+                                    @else
+                                        <input type="text" name="billing_zip" id="billing_zip" inputmode="numeric" autocomplete="postal-code">
+                                    @endif
+                                </x-lk.field>
+                            </div>
+                            <x-lk.field :label="translate('address_type')" for="billing_address_type">
+                                <x-lk.select><select name="billing_address_type" id="billing_address_type">
+                                    <option value="permanent">{{ translate('permanent') }}</option>
+                                    <option value="home">{{ addressTypeName(type: 'home') }}</option>
+                                    <option value="office">{{ translate('office') }}</option>
+                                    <option value="others">{{ addressTypeName(type: 'others') }}</option>
+                                </select></x-lk.select>
+                            </x-lk.field>
+                            </div>
+                            @if (getWebConfig('map_api_status') ==1 )
+                                <div class="lk-map map-area-alert-border location-map-billing-canvas-area">
+                                    <input id="pac-input-billing" class="controls location-search-input-field" title="{{ translate('search_your_location_here') }}" type="text" placeholder="{{ translate('search_here') }}">
+                                    <div class="lk-map__ground" id="location_map_canvas_billing"></div>
+                                </div>
+                            @endif
+                            <input type="hidden" name="billing_method_id" id="billing_method_id" value="0">
+                            @if (auth('customer')->check())
+                                <label class="lk-choice is-many is-plain" id="save-billing-address-label">
+                                    <input type="checkbox" name="save_address_billing" id="save_address_billing"><span class="lk-choice__mark" aria-hidden="true"></span><span class="lk-choice__said">{{ translate('save_this_Address') }}</span>
+                                </label>
+                            @endif
+                            <input type="hidden" id="billing_latitude" name="billing_latitude" value="{{ $defaultLocation?$defaultLocation['lat']:0 }}" required readonly>
+                            <input type="hidden" id="billing_longitude" name="billing_longitude" value="{{ $defaultLocation?$defaultLocation['lng']:0 }}" required readonly>
+                        </details>
+                            </div>
+                        </form>
+                    </section>
+
+                    @if (!Auth::guard('customer')->check() && $web_config['guest_checkout_status'] && !$physical_product_view)
+                        @include('web-views.partials._account-from-the-order')
+                    @endif
+                @endif
+                @include('web-views.partials._chosen-so-far', ['withAddress' => false])
+            </div>
             @include('web-views.partials._order-summary')
         </div>
     </div>
 
+    <span id="message-save-this-address" data-text="{{ auth('customer')->check() ? translate('save_this_Address') : '' }}"></span>
     <span id="message-update-this-address" data-text="{{ translate('Update_this_Address') }}"></span>
     <span id="route-customer-choose-shipping-address-other" data-url="{{ route('customer.choose-shipping-address-other') }}"></span>
     <span id="default-latitude-address" data-value="{{ $defaultLocation ? $defaultLocation['lat']:'-33.8688' }}"></span>
@@ -522,14 +264,6 @@
                 $(inputElement).parent().find('.map-address-alert').removeClass('opacity-0').addClass('opacity-100')
             }
         }
-
-        $('#is_check_create_account').on('change', function() {
-            if($(this).is(':checked')) {
-                $('.is_check_create_account_password_group').fadeIn();
-            } else {
-                $('.is_check_create_account_password_group').fadeOut();
-            }
-        });
     </script>
 
     <script src="{{ theme_asset(path: 'public/assets/front-end/js/bootstrap-select.min.js') }}"></script>

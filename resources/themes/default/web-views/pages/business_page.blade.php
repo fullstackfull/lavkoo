@@ -21,7 +21,7 @@
         @if (!empty($businessPage?->description))
             <div class="lk-told__body">
                 <nav class="lk-told__contents" aria-label="{{ translate('in_this_page') }}" data-lk-contents="#told" hidden><b>{{ translate('in_this_page') }}</b><ol></ol></nav>
-                <div class="lk-prose" id="told">{!! $businessPage?->description !!}</div>
+                <div class="lk-prose" id="told" dir="{{ directionOfWords(words: strip_tags((string) $businessPage?->description)) }}">{!! $businessPage?->description !!}</div>
             </div>
         @endif
 

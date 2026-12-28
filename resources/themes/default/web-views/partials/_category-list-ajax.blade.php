@@ -1,23 +1,15 @@
-@if($category->childes->count()>0)
-    @foreach($category->childes as $categoryChild)
-        <div class="col-md-3 mt-4">
-            <label class="text-center get-view-by-onclick category-list-in-header"
-                   data-link="{{ route('category-products', ['slug' => $categoryChild['slug']]) }}">
-                {{$categoryChild['name']}}
-            </label>
-            <ul class="list-group">
-                @foreach($categoryChild->childes as $child)
-                    <li class="list-group-item cursor-pointer get-view-by-onclick"
-                        data-link="{{ route('category-products', ['slug' => $child['slug']]) }}">
-                        {{$child['name']}}
-                    </li>
+{{-- What stands under a department, for whoever asks for it by itself (route category-ajax). --}}
+@if ($category->childes->isNotEmpty())
+    @foreach ($category->childes as $categoryChild)
+        <section>
+            <h3 dir="auto"><a href="{{ route('category-products', ['slug' => $categoryChild['slug']]) }}">{{ $categoryChild['name'] }}</a></h3>
+            <ul>
+                @foreach ($categoryChild->childes as $child)
+                    <li><a href="{{ route('category-products', ['slug' => $child['slug']]) }}" dir="auto">{{ $child['name'] }}</a></li>
                 @endforeach
             </ul>
-        </div>
+        </section>
     @endforeach
 @else
-    <div class="col-md-12 text-center mt-5">
-        <a href="{{ route('category-products', ['slug' => $category['slug']]) }}"
-           class="btn btn--primary">{{ translate('view_Products') }}</a>
-    </div>
+    <x-lk.button kind="line" :href="route('category-products', ['slug' => $category['slug']])">{{ translate('view_Products') }}</x-lk.button>
 @endif

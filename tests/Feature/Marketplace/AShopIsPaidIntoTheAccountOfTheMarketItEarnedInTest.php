@@ -26,6 +26,7 @@ use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerVerificationService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Cache\Events\CacheFlushed;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Schema\Blueprint;
@@ -378,18 +379,34 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
         View::getFinder()->prependLocation(base_path('tests/Support/panel-views'));
         $this->save('General', 'G-1');
         $this->paper('KW', 'K-1');
+        $offered = fn (string $country): string => '<option value="' . $country . '" >' . StorefrontChoice::nameOf(country: $country) . '</option>';
 
         foreach (['vendor/shop/payment-information', 'vendor/business-settings/seller-verification'] as $page) {
             $everyMarket = '<option value="">' . translate('every_market') . '</option>';
-            $this->panelPage($page)->assertOk()->assertSee($everyMarket, false)->assertSee('<option value="SA" >SA</option>', false);
+            $this->panelPage($page)->assertOk()->assertSee($everyMarket, false)->assertSee($offered('SA'), false);
             $this->grant('KW');
-            $this->panelPage($page)->assertOk()->assertDontSee($everyMarket, false)->assertDontSee('<option value="SA" >SA</option>', false)->assertSee('<option value="KW" >KW</option>', false);
+            $this->panelPage($page)->assertOk()->assertDontSee($everyMarket, false)->assertDontSee($offered('SA'), false)->assertSee($offered('KW'), false);
             DB::table(SellerMarketScope::TABLE)->delete();
 
             config([AccountsPerMarket::SWITCH => false]);
             $this->panelPage($page)->assertOk()->assertDontSee('name="' . AccountsPerMarket::FIELD . '"', false);
             config([AccountsPerMarket::SWITCH => true]);
         }
+    }
+
+    /** The way to the bank account of the whole shop is shown to whoever may take it, and to the others the reason why not. */
+    public function test_the_card_of_the_bank_says_beforehand_what_the_server_would_refuse(): void
+    {
+        View::getFinder()->prependLocation(base_path('tests/Support/panel-views'));
+        $reason = translate('this_action_covers_every_market_of_the_shop_and_your_account_does_not');
+        $way = 'vendor/profile/update-bank-info/' . self::SELLER;
+
+        $this->panelPage('vendor/profile/index')->assertOk()->assertSee($way)->assertDontSee($reason);
+        $this->grant('KW');
+        $this->panelPage('vendor/profile/index')->assertOk()->assertDontSee($way)->assertSee($reason);
+
+        config([AccountsPerMarket::SWITCH => false]);
+        $this->panelPage('vendor/profile/index')->assertOk()->assertSee($way)->assertDontSee($reason);
     }
 
     /** As shipped, and before the migration has run: one account, one wait, one standing, and nothing new in any answer. */

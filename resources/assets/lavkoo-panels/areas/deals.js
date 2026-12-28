@@ -135,6 +135,51 @@
         });
     };
 
+    // ---- the window of one shop: its two days and its two hours are written into the one field each that the server reads, and the sign above follows
+    const shopfront = (page) => {
+        const [front, rules] = ['.k-front', '[data-k-rules]'].map((part) => page.querySelector(part));
+        const [first, last, opens, closes] = ['clearance_first_day', 'clearance_last_day', 'clearance_opens', 'clearance_closes'].map((id) => page.querySelector(`#${id}`));
+        const [ribbon, today, wrong] = [front.querySelector('[data-k-ribbon]'), front.querySelector('[data-k-ribbon-today]'), rules.querySelector('[data-k-hours-wrong]')];
+        const inWords = new Intl.DateTimeFormat(`${document.documentElement.lang || 'en'}-u-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' });
+        const american = (day) => { const [year, month, date] = day.split('-'); return `${month}/${date}/${year}`; };
+        const twelve = (clock, seconds) => { const [hour, minute] = clock.split(':').map(Number); return `${two(hour % 12 || 12)}:${two(minute)}:${seconds} ${hour < 12 ? 'AM' : 'PM'}`; };
+        const show = (part, isShown) => front.querySelectorAll(part).forEach((one) => { one.hidden = !isShown; });
+        const write = (name, value) => { const field = rules.elements[name]; if (field.value !== value) { field.value = value; field.dispatchEvent(new Event('input', { bubbles: true })); } };
+        const days = () => {
+            const [from, until] = [first.value, last.value];
+            last.min = from;
+            write('clearance_sale_duration', from && until ? `${american(from)} 12:00:00 AM - ${american(until)} 11:59:59 PM` : '');
+            [['[data-k-day-from]', from], ['[data-k-day-until]', until]].forEach(([place, day]) => { front.querySelector(place).textContent = day ? inWords.format(new Date(`${day}T00:00`)) : '–'; });
+            const [start, end] = [from, until].map((day) => Date.parse(`${day}T00:00`));
+            const long = Math.round((end - start) / 86400000) + 1;
+            const passed = Math.floor((Date.now() - start) / 86400000);
+            const isAmong = long > 0 && passed > 0 && passed < long;
+            ribbon.style.setProperty('--k-gone', long > 0 ? Math.min(100, Math.max(0, passed / long * 100)) : 0);
+            today.hidden = !isAmong;
+            ribbon.classList.toggle('is-bare', !(long > 0));
+            show('[data-k-ribbon-left]', false);
+        };
+        const hours = () => {
+            const isSome = rules.elements.offer_active_time.value === 'specific_time';
+            const isKnown = isSome && Boolean(opens.value && closes.value);
+            write('offer_active_range', opens.value && closes.value ? `${twelve(opens.value, '00')} - ${twelve(closes.value, '59')}` : '');
+            [opens, closes].forEach((field) => { field.required = isSome; });
+            show('[data-k-hours-whole]', !isKnown);
+            show('[data-k-hours-some]', isKnown);
+            if (isKnown) front.querySelector('[data-k-hours-some]').textContent = `${opens.value} – ${closes.value}`;
+            wrong.hidden = !isKnown || closes.value > opens.value;
+        };
+        const discount = () => {
+            front.querySelector('[data-k-off]').textContent = rules.elements.discount_amount.value.trim() || '0';
+            front.querySelectorAll('[data-k-off-for]').forEach((said) => { said.hidden = said.dataset.kOffFor !== rules.elements.discount_type.value; });
+        };
+        [first, last].forEach((field) => field.addEventListener('change', days));
+        [opens, closes, ...rules.querySelectorAll('[name="offer_active_time"]')].forEach((field) => field.addEventListener('change', hours));
+        [rules.elements.discount_amount, ...rules.querySelectorAll('[name="discount_type"]')].forEach((field) => field.addEventListener('input', discount));
+        [opens, closes].forEach((field) => { field.required = rules.elements.offer_active_time.value === 'specific_time'; });
+        wrong.hidden = !(opens.value && closes.value) || closes.value > opens.value;
+    };
+
     // ---- one of many: the touched product is the one that is sent, and it steps into the niche beside the form
     const oneOf = (part) => {
         const [field, offered] = ['.product_id', '.k-offered'].map((one) => part.querySelector(one));
@@ -239,6 +284,7 @@
     onStart('[data-k-one-of]', oneOf);
     onStart('[data-k-counter]', counter);
     onStart('[data-k-last]', lastPieces);
+    onStart('[data-k-shopfront]', shopfront);
     onStart('[data-k-span]', spans);
     onStart('[data-k-posters]', posters);
 })();

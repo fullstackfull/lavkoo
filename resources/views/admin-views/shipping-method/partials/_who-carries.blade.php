@@ -6,6 +6,7 @@
         <p data-k-when="shippingType=order_wise" @if ($shippingType !== 'order_wise') hidden @endif>{{ translate('one_price_for_the_whole_order_by_the_way_it_is_sent') }}</p>
         <p data-k-when="shippingType=category_wise" @if ($shippingType !== 'category_wise') hidden @endif>{{ translate('every_category_has_its_own_price_of_carrying') }}</p>
         <p data-k-when="shippingType=product_wise" @if ($shippingType !== 'product_wise') hidden @endif>{{ translate('every_product_has_its_own_price_of_carrying') }}</p>
+        <p class="k-carry__whose" data-k-when="shipping_method=sellerwise_shipping" @if ($shippingMethod !== 'sellerwise_shipping') hidden @endif><x-k.icon name="info" :size="17" />{{ translate('what_stands_below_counts_for_the_shop_of_the_platform_only') }}</p>
     </header>
 
     <div class="k-carry__picture" aria-hidden="true">
@@ -33,21 +34,19 @@
             @csrf
             <input type="hidden" name="id" value="{{ isset($shippingMethod->id) ? $shippingMethod->id : null }}">
             <fieldset class="k-carry__ask">
-                <legend data-k-name>{{ translate('who_carries_the_orders') }}</legend>
+                <legend>{{ translate('who_carries_the_orders') }}</legend>
                 <div class="k-choices">
                     <div class="k-choice">
                         <input
                             class="form-check-input custom-modal-plugin"
                             type="radio" value="inhouse_shipping" name="shipping_method"
-                            id="inhouse-shipping"
+                            id="inhouse-shipping" data-k-name="{{ translate('who_carries_the_orders') }}"
                             {{ $shippingMethod == 'inhouse_shipping' ? 'checked' : '' }}
                             data-modal-type="input-change"
-                            data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/inhouse-shipping.png') }}"
-                            data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/inhouse-shipping.png') }}"
-                            data-on-title="{{ translate('change_the_shipping_responsibility_to_Inhouse') . '?' }}"
-                            data-off-title="{{ translate('change_the_shipping_responsibility_to_Inhouse') . '?' }}"
-                            data-on-message="<p>{{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method') . '.' }}</p>">
+                            data-on-title="{{ translate('shall_the_platform_carry_every_order') }}"
+                            data-off-title="{{ translate('shall_the_platform_carry_every_order') }}"
+                            data-on-message="<p>{{ translate('every_order_goes_out_by_the_ways_and_prices_of_this_page') }}</p>"
+                            data-off-message="<p>{{ translate('every_order_goes_out_by_the_ways_and_prices_of_this_page') }}</p>">
                         <label for="inhouse-shipping">{{ translate('the_platform') }}</label>
                         <p>{{ translate('one_carrier_and_one_price_list_for_all_shops') }}</p>
                     </div>
@@ -55,15 +54,13 @@
                         <input
                             class="form-check-input custom-modal-plugin"
                             type="radio" value="sellerwise_shipping" name="shipping_method"
-                            id="seller-wise-shipping"
+                            id="seller-wise-shipping" data-k-name="{{ translate('who_carries_the_orders') }}"
                             {{ $shippingMethod == 'sellerwise_shipping' ? 'checked' : '' }}
                             data-modal-type="input-change"
-                            data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/vendor-wise-shipping.png') }}"
-                            data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/vendor-wise-shipping.png') }}"
-                            data-on-title="{{ translate('change_the_shipping_responsibility_to_Vendor_Wise') . '?' }}"
-                            data-off-title="{{ translate('change_the_shipping_responsibility_to_Vendor_Wise') . '?' }}"
-                            data-on-message="<p>{{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method') . '.' }}</p>">
+                            data-on-title="{{ translate('shall_every_shop_carry_its_own_orders') }}"
+                            data-off-title="{{ translate('shall_every_shop_carry_its_own_orders') }}"
+                            data-on-message="<p>{{ translate('every_shop_uses_the_ways_and_prices_of_its_own_panel_this_page_counts_for_the_shop_of_the_platform') }}</p>"
+                            data-off-message="<p>{{ translate('every_shop_uses_the_ways_and_prices_of_its_own_panel_this_page_counts_for_the_shop_of_the_platform') }}</p>">
                         <label for="seller-wise-shipping">{{ translate('each_shop') }}</label>
                         <p>{{ translate('a_shop_sets_its_own_ways_and_prices_in_its_panel') }}</p>
                     </div>
@@ -87,12 +84,10 @@
                             id="order_wise" {{ $shippingType == 'order_wise' ? 'checked' : '' }}
                             data-modal-type="input-change-form"
                             data-modal-form="#shipping-type-form"
-                            data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-wise-shipping.png') }}"
-                            data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-wise-shipping.png') }}"
-                            data-on-title="{{ translate('want_to_turn_on_this_order_wise_shipping_method') . '?' }}"
-                            data-off-title="{{ translate('want_to_turn_on_this_order_wise_shipping_method') . '?' }}"
-                            data-on-message="<p>{{ translate('turning_on_the_option_will_make_this_shipping_option_available_for_selection_during_the_shipping_method_selection_process') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('turning_off_the_option_will_disable_this_shipping_option_and_will_hide_it_for_selection_during_the_shipping_method_selection_process') . '.' }}</p>">
+                            data-on-title="{{ translate('shall_one_price_count_for_the_whole_order') }}"
+                            data-off-title="{{ translate('shall_one_price_count_for_the_whole_order') }}"
+                            data-on-message="<p>{{ translate('the_customer_chooses_a_way_of_sending_and_pays_its_price_once') }}</p>"
+                            data-off-message="<p>{{ translate('the_customer_chooses_a_way_of_sending_and_pays_its_price_once') }}</p>">
                         <label for="order_wise">{{ translate('the_whole_order') }}</label>
                         <p>{{ translate('price_by_the_way_the_customer_chooses') }}</p>
                     </div>
@@ -103,12 +98,10 @@
                             id="category_wise" {{ $shippingType == 'category_wise' ? 'checked' : '' }}
                             data-modal-type="input-change-form"
                             data-modal-form="#shipping-type-form"
-                            data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-wise-shipping.png') }}"
-                            data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-wise-shipping.png') }}"
-                            data-on-title="{{ translate('Change_Shipping_Method_to_Category_Wise') . '?' }}"
-                            data-off-title="{{ translate('Change_Shipping_Method_to_Category_Wise') . '?' }}"
-                            data-on-message="<p>{{ translate('When_change_shipping_method_to_category_wise_then_you_need_to_set_individual_shipping_cost_in_every_category') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('When_change_shipping_method_to_category_wise_then_you_need_to_set_individual_shipping_cost_in_every_category') . '.' }}</p>">
+                            data-on-title="{{ translate('shall_every_category_have_its_own_delivery_price') }}"
+                            data-off-title="{{ translate('shall_every_category_have_its_own_delivery_price') }}"
+                            data-on-message="<p>{{ translate('then_write_the_delivery_price_under_each_category_zero_is_free') }}</p>"
+                            data-off-message="<p>{{ translate('then_write_the_delivery_price_under_each_category_zero_is_free') }}</p>">
                         <label for="category_wise">{{ translate('the_category') }}</label>
                         <p>{{ translate('a_price_for_each_category') }}</p>
                     </div>
@@ -119,12 +112,10 @@
                             id="product_wise" {{ $shippingType == 'product_wise' ? 'checked' : '' }}
                             data-modal-type="input-change-form"
                             data-modal-form="#shipping-type-form"
-                            data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-wise-shipping.png') }}"
-                            data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/category-wise-shipping.png') }}"
-                            data-on-title="{{ translate('Change_Shipping_Method_to_Product_Wise') . '?' }}"
-                            data-off-title="{{ translate('Change_Shipping_Method_to_Product_Wise') . '?' }}"
-                            data-on-message="<p>{{ translate('When_change_shipping_method_to_product_wise_then_you_need_to_set_individual_shipping_cost_in_every_product') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('When_change_shipping_method_to_product_wise_then_you_need_to_set_individual_shipping_cost_in_every_product') . '.' }}</p>">
+                            data-on-title="{{ translate('shall_every_product_have_its_own_delivery_price') }}"
+                            data-off-title="{{ translate('shall_every_product_have_its_own_delivery_price') }}"
+                            data-on-message="<p>{{ translate('the_delivery_price_is_written_on_the_page_of_each_product_zero_is_free') }}</p>"
+                            data-off-message="<p>{{ translate('the_delivery_price_is_written_on_the_page_of_each_product_zero_is_free') }}</p>">
                         <label for="product_wise">{{ translate('the_product') }}</label>
                         <p>{{ translate('the_price_stands_with_each_product') }}</p>
                     </div>

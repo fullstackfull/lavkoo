@@ -3,19 +3,22 @@
         "name": "Layouts: master",
         "kind": "frame",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The frame of every page of a provider: light or dark as in the shop, a way from our door to the page of the provider."
     },
     "resources/views/payment/myfatoorah-pending.blade.php": {
         "name": "Payment: myfatoorah pending",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "An hourglass: the bank has not answered yet, do not pay again, the sum and one button that asks once more."
     },
     "resources/views/payment/payment-view-marcedo-pogo.blade.php": {
         "name": "Payment: payment view marcedo pogo",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The way from our door to Mercado Pago with what is paid there; the provider's own form opens in the same card"
     },
     "resources/views/payment/paystack.blade.php": {
         "name": "Payment: paystack",
@@ -24,7 +27,8 @@
             "paystack.payment"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The way to Paystack with the sum; a button to go on appears if the page does not move by itself."
     },
     "resources/views/payment/paytm.blade.php": {
         "name": "Payment: paytm",
@@ -34,13 +38,15 @@
         ],
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The way to Paytm with the sum; a button to go on appears if the page does not move by itself."
     },
     "resources/views/payment/razor-pay.blade.php": {
         "name": "Payment: razor pay",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The window of Razorpay opens over the way to it; pay opens it again, cancel leads back."
     },
     "resources/views/payment/senang-pay.blade.php": {
         "name": "Payment: senang pay",
@@ -48,13 +54,15 @@
         "forms": [
             "#form"
         ],
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way from our door to senangPay with what is paid there; without its keys the page says so and leads back to the other ways to pay"
     },
     "resources/views/payment/stripe.blade.php": {
         "name": "Payment: stripe",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The way to Stripe with the sum while its page is asked for."
     }
 }

@@ -1,36 +1,27 @@
-<html>
-    <table>
-        <thead>
-            <tr>
-                <th style="font-size: 18px">{{translate($data['type'].'_product_List')}}</th>
-            </tr>
-            <tr>
-
-                <th>{{ translate('filter_Criteria').' - ' }}</th>
-                <th></th>
-                <th>
-                    @if(isset($data['vendor']))
-                        {{translate('store_Name')}} - {{$data['vendor']?->shop?->name}}
-                        <br>
-                    @endif
-                    {{translate('category').' - '. ($data['category'] != 'all' ? $data['category']['name'] : $data['category'])  }}
-                    <br>
-                    {{translate('sub_Category').' - '. ($data['sub_category'] != 'all' ? $data['sub_category']['name'] : $data['sub_category'])  }}
-                    <br>
-                    {{translate('sub_Sub_Category').' - '. ($data['sub_sub_category'] != 'all' ? $data['sub_sub_category']['name'] : $data['sub_sub_category'])  }}
-                    <br>
-                    {{translate('brand').' - '. ($data['brand'] != 'all' ? $data['brand']['defaultName'] : $data['brand'])  }}
-
-                    @if($data['type']=='seller')
-                        <br>
-                        {{translate('store').' - '. ($data['seller']?->shop->name ?? translate('all'))}}
-                        <br>
-                        {{translate('status').' - '. ($data['status']==0 ? translate('pending') : ($data['status'] == 1 ? translate('approved') : translate('denied')) )}}
-                    @endif
-                    <br>
-                    {{translate('search_Bar_Content').' - '. (!empty($data['searchValue']) ?  ucwords($data['searchValue']) : 'N/A') }}
-                </th>
-            </tr>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('store_Name') => ($data['vendor'] ?? null)?->shop?->name,
+            translate('category') => SheetFacts::chosen(choice: $data['category']),
+            translate('sub_Category') => SheetFacts::chosen(choice: $data['sub_category']),
+            translate('sub_Sub_Category') => SheetFacts::chosen(choice: $data['sub_sub_category']),
+            translate('brand') => SheetFacts::chosen(choice: $data['brand'], name: 'defaultName'),
+            ...$data['type'] === 'seller' ? [
+                translate('store') => $data['seller']?->shop?->name ?? translate('all'),
+                translate('status') => translate(match ((int) $data['status']) {
+                    0 => 'pending',
+                    1 => 'approved',
+                    default => 'denied',
+                }),
+            ] : [],
+            translate('search') => $data['searchValue'] ?? null,
+        ],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate($data['type'].'_product_List')" :facts="$facts"/>
             <tr>
                 <td> {{translate('SL')}}</td>
                 <td> {{translate('Product_Image')}}	</td>
@@ -68,7 +59,7 @@
             @foreach ($data['products'] as $key=>$item)
                 <tr>
                     <td> {{++$key}}	</td>
-                    <td style="height: 200px"></td>
+                    <td></td>
                     <td>{{dynamicStorage(path: 'storage/app/public/product/thumbnail/'.$item->thumbnail)}}</td>
                     <td> {{$item->name}}</td>
                     <td>{{$item->code}}</td>
@@ -78,21 +69,17 @@
                         {{ucwords($item?->seller?->shop->name ?? translate('not_found'))}}
                         @endif
                     </td>
-                    <td>{{ $item?->category->name ?? 'N/A'}}</td>
-                    <td>{{ $item?->subCategory->name ?? 'N/A'}}</td>
-                    <td>{{ $item?->subSubCategory->name ?? 'N/A'}}</td>
-                    <td>{{ $item?->brand?->name ?? 'N/A'}}</td>
-                    <td>{{ $item?->product_type}}</td>
+                    <td>{{ $item?->category->name ?? translate('N/A')}}</td>
+                    <td>{{ $item?->subCategory->name ?? translate('N/A')}}</td>
+                    <td>{{ $item?->subSubCategory->name ?? translate('N/A')}}</td>
+                    <td>{{ $item?->brand?->name ?? translate('N/A')}}</td>
+                    <td>{{ translateIfKnown($item?->product_type) }}</td>
                     <td>{{productMoney($item, $item['unit_price'] ?? 0)}}</td>
                     <td>{{productMoney($item, $item['discount'] ?? 0)}}</td>
-                    <td>{{$item->discount_type}}</td>
-                    <td>{{$item?->rating && count($item->rating) > 0 ?  number_format($item->rating[0]->average,2) : 'N/A'}}</td>
+                    <td>{{ translateIfKnown($item->discount_type) }}</td>
+                    <td>{{$item?->rating && count($item->rating) > 0 ?  number_format($item->rating[0]->average,2) : translate('N/A')}}</td>
                     <td>
-                        @if($item->tags)
-                            @foreach ($item->tags as $tag)
-                                {{$tag->tag}},
-                            @endforeach
-                        @endif
+                        {{ $item->tags?->pluck('tag')->implode(', ') }}
                     </td>
                     <td> {{translate($item->status == 1 ? 'active' : 'inactive')}}</td>
                     @if ($data['productWiseTax'])
@@ -122,4 +109,3 @@
             @endforeach
         </thead>
     </table>
-</html>

@@ -5,88 +5,77 @@ setTimeout(function () {
     $(".razorpay-payment-button").hide();
 }, 10);
 
-$(function () {
-    $(".proceed_to_next_button").addClass("disabled");
-});
+/* The page one pays on: every way is a plate with a radio of its own form, and the button of the page sends the form of the way that is chosen. */
+const waysToPay = document.querySelector("[data-lk-ways-to-pay]");
 
-const radioButtons = document.querySelectorAll('input[type="radio"]');
-radioButtons.forEach((radioButton) => {
-    radioButton.addEventListener("change", function () {
-        radioButtons.forEach((otherRadioButton) => {
-            if (otherRadioButton !== this) {
-                otherRadioButton.checked = false;
-            }
-        });
-        if (this.checked) {
-            this.setAttribute("checked", true);
-        } else {
-            this.setAttribute("checked", false);
-        }
-        updateProceedButtonState()
-    });
-});
-
-function updateProceedButtonState() {
-    let paymentInputCheckbox = $('.payment-input-checkbox').length === $('.payment-input-checkbox:checked').length;
-
-    let radioStatus = false;
-    let payOfflineSelected = false;
-
-    radioButtons.forEach((radio) => {
-        if (radio.checked) {
-            if (radio.id === 'pay_offline') {
-                payOfflineSelected = true;
-            } else {
-                radioStatus = true;
-            }
-        }
-    });
-
-    if (paymentInputCheckbox && radioStatus) {
-        $(".proceed_to_next_button").removeClass("disabled");
-    } else {
-        $(".proceed_to_next_button").addClass("disabled");
-    }
-
-    // show/hide offline card
-    if (payOfflineSelected) {
-        $(".pay_offline_card").removeClass("d-none");
-        $(".proceed_to_next_button").addClass("disabled");
-    } else {
-        $(".pay_offline_card").addClass("d-none");
-    }
+function chosenWayToPay() {
+    return waysToPay?.querySelector("[data-lk-way]:checked");
 }
 
-$('.payment-input-checkbox').on('click', function () {
-    if (this.checked) {
-        $('.payment-input-checkbox').prop('checked', true);
-    }
-    updateProceedButtonState();
-});
-
-updateProceedButtonState();
-
-
-function checkoutFromPayment() {
-    let checked_button_id = $('input[type="radio"]:checked').attr("id");
-    $(".action-checkout-function").attr("disabled", true).addClass("disabled");
-    $("#" + checked_button_id + "_form").submit();
+/** The button says what it will do. The amount in it is the one the receipt shows, as the server wrote it. */
+function sayWhatIsPaid() {
+    const way = chosenWayToPay();
+    waysToPay.querySelectorAll(".lk-way").forEach((plate) => plate.classList.toggle("is-chosen", !!way && plate.contains(way)));
+    if (!way) return;
+    const [before, after] = way.dataset.lkDo.split(":amount"), sum = document.querySelector("[data-lk-sums] [data-lk-sum=total]");
+    document.querySelectorAll("[data-lk-say-what]").forEach((button) => {
+        const words = document.createElement("span");
+        words.append(before);
+        if (after !== undefined && sum) words.append(Object.assign(document.createElement("bdi"), { textContent: (sum.querySelector(".lk-price__now") || sum).textContent.trim().replace(/\s+/g, " ") }), after);
+        button.replaceChildren(words);
+    });
 }
 
-const buttons = document.querySelectorAll(".offline_payment_button");
-const selectElement = document.getElementById("pay_offline_method");
-buttons.forEach((button) => {
-    button.addEventListener("click", function () {
-        const buttonId = this.id;
-        const editDueAmount = this.dataset.editDueAmount;
-        pay_offline_method_field(buttonId, editDueAmount);
-        selectElement.value = buttonId;
-    });
-});
+/** An order says which legal texts were accepted only once the box beside them is ticked, whichever way it is paid. */
+function areTheTermsAccepted() {
+    const accepted = [...document.querySelectorAll(".payment-input-checkbox")].every((box) => box.checked);
+    document.querySelectorAll(".accepted-document-field").forEach((field) => { field.disabled = !accepted; });
+    return accepted;
+}
 
-$("#pay_offline_method").on("change", function () {
-    pay_offline_method_field(this.value);
-});
+function chooseAWayByHand(kind) {
+    document.getElementById("pay_offline_method").value = kind.id;
+    kind.parentElement.querySelectorAll(".offline_payment_button").forEach((other) => other.setAttribute("aria-pressed", String(other === kind)));
+    pay_offline_method_field(kind.id, null, false);
+}
+
+if (waysToPay) {
+    waysToPay.addEventListener("change", (event) => {
+        if (!event.target.matches("[data-lk-way]")) return;
+        waysToPay.querySelectorAll("[data-lk-way]").forEach((way) => { way.checked = way === event.target; });
+        sayWhatIsPaid();
+        const kinds = event.target.id === "pay_offline" ? waysToPay.querySelectorAll(".offline_payment_button") : [];
+        if (kinds.length === 1 && !document.getElementById("pay_offline_method").value) chooseAWayByHand(kinds[0]);
+    });
+    waysToPay.querySelectorAll(".offline_payment_button").forEach((kind) => kind.addEventListener("click", () => chooseAWayByHand(kind)));
+    // The box stands beside the receipt and once more under the thumb of a phone: one answer in two places.
+    document.querySelectorAll(".payment-input-checkbox").forEach((box) => box.addEventListener("change", () => {
+        document.querySelectorAll(".payment-input-checkbox").forEach((other) => { other.checked = box.checked; other.closest(".lk-choice")?.classList.remove("is-missing"); });
+        areTheTermsAccepted();
+    }));
+    $("#pay_offline_form").on("submit", (event) => { if (!event.originalEvent?.submitter) return; event.preventDefault(); checkoutFromPayment(); });
+    window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+    areTheTermsAccepted();
+    sayWhatIsPaid();
+}
+
+function checkoutFromPayment(button) {
+    const way = chosenWayToPay(), form = way && document.getElementById(way.id + "_form");
+    if (!way || (way.id === "pay_offline" && !document.getElementById("pay_offline_method").value)) {
+        (way ? way.closest(".lk-way") : waysToPay)?.scrollIntoView({ block: "center", behavior: window.lk?.still() ? "auto" : "smooth" });
+        return toastr.error(inTheirWords("Choose how you want to pay first."));
+    }
+    if (!areTheTermsAccepted() && way.dataset.lkTerms !== undefined) {
+        const box = [...document.querySelectorAll(".payment-input-checkbox")].find((one) => one.offsetParent !== null);
+        box?.closest(".lk-choice").classList.add("is-missing");
+        box?.focus();
+        return toastr.error(inTheirWords("Agree to the terms first."));
+    }
+    if (!form.reportValidity()) return;
+    window.lk?.waits(button, true);
+    $(".action-checkout-function").attr("disabled", true);
+    HTMLFormElement.prototype.submit.call(form);
+}
 
 function pay_offline_method_field(method_id, edit_due_amount = null, isModalShow = true, orderId = null) {
     $.ajaxSetup({
@@ -108,7 +97,8 @@ function pay_offline_method_field(method_id, edit_due_amount = null, isModalShow
         processData: false,
         contentType: false,
         beforeSend: function () {
-            showGlobalLoader();
+            // On the page one pays on it unfolds inside its plate and waits there; everywhere else the page says that it waits.
+            isModalShow || orderId ? showGlobalLoader() : $(targetSelector).empty().addClass("is-waiting");
         },
         success: function (response) {
             $(targetSelector).html(response.methodHtml);
@@ -117,35 +107,20 @@ function pay_offline_method_field(method_id, edit_due_amount = null, isModalShow
             }
         },
         error: function () {
-            console.error("Failed to fetch offline payment method.");
+            toastr.error(inTheirWords("An error occurred. Please try again."));
         },
         complete: function () {
-            hideGlobalLoader();
+            isModalShow || orderId ? hideGlobalLoader() : $(targetSelector).removeClass("is-waiting");
         }
     });
 }
 
-$("#bring_change_amount").on("shown.bs.collapse", function () {
-    $("#bring_change_amount_btn").text($(this).data("less"));
-});
-
-$("#bring_change_amount").on("hidden.bs.collapse", function () {
-    $("#bring_change_amount_btn").text($(this).data("more"));
+// Every order on the page has a window of its own with this in it, so each speaks to its own button.
+$(document).on("shown.bs.collapse hidden.bs.collapse", ".bring_change_amount_section .collapse", function (event) {
+    $(this).closest(".bring_change_amount_section").find("[data-toggle=collapse]").text($(this).data(event.type === "shown" ? "less" : "more"));
 });
 
 $(document).ready(function () {
-    $("input").on("change", function () {
-        bringChangeAmountSectionRender();
-    });
-
-    function bringChangeAmountSectionRender() {
-        if ($("#cash_on_delivery").prop("checked")) {
-            $(".bring_change_amount_section").slideDown();
-        } else {
-            $(".bring_change_amount_section").slideUp();
-        }
-    }
-
     $("#bring_change_amount_input").on("keyup keypress change", function () {
         $("#bring_change_amount_value").val($(this).val());
     });

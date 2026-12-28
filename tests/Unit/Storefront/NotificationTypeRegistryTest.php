@@ -256,9 +256,9 @@ class NotificationTypeRegistryTest extends TestCase
             $complaint,
         );
         $this->assertSame(
-            ['app/Services/EmailTemplateService.php'],
+            ['app/Services/EmailTemplateService.php', 'app/Services/Notification/WhatALetterIsFor.php'],
             $named['EmailTemplateKey::ORDER_DELIVERED'],
-            $complaint . ' Its one reference is the hidden-field map, which says which fields the screen would hide if the screen offered it.',
+            $complaint . ' Its two references are the hidden-field map, which says which fields the screen would hide if the screen offered it, and the words the screen would describe it with.',
         );
         $this->assertSame(
             NotificationTypeRegistry::NECESSARY,

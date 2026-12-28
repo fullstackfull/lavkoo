@@ -60,13 +60,14 @@
                         <x-lk.scene name="van" :height="150" />
                     </section>
                 @elseif ($order->order_type == "POS")
-                    <x-lk.empty scene="bag_full" :title="translate('you_took_it_with_you_from_the_shop')" :text="translate('this_order_is_a_POS_order.delivery_man_is_not_assigned_to_POS_orders')" />
+                    <x-lk.empty scene="bag_full" :title="translate($order->order_status === 'delivered' ? 'you_took_it_with_you_from_the_shop' : 'your_order_lies_in_the_shop')" :text="translate('this_order_is_a_POS_order.delivery_man_is_not_assigned_to_POS_orders')" />
                 @elseif ($order->product_type_check =='digital')
                     <x-lk.empty scene="door" :title="translate('nobody_has_to_bring_it')" :text="translate('this_order_contains_one_or_more_digital_products.') . ' ' . translate('delivery_man_is_not_assigned_for_digital_products')">
                         <x-lk.button :href="route('account-order-details', ['id' => $order->id])">{{ translate('order_summary') }}</x-lk.button>
                     </x-lk.empty>
                 @else
-                    <x-lk.empty scene="van" :title="translate('no_delivery_man_assigned_yet')" :text="in_array($order->order_status, ['out_for_delivery', 'delivered', 'canceled', 'returned', 'failed']) ? null : translate('his_name_stands_here_as_soon_as_your_order_leaves_the_shop')">
+                    @php($isStillToCome = in_array($order->order_status, ['pending', 'confirmed', 'processing']))
+                    <x-lk.empty scene="van" :title="translate($isStillToCome ? 'no_delivery_man_assigned_yet' : 'the_shop_noted_no_courier_for_this_order')" :text="$isStillToCome ? translate('his_name_stands_here_as_soon_as_your_order_leaves_the_shop') : null">
                         <x-lk.button icon="route" :href="route('track-order.order-wise-result-view',['order_id'=>$order['id']])">{{ translate('track_order') }}</x-lk.button>
                     </x-lk.empty>
                 @endif

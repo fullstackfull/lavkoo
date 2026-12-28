@@ -37,7 +37,8 @@
         "name": "Firebase recaptcha container",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "An invisible place Google's check is put into; it shows nothing of its own"
     },
     "resources/themes/default/web-views/customer-views/auth/recover-password.blade.php": {
         "name": "Forgot Password",

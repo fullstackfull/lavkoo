@@ -28,9 +28,9 @@ const groups = {
         const page = await visitor(browser);
         const [shopName] = rows(`select name from shops where slug like '%-${market.toLowerCase()}' limit 1`).map((one) => one.name);
         for (const [about, address, field, word, cards, left] of [
-            ['FL-05150a7c68', '/brands', 'search', 'Cedar', '.brand_div, a.text-center.text-dark, .__brand-item, main a[href*="/brand/"], .container a[href*="/brand/"]', null],
-            ['FL-65dcbfd851', '/categories', 'search', 'العطور', '.brand_div', 'العطور'],
-            ['FL-2fda634765', '/vendors', 'shop_name', null, '.lk-shops__one', null],
+            ['FL-05150a7c68', '/brands', 'search', 'Cedar', '.lk-wall__plate', null],
+            ['FL-65dcbfd851', '/categories', 'search', 'العطور', '.lk-bay h2 a', 'العطور'],
+            ['FL-2fda634765', '/vendors', 'shop_name', null, '.lk-front', null],
         ]) {
             await open(page, address);
             const named = async () => [...new Set((await textOf(page, cards)).map((one) => one.split('\n')[0].trim()))];

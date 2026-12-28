@@ -9,6 +9,7 @@ use App\Services\Monitoring\Operations\MonitoringAlertRules;
 use App\Services\Monitoring\Operations\MonitoringConfiguration;
 use App\Services\Monitoring\Operations\MonitoringIncidents;
 use App\Services\Monitoring\Operations\MonitoringJournal;
+use App\Services\Monitoring\RulesInWords;
 use App\Services\Monitoring\Support\MonitoringStore;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
@@ -69,7 +70,7 @@ class MonitoringActionController extends BaseController
         if ($result['refused'] !== []) {
             // Named, not swallowed. A refused threshold that reported success would leave an
             // operator believing they had changed something they had not.
-            ToastMagic::error(translate('some_settings_were_refused') . ': ' . implode(', ', array_keys($result['refused'])));
+            ToastMagic::error(translate('some_settings_were_refused') . ': ' . implode(translate('list_comma'), array_map(RulesInWords::of(...), array_keys($result['refused']))));
         }
 
         if ($result['saved'] !== []) {

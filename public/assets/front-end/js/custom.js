@@ -881,20 +881,8 @@ function order_again(orderId) {
         }, 250);
     });
 
-    // Hover keeps its old behaviour: preview the suggestion in the input,
-    // restore what was typed on leave. Delegated, because the rows are
-    // re-rendered on every response.
-    $(document).on("mouseover", ".search-result-product", function () {
-        let input = $(this).closest(".search_form").find(".search-bar-input");
-        input.val($(this).data("product-name"));
-    });
-    $(document).on("mouseleave", ".search-result-product", function () {
-        let input = $(this).closest(".search_form").find(".search-bar-input");
-        input.val(input.data("given-value"));
-    });
-
     // Arrow keys walk the suggestions and write the highlighted name into the
-    // input, so Enter's native form submit searches for exactly what is lit.
+    // input; Enter opens the product that is lit, and searches when none is.
     // Escape puts the typed text back and closes the card.
     $(document).on("keydown", ".search-bar-input", function (event) {
         let input = $(this);
@@ -907,6 +895,11 @@ function order_again(orderId) {
             event.preventDefault();
             input.val(input.data("given-value"));
             card.hide();
+            return;
+        }
+        if (event.key === "Enter" && rows.filter(".is-active").length && card.is(":visible")) {
+            event.preventDefault();
+            window.location.assign(rows.filter(".is-active").attr("href"));
             return;
         }
         if (!rows.length || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) {
@@ -1370,7 +1363,7 @@ function checkoutFromCartList(button) {
                 });
                 // Most often it is the way of sending that was not chosen yet, and that stands further up.
                 const open = [...document.querySelectorAll(".lk-ways")].find((ways) => !ways.querySelector("[aria-pressed=true]"));
-                open?.scrollIntoView({ block: "center", behavior: "smooth" });
+                open?.scrollIntoView({ block: "center", behavior: window.lk?.still() ? "auto" : "smooth" });
                 open?.querySelector("button").focus({ preventScroll: true });
             } else {
                 location.href = response.redirect
@@ -2127,21 +2120,6 @@ function checkAddToCartValidity(formSelector = ".add-to-cart-details-form") {
         return true;
     }
     return false;
-}
-
-function updateFlashDealProgressBar() {
-    let getFlashDealsTime = $("#storage-flash-deals").data("value");
-    const current_time_stamp = new Date().getTime();
-    const start_date = new Date(getFlashDealsTime).getTime();
-    const countdownElement = document.querySelector(".cz-countdown");
-    try {
-        const getEndTime = countdownElement.data("countdown");
-        const endTime = new Date(getEndTime).getTime();
-        let time_progress =
-            ((current_time_stamp - start_date) / (endTime - start_date)) * 100;
-        const progress_bar = document.querySelector(".flash-deal-progress-bar");
-        progress_bar.style.width = time_progress + "%";
-    } catch (e) { }
 }
 
 $(".image-preview-before-upload").on("change", function () {

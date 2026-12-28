@@ -7,20 +7,20 @@
         "windows": [
             "order_successfully"
         ],
-        "tables": 1,
-        "old look": 28,
+        "old look": 23,
         "state": "composed",
         "composed": "The home of a shop that composed none: opening with a product and its price, lit deals, shelves, the arcade, shop fronts, two lists, plates and the banners of the panel in the parts every theme draws with",
         "keeps": "the badge of the auctions wears the signs and the sheets of that add-on, which is not in this repository, and is drawn only where it is"
     },
     "resources/themes/default/web-views/maintenance-mode.blade.php": {
         "name": "Web views: maintenance mode",
-        "kind": "page",
+        "kind": "answer",
         "forms": [
             "storefront.choose"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Night and a candle put out, the operator's words, the end in the reader's own time, call or write, and the storefronts that are open"
     },
     "resources/themes/default/web-views/pages/business_page.blade.php": {
         "name": "Pages: business page",
@@ -29,7 +29,7 @@
         "seen by": "a visitor",
         "old look": 0,
         "state": "composed",
-        "composed": "A title that carries the page, its picture or a drawing of the house, a measure worth reading and the contents beside a long text"
+        "composed": "A title that carries the page; its picture, or a colonnade of three niches with a thing of the house in the lit one; a measure worth reading, and the contents beside a long text"
     },
     "resources/themes/default/web-views/pages/contact-us.blade.php": {
         "name": "Contact us",

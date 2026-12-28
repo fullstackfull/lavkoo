@@ -4,6 +4,7 @@ namespace Tests\Feature\Catalogue;
 
 use App\Services\Search\ProductSearchService;
 use App\Services\Storefront\StorefrontCatalog;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -80,6 +81,10 @@ class EverySearchEntryIsNarrowedPerEndpointTest extends TestCase
         }
         // `Helpers::createDefaultShop()` runs on the way to a website answer and BUILDS the in-house shop when there is none, from
         // settings this world does not carry. The row is given here so the answer under test is the search and not that.
+        // A row of the website's answer carries a price.
+        DB::table('currencies')->insert(['id' => 1, 'name' => 'Riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => 1, 'status' => 1]);
+        DB::table('business_settings')->updateOrInsert(['type' => 'system_default_currency'], ['value' => '1']);
+        Cache::flush();
         DB::table('shops')->insert(['id' => 1, 'seller_id' => 0, 'author_type' => 'admin', 'name' => 'The in-house shop', 'slug' => 'the-in-house-shop']);
 
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);

@@ -1,4 +1,5 @@
-<x-k.entry :title="translate('Verify_OTP')" :heading="translate('Verify_OTP')" :lead="translate('provide_your_otp_and_proceed')" :line="translate('your_orders_products_and_payouts_in_one_place')">
+<x-k.entry :title="translate('Verify_OTP')" :heading="translate('Verify_OTP')" :lead="translate('provide_your_otp_and_proceed')" :line="translate('three_doors_and_you_are_back_in_your_shop')">
+    <x-slot:under>@include('vendor-views.auth.partials._three-doors', ['at' => 2])</x-slot:under>
     <form id="form-id" class="otp-form" action="{{route('vendor.auth.forgot-password.otp-verification')}}" method="post">
         @csrf
         <div class="k-entry__field js-form-message">

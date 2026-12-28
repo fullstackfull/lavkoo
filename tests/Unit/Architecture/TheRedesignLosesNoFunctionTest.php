@@ -21,6 +21,28 @@ use Tests\TestCase;
  */
 final class TheRedesignLosesNoFunctionTest extends TestCase
 {
+    private const A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT = 'the name is a real link to the same page now, which also opens in a new tab and without a script';
+
+    private const THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT = 'a decoration behind the heading that said nothing; the page begins with its own things';
+
+    private const A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM = 'no script read the mark; the button sends the form it stands in';
+
+    private const ONE_HEAD_FOR_THE_PAGES_OF_DOORS = 'products/partials/_doors-head writes the form and its field for departments, brands and shops, with the address and the name each page gives it; EveryPageOfDoorsIsSearchedAndOrderedTest reads them on the page';
+
+    private const WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW = 'the column of a wide screen and the sheet of a phone are one dialog, #lk-filter, opened by data-lk-open and shut by data-lk-shut, by Escape and beside it';
+
+    private const THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST = 'a hidden mark repeated what was chosen, and fell behind it; areas/browse.js reads and changes the address itself, so the way back and a copied link agree';
+
+    private const A_LIST_IS_ASKED_FOR_BY_GET = 'the form is sent by GET to the same address, so a list that was narrowed can be sent to somebody, and it works without a script';
+
+    private const WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE = 'the hidden fields are written by one line for each name the address carries, and none when it carries nothing';
+
+    private const THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY = 'the setting is still asked, together with whether there is any brand to name';
+
+    private const ONE_FORM_OF_THE_ORDER = 'the order of a list is one field with one drawing, on every screen';
+
+    private const ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT = 'the same two questions, asked once with the kind of the shop as a value, and once for the sign and for the button';
+
     private const ANSWERS_A_FEW_TIMES_A_MINUTE = 'the same address, name and guards; one place may ask it ten times a minute';
 
     private const ASKED_BY_POST = 'it changes data, and a GET does that for whoever opens the link; the same address, name and guards are asked by POST with the token of the page';
@@ -29,6 +51,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         . 'now, under the names of the reports beside it. The ledger does not keep whether a bonus was fixed or a share, so that choice became the payment method';
 
     private const A_DRAFT_NOBODY_COULD_OPEN = 'a drawing with invented figures that no controller ever returned; the report itself is the page of Modules/TaxModule under the same menu';
+
+    private const THE_MONITORING_IS_A_HOUSE_OF_ROOMS = 'no controller returned this page any more: the machine house (admin-views/monitoring) stands at its address, and its script read an answer the pulse has not given since';
+
+    private const THE_OLD_SCRIPT_OF_THE_MONITORING_WENT = 'the box still stands in the page; kohl/js/monitoring.js, which no page loaded any more, was the only script that asked for it';
 
     private const A_SAMPLE_LEFT_IN_THE_HELP = 'the help of the page ended with a sample of the design kit, a "New Slider" of dummy Latin text and two demonstration pictures';
 
@@ -75,6 +101,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_STRIP_IS_CHOSEN_ON_ITS_THREADS = 'The kind of event is chosen by a press on its thread and how it was by a press on its light: links that carry the time and the other choice, as the form did; what each thread counts in the time stands beside its name';
 
     private const A_RING_SAYS_WHAT_IS_KEPT = 'A state this shop does not write is drawn as a ring of an unknown metal and its own word, in one expression instead of two branches';
+
+    private const A_STATE_IS_NAMED_IN_ONE_EXPRESSION = 'Which word a kept state gets is decided in one expression at the head of the view instead of a branch at every place it stands; the line of the old drawing became the drawing of the page itself';
 
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
@@ -339,11 +367,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_MAP_NOBODY_OPENED = 'no button of the page opened this window and nothing drew the map in it';
 
+    private const ONE_RECEIPT_AT_EVERY_COUNTER = 'the till of a shop prints the receipt of the platform\'s till, which asks the same in its own words: the choice of a product, the tax, and the money of a sale at the counter';
+
     private const THE_INVOICE_ASKS_AT_ITS_HEAD = 'the paper asks the same once at its head, or in x-paper.party and x-paper.issuer, and prints every line it printed; .main-content was a width for the old sheet';
 
     private const THE_COUNTER_ASKS_ONCE = 'the part is drawn once, at the head of its template or by a part of the design system, and the same question is answered there: which goods, which kind, which price, whose book; the mark itself was read by no script';
 
-    private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
+    private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer, which the button of the page opens, and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
 
     private const ONLY_THIS_RECEIPT_IS_EMPTIED = 'the button asked and emptied in one press, every held sale with it; now it asks, and empties the receipt that lies on the counter';
 
@@ -400,6 +430,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_VAN_IS_ONE_DRAWING = 'how far a basket is from free delivery is drawn by partials/_way-to-free-delivery for the drawer and the page, which asks the same of $status';
 
+    private const THE_LABELS_STAND_OPEN = 'the saved addresses are labels that lie on the page and are pressed; they stood behind a button that opened a list';
+
+    private const SHIPPING_JS_HOLDS_THE_ACCOUNT = 'the tick and the two fields of an account from the order are held by shipping.js, where a script written into the page held them';
+
+    private const WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT = 'the wallet and the payment by hand are forms under their own plate and are sent by the button of the page, where each opened a window over it';
+
+    private const THE_REST_IS_PAID_IN_ONE_FILE = 'the ways to pay the rest of an order are drawn by one file for a looked-up order and for the customer\'s own (order/partials/_choose-payment-method-modal), which is told what is switched on; the field for the change has an id for each order, so that a button unfolds its own; a wallet that is too small says so in words instead of a hint that needs a pointer';
+
+    private const THE_ORDER_IS_PLACED_IN_ONE_FILE = 'the number of a placed order is copied by the shop\'s one copy button, and the window that says it closes by data-dismiss like every other; the same file says it to a guest, to a customer and as a page';
+
+    private const EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF = 'each way to pay asks for itself whether it is offered, with the same question; what asked for several at once only drew a heading or a frame around them';
+
     private const ASKED_TOGETHER_WITH_THE_COUPON = 'who is signed in is asked in one breath with whether a coupon was taken: the field stands for the one, the torn-in ticket for the other';
 
     private const THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING = 'the way between the pages of the shop read four settings and asked nothing of them; other-setup, which asks them, still reads them';
@@ -412,7 +454,63 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LINE_ABOUT_DECORATION_SPOKE_OF_ANOTHER_PAGE = 'a sentence about decorating the shop and adding a product stood over the payment cards by mistake; the menu leads to the new product';
 
+    private const THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE = 'the figure beside the chosen state counted the rows of the page that was open and not the requests of that state; the hints are drawn by the panel\'s own data-k-tip';
+
+    private const THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD = 'What the bubble beside the title said stands under the card, the way to change it is a button with words, and the label of the bank and of the branch each name their own field (both were called name).';
+
+    private const MY_CARD_FOLLOWS_WHAT_IS_WRITTEN = 'The picture is laid down in the shared field, which shows it on the card at once; what the bubbles said stands under the fields; the rules of the password are the teeth of its key, which says itself what is missing.';
+
+    private const THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS = 'The four pages the windows lead to are routes of this repository itself; whether a paper is missing decides at the head of the page if the window is lit, and the state of the last payout is written in words there.';
+
+    private const THE_NEW_PASSWORD_IS_SENT_ONCE = 'The button sent the form and a script sent it a second time; the second found the key already used and said so after the password was changed. The form goes out once.';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/file-exports/order-export.blade.php :: when $data[\'date_type\'] == \'custom_date\'' => 'the days stand at the head of the sheet for a span one chose oneself, as before; the facts at the top of the page ask it with ===',
+        'resources/views/file-exports/order-export.blade.php :: when $data[\'order_status\'] != \'all\'' => 'the one status a sheet was asked for stands at its head, as before; the facts at the top of the page ask it the other way round',
+        'resources/views/admin-views/monitoring/index.blade.php :: #monitoring-root' => self::THE_OLD_SCRIPT_OF_THE_MONITORING_WENT,
+        'resources/views/admin-views/monitoring/index.blade.php :: .mon-rail' => self::THE_OLD_SCRIPT_OF_THE_MONITORING_WENT,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === false' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === true' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled_detail\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled_source\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/inventory.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/inventory.blade.php :: when $type[\'known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/orders.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/payments.blade.php :: when !empty($gateways[\'test_active\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php :: .forget-password-form' => self::THE_NEW_PASSWORD_IS_SENT_ONCE,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'module\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'status\'] !== null' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $type[\'share_pct\'] !== null' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when ($status[\'share_pct\'] ?? 0) > 0' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: data-mon-chart' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: when $journey[\'expect_status\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: when $journey[\'last_status\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: data-mon-chart' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $backup[\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $check[\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $freshness[\'newest\'][\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: when in_array($status, [\'ok\', \'degraded\', \'failing\', \'unknown\', \'not_configured\', \'not_supported\'], true)' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when $f[\'recent_payout_status\']' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when $v[\'required_for_payout\'] && !in_array($v[\'status\'], [\'verified\', \'not_required\'])' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.payouts.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.seller-scorecard.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.seller-verification.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/profile/update-view.blade.php :: #general-div' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: #viewer' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: .confirm-password-error' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: .image-input' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: .password-error' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: data-image-id' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: data-placement' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: data-toggle' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/index.blade.php :: .edit-btn' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
+        'resources/views/vendor-views/profile/index.blade.php :: data-placement' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
+        'resources/views/vendor-views/profile/index.blade.php :: data-title' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
+        'resources/views/vendor-views/profile/index.blade.php :: data-toggle' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
+        'resources/views/vendor-views/profile/bank-info-update-view.blade.php :: #name' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
         'resources/views/admin-views/monitoring/sections/deployments.blade.php :: when $release[\'status_known\']' => self::A_RING_SAYS_WHAT_IS_KEPT,
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: field range' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: field type' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
@@ -424,6 +522,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: when $type[\'remedy\']' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: when $type[\'selected\']' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
         'resources/views/admin-views/monitoring/sections/incidents.blade.php :: when $detector[\'rules_enabled\'] === null' => self::HOW_MANY_BELLS_MAY_RING_IS_SAID_BESIDE_THE_BELLS,
+        'resources/themes/default/web-views/maintenance-mode.blade.php :: .title' => 'the words of the closed shop are the heading of the page that stands alone (x-lk.lone)',
         'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .confirm-password-error' => 'what is wrong is said beside the field by areas/forms.js',
         'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .doc-upload-wrapper' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
         'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .document-file-assets' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
@@ -474,14 +573,36 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: when auth(\'customer\')->check()' => self::ASKED_TOGETHER_WITH_THE_COUPON,
         'resources/themes/default/web-views/checkout/payment.blade.php :: when auth(\'customer\')->check()' => self::ASKED_TOGETHER_WITH_THE_COUPON,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: data-dismiss' => self::WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: data-target' => self::WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: opens #wallet_submit_button' => self::WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: when !$activeMinimumMethods' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: when $payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: when ($cashOnDeliveryBtnShow && $cash_on_delivery[\'status\']) || $digital_payment[\'status\'] == 1 || (auth(\'customer\')->check() && $wallet_status …' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: when ($cashOnDeliveryBtnShow && $cash_on_delivery[\'status\']) || (auth(\'customer\')->check() && $wallet_status == 1)' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: when ($digital_payment[\'status\'] == 1 && count($payment_gateways_list) > 0) || (isset($offline_payment) && $offline_payment[\'status\'] && count($…' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: when isset($offline_payment) && $offline_payment[\'status\']' => self::WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT,
         'resources/themes/default/web-views/checkout/payment.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
         'resources/themes/default/web-views/checkout/shipping.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
+        'resources/themes/default/web-views/checkout/shipping.blade.php :: #is_check_create_account' => self::SHIPPING_JS_HOLDS_THE_ACCOUNT,
+        'resources/themes/default/web-views/checkout/shipping.blade.php :: .is_check_create_account_password_group' => self::SHIPPING_JS_HOLDS_THE_ACCOUNT,
+        'resources/themes/default/web-views/home.blade.php :: .close-quick-view-modal' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
+        'resources/themes/default/web-views/home.blade.php :: .copy-order-id' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
+        'resources/themes/default/web-views/home.blade.php :: .order-id-text' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
+        'resources/themes/default/web-views/partials/_order-edit-pay-due-bill-modal.blade.php :: the whole page' => 'no page ever opened this window; what is still to pay on an order is paid in partials/_choose-payment-method-order-details and order/partials/_choose-payment-method-modal, to the same address',
+        'resources/themes/default/web-views/checkout/shipping.blade.php :: data-toggle' => self::THE_LABELS_STAND_OPEN,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-placement' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-title' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-toggle' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: when $cartItem?->product && $checkProductStatus' => self::THE_BASKET_IS_ONE_LIST,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: when $shipping_type != \'order_wise\'' => self::THE_BASKET_IS_ONE_LIST,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: when $free_delivery_status[\'amount_need\'] <= 0' => self::THE_VAN_IS_ONE_DRAWING,
+        'resources/views/vendor-views/withdraw/index.blade.php :: data-placement' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: data-title' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $activeStatus === \'all\' && $count > 0' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $activeStatus === \'approved\' && $count > 0' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $activeStatus === \'denied\' && $count > 0' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
+        'resources/views/vendor-views/withdraw/index.blade.php :: when $activeStatus === \'pending\' && $count > 0' => self::THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE,
         'resources/views/vendor-views/shop/payment-information.blade.php :: route vendor.products.add' => self::THE_LINE_ABOUT_DECORATION_SPOKE_OF_ANOTHER_PAGE,
         'resources/views/vendor-views/shop/payment-information.blade.php :: .dynamic_dropdown' => self::THE_CARD_CARRIES_ITS_KEYS,
         'resources/views/vendor-views/shop/payment-information.blade.php :: .dynamic_dropdown_btn' => self::THE_CARD_CARRIES_ITS_KEYS,
@@ -559,6 +680,17 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when $statusKey === \'order_is_on_the_way\' && $statusData[\'status\'] && !$trackOrderArray[\'is_digital_order\']' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when $statusKey === \'order_returned\'' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: when isset($order_details?->productAllStatus)' => self::WHAT_IT_WAS_BOUGHT_FOR,
+        'resources/themes/default/web-views/order/tracking.blade.php :: opens #bring_change_amount' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: data-placement' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: opens #bring_change_amount' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when getWebConfig(name: \'digital_payment\')[\'status\'] ?? false' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when getWebConfig(name: \'wallet_status\') == 1' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: data-placement' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: opens #bring_change_amount' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: when $payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: when getWebConfig(name: \'digital_payment\')[\'status\'] ?? false' => self::THE_REST_IS_PAID_IN_ONE_FILE,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: when getWebConfig(name: \'wallet_status\') == 1' => self::THE_REST_IS_PAID_IN_ONE_FILE,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: .product-qty' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: data-title' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order->edited_status == 1 && $order->edit_due_amount > 0 && $order?->latestEditHistory?->order_due_payment_method != "cash_on_delivery" &&…' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
@@ -713,6 +845,34 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/order/invoice.blade.php :: when $shipping->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/order/invoice.blade.php :: when isset($invoiceSettings[\'business_identity_status\']) && $invoiceSettings[\'business_identity_status\']' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/order/invoice.blade.php :: when isset($invoiceSettings[\'terms_and_condition\'])' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $billingAddress->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->edited_status == 1 && $order?->latestEditHistory?->order_return_payment_status == "returned"' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->offlinePayments' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->order_type != \'default_type\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->order_type == \'POS\' || $order->order_type == \'pos\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order->order_type == \'default_type\' && $order?->is_shipping_free != 1' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_due_payment_status == \'paid\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_return_payment_status == \'returned\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && $order?->latestEditHistory' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && ($order?->latestEditHistory?->order_due_payment_status == "paid" || $order?->latestEditHistory?->order_due_…' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $order[\'payment_method\'] == \'cash_on_delivery\' && $order[\'bring_change_amount\'] > 0' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when $shipping->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when isset($invoiceSettings[\'business_identity_status\']) && $invoiceSettings[\'business_identity_status\']' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/vendor-views/order/invoice.blade.php :: when isset($invoiceSettings[\'terms_and_condition\'])' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->edited_status == 1 && $order?->latestEditHistory?->order_return_payment_status == "returned"' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->offlinePayments' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->order_type != \'default_type\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->order_type == \'POS\' || $order->order_type == \'pos\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order->order_type == \'default_type\' && $order?->is_shipping_free != 1' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_due_payment_status == \'paid\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_return_payment_status == \'returned\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && $order?->latestEditHistory' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && ($order?->latestEditHistory?->order_due_payment_status == "paid" || $order?->latestEditHistory?->order_due_…' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when $order[\'payment_method\'] == \'cash_on_delivery\' && $order[\'bring_change_amount\'] > 0' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when isset($invoiceSettings[\'business_identity_status\']) && $invoiceSettings[\'business_identity_status\']' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/themes/default/web-views/order/invoice.blade.php :: when isset($invoiceSettings[\'terms_and_condition\'])' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/pos/order/order-details.blade.php :: #location_map_canvas' => self::THE_MAP_NOBODY_OPENED,
         'resources/views/admin-views/pos/order/order-details.blade.php :: .custom-select' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
         'resources/views/admin-views/pos/order/order-details.blade.php :: data-placeholder' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
@@ -793,6 +953,23 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pos/index.blade.php :: .search-with-icon' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/index.blade.php :: form POST {{route(\'admin.customer.add\') }}' => self::THE_WINDOW_NOBODY_OPENED,
         'resources/views/admin-views/pos/index.blade.php :: when !empty(request(\'filter_sort_by\')) || !empty(request(\'filter_product_types\')) || !empty(request(\'product_status\')) || !empty(request(\'filter…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: when ($detail->product->product_type ?? \'\') == \'physical\' && $detailVariationCount > 0' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/index.blade.php :: when ($systemTaxConfig[\'SystemTaxVat\'][\'is_active\'] ?? false) && !($systemTaxConfig[\'is_included\'] ?? false)' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/index.blade.php :: when getProductPriceByType(product: $product, type: \'discount\', result: \'value\') > 0' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: when in_array(strtolower($order->order_type ?? \'\'), [\'pos\'])' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/index.blade.php :: when request()->query(\'product_type\') && request()->query(\'product_type\') == \'digital\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: .alert--message' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: data-placement' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: data-toggle' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when !empty($selectedAuthorNames)' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when !empty($selectedPublisherNames)' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product->discount_type === \'percent\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product->product_type == \'digital\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product->product_type == \'physical\' && $product?->brand' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product->product_type === \'physical\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product[\'product_type\'] == \'digital\' && $product[\'digital_product_file_types\'] && count($product[\'digital_product_file_types\']) > 0 && $pr…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_search-product.blade.php :: .product-id' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: the whole page' => self::THE_WINDOW_NOBODY_OPENED,
         'resources/views/admin-views/pos/index.blade.php :: when $detail->product->product_type == \'physical\' && $detailVariationCount > 0' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/index.blade.php :: when $order->order_type == \'pos\' || $order->order_type == \'POS\'' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/index.blade.php :: when $product->product_type === \'physical\' && max(0, $product->current_stock) > 0' => self::THE_COUNTER_ASKS_ONCE,
@@ -808,6 +985,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product[\'product_type\'] == \'digital\' && $product[\'digital_product_file_types\'] && count($product[\'digital_product_file_types\']) > 0 && $pr…' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/partials/_search-product.blade.php :: .product-id' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/partials/modals/_print-invoice.blade.php :: the whole page' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/admin-views/pos/index.blade.php :: #offcanvasAddNewCustomer' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/vendor-views/pos/index.blade.php :: #offcanvasAddNewCustomer' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/vendor-views/pos/index.blade.php :: .offcanvasAddNewCustomer' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/vendor-views/pos/index.blade.php :: .action-clear-cart' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
+        'resources/views/vendor-views/pos/index.blade.php :: form GET {{ route(\'vendor.pos.clear-cart-ids\') }}' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
+        'resources/views/vendor-views/pos/index.blade.php :: .js-form-search' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: .nav--tab' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: .phone-input-with-country-picker' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: .search-with-icon' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: data-title' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: when !empty(request(\'filter_sort_by\')) || !empty(request(\'product_status\')) || !empty(request(\'filter_shop_ids\')) || !empty(request(\'filter_bran…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: when $product->product_type === \'physical\' && max(0, $product->current_stock) > 0' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_SWITCH_FOR_ALL_THE_SHEETS,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[cancellation_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[contact_us]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
@@ -1263,6 +1452,24 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/refund/details.blade.php :: when $refund' => self::ASKED_BEFORE_THE_PAGE,
         'resources/views/admin-views/refund/details.blade.php :: when is_null($refund->product)' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
         'resources/views/admin-views/refund/details.blade.php :: when $refundDetailsSummery[\'cashier_discount\'] != 0' => self::A_LINE_OF_THE_RECEIPT,
+        // The clearance of a shop, drawn as its window.
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .js-daterangepicker-time-only' => 'the two days and the two hours are chosen in fields of their own, and deals.js writes them into the one field each that the server reads',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .js-daterangepicker-times-sec' => 'the two days and the two hours are chosen in fields of their own, and deals.js writes them into the one field each that the server reads',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: when $clearanceConfig?->duration_start_date && $clearanceConfig?->duration_end_date' => 'TheLastPieces::writtenInItsForm() answers with an empty field while the sale has no days',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: when $clearanceConfig?->offer_active_range_start && $clearanceConfig?->offer_active_range_end' => 'TheLastPieces::writtenInItsForm() answers with an empty field while the sale has no hours',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .modal-product-shop' => 'every piece here is of the shop that reads the page, so the window does not name it',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: data-shop-name' => 'every piece here is of the shop that reads the page, so the window does not name it',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .product_id' => 'the page took the empty list of the chosen goods from the platform\'s deals; it now takes the shop\'s own, which the server also answers with',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .remove-selected-product' => 'the page took the empty list of the chosen goods from the platform\'s deals; it now takes the shop\'s own, which the server also answers with',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: field product_id[]' => 'the page took the empty list of the chosen goods from the platform\'s deals; it now takes the shop\'s own, which the server also answers with',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: data-placement' => 'the refusal of a discount larger than the price is written under the price instead of in a tooltip',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: when $clearanceProduct?->product->product_type != \'digital\'' => 'a digital product says that it is one where the others say how many are left',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: when $clearanceProduct?->product?->product_type !== \'digital\'' => 'the brand is read where the goods are chosen and in the window of the discount',
+        'resources/views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php :: .product-id' => self::THE_NUMBER_THAT_WAS_ALWAYS_ONE,
+        'resources/views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php :: data-id' => self::THE_NUMBER_THAT_WAS_ALWAYS_ONE,
         'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: #type-shop-name-text' => self::THE_SHOPS_STAND_IN_A_LINE,
         'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .close-icon' => self::THE_SHOPS_STAND_IN_A_LINE,
         'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .custom-select' => self::THE_SHOPS_STAND_IN_A_LINE,
@@ -1866,6 +2073,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: form GET {{ route(\'admin.blog.category.status-update\') }}' => self::ASKED_BY_POST,
         'resources/views/admin-views/coupon/add-new.blade.php :: form GET {{route(\'admin.coupon.status\',[$coupon[\'id\'],$coupon[\'status\']?0:1])}}' => self::ASKED_BY_POST,
         'resources/views/admin-views/system-setup/language/index.blade.php :: form GET {{ route(\'admin.system-setup.language.delete\', [$language[\'code\']]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/coupon/index.blade.php :: .js-example-responsive' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/coupon/index.blade.php :: data-toggle' => 'the hint beside the word "status" said that a coupon of the platform cannot be switched here; the ticket of such a coupon says it itself, in words',
+        'resources/views/vendor-views/coupon/index.blade.php :: when $platformCoupon[\'discount_type\'] == \'percentage\'' => 'CouponCountry::amountsOfEach() writes what a coupon takes off, a percentage as a percentage and an amount in the money of its own market',
+        'resources/views/vendor-views/coupon/partials/_filter-offcanvas.blade.php :: the whole page' => 'no page included this drawer and no controller read what it asked for',
+        'resources/views/vendor-views/coupon/quick-view.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/coupon/update-view.blade.php :: .js-example-responsive' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/vendor-views/coupon/index.blade.php :: form GET {{ route(\'vendor.coupon.update-status\',[$coupon[\'id\'],$coupon->status?0:1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/product/view.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/reviews/index.blade.php :: .js-form-search' => self::ONLY_AN_OLD_LOOK,
@@ -1898,6 +2111,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vat-tax/vendor-vat-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vat-tax/vendor-vat-report/list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vat-tax/vat-tax-list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/telemetry/monitoring.blade.php :: the whole page' => self::THE_MONITORING_IS_A_HOUSE_OF_ROOMS,
+        'resources/views/layouts/back-end/partials/_header.blade.php :: the whole page' => 'An empty file of the first commit that no page named.',
         'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .myOffcanvasSwiper' => self::A_SAMPLE_LEFT_IN_THE_HELP,
@@ -2399,6 +2614,108 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: field publish_date' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_sub_title' => 'BlogController reads the same setting and hands it to the page',
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_title' => 'BlogController reads the same setting and hands it to the page',
+        // Finding: lists, departments, brands, offers and shops.
+        'resources/themes/default/web-views/partials/_category-list-ajax.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/partials/_category-list-ajax.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/brands.blade.php :: data-bg-img' => self::THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT,
+        'resources/themes/default/web-views/products/brands.blade.php :: data-name' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/products/brands.blade.php :: field search' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/products/brands.blade.php :: form GET {{ route(\'brands\') }}' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/products/categories.blade.php :: data-bg-img' => self::THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT,
+        'resources/themes/default/web-views/products/categories.blade.php :: data-name' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/products/categories.blade.php :: field search' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/products/categories.blade.php :: form GET {{ route(\'categories\') }}' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: #search-form' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-dismiss' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-from' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-message' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-name' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-page' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-product-type' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-url' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: field flash_deals_id' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: field offer_type' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: form POST {{ url()->current() }}' => self::A_LIST_IS_ASKED_FOR_BY_GET,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: when $web_config[\'brand_setting\']' => self::THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: when isset($iconType) && $iconType == \'sorting\'' => self::ONE_FORM_OF_THE_ORDER,
+        'resources/themes/default/web-views/products/view.blade.php :: #search-form' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/products/view.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/products/view.blade.php :: .category-header' => 'the head of a department is .lk-dept: its name, its photograph and what stands under it',
+        'resources/themes/default/web-views/products/view.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/view.blade.php :: data-dismiss' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/products/view.blade.php :: data-from' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/products/view.blade.php :: data-message' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-name' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-page' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-product-type' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: data-url' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/products/view.blade.php :: field offer_type' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/products/view.blade.php :: form POST {{ url()->current() }}' => self::A_LIST_IS_ASKED_FOR_BY_GET,
+        'resources/themes/default/web-views/products/view.blade.php :: when $web_config[\'brand_setting\']' => self::THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/web-views/products/view.blade.php :: when isset($iconType) && $iconType == \'sorting\'' => self::ONE_FORM_OF_THE_ORDER,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: data-bg-img' => self::THE_NAME_OF_THE_PAGE_NEEDS_NO_PICTURE_BEHIND_IT,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: data-dismiss' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: data-name' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: field filter' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: field shop_name' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: form GET {{ route(\'vendors\') }}' => self::ONE_HEAD_FOR_THE_PAGES_OF_DOORS,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: when $web_config[\'brand_setting\']' => self::THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: when checkVendorAbility(type: $vendorItemType, status: \'temporary_close\', vendor: $vendorItem)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/sellers.blade.php :: when checkVendorAbility(type: $vendorItemType, status: \'vacation_status\', vendor: $vendorItem)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: #search-form' => self::A_FIELD_ONE_SEARCHES_WITH_IS_SENT_BY_ITS_FORM,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: .get-view-by-onclick' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: address /' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-dismiss' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-from' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-link' => self::A_NAME_IS_A_LINK_AND_NOT_A_SCRIPT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-message' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-name' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-page' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-product-type' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-target' => 'the message to a shop is the window #lk-shop-message, opened by data-lk-open',
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-toggle' => 'the message to a shop is the window #lk-shop-message, opened by data-lk-open',
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-url' => self::THE_ADDRESS_SAYS_WHAT_IS_CHOSEN_IN_A_LIST,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: field brand_id' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: field category_id' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: field offer_type' => self::WHAT_THE_ADDRESS_SAID_IS_KEPT_BY_ONE_LINE,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: form POST {{ url()->current() }}' => self::A_LIST_IS_ASKED_FOR_BY_GET,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: form POST {{route(\'messages\')}}' => 'the form stands in the window #lk-shop-message under the same address, #shop-view-chat-form with message and vendor_id',
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: opens #exampleModal' => 'the message to a shop is the window #lk-shop-message, opened by data-lk-open',
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when $web_config[\'brand_setting\']' => self::THE_SAME_SETTING_AND_WHETHER_THERE_IS_ANY,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when checkVendorAbility(type: \'inhouse\', status: \'temporary_close\', vendor: $shopInfoArray)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when checkVendorAbility(type: \'inhouse\', status: \'vacation_status\', vendor: $shopInfoArray)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when checkVendorAbility(type: \'vendor\', status: \'temporary_close\', vendor: $shopInfoArray)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when checkVendorAbility(type: \'vendor\', status: \'vacation_status\', vendor: $shopInfoArray)' => self::ONE_QUESTION_WHETHER_A_SHOP_IS_SHUT,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when isset($iconType) && $iconType == \'sorting\'' => self::ONE_FORM_OF_THE_ORDER,
+        'resources/themes/default/web-views/users-profile/account-address-edit.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-address.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-restock-requests.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-tickets.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/account-wishlist.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/coupons.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/inbox/index.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/refer-earn.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/refund-request.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/submit-delivery-man-review.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/submit-review.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/ticket-view.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/user-account.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/user-loyalty.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
+        'resources/themes/default/web-views/users-profile/user-wallet.blade.php :: #shop-sidebar' => self::WHAT_NARROWS_A_LIST_IS_ONE_NATIVE_WINDOW,
     ];
 
     /**
@@ -2531,26 +2848,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/seller-views/products/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
     ];
 
-    // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
-    private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
-
-    // One page's own script named each of these, and the page is drawn anew without it: on every other page they have only ever been a look.
-    private const CLASSES_NO_SCRIPT_NAMES_ANY_LONGER = ['.generate_btn_wrapper', '.upload-file__input'];
-
-    public function test_no_page_loses_a_control(): void
-    {
-        $now = PageInventory::of(root: base_path());
-        $lost = array_values(array_filter(
-            PageInventory::lost(before: FeaturePreservation::pagesBefore(), now: $now),
-            static fn (string $line): bool => !self::isTakenOver(line: $line, now: $now),
-        ));
-
-        $gone = [...array_keys(self::GONE_ON_PURPOSE), ...self::marksOfTheOldDrawings()];
-
-        $this->assertSame([], array_values(array_diff($lost, $gone)), 'a page can do less than before the redesign');
-        $this->assertSame([], array_values(array_diff($gone, $lost)), 'declared as gone and still there; take it off the list');
-    }
-
     /**
      * The rooms of the account, drawn anew. What every one of them lost is one thing: the list of rooms used to carry the deleting of the account with it, and that stands
      * in the profile now, in a window of its own (`route account-delete`, `data-message`, `data-route`). The other marks opened and closed windows of the library of the old
@@ -2582,6 +2879,26 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => ['#filterCloseBtn', '.icon-absolute-on-right', '.transaction-filter_dropdown', 'data-dismiss', 'data-message', 'data-route', 'data-target', 'data-toggle', 'form GET {{ route(\'loyalty\') }}', 'opens #convertToCurrency', 'route account-delete', 'when $walletStatus == 1 && $loyaltyPointStatus == 1'],
         'resources/themes/default/web-views/users-profile/user-wallet.blade.php' => ['#filterCloseBtn', '.icon-absolute-on-right', '.transaction-filter_dropdown', 'data-dismiss', 'data-message', 'data-placement', 'data-route', 'data-target', 'data-toggle', 'form GET {{ route(\'wallet\') }}', 'opens #addFundToWallet', 'route account-delete', 'when !$addFundsToWalletStatus || count($addFundBonusList) <= 0', 'when $bonus->bonus_type == \'percentage\'', 'when $item[\'transaction_type\'] == \'add_fund\'', 'when $item[\'transaction_type\'] == \'add_fund_by_admin\'', 'when $item[\'transaction_type\'] == \'loyalty_point\'', 'when $item[\'transaction_type\'] == \'order_place\'', 'when request()->has(\'type\')'],
     ];
+
+    // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
+    private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
+
+    // One page's own script named each of these, and the page is drawn anew without it: on every other page they have only ever been a look.
+    private const CLASSES_NO_SCRIPT_NAMES_ANY_LONGER = ['.generate_btn_wrapper', '.upload-file__input'];
+
+    public function test_no_page_loses_a_control(): void
+    {
+        $now = PageInventory::of(root: base_path());
+        $lost = array_values(array_filter(
+            PageInventory::lost(before: FeaturePreservation::pagesBefore(), now: $now),
+            static fn (string $line): bool => !self::isTakenOver(line: $line, now: $now),
+        ));
+
+        $gone = [...array_keys(self::GONE_ON_PURPOSE), ...self::marksOfTheOldDrawings()];
+
+        $this->assertSame([], array_values(array_diff($lost, $gone)), 'a page can do less than before the redesign');
+        $this->assertSame([], array_values(array_diff($gone, $lost)), 'declared as gone and still there; take it off the list');
+    }
 
     /** @return list<string> */
     private static function marksOfTheOldDrawings(): array

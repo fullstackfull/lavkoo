@@ -3,9 +3,9 @@
     use App\Services\Storefront\StorefrontCatalog;
     $verificationBy = getWebConfig('vendor_forgot_password_method') ?? 'phone';
 @endphp
-<x-k.entry :title="translate('forgot_password')" :heading="translate('reset_password')" :line="translate('your_orders_products_and_payouts_in_one_place')">
+<x-k.entry :title="translate('forgot_password')" :heading="translate('reset_password')" :line="translate('three_doors_and_you_are_back_in_your_shop')">
+    <x-slot:under>@include('vendor-views.auth.partials._three-doors', ['at' => 1])</x-slot:under>
     <x-slot:styles>
-        <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/vendor/icon-set/style.css') }}">
         <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/plugins/intl-tel-input/css/intlTelInput.css') }}">
         <style>
             .iti__flag, .iti-flag { background-image: url('{{ dynamicAsset(path: "public/assets/backend/libs/intl-tel-input/img/flags.png") }}') !important; }
@@ -68,7 +68,7 @@
                 <span id="vendor-email" data-email="{{ DemoConstant::VENDOR['email'] }}">{{ translate('email') }} : {{ DemoConstant::VENDOR['email'] }}</span>
                 <span id="vendor-password" data-password="{{ DemoConstant::VENDOR['password'] }}">{{ translate('password') }} : {{ DemoConstant::VENDOR['password'] }}</span>
             </div>
-            <button type="button" id="copyLoginInfo" aria-label="{{ translate('copy') }}"><i class="tio-copy" aria-hidden="true"></i></button>
+            <button type="button" id="copyLoginInfo" aria-label="{{ translate('copy') }}"><x-k.icon name="copy" :size="18" /></button>
         </div>
     @endif
 

@@ -23,12 +23,12 @@
         @if ($permission['db_file_write_perm'])
             <li class="is-good"><i><x-k.icon name="check" :size="15" /></i><b>{{ $say('the_settings_file_can_be_written') }} <code dir="ltr">.env</code></b></li>
         @else
-            <li class="is-missing"><i><x-k.icon name="close" :size="15" /></i><b>{{ $say('the_settings_file_can_be_written') }} <code dir="ltr">.env</code></b><span>{{ $say('let_the_server_write_this_file_then_look_again') }}</span></li>
+            <li class="is-missing"><i><x-k.icon name="close" :size="15" /></i><b>{{ $say('the_settings_file_cannot_be_written') }} <code dir="ltr">.env</code></b><span>{{ $say('let_the_server_write_this_file_then_look_again') }}</span></li>
         @endif
         @if ($permission['routes_file_write_perm'])
             <li class="is-good"><i><x-k.icon name="check" :size="15" /></i><b>{{ $say('the_file_of_the_addresses_can_be_written') }} <code dir="ltr">RouteServiceProvider.php</code></b></li>
         @else
-            <li class="is-missing"><i><x-k.icon name="close" :size="15" /></i><b>{{ $say('the_file_of_the_addresses_can_be_written') }} <code dir="ltr">RouteServiceProvider.php</code></b><span>{{ $say('let_the_server_write_this_file_then_look_again') }}</span></li>
+            <li class="is-missing"><i><x-k.icon name="close" :size="15" /></i><b>{{ $say('the_file_of_the_addresses_cannot_be_written') }} <code dir="ltr">RouteServiceProvider.php</code></b><span>{{ $say('let_the_server_write_this_file_then_look_again') }}</span></li>
         @endif
     </ul>
 

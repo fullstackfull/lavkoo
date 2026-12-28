@@ -41,6 +41,7 @@ class StandingDiscountAgreementRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['agree.accepted' => translate('tick_the_box_to_agree')];
+        return ['agree.accepted' => translate('tick_the_box_to_agree')]
+            + array_fill_keys(['until.after_or_equal', 'until.before_or_equal'], translate('choose_a_day_from_today_until_a_year_from_now'));
     }
 }

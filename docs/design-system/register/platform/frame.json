@@ -121,12 +121,6 @@
         "state": "apart",
         "why": "An empty file; no page names it."
     },
-    "resources/views/layouts/back-end/partials/_header.blade.php": {
-        "name": "Header",
-        "kind": "frame",
-        "old look": 0,
-        "state": "waits"
-    },
     "resources/views/layouts/blank.blade.php": {
         "name": "Blank",
         "kind": "frame",
