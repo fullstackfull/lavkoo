@@ -20,7 +20,7 @@
             <div class="w-0">
                 <h6>{{ translate('warning').'!'}}</h6>
                 <span class="warning-message">
-                    {{translate('though_it_is_a_demo_site').'.'.translate('_our_system_automatically_reset_after_one_hour_&_that_why_you_logged_out').'.'}}
+                    {{translate('though_it_is_a_demo_site') . '. ' . translate('_our_system_automatically_reset_after_one_hour_&_that_why_you_logged_out').'.'}}
                 </span>
             </div>
             <button type="button" class="close position-relative p-0" data-dismiss="alert" aria-label="{{ translate('Close') }}">
