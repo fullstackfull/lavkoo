@@ -5452,4 +5452,8 @@ return [
 	'in_what_area' => 'किस क्षेत्र में',
 	'nothing_like_this_is_written_down' => 'ऐसा कुछ दर्ज नहीं',
 	'asker_scope' => 'पूछने वाले का दायरा',
+	'choose_a_day' => 'दिन चुनें',
+	'discounts' => 'छूट',
+	'who_takes_a_part' => 'किसे हिस्सा मिलता है',
+	'referral' => 'रेफ़रल',
 ];

@@ -13796,4 +13796,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'in_what_area' => 'في أي مجال',
 	'nothing_like_this_is_written_down' => 'لا شيء مسجَّل بهذا الوصف',
 	'asker_scope' => 'نطاق من سأل',
+	'choose_a_day' => 'اختر اليوم',
+	'discounts' => 'الخصومات',
+	'who_takes_a_part' => 'من يأخذ حصة',
+	'referral' => 'الدعوة',
 ];

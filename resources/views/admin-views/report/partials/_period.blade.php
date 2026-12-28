@@ -13,8 +13,8 @@
         @endforeach
     </select>
     <div class="k-when__days" @if ($date_type != 'custom_date') hidden @endif>
-        <span id="from_div"><input type="date" class="k-pick" name="from" value="{{ $from }}" id="from_date" aria-label="{{ translate('Start_Date') }}" @required($date_type == 'custom_date')></span>
-        <span id="to_div"><input type="date" class="k-pick" value="{{ $to }}" name="to" id="to_date" aria-label="{{ translate('End_Date') }}" @required($date_type == 'custom_date')></span>
+        <label class="k-day" id="from_div"><span>{{ translate('from') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="from" value="{{ $from }}" id="from_date" aria-label="{{ translate('Start_Date') }}" @required($date_type == 'custom_date')></label>
+        <label class="k-day" id="to_div"><span>{{ translate('to') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" value="{{ $to }}" name="to" id="to_date" aria-label="{{ translate('End_Date') }}" @required($date_type == 'custom_date')></label>
         <button type="submit" class="k-btn k-btn--primary filter-btn">{{ translate('filter') }}</button>
     </div>
 </div>

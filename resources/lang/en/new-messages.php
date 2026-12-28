@@ -16378,4 +16378,8 @@ return [
 	'nothing_like_this_is_written_down' => 'Nothing like this is written down',
 	'asker_scope' => 'What the asker may see',
 	'IBAN' => 'IBAN',
+	'choose_a_day' => 'Choose the day',
+	'discounts' => 'Discounts',
+	'who_takes_a_part' => 'Who takes a part',
+	'referral' => 'Referral',
 ];
