@@ -18,6 +18,8 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use App\Traits\PaginatorTrait;
 use App\Services\CustomerAccountDeletionService;
+use App\Services\Customer\CustomerAtAGlance;
+use App\Services\Customer\CustomersByTheirOrders;
 use App\Services\CustomerService;
 use Illuminate\Http\JsonResponse;
 use App\Traits\EmailTemplateTrait;
@@ -93,6 +95,7 @@ class CustomerController extends BaseController
             'is_active' => $request['is_active'] ?? null,
             'order_date' => $request['order_date'],
             'sort_by' => $request['sort_by'] ?? null,
+            'buys' => $this->scalarOrNull($request->get('buys')),
             'avoid_walking_customer' => 1,
         ];
         $takeItem = $this->scalarOrNull($request->get('choose_first'));
@@ -123,10 +126,28 @@ class CustomerController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault(),
             appends: $request->all(),
         );
-        $totalCustomers = $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total();
+        $howManyBuy = CustomersByTheirOrders::count();
+
         return view('admin-views.customer.list', [
             'customers' => $customers,
-            'totalCustomers' => $totalCustomers,
+            'totalCustomers' => $howManyBuy['all'],
+            'howManyBuy' => $howManyBuy,
+        ]);
+    }
+
+    /** The customer as they are read beside their list. */
+    public function getQuickView(string|int $id, CustomerAtAGlance $glance): JsonResponse
+    {
+        $customer = $this->customerRepo->getFirstWhere(params: ['id' => $id], relations: CustomerAtAGlance::RELATIONS);
+        abort_if(boolean: is_null($customer), code: 404);
+
+        $name = trim($customer['f_name'] . ' ' . $customer['l_name']);
+
+        return response()->json([
+            'title' => $name,
+            'name' => $name,
+            'href' => route('admin.customer.view', ['user_id' => $customer['id']]),
+            'view' => view('admin-views.customer.partials._glance', $glance->of(customer: $customer))->render(),
         ]);
     }
 
@@ -397,6 +418,7 @@ class CustomerController extends BaseController
             // read, which is what this export wants -- it has nowhere to put a refusal.
             'order_date' => $request['order_date'],
             'sort_by' => $request['sort_by'] ?? null,
+            'buys' => $this->scalarOrNull($request->get('buys')),
             'avoid_walking_customer' => 1,
         ];
         $takeItem = $this->scalarOrNull($request->get('choose_first'));

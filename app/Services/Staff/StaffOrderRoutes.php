@@ -247,6 +247,7 @@ final class StaffOrderRoutes
         CustomerController::class => [
             'index' => ['list:orders'],
             'getView' => ['list:orders', 'list:refunds'],
+            'getQuickView' => ['list:orders', 'list:refunds'],
             'exportOrderList' => ['list:orders'],
             'updateStatus' => ['none'],
             'bulkUpdateStatus' => ['none'],

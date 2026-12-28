@@ -1,0 +1,81 @@
+// The customers: who they are, what they hold and what they are written to.
+@import "../mixins";
+
+// ---- a face: an arch, with the picture in it or the first letters of the name
+.k-face.k-avatar { flex: none; display: inline-grid; place-items: center; width: 38px; height: 44px; border: 0; border-radius: 19px 19px 9px 9px; background: var(--p-fill-2); color: var(--p-text-2); font-size: 13px; font-weight: 700; letter-spacing: 0; overflow: hidden; img { width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--p-photo)); } }
+
+// ---- the garden: forty-four plants stand for everybody, and each group of them is a filter of the list
+.k-garden__seeds { position: absolute; }
+.k-garden__lead { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: -10px 0 0; font-size: 14px; color: var(--p-text-2); b { font-weight: 700; color: var(--p-text); } }
+.k-garden { display: flex; margin: 8px 0 26px; }
+.k-garden__bed { flex: var(--k-share) 1 158px; min-width: 0; display: grid; grid-template-rows: 104px auto; color: var(--p-text-2); text-decoration: none; }
+.k-garden__plants { position: relative; display: flex; align-items: flex-end; justify-content: space-evenly; padding: 0 10px; overflow: hidden; border-bottom: 2px solid var(--p-shade); background: radial-gradient(60% 100% at 50% 100%, var(--k-light, transparent), transparent 78%); transition: background-color var(--p-base); svg { flex: 0 1 28px; min-width: 0; height: 84px; overflow: visible; fill: color-mix(in srgb, var(--k-plant) 26%, transparent); stroke: var(--k-plant); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 100%; transform: scale(var(--k-tall, 1)); &:nth-child(3n + 1) { --k-tall: .86; } &:nth-child(4n + 3) { --k-tall: 1.1; } &:nth-child(5n + 2) { --k-tall: .95; } } }
+.k-garden :is(.is-stem) { fill: none; }
+symbol#k-plant-again .is-petal { fill: var(--p-rose); fill-opacity: .55; stroke: var(--p-fall-lo); }
+symbol#k-plant-again .is-heart { fill: var(--p-sand); stroke: none; }
+.k-garden__bed.is-never { --k-plant: var(--p-shade); }
+.k-garden__bed.is-once { --k-plant: var(--p-em); }
+.k-garden__bed.is-again { --k-plant: var(--p-em-hi); }
+.k-garden__bed.is-quiet { --k-plant: var(--p-before); }
+.k-garden__said { display: grid; align-content: start; gap: 2px; padding: 12px 14px 12px 10px; font-size: 14px; font-weight: 600; line-height: 1.4; > b { font-size: 30px; font-weight: 250; line-height: 1.1; letter-spacing: -.04em; justify-self: start; color: var(--p-text); } }
+.k-garden__bed:is(:hover, :focus-visible) { --k-light: var(--p-pane-lamp); color: var(--p-text); .k-garden__said > span { text-decoration: underline; text-underline-offset: 4px; } }
+.k-garden__bed:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 14px; }
+.k-garden[data-k-asked] .k-garden__bed:not([aria-current], :hover) .k-garden__plants svg { opacity: .32; }
+.k-garden__bed[aria-current] { --k-light: var(--p-pane-lamp); color: var(--p-text); .k-garden__plants { border-color: var(--p-sand); } .k-garden__said > b { font-weight: 600; } }
+.k-garden__note { margin: -14px 0 22px; font-size: 13px; color: var(--p-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .k-garden__plants svg { animation: k-grows .8s calc(var(--k-i) * 24ms) var(--p-spring) backwards; }
+  .k-garden__bed:hover .k-garden__plants svg { animation: k-sways 1.5s calc(var(--k-i) * 45ms) ease-in-out; }
+}
+@keyframes k-grows { from { transform: scale(.7, 0); opacity: 0; } }
+@keyframes k-sways { 30% { transform: scale(var(--k-tall, 1)) rotate(5deg); } 65% { transform: scale(var(--k-tall, 1)) rotate(-3deg); } }
+@media (max-width: 767px) {
+  .k-garden { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+  .k-garden__bed { grid-template-rows: 88px auto; }
+  .k-garden__plants { padding: 0 6px; align-content: flex-start; justify-content: flex-start; flex-wrap: wrap; svg { flex: 0 0 25px; height: 86px; } }
+}
+
+// ---- half a year as a line, with a dot where each order was placed; it ends today
+.k-beats { position: relative; display: block; width: 100%; min-width: 96px; height: 14px; background: linear-gradient(var(--p-line-strong), var(--p-line-strong)) 0 50% / 100% 1.5px no-repeat; i { position: absolute; top: 50%; inset-inline-start: calc(var(--k-at) * (100% - 10px) / 100); width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--p-em); box-shadow: 0 0 0 1.5px var(--p-canvas); &.is-left { background: var(--p-canvas); box-shadow: inset 0 0 0 1.5px var(--p-fall-lo); } } &.is-still { background: radial-gradient(circle, var(--p-shade-lo) 1px, transparent 1.4px) 0 50% / 8px 3px repeat-x; } }
+
+// ---- the list
+.k-clients {
+  tbody td { height: 66px; }
+  .k-cell--beats { width: 22%; min-width: 150px; padding-inline-end: 26px; .k-table__under { margin-top: 1px; } }
+  .k-cell--grows { width: 36%; }
+  .k-table__num { width: 1%; white-space: nowrap; }
+  .k-cell--spent { min-width: 148px; > .k-num { display: block; line-height: 1.5; } }
+  .k-cell--switch { width: 1%; white-space: nowrap; }
+  .k-cell--do { width: 1%; }
+  .is-blocked { .k-face { background: repeating-linear-gradient(-45deg, var(--p-line-strong) 0 1.6px, transparent 1.6px 5px); } .k-table__key { color: var(--p-muted) !important; text-decoration: line-through; text-decoration-thickness: 1px; } }
+}
+.k-clients__who { display: flex; align-items: center; gap: 12px; > span:last-child { flex: 1; min-width: 0; display: grid; justify-items: start; } .k-table__under { display: flex; gap: 12px; max-width: 100%; } }
+.k-clients__told { font-size: 13px; }
+@container k-rows (max-width: 820px) { .k-clients .k-cell--spent { display: none; } }
+@container k-rows (max-width: 599px) {
+  .k-clients.k-clients tbody {
+    tr { grid-template-areas: "pick who switch" "pick beats beats" "pick many do" "pick spent do"; row-gap: 10px; }
+    td { height: auto; }
+    .k-cell--pick { grid-area: pick; }
+    .k-cell--grows { grid-area: who; }
+    .k-cell--switch { grid-area: switch; }
+    .k-cell--beats { grid-area: beats; display: block; text-align: start; &::before { display: none; } }
+    .k-table__num { grid-area: many; justify-content: flex-start; }
+    .k-cell--spent { grid-area: spent; display: flex; &.is-nothing { display: none; } }
+    .k-cell--do { grid-area: do; align-self: end; }
+  }
+}
+.k-clients.is-bare { display: none; }
+
+// ---- one customer beside the list
+.k-person { display: flex; align-items: center; gap: 14px; .k-face { width: 60px; height: 70px; border-radius: 30px 30px 12px 12px; font-size: 19px; } }
+.k-person__said { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.k-person__reach { display: flex; gap: 6px; }
+.k-person__beat { display: flex; justify-content: space-between; gap: 14px; margin: 0; font-size: 13px; color: var(--p-muted); }
+.k-person__spent { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 6px 0 0; dt { font-size: 13px; font-weight: 500; color: var(--p-muted); } dd { display: grid; margin: 0; font-size: 24px; font-weight: 300; line-height: 1.35; letter-spacing: -.03em; color: var(--p-text); } }
+.k-person__orders { display: grid; margin: 0; padding: 0; list-style: none; li { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 50px; margin: 0; font-size: 14px; font-weight: 600; color: var(--p-text); + li { border-top: 1px solid var(--p-line); } } }
+.k-person__order { display: grid; line-height: 1.35; a, b { font-weight: 700; color: var(--p-text); } a:hover { color: var(--p-link); } small { font-size: 13px; font-weight: 500; color: var(--p-muted); } }
+
+// ---- the drawer of a filter: its questions in groups, its buttons at the foot
+.k-own-filter { display: flex; flex-direction: column; height: 100%; min-height: 0; margin: 0; .offcanvas-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 34px; } .offcanvas-header { justify-content: space-between; } .offcanvas-footer { display: flex; gap: 10px; > .k-btn { flex: 1; justify-content: center; min-height: 44px; border-radius: 22px; } } }
+.k-own-filter__part { display: grid; gap: 18px; .k-field { margin: 0; } }
