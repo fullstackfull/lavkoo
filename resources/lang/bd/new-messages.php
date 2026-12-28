@@ -8465,4 +8465,5 @@ return [
 	'Manual_Message' => 'ম্যানুয়াল বার্তা',
 	'open_the_story' => 'গল্পটি খুলুন',
 	'scan_it_with_the_camera_of_the_phone' => 'ফোনের ক্যামেরা কোডের দিকে ধরুন',
+	'a_switch_shows_what_it_will_do_before_it_is_answered' => 'উত্তর দেওয়ার আগে সুইচ দেখায় কী হবে',
 ];

@@ -15632,4 +15632,5 @@ return [
 	'Manual_Message' => 'Mensaje manual',
 	'open_the_story' => 'Abrir la historia',
 	'scan_it_with_the_camera_of_the_phone' => 'Apunta la cámara del teléfono al código',
+	'a_switch_shows_what_it_will_do_before_it_is_answered' => 'El interruptor muestra lo que hará antes de que respondas',
 ];

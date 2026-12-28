@@ -16694,4 +16694,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'between_the_markets' => 'بين الأسواق',
 	'open_the_story' => 'افتح القصة',
 	'scan_it_with_the_camera_of_the_phone' => 'وجّه كاميرا الهاتف إلى الرمز',
+	'a_switch_shows_what_it_will_do_before_it_is_answered' => 'المفتاح يُريك ما سيفعله قبل أن تجيب',
 ];

@@ -8317,4 +8317,5 @@ return [
 	'Manual_Message' => 'मैन्युअल संदेश',
 	'open_the_story' => 'कहानी खोलें',
 	'scan_it_with_the_camera_of_the_phone' => 'फ़ोन का कैमरा कोड की ओर करें',
+	'a_switch_shows_what_it_will_do_before_it_is_answered' => 'जवाब देने से पहले स्विच दिखाता है कि क्या होगा',
 ];

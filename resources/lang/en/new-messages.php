@@ -19222,4 +19222,5 @@ return [
 	'between_the_markets' => 'Between the markets',
 	'open_the_story' => 'Open the story',
 	'scan_it_with_the_camera_of_the_phone' => 'Point your phone\'s camera at the code',
+	'a_switch_shows_what_it_will_do_before_it_is_answered' => 'A switch shows what it will do before you answer',
 ];
