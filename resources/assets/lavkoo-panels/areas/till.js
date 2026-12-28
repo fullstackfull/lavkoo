@@ -7,6 +7,10 @@
     const { isStill, create, turn, onStart } = panels;
     const EASE = 'cubic-bezier(.22, 1, .36, 1)';
 
+    // The counter of a shop and that of the platform are one till: only the names of their addresses differ, and the way their windows are told to close.
+    const addressOf = (name) => (document.getElementById(`route-vendor-${name}`) || document.getElementById(`route-admin-${name}`)).dataset.url;
+    const putAway = (dialog) => window.jQuery(dialog).modal('hide');
+
     /** Tells `act` when a part of the page was written anew by the answer of the server. */
     const whenWritten = (part, act) => part && new MutationObserver(act).observe(part, { childList: true });
 
@@ -63,7 +67,7 @@
             edge();
             taken();
             move();
-            if (isPutDown) window.bootstrap.Modal.getInstance(inTheHand)?.hide();
+            if (isPutDown) putAway(inTheHand);
             isPutDown = false;
         });
         money(bill);
@@ -78,7 +82,7 @@
             roll.inert = isPhone.matches && !up;
         };
         pull.addEventListener('click', () => lift(!sheet.classList.contains('is-up')));
-        document.addEventListener('keydown', ({ key }) => { if (key === 'Escape' && sheet.classList.contains('is-up') && !document.querySelector('.modal.show, .offcanvas.show')) lift(false); });
+        document.addEventListener('keydown', ({ key }) => { if (key === 'Escape' && sheet.classList.contains('is-up') && !document.querySelector('.modal.show, .offcanvas.show, .offcanvas-sidebar.active')) lift(false); });
         document.addEventListener('pointerdown', ({ target }) => { if (isPhone.matches && sheet.classList.contains('is-up') && till.contains(target) && !sheet.contains(target)) lift(false); });
         isPhone.addEventListener('change', () => lift(false));
         lift(false);
@@ -110,7 +114,7 @@
 
     // ---- the held sales hang from the rail: a small copy of every ticket the server wrote, resumed with one press
     const rail = (host) => {
-        const [tickets, resume] = [document.getElementById('hold-orders-modal-content'), document.getElementById('route-admin-pos-change-cart-editable')];
+        const tickets = document.getElementById('hold-orders-modal-content');
         const search = document.querySelector('.view_all_hold_orders_search');
         const hang = () => {
             if (search?.value) return;      // the window shows a part of them only
@@ -124,7 +128,7 @@
                 const said = create('span');
                 said.append(create('span', 'k-num', `× ${kMany}`), '  ', create('span', 'k-num', kSum));
                 ticket.append(create('b', '', kWho), said);
-                ticket.addEventListener('click', () => { window.location.href = resume.dataset.url.replace(':value', kHeld); });
+                ticket.addEventListener('click', () => { window.location.href = addressOf('pos-change-cart-editable').replace(':value', kHeld); });
                 return ticket;
             });
             host.replaceChildren(...all);
@@ -165,7 +169,7 @@
             event.preventDefault();
             if (on >= 0) return rows[on].click();
             const code = field.value.trim();
-            const address = new URL(document.getElementById('route-admin-products-search-product').dataset.url, window.location.href);
+            const address = new URL(addressOf('products-search-product'), window.location.href);
             address.searchParams.set('name', code);
             const answer = await panels.ask(address.href).catch(() => null);
             const rowsOf = new DOMParser().parseFromString(answer?.result || '', 'text/html').querySelectorAll('.k-found');
@@ -174,7 +178,7 @@
             away();
             window.quickView(same[0].dataset.id);
         });
-        document.getElementById('quick-view')?.addEventListener('hidden.bs.modal', () => field.focus({ preventScroll: true }));
+        window.jQuery('#quick-view').on('hidden.bs.modal', () => field.focus({ preventScroll: true }));
         if (matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true });
     };
 
@@ -199,14 +203,14 @@
             event.preventDefault();
             document.querySelector(field.dataset.kSends)?.click();
         });
-        field.closest('.modal')?.addEventListener('shown.bs.modal', () => field.select());
+        window.jQuery(field.closest('.modal')).on('shown.bs.modal', () => field.select());
     };
 
     // ---- the receipt is emptied: only this one, the held sales keep hanging
     const empties = (button) => button.addEventListener('click', async () => {
         button.disabled = true;
         const body = new FormData();
-        const answer = await panels.ask(document.getElementById('route-admin-pos-empty-cart').dataset.url, { body }).catch(() => null);
+        const answer = await panels.ask(addressOf('pos-empty-cart'), { body }).catch(() => null);
         if (!answer?.view) return window.location.reload();
         window.jQuery('#cart-summary').html(answer.view);
         window.basicFunctionalityForCartSummary();
@@ -214,7 +218,7 @@
         window.removeFromCart();
         window.renderCustomerAmountForPay();
         button.disabled = false;
-        window.bootstrap.Modal.getInstance(button.closest('.modal'))?.hide();
+        putAway(button.closest('.modal'));
         window.toastMagic?.info(document.getElementById('message-item-has-been-removed-from-cart').dataset.text);
     });
 

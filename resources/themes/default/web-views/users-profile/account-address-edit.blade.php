@@ -1,312 +1,40 @@
-@use('App\Services\Address\AddressCountry')
 @extends('layouts.front-end.app')
-@php($zipFieldStatus = getWebConfig(name: 'zip_code_field_status') || $zip_restrict_status)
-{{-- The structured Saudi address replaces the free-text city and the ZIP code for Saudi Arabia only; rows marked data-ua-other
-     are the old ones, shown (and posted) for the other countries. --}}
-@php($otherRow = $unified_address ? ' data-ua-other' : '')
-{{-- An address saved with another spelling of the country (a code, an Arabic name) is still a Saudi address. --}}
-@php($savedInSaudiArabia = $unified_address && AddressCountry::isSaudi($shippingAddress->country))
 
-@section('title', translate('my_Address'))
+@section('title', translate('change_the_address'))
 
 @push('css_or_js')
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/vendor/nouislider/distribute/nouislider.min.css')}}"/>
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/bootstrap-select.min.css') }}">
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/address.css') }}">
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/plugin/intl-tel-input/css/intlTelInput.css') }}">
 @endpush
 
 @section('content')
-<div class="container py-4 rtl __account-address text-align-direction">
-
-    <div class="row g-3">
-        @include('web-views.partials._profile-aside')
-        <section class="col-lg-9 col-md-8">
-
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="font-bold m-0 fs-16">{{translate('Update_Addresses')}}</h5>
-                    <form action="{{route('address-update')}}" method="post">
-                        @csrf
-                        <div class="row pb-1">
-                            <div class="col-md-6">
-                                <input type="hidden" name="id" value="{{$shippingAddress->id}}">
-                                <ul class="donate-now d-flex gap-2">
-                                    <li class="address_type_li">
-                                        <input type="radio" class="address_type" id="a25" name="address_type" value="permanent"
-                                            {{ Str::lower($shippingAddress->address_type) == 'permanent' ? 'checked' : ''}} />
-                                        <label for="a25" class="component">{{translate('permanent')}}</label>
-                                    </li>
-                                    <li class="address_type_li">
-                                        <input type="radio" class="address_type" id="a50" name="address_type" value="home"
-                                            {{ Str::lower($shippingAddress->address_type) == 'home' ? 'checked' : ''}} />
-                                        <label for="a50" class="component">{{addressTypeName(type: 'home')}}</label>
-                                    </li>
-                                    <li class="address_type_li">
-                                        <input type="radio" class="address_type" id="a75" name="address_type" value="office"
-                                            {{ Str::lower($shippingAddress->address_type) == 'office' ? 'checked' : ''}}/>
-                                        <label for="a75" class="component">{{translate('office')}}</label>
-                                    </li>
-                                    <li class="address_type_li">
-                                        <input type="radio" class="address_type" id="a100" name="address_type" value="others"
-                                            {{ in_array(Str::lower($shippingAddress->address_type), ['permanent', 'home', 'office']) ? '' : 'checked' }}/>
-                                        <label for="a100" class="component">{{ addressTypeName(type: 'others') }}</label>
-                                    </li>
-                                </ul>
-                            </div>
-                            <div class="col-md-6">
-                                <input type="hidden" id="is_billing" value="{{$shippingAddress->is_billing}}">
-                                <ul class="donate-now d-flex gap-2">
-                                    <li class="address_type_bl">
-                                        <input type="radio" class="bill_type" id="b25" name="is_billing" value="0"  {{ $shippingAddress->is_billing == '0' ? 'checked' : ''}} />
-                                        <label for="b25" class="component">{{translate('shipping')}}</label>
-                                    </li>
-                                    <li class="address_type_bl">
-                                        <input type="radio" class="bill_type" id="b50" name="is_billing" value="1" {{ $shippingAddress->is_billing == '1' ? 'checked' : ''}} />
-                                        <label for="b50" class="component">{{translate('billing')}}</label>
-                                    </li>
-
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label for="person_name">{{translate('contact_person_name')}}</label>
-                                <input class="form-control" type="text" id="person_name"
-                                    name="name"
-                                    value="{{$shippingAddress->contact_person_name}}"
-                                    required>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label for="own_phone">{{ translate('phone') }}</label>
-                                <input class="form-control" type="tel" name="phone" id="own_phone" value="{{ $shippingAddress->phone }}" required="required">
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group col-md-6"{{ $otherRow }}>
-                                <label for="city">{{translate('city')}}</label>
-
-                                <input class="form-control" type="text" id="city" name="city" value="{{$shippingAddress->city}}" required>
-                            </div>
-                            <div class="form-group col-md-6 {{ $zipFieldStatus ? '' : 'd-none' }}"{{ $otherRow }}>
-                                <label for="zip_code">{{translate('zip_code')}}</label>
-                                @if($zip_restrict_status)
-                                    <select name="zip" class="form-control selectpicker" data-live-search="true" id="zip_code" required>
-                                        @foreach($delivery_zipcodes as $zip)
-                                            <option value="{{ $zip->zipcode }}" {{ $zip->zipcode == $shippingAddress->zip? 'selected' : ''}}>{{ $zip->zipcode }}</option>
-                                        @endforeach
-                                    </select>
-                                @else
-                                    <input class="form-control" type="text" id="zip_code" name="zip" value="{{$shippingAddress->zip}}">
-                                @endif
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group col-md-12">
-                                <label for="address-country">{{translate('country')}}</label>
-                                <select name="country" class="form-control selectpicker" data-live-search="true" id="address-country" required>
-                                    @if($country_restrict_status)
-                                        @foreach(AddressCountry::inTheLanguageOfThePage(countries: $delivery_countries) as $country)
-                                            <option value="{{$country['name']}}" {{ $country['name'] == $shippingAddress->country || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : ''}}>{{$country['label']}}</option>
-                                        @endforeach
-                                    @else
-                                        @foreach(AddressCountry::inTheLanguageOfThePage(countries: COUNTRIES) as $country)
-                                            <option value="{{ $country['name'] }}" {{ $shippingAddress->country == $country['name'] || ($savedInSaudiArabia && $country['code'] === 'SA') ? 'selected' : '' }}>{{ $country['label'] }}</option>
-                                        @endforeach
-                                    @endif
-                                </select>
-                            </div>
-                        </div>
-
-                        @if($unified_address)
-                            <div class="form-row">
-                                <div class="col-md-12">
-                                    <div data-ua-saudi hidden>
-                                        @if($needs_completion)
-                                            <div class="alert alert-warning ua-notice py-2 px-3 fs-12" role="alert">
-                                                {{ translate('address_complete_required') }}
-                                                @if(filled($shippingAddress->city))
-                                                    <div>{{ translate('address_previous_city') }}: {{ $shippingAddress->city }}</div>
-                                                @endif
-                                            </div>
-                                        @endif
-                                    </div>
-                                    @include('partials.address._unified-address-fields', ['address' => $shippingAddress, 'ui' => 'bs4', 'idPrefix' => 'edit', 'namePrefix' => '', 'countrySelector' => 'select[name=country]'])
-                                </div>
-                            </div>
-                        @endif
-
-                        <div class="form-row">
-                            <div class=" col-md-12">
-                                <div class="form-group mb-1">
-                                    <label for="address">{{ $unified_address ? translate('address_street_details') : translate('address') }}</label>
-                                    <textarea class="form-control" id="address"
-                                              type="text"  name="address" required>{{$shippingAddress->address}}</textarea>
-                                    <span class="fs-14 text-danger font-semi-bold opacity-0 map-address-alert">
-                                        {{ translate('note') }}: {{ translate('you_need_to_select_address_from_your_selected_country') }}
-                                    </span>
-                                </div>
-                            </div>
-                            @if(getWebConfig('map_api_status') ==1 )
-                                <div class="col-md-12">
-                                    <div class="form-group map-area-alert-border location-map-address-canvas-area">
-                                        <input id="pac-input" class="controls rounded __inline-46 location-search-input-field" title="{{translate('search_your_location_here')}}" type="text" placeholder="{{translate('search_here')}}"/>
-                                        <div class="__h-200px" id="location_map_canvas"></div>
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                        @php($shipping_latitude=$shippingAddress->latitude)
-                        @php($shipping_longitude=$shippingAddress->longitude)
-                        <input type="hidden" id="latitude"
-                            name="latitude" class="form-control d-inline"
-                            placeholder="{{ translate('ex')}} : -94.22213" value="{{$shipping_latitude??0}}" required readonly>
-                        <input type="hidden"
-                            name="longitude" class="form-control"
-                            placeholder="{{ translate('ex')}} : 103.344322" id="longitude" value="{{$shipping_longitude??0}}" required readonly>
-                        <div class="modal-footer">
-                            <a href="{{ route('account-address') }}" class="closeB btn btn-secondary fs-14 font-semi-bold py-2 px-4">{{translate('close')}}</a>
-                            <button type="submit" class="btn btn--primary fs-14 font-semi-bold py-2 px-4">{{translate('update')}}  </button>
-                        </div>
-                    </form>
-                </div>
+    <x-lk.area name="forms" script />
+    <x-lk.room :title="translate('change_the_address')" :back="translate('my_Address')" :backTo="route('account-address')">
+        <form action="{{route('address-update')}}" method="post" class="lk-address lk-pane" data-lk-waits data-lk-asks="{{ translate('this_number_is_not_complete_look_at_it_again') }}">
+            @csrf
+            <input type="hidden" name="id" value="{{ $shippingAddress->id }}">
+            @include('web-views.partials.address._account-address-form', [
+                'address' => $shippingAddress, 'phoneId' => 'own_phone', 'idPrefix' => 'edit', 'latitude' => $shippingAddress->latitude, 'longitude' => $shippingAddress->longitude,
+                'offeredCountries' => $country_restrict_status ? $delivery_countries : COUNTRIES, 'offeredZipCodes' => $delivery_zipcodes,
+            ])
+            <div class="lk-address__end">
+                <x-lk.button kind="main" type="submit">{{ translate('save_Changes') }}</x-lk.button>
+                <x-lk.button kind="text" :href="route('account-address')">{{ translate('cancel') }}</x-lk.button>
             </div>
-
-        </section>
-    </div>
-</div>
-<span id="system-country-restrict-status" data-value="{{ $country_restrict_status }}"></span>
-@if($unified_address)
-    @include('partials.address._unified-address-script')
-@endif
+        </form>
+    </x-lk.room>
+    @if ($unified_address)
+        @include('partials.address._unified-address-script')
+    @endif
 @endsection
 
 @push('script')
-@if($unified_address)
-    @include('web-views.partials.address._storefront-address-guard', ['forms' => [
-        ['form' => 'form[action$="account-address-update"]', 'country' => 'select[name=country]', 'street' => '#address', 'phone' => '#own_phone'],
-    ]])
-@endif
-<script>
-    'use strict'
-    const deliveryRestrictedCountries = @json($countriesName);
-    function deliveryRestrictedCountriesCheck(countryOrCode, elementSelector, inputElement) {
-        const foundIndex = deliveryRestrictedCountries.findIndex(country => country.toLowerCase() === countryOrCode.toLowerCase());
-        if (foundIndex !== -1) {
-            $(elementSelector).removeClass('map-area-alert-danger');
-            $(inputElement).parent().find('.map-address-alert').removeClass('opacity-100').addClass('opacity-0')
-        } else {
-            $(elementSelector).addClass('map-area-alert-danger');
-            $(inputElement).val('')
-            $(inputElement).parent().find('.map-address-alert').removeClass('opacity-0').addClass('opacity-100')
-        }
-    }
-</script>
-<script src="{{ theme_asset(path: 'public/assets/front-end/js/bootstrap-select.min.js') }}"></script>
-
-@if(getWebConfig('map_api_status') ==1 )
-    <script
-        src="https://maps.googleapis.com/maps/api/js?key={{getWebConfig('map_api_key')}}&callback=callBackFunction&loading=async&libraries=places&v=3.56" defer>
-    </script>
-    <script>
-        async function initAutocomplete() {
-            var myLatLng = { lat: {{ (float) ($shipping_latitude ?? -33.8688) }}, lng: {{ (float) ($shipping_longitude ?? 151.2195) }} };
-            const { Map } = await google.maps.importLibrary("maps");
-            const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
-            const map = new google.maps.Map(document.getElementById("location_map_canvas"), {
-                center: { lat: {{ (float) ($shipping_latitude ?? -33.8688) }}, lng: {{ (float) ($shipping_longitude ?? 151.2195) }} },
-                zoom: 13,
-                mapId: 'roadmap'
-            });
-
-            var marker = new AdvancedMarkerElement({
-                map,
-                position: myLatLng,
-            });
-
-            marker.setMap( map );
-            var geocoder = geocoder = new google.maps.Geocoder();
-            google.maps.event.addListener(map, 'click', function (mapsMouseEvent) {
-                var coordinates = JSON.stringify(mapsMouseEvent.latLng.toJSON(), null, 2);
-                var coordinates = JSON.parse(coordinates);
-                var latlng = new google.maps.LatLng( coordinates['lat'], coordinates['lng'] ) ;
-                marker.position={lat:coordinates['lat'], lng:coordinates['lng']};
-                map.panTo( latlng );
-
-                document.getElementById('latitude').value = coordinates['lat'];
-                document.getElementById('longitude').value = coordinates['lng'];
-
-                geocoder.geocode({ 'latLng': latlng }, function (results, status) {
-                    if (status == google.maps.GeocoderStatus.OK) {
-                        if (results[1]) {
-                            document.getElementById('address').value = results[1].formatted_address;
-
-                            let systemCountryRestrictStatus = $('#system-country-restrict-status').data('value');
-                            if (systemCountryRestrictStatus) {
-                                const countryObject = findCountryObject(results[1].address_components);
-                                deliveryRestrictedCountriesCheck(countryObject.long_name, '.location-map-address-canvas-area', '#address')
-                            }
-                        }
-                    }
-                });
-            });
-
-            const input = document.getElementById("pac-input");
-            const searchBox = new google.maps.places.SearchBox(input);
-            map.controls[google.maps.ControlPosition.TOP_CENTER].push(input);
-            map.addListener("bounds_changed", () => {
-                searchBox.setBounds(map.getBounds());
-            });
-            let markers = [];
-
-            searchBox.addListener("places_changed", () => {
-                const places = searchBox.getPlaces();
-
-                if (places.length == 0) {
-                    return;
-                }
-
-                markers.forEach((marker) => {
-                    marker.setMap(null);
-                });
-                markers = [];
-                const bounds = new google.maps.LatLngBounds();
-                places.forEach((place) => {
-                    if (!place.geometry || !place.geometry.location) {
-                        console.log("Returned place contains no geometry");
-                        return;
-                    }
-                    var mrkr = new AdvancedMarkerElement({
-                        map,
-                        title: place.name,
-                        position: place.geometry.location,
-                    });
-
-                    google.maps.event.addListener(mrkr, "click", function (event) {
-                        document.getElementById('latitude').value = this.position.lat();
-                        document.getElementById('longitude').value = this.position.lng();
-                    });
-
-                    markers.push(mrkr);
-
-                    if (place.geometry.viewport) {
-                        bounds.union(place.geometry.viewport);
-                    } else {
-                        bounds.extend(place.geometry.location);
-                    }
-                });
-                map.fitBounds(bounds);
-            });
-        }
-        function callBackFunction(){
-            initAutocomplete();
-        }
-
-        $(document).on("keydown", "input", function(e) {
-            if (e.which==13) e.preventDefault();
-        });
-    </script>
-@endif
+    @if ($unified_address)
+        @include('web-views.partials.address._storefront-address-guard', ['forms' => [
+            ['form' => 'form[action$="account-address-update"]', 'country' => 'select[name=country]', 'street' => '#address', 'phone' => '#own_phone'],
+        ]])
+    @endif
+    @include('web-views.partials.address._account-address-map', ['latitude' => $shippingAddress->latitude, 'longitude' => $shippingAddress->longitude])
 @endpush
 
 @push('phone_input_assets')

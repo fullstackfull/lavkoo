@@ -1,6 +1,6 @@
 @props(['title', 'text' => null, 'object' => null, 'wide' => false, 'steps' => [], 'at' => 0])
 {{-- A page one passes on the way into the account: the night before the gate, and the sheet that lies in its light. The gate opens as far as what the page asks for is written (areas/doors.js).
-     `object`: a scene before the gate when the page is about something else than coming in. `steps`: [[name, icon], …] with the place `at`, for an errand in several pages. --}}
+     `object`: a scene that hangs on the rings of the gate and falls away as it opens: the lock, where the way in has to be won back. `steps`: [[name, icon], …] with the place `at`, for an errand in several pages. --}}
 @php
     // What the shop said went wrong is said here, in the sheet, and no longer as a message that flies over it.
     $said = collect(session('toastr::messages', []));

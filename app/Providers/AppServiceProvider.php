@@ -30,6 +30,7 @@ use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
 use App\Services\Seo\StorefrontPageMeta;
+use App\Services\Storefront\AccountAtAGlance;
 use App\Services\Theme\StorefrontBrand;
 use App\Services\SellerIntelligence\Producers\BrandComplianceProducer;
 use App\Services\SellerIntelligence\Producers\CatalogIntegrityProducer;
@@ -120,6 +121,7 @@ class AppServiceProvider extends ServiceProvider
         // reader is asked anything.
         $this->app->scoped(MarketsAnOperatorHasOpened::class);
         $this->app->scoped(SettingsInHand::class);
+        $this->app->scoped(AccountAtAGlance::class);
 
         // One engine, one ordered set of producers. Registered here rather than discovered, so the
         // order the Action Center falls back on is explicit and a new producer is a deliberate act.

@@ -3,15 +3,12 @@
 @section('content')
 
     @if(isset($config))
-        <div class="lk-card">
-        <div class="lk-wait" role="status"></div>
-        <h1>{{ translate('please_do_not_refresh_this_page') }}</h1>
+    <div class="lk-card">
+        @include('payment.layouts._on-the-way', ['provider' => 'senangPay', 'payment' => $payment_data])
+        <p class="lk-later"><button type="submit" form="form" class="lk-button lk-button--quiet">{{ translate('go_on_if_nothing_happens') }}</button></p>
     </div>
 
         <div hidden>
-            <div class="col-md-6 mb-4">
-                <div class="card">
-                    <div class="card-body" style="height: 70px">
                         @php
                             $secretkey = trim($config->secret_key);
 
@@ -40,12 +37,12 @@
                             <input type="hidden" name="detail" value="{{ $detail }}">
                             <input type="hidden" name="order_id" value="{{ $order_id }}">
                         </form>
-
-                    </div>
-                </div>
-            </div>
         </div>
 
+    @else
+        <div class="lk-card">
+            <h1>{{ translate('the_provider_gave_no_page_to_pay_on') }}</h1>
+        </div>
     @endif
 
     <script type="text/javascript">

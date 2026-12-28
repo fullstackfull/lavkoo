@@ -13,7 +13,7 @@
 
 @section('content')
     @if ($user_verify == 0)
-        <x-lk.door object="chat" :title="translate('write_the_code')" :text="$verificationText">
+        <x-lk.door object="lock" :title="translate('write_the_code')" :text="$verificationText">
             <form class="otp-form" id="sign-up-form" action="{{ route('customer.auth.verify') }}" data-verify="{{ route('customer.auth.verify') }}" data-resend="{{ route('customer.auth.resend_otp') }}" method="post" data-lk-waits>
                 @csrf
                 <input type="hidden" name="identity" value="{{ request('identity') }}">

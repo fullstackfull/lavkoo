@@ -1,5 +1,8 @@
 "use strict";
 
+// One till, two houses: the counter of the platform and the counter of a shop. A page holds the addresses of its own house only, so each is asked for under both names.
+const freshTooltips = () => window.reinitializeTooltips?.();
+
 let elementViewAllHoldOrdersSearch = $(".view_all_hold_orders_search");
 let getYesWord = $("#message-yes-word").data("text");
 let getNoWord = $("#message-no-word").data("text");
@@ -92,7 +95,7 @@ $(".search-bar-input").on("keyup", function () {
     if (name.length > 0) {
         // A scanner writes a whole code at once: one question is asked when the writing stops, and an answer that comes late is not shown.
         askedOfTheShelf = setTimeout(() => $.get({
-            url: $("#route-admin-products-search-product").data("url"),
+            url: $("#route-admin-products-search-product, #route-vendor-products-search-product").data("url"),
             dataType: "json",
             data: {
                 name: name,
@@ -128,18 +131,14 @@ function renderCustomerAmountForPay() {
     let wrapper = $(".place-order-wrapper");
     // An empty receipt cannot be sold, whatever way of paying is chosen.
     button.attr("disabled", shouldDisable || $("#order-place .product-qty").length === 0);
+    if (shouldDisable === wrapper.is("[data-says]")) {
+        return;
+    }
     if (shouldDisable) {
-        wrapper.attr("title", $("#message-insufficient-balance").data("text")).attr("data-bs-toggle", "tooltip");
-        let tooltipInstance = bootstrap.Tooltip.getInstance(wrapper[0]);
-        if (!tooltipInstance) {
-            new bootstrap.Tooltip(wrapper[0]);
-        }
+        const words = $("#message-insufficient-balance").data("text");
+        wrapper.attr({ title: words, "data-says": words }).tooltip();
     } else {
-        let tooltipInstance = bootstrap.Tooltip.getInstance(wrapper[0]);
-        if (tooltipInstance) {
-            tooltipInstance.dispose();
-        }
-        wrapper.removeAttr("title").removeAttr("data-bs-toggle");
+        wrapper.tooltip("dispose").removeAttr("title data-says");
     }
 }
 function disableOrderPlaceButton() {
@@ -152,7 +151,7 @@ function disableOrderPlaceButton() {
 }
 $(document).on("click", ".action-customer-change", function () {
     $.post({
-        url: $("#route-admin-pos-change-customer").data("url"),
+        url: $("#route-admin-pos-change-customer, #route-vendor-pos-change-customer").data("url"),
         data: {
             _token: $('meta[name="_token"]').attr("content"),
             user_id: $(this).data('id'),
@@ -161,9 +160,9 @@ $(document).on("click", ".action-customer-change", function () {
             $("#loading").fadeIn();
         },
         success: function (data) {
-            $(".admin-pos-customer-info").empty().html(data.view);
+            $(".admin-pos-customer-info, .vendor-pos-customer-info").empty().html(data.view);
             $("#cart-summary").empty().html(data?.cart_view);
-            reinitializeTooltips();
+            freshTooltips();
             viewAllHoldOrders("keyup");
             basicFunctionalityForCartSummary();
             posUpdateQuantityFunctionality();
@@ -176,6 +175,43 @@ $(document).on("click", ".action-customer-change", function () {
     });
 });
 
+/*
+ * The list of customers of a shop's till holds the shop's own. One more is asked of the server, by the full number the cashier was told, and only when nobody in the
+ * list answers it. The page names the address only while the till is limited to the shop's own customers.
+ */
+const waitForTheListsOwnSearch = 400;
+let customerByNumberTimer = null;
+
+if ($("#route-admin-pos-customer-by-number, #route-vendor-pos-customer-by-number").data("url")) {
+    $(".custom_dropdown_search").on("input", function () {
+        const wrapper = $(this).closest(".custom_dropdown_wrapper");
+        const number = $(this).val().trim();
+        clearTimeout(customerByNumberTimer);
+        wrapper.find(".customer-found-by-number").remove();
+        if (number.length >= 8 && !/\p{L}/u.test(number)) {
+            customerByNumberTimer = setTimeout(() => findTheCustomerByNumber(wrapper, number), waitForTheListsOwnSearch);
+        }
+    });
+}
+
+function findTheCustomerByNumber(wrapper, number) {
+    const nobodyInTheList = wrapper.find(".custom_dropdown_empty");
+    if (!nobodyInTheList.is(":visible")) {
+        return;
+    }
+    $.get($("#route-admin-pos-customer-by-number, #route-vendor-pos-customer-by-number").data("url"), { number: number }, function (customers) {
+        if (!customers.length || wrapper.find(".custom_dropdown_search").val().trim() !== number) {
+            return;
+        }
+        customers.forEach((customer) => {
+            $("<button>", { type: "button", class: "custom_dropdown_item action-customer-change customer-found-by-number", "data-id": customer.id, dir: "auto", text: customer.text })
+                .appendTo(wrapper.find(".custom_dropdown_list"));
+        });
+        nobodyInTheList.hide();
+        wrapper.find(".custom_dropdown_list").show();
+    });
+}
+
 $(".action-view-all-hold-orders").on("click", () => viewAllHoldOrders());
 elementViewAllHoldOrdersSearch.on("input", () => viewAllHoldOrders("keyup"));
 
@@ -186,7 +222,7 @@ function viewAllHoldOrders(action = null) {
         },
     });
     $.post({
-        url: $("#route-admin-pos-view-hold-orders").data("url"),
+        url: $("#route-admin-pos-view-hold-orders, #route-vendor-pos-view-hold-orders").data("url"),
         data: {
             customer: elementViewAllHoldOrdersSearch.val(),
         },
@@ -295,23 +331,21 @@ function askForANewOrder() {
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {
-            document.location.href = $("#route-admin-pos-new-cart-id").data("url");
+            document.location.href = $("#route-admin-pos-new-cart-id, #route-vendor-pos-new-cart-id").data("url");
         }
     });
 }
 
 function basicFunctionalityForCartSummary() {
     $(".action-clear-cart").on("click", () => {
-        document.location.href = $("#route-admin-pos-clear-cart-ids").data(
-            "url"
-        );
+        document.location.href = $("#route-admin-pos-clear-cart-ids, #route-vendor-pos-clear-cart-ids").data("url");
     });
 
     $(".action-new-order").off("click").on("click", askForANewOrder);
 
     $(".action-cart-change").off("click").on("click", function () {
         let value = $(this).data("cart");
-        let dynamicUrl = $("#route-admin-pos-change-cart-editable").data("url");
+        let dynamicUrl = $("#route-admin-pos-change-cart-editable, #route-vendor-pos-change-cart-editable").data("url");
         dynamicUrl = dynamicUrl.replace(":value", `${value}`);
         window.location.href = dynamicUrl;
     });
@@ -332,7 +366,7 @@ function basicFunctionalityForCartSummary() {
         }).then((result) => {
             if (result.value) {
                 $.post(
-                    $("#route-admin-pos-empty-cart").data("url"),
+                    $("#route-admin-pos-empty-cart, #route-vendor-pos-empty-cart").data("url"),
                     {
                         _token: $('meta[name="_token"]').attr("content"),
                     },
@@ -386,9 +420,8 @@ function basicFunctionalityForCartSummary() {
                             if (Boolean(response.checkProductTypeForWalkingCustomer) === true) {
                                 $(".alert--message-for-pos").addClass("active");
                                 $(".alert--message-for-pos .warning-message").empty().html(response.message);
-                                const addCustomerOffcanvas = document.getElementById('offcanvasAddNewCustomer');
-                                const offcanvas = new bootstrap.Offcanvas(addCustomerOffcanvas);
-                                offcanvas.show();
+                                // The drawer opens as it does when a cashier presses for it, in whichever way the panel opens its drawers.
+                                document.getElementById("add_new_customer").click();
                                 setTimeout(() => {
                                     $('.alert--message-for-pos').removeClass('show').removeClass('active');
                                 }, 5000)
@@ -526,7 +559,7 @@ $(".action-coupon-discount").on("click", function (event) {
             },
         });
         $.post({
-            url: $("#route-admin-pos-coupon-discount").data("url"),
+            url: $("#route-admin-pos-coupon-discount, #route-vendor-pos-coupon-discount").data("url"),
             data: {
                 coupon_code: couponCode,
             },
@@ -557,7 +590,7 @@ $(".action-coupon-discount").on("click", function (event) {
                     $("#add-coupon-discount").modal("hide");
                 }
                 $("#cart-summary").empty().html(data.view);
-                reinitializeTooltips();
+                freshTooltips();
                 basicFunctionalityForCartSummary();
                 posUpdateQuantityFunctionality();
                 viewAllHoldOrders("keyup");
@@ -576,7 +609,7 @@ $(".action-coupon-discount").on("click", function (event) {
         });
     }
 });
-$(document).on("click", "#pos-extra-discount-remove-admin", function (event) {
+$(document).on("click", "#pos-extra-discount-remove-admin, #pos-extra-discount-remove-vendor", function (event) {
     event.preventDefault();
     let discount = parseFloat($("#dis_amount").val()) || 0;
     let type = $("#type_ext_dis").val();
@@ -587,7 +620,7 @@ $(document).on("click", "#pos-extra-discount-remove-admin", function (event) {
             },
         });
         $.post({
-            url: $("#route-admin-pos-update-discount").data("url"),
+            url: $("#route-admin-pos-update-discount, #route-vendor-pos-update-discount").data("url"),
             data: {
                 discount: 0,
                 type: type,
@@ -600,13 +633,13 @@ $(document).on("click", "#pos-extra-discount-remove-admin", function (event) {
                 $(".modal-backdrop").addClass("d-none");
                 $("#cart-summary").empty().html(data.view);
                 if (data.extraDiscountAmount && parseFloat(data.extraDiscountAmount) > 0) {
-                    $("#pos-extra-discount-remove-admin").removeClass("d-none");
+                    $("#pos-extra-discount-remove-admin, #pos-extra-discount-remove-vendor").removeClass("d-none");
                 } else {
                     $("#dis_amount").val(0);
                     $("#type_ext_dis").prop("selectedIndex", 0);
-                    $("#pos-extra-discount-remove-admin").addClass("d-none");
+                    $("#pos-extra-discount-remove-admin, #pos-extra-discount-remove-vendor").addClass("d-none");
                 }
-                reinitializeTooltips();
+                freshTooltips();
                 basicFunctionalityForCartSummary();
                 posUpdateQuantityFunctionality();
                 removeFromCart();
@@ -635,7 +668,7 @@ $(".action-extra-discount").on("click", function (event) {
             },
         });
         $.post({
-            url: $("#route-admin-pos-update-discount").data("url"),
+            url: $("#route-admin-pos-update-discount, #route-vendor-pos-update-discount").data("url"),
             data: {
                 discount: discount,
                 type: type,
@@ -669,11 +702,11 @@ $(".action-extra-discount").on("click", function (event) {
                 }
                 $("#cart-summary").empty().html(data.view);
                 if (data.extraDiscountAmount && parseFloat(data.extraDiscountAmount) > 0) {
-                    $("#pos-extra-discount-remove-admin").removeClass("d-none");
+                    $("#pos-extra-discount-remove-admin, #pos-extra-discount-remove-vendor").removeClass("d-none");
                 } else {
-                    $("#pos-extra-discount-remove-admin").addClass("d-none");
+                    $("#pos-extra-discount-remove-admin, #pos-extra-discount-remove-vendor").addClass("d-none");
                 }
-                reinitializeTooltips();
+                freshTooltips();
                 basicFunctionalityForCartSummary();
                 posUpdateQuantityFunctionality();
                 removeFromCart();
@@ -767,7 +800,7 @@ document.addEventListener('input', function (event) {
 function getPOSUpdateQuantity(key, qty, e, variant = null) {
     if (qty !== "") {
         $.post(
-            $("#route-admin-pos-update-quantity").data("url"),
+            $("#route-admin-pos-update-quantity, #route-vendor-pos-update-quantity").data("url"),
             {
                 _token: $('meta[name="_token"]').attr("content"),
                 key: key,
@@ -782,7 +815,7 @@ function getPOSUpdateQuantity(key, qty, e, variant = null) {
         let element = $(e.target);
         let minValue = parseInt(element.attr("min"));
         $.post(
-            $("#route-admin-pos-update-quantity").data("url"),
+            $("#route-admin-pos-update-quantity, #route-vendor-pos-update-quantity").data("url"),
             {
                 _token: $('meta[name="_token"]').attr("content"),
                 key: key,
@@ -830,7 +863,7 @@ function updateQuantityResponseProcess(data) {
     }
     $("#cart-summary").empty().html(data.view);
     updateProductCounts(data);
-    reinitializeTooltips();
+    freshTooltips();
     basicFunctionalityForCartSummary();
     posUpdateQuantityFunctionality();
     viewAllHoldOrders("keyup");
@@ -888,7 +921,7 @@ function renderViewHoldOrdersFunctionality() {
             },
         });
         $.post({
-            url: $("#route-admin-pos-cancel-order").data("url"),
+            url: $("#route-admin-pos-cancel-order, #route-vendor-pos-cancel-order").data("url"),
             data: {
                 cart_id: $(this).data("cart-id"),
             },
@@ -943,7 +976,7 @@ const renderRippleEffect = () => {
 
 function quickView(product_id) {
     $.ajax({
-        url: $("#route-admin-pos-quick-view").data("url"),
+        url: $("#route-admin-pos-quick-view, #route-vendor-pos-quick-view").data("url"),
         type: "GET",
         data: {
             product_id: product_id,
@@ -954,9 +987,7 @@ function quickView(product_id) {
         },
         success: function (data) {
             $("#quick-view-modal").empty().html(data.view);
-            $('#quick-view-modal [data-bs-toggle="tooltip"]').each(function () {
-                new bootstrap.Tooltip(this, { container: 'body' });
-            });
+            $('#quick-view-modal :is([data-bs-toggle="tooltip"], [data-toggle="tooltip"])').tooltip({ container: "body" });
             initSliderWithZoom();
             renderSelectProduct();
             renderRippleEffect();
@@ -1133,7 +1164,7 @@ function getVariantPrice(type = null) {
         $.ajax({
             type: "POST",
             url:
-                $("#route-admin-pos-get-variant-price").data("url") +
+                $("#route-admin-pos-get-variant-price, #route-vendor-pos-get-variant-price").data("url") +
                 (type ? "?type=" + type : ""),
             data: $("#add-to-cart-form").serializeArray(),
             success: function (response) {
@@ -1233,7 +1264,7 @@ function addToCart(form_id = "add-to-cart-form") {
             },
         });
         $.post({
-            url: $("#route-admin-pos-add-to-cart").data("url"),
+            url: $("#route-admin-pos-add-to-cart, #route-vendor-pos-add-to-cart").data("url"),
             data: $("#" + form_id).serializeArray(),
             beforeSend: function () {
                 $("#loading").fadeIn();
@@ -1241,7 +1272,7 @@ function addToCart(form_id = "add-to-cart-form") {
             success: function (data) {
                 if (data.data == 1) {
                     $("#cart-summary").empty().html(data.view);
-                    reinitializeTooltips();
+                    freshTooltips();
                     toastMagic.success(
                         $("#message-cart-updated").data("text"), '',
                         {
@@ -1293,7 +1324,7 @@ function addToCart(form_id = "add-to-cart-form") {
                     }
                 );
                 $("#cart-summary").empty().html(data.view);
-                reinitializeTooltips();
+                freshTooltips();
                 updateProductCounts(data);
                 viewAllHoldOrders("keyup");
                 $(".search-result-box").empty().hide();
@@ -1320,7 +1351,7 @@ function removeFromCart() {
         let id = $(this).data("id");
         let variant = $(this).data("variant");
         $.post(
-            $("#route-admin-pos-remove-cart").data("url"),
+            $("#route-admin-pos-remove-cart, #route-vendor-pos-remove-cart").data("url"),
             {
                 _token: $('meta[name="_token"]').attr("content"),
                 id: id,
@@ -1328,7 +1359,7 @@ function removeFromCart() {
             },
             function (data) {
                 $("#cart-summary").empty().html(data.view);
-                reinitializeTooltips();
+                freshTooltips();
                 if (data.errors) {
                     for (let index = 0; index < data.errors.length; index++) {
                         setTimeout(() => {

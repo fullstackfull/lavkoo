@@ -465,7 +465,7 @@
             @endif
             @if (Route::has('vendor.business-settings.seller-verification.index'))
                 <a class="v2-nav-item {{ Request::is('vendor/business-settings/seller-verification*') ? 'v2-is-active' : '' }}" data-item="v-verification" href="{{ route('vendor.business-settings.seller-verification.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('verification') }}</span></span>
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('account_verification') }}</span></span>
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-verification" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             @endif

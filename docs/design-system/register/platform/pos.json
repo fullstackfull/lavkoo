@@ -52,7 +52,7 @@
     },
     "resources/views/admin-views/pos/partials/_quick-view.blade.php": {
         "name": "Quick view",
-        "kind": "window",
+        "kind": "answer",
         "forms": [
             "#add-to-cart-form"
         ],

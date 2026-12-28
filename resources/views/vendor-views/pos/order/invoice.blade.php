@@ -1,3 +1,2 @@
-{{-- The receipt of a sale at a shop's own till: the counter's one receipt (admin-views/pos/order/invoice), under the name, the mark and the street of the shop. --}}
-<x-k.area name="till"/>
-@include('admin-views.pos.order.invoice', ['shopOfTheSale' => $shop ?? null])
+{{-- The receipt the customer of a shop takes away: the paper of both tills, with the name and the picture of the shop at its head. --}}
+@include('partials.till._receipt', ['shopOfTheSale' => $shop ?? null])

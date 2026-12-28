@@ -18,16 +18,18 @@
         "kind": "page",
         "address": "/vendor/business-settings/seller-center",
         "seen by": "a vendor",
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop at night with four windows; a window is lit while nothing is asked of the shop there."
     },
     "resources/views/vendor-views/marketplace/seller-scorecard.blade.php": {
         "name": "Performance",
         "kind": "page",
         "address": "/vendor/business-settings/seller-scorecard",
         "seen by": "a vendor",
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One verdict, then a dial for each mark with its good zone, its hand and, where it left the zone, one line how to get better; under them where the orders ended."
     },
     "resources/views/vendor-views/marketplace/seller-verification.blade.php": {
         "name": "Verification",
@@ -37,26 +39,29 @@
         "forms": [
             "vendor.business-settings.seller-verification.store"
         ],
-        "tables": 1,
         "fields": 5,
         "uploads": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The papers lie on a table, each with its stamp; one that is missing is a blank place that picks itself in the form beside it."
     },
     "resources/views/vendor-views/marketplace/staff.blade.php": {
         "name": "Staff and roles",
         "kind": "page",
         "address": "/vendor/business-settings/staff",
         "seen by": "a vendor",
+        "windows": [
+            "without a name"
+        ],
         "forms": [
             "vendor.business-settings.staff.destroy",
             "vendor.business-settings.staff.roles.destroy",
             "vendor.business-settings.staff.roles.store",
             "vendor.business-settings.staff.store"
         ],
-        "tables": 2,
         "fields": 7,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The team as name tags with the doors each of them opens, the roles as rows of lit doors, and the entrance they come in by."
     }
 }

@@ -12,8 +12,9 @@
             <div class="k-mybank__says">
                 <h2>{{ $hasAnAccount ? translate('is_this_still_your_account') : translate('write_where_your_money_goes') }}</h2>
                 <p>{{ translate('update_your_bank_details_with_correct_information').'.' }} {{ translate('it_will_be_used_for_your_withdraw_request_transactions by admin').'.' }}</p>
+                @includeUnless($isOpenToMe, 'vendor-views.partials._for-the-whole-shop')
                 <div>
-                    <x-k.button :href="route('vendor.profile.update-bank-info', [$vendor->id])" variant="primary">{{ $hasAnAccount ? translate('change_the_account') : translate('write_the_account') }}</x-k.button>
+                    @if ($isOpenToMe)<x-k.button :href="route('vendor.profile.update-bank-info', [$vendor->id])" variant="primary">{{ $hasAnAccount ? translate('change_the_account') : translate('write_the_account') }}</x-k.button>@endif
                     <x-k.button :href="route('vendor.business-settings.payouts.index')">{{ translate('payouts') }}</x-k.button>
                 </div>
             </div>

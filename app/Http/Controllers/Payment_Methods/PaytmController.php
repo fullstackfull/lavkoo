@@ -397,7 +397,7 @@ class PaytmController extends Controller
         //Here checksum string will return by getChecksumFromArray() function.
         $checkSum = $this->getChecksumFromArray($paramList, Config::get('paytm_config.PAYTM_MERCHANT_KEY'));
 
-        return view('payment.paytm', compact('checkSum', 'paramList'));
+        return view('payment.paytm', compact('checkSum', 'paramList', 'data'));
     }
 
     /**

@@ -293,9 +293,15 @@ final class PageInventory
         }
         $path = str_replace('.', '/', $view) . '.blade.php';
 
-        return str_starts_with($from, 'resources/themes/default') && is_file($this->root . '/resources/themes/default/' . $path)
-            ? 'resources/themes/default/' . $path
-            : 'resources/views/' . $path;
+        // A page of the shop looks in its theme first; a shared component finds there what it does not have beside it.
+        $places = str_starts_with($from, 'resources/themes/default') ? ['resources/themes/default/', 'resources/views/'] : ['resources/views/', 'resources/themes/default/'];
+        foreach ($places as $place) {
+            if (is_file($this->root . '/' . $place . $path)) {
+                return $place . $path;
+            }
+        }
+
+        return 'resources/views/' . $path;
     }
 
     /**
