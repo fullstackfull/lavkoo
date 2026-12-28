@@ -32324,11 +32324,12 @@ One line of a letter is not a text of the language files: the comma between the 
 `refs/pull/*/head`, which GitHub keeps whatever a pull request's state, so a closed branch's text stays on this list, deliberately: those lines are not on `main`, no reader has been
 given them, and a branch reopened or cherry-picked would bring them in with nothing having asked.
 
-72 lines in 1 pull request.
+78 lines in 2 pull requests.
 
 | PR | Lines | Title |
 |---|---:|---|
 | 220 | 72 | security(leak-guard): the one finding of run 944, repaired and narrowly excused |
+| 282 | 6 | The premium redesign, before its code: seven features classified, the review of pull request 281, and what the tests of main found |
 
 ## PR 220
 
@@ -32406,6 +32407,17 @@ given them, and a branch reopened or cherry-picked would bring them in with noth
 | `resources/lang/sa/new-messages.php` | `what_this_publish_is_for` | ما يشمله هذا النشر |
 | `resources/lang/sa/new-messages.php` | `choose_the_channels_product_type` | اختر نوع المنتج لدى القناة |
 | `resources/lang/sa/new-messages.php` | `the_channels_product_type_from_the_list_help` | الأنواع التي سجّلها المشغّل لهذه القناة. سجّل نوعًا آخر من شاشة مطابقة تصنيفات القنوات. |
+
+## PR 282
+
+| File | Key | Text |
+|---|---|---|
+| `resources/lang/ae/new-messages.php` | `sync_count_unidentified` | بلا رقم يعرّفها |
+| `resources/lang/ae/new-messages.php` | `sync_count_pages` | الصفحات المقروءة |
+| `resources/lang/ks/new-messages.php` | `sync_count_unidentified` | بلا رقم يعرّفها |
+| `resources/lang/ks/new-messages.php` | `sync_count_pages` | الصفحات المقروءة |
+| `resources/lang/sa/new-messages.php` | `sync_count_unidentified` | بلا رقم يعرّفها |
+| `resources/lang/sa/new-messages.php` | `sync_count_pages` | الصفحات المقروءة |
 
 ## The Flutter apps
 

@@ -366,6 +366,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // entry came out because this test failed on it: the list is only a guarantee while a name that leaves it fails here too.
             // d:144: a line's share of a coupon and an edit of an order carry a currency_rate of their OWN, copied from the order by the snapshot.
             // Both name the column in a docblock. Neither reads or writes orders.currency_rate.
+            // Asks for the column beside the currency on the order behind each refund request, so that the app prints the request in the money it was paid in.
+            // Writes nothing.
+            'app/Http/Controllers/RestAPI/v3/seller/RefundController.php',
             'app/Models/OrderDetailsRewards.php',
             'app/Models/OrderEditHistory.php',
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.

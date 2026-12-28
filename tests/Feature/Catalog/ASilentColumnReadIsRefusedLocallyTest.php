@@ -350,6 +350,8 @@ class ASilentColumnReadIsRefusedLocallyTest extends TestCase
             // It asks every address there is, and `whereJsonContains()` reads "json_each"."value" on SQLite, which no table declares.
             'tests/Feature/Security/NothingPrivateReachesAPublicAnswerTest.php',
             'tests/Feature/Security/WhatIsNotThereIsSaidAndNotFailedTest.php',
+            'tests/Feature/Settings/TheListsOfTheShopStandInTheOrderOfTheOperatorTest.php',
+            'tests/Feature/Settings/WhatTheShopShowsAndOffersFollowsItsSettingsTest.php',
             'tests/Feature/Storefront/AReviewIsItsWritersToCorrectTest.php',
             'tests/Feature/Storefront/WhatTheInstalledAppsAskIsAnsweredTest.php',
         ], $users);

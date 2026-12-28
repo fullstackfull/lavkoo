@@ -4674,4 +4674,6 @@ return [
 	'this_endpoint_touches_money_identity_or_removal_so_the_console_never_sends_it' => 'এই ইন্টারফেস অর্থ, সাইন ইন বা মোছার সঙ্গে সম্পর্কিত, তাই এটি এখান থেকে পাঠানো হয় না',
 	'this_endpoint_writes_and_writes_are_switched_off_for_the_console' => 'এই ইন্টারফেস তথ্য পরিবর্তন করে, আর এই পৃষ্ঠা থেকে পরিবর্তন বন্ধ আছে',
 	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'সম্প্রতি রোলআপ চলেনি, তাই সাম্প্রতিক দিনগুলোর তথ্য অসম্পূর্ণ হতে পারে',
+	'sync_count_unidentified' => 'শনাক্তকারী নম্বর ছাড়া',
+	'sync_count_pages' => 'পড়া পৃষ্ঠা',
 ];

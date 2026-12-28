@@ -11829,4 +11829,6 @@ return [
 	'choose_an_entity_and_language_to_edit_its_seo' => 'اختر العنصر واللغة لتعديل ظهوره في محركات البحث',
 	'no_seo_entries_yet' => 'لا إدخالات لمحركات البحث بعد',
 	'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete' => 'لم يُحدَّث تجميع التحليلات منذ ساعات، لذلك قد تكون أرقام الأيام الأخيرة ناقصة',
+	'sync_count_unidentified' => 'بلا رقم يعرّفها',
+	'sync_count_pages' => 'الصفحات المقروءة',
 ];
