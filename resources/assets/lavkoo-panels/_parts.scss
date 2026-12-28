@@ -152,7 +152,7 @@ body.v2-active .alert { border-radius: 16px; }
 body.v2-active .dropdown-menu:not(.v2-dropdown-menu) { background: var(--p-pane-over); border: 1px solid var(--p-line); border-radius: 18px; box-shadow: var(--p-float); padding: 6px; }
 body.v2-active .dropdown-menu .dropdown-item { border-radius: 13px; padding: 9px 12px; color: var(--p-text-2); font-size: 14px; }
 body.v2-active .dropdown-menu .dropdown-item:is(:hover, :focus, .active) { background: var(--p-tint); color: var(--p-text); }
-#{$page} .pagination { gap: 4px; }
+#{$page} .pagination { flex-wrap: wrap; gap: 4px; }
 #{$page} .page-link { border: 0; border-radius: 18px !important; min-width: 36px; min-height: 36px; display: inline-grid; place-items: center; background: transparent; color: var(--p-text-2); font-weight: 600; }
 #{$page} .page-link:hover { background: var(--p-fill-2); }
 #{$page} .page-item.active .page-link { background: var(--p-lamp); color: var(--p-lamp-ink); }

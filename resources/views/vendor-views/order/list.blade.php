@@ -214,11 +214,6 @@
                                 @if ($next)
                                     <button type="button" class="k-btn k-btn--sm k-next" value="{{ $order['id'] }}" data-k-move="{{ $next['status'] }}" data-k-sure="{{ translate('press_again_to_confirm') }}"><span>{{ $next['words'] }}</span></button>
                                 @endif
-                                @if ($order->edited_status == 1 && $order?->edit_return_amount > 0)
-                                    <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('Return_Amount') }}" data-toggle="modal" data-target="#returnDueAmountModal-{{ $order['id'] }}">
-                                        <x-k.icon name="refresh" :size="16" />
-                                    </button>
-                                @endif
                                 <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" target="_blank" title="{{translate('invoice')}}" href="{{route('vendor.orders.generate-invoice',[$order['id']])}}">
                                     <x-k.icon name="download" :size="16" />
                                 </a>

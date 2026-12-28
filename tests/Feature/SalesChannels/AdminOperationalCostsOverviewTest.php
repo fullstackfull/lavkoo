@@ -96,7 +96,7 @@ class AdminOperationalCostsOverviewTest extends AdminPagesTestCase
         $html = $this->get(route('admin.operational-costs.index', self::MONTH))->assertOk()->getContent();
 
         $this->assertStringContainsString(e(translate('incomplete')), $html);
-        $this->assertStringContainsString('1 ' . e(translate('missing')), $html);
+        $this->assertStringContainsString(e(translate('missing')) . ': 1', $html);
         $this->assertStringNotContainsString(e(translate('complete')) . '<', $html, 'A figure with a missing cost is never called complete.');
     }
 

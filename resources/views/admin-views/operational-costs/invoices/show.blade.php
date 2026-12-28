@@ -189,8 +189,8 @@
                         @if ($invoice->approved_at)<div><dt>{{ translate('approved') }}</dt><dd>{{ dateForItsReaders($invoice->approved_at, 'j M Y, H:i') }}</dd></div>@endif
                     </dl>
                     <dl class="k-letter__sum">
-                        <div><dt>{{ translate('subtotal') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->subtotal, $invoice->currency) }}</dd></div>
-                        <div><dt>{{ translate('tax_total') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->tax_total, $invoice->currency) }}</dd></div>
+                        @if ($invoice->subtotal !== null)<div><dt>{{ translate('subtotal') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->subtotal, $invoice->currency) }}</dd></div>@endif
+                        @if ($invoice->tax_total !== null)<div><dt>{{ translate('tax_total') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->tax_total, $invoice->currency) }}</dd></div>@endif
                         <div class="is-total"><dt>{{ translate('total') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->total, $invoice->currency) }}</dd></div>
                     </dl>
                     @if ($invoice->notes)<div class="k-letter__notes"><small>{{ translate('notes') }}</small><p><bdi>{{ $invoice->notes }}</bdi></p></div>@endif

@@ -276,7 +276,7 @@ class AdminOperationalCostsInvoicesTest extends AdminPagesTestCase
 
         $this->from($this->showUrl($twin))->post(route('admin.operational-costs.invoices.approve', $twin->id));
         $this->assertSame(OperationalCostInvoice::STATUS_UNDER_REVIEW, $twin->fresh()->status);
-        $this->assertStringContainsString('looks like invoice #' . $first->id, implode(' ', $this->flashedToasts()));
+        $this->assertStringContainsString('The recorded invoice: #' . $first->id, implode(' ', $this->flashedToasts()));
 
         $this->from($this->showUrl($twin))->post(route('admin.operational-costs.invoices.not-duplicate', $twin->id))->assertRedirect($this->showUrl($twin));
         $this->assertNull($twin->fresh()->duplicate_of_id);

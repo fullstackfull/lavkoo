@@ -170,12 +170,15 @@ final class CostLabels
         if ($incompleteSales === 0 && $missingCosts === 0 && !$hasGaps) {
             return (string) translate('complete');
         }
-        $gaps = $pendingCosts !== null
-            ? ['missing' => $missingCosts, 'pending' => $pendingCosts]
-            : ['sales' => $incompleteSales, 'missing' => $missingCosts];
         $said = [(string) translate('incomplete')];
-        foreach (array_filter($gaps, static fn (int $count): bool => $count > 0) as $thing => $count) {
-            $said[] = self::counted($count, translate($thing));
+        if ($pendingCosts === null && $incompleteSales > 0) {
+            $said[] = self::counted($incompleteSales, (string) translate('sales'));
+        }
+        if ($missingCosts > 0) {
+            $said[] = self::counted($missingCosts, (string) translate('missing'));
+        }
+        if ($pendingCosts > 0) {
+            $said[] = self::counted($pendingCosts, (string) translate('pending'));
         }
 
         return self::listed($said);

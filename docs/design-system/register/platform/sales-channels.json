@@ -63,10 +63,10 @@
             "admin.sales-channels.attention",
             "admin.sales-channels.attention.act"
         ],
-        "tables": 1,
-        "fields": 7,
-        "old look": 3,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A chest of trays at the side and the slips of the open tray: the reason in words, why nothing is sent again, the facts, and what a person may write down folded under it."
     },
     "resources/views/admin-views/sales-channels/index.blade.php": {
         "name": "Channels Hub",
@@ -86,10 +86,10 @@
             "admin.sales-channels.inventory.index",
             "admin.sales-channels.inventory.locations.channels"
         ],
-        "tables": 1,
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Warehouses as a rack of doors, the chosen house with its taps to the channels, and a shelf for every product code: what is there, what is promised and what is left to offer."
     },
     "resources/views/admin-views/sales-channels/listing.blade.php": {
         "name": "Put this product on a channel",
@@ -120,16 +120,17 @@
         "forms": [
             "admin.sales-channels.logs.index"
         ],
-        "tables": 2,
         "fields": 8,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What went out over the wire and what came in, told by day; the length of a line is how long the call took."
     },
     "resources/views/admin-views/sales-channels/not-migrated.blade.php": {
         "name": "Sales Channels",
         "kind": "page",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two rings apart and the one command that joins them."
     },
     "resources/views/admin-views/sales-channels/order.blade.php": {
         "name": "Order",
@@ -190,10 +191,10 @@
             "admin.sales-channels.routing.rules.toggle",
             "to its own address"
         ],
-        "tables": 2,
         "fields": 26,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "An order falls along one thread past the fixed gate and the rules in their order; the first that fits leads it off to its side, and what nothing catches reaches a person."
     },
     "resources/views/admin-views/sales-channels/taxonomy.blade.php": {
         "name": "Channel Taxonomy",
@@ -206,9 +207,9 @@
             "admin.sales-channels.taxonomy.index",
             "admin.sales-channels.taxonomy.store"
         ],
-        "tables": 1,
         "fields": 9,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Our name on one side, the channel's on the other, and the thread that joins them; the same drawing is the form and the list."
     }
 }

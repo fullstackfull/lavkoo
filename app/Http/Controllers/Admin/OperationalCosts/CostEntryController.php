@@ -166,7 +166,7 @@ class CostEntryController extends Controller
         try {
             $apply($entry);
         } catch (InvalidArgumentException $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return $back;
         }

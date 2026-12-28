@@ -3,10 +3,13 @@
 namespace Tests\Feature\SalesChannels;
 
 use App\Http\Controllers\Admin\OperationalCosts\CostLabels;
+use App\Http\Controllers\Admin\OperationalCosts\RefusalInWords;
+use App\Services\OperationalCosts\Exceptions\InvalidContractChange;
 use App\Services\OperationalCosts\Profit\ProfitRow;
 use App\Services\OperationalCosts\Reports\ProfitLine;
 use App\Services\OperationalCosts\Returns\InvalidReturnDecision;
 use App\Services\OperationalCosts\Support\Money;
+use RuntimeException;
 
 /** The words of the cost screens that come from a stored value: every value has them, and a value nobody wrote words for is shown as it is. */
 class AdminOperationalCostsLabelsTest extends AdminPagesTestCase
@@ -113,5 +116,13 @@ class AdminOperationalCostsLabelsTest extends AdminPagesTestCase
         $row->revenue = Money::of('1');
 
         return $row;
+    }
+
+    public function test_a_figure_a_line_and_a_number_are_named_and_an_unknown_sentence_stays(): void
+    {
+        $this->assertStringContainsString((string) translate('rule_amount'), RefusalInWords::of(new InvalidContractChange("'amount' cannot be negative.")));
+        $this->assertStringContainsString(' 3: ', RefusalInWords::of(new InvalidContractChange('Line 3: the amount must be a number.')));
+        $this->assertStringEndsWith(': #12', RefusalInWords::of(new InvalidContractChange('The dates overlap contract #12 of the same company: end it, or make this a new version of it.')));
+        $this->assertSame('Something new.', RefusalInWords::of(new RuntimeException('Something new.')));
     }
 }
