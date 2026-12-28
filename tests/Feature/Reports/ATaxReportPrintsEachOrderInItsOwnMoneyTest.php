@@ -69,7 +69,7 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
         ];
 
         $this->assertSame($rows, array_slice($this->amountsOn($this->asTheAdmin('vendor-tax-report?shop_id=7')), 2));
-        $this->assertSame([...$rows, ...$sidePanels], array_slice($this->amountsOn($this->asTheVendor('get-vat-report')), 5));
+        $this->assertSame([...$rows, ...$sidePanels], array_slice($this->amountsOn($this->asTheVendor('get-vat-report')), $reading === 'as_today' ? 5 : 7));
     }
 
     /** Both formats of every sheet that has a row for an order print what the screens print. */
@@ -122,7 +122,8 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
         $this->assertSame([['30.456KD', '3.045KD', '0.609KD', '0.456KD', '0.153KD']],
             $this->rowsUnderThreeTotals('get-tax-details?source=' . $behindTheCommissions, amountsInARow: 5));
         $this->assertSame($asTheVendorOwesIt, array_slice($this->amountsOn($this->asTheAdmin('vendor-tax-report?shop_id=7')), 2));
-        $this->assertSame([...$asTheVendorOwesIt, ...$asTheVendorOwesIt],
+        // The vendor's own row writes a tax that stands alone once, its slip names it above the sum.
+        $this->assertSame(['30.456KD', '3.972KD', ...$asTheVendorOwesIt],
             array_slice($this->amountsOn($this->asTheVendor('get-vat-report')), 3));
 
         $cells = $this->cellsOf($this->asTheAdmin('tax-details-report-export?export_type=excel&source=' . $behindTheCommissions));

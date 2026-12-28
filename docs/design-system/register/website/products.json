@@ -39,8 +39,9 @@
             "to its own address"
         ],
         "fields": 9,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One stage by night: the photograph large under its lamp with its small ones in niches, and over the edge a sheet with the name, one price, the shades as they are and one button that says what it does; under it the reading, the voices with their spread and pictures, and what goes with it"
     },
     "resources/themes/default/web-views/products/flash-deals.blade.php": {
         "name": "Flash Deal Products",

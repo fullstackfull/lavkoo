@@ -243,20 +243,23 @@ class SellerAnalyticsRevenueIsNotAMixedSumTest extends TestCase
 
     /**
      * The page read `summary.revenue` alone, so a window of two currencies was a zero on it, in the store's own money, where the app says why there is no
-     * figure and gives each. It prints the figure of each now, and a window of the store's own money as it was: a bare amount.
+     * figure and gives each. It prints the figure of each now on a line of its own, with the code of its currency.
      *
-     * @return iterable<string, array{array<string, float>, string}>
+     * @return iterable<string, array{array<string, float>, list<string>}>
      */
     public static function windowsOfTheVendorPanel(): iterable
     {
-        yield 'riyals' => [['SAR' => 1100.555], '1,100.56'];
-        yield 'dinars' => [['KWD' => 12.831], '12.831 KWD'];
-        yield 'both' => [['SAR' => 1100.555, 'KWD' => 12.831], '12.831 KWD · 1,100.56 SAR'];
+        yield 'riyals' => [['SAR' => 1100.555], ['1,100.56 SAR']];
+        yield 'dinars' => [['KWD' => 12.831], ['12.831 KWD']];
+        yield 'both' => [['SAR' => 1100.555, 'KWD' => 12.831], ['12.831 KWD', '1,100.56 SAR']];
     }
 
-    /** @param array<string, float> $sales */
+    /**
+     * @param array<string, float> $sales
+     * @param list<string> $printed one line for each currency, with its code
+     */
     #[DataProvider('windowsOfTheVendorPanel')]
-    public function test_the_vendor_panel_prints_the_figure_of_each_currency(array $sales, string $printed): void
+    public function test_the_vendor_panel_prints_the_figure_of_each_currency(array $sales, array $printed): void
     {
         foreach ($sales as $currency => $amount) {
             $this->aSale(amount: $amount, currency: $currency);
@@ -267,7 +270,7 @@ class SellerAnalyticsRevenueIsNotAMixedSumTest extends TestCase
 
         $page = app(AnalyticsController::class)->index(request())->render();
 
-        $this->assertStringContainsString('<small>' . translate('revenue') . '</small><span class="k-num">' . $printed . '</span>', $page);
+        $this->assertStringContainsString('<div><b>' . implode('</b><b>', $printed) . '</b><span>' . translate('revenue') . '</span></div>', $page);
     }
 
     // ---- what the tests build and read -----------------------------------------------------------------------------

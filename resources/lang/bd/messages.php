@@ -730,7 +730,7 @@ return [
 	"For_24_Hours" => "24 ঘন্টার জন্য",
 	"For_Ready_After_Sale_deliveries,_customers_pay_first_then_admin_uploads_the_digital_products_that_become_available_to_customers_for_download" => "রেডি আফটার সেল ডেলিভারির জন্য, গ্রাহকরা প্রথমে অর্থ প্রদান করে তারপর অ্যাডমিন ডিজিটাল পণ্যগুলি আপলোড করে যা গ্রাহকদের ডাউনলোডের জন্য উপলব্ধ হয়",
 	"For_Ready_After_Sale_deliveries,_customers_pay_first_then_vendor_uploads_the_digital_products_that_become_available_to_customers_for_download" => "বিক্রয়ের পরে প্রস্তুত সরবরাহের জন্য, গ্রাহকরা প্রথমে অর্থ প্রদান করে তারপর বিক্রেতা ডিজিটাল পণ্যগুলি আপলোড করে যা গ্রাহকদের ডাউনলোডের জন্য উপলব্ধ হয়",
-	"For_android" => "অ্যান্ড্রয়েডের জন্য",
+	"For_android" => 'Android-এর জন্য',
 	"For_better_experience_download" => "ভালো অভিজ্ঞতার জন্য ডাউনলোড করুন",
 	"For_iOS" => "iOS এর জন্য",
 	"Force_HTTPS" => "জোর করে HTTPS",

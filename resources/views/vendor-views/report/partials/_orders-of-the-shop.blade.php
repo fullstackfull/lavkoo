@@ -9,7 +9,7 @@
     </x-slot:actions>
 
     @if (count($orders))
-        <table class="k-table k-table--folds k-lines-table k-book-lines">
+        <table class="k-table k-table--folds k-lines-table k-settled k-book-lines">
             <thead>
             <tr>
                 <th>{{ translate('order_ID') }}</th>

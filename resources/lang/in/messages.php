@@ -730,7 +730,7 @@ return [
 	"For_24_Hours" => "24 घंटे के लिए",
 	"For_Ready_After_Sale_deliveries,_customers_pay_first_then_admin_uploads_the_digital_products_that_become_available_to_customers_for_download" => "रेडी आफ्टर सेल डिलीवरी के लिए, ग्राहक पहले भुगतान करते हैं फिर व्यवस्थापक डिजिटल उत्पाद अपलोड करता है जो ग्राहकों के लिए डाउनलोड के लिए उपलब्ध हो जाते हैं",
 	"For_Ready_After_Sale_deliveries,_customers_pay_first_then_vendor_uploads_the_digital_products_that_become_available_to_customers_for_download" => "रेडी आफ्टर सेल डिलीवरी के लिए, ग्राहक पहले भुगतान करते हैं फिर विक्रेता डिजिटल उत्पाद अपलोड करता है जो ग्राहकों के लिए डाउनलोड के लिए उपलब्ध हो जाता है",
-	"For_android" => "एंड्रॉइड के लिए",
+	"For_android" => 'Android के लिए',
 	"For_better_experience_download" => "बेहतर अनुभव के लिए डाउनलोड करें",
 	"For_iOS" => "आईओएस के लिए",
 	"Force_HTTPS" => "बलपूर्वक HTTPS",

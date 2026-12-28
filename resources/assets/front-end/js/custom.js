@@ -2188,12 +2188,12 @@ function updateProductDetailsBottomSection(formSelector, response) {
             ".product-restock-request-button"
         );
         if (response?.quantity <= 0) {
-            $(formSelector).find(".product-restock-request-section").show();
+            $(formSelector).find(".product-restock-request-section").prop("hidden", false);
             productRestockRequestButton.removeAttr("disabled");
-            $(formSelector).find(".product-add-and-buy-section").hide().removeClass("d-flex");
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", true);
         } else {
-            $(formSelector).find(".product-restock-request-section").hide();
-            $(formSelector).find(".product-add-and-buy-section").show().addClass("d-flex");
+            $(formSelector).find(".product-restock-request-section").prop("hidden", true);
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", false);
         }
         if (response?.restock_request_status) {
             putWord(productRestockRequestButton, productRestockRequestButton.data("requested"));
@@ -2214,12 +2214,12 @@ function updateProductDetailsTopSection(formSelector, response) {
     if (response?.product_type?.toString() === "physical") {
         let productRestockRequestButton = $(formSelector).find(".product-restock-request-button");
         if (response?.quantity <= 0) {
-            $(formSelector).find(".product-restock-request-section").show();
+            $(formSelector).find(".product-restock-request-section").prop("hidden", false);
             productRestockRequestButton.removeAttr("disabled");
-            $(formSelector).find(".product-add-and-buy-section").hide().removeClass("d-flex");
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", true);
         } else {
-            $(formSelector).find(".product-restock-request-section").hide();
-            $(formSelector).find(".product-add-and-buy-section").show().addClass("d-flex");
+            $(formSelector).find(".product-restock-request-section").prop("hidden", true);
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", false);
         }
         if (response?.restock_request_status) {
             putWord(productRestockRequestButton, productRestockRequestButton.data("requested"));

@@ -4,7 +4,7 @@
     @if ($data['products'] === [])
         <x-k.empty scene="shelf" :title="translate('no_product_activity_yet')" :text="translate('once_customers_start_viewing_your_products_they_appear_here_with_how_many_reached_a_cart')" />
     @else
-        <table class="k-table k-table--folds k-lines-table">
+        <div class="k-table-wrap"><table class="k-table k-table--folds k-lines-table">
             <thead><tr>
                 <th>{{ translate('product') }}</th>
                 <th class="k-table__num">{{ translate('visitors') }}</th>
@@ -31,6 +31,6 @@
                 </tr>
             @endforeach
             </tbody>
-        </table>
+        </table></div>
     @endif
 </x-k.pane>
