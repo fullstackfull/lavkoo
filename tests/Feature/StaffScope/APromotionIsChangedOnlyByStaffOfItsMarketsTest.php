@@ -275,6 +275,7 @@ class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         $list();
         $ofTwo = $this->queriesOf($list);
         $this->liveDeals(like: $kind, from: 103, to: 112);
+        $list();
 
         $this->assertLessThanOrEqual($ofTwo, $this->queriesOf($list));
         $this->assertCount(16, $this->listed($kind));
