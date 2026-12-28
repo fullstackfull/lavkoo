@@ -17,7 +17,7 @@ return [
     "please_go_back_to_the_homepage" => "please go back to the homepage",
     "the_page_you_requested_could_not_be_found" => "the page you requested could not be found",
     "no" => "no",
-    "page_Not_found" => "page Not found",
+    "page_Not_found" => 'Page not found',
     "we_are_sorry" => "we are sorry",
     "once_deleted_you_will_not_be_able_to_recover_this" => "once deleted you will not be able to recover this",
     "are_you_sure" => "are you sure",
