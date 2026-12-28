@@ -23,7 +23,7 @@
                             <h3>{{ translate('address_' . $kind) }}</h3>
                             <b class="k-num">{{ $file['readable'] ? number_format($file['rows']) : translate('address_import_unreadable') }}</b>
                             <small dir="ltr">{{ $file['file'] }}</small>
-                            @if ($file['source'])<small dir="ltr">{{ $file['source'] }}</small>@endif
+                            @if ($file['source'])<small>@include('admin-views.address.partials._source', ['source' => $file['source']])</small>@endif
                             @if ($file['snapshot_date'])<time datetime="{{ $file['snapshot_date'] }}">{{ dateForItsReaders(date: $file['snapshot_date'], format: 'j F Y') }}</time>@endif
                         </li>
                     @endforeach

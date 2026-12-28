@@ -18,7 +18,7 @@
             <p class="k-toward__note"><x-k.icon name="info" :size="17" />{{ translate('address_legacy_not_counted') }}</p>
         @elseif ($plan['rows']['matched'] > 0)
             <form class="k-surely" method="POST" action="{{ route('admin.address-system.legacy.apply') }}"
-                  onsubmit="return confirm(@js(translate('address_apply_matches_confirm')))">@csrf
+                  data-k-asks="{{ translate('address_apply_matches_confirm') }}">@csrf
                 <x-k.scene name="receipt" :height="78" />
                 <b class="k-num">{{ number_format($plan['rows']['matched']) }}</b>
                 <p><strong>{{ translate('address_match_matched') }}</strong><span>{{ translate('address_apply_matches_help') }}</span></p>
@@ -82,7 +82,7 @@
                                 @foreach ($match->candidates as $candidate)
                                     @php($usable = $candidate->is_active && $candidate->region?->is_active)
                                     <form method="POST" action="{{ route('admin.address-system.legacy.confirm') }}" class="k-oldletter__city"
-                                          onsubmit="return confirm(@js(translate('address_legacy_confirm_prompt')))">@csrf
+                                          data-k-asks="{{ translate('address_legacy_confirm_prompt') }}">@csrf
                                         <input type="hidden" name="text" value="{{ $group->sample() }}">
                                         <input type="hidden" name="city_id" value="{{ $candidate->id }}">
                                         <x-k.icon name="arch" :size="30" />
@@ -93,7 +93,7 @@
                                 @endforeach
                             @endif
 
-                            <form method="POST" action="{{ route('admin.address-system.legacy.confirm') }}" class="k-oldletter__seek" data-city-picker onsubmit="return confirm(@js(translate('address_legacy_confirm_prompt')))"
+                            <form method="POST" action="{{ route('admin.address-system.legacy.confirm') }}" class="k-oldletter__seek" data-city-picker data-k-asks="{{ translate('address_legacy_confirm_prompt') }}"
                                   data-url="{{ route('address.cities') }}" data-empty="{{ translate('address_no_cities_found') }}" data-error="{{ translate('address_city_load_failed') }}">@csrf
                                 <input type="hidden" name="text" value="{{ $group->sample() }}">
                                 <input type="hidden" name="city_id" value="" data-picker-city>
