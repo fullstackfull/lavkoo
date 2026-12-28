@@ -223,6 +223,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
+    private const THE_SALE_IS_READ_ON_ITS_RECEIPT = 'the page asks once, at its head, how the sale stands and which word and colour that has; the money, what was paid and the change are read on the receipt that lies on the counter, and the rider is chosen in the window every order chooses one in';
+
+    private const THE_MAP_NOBODY_OPENED = 'no button of the page opened this window and nothing drew the map in it';
+
     private const THE_COUNTER_ASKS_ONCE = 'the part is drawn once, at the head of its template or by a part of the design system, and the same question is answered there: which goods, which kind, which price, whose book; the mark itself was read by no script';
 
     private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
@@ -230,6 +234,22 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const ONLY_THIS_RECEIPT_IS_EMPTIED = 'the button asked and emptied in one press, every held sale with it; now it asks, and empties the receipt that lies on the counter';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/pos/order/order-details.blade.php :: #location_map_canvas' => self::THE_MAP_NOBODY_OPENED,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: .custom-select' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: data-placeholder' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: opens #fileUploadModal-{{ $detail[\'id\'] ?? \'\' }}' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when $order->delivery_type != \'third_party_delivery\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when $order->order_type == \'pos\' || $order->order_type == \'POS\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when $productDetails && (($productDetails[\'product_type\'] ?? \'\') == \'digital\')' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_status\'] ?? \'\')==\'delivered\' || ($order[\'order_status\'] ?? \'\')==\'confirmed\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_status\'] ?? \'\')==\'failed\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_status\'] ?? \'\')==\'pending\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_status\'] ?? \'\')==\'processing\' || ($order[\'order_status\'] ?? \'\')==\'out_for_delivery\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_type\'] ?? \'\') == \'POS\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'payment_status\'] ?? \'\')==\'paid\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($productDetails[\'digital_product_type\'] ?? \'\') == \'ready_after_sell\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when isset($order[\'transaction_ref\']) && (($order[\'payment_method\'] ?? \'\') != \'cash_on_delivery\') && (($order[\'payment_method\'] ?? \'\') != \'pay_b…' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when isset($productDetails[\'digital_product_type\']) && ($productDetails[\'digital_product_type\'] ?? \'\') == \'ready_after_sell\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
         'resources/views/admin-views/pos/index.blade.php :: #product_form' => self::THE_WINDOW_NOBODY_OPENED,
         'resources/views/admin-views/pos/index.blade.php :: .action-clear-cart' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
         'resources/views/admin-views/pos/index.blade.php :: form GET {{ route(\'admin.pos.clear-cart-ids\') }}' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,

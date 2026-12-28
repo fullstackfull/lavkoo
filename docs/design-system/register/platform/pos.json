@@ -33,17 +33,22 @@
         "address": "/admin/orders/details/101121",
         "seen by": "the head office",
         "windows": [
-            "fileUploadModal-{{ $detail['id'] ?? '' }}",
-            "locationModal"
+            "delivery_syria_dispatch_modal",
+            "fileUploadModal-{{ $detail->id }}",
+            "k-riders",
+            "third_party_delivery_service_modal"
         ],
         "forms": [
-            "admin.orders.digital-file-upload-after-sell"
+            "admin.orders.delivery-syria.dispatch",
+            "admin.orders.digital-file-upload-after-sell",
+            "admin.orders.update-deliver-info"
         ],
-        "tables": 2,
-        "fields": 7,
+        "tables": 1,
+        "fields": 12,
         "uploads": 1,
-        "old look": 16,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "the finished receipt lies on the dark counter and is printed from there; beside it the goods on their shelf, how the sale stands, customer, seller, and the way home folded until it is needed"
     },
     "resources/views/admin-views/pos/partials/_quick-view.blade.php": {
         "name": "Quick view",

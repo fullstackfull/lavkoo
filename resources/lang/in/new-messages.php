@@ -6813,4 +6813,13 @@ return [
 	'off_the_price' => 'छूट',
 	'this_shelf_is_empty_look_at_another' => 'इस शेल्फ़ पर अभी कुछ नहीं है, दूसरी श्रेणी देखें',
 	'give_the_customer_back' => 'ग्राहक को वापस दें',
+	'sale_at_the_till' => 'काउंटर बिक्री',
+	'the_a4_invoice' => 'A4 चालान',
+	'what_was_taken' => 'ग्राहक ने क्या लिया',
+	'where_the_sale_stands' => 'बिक्री की स्थिति',
+	'earlier_sale' => 'पिछली बिक्री',
+	'later_sale' => 'अगली बिक्री',
+	'take_it_home_with_a_rider' => 'राइडर या कूरियर से भेजें',
+	'bought_at_the_till_before' => 'अब तक काउंटर खरीद',
+	'a_sale_without_a_name_keeps_its_status' => 'यह बिक्री बिना ग्राहक के नाम के लिखी गई, इसलिए इसकी स्थिति और भुगतान वैसे ही रहते हैं।',
 ];

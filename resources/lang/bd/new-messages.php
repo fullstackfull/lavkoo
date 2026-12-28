@@ -6962,4 +6962,13 @@ return [
 	'off_the_price' => 'ছাড়',
 	'this_shelf_is_empty_look_at_another' => 'এই তাকে এখন কিছু নেই, অন্য বিভাগ দেখুন',
 	'give_the_customer_back' => 'গ্রাহককে ফেরত দিন',
+	'sale_at_the_till' => 'কাউন্টার বিক্রয়',
+	'the_a4_invoice' => 'A4 চালান',
+	'what_was_taken' => 'গ্রাহক যা নিয়েছেন',
+	'where_the_sale_stands' => 'বিক্রয়ের অবস্থা',
+	'earlier_sale' => 'আগের বিক্রয়',
+	'later_sale' => 'পরের বিক্রয়',
+	'take_it_home_with_a_rider' => 'রাইডার বা কুরিয়ারে পাঠান',
+	'bought_at_the_till_before' => 'এ পর্যন্ত কাউন্টার ক্রয়',
+	'a_sale_without_a_name_keeps_its_status' => 'এই বিক্রয়ে গ্রাহকের নাম নেই, তাই এর অবস্থা ও পেমেন্ট যেমন লেখা হয়েছে তেমনই থাকে।',
 ];

@@ -15153,4 +15153,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'off_the_price' => 'خصم',
 	'this_shelf_is_empty_look_at_another' => 'لا شيء على هذا الرف الآن، جرّب فئة أخرى',
 	'give_the_customer_back' => 'أعطِ العميل الباقي',
+	'sale_at_the_till' => 'بيع مباشر',
+	'the_a4_invoice' => 'فاتورة A4',
+	'what_was_taken' => 'ما أخذه العميل',
+	'where_the_sale_stands' => 'وضع البيع',
+	'earlier_sale' => 'البيع السابق',
+	'later_sale' => 'البيع التالي',
+	'take_it_home_with_a_rider' => 'أرسله مع مندوب أو شركة شحن',
+	'bought_at_the_till_before' => 'مشترياته من نقطة البيع',
+	'a_sale_without_a_name_keeps_its_status' => 'كُتب هذا البيع بلا اسم عميل، فتبقى حالته ودفعه كما سُجّلا.',
 ];
