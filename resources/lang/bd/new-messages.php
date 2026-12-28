@@ -7854,7 +7854,7 @@ return [
 	'what_it_takes_cannot_be_read_from_the_code' => 'কী নেয় তা কোড থেকে পড়া যায় না',
 	'what_the_console_may_do' => 'কনসোল কী করতে পারে',
 	'what_the_shop_tells' => 'দোকান কী জানায়',
-	'what_was_asked' => 'কী চাওয়া হয়েছিল',
+	'what_was_asked' => 'কী জিজ্ঞাসা করা হয়েছিল',
 	'when_nobody_answers' => 'কেউ উত্তর না দিলে',
 	'where_in_the_code' => 'কোডের কোথায়',
 	'where_the_shop_does_not_send' => 'দোকান কোথায় পাঠায় না',

@@ -15006,7 +15006,7 @@ return [
 	'what_it_takes_cannot_be_read_from_the_code' => 'لا يمكن قراءة ما تأخذه من الكود',
 	'what_the_console_may_do' => 'ما يُسمح بإرساله من هنا',
 	'what_the_shop_tells' => 'ما يخبر به المتجر',
-	'what_was_asked' => 'ما الذي طُلب',
+	'what_was_asked' => 'ما الذي سألناه؟',
 	'when_nobody_answers' => 'عندما لا يجيب أحد',
 	'where_in_the_code' => 'مكانها في الكود',
 	'where_the_shop_does_not_send' => 'لا يرسل المتجر إلى',

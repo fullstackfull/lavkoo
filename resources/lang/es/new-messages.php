@@ -15020,7 +15020,7 @@ return [
 	'what_it_takes_cannot_be_read_from_the_code' => 'Lo que recibe no se puede leer del código',
 	'what_the_console_may_do' => 'Qué puede hacer la consola',
 	'what_the_shop_tells' => 'Lo que la tienda cuenta',
-	'what_was_asked' => 'Qué se pidió',
+	'what_was_asked' => 'Qué se preguntó',
 	'when_nobody_answers' => 'Cuando nadie responde',
 	'where_in_the_code' => 'Dónde en el código',
 	'where_the_shop_does_not_send' => 'Dónde la tienda no envía',

@@ -7705,7 +7705,7 @@ return [
 	'what_it_takes_cannot_be_read_from_the_code' => 'क्या लेता है यह कोड से पढ़ा नहीं जा सकता',
 	'what_the_console_may_do' => 'कंसोल क्या कर सकता है',
 	'what_the_shop_tells' => 'दुकान क्या बताती है',
-	'what_was_asked' => 'क्या माँगा गया',
+	'what_was_asked' => 'क्या पूछा गया',
 	'when_nobody_answers' => 'जब कोई उत्तर न दे',
 	'where_in_the_code' => 'कोड में कहाँ',
 	'where_the_shop_does_not_send' => 'दुकान कहाँ नहीं भेजती',
