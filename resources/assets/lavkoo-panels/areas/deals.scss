@@ -287,3 +287,36 @@ $hatch: repeating-linear-gradient(-55deg, var(--p-em) 0 7px, var(--p-canvas) 7px
 @media (prefers-reduced-motion: reduce) { .k-stall__awning { transition: none; } }
 .k-street__stalls:has(> :only-child) { display: block; > li { max-width: 460px; margin: 14px auto 0; padding: 92px 34px 34px; --k-tall: 74px; } }
 .k-street__stalls:has(> :only-child) .k-stall__awning.k-stall__awning.k-stall__awning { --k-scallop: 24px; height: 74px; }
+
+// ---- which piece comes first: a long shelf that rearranges itself while the rules are chosen, and the shops in their line
+.k-ahead { margin: 22px 0 0; }
+.k-ahead__shelf { margin: 0; > ol { display: flex; justify-content: flex-start; gap: clamp(10px, 4.6vw, 74px); min-height: 156px; margin: 0; padding: 10px clamp(14px, 3vw, 44px) 0; list-style: none; border-bottom: 9px solid var(--p-shelf); border-radius: 0 0 5px 5px; }
+  li { position: relative; display: grid; justify-items: center; align-content: end; flex: 0 1 64px; min-width: 0; > b { width: 100%; margin-top: 6px; padding: 2px 0 6px; text-align: center; font-size: 17px; font-weight: 700; color: var(--p-text); } svg { display: block; width: 100%; height: auto; } }
+  .is-away { display: none; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding: 12px 6px 0; font-size: 14px; font-weight: 500; line-height: 1.55; color: var(--p-muted); > span:first-child { display: inline-flex; align-items: center; gap: 6px; } }
+}
+.k-ahead__label { min-height: 22px; font-size: 12.5px; font-weight: 600; line-height: 1.4; white-space: nowrap; color: var(--p-muted); }
+.k-ahead__cap { fill: var(--p-sand); } .k-ahead__glass { fill: var(--p-lit); stroke: var(--p-em); stroke-width: 2; } .k-ahead__fill { fill: var(--p-em); opacity: .82; }
+.is-sold-out { .k-ahead__fill { opacity: 0; } .k-ahead__glass { fill: none; stroke-dasharray: 4 4; } .k-ahead__cap { opacity: .5; } }
+.is-closed { .k-ahead__glass { stroke: var(--p-line-strong); } .k-ahead__fill { fill: var(--p-line-strong); } }
+.k-ahead__whose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 34px; > div { display: flex; align-items: center; gap: 16px; padding: 16px 4px; border-top: 2px solid var(--p-line); &:has(input:checked) { border-top-color: var(--p-em); } } .switcher { flex: none; margin: 0; } label { margin: 0; } b { display: block; font-size: 17px; font-weight: 700; line-height: 1.45; color: var(--p-text); } small { font-size: 14px; line-height: 1.55; color: var(--p-muted); } }
+.k-ahead .d--none { display: none; }
+.k-ahead__own { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 34px 40px; padding-top: 26px;
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } legend, h2 { float: none; width: auto; margin: 0 0 10px; font-size: 17px; font-weight: 700; line-height: 1.45; color: var(--p-text); }
+}
+.k-ahead__first label { display: flex; align-items: center; gap: 14px; min-height: 46px; margin: 0; border-bottom: 1px solid var(--p-line); font-size: 15px; font-weight: 500; color: var(--p-text-2); cursor: pointer; input { flex: none; margin: 0; } &:has(input:checked) { font-weight: 700; color: var(--p-text); } }
+.k-ahead__rest { display: grid; align-content: start; gap: 26px; }
+.k-ahead__ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px; background: var(--p-fill); label { position: relative; display: grid; place-items: center; min-height: 44px; margin: 0; padding: 4px 6px; border-radius: 14px; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: center; color: var(--p-text-2); cursor: pointer; transition: background-color var(--p-fast); &:has(input:checked) { background: var(--p-lit); color: var(--p-text); box-shadow: 0 2px 6px rgb(0 0 0 / .12); } &:has(input:focus-visible) { outline: 2px solid var(--p-focus, var(--p-em)); outline-offset: 2px; } } input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } }
+.k-ahead__shops { grid-column: 1 / -1; padding-top: 26px; border-top: 1.5px dashed var(--p-line-strong); > p { max-width: 68ch; margin: 0 0 18px; font-size: 14px; line-height: 1.6; color: var(--p-muted); } > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 40px; align-items: start; }
+  ol, ul { margin: 0; padding: 0; list-style: none; &:not(:has(> :not([hidden])))::before { content: attr(data-k-empty); display: block; padding: 14px 4px; font-size: 14px; line-height: 1.55; color: var(--p-muted); } }
+  li { display: flex; align-items: center; gap: 12px; min-height: 60px; &[hidden] { display: none; } > img { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; } > b { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--p-text); overflow-wrap: anywhere; } }
+  ol { counter-reset: k-place; > li { counter-increment: k-place; padding-inline: 14px 6px; border-radius: 16px; background: var(--p-lit); box-shadow: 0 0 0 1px var(--p-line); + li { margin-top: 8px; } &::before { content: counter(k-place); flex: none; min-width: 22px; font-size: 24px; font-weight: 400; color: var(--p-em); } > [data-k-queue-in] { display: none; } &:first-child > [data-k-queue-move="-1"], &:last-child > [data-k-queue-move="1"] { visibility: hidden; } } }
+  ul { max-height: 330px; margin-top: 8px; overflow: hidden auto; scrollbar-width: thin; > li { border-bottom: 1px solid var(--p-line); > :is([data-k-queue-move], [data-k-queue-out]) { display: none; } } }
+}
+.k-ahead__end { display: flex; justify-content: flex-end; margin-top: 30px; }
+@media (max-width: 767px) { .k-ahead__whose, .k-ahead__own, .k-ahead__shops > div { grid-template-columns: minmax(0, 1fr); } .k-ahead__shelf { > ol { gap: 8px; padding-inline: 6px; min-height: 112px; } li > b { font-size: 14px; } } .k-ahead__label { font-size: 11.5px; } .k-ahead__shops li { gap: 8px; } .k-ahead__end .k-btn { width: 100%; } }
+.k-ahead__shelf > ol { align-items: flex-end; > li.k-ahead__piece { margin: 0; } }
+[dir="rtl"] .k-ahead__shops li > b { text-align: right; }
+.k-ahead__end .k-btn { min-width: 148px; }
+.k-ahead__piece.k-ahead__piece { grid-template-columns: minmax(0, 1fr); > .k-ahead__label { justify-self: center; } }
+[dir="rtl"] :is(.k-ahead__shelf figcaption, [data-k-turn="pieces"]) > svg, [dir="rtl"] .k-ahead__shelf figcaption > span > svg { transform: scaleX(-1); }

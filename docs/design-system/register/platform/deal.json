@@ -55,9 +55,10 @@
         "forms": [
             "admin.deal.clearance-sale.priority-setup-config"
         ],
-        "fields": 18,
-        "old look": 3,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A long shelf with seven example bottles answers which piece a customer meets first: with every rule chosen below they change places, the sold out one and the one of a closed shop too, and the figure under each says why. The shops stand in a numbered line that is put in order by hand."
     },
     "resources/views/admin-views/deal/clearance-sale/vendor-offers.blade.php": {
         "name": "Vendor Offers",
