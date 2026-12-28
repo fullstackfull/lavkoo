@@ -4285,7 +4285,7 @@ return [
 	"interested_vendors_can_sign_up_and_start_listing_their_products_on_your_platform." => "يمكن للبائعين المهتمين التسجيل والبدء في إدراج منتجاتهم على النظام الأساسي الخاص بك.",
 	"into_currency" => "إلى العملة",
 	"invalid_Order_Id_or_phone_Number" => "معرف الطلب أو رقم الهاتف غير صالح",
-	"invalid_URL" => "عنوان URL غير صالح",
+	"invalid_URL" => 'انتهت صلاحية هذا الرابط أو أنه غير صحيح. اطلب رابطًا جديدًا.',
 	"invalid_coupon" => "الكوبون غير صالح",
 	"invalid_credential" => "بيانات اعتماد غير صالحة",
 	"invalid_customer_data" => "بيانات العميل غير صالحة",

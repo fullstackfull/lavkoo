@@ -4285,7 +4285,7 @@ return [
 	"interested_vendors_can_sign_up_and_start_listing_their_products_on_your_platform." => "इच्छुक विक्रेता साइन अप कर सकते हैं और अपने उत्पादों को आपके प्लेटफ़ॉर्म पर सूचीबद्ध करना शुरू कर सकते हैं।",
 	"into_currency" => "मुद्रा में",
 	"invalid_Order_Id_or_phone_Number" => "अमान्य ऑर्डर आईडी या फ़ोन नंबर",
-	"invalid_URL" => "अमान्य यूआरएल",
+	"invalid_URL" => 'यह लिंक समाप्त हो चुका है या सही नहीं है। नया लिंक माँगें।',
 	"invalid_coupon" => "अमान्य कूपन",
 	"invalid_credential" => "अमान्य क्रेडेंशियल",
 	"invalid_customer_data" => "अमान्य ग्राहक डेटा",
