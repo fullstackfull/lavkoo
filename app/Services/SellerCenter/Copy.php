@@ -92,7 +92,7 @@ class Copy
             $count === 0 && $orNothing => '',
             $count === 1 => self::line('one_of_the_' . $unit, ['count' => $count]),
             $count === 2 => self::line('two_of_the_' . $unit, ['count' => $count]),
-            $count > 2 && $count < 11 => self::line('a_few_' . $unit, ['count' => $count]),
+            $count > 2 && $count % 100 > 2 && $count % 100 < 11 => self::line('a_few_' . $unit, ['count' => $count]),
             default => self::line('n_' . $unit, ['count' => $count]),
         };
     }

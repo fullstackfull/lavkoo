@@ -10636,6 +10636,12 @@ return [
 	'it_changed_every_product_it_found' => 'जितने उत्पाद मिले, सब बदले',
 	'trigger_settings' => 'इसकी सीमा',
 	'action_settings' => 'इसका मान',
+	'the_matter' => 'विषय',
+	'has_a_promised_hour' => 'तय समय है',
+	'no_promised_hour_shown_on_the_day_it_was_seen' => 'तय समय नहीं, पहली बार दिखे दिन पर',
+	'a_week_ago' => 'एक सप्ताह पहले',
+	'show_all_of_them' => 'सभी दिखाएँ',
+	'a_product_that_was_deleted' => 'हटाया गया उत्पाद',
 	'publish_this_article' => 'यह लेख प्रकाशित करें?',
 	'readers_find_it_in_the_blog_at_once' => 'पाठकों को यह तुरंत ब्लॉग में मिल जाएगा।',
 	'show_the_blog_in_the_shop' => 'दुकान में ब्लॉग दिखाएँ?',
@@ -10783,4 +10789,5 @@ return [
 	'the_paper_itself' => 'प्रमाणपत्र की प्रति',
 	'valid' => 'मान्य',
 	'zero_takes_the_usual_limit_of_the_platform' => '0 रखने पर प्लेटफ़ॉर्म की सामान्य सीमा लागू होगी।',
+	'all_the_movements' => 'गतिविधियाँ',
 ];

@@ -10785,6 +10785,12 @@ return [
 	'it_changed_every_product_it_found' => 'যত পণ্য পেয়েছে সব বদলেছে',
 	'trigger_settings' => 'এর সীমা',
 	'action_settings' => 'এর মান',
+	'the_matter' => 'বিষয়',
+	'has_a_promised_hour' => 'নির্ধারিত সময় আছে',
+	'no_promised_hour_shown_on_the_day_it_was_seen' => 'নির্ধারিত সময় নেই, প্রথম দেখা দিনে দেখানো',
+	'a_week_ago' => 'এক সপ্তাহ আগে',
+	'show_all_of_them' => 'সবগুলো দেখান',
+	'a_product_that_was_deleted' => 'মুছে ফেলা পণ্য',
 	'publish_this_article' => 'এই নিবন্ধটি প্রকাশ করবেন?',
 	'readers_find_it_in_the_blog_at_once' => 'পাঠকরা সঙ্গে সঙ্গে ব্লগে এটি পাবেন।',
 	'show_the_blog_in_the_shop' => 'দোকানে ব্লগটি দেখাবেন?',
@@ -10932,4 +10938,5 @@ return [
 	'the_paper_itself' => 'সনদের কপি',
 	'valid' => 'বৈধ',
 	'zero_takes_the_usual_limit_of_the_platform' => '0 রাখলে প্ল্যাটফর্মের সাধারণ সীমা প্রযোজ্য হবে।',
+	'all_the_movements' => 'স্থানান্তর',
 ];

@@ -17952,6 +17952,12 @@ return [
 	'it_changed_every_product_it_found' => 'Cambió todos los productos que encontró',
 	'trigger_settings' => 'Su límite',
 	'action_settings' => 'Su valor',
+	'the_matter' => 'El asunto',
+	'has_a_promised_hour' => 'Tiene hora prometida',
+	'no_promised_hour_shown_on_the_day_it_was_seen' => 'Sin hora prometida; aparece en el día en que se vio',
+	'a_week_ago' => 'Hace una semana',
+	'show_all_of_them' => 'Mostrar todos',
+	'a_product_that_was_deleted' => 'Producto eliminado',
 	'publish_this_article' => '¿Publicar este artículo?',
 	'readers_find_it_in_the_blog_at_once' => 'Los lectores lo encuentran enseguida en el blog.',
 	'show_the_blog_in_the_shop' => '¿Mostrar el blog en la tienda?',
@@ -18099,4 +18105,5 @@ return [
 	'the_paper_itself' => 'El documento',
 	'valid' => 'Válido',
 	'zero_takes_the_usual_limit_of_the_platform' => 'Con 0 se aplica el límite habitual de la plataforma.',
+	'all_the_movements' => 'Movimientos',
 ];

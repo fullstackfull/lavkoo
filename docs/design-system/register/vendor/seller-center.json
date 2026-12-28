@@ -23,7 +23,7 @@
         "fields": 10,
         "old look": 0,
         "state": "composed",
-        "composed": "The rule is written as one sentence with blanks; pictures choose what is watched and what is done, and the foot repeats the sentence as it changes."
+        "composed": "What the shop watches and what it then does are chosen by their pictures; the rule stands as one sentence on the night stage with its number to fill in"
     },
     "resources/views/seller-views/automation/history.blade.php": {
         "name": "Nav automation history",
@@ -71,7 +71,7 @@
         "seen by": "a vendor",
         "old look": 0,
         "state": "composed",
-        "composed": "A string of lamps by area glows where something waits; the four counts, then what cannot wait as letters grouped by cause, each leading to exactly its rows."
+        "composed": "Lamps by area over the four queues; every cause is one line of time on which its orders lie as beads before and after now, opened in place"
     },
     "resources/views/seller-views/foundation.blade.php": {
         "name": "Foundation",
@@ -113,7 +113,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "Bottles filled to what is left, held and gone; every article with its own bottle and the day it runs out."
+        "composed": "Four bottles say what the shop holds; every product stands beside its own bottle, full with a month of sales"
     },
     "resources/views/seller-views/inventory/movements.blade.php": {
         "name": "Nav movements",
@@ -138,7 +138,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "The issues as letters by urgency, each with its seal, its due hour and the one thing to do."
+        "composed": "What is alike stands together: the gravest matter on a night stage with its number and a row of labels gone through one by one, two more beside each other, the rest folded; one kind opens as a list of faces"
     },
     "resources/views/seller-views/issues/show.blade.php": {
         "name": "Issues: show",
@@ -192,7 +192,7 @@
         "tables": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "Where the parcel is, a till receipt with the earnings on its tear-off, the parcel's contents, whom it goes to and its story."
+        "composed": "The promised hour and the whole road of the order stand on one night stage over the receipt and the parcel"
     },
     "resources/views/seller-views/permission-denied.blade.php": {
         "name": "Access Denied",
