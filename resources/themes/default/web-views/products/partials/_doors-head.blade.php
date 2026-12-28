@@ -1,7 +1,7 @@
 {{-- The quiet head of a page of doors (departments, brands, shops): its name and how many stand here, a field, and the order. A form that a browser sends by itself. Expects $title, $count, $address, $field, $word,
      $asks (what the field asks for); $orders [value => words] and $order where the reader may order them; $filterWindow names a window that narrows them and $chosenCount how much of it is chosen. --}}
 <header class="lk-doors">
-    <div class="lk-list-top__name"><h1 class="lk-doors__name">{{ $title }}</h1><p><bdi>{{ $count }}</bdi></p></div>
+    <div class="lk-list-top__name"><h1 class="lk-doors__name">{{ $title }}</h1><p><bdi>{{ number_format($count) }}</bdi></p></div>
     <form method="GET" action="{{ $address }}" class="lk-list-top__tools">
         @foreach ($kept ?? [] as $__name => $__value)
             @if (is_scalar($__value) && $__value !== '')<input type="hidden" name="{{ $__name }}" value="{{ $__value }}">@endif

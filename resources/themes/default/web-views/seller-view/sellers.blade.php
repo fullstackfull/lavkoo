@@ -15,6 +15,7 @@
 
 @section('content')
     <x-lk.area name="browse" script />
+    <x-lk.area name="doors" />
     @php
         $__filters = app(\App\Services\Storefront\ChosenFilters::class);
         $__chosen = $__filters->of(request: request());

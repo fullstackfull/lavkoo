@@ -10,7 +10,7 @@
         @if(!empty($pageTitleContent))
             <h{{ $pageHeadingLevel ?? 1 }} class="lk-list-top__title" dir="auto">{{ $pageTitleContent }}</h{{ $pageHeadingLevel ?? 1 }}>
         @endif
-        <p><bdi class="view-page-item-count">{{ $pageProductsCount }}</bdi> {{ translate('items_found') }}</p>
+        <p>@if(empty($pageTitleContent)){{ translate('results') }}: @endif<bdi class="view-page-item-count">{{ number_format($pageProductsCount) }}</bdi></p>
     </div>
 
     <div class="lk-list-top__tools">

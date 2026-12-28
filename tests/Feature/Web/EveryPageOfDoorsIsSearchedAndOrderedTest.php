@@ -64,6 +64,26 @@ class EveryPageOfDoorsIsSearchedAndOrderedTest extends TestCase
         $this->assertCount(3, $this->plates('/brands?order_by[]=asc'), 'an order that is not one word orders nothing');
     }
 
+    public function test_the_brands_stand_along_the_alphabet_with_a_letter_for_each_that_holds_one(): void
+    {
+        $this->assertSame(['amber', 'mira', 'zora'], $this->plates('/brands'));
+        $this->assertStringNotContainsString('lk-letters', $this->page('/brands'), 'three letters are no rail');
+
+        foreach ([4 => 'Élan', 5 => 'Echo', 6 => 'أمل', 7 => 'اسم', 8 => 'بدر', 9 => '3 Lilies'] as $id => $name) {
+            DB::table('brands')->insert(['id' => $id, 'name' => $name, 'slug' => 'brand-' . chr(96 + $id), 'status' => 1]);
+        }
+        DB::table('brands')->insert(['id' => 10, 'name' => 'Quiet', 'slug' => 'quiet', 'status' => 0]);
+        Cache::flush();
+
+        preg_match('#<nav class="lk-letters".*?</nav>#s', $this->page('/brands'), $rail);
+        preg_match_all('#<a [^>]*>([^<]+)</a>#', $rail[0] ?? '', $letters);
+        $this->assertSame(['A', 'E', 'M', 'Z', 'ا', 'ب', '#'], array_slice($letters[1], 1), 'a brand that is switched off has no letter');
+        $this->assertSame(['brand-e', 'brand-d'], $this->plates('/brands?letter=E'));
+        $this->assertSame(['brand-g', 'brand-f'], $this->plates('/brands?letter=' . urlencode('ا')));
+        $this->assertSame(['brand-i'], $this->plates('/brands?letter=' . urlencode('#')));
+        $this->assertCount(9, $this->plates('/brands?letter[]=E'), 'a letter that is not one word narrows nothing');
+    }
+
     public function test_what_is_chosen_stays_on_every_page_of_a_list_and_can_be_taken_off_by_itself(): void
     {
         $page = $this->page('/products?brand_ids[]=1&brand_ids[]=2&min_price=5');

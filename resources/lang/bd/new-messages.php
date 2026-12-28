@@ -10812,4 +10812,5 @@ return [
 	'new_shop_without_reviews_yet' => 'এখনও কোনো রিভিউ নেই',
 	'all_that_was_found_for_a_word' => '“:word”-এর সব ফলাফল',
 	'these_words_found_nothing' => 'কিছুই মেলেনি: :words',
+	'brands_by_their_first_letter' => 'প্রথম অক্ষর অনুযায়ী ব্র্যান্ড',
 ];

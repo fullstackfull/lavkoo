@@ -15,6 +15,7 @@
 
 @section('content')
     <x-lk.area name="browse" script />
+    <x-lk.area name="doors" />
     @php
         $__word = is_string(request('search')) ? trim(request('search')) : '';
         $__shownAtOnce = 5;

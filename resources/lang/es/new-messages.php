@@ -17979,4 +17979,5 @@ return [
 	'new_shop_without_reviews_yet' => 'Aún sin reseñas',
 	'all_that_was_found_for_a_word' => 'Todos los resultados de «:word»',
 	'these_words_found_nothing' => 'Nada coincide con: :words',
+	'brands_by_their_first_letter' => 'Marcas por su primera letra',
 ];

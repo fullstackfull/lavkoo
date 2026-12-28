@@ -28436,4 +28436,5 @@ return [
 	'new_shop_without_reviews_yet' => 'لا تقييمات بعد',
 	'all_that_was_found_for_a_word' => 'كل نتائج «:word»',
 	'these_words_found_nothing' => 'لم نجد ما يطابق: :words',
+	'brands_by_their_first_letter' => 'العلامات حسب الحرف الأول',
 ];

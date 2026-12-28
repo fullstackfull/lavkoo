@@ -116,7 +116,7 @@
                 }
                 goods.innerHTML = answer.html_products;
                 goods.classList.toggle("is-new", !window.lk.still());
-                each(".view-page-item-count", (count) => { count.textContent = answer.total_product; });
+                each(".view-page-item-count", (count) => { count.textContent = Number(answer.total_product).toLocaleString("en-US"); });
                 window.lk.start(goods);
                 if (typeof window.renderQuickViewFunction === "function") window.renderQuickViewFunction();
                 read();

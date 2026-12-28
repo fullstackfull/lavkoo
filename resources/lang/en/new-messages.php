@@ -21557,4 +21557,5 @@ return [
 	'new_shop_without_reviews_yet' => 'No reviews yet',
 	'all_that_was_found_for_a_word' => 'All results for “:word”',
 	'these_words_found_nothing' => 'Nothing matches: :words',
+	'brands_by_their_first_letter' => 'Brands by their first letter',
 ];

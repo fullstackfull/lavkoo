@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Enums\PagedList;
+use App\Services\Catalogue\BrandLetters;
 use App\Services\Catalogue\PriceFilter;
 use App\Services\Checkout\WhatTheCustomerPays;
 use App\Services\Wallet\MarketBalanceReader;
@@ -267,9 +268,14 @@ class WebController extends Controller
                 ->when($request->has('search'), function ($query) use ($request) {
                     $query->namedLike((string) $request['search']);
                 });
+            $letters = app(BrandLetters::class)->all();
+            $letter = is_string($request['letter']) && $letters->has($request['letter']) ? $request['letter'] : null;
+            $brandList->when($letter !== null, static fn ($query) => $query->whereIn('id', $letters[$letter]));
 
             return view(VIEW_FILE_NAMES['all_brands'], [
-                'brands' => self::getPriorityWiseBrandProductsQuery(request: $request, query: $brandList),
+                'brands' => self::getPriorityWiseBrandProductsQuery(request: $request, query: $brandList)->appends(['letter' => $letter]),
+                'letters' => $letters->keys(),
+                'letter' => $letter,
                 'robotsMetaContentData' => $robotsMetaContentData
             ]);
         } else {
@@ -281,14 +287,8 @@ class WebController extends Controller
     {
         $paginateLimit = 18;
         $brandProductSortBy = getWebConfig(name: 'brand_list_priority');
-        $orderBy = $request->get('order_by', 'desc');
-
-        if (in_array($request['order_by'], ['asc', 'desc'], true)) {
-            // A name is written in the language it is read in, so it is put in order after it was read.
-            return $query->get()
-                ->sortBy(callback: static fn (Brand $brand): string => mb_strtolower((string) $brand->name), options: SORT_NATURAL, descending: $orderBy === 'desc')
-                ->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
-        }
+        $asked = in_array($request['order_by'], ['asc', 'desc'], true) ? $request['order_by'] : null;
+        $kept = ['order_by' => $asked, 'search' => $request['search']];
 
         if (empty($request['order_by']) && $brandProductSortBy && ($brandProductSortBy['custom_sorting_status'] == 1)) {
             if ($brandProductSortBy['sort_by'] == 'most_order') {
@@ -306,11 +306,10 @@ class WebController extends Controller
                 $query = $query->orderBy('name', 'desc');
             }
 
-            return $query->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
-        } else {
-            return $query->orderBy('name', 'desc')->latest()->paginate($paginateLimit)->appends(['order_by' => $orderBy, 'search' => $request['search']]);
+            return $query->paginate($paginateLimit)->appends($kept);
         }
 
+        return app(BrandLetters::class)->inOrder(brands: $query->get(), backwards: $asked === 'desc')->paginate($paginateLimit)->appends($kept);
     }
 
     public function getAllVendorsView(Request $request): View|RedirectResponse

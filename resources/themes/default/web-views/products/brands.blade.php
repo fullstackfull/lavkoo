@@ -15,12 +15,22 @@
 
 @section('content')
     <x-lk.area name="browse" script />
+    <x-lk.area name="doors" />
     @php($__word = is_string(request('search')) ? trim(request('search')) : '')
     <div class="container lk-find">
         @include('web-views.products.partials._doors-head', [
             'title' => translate('brands'), 'count' => $brands->total(), 'address' => route('brands'), 'field' => 'search', 'word' => $__word, 'asks' => translate('Search_Brands'),
             'order' => is_string(request('order_by')) ? request('order_by') : '', 'orders' => ['' => translate('Default'), 'asc' => translate('name_from_a_to_z'), 'desc' => translate('name_from_z_to_a')],
         ])
+
+        @if (count($letters) > 5)
+            <nav class="lk-letters" aria-label="{{ translate('brands_by_their_first_letter') }}">
+                <a href="{{ route('brands', array_filter(['order_by' => is_string(request('order_by')) ? request('order_by') : null])) }}" @if ($letter === null) aria-current="true" @endif>{{ translate('all') }}</a>
+                @foreach ($letters as $__one)
+                    <a href="{{ route('brands', array_filter(['letter' => $__one, 'order_by' => is_string(request('order_by')) ? request('order_by') : null])) }}" @if ((string) $__one === $letter) aria-current="true" @endif>{{ $__one }}</a>
+                @endforeach
+            </nav>
+        @endif
 
         @if (count($brands) > 0)
             {{-- Ivory plates on a wall, laid like bricks. A mark was drawn for paper, so a plate stays ivory by night. --}}
