@@ -11,13 +11,16 @@
     "resources/views/admin-views/monitoring/sections/alerts.blade.php": {
         "name": "Alerts",
         "kind": "answer",
+        "windows": [
+            "k-rule"
+        ],
         "forms": [
             "admin.monitoring.actions.alert-rule"
         ],
-        "tables": 4,
         "fields": 14,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The alert rules as bells on a beam: what rings has swung out and is lit, a silenced one is only an outline; each bell is one sentence, a ruler with its limits and its reading"
     },
     "resources/views/admin-views/monitoring/sections/android.blade.php": {
         "name": "Android",
