@@ -20017,4 +20017,9 @@ return [
 	'after_:time_or_a_second_page' => ':time o una segunda página',
 	'and_:values_more' => 'y :values más',
 	'the_pixel_of_x' => 'Píxel de X (Twitter)',
+	'switch_it_off_and_customers_see_that_you_are_closed_and_cannot_order_until_you_open_again' => 'Si lo apagas, los clientes ven que tu tienda está cerrada y no pueden pedir hasta que la abras de nuevo.',
+	'holiday_of_the_shop' => 'Vacaciones de la tienda',
+	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'Durante las vacaciones los clientes ven tus productos, pero no pueden pedir hasta que terminen.',
+	'your_shop_opens_on_the_website_as_customers_see_it' => 'Tu tienda se abre en el sitio web tal como la ven los clientes.',
+	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'Cambia allí el nombre, las imágenes, el teléfono y la dirección.',
 ];

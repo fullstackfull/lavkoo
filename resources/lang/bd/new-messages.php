@@ -12848,4 +12848,9 @@ return [
 	'after_:time_or_a_second_page' => ':time বা দ্বিতীয় পৃষ্ঠা',
 	'and_:values_more' => 'আরও :values',
 	'the_pixel_of_x' => 'X (Twitter) পিক্সেল',
+	'switch_it_off_and_customers_see_that_you_are_closed_and_cannot_order_until_you_open_again' => 'এটি বন্ধ করলে গ্রাহকেরা দেখবেন আপনার দোকান বন্ধ, এবং আপনি আবার না খোলা পর্যন্ত অর্ডার করতে পারবেন না।',
+	'holiday_of_the_shop' => 'দোকানের ছুটি',
+	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'ছুটির সময় গ্রাহকেরা আপনার পণ্য দেখেন, কিন্তু ছুটি শেষ না হওয়া পর্যন্ত অর্ডার করতে পারেন না।',
+	'your_shop_opens_on_the_website_as_customers_see_it' => 'আপনার দোকান ওয়েবসাইটে খোলে, গ্রাহকেরা যেমন দেখেন।',
+	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'সেখানে নাম, ছবি, ফোন ও ঠিকানা পরিবর্তন করুন।',
 ];

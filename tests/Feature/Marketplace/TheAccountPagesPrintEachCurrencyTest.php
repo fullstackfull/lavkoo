@@ -95,7 +95,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         );
         $this->assertPageSays(['6.178KD Withdrawable', 'Pending 7.005KD'], $this->overviewOfTheVendorPanel());
         $this->assertPageSays(
-            ['6.178KD Withdrawable now', 'Pending clearance 7.005KD', 'Reserved (open payout) 5.125KD'],
+            ['6.178KD Withdrawable now Past its return period 11.303KD', 'Waiting for the return period to end 7.005KD', 'Reserved for payouts 5.125KD'],
             $this->homeOfTheSellerCenter(),
         );
     }
@@ -120,7 +120,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         );
         $this->assertPageSays(['50.01SR Withdrawable', 'Pending 1,200.55SR'], $this->overviewOfTheVendorPanel());
         $this->assertPageSays(
-            ['50.01SR Withdrawable now', 'Pending clearance 1,200.55SR', 'Reserved (open payout) 41.01SR'],
+            ['50.01SR Withdrawable now Past its return period 91.02SR', 'Waiting for the return period to end 1,200.55SR', 'Reserved for payouts 41.01SR'],
             $this->homeOfTheSellerCenter(),
         );
     }
@@ -260,7 +260,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
 
         $orders = $this->textOf(app(OrderController::class)->index(request()));
 
-        $this->assertPageSays(['#3 14 Mar, 12:00 × 1 Customer One Paid Cash on delivery 99.50SR', '#2 14 Mar, 12:00 × 1 Customer One Paid Cash on delivery 1,150.75SR', '#1 14 Mar, 12:00 × 1 Customer One Paid Cash on delivery 12.831KD'], $orders);
+        $this->assertPageSays(['3 14 Mar, 12:00 PM × 1 Customer One Paid Cash on delivery 99.50SR', '2 14 Mar, 12:00 PM × 1 Customer One Paid Cash on delivery 1,150.75SR', '1 14 Mar, 12:00 PM × 1 Customer One Paid Cash on delivery 12.831KD'], $orders);
         $this->assertPageSays(
             ['Product 1 1 × 12.831KD 12.831KD', 'Total 12.831KD'],
             $this->textOf(app(OrderController::class)->show(request(), 1)),

@@ -11,7 +11,7 @@
         "fields": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "The jars of the ledger say what can be asked for and what waits, one form asks for it from the chosen balance, and each request goes a road of five places."
+        "composed": "The jars of the ledger say what can be asked for and which rows lead to it, one form asks for it from the chosen balance, a sentence says why when there is nothing to ask for, and each request goes a road of five places whose end tells a refusal from one the shop took back itself."
     },
     "resources/views/vendor-views/marketplace/seller-center.blade.php": {
         "name": "Seller center",
@@ -43,7 +43,7 @@
         "uploads": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "The papers lie on a table, each with its stamp; one that is missing is a blank place that picks itself in the form beside it."
+        "composed": "The papers lie on a table, each with its stamp; one that is missing is a blank place that picks itself in the form beside it, and the title says that papers are missing until all of them have been sent."
     },
     "resources/views/vendor-views/marketplace/staff.blade.php": {
         "name": "Staff and roles",

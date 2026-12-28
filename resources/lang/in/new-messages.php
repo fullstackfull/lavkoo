@@ -12699,4 +12699,9 @@ return [
 	'after_:time_or_a_second_page' => ':time या दूसरा पृष्ठ',
 	'and_:values_more' => 'और :values',
 	'the_pixel_of_x' => 'X (Twitter) पिक्सेल',
+	'switch_it_off_and_customers_see_that_you_are_closed_and_cannot_order_until_you_open_again' => 'इसे बंद करने पर ग्राहक देखते हैं कि आपकी दुकान बंद है, और आपके दोबारा खोलने तक ऑर्डर नहीं कर सकते।',
+	'holiday_of_the_shop' => 'दुकान की छुट्टी',
+	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'छुट्टी के दौरान ग्राहक आपके उत्पाद देखते हैं, पर उसके ख़त्म होने तक ऑर्डर नहीं कर सकते।',
+	'your_shop_opens_on_the_website_as_customers_see_it' => 'आपकी दुकान वेबसाइट पर वैसे ही खुलती है जैसी ग्राहक देखते हैं।',
+	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'वहाँ नाम, तस्वीरें, फ़ोन और पता बदलें।',
 ];
