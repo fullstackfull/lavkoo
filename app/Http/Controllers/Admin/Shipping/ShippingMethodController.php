@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use App\Services\CategoryShippingCostService;
 use App\Services\Markets\NewMarketShipping;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\StorefrontShippingMethods;
 use App\Services\ShippingMethodService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -177,7 +178,12 @@ class ShippingMethodController extends BaseController
      */
     public function update(ShippingMethodRequest $request, string|int $id): RedirectResponse
     {
-        $data = $this->shippingMethodService->addShippingMethodData(request: $request, addedBy: 'admin', market: $this->newMarkets->marketOfTheMethod(id: $id));
+        $data = $this->shippingMethodService->addShippingMethodData(
+            request: $request,
+            addedBy: 'admin',
+            market: $this->newMarkets->marketOfTheMethod(id: $id),
+            pricedIn: $this->shippingMethodRepo->getFirstWhere(params: ['id' => $id])?->{StorefrontShippingMethods::COLUMN},
+        );
         $this->shippingMethodRepo->update(id: $id, data: $data);
         $this->categoryShippingRepo->updateWhere(params: ['shipping_method_id' => $id], data: ['shipping_cost' => $data['cost']]);
         updateSetupGuideCacheKey(key: 'shipping_method', panel: 'admin');

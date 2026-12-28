@@ -78,4 +78,17 @@ final class NewMarketShipping
     {
         return $storefront !== null && MarketRegister::added($storefront) ? $this->money->within(country: $storefront, callback: $callback) : $callback();
     }
+
+    /**
+     * The cost of a method that stands is charged in the money its market trades in, whether that market was added from the panel or was there from the first day,
+     * so a Kuwaiti method is shown, and taken back from its form, in dinars and their three decimals.
+     *
+     * @template TAnswer
+     * @param Closure(): TAnswer $callback
+     * @return TAnswer
+     */
+    public function asItsCustomersPay(?string $storefront, Closure $callback): mixed
+    {
+        return $storefront === null ? $callback() : $this->money->within(country: $storefront, callback: $callback);
+    }
 }
