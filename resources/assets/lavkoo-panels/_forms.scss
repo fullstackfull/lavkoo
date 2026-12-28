@@ -30,18 +30,16 @@ body.v2-active :is(input, textarea)[class]::placeholder { color: var(--p-muted);
 // an empty field that finds its direction by its words has none yet: its hint is written as the page is
 [dir="rtl"] body.v2-active :is(input, textarea)[dir="auto"]:placeholder-shown { direction: rtl; }
 body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) {
-  --k-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%232c4a3e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   -webkit-appearance: none;
   appearance: none;
   padding-inline-end: 40px;
-  background-image: var(--k-chevron);
+  background-image: var(--p-chevron);
   background-size: 12px;
   background-repeat: no-repeat;
   background-position: calc(100% - 15px) 50%;
   option { background: var(--p-pane-over); color: var(--p-text); }
 }
 [dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) { background-position: 15px 50%; }
-:root[data-k-theme="dark"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]), body.v2-active .k-night :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) { --k-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23cbd8cd' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0; padding-inline-end: 22px; line-height: 26px; color: var(--p-text); }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow, body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow { top: 0; height: 44px; width: 38px; b { border: 0; width: 7px; height: 7px; margin: -5px 0 0 -4px; border-inline-end: 1.8px solid var(--p-text-2); border-bottom: 1.8px solid var(--p-text-2); transform: rotate(45deg); transition: transform var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
 [dir="rtl"] body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow b, [dir="rtl"] body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow b { transform: rotate(-45deg); }
@@ -77,7 +75,8 @@ body.v2-active .k-search .k-input:focus { background-color: var(--p-lit); }
 .k-field__hint, .k-line__hint { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--p-muted); max-width: 62ch; }
 .k-field__error, body.v2-active .v2-main :is(label.error, span.error, .invalid-feedback, .input-required-message) { font-size: 13px; font-weight: 600; color: var(--p-bad); }
 // What stands beside the name of a field: a question mark, and at the end what writes into it.
-.k-field__named { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 26px; > .k-field__label { margin: 0; } > :last-child:not(.k-field__label, .k-help) { margin-inline-start: auto; } }
+// A name with a question mark or a counter beside it is no taller than a name alone: fields that share a line begin at one height.
+.k-field__named { display: flex; align-items: center; gap: 4px; min-width: 0; > :where(:not(.k-field__label)) { margin-block: -5px; } > .k-field__label { margin: 0; } > :last-child:not(.k-field__label, .k-help) { margin-inline-start: auto; } }
 [dir="rtl"] .k-field__named > .k-room:last-child { margin-inline: 0 auto; }
 .k-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-field, 230px)), 1fr)); gap: 18px 16px; align-items: start; > .is-whole { grid-column: 1 / -1; } }
 
@@ -168,7 +167,7 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-field.form-group.k-field { margin: 0; }
 .k-line__answer { min-width: 0; > .form-group { margin: 0; } }
 .k-line--whole { grid-template-columns: minmax(0, 1fr); gap: 10px; .k-line__ask { padding-top: 0; } }
-.k-line--switch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; .k-line__ask { padding-top: 0; } }
+.k-line--switch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; .k-line__ask { padding-top: 0; } .k-line__answer > .switcher { vertical-align: top; } }
 .k-line--middle { align-items: center; .k-line__ask { padding-top: 0; } }
 .k-line.has-changed .k-line__name::after, .k-field.has-changed > .k-field__label::after { content: ""; align-self: center; display: inline-block; width: 7px; height: 7px; margin-inline-start: 6px; border-radius: 50%; background: var(--p-sand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sand) 26%, transparent); }
 @container (max-width: 620px) { .k-line:not(.k-line--switch) { grid-template-columns: minmax(0, 1fr); gap: 8px; .k-line__ask { padding-top: 0; } } .k-part__beside .k-scene { display: none; } }
@@ -205,7 +204,7 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-save--making.is-ready .k-save__mark { background: var(--p-em); box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-em) 24%, transparent); }
 .k-save .btn, .k-save .k-btn { min-height: 44px; margin: 0; padding-inline: 22px; }
 .k-save:not(.has-changes) :is([type="reset"], .is-undo) { visibility: hidden; position: absolute; }
-@media (max-width: 767px) { .k-save { justify-content: stretch; border-radius: 26px; } .k-save.has-changes { bottom: calc(10px + var(--p-notice, 0px)); } .k-save .btn, .k-save .k-btn { flex: 1; justify-content: center; } .k-save:not(.has-changes) .k-save__said { display: none; } }
+@media (max-width: 767px) { .k-save { justify-content: stretch; border-radius: 26px; } .k-save.has-changes { bottom: calc(10px + var(--p-notice, 0px)); } .k-save .btn, .k-save .k-btn { flex: 1; justify-content: center; } .k-save:not(.has-changes) .k-save__said { display: none; } .k-save.k-save { padding: 8px; } .k-save .k-save__said { flex: 1 0 100%; padding: 4px 8px 0; } .k-save .btn, .k-save .k-btn { padding-inline: 14px; white-space: nowrap; } }
 
 @media (prefers-reduced-motion: reduce) { body.v2-active :is(.switcher_control, .k-switch)::after, .k-choice, .k-choice > .k-scene { transition: none; } .k-save.has-changes { animation: none; } }
 @media print { .k-save { display: none; } }
@@ -219,3 +218,8 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-asks .k-tree ul { padding-top: 0; li { margin-bottom: 0; } }
 .k-asks__foot { display: flex; gap: 10px; border-top: 1px solid var(--p-line); .k-btn { flex: 1; justify-content: center; min-height: 46px; border-radius: 23px; } }
 @media (max-width: 767px) { .k-answer > span { min-height: 44px; border-radius: 22px; } }
+
+// ---- what search engines may do with a page: of a product, and of any page of the shop
+.k-engines { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; > legend { float: inline-start; width: 100%; margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); } }
+.k-engines__more { > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } > svg { transition: rotate var(--p-base) var(--p-ease); } } &[open] > summary > svg { rotate: 180deg; } }
+.k-engines__most { display: flex; align-items: center; gap: 12px; > input.form-control { width: 104px; } > select.form-select { width: 134px; } }

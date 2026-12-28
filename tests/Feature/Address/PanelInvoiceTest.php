@@ -36,14 +36,41 @@ class PanelInvoiceTest extends PanelAddressTestCase
     /** The rows of one address block of the invoice, as "label : value" lines in order. */
     private function block(string $html, string $heading): array
     {
+        if (str_contains($html, 'class="deed"')) {
+            return $this->partyOf($html, $heading);
+        }
+
         $this->assertSame(1, preg_match('/<h5>\s*' . preg_quote($heading, '/') . '.*?<\/h5>(.*?)<\/tbody>/s', $html, $match), "the invoice has a '{$heading}' block");
         preg_match_all('/<tr>\s*<td[^>]*>(.*?)<\/td>\s*<td[^>]*>:<\/td>\s*<td[^>]*>(.*?)<\/td>\s*<\/tr>/s', $match[1], $rows, PREG_SET_ORDER);
 
         return array_map(static fn (array $row): string => trim((string) preg_replace('/\s+/', ' ', strip_tags($row[1]))) . ' : ' . trim((string) preg_replace('/\s+/', ' ', strip_tags($row[2]))), $rows);
     }
 
+    /** The same lines of the panel's paper, which sets an address as an address: the name, the street, the place, the phone, a name before a line only where the line needs one. */
+    private function partyOf(string $html, string $heading): array
+    {
+        preg_match_all('/<div[^>]*>(.*?)<\/div>/s', $this->partyUnder($html, $heading), $lines);
+        $said = array_values(array_filter(array_map(static fn (string $line): string => trim((string) preg_replace('/\s+/', ' ', strip_tags(str_replace('</span>', ' : ', $line)))), $lines[1])));
+        $phone = rtrim((string) array_pop($said), ' :');
+        [$name, $street] = array_splice($said, 0, 2);
+
+        return ["Name : $name", "Phone : $phone", ...array_map(static fn (string $line): string => str_contains($line, ' : ') ? $line : "City / Zip : $line", $said), "Address : $street"];
+    }
+
+    /** What stands in the cell of a party, from after its heading. */
+    private function partyUnder(string $html, string $heading): string
+    {
+        $this->assertSame(1, preg_match('/<div class="deed-quiet">\s*' . preg_quote($heading, '/') . '[^<]*<\/div>(.*?)<\/td>/s', $html, $match), "the invoice has a '{$heading}' party");
+
+        return $match[1];
+    }
+
     private function heading(string $html, string $title): string
     {
+        if (preg_match('/<div class="deed-quiet">\s*' . preg_quote($title, '/') . '([^<]*)<\/div>/', $html, $party) === 1) {
+            return trim($party[1]);
+        }
+
         $this->assertSame(1, preg_match('/<h5>\s*' . preg_quote($title, '/') . '(.*?)<\/h5>/s', $html, $match));
 
         return trim((string) preg_replace('/\s+/', ' ', strip_tags($match[1])));
@@ -118,7 +145,7 @@ class PanelInvoiceTest extends PanelAddressTestCase
     {
         $html = $this->invoice($view, $this->orderWithCopies(null, $this->legacySnapshot(), ['is_guest' => 1]));
 
-        $this->assertSame(1, preg_match('/<h5>\s*Customer Info\s*<\/h5>/', $html));
+        $this->assertSame(1, preg_match('/<(h5|div class="deed-quiet")>\s*Customer Info\s*<\//', $html));
         $this->assertContains('Name : Sara Alharbi', $this->block($html, 'Billing address'));
     }
 
@@ -129,7 +156,7 @@ class PanelInvoiceTest extends PanelAddressTestCase
 
         $html = $this->invoice($view, $this->orderWithCopies($this->legacySnapshot()), $this->shopIdentity());
 
-        $this->assertSame(1, preg_match('/<span class="fw-semibold">VAT<\/span>\s*:\s*300000000000003/', $html), 'the line the invoice always had');
+        $this->assertSame(1, preg_match('/<span class="(?:fw-semibold|deed-quiet)">VAT<\/span>\s*(?::|<span dir="ltr">)\s*300000000000003/', $html), 'the line the invoice always had');
         $this->assertStringNotContainsString('Lavkoo Kuwait Trading Co.', $html);
     }
 

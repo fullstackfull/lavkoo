@@ -164,8 +164,9 @@ final class TheTwoTillsSearchTheirOwnShelfAlikeTest extends PosTillTestCase
 
         if ($till === self::ADMIN_TILL) {
             $this->assertStringNotContainsString('<li class="select-product-item">', $answer['result']);
-            $this->assertStringContainsString('SKU : CODE' . $ownProduct, $answer['result'], "the admin's row carries an SKU line");
-            $this->assertStringContainsString('Shop : ', $answer['result'], "and names the shop as the admin's row words it");
+            $this->assertStringContainsString('<bdi class="k-found__code">CODE' . $ownProduct . '</bdi>', $answer['result'], "the admin's row carries its code");
+            $this->assertMatchesRegularExpression('~<bdi class="k-found__shop">[^<]+</bdi>~', $answer['result'], "and names the shop");
+            $this->assertStringContainsString('data-code="CODE' . $ownProduct . '"', $answer['result'], 'a scanned code is compared with the code of the row');
 
             return;
         }

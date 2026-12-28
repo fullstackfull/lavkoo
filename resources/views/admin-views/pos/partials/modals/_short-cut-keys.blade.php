@@ -1,28 +1,19 @@
-<div class="modal fade" id="short-cut-keys" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">{{ translate('short_cut_keys') }}</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <span>{{ translate('to_click_order') }} : alt + O</span><br>
-                <span>{{ translate('to_click_payment_submit') }} : alt + S</span><br>
-                <span>{{ translate('to_close_payment_submit') }} : alt + Z</span><br>
-                <span>{{ translate('to_click_cancel_cart_item_all') }} : alt + C</span><br>
-                <span>{{ translate('to_click_add_new_customer') }} : alt + A</span> <br>
-                <span>{{ translate('to_submit_add_new_customer_form') }} : alt + N</span><br>
-                <span>{{ translate('to_click_short_cut_keys') }} : alt + K</span><br>
-                <span>{{ translate('to_print_invoice') }} : alt + P</span> <br>
-                <span>{{ translate('to_cancel_invoice') }} : alt + B</span> <br>
-                <span>{{ translate('to_focus_search_input') }} : alt + Q</span> <br>
-                <span>{{ translate('to_click_extra_discount') }} : alt + E</span> <br>
-                <span>{{ translate('to_click_coupon_discount') }} : alt + D</span> <br>
-                <span>{{ translate('to_click_clear_cart') }} : alt + X</span> <br>
-                <span>{{ translate('to_click_new_order') }} : alt + R</span> <br>
-            </div>
-        </div>
+@php
+    $keys = [
+        translate('the_goods') => ['Q' => translate('to_the_search')],
+        translate('the_customer') => ['A' => translate('add_new_customer'), 'N' => translate('save_the_new_customer')],
+        translate('the_receipt') => ['D' => translate('coupon_discount'), 'E' => translate('extra_Discount'), 'C X' => translate('empty_this_receipt'), 'R' => translate('new_sale')],
+        translate('the_end_of_the_sale') => ['O' => translate('complete_the_sale'), 'S' => translate('yes_to_the_question'), 'Z' => translate('no_to_the_question'), 'P' => translate('print_the_receipt'), 'B' => translate('put_the_receipt_away')],
+        translate('this_help') => ['K' => translate('open_this_help')],
+    ];
+@endphp
+<x-k.dialog id="short-cut-keys" size="wide" :title="translate('short_cut_keys')" :lead="translate('hold_alt_and_press_the_letter')">
+    <div class="modal-body k-keys">
+        @foreach ($keys as $of => $letters)
+            <section>
+                <h3>{{ $of }}</h3>
+                <dl>@foreach ($letters as $letter => $does)<div><dt dir="ltr"><kbd>Alt</kbd>@foreach (explode(' ', $letter) as $one)@if (!$loop->first) / @endif<kbd>{{ $one }}</kbd>@endforeach</dt><dd>{{ $does }}</dd></div>@endforeach</dl>
+            </section>
+        @endforeach
     </div>
-</div>
+</x-k.dialog>

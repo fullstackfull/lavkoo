@@ -1049,7 +1049,7 @@ product manager, the products table, and a product id in a request. The first fo
 typed property or parameter of its own -- because a route whose service reads products reads products; the fifth is not, because one hop out `'product_ids'` is as likely to be
 the name of a field in a form's schema as a product a route was handed.
 
-**55 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 10 scoped in slice 3, 10 scoped in slice 4, 8 scoped in slice 5, 11 scoped in slice 6, 8 not needed, 0 out of slice 6.**
+**54 controllers: 3 scoped in slice 1, 5 scoped in slice 2, 10 scoped in slice 3, 9 scoped in slice 4, 8 scoped in slice 5, 11 scoped in slice 6, 8 not needed, 0 out of slice 6.**
 **173 routes read or name a product: 49 scoped in slice 1, 15 scoped in slice 2, 14 scoped in slice 3, 23 scoped in slice 4, 18 scoped in slice 5, 29 scoped in slice 6, 25 not needed, 0 out of slice 6.**
 
 The slices that follow slice 3 (the people, the dashboard, the reports and the shared layout), in the order proposed:
@@ -1071,9 +1071,6 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Modules\AI\Admin\AIProductController` | 8 | 8 | not needed | Writes a title, a description or the SEO text of a product from what is typed in the form. It reads no product row. |
 | `Modules\AI\API\V3\AIAuctionProductController` | 8 | 8 | not needed | As the product text generation, for the auction add-on, whose products are not in the products table. |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | 8 | 2 | not needed | The two routes that mention a product are the Noon product group of a channel account, a setting of the account, and the read of the channel's own list of product types. Neither reads a product row. |
-| `Admin\OperationalCosts\CostEntryController` | 6 | 1 | not needed | Prints beside the number of a product its name, and only of the products of the employee's countries (ProductNames::readBy asks the scope itself); the others keep their number. The entry carries no market and is not narrowed. |
-| `Admin\OperationalCosts\InvoiceController` | 9 | 1 | not needed | As the cost entries: a line of a supplier's invoice prints the name of a product of the employee's countries and the number of any other. The invoice carries no market and is not narrowed. |
-| `Admin\Settings\SeoTranslationController` | 3 | 0 | scoped in slice 4 | Lists the products whose SEO text can be translated. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |
 | `Admin\Promotion\FlashDealController` | 10 | 4 | scoped in slice 4 | The deal pages pick products and list the ones in a deal. Narrowed in slice 4: the pickers and the search list the employee's countries' products, a deal's product list and the count the deal list prints beside each deal hold only theirs (StaffCountryProductRowScope on FlashDealProduct), and adding or removing a product is judged by its id. The DEAL itself is judged by its own markets, which the storefronts read it through (a:234): the list shows the deals that run in a market of theirs, and its name, dates, markets and status are changed only by an employee every one of its markets belongs to. |
 | `Admin\Promotion\DealOfTheDayController` | 6 | 4 | scoped in slice 4 | Picks the product of the day. Narrowed in slice 4: the picker lists the employee's countries' products, the deal rows are narrowed through the product each names (StaffCountryProductRowScope), and an edit is judged at both ends -- the row's product and the product it is being changed to. |
 | `Admin\Promotion\CouponController` | 11 | 1 | scoped in slice 4 | The answers of the shops to the platform's offers name the products of a set. The coupons are narrowed by StaffCountryCouponScope, a set by the market of the theme it stands in, its products by the product scope, and a shop's agreement given beforehand is shown to whoever may see that shop; the history of every shop is for an employee of every market (PlatformOffers). |
@@ -1115,8 +1112,10 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\SalesChannels\ChannelOrderController` | 7 | 1 | scoped in slice 6 | A channel order belongs to its ACCOUNT: order_id stays NULL until we take responsibility for fulfilling it. Narrowed in slice 6 by the account. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\SalesChannels\ChannelRoutingController` | 4 | 1 | scoped in slice 6 | A routing rule is judged by the product or the country it names; one that names neither decides where every market's parcels go, so it stays on the list and every write of it is refused -- the rule a global commission rule follows. Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\OperationalCosts\ProductCostController` | 4 | 4 | scoped in slice 6 | A cost layer is what one product cost us in one warehouse, so it follows the product (StaffCountryProductRowScope on InventoryCostLayer), and recording one is judged by the product AND the warehouse. Every action has a rule in StaffCostRoutes. |
-| `Admin\OperationalCosts\ReturnController` | 2 | 1 | scoped in slice 6 | A return decision is about a line of a channel order, so it follows that order's account (StaffCountryChannelAccountScope through external_order_mappings). Every action has a rule in StaffCostRoutes. |
 | `Admin\OperationalCosts\ProfitabilityController` | 3 | 1 | scoped in slice 6 | The profit page of ONE sale is judged by the sale it names and prints the names of its goods, those of the employee's countries only (ProductNames::readBy). The list and its export are refused together. Every action has a rule in StaffCostRoutes. |
+| `Admin\OperationalCosts\CostEntryController` | 6 | 1 | not needed | Prints beside the number of a product its name, and only of the products of the employee's countries (ProductNames::readBy asks the scope itself); the others keep their number. The entry carries no market and is not narrowed. |
+| `Admin\OperationalCosts\InvoiceController` | 9 | 1 | not needed | As the cost entries: a line of a supplier's invoice prints the name of a product of the employee's countries and the number of any other. The invoice carries no market and is not narrowed. |
+| `Admin\OperationalCosts\ReturnController` | 2 | 1 | scoped in slice 6 | A return decision is about a line of a channel order, so it follows that order's account (StaffCountryChannelAccountScope through external_order_mappings). Every action has a rule in StaffCostRoutes. |
 
 ### Routes that read or name a product, of the controllers that are not needed
 
@@ -1125,12 +1124,12 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 | `Admin\Product\BrandController` | `POST admin/brand/delete` |
 | `Admin\Product\CategoryController` | `POST admin/category/update`<br>`POST admin/category/delete` |
 | `Admin\Settings\BusinessSettingsController` | `GET admin/business-settings/product-settings`<br>`POST admin/business-settings/product-settings` |
+| `Admin\OperationalCosts\CostEntryController` | `GET admin/operational-costs/entries/{entry}` |
+| `Admin\OperationalCosts\InvoiceController` | `GET admin/operational-costs/invoices/{invoice}` |
 | `Modules\AI\Admin\AIProductController` | `GET admin/product/title-auto-fill`<br>`GET admin/product/description-auto-fill`<br>`GET admin/product/general-setup-auto-fill`<br>`GET admin/product/price-others-auto-fill`<br>`GET admin/product/seo-section-auto-fill`<br>`GET admin/product/variation-setup-auto-fill`<br>`POST admin/product/analyze-image-auto-fill`<br>`POST admin/product/generate-title-suggestions` |
 | `Modules\AI\API\V3\AIAuctionProductController` | `GET admin/auction/product/title-auto-fill`<br>`GET admin/auction/product/description-auto-fill`<br>`GET admin/auction/product/general-setup-auto-fill`<br>`GET admin/auction/product/shipping-policy-auto-fill`<br>`GET admin/auction/product/auction-info-auto-fill`<br>`GET admin/auction/product/seo-section-auto-fill`<br>`POST admin/auction/product/analyze-image-auto-fill`<br>`POST admin/auction/product/generate-title-suggestions` |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | `POST admin/sales-channels/accounts/{account}/product-group/members` |
 | `Admin\SalesChannels\ChannelAccountOperationsController` | `POST admin/sales-channels/accounts/{account}/product-types` |
-| `Admin\OperationalCosts\CostEntryController` | `GET admin/operational-costs/entries/{entry}` |
-| `Admin\OperationalCosts\InvoiceController` | `GET admin/operational-costs/invoices/{invoice}` |
 
 ### Routes that read or name a product, of the controllers scoped in slice 2
 
@@ -1161,7 +1160,6 @@ The slices that follow slice 3 (the people, the dashboard, the reports and the s
 
 | Controller | Routes that read or name a product |
 |---|---|
-| `Admin\Settings\SeoTranslationController` |  |
 | `Admin\Promotion\FlashDealController` | `POST admin/deal/delete-product`<br>`GET admin/deal/add-product/{deal_id}`<br>`POST admin/deal/add-product/{deal_id}`<br>`GET\|POST\|PUT\|PATCH\|DELETE\|OPTIONS admin/deal/search-product` |
 | `Admin\Promotion\DealOfTheDayController` | `GET admin/deal/day`<br>`POST admin/deal/day`<br>`GET admin/deal/day-update/{id}`<br>`POST admin/deal/day-update/{id}` |
 | `Admin\Promotion\CouponController` | `GET admin/coupon/agreements` |
@@ -1200,8 +1198,8 @@ A restricted employee who has the permission of one of these screens still sees 
 | `Admin\SalesChannels\ChannelOrderController` | `GET admin/sales-channels/orders/{mapping}` |
 | `Admin\SalesChannels\ChannelRoutingController` | `GET admin/sales-channels/routing` |
 | `Admin\OperationalCosts\ProductCostController` | `GET admin/operational-costs/product-costs`<br>`POST admin/operational-costs/product-costs`<br>`GET admin/operational-costs/product-costs/products/search`<br>`GET admin/operational-costs/product-costs/{layer}` |
-| `Admin\OperationalCosts\ReturnController` | `GET admin/operational-costs/returns` |
 | `Admin\OperationalCosts\ProfitabilityController` | `GET admin/operational-costs/profit/orders/{type}/{id}` |
+| `Admin\OperationalCosts\ReturnController` | `GET admin/operational-costs/returns` |
 
 ### Blind spots of the scan, found by hand
 
@@ -1216,6 +1214,7 @@ still an admin controller, nothing more), with what is done about them:
 | `Admin\Order\RefundController` | scoped in slice 2 | A refund request follows the country of the product of the order line it is about. The refund lists, their exports, the details and the decision on a request go through the scope of the refund requests and the rules of StaffOrderRoutes. |
 | `Admin\Telemetry\AnalyticsController` | scoped in slice 3 | The analytics export by product counts the products of every country, so it is unavailable to a restricted employee (StaffOrderRoutes). |
 | `Admin\Marketplace\GoodsController` | scoped in slice 5 | Finds a product by its name for the forms of the marketplace desk that keep it by its number (GoodsByNumber, read with the model): `list` in StaffMarketplaceRoutes, so an employee finds the products of their own countries only. |
+| `Admin\Settings\SeoTranslationController` | scoped in slice 4 | Lists the products whose SEO text can be translated, finds one by its name and names the one that is open; `App\Services\Seo\WhatCanBeFound` asks the model, so the scan of the controller itself sees no product. Narrowed in slice 4: the screen is polymorphic, so `entity_id` is judged as a product id only when `entity_type` says `product`, and the twenty most recent overrides are narrowed through the product each hangs off (StaffCountryProductRowScope on SeoMetaTranslation, which leaves the overrides of a category, a brand, a shop or a page alone -- they have no market). |
 | `Admin\Settings\SiteMapController` | scoped in slice 4 | The site map lists the active products of every country, which `App\Services\Seo\PlatformSitemap` asks `StorefrontSitemap` for: two hops out, further than the scan reads. It is refused, not narrowed: a site map is a platform-wide artefact with no part a restricted employee owns, so every action of the screen is `unavailable` to them. |
 | `Admin\Order\DeliverySyriaDispatchController` | scoped in slice 2 | Dispatches an order to the Delivery Syria courier by its id: an order route like the order screens (StaffOrderRoutes). It reads no product. |
 | `Admin\Order\PayLaterOrderController` | scoped in slice 2 | Takes, sends back or gives up the money a buy-now-pay-later provider promised for one order, by the id of the order (StaffOrderRoutes). It reads no product. |
@@ -1251,8 +1250,8 @@ It walks the real route table and fails for an admin controller that reads any o
 The scan reads the models, the repositories, the tables, the relations, the services that hold the sums, the wallets, and an order id in a request, in the source of each action and
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
-**42 controllers: 7 scoped in slice 2, 19 scoped in slice 3, 1 scoped in slice 4, 4 scoped in slice 5, 5 scoped in slice 6, 6 not needed, 0 out of slice 6.**
-**139 routes read or name an order: 41 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 6 scoped in slice 5, 15 scoped in slice 6, 15 not needed, 0 out of slice 6.**
+**43 controllers: 7 scoped in slice 2, 19 scoped in slice 3, 1 scoped in slice 4, 4 scoped in slice 5, 5 scoped in slice 6, 7 not needed, 0 out of slice 6.**
+**140 routes read or name an order: 41 scoped in slice 2, 61 scoped in slice 3, 1 scoped in slice 4, 6 scoped in slice 5, 15 scoped in slice 6, 16 not needed, 0 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1301,6 +1300,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\SalesChannels\ChannelOrderController` | 7 | 7 | scoped in slice 6 | A channel order belongs to its ACCOUNT, not to an order of ours: order_id stays NULL until we take responsibility for fulfilling it, so the account is the key the row always has. Narrowed in slice 6 by the account (StaffCountryChannelAccountScope). Every action has a rule in StaffIntegrationRoutes. |
 | `Admin\OperationalCosts\ProfitabilityController` | 3 | 1 | scoped in slice 6 | The profit page of ONE sale names an order of ours or a channel order and is judged by whichever it names. The LIST and its export are read by SaleDocumentReader with the query builder and the rollup has no market dimension, so both are refused together rather than narrowing a page whose export hands over every market. Every action has a rule in StaffCostRoutes. |
 | `Admin\Fulfillment\TorodMatchingController` | 13 | 2 | scoped in slice 6 | The Torod matching reads orders twice through the helpers of its own services: the city review reads the shipping-address snapshots of the HELD shipments whose city is unmapped (ProviderCityReview), and approving a match counts the orders still depending on the provider the product has now (ProductProviderAssignmentService::activeOperations). Both belong to the ACCOUNT the page is for, like the list they are about: every one of its thirteen actions is `carrier_account` in StaffIntegrationRoutes. |
+| `Admin\Commerce\SegmentController` | 4 | 1 | not needed | The page of the customer groups counts the customers of the whole shop in each group by their orders (SegmentSizes). Only an employee who holds every country and may open the customer screens is given the counts; an employee of some countries sees the groups without them. A group itself carries no market. |
 | `Admin\ChattingController` | 3 | 1 | scoped in slice 3 | Beside a conversation stand the figures of the person who writes: the orders a delivery man has on the way, what he delivered and his last orders, and a customer's own. WhatIsKnownOfWhoWrites reads them in the employee's countries, and only for an employee who may read orders at all; the conversations carry no country and are not narrowed. |
 | `Admin\Marketplace\SlaController` | 3 | 1 | scoped in slice 5 | The page of the deadlines counts the orders that still wait for their shop, by the time they have left. OrdersAgainstTheClock counts them in the employee's countries; the deadlines are one setting of the marketplace and the breaches are the shops' own. |
 | `Admin\MyFatoorah\SettingsController` | 10 | 4 | scoped in slice 6 | A payment ATTEMPT names a payment_request_id and not an order -- the order does not exist yet when the attempt is made -- so no row of this monitor can be told apart by market, while its actions refund money and re-run webhooks. Settled in slice 6 by a REFUSAL: every action is `unavailable` in StaffIntegrationRoutes. |
@@ -1336,6 +1336,7 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Product\ProductController` | `GET admin/products/view/{addedBy}/{id}`<br>`GET admin/products/export-excel/{type}`<br>`GET admin/products/price-as-met` |
 | `Admin\Settings\BusinessSettingsController` | `GET admin/business-settings/refund-setup`<br>`POST admin/business-settings/refund-setup` |
 | `Admin\Settings\OrderSettingsController` | `GET admin/business-settings/order-settings/index`<br>`POST admin/business-settings/order-settings/update-order-settings` |
+| `Admin\Commerce\SegmentController` | `GET admin/commerce/segments` |
 | `Admin\Settings\AbandonedCartSettingsController` | `GET admin/business-settings/abandoned-cart/index` |
 | `Admin\Marketplace\PurchaseOrderController` | `GET admin/marketplace/purchase-orders`<br>`GET admin/marketplace/purchase-orders/create`<br>`POST admin/marketplace/purchase-orders`<br>`GET admin/marketplace/purchase-orders/{id}`<br>`POST admin/marketplace/purchase-orders/{id}/place`<br>`POST admin/marketplace/purchase-orders/{id}/receive`<br>`POST admin/marketplace/purchase-orders/{id}/cancel` |
 | `Admin\Storefront\MarketSetupController` | `POST admin/storefronts/{country}/market/company` |

@@ -12,7 +12,7 @@
     <p class="text-dark p-0">{{getWebConfig('shop_address') }}</p>
     @if(isset($invoiceSettings['business_identity_status']) && $invoiceSettings['business_identity_status'])
         <p class="text-dark p-0">
-            <span class="fw-semibold">{{ $invoiceSettings['business_identity'] }}</span>
+            <span class="fw-semibold">{{ OrderInvoiceIssuer::wordsOfIdentity($invoiceSettings['business_identity']) }}</span>
             : {{ $invoiceSettings['business_identity_value'] }}
         </p>
     @endif

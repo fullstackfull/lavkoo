@@ -1,29 +1,17 @@
-{{-- Found by looking for file, image or mimes rules — so an endpoint that starts accepting an
-     upload appears here without anybody adding it to a list. --}}
-<x-k.card :title="translate('file_uploads')">
-    <p class="dev-note">{{ translate('send_these_as_multipart_form_data_not_json_the_allowed_types_and_sizes_below_are_the_validation_rules_the_endpoint_actually_enforces') }}</p>
-</x-k.card>
-
-@forelse ($data['endpoints'] as $endpoint)
-    <x-k.card>
-        @include('admin-views.telemetry.developer._endpoint-row', ['endpoint' => $endpoint])
-        <table class="dev-table dev-table--tight">
-            <tbody>
-            @foreach ($endpoint['body'] as $field)
-                @if (($field['type'] ?? null) === 'file')
-                    <tr>
-                        <td><code>{{ $field['name'] }}</code></td>
-                        <td>{{ !empty($field['required']) ? translate('required') : translate('optional') }}</td>
-                        <td class="dev-muted">{{ implode('; ', $field['constraints'] ?? []) ?: translate('no_type_or_size_constraint_is_declared') }}</td>
-                    </tr>
-                @endif
-            @endforeach
-            </tbody>
-        </table>
-    </x-k.card>
-@empty
-    <x-k.card>
-        <x-k.empty :title="translate('no_upload_endpoint_found')"
-                   :text="translate('no_endpoint_declares_a_file_image_or_mimes_validation_rule')" />
-    </x-k.card>
-@endforelse
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
+{{-- Found by what each address checks: one that begins to take a file stands here without anybody adding it. --}}
+<p class="k-manual__lead">{{ translate('send_files_as_multipart_form_data_not_as_json_what_stands_beside_each_file_is_what_the_shop_checks') }}</p>
+<section class="k-pane k-reference">
+    @forelse (collect($data['endpoints'])->sortBy(fn (array $endpoint): int => str_starts_with($endpoint['path'], '/api') ? 0 : 1) as $endpoint)
+        <div class="k-takes">
+            @include('admin-views.telemetry.developer._endpoint-row', ['endpoint' => $endpoint])
+            <ul>
+                @foreach (array_filter($endpoint['body'], fn (array $field): bool => ($field['type'] ?? null) === 'file') as $field)
+                    <li><code dir="ltr">{{ $field['name'] }}</code> @forelse ($field['constraints'] ?? [] as $constraint)<span>{{ Words::ofRule(rule: $constraint) }}</span>@empty<span>{{ translate('neither_kind_nor_size_is_checked') }}</span>@endforelse @if (!empty($field['required'])) <b>{{ translate('required') }}</b>@endif</li>
+                @endforeach
+            </ul>
+        </div>
+    @empty
+        <x-k.empty scene="parcel_open" :title="translate('no_endpoint_takes_a_file')" />
+    @endforelse
+</section>

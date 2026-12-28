@@ -66,6 +66,11 @@
         </x-k.bench>
     </form>
 @endcomponent
+@component('admin-views.kohl.partials._specimen', ['name' => 'counted', 'says' => translate('the_word_beside_a_number_follows_the_number'), 'use' => '&lt;span class="k-unit">&lt;input name="days">&lt;x-k.counted class="k-unit__of" of="day" field="days" :count="$days" />&lt;/span>'])
+    <form class="k-specimen__row" onsubmit="return false">
+        <label class="k-unit"><input class="k-input" name="k-demo-days" type="number" min="1" max="365" value="14" aria-label="{{ translate('days') }}"><x-k.counted class="k-unit__of" of="day" field="k-demo-days" :count="14" /></label>
+    </form>
+@endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'day', 'says' => translate('a_day_is_written_in_the_language_of_the_reader'), 'use' => '&lt;label class="k-day">&lt;span>…&lt;/span>&lt;b class="k-day__said">&lt;/b>&lt;x-k.icon name="calendar" />&lt;input type="date">&lt;/label>'])
     <div class="k-specimen__row">
         <label class="k-day"><span>{{ translate('from') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" value="2026-12-01" aria-label="{{ translate('Start_Date') }}"></label>
@@ -78,6 +83,12 @@
         <x-k.part :title="translate('product_name')"><x-k.field :label="translate('product_name')" for="k-demo-chapter-name"><input id="k-demo-chapter-name" class="k-input" type="text" value="{{ translate('night_serum') }}"></x-k.field></x-k.part>
         <x-k.part :title="translate('price')"><x-k.field :label="translate('price')" for="k-demo-chapter-price"><input id="k-demo-chapter-price" class="k-input" type="text" inputmode="decimal" value="120"></x-k.field></x-k.part>
         <x-k.part :title="translate('internal_note')"><x-k.field :label="translate('internal_note')" for="k-demo-chapter-note"><textarea id="k-demo-chapter-note" class="k-textarea" rows="2"></textarea></x-k.field></x-k.part>
+    </div>
+@endcomponent
+@component('admin-views.kohl.partials._specimen', ['name' => 'turn', 'says' => translate('a_switch_shows_what_it_will_do_before_it_is_answered'), 'use' => '&lt;input class="custom-modal-plugin" type="checkbox" data-modal-type="input-change-form" data-on-title="…" data-off-title="…" data-on-message="…">'])
+    <div class="k-specimen__row">
+        <x-k.turn id="k-demo-turn-on" />
+        <x-k.turn id="k-demo-turn-off" data-k-turn="off" />
     </div>
 @endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'maker', 'says' => translate('what_makes_a_new_one_unfolds_at_the_head_of_the_list'), 'use' => '&lt;button data-k-make>…&lt;/button> &lt;x-k.maker>…&lt;/x-k.maker>'])

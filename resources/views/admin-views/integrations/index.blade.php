@@ -3,260 +3,92 @@
 @section('title', translate('integrations'))
 
 @section('content')
+    @php
+        $isOn = (bool) old('enabled', $chatwoot?->enabled);
+        $road = [
+            ['is' => filled($chatwoot?->base_url), 'by' => 'base_url', 'name' => translate('address_of_lynomia_chat')],
+            ['is' => filled($chatwoot?->settings['account_id'] ?? null) && filled($chatwoot?->credentials), 'by' => 'account_id', 'name' => translate('account_and_its_key')],
+            ['is' => filled($chatwoot?->settings['inbox_id'] ?? null), 'by' => 'inbox_id', 'name' => translate('the_whatsapp_inbox')],
+        ];
+        $missing = array_column(array_filter($road, static fn (array $station): bool => !$station['is']), 'name');
+    @endphp
+    <x-k.area name="campaigns" script />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('integrations')" :subtitle="translate('through_lynomia_chat_the_shop_writes_to_its_customers_on_whatsapp')">
+            <x-slot:actions>
+                <x-k.button variant="secondary" :href="route('admin.integrations.templates.index')">{{ translate('Template_Automations') }}</x-k.button>
+                <x-k.button variant="secondary" :href="route('admin.integrations.cart-marketing.index')">{{ translate('cart_marketing') }}</x-k.button>
+            </x-slot:actions>
+        </x-k.page-header>
 
-<div class="content container-fluid">
+        @include('admin-views.integrations.partials._said')
 
-    <div class="mb-4">
-        <h1 class="page-header-title">
-            {{ translate('integrations') }}
-        </h1>
+        <form method="POST" action="{{ route('admin.integrations.chatwoot.save') }}" data-k-chatroad="{{ filled($chatwoot?->credentials) ? 'has-key' : '' }}">
+            @csrf
+            <section class="k-sends {{ $isOn && !$missing ? 'is-lit' : '' }}">
+                <span class="k-sends__mark" aria-hidden="true"><x-k.icon name="message" :size="24" /></span>
+                <div class="k-sends__said">
+                    <h2>{{ $missing ? translate('no_message_can_reach_whatsapp_yet') : ($isOn ? translate('messages_reach_whatsapp') : translate('everything_is_there_and_it_is_switched_off')) }}</h2>
+                    <p>{{ $missing ? translate('still_missing') . ': ' . implode(translate('list_comma') . ' ', array_map(App\Services\Commerce\RuleWords::within(...), $missing)) : translate('templates_and_reminders_leave_through_this_link') }}</p>
+                </div>
+                <label for="chatwoot_enabled">
+                    <input type="checkbox" class="k-switch" role="switch" name="enabled" value="1" id="chatwoot_enabled" {{ old('enabled', $chatwoot?->enabled) ? 'checked' : '' }}>
+                    <span>{{ translate('Enable_Lynomia_Chat') }}</span>
+                </label>
+            </section>
 
-        <p class="text-muted">
-            {{ translate('Configure_Lynomia_Chat_and_other_external_platform_integrations.') }}
-        </p>
+            <x-k.bench>
+                <div class="k-pane k-sheet">
+                    <x-k.part :title="translate('where_your_lynomia_chat_stands')">
+                        <x-k.field :label="translate('base_url')" for="chatwoot-address" :hint="translate('Your_Lynomia_Chat_installation_URL.')">
+                            <input type="url" name="base_url" id="chatwoot-address" class="form-control" dir="ltr" placeholder="https://chat.example.com" value="{{ old('base_url', $chatwoot?->base_url) }}">
+                        </x-k.field>
+                    </x-k.part>
+                    <x-k.part :title="translate('account_and_its_key')">
+                        <div class="k-code-way k-code-way--two">
+                            <x-k.field :label="translate('Account_ID')" for="chatwoot-account">
+                                <input type="number" name="account_id" id="chatwoot-account" class="form-control" placeholder="1" min="1" value="{{ old('account_id', $chatwoot?->settings['account_id'] ?? '') }}">
+                            </x-k.field>
+                            <x-k.field :label="translate('API_Access_Token')" for="chatwoot-key">
+                                <input type="password" name="api_access_token" id="chatwoot-key" class="form-control" autocomplete="new-password" placeholder="{{ $chatwoot?->credentials ? translate('leave_it_empty_to_keep_the_key') : translate('paste_the_key_here') }}">
+                                <span class="k-field__hint">
+                                    @if ($chatwoot?->credentials)
+                                        {{ translate('API_token_is_currently_configured.') }}
+                                    @else
+                                        {{ translate('No_API_token_configured.') }}
+                                    @endif
+                                </span>
+                            </x-k.field>
+                        </div>
+                    </x-k.part>
+                    <x-k.part :title="translate('the_whatsapp_inbox')">
+                        <x-k.field :label="translate('WhatsApp_Inbox_ID')" for="chatwoot-inbox" :hint="translate('Lynomia_Chat_WhatsApp_inbox_used_for_outgoing_messages.')">
+                            <input type="number" name="inbox_id" id="chatwoot-inbox" class="form-control" min="1" placeholder="1" value="{{ old('inbox_id', $chatwoot?->settings['inbox_id'] ?? '') }}">
+                        </x-k.field>
+                    </x-k.part>
+                </div>
+                <x-k.save>
+                    <button type="submit" class="k-btn k-btn--primary">{{ translate('Save_Lynomia_Chat_Settings') }}</button>
+                </x-k.save>
+
+                <x-slot:side>
+                    <x-k.look :title="translate('the_way_of_a_message')">
+                        <ol class="k-chatroad">
+                            <li class="is-there"><span><x-k.icon name="store" :size="20" /></span><b><bdi>{{ getWebConfig(name: 'company_name') }}</bdi></b></li>
+                            @foreach ($road as $station)
+                                <li @class(['is-there' => $station['is']]) data-k-station="{{ $station['by'] }}"><span></span><b>{{ $station['name'] }}</b></li>
+                            @endforeach
+                            <li @class(['is-end', 'is-there' => !$missing]) data-k-station-end><span><x-k.icon name="smartphone" :size="20" /></span><b>{{ translate('whatsapp_of_the_customer') }}</b></li>
+                        </ol>
+                    </x-k.look>
+                </x-slot:side>
+            </x-k.bench>
+        </form>
+
+        <section class="k-pane k-reach k-codetrial">
+            <h2>{{ translate('More_Integrations') }}</h2>
+            <p>{{ translate('codes_for_signing_in_have_a_page_of_their_own') }}</p>
+            <div class="k-reach__do"><x-k.button variant="secondary" :href="route('admin.zender.settings')">{{ translate('Zender_Settings') }}</x-k.button></div>
+        </section>
     </div>
-
-
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-
-    @if (session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
-    @endif
-
-
-    @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-
-    {{-- Lynomia Chat --}}
-    <div class="card mb-4">
-
-        <div class="card-header">
-
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 w-100">
-
-                <div>
-                    <h4 class="mb-1">
-                        {{ translate('Lynomia_Chat') }}
-                    </h4>
-
-                    <span class="text-muted">
-                        {{ translate('Customer_communication_and_WhatsApp_automation_integration') }}
-                    </span>
-                </div>
-
-
-                <div class="d-flex gap-2 flex-wrap">
-
-                    <a
-                        href="{{ route('admin.integrations.templates.index') }}"
-                        class="btn btn-outline-primary"
-                    >
-                        {{ translate('Template_Automations') }}
-                    </a>
-
-                    <a
-                        href="{{ route('admin.integrations.cart-marketing.index') }}"
-                        class="btn btn-outline-primary"
-                    >
-                        {{ translate('cart_marketing') }}
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="card-body">
-
-            <form
-                method="POST"
-                action="{{ route('admin.integrations.chatwoot.save') }}"
-            >
-
-                @csrf
-
-
-                {{-- Enabled --}}
-                <div class="form-group mb-4">
-
-                    <div class="form-check">
-
-                        <input
-                            type="checkbox"
-                            class="form-check-input"
-                            name="enabled"
-                            value="1"
-                            id="chatwoot_enabled"
-                            {{ old('enabled', $chatwoot?->enabled) ? 'checked' : '' }}
-                        >
-
-                        <label
-                            class="form-check-label"
-                            for="chatwoot_enabled"
-                        >
-                            {{ translate('Enable_Lynomia_Chat') }}
-                        </label>
-
-                    </div>
-
-                </div>
-
-
-                {{-- Inbox ID --}}
-                <div class="form-group mb-4">
-
-                    <label class="form-label">
-                        {{ translate('WhatsApp_Inbox_ID') }}
-                    </label>
-
-                    <input
-                        type="number"
-                        name="inbox_id"
-                        class="form-control"
-                        min="1"
-                        placeholder="1"
-                        value="{{ old(
-                            'inbox_id',
-                            $chatwoot?->settings['inbox_id'] ?? ''
-                        ) }}"
-                    >
-
-                    <small class="text-muted">
-                        {{ translate('Lynomia_Chat_WhatsApp_inbox_used_for_outgoing_messages.') }}
-                    </small>
-
-                </div>
-
-
-                {{-- Base URL --}}
-                <div class="form-group mb-4">
-
-                    <label class="form-label">
-                        {{ translate('base_url') }}
-                    </label>
-
-                    <input
-                        type="url"
-                        name="base_url"
-                        class="form-control"
-                        placeholder="https://chat.example.com"
-                        value="{{ old(
-                            'base_url',
-                            $chatwoot?->base_url
-                        ) }}"
-                    >
-
-                    <small class="text-muted">
-                        {{ translate('Your_Lynomia_Chat_installation_URL.') }}
-                    </small>
-
-                </div>
-
-
-                {{-- Account ID --}}
-                <div class="form-group mb-4">
-
-                    <label class="form-label">
-                        {{ translate('Account_ID') }}
-                    </label>
-
-                    <input
-                        type="number"
-                        name="account_id"
-                        class="form-control"
-                        placeholder="1"
-                        min="1"
-                        value="{{ old(
-                            'account_id',
-                            $chatwoot?->settings['account_id'] ?? ''
-                        ) }}"
-                    >
-
-                </div>
-
-
-                {{-- API Token --}}
-                <div class="form-group mb-4">
-
-                    <label class="form-label">
-                        {{ translate('API_Access_Token') }}
-                    </label>
-
-                    <input
-                        type="password"
-                        name="api_access_token"
-                        class="form-control"
-                        autocomplete="new-password"
-                        placeholder="{{ $chatwoot?->credentials
-                            ? 'Leave blank to keep current token'
-                            : 'Enter Lynomia Chat API access token' }}"
-                    >
-
-                    @if ($chatwoot?->credentials)
-
-                        <small class="text-success">
-                            {{ translate('API_token_is_currently_configured.') }}
-                        </small>
-
-                    @else
-
-                        <small class="text-muted">
-                            {{ translate('No_API_token_configured.') }}
-                        </small>
-
-                    @endif
-
-                </div>
-
-
-                <button
-                    type="submit"
-                    class="btn btn-primary"
-                >
-                    {{ translate('Save_Lynomia_Chat_Settings') }}
-                </button>
-
-            </form>
-
-        </div>
-
-    </div>
-
-
-    {{-- More Integrations --}}
-    <div class="card">
-
-        <div class="card-body">
-
-            <h5 class="mb-2">
-                {{ translate('More_Integrations') }}
-            </h5>
-
-            <p class="text-muted mb-0">
-                {{ translate('Zender_and_additional_communication_integrations_can_be_configured_here_later.') }}
-            </p>
-
-        </div>
-
-    </div>
-
-</div>
-
 @endsection

@@ -7,10 +7,11 @@
         "forms": [
             "admin.category.update"
         ],
-        "fields": 4,
-        "uploads": 3,
-        "old look": 17,
-        "state": "waits"
+        "fields": 10,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One workbench for all three heights: the fields beside the arch the customer sees, its place among its neighbours and what hangs under it."
     },
     "resources/views/admin-views/category/sub-category-view.blade.php": {
         "name": "Sub Category",
@@ -18,21 +19,18 @@
         "address": "/admin/sub-category/view",
         "seen by": "the head office",
         "windows": [
-            "categoryAddOffcanvas",
-            "categoryEditOffcanvas-{{ $category['id'] }}",
+            "k-leaving",
             "offcanvasSubCatFilter"
         ],
         "forms": [
-            "admin.category.update",
-            "admin.sub-category.store",
             "admin.sub-category.view",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 21,
-        "uploads": 6,
-        "old look": 59,
-        "state": "waits"
+        "fields": 14,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each main category is an arch at the side and its sub categories hang on twigs that grow out of it, with number, third levels, products and their three actions; the filter asks in plain words."
     },
     "resources/views/admin-views/category/sub-sub-category-view.blade.php": {
         "name": "Sub Sub Category",
@@ -40,19 +38,16 @@
         "address": "/admin/sub-sub-category/view",
         "seen by": "the head office",
         "windows": [
-            "categoryAddOffcanvas",
-            "categoryEditOffcanvas-{{ $category['id'] }}"
+            "k-leaving"
         ],
         "forms": [
-            "admin.category.update",
-            "admin.sub-category.store",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 18,
-        "uploads": 6,
-        "old look": 52,
-        "state": "waits"
+        "fields": 12,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The third level is drawn as the menu a customer opens: a bough for each main category, a column for each sub category, its leaves beneath."
     },
     "resources/views/admin-views/category/view.blade.php": {
         "name": "Category",
@@ -60,21 +55,16 @@
         "address": "/admin/category/view?offcanvasShow=offcanvasSetupGuide",
         "seen by": "the head office",
         "windows": [
-            "categoryAddOffcanvas",
-            "categoryEditOffcanvas-{{ $category['id'] }}",
-            "select-category-modal"
+            "k-leaving"
         ],
         "forms": [
-            "admin.category.delete",
             "admin.category.status",
-            "admin.category.update",
-            "admin.sub-category.store",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 22,
-        "uploads": 6,
-        "old look": 52,
-        "state": "waits"
+        "fields": 13,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The categories stand as a night arcade in the order of the home page, the ones off the home page as smaller matt arches below; making, switching and deleting happen on the wall itself, and the delete window says how many products move where."
     }
 }

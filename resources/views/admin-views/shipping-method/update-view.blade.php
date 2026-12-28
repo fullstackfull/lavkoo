@@ -1,65 +1,55 @@
+@use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Storefront\StorefrontResolver')
 @extends('layouts.admin.app')
 
-@section('title', translate('shipping_method'))
+@section('title', translate('change_a_way_of_sending'))
 
 @section('content')
-<div class="content container-fluid">
-    <div class="mb-3">
-        <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-            {{translate('shipping_method_update')}}
-        </h1>
-    </div>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <form action="{{route('admin.business-settings.shipping-method.update',[$method['id']])}}"
-                          class="text-start"
-                          method="post">
-                        @csrf
-                        <div class="form-group">
-                            <div class="row ">
-                                <div class="col-md-12">
-                                    <label class="title-color" for="title">{{translate('title')}} <span class="text-danger">*</span></label>
-                                    <input type="text" name="title" value="{{$method['title']}}" class="form-control" placeholder="{{translate('title')}}">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <div class="row ">
-                                <div class="col-md-12">
-                                    <label class="title-color" for="duration">{{translate('Shipping_Duration')}} <span class="text-danger">*</span></label>
-                                    <input type="text" name="duration" value="{{$method['duration']}}"
-                                           class="form-control"
-                                           placeholder="{{translate('ex').' '.':'.' '.translate('4_to_6_days')}}">
-                                </div>
-                            </div>
-                        </div>
+    @php
+        $market = $method['storefront_country'] ?: StorefrontResolver::fromConfig()->defaultCountry();
+        $asItsCustomersPay = fn (Closure $figure): mixed => $newMarkets->asItsCustomersPay(storefront: $method['storefront_country'], callback: $figure);
+    @endphp
+    <x-k.area name="delivery" script />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('change_a_way_of_sending')" :back="route('admin.business-settings.shipping-method.index')" :backLabel="translate('shipping_methods')" />
 
-                        <div class="form-group">
-                            <div class="row ">
-                                <div class="col-md-12">
-                                    <label class="title-color" for="cost">{{translate('Shipping_Cost')}} <span class="text-danger">*</span></label>
-                                    <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" max="1000000" name="cost"
-                                           value="{{ $newMarkets->inItsMoney(storefront: $method['storefront_country'], callback: static fn (): float|int => usdToDefaultCurrency(amount: $method['cost'])) }}"
-                                           class="form-control"
-                                           placeholder="{{translate('ex').' '.':'.' '.translate('10')}}$">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex justify-content-end trans3 mt-4 action-btn-wrapper-container">
-                            <div class="d-flex justify-content-sm-end justify-content-center gap-3 flex-grow-1 flex-grow-sm-0 bg-white action-btn-wrapper trans3">
-                                <button type="reset" class="btn btn-secondary px-3 px-sm-4 w-120">
-                                    {{ translate('reset') }}
-                                </button>
-                                <button type="submit" class="btn btn-primary px-3 px-sm-4">
-                                    {{ translate('Update') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+        <form action="{{route('admin.business-settings.shipping-method.update',[$method['id']])}}" class="k-pane k-sheet k-one-way" method="post">
+            @csrf
+            <header class="k-one-way__of">
+                <x-k.flag :market="$market" :size="46" />
+                <div>
+                    <h2 dir="auto">{{ $method['title'] }}</h2>
+                    <p>{{ translate('customers_in_this_market_choose_it') }}: <b>{{ StorefrontChoice::nameOf(country: $market) }}</b></p>
                 </div>
-            </div>
-        </div>
+                @if ($method['status'] != 1)<x-k.badge>{{ translate('switched_off') }}</x-k.badge>@endif
+            </header>
+            @component('admin-views.shipping-method.partials._on-the-road')
+                @slot('door')
+                    <x-k.field :label="translate('Title')" for="title" required>
+                        <input type="text" name="title" id="title" value="{{$method['title']}}" class="form-control" dir="auto" maxlength="200" placeholder="{{translate('title')}}" required>
+                    </x-k.field>
+                @endslot
+                @slot('road')
+                    <x-k.field :label="translate('Shipping_Duration')" for="duration" :hint="translate('Ex') . ': ' . translate('4_to_6_days')" required>
+                        <input type="text" name="duration" id="duration" value="{{$method['duration']}}" class="form-control" dir="auto" required>
+                    </x-k.field>
+                @endslot
+                @slot('sign')
+                    <x-k.field :label="translate('Shipping_Cost')" for="cost" :hint="translate('zero_means_the_customer_pays_nothing_for_it')" required>
+                        <span class="k-unit">
+                            <input type="number" step="{{ $asItsCustomersPay(static fn (): string => smallestUnitOfTheDefaultCurrency()) }}" min="0" max="1000000" name="cost" id="cost"
+                                   value="{{ $asItsCustomersPay(static fn (): float|int => usdToDefaultCurrency(amount: $method['cost'])) }}"
+                                   class="form-control" required>
+                            <span class="k-unit__of">{{ $asItsCustomersPay(static fn (): string => getCurrencySymbol(type: 'default')) }}</span>
+                        </span>
+                    </x-k.field>
+                @endslot
+            @endcomponent
+            <x-k.word>{{ translate('a_new_price_counts_from_the_next_order_orders_that_stand_keep_theirs') }}</x-k.word>
+            <x-k.save>
+                <x-k.button type="reset">{{ translate('reset') }}</x-k.button>
+                <x-k.button type="submit" variant="primary">{{ translate('save_Changes') }}</x-k.button>
+            </x-k.save>
+        </form>
     </div>
 @endsection

@@ -99,7 +99,7 @@ final class MarketSetup
             ...$market,
             'steps' => array_map(fn (string $step): array => [
                 'key' => $step,
-                'name' => $this->nameOf(step: $step),
+                'name' => self::nameOf(step: $step),
                 'prerequisites' => $step === self::REVIEW ? $asked : array_values(array_intersect(self::STEPS[$step], $asked)),
                 'unmet' => $step === self::REVIEW ? $unmet : array_values(array_intersect(self::STEPS[$step], $unmet)),
             ], array_keys(self::STEPS)),
@@ -139,7 +139,7 @@ final class MarketSetup
         };
     }
 
-    private function nameOf(string $step): string
+    public static function nameOf(string $step): string
     {
         return match ($step) {
             'identity' => translate('market_step_identity'),

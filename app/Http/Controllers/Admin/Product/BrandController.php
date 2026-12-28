@@ -52,7 +52,8 @@ class BrandController extends BaseController
         );
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
-        return view('admin-views.brand.list', compact('brands', 'language', 'defaultLanguage'));
+        $places = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], relations: ['storage'], dataLimit: 'all');
+        return view('admin-views.brand.list', compact('brands', 'places', 'language', 'defaultLanguage'));
     }
 
 
@@ -66,6 +67,11 @@ class BrandController extends BaseController
     public function getUpdateView(string|int $id): View|RedirectResponse
     {
         $brand = $this->brandRepo->getFirstWhere(params: ['id' => $id], relations: ['translations', 'storage', 'seo']);
+        if (!$brand) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->route('admin.brand.list');
+        }
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
         return view('admin-views.brand.edit', compact('brand', 'language', 'defaultLanguage'));
@@ -90,7 +96,7 @@ class BrandController extends BaseController
         }
         $products = $this->productRepo->getListWhere(filters: ['brand_id' => $request['id']], dataLimit: 'all');
         foreach ($products as $product) {
-            $this->productRepo->updateByParams(params: ['id' => $product['id'], 'brand_id' => $request['id']], data: ['brand_id' => $request['brand_id'], 'sub_category_id' => null, 'sub_sub_category_id' => null]);
+            $this->productRepo->updateByParams(params: ['id' => $product['id'], 'brand_id' => $request['id']], data: ['brand_id' => $request['brand_id']]);
         }
         $brandService->deleteImage(data: $brand);
         $this->translationRepo->delete(model: 'App\Models\Brand', id: $request['id']);

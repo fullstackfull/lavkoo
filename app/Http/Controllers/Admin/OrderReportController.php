@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
 use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Panel\MarketsOfTheReader;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
@@ -33,6 +35,7 @@ class OrderReportController extends Controller
         private readonly TotalsInCurrencyBlocks $totals,
         private readonly HowTheOrdersWerePaid $payments,
         private readonly WhatWasSoldOverTime $overTime,
+        private readonly MarketsOfTheReader $marketsOfTheReader,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -51,7 +54,8 @@ class OrderReportController extends Controller
         $chart_data = self::order_report_chart_filter($request);
 
         $orders = self::all_order_table_data_filter($request);
-        $orders = $orders->latest('created_at')->latest('id')->paginate(Helpers::pagination_limit())->appends($query_param);
+        $sorting = $this->orderOfTheOrders(request: $request);
+        $orders = $sorting->of(rows: $orders->latest('created_at')->latest('id'))->paginate(Helpers::pagination_limit())->appends($query_param + $sorting->inTheAddress());
 
         $ongoing_order_query = Order::whereIn('order_status', ['out_for_delivery', 'processing', 'confirmed', 'pending']);
         $ongoing_order = self::order_count($request, $ongoing_order_query);
@@ -132,7 +136,17 @@ class OrderReportController extends Controller
 
         return view('admin-views.report.order-index', compact('orders', 'order_count', 'payment_data', 'payment_blocks', 'chart_data',
             'due_amount', 'settled_amount', 'order_amount_blocks', 'sellers', 'seller_id', 'search', 'date_type', 'from', 'to',
-            'chartDataOrderAmountLabel', 'period', 'sold'));
+            'chartDataOrderAmountLabel', 'period', 'sold', 'sorting'));
+    }
+
+    private function orderOfTheOrders(Request $request): OrderOfAList
+    {
+        $areOfOneMoney = $this->marketsOfTheReader->shareOneMoney(markets: $this->marketsOfTheReader->of(admin: auth('admin')->user()));
+
+        return OrderOfAList::asked(request: $request, columns: [
+            'number' => ['created_at', OrderOfAList::DAYS],
+            'amount' => $areOfOneMoney ? ['order_amount', OrderOfAList::FIGURES] : null,
+        ], byItself: '-number');
     }
 
     public function order_report_chart_filter($request)
@@ -342,7 +356,7 @@ class OrderReportController extends Controller
 
     public function orderReportExportExcel(Request $request): BinaryFileResponse
     {
-        $orders = self::all_order_table_data_filter($request)->latest('created_at')->get();
+        $orders = $this->orderOfTheOrders(request: $request)->of(rows: self::all_order_table_data_filter($request)->latest('created_at'))->get();
         $vendor = $request->has('seller_id') && $request['seller_id'] != 'inhouse' && $request['seller_id'] != 'all' ? ($this->vendorRepo->getFirstWhere(params: ['id' => $request['seller_id']], relations: ['shop'])) : ($request['seller_id'] ?? 'all');
         $data = [
             'orders' => $orders,
@@ -423,7 +437,7 @@ class OrderReportController extends Controller
     {
         $dateType = ReportWindow::typeAsked(request: $request);
 
-        $orders = self::all_order_table_data_filter($request)->latest('created_at')->get();
+        $orders = $this->orderOfTheOrders(request: $request)->of(rows: self::all_order_table_data_filter($request)->latest('created_at'))->get();
         $seller = $request->has('seller_id') && $request['seller_id'] != 'inhouse' && $request['seller_id'] != 'all' ? (Seller::with('shop')->find($request['seller_id'])->f_name) : ($request['seller_id'] ?? 'all');
 
         $data = [

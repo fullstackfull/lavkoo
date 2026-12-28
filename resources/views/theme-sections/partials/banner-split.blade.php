@@ -1,25 +1,32 @@
-{{-- Editorial split panel: image on one side, copy on the other. The side is per panel, so
-     stacking two panels gives the alternating layout luxury beauty stores use. --}}
+@use('App\Services\Theme\Studio\PictureTones')
+{{-- A photograph on one side and what is said on the other; the seam between them is the arch of the house, lying down. The words stand on the merchant's own colour, or on the
+     one the photograph ends in. --}}
 @php
     $cards = array_values(array_filter($cards ?? [], fn ($card) => !empty($card['image']) || !empty($card['title'])));
     $height = max(160, (int) ($settings['height'] ?? 460));
     $gap = max(0, (int) ($gap ?? 0));
+    $tones = app(PictureTones::class);
 @endphp
 
 @if (count($cards))
-    <div class="d-flex flex-column" style="gap:{{ $gap }}px">
+    <div class="ml-splits" style="gap:{{ $gap }}px">
         @foreach ($cards as $card)
-            @php $reversed = ($card['media_side'] ?? 'start') === 'end'; @endphp
-            <div class="ml-split ml-reveal {{ $reversed ? 'is-reversed' : '' }}" data-delay="{{ $loop->index % 6 }}">
-                <div class="ml-split__media" style="min-height:var(--tb-h,{{ $height }}px)">
+            @php
+                $isAtTheEnd = ($card['media_side'] ?? 'start') === 'end';
+                $ground = !empty($card['background'])
+                    ? "--lk-foot:{$card['background']};--lk-said:" . app(\App\Services\Theme\Experience\ExperienceContrast::class)->inkOn(ground: $card['background']) . ';'
+                    : $tones->style(address: $card['image'] ?? null, edge: PictureTones::edgeUnder(place: $isAtTheEnd ? 'start' : 'end', section: $settings));
+            @endphp
+            <div class="ml-split ml-reveal {{ $isAtTheEnd ? 'is-reversed' : '' }}" data-delay="{{ $loop->index % 6 }}" style="{{ $ground }}min-height:var(--tb-h,{{ $height }}px)">
+                <div class="ml-split__media">
                     @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings])
                 </div>
-                <div class="ml-split__body" @if (!empty($card['background'])) style="--lk-panel:{{ $card['background'] }};--lk-ink:{{ app(\App\Services\Theme\Experience\ExperienceContrast::class)->inkOn(ground: $card['background']) }}" @endif>
+                <div class="ml-split__body">
                     @if (!empty($card['eyebrow']))<span class="ml-eyebrow">{{ $card['eyebrow'] }}</span>@endif
-                    @if (!empty($card['title']))<h3>{{ $card['title'] }}</h3>@endif
+                    @if (!empty($card['title']))<h2>{{ $card['title'] }}</h2>@endif
                     @if (!empty($card['subtitle']))<p>{{ $card['subtitle'] }}</p>@endif
                     @if (!empty($card['link']))
-                        <a href="{{ $card['link'] }}" class="ml-btn">{{ ($card['button_text'] ?? null) ?: translate('discover') }}</a>
+                        <a href="{{ $card['link'] }}" class="ml-btn">{{ ($card['button_text'] ?? null) ?: translate('discover') }}<x-lk.icon name="arrow-end" directional /></a>
                     @endif
                 </div>
 

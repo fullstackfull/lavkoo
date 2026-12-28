@@ -1,29 +1,20 @@
 <form action="{{ route('admin.pos.index') }}" method="GET">
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasPosFilter"
-         aria-labelledby="offcanvasPosFilterLabel" style="--bs-offcanvas-width: 500px;">
-        <div class="offcanvas-header bg-body">
-            <h3 class="mb-0">{{ translate('Filter') }}</h3>
-            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                <i class="fi fi-rr-cross"></i>
-            </button>
+    <div class="offcanvas offcanvas-end k-asks" tabindex="-1" id="offcanvasPosFilter" aria-labelledby="offcanvasPosFilterLabel">
+        <div class="offcanvas-header">
+            <h2 id="offcanvasPosFilterLabel">{{ translate('Filter') }}</h2>
+            <button type="button" class="k-round" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
         </div>
         <div class="offcanvas-body">
             <input type="hidden" name="product_type" value="{{ requestString('product_type') }}">
-            @include("admin-views.partials._product-filters-sections", [
+            @include('admin-views.partials._product-filters-sections', [
                 'filterSection' => ['sorting', 'brand', 'category'],
                 'productBrands' => $productBrands,
-                'productCategories' => $productCategories
+                'productCategories' => $productCategories,
             ])
         </div>
-        <div class="offcanvas-footer shadow-popup">
-            <div class="d-flex justify-content-center gap-3 bg-white px-3 py-2">
-                <a class="btn btn-secondary w-100" href="{{ route('admin.pos.index') }}">
-                    {{ translate('Clear_Filter') }}
-                </a>
-                <button type="submit" class="btn btn-primary w-100">
-                    {{ translate('Apply') }}
-                </button>
-            </div>
+        <div class="offcanvas-footer k-asks__foot">
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
+            <a class="k-btn k-btn--secondary" href="{{ route('admin.pos.index') }}">{{ translate('Clear_Filter') }}</a>
         </div>
     </div>
 </form>

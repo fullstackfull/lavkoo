@@ -59,7 +59,7 @@
                 <a class="k-sheet-of__name" href="{{ route('admin.marketplace.purchase-orders.show', $o->id) }}"><b><bdi>{{ $o->supplier->name ?? translate('supplier') }}</bdi></b><small class="k-num">{{ $o->reference }}</small></a>
                 @include('admin-views.marketplace.partials.supply._paper-road')
                 <span class="k-sheet-of__when">@if ($o->expected_at && ! in_array($o->status, ['received', 'canceled'], true))<small>{{ translate('expected_on') }}</small>{{ dateForItsReaders($o->expected_at, 'j M Y') }}@elseif ($o->received_at)<small>{{ translate('it_came_on') }}</small>{{ dateForItsReaders($o->received_at, 'j M Y') }}@endif</span>
-                <span class="k-sheet-of__sum"><small>{{ translate('total') }}</small>{{ amountWithCode(amount: $o->total, currencyCode: $o->currency) }}</span>
+                <span class="k-sheet-of__sum"><small>{{ translate('total') }}</small>{{ amountWithCode(amount: $o->total, currencyCode: $o->currency) }}@if (blank($o->currency))<small>{{ translate('currency') }}: {{ translate('not_said') }}</small>@endif</span>
             </li>
             @if ($loop->last)</ul>@endif
         @empty

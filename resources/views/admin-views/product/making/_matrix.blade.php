@@ -3,7 +3,7 @@
 <div class="k-matrix" data-k-matrix data-k-stock="{{ translate('stock') }}">
     <div class="k-matrix__all">
         <span>{{ translate('the_same_for_every_one') }}</span>
-        <div class="k-unit"><input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" data-k-all="price_" inputmode="decimal" placeholder="{{ translate('Price') }}" aria-label="{{ translate('Price') }}" form="k-of-no-form"><span class="k-unit__of">{{ $sign }}</span></div>
+        <div class="k-unit"><input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" data-k-all="price_" inputmode="decimal" placeholder="{{ translate('Price') }}" aria-label="{{ translate('Price') }}" form="k-of-no-form"><span class="k-unit__of" data-k-sign>{{ $sign }}</span></div>
         <input type="number" min="{{ $least }}" max="100000" step="1" class="form-control" data-k-all="qty_" inputmode="numeric" placeholder="{{ translate('stock') }}" aria-label="{{ translate('stock') }}" form="k-of-no-form">
         <button type="button" class="k-btn k-btn--secondary k-btn--sm" data-k-write-all disabled>{{ translate('write_it_in') }}</button>
     </div>
@@ -28,7 +28,7 @@
                     <div class="k-unit">
                         <input type="number" name="price_{{ $combination['type'] }}" value="{{ $prefill ? $prefill->amount($combination['price']) : $combination['price'] }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                class="form-control" inputmode="decimal" required placeholder="100" aria-label="{{ translate('Price') }}: {{ $type }}">
-                        <span class="k-unit__of">{{ $sign }}</span>
+                        <span class="k-unit__of" data-k-sign>{{ $sign }}</span>
                     </div>
                 </td>
                 <td data-label="{{ translate('SKU') }}">

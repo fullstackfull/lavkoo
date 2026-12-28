@@ -1,29 +1,13 @@
-@php($currentCustomerData = $summaryData['currentCustomerData'] ?? null)
-@php($cartNames = $summaryData['cartNames'] ?? [])
-<?php
-$totalCartItemProduct = 0;
-foreach($cartItems['cartItemValue'] as $key => $item) {
-    if(is_array($item)) {
-        $totalCartItemProduct++;
-    }
-}
-?>
-@if ($summaryData['currentCustomer'] != 'Walk-In Customer')
-    <div class="d-flex flex-column gap-2 mt-2 p-3 rounded bg-section">
-        <div class="fw-medium fs-12">{{ translate('Customer_Information') }}</div>
-        <div class="d-flex gap-2 align-items-center">
-            <i class="fi fi-rr-user"></i>
-            <span class="text-dark fw-semibold">{{ $currentCustomerData?->f_name.' '.$currentCustomerData?->l_name }}</span>
-        </div>
-        <div class="d-flex gap-2 align-items-center">
-            <i class="fi fi-rr-phone-flip"></i>
-            <a href="tel:{{ $currentCustomerData?->phone }}" class="text-body">{{ $currentCustomerData?->phone }}</a>
-        </div>
-        @if($currentCustomerData->street_address && $currentCustomerData->city && $currentCustomerData->country)
-            <div class="d-flex gap-2 align-items-center">
-                <i class="fi fi-rr-marker"></i>
-                <span class="fs-12">{{ $currentCustomerData->street_address . ','. $currentCustomerData->city.', '. $currentCustomerData->country }}</span>
-            </div>
-        @endif
-    </div>
+{{-- Who is served: the name at the head of the receipt. The till replaces this part when another customer is chosen. --}}
+@php
+    $isKnown = $summaryData['currentCustomer'] != 'Walk-In Customer';
+    $customer = $isKnown ? ($summaryData['currentCustomerData'] ?? null) : null;
+    $livesAt = $customer?->street_address && $customer?->city && $customer?->country ? implode(', ', [$customer->street_address, $customer->city, $customer->country]) : null;
+@endphp
+@if ($customer)
+    <x-k.avatar :name="$customer->f_name . ' ' . $customer->l_name" />
+    <p class="k-served"><b><bdi>{{ $customer->f_name . ' ' . $customer->l_name }}</bdi></b><a href="tel:{{ $customer->phone }}" dir="ltr">{{ $customer->phone }}</a>@if ($livesAt)<span dir="auto" title="{{ $livesAt }}">{{ $livesAt }}</span>@endif</p>
+@else
+    <span class="k-served__mark"><x-k.icon name="smile" :size="20" /></span>
+    <p class="k-served"><b>{{ translate('Walk-In-Customer') }}</b><span>{{ translate('the_sale_is_written_without_a_name') }}</span></p>
 @endif

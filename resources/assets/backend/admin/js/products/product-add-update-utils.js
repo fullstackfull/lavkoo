@@ -32,9 +32,11 @@ $("#product-color-switcher").on("click", function() {
 });
 
 document.addEventListener("click", function(e) {
-    if (e.target.classList.contains("action-onclick-generate-number")) {
-        let getElement = e.target.dataset.input;
-        document.querySelector(getElement).value = generateRandomString(6);
+    const generateButton = e.target.closest(".action-onclick-generate-number");
+    if (generateButton) {
+        const generatedField = document.querySelector(generateButton.dataset.input);
+        generatedField.value = generateRandomString(6);
+        generatedField.dispatchEvent(new Event("input", { bubbles: true }));
         generateSKUPlaceHolder();
     }
 });

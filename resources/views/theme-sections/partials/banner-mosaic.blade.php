@@ -1,4 +1,3 @@
-@use('App\Services\Theme\Experience\ExperienceStyles')
 {{-- Asymmetric mosaic: each tile chooses its span (small / wide / tall / large), so one large
      campaign image can sit beside two smaller category tiles. --}}
 @php
@@ -21,42 +20,42 @@
     $swipe = ($settings['display'] ?? 'grid') === 'swipe';
     $rotateMs = max(1500, (int) ($settings['rotate_ms'] ?? 4000));
     $isBelow = ($settings['words_place'] ?? 'over') === 'below';
+    $tones = app(\App\Services\Theme\Studio\PictureTones::class);
     $shapes = ['small', 'square', 'wide', 'tall', 'large', 'strip'];
 @endphp
 
 @if (count($cards))
-    <div class="{{ $locked && !$swipe ? 'ml-mosaic-lockwrap' : '' }}">
-    <div class="{{ $swipe ? 'ml-mswipe' : 'ml-mosaic ' . ($locked ? 'ml-mosaic--locked' : '') }}{{ $isBelow ? ' lk-words-below' : '' }}"
+    @if ($locked && !$swipe)<div class="ml-mosaic-lockwrap">@endif
+    <div class="{{ $swipe ? 'ml-mswipe' : 'ml-mosaic ' . ($locked ? 'ml-mosaic--locked' : '') }}{{ $isBelow ? ' lk-words-below' : '' }} lk-items"
          style="{{ $swipe ? '--ml-sh:' . $rowHeight . 'px;' : 'grid-auto-rows:var(--tb-h,' . $rowHeight . 'px);' }}gap:{{ $gap }}px;--ml-mgap:{{ $gap }}px;--ml-mratio:{{ $cellRatio }}">
         @foreach ($cards as $card)
             @php
                 $span = in_array($card['span'] ?? 'small', $shapes, true) ? $card['span'] : 'small';
-                $overlay = max(0, min(90, (int) ($card['overlay'] ?? 30))) / 100;
                 $frames = array_values(array_filter($card['images'] ?? [$card['image'] ?? null]));
+                // How far the ground of the words rises over the photograph; no shade lies over the rest of it.
+                $rise = max(0, min(90, (int) ($card['overlay'] ?? 30))) / 100;
+                $ground = $tones->styleUnder(ink: ($card['text_color'] ?? null) ?: '#ffffff', address: count($frames) > 1 ? null : ($frames[0] ?? null), edge: 'bottom');
             @endphp
             <a class="ml-tile ml-tile--{{ $span }}{{ !empty($card['first_on_phone']) ? ' lk-first-on-phone' : '' }} ml-reveal {{ count($frames) > 1 ? 'ml-tile--frames' : '' }}"
                data-delay="{{ $loop->index % 6 }}" @if (count($frames) > 1) data-rotate="{{ $rotateMs }}" @endif
                @if (!empty($card['link'])) href="{{ $card['link'] }}" @endif
-               @if (!$isBelow) style="color:{{ ($card['text_color'] ?? null) ?: '#ffffff' }}{{ in_array(strtolower($card['text_color'] ?? ''), ['', '#fff', '#ffffff'], true) ? '' : ';--lk-veil:0%' }}" @endif>
+               @if (!$isBelow) style="{{ $ground }}--lk-over:{{ $rise }}" @endif>
                 @if ($isBelow)<span class="lk-tile-picture">@endif
-                @if (count($frames) < 2)
-                    @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder, 'class' => 'ml-tile__frame is-on'])
-                @else
-                    @foreach ($frames as $frame)
-                        <img src="{{ $frame }}" alt="{{ ($card['image_alt'] ?? null) ?: ($card['title'] ?? '') }}" loading="lazy" @if ($picture = ExperienceStyles::picture(card: $card, section: $settings)) style="{{ $picture }}" @endif
-                             class="ml-tile__frame {{ $loop->first ? 'is-on' : '' }}">
-                    @endforeach
-                @endif
-                @if ($isBelow)</span>@else<span class="ml-tile__scrim" style="background:linear-gradient(180deg,rgba(0,0,0,{{ $overlay / 3 }}),rgba(0,0,0,{{ $overlay }}))"></span>@endif
+                @include('theme-sections.partials.tile-picture')
+                @if ($isBelow)</span>@endif
                 <span class="ml-tile__body">
-                    @if (!empty($card['eyebrow']))<span class="ml-eyebrow" style="color:inherit;opacity:.85">{{ $card['eyebrow'] }}</span>@endif
-                    @if (!empty($card['title']))<h4>{{ $card['title'] }}</h4>@endif
-                    @if (!empty($card['button_text']))<span class="{{ $isBelow ? 'lk-tile-more' : 'ml-btn ml-btn-light' }}">{{ $card['button_text'] }}</span>@endif
+                    <span class="ml-tile__words">
+                        @if (!empty($card['eyebrow']))<span class="ml-eyebrow">{{ $card['eyebrow'] }}</span>@endif
+                        @if (!empty($card['title']))<h4>{{ $card['title'] }}</h4>@endif
+                    </span>
+                    @if (!empty($card['button_text']))
+                        @if ($isBelow)<span class="lk-tile-more">{{ $card['button_text'] }}</span>@else<span class="ml-btn">{{ $card['button_text'] }}<x-lk.icon name="arrow-end" directional /></span>@endif
+                    @endif
                 </span>
             </a>
         @endforeach
     </div>
-    </div>
+    @if ($locked && !$swipe)</div>@endif
     @if (collect($cards)->contains(fn (array $card): bool => count(array_filter($card['images'] ?? [])) > 1))
         @include('theme-sections.partials._pause', ['place' => 'is-under'])
     @endif

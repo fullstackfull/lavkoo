@@ -558,6 +558,62 @@ if (!function_exists('dateForItsReaders')) {
     }
 }
 
+if (!function_exists('countedWord')) {
+    /** The word beside a number in the form its language asks for: "أيام" beside 5, "يومًا" beside 14, "day" beside 1. */
+    function countedWord(string $of, int|float $count): string
+    {
+        $forms = formsOfACountedWord(of: $of);
+        $lastTwo = (int) abs($count) % 100;
+        $place = match (count($forms)) {
+            3 => match (true) {
+                floor($count) != $count => 0,
+                $lastTwo >= 3 && $lastTwo <= 10 => 1,
+                $lastTwo >= 11 => 2,
+                default => 0,
+            },
+            2 => $count == 1 ? 0 : 1,
+            default => 0,
+        };
+
+        return $forms[$place];
+    }
+}
+
+if (!function_exists('countOf')) {
+    /** The number and its word: "5 أيام", "14 يومًا", "1 day". */
+    function countOf(string $of, int|float $count): string
+    {
+        return rtrim(rtrim(number_format($count, 1), '0'), '.') . "\u{00A0}" . countedWord(of: $of, count: $count);
+    }
+}
+
+if (!function_exists('formsOfACountedWord')) {
+    /**
+     * The forms a language gives the word of something that is counted. Arabic has three (one, three to ten, eleven to ninety-nine), English two,
+     * Bengali and Hindi one; they stand in one text with bars between them.
+     *
+     * @return list<string>
+     */
+    function formsOfACountedWord(string $of): array
+    {
+        return explode('|', lcfirst(match ($of) {
+            'second' => translate('counted_seconds'),
+            'minute' => translate('counted_minutes'),
+            'hour' => translate('counted_hours'),
+            'day' => translate('counted_days'),
+            'week' => translate('counted_weeks'),
+            'month' => translate('counted_months'),
+            'piece' => translate('counted_pieces'),
+            'point' => translate('counted_points'),
+            'order' => translate('counted_orders'),
+            'product' => translate('counted_products'),
+            'customer' => translate('counted_customers'),
+            'time' => translate('counted_times'),
+            'file' => translate('counted_files'),
+        }));
+    }
+}
+
 if (!function_exists('autoTranslatorBatchedMode')) {
     function autoTranslatorBatchedMode(string $text, string $sourceLang, string $targetLang): string
     {

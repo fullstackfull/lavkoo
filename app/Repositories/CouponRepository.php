@@ -91,7 +91,9 @@ class CouponRepository implements CouponRepositoryInterface
             })
             ->withCount('order')
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(key($orderBy), current($orderBy));
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
         $filters += ['searchValue' => $searchValue];
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);

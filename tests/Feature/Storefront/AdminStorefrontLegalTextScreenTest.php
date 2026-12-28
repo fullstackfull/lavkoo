@@ -188,7 +188,7 @@ class AdminStorefrontLegalTextScreenTest extends AdminStorefrontScreenTestCase
 
         $this->signInAs(self::LEGAL_APPROVER);
         $this->approveThroughTheScreen($id);
-        $this->assertToastContains('still the template');
+        $this->assertToastContains('still the unchanged template');
         $this->assertSame(StorefrontLegalDocument::STATUS_DRAFT, $this->text($id)->status);
 
         $this->signInAs(self::LEGAL_WRITER);
@@ -208,7 +208,7 @@ class AdminStorefrontLegalTextScreenTest extends AdminStorefrontScreenTestCase
 
         $this->approveThroughTheScreen($id);
 
-        $this->assertToastContains('someone other than its author');
+        $this->assertToastContains('Someone other than its author');
         $this->assertSame([StorefrontLegalDocument::STATUS_DRAFT, null], [$this->text($id)->status, $this->text($id)->approved_by]);
 
         $page = $this->page();
@@ -295,7 +295,7 @@ class AdminStorefrontLegalTextScreenTest extends AdminStorefrontScreenTestCase
         $this->approveThroughTheScreen($id);
 
         $this->publishThroughTheScreen(id: $id, form: ['effective_from' => '2020-01-01 00:00']);
-        $this->assertToastContains('does not take effect in the past');
+        $this->assertToastContains('cannot take effect in the past');
         $this->publishThroughTheScreen(id: $id, form: ['effective_from' => 'tomorrow'])->assertSessionHasErrors('effective_from');
         $this->assertSame(StorefrontLegalDocument::STATUS_APPROVED, $this->text($id)->status);
 
@@ -655,7 +655,8 @@ class AdminStorefrontLegalTextScreenTest extends AdminStorefrontScreenTestCase
         foreach (['<script', 'alert(1)', 'onerror', 'javascript:', '<iframe'] as $dangerous) {
             $this->assertStringNotContainsString($dangerous, $kept, "{$dangerous} is not kept");
         }
-        $this->assertStringNotContainsString('<script', $this->page());
+        $withoutTheScriptOfThePage = preg_replace('#<script [^>]*/areas/markets\.js[^>]*></script>#', '', $this->page(), limit: 1);
+        $this->assertStringNotContainsString('<script', $withoutTheScriptOfThePage);
     }
 
     public function test_a_text_that_is_only_markup_that_is_removed_is_refused_as_blank(): void

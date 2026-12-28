@@ -300,7 +300,7 @@ class StaffRealViewsTest extends TestCase
         $page->assertOk('the route rate screen answered an error inside the real admin layout');
         $content = (string) $page->getContent();
         $this->assertStringContainsString('<!DOCTYPE html>', $content, 'the real layout did not render around it');
-        $this->assertStringContainsString('KW — KWD', $content, 'the destination does not say which money a route into it is priced in');
+        $this->assertStringContainsString('Kuwait (KWD)', $content, 'the destination does not say which money a route into it is priced in');
         $this->assertStringNotContainsString('SA — ', $content, 'the default market was offered a currency it does not have of its own');
     }
 

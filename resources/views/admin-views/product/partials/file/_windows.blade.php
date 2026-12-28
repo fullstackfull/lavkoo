@@ -14,7 +14,7 @@
                 <a class="nav-link action-for-lang-tab-offcanvas {{ $language == $defaultLanguage ? 'active' : '' }}" href="javascript:"
                    data-name="{{ $nameIn($language) }}" data-name-field="#product-name-heading-{{ $language }}"
                    data-target-tab="#{{ $language }}-offcanvas-form" data-target-group=".language-wise-offcanvas-details"
-                   data-bs-toggle="pill" role="tab" id="{{ $language }}-link">{{ ucwords(getLanguageName($language)) }}</a>
+                   data-bs-toggle="pill" role="tab" id="{{ $language }}-link">{{ languageNameForItsReaders(code: $language, name: ucfirst(getLanguageName($language))) }}</a>
             @endforeach
         </x-k.languages>
         <div class="tab-content" id="offcanvas-pills-tabContent">

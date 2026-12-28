@@ -1,37 +1,20 @@
-{{-- Branches: where the shop physically is, when it opens, how to get there. --}}
-
-@if (count($rawBlocks))
-    @if (!empty($s['title']) || !empty($s['eyebrow']))
-        <div class="ml-sec-head ml-reveal">
-            <div>
-                @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
-                @if (!empty($s['title']))<h2>{{ $s['title'] }}</h2>@endif
-            </div>
-        </div>
-    @endif
-    @php $branchStyle = $s['style'] ?? 'cards'; @endphp
-    {{-- A pharmacy with three branches wants cards; one with twenty wants a
-         list it can scan for the nearest name. --}}
-    <div class="{{ $branchStyle === 'list' ? 'ml-branches--list' : 'ml-grid' }}">
-        @foreach ($rawBlocks as $branchBlock)
-            @php $branch = $branchBlock['settings'] ?? []; @endphp
-            @if (!empty($branch['title']))
-                <article class="ml-branch ml-reveal" data-delay="{{ $loop->index % 6 }}">
-                    <h4>{{ $branch['title'] }}</h4>
-                    @if (!empty($branch['address']))
-                        <p><i class="fi fi-rr-marker"></i>{{ $branch['address'] }}</p>
-                    @endif
-                    @if (!empty($branch['hours']))
-                        <p><i class="fi fi-rr-clock"></i>{{ $branch['hours'] }}</p>
-                    @endif
-                    @if (!empty($branch['phone']))
-                        <p><i class="fi fi-rr-phone-call"></i><a class="direction-ltr" href="tel:{{ $branch['phone'] }}">{{ $branch['phone'] }}</a></p>
-                    @endif
-                    @if (!empty($branch['link']))
-                        <a class="ml-btn ml-btn-light" href="{{ $branch['link'] }}" target="_blank" rel="noopener">{{ translate('open_in_maps') }}</a>
-                    @endif
-                </article>
-            @endif
+{{-- The places of the shop as stops on a road: beside each other (cards) or one under the other (list), each with where it is, when it is open and how to get there. --}}
+@php $__places = array_filter(array_map(static fn (array $branch): array => $branch['settings'] ?? [], $rawBlocks), static fn (array $branch): bool => !empty($branch['title'])); @endphp
+@if (count($__places))
+    @include('theme-sections.partials.heading')
+    <ol class="ml-branches {{ ($s['style'] ?? 'cards') === 'list' ? 'ml-branches--list' : 'ml-grid' }}">
+        @foreach ($__places as $branch)
+            <li class="ml-branch ml-reveal" data-delay="{{ $loop->index % 6 }}">
+                <span class="ml-branch__stop" aria-hidden="true"><x-lk.icon name="pin" size="20" /></span>
+                <div class="ml-branch__where"><h3>{{ $branch['title'] }}</h3>@if (!empty($branch['address']))<p>{{ $branch['address'] }}</p>@endif</div>
+                @if (!empty($branch['hours']) || !empty($branch['phone']))
+                    <div class="ml-branch__when">
+                        @if (!empty($branch['hours']))<p><x-lk.icon name="clock" />{{ $branch['hours'] }}</p>@endif
+                        @if (!empty($branch['phone']))<p><x-lk.icon name="phone" /><a href="tel:{{ preg_replace('/[^+0-9]/', '', $branch['phone']) }}"><bdi dir="ltr">{{ $branch['phone'] }}</bdi></a></p>@endif
+                    </div>
+                @endif
+                @if (!empty($branch['link']))<a class="ml-branch__way" href="{{ $branch['link'] }}" target="_blank" rel="noopener"><x-lk.icon name="route" />{{ translate('open_in_maps') }}</a>@endif
+            </li>
         @endforeach
-    </div>
+    </ol>
 @endif

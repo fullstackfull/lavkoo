@@ -160,7 +160,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
 
         $document = $this->thePanelInvoiceOf($order);
 
-        $this->assertStringContainsString('#' . $order->id, $document, 'the order id is what the invoice has always printed and it still prints it');
+        $this->assertTheOrderIdIsOn($order, $document);
         $this->assertSame([], $this->theSeriesRows(), 'and with the switch off nothing was allocated: rendering an invoice wrote no row');
         $this->assertStringNotContainsString(
             $this->theNumberThisOrderShouldPrint($order),
@@ -177,7 +177,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
 
         $document = $this->thePanelInvoiceOf($order);
 
-        $this->assertStringContainsString('#' . $order->id, $document);
+        $this->assertTheOrderIdIsOn($order, $document);
         $this->assertStringNotContainsString('Invoice number', $document);
         $this->assertSame([], $this->theSeriesRows());
     }
@@ -196,13 +196,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         $document = $this->thePanelInvoiceOf($order);
 
         $this->assertStringContainsString($expected, $document, 'the number the configured format produces reaches the rendered page');
-        $this->assertStringContainsString('#' . $order->id, $document, 'and the order id is still on it');
-        $this->assertLessThan(
-            strpos($document, $expected),
-            strpos($document, '#' . $order->id),
-            'the order id comes first and the number is a row beneath it: a page that prints the number where the id was has replaced it, '
-            . 'whatever both strings being present would suggest',
-        );
+        $this->assertTheOrderIdIsOn($order, $document);
     }
 
     /**
@@ -238,7 +232,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
 
         foreach (['thePanelInvoiceOf', 'theVendorsInvoiceOf', 'theWebsitesCopyOf'] as $open) {
             $document = $this->{$open}($order);
-            $this->assertStringContainsString('#' . $order->id, $document);
+            $this->assertTheOrderIdIsOn($order, $document);
             $this->assertStringNotContainsString('Invoice number', $document);
             $this->assertStringNotContainsString('Issued on', $document);
         }
@@ -250,7 +244,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         $this->travelTo('2031-04-05 10:00:00');
         $openedAgain = $this->thePanelInvoiceOf($order);
 
-        $this->assertMatchesRegularExpression('~>Issued on</td>\s*<td[^>]*>: <span[^>]*>Feb 03, 2031</span>~', $openedAgain);
+        $this->assertMatchesRegularExpression('~>Issued on</span><br><span[^>]*>3 February 2031</span>~', $openedAgain);
         $this->assertStringContainsString($this->theNumberThisOrderShouldPrint($order), $openedAgain);
         $this->assertCount(1, $this->theSeriesRows());
     }
@@ -287,7 +281,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
 
         $document = $this->thePanelInvoiceOf($order);
 
-        $this->assertStringContainsString('#' . $order->id, $document);
+        $this->assertTheOrderIdIsOn($order, $document);
         $this->assertSame([], $this->theSeriesRows(), 'no series key, no series: nothing is allocated and nothing is printed');
     }
 
@@ -380,9 +374,9 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         config(['gcc.invoice.credit_notes' => ['enabled' => true, 'format' => '{series}-CN-{number:4}']]);
         foreach (['first', 'second'] as $opening) {
             $document = $this->{$open}($order);
-            $note = strip_tags(substr($document, (int) strrpos($document, 'page-break-before')));
+            $note = strip_tags(substr($document, (int) strrpos($document, '<pagebreak')));
 
-            foreach (['Credit note', self::SERIES . '-CN-0001', $this->theNumberThisOrderShouldPrint($order), '#' . $order->id, $this->moneyOfThatOrder($order, 1.234)] as $printed) {
+            foreach (['Credit note', self::SERIES . '-CN-0001', $this->theNumberThisOrderShouldPrint($order), (string) $order->id, $this->moneyOfThatOrder($order, 1.234)] as $printed) {
                 $this->assertStringContainsString($printed, $note, "the {$opening} opening");
             }
             $this->assertSame(1, DB::table('legal_entity_credit_notes')->count());
@@ -410,8 +404,20 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         DB::table('refund_requests')->insert(array_intersect_key($refund, array_flip(Schema::getColumnListing('refund_requests'))));
     }
 
+    /** The order id stands under its own name whatever the number of the invoice is: a row with a # on the older papers, a fact of the strip on the panel's. */
+    private function assertTheOrderIdIsOn(object $order, string $document): void
+    {
+        $this->assertMatchesRegularExpression('~Order ID</(?:td>\s*<td[^>]*>: <span[^>]*>#|span><br><span[^>]*>)' . $order->id . '</span>~', $document, 'the order id is what a customer, a courier and the support screens quote');
+    }
+
     private function assertNumberedBesideItsOrderId(string $expected, object $order, string $document, string $copy): void
     {
+        if (str_contains($document, 'deed-strip')) {
+            $this->assertTheOrderIdIsOn($order, $document);
+            $this->assertMatchesRegularExpression('~<span class="deed-number"[^>]*>' . preg_quote($expected, '~') . '</span>~', $document, "{$copy} copy does not carry the number under its title");
+
+            return;
+        }
         $this->assertMatchesRegularExpression(
             '~#' . $order->id . '</span></td>\s*</tr>\s*<tr>\s*<td[^>]*>Invoice number</td>\s*<td[^>]*>: <span[^>]*>' . preg_quote($expected, '~') . '</span>~',
             $document,
@@ -465,7 +471,7 @@ class InvoiceSeriesNumberOnTheScreenTest extends ApiAddressTestCase
         });
 
         $this->assertSame([0], array_unique($transactionsOpenAtEachCopy), 'a copy was made while the checkout still held its locks');
-        $this->assertStringContainsString('#' . $order->id, $document);
+        $this->assertTheOrderIdIsOn($order, $document);
         $this->assertStringNotContainsString('Invoice number', $document);
         $this->assertSame([], $this->theSeriesRows());
         $this->assertCount(1, array_filter(array_column($this->theMailsOfTheCheckout(), 'attachmentPath')), 'the customer\'s mail carries the copy and the shop\'s does not');

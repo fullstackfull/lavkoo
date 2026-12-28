@@ -474,8 +474,8 @@ function toggleModal(
     offTitle,
     onMessage,
     offMessage,
-    onBtnText,
-    offBtnText
+    onBtnText = CustomModalPlugin.word("turn_on"),
+    offBtnText = CustomModalPlugin.word("turn_off")
 ) {
     if ($("#" + toggleId).is(":checked")) {
         $("#" + modalId + "-title")
@@ -487,7 +487,8 @@ function toggleModal(
         $("." + modalId + "-button-text")
             .empty()
             .append(onBtnText);
-        $("#" + modalId + "-image").attr("src", onImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "on");
+        $("#" + modalId + "-ok-button").text(onBtnText);
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     } else {
         $("#" + modalId + "-title")
@@ -499,7 +500,8 @@ function toggleModal(
         $("." + modalId + "-button-text")
             .empty()
             .append(offBtnText);
-        $("#" + modalId + "-image").attr("src", offImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "off");
+        $("#" + modalId + "-ok-button").text(offBtnText);
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     }
     $("#" + modalId).modal("show");

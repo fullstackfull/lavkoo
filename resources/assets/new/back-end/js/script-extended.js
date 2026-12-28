@@ -447,9 +447,9 @@ function toggleModal(
     offTitle,
     onMessage,
     offMessage,
-    onBtnText = "Yes, on",
-    offBtnText = "Yes, off",
-    noBtnText = "Cancel"
+    onBtnText = CustomModalPlugin.word("turn_on"),
+    offBtnText = CustomModalPlugin.word("turn_off"),
+    noBtnText = CustomModalPlugin.word("cancel")
 ) {
     if ($("#" + toggleId).is(":checked")) {
         $("#" + modalId + "-title")
@@ -464,7 +464,7 @@ function toggleModal(
         $("." + modalId + "-no-button-text")
             .empty()
             .append(noBtnText);
-        $("#" + modalId + "-image").attr("src", onImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "on");
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     } else {
         $("#" + modalId + "-title")
@@ -479,7 +479,7 @@ function toggleModal(
         $("." + modalId + "-no-button-text")
             .empty()
             .append(noBtnText);
-        $("#" + modalId + "-image").attr("src", offImage);
+        $("#" + modalId + "-turn").attr("data-k-turn", "off");
         $("#" + modalId + "-ok-button").attr("toggle-ok-button", toggleId);
     }
     $("#" + modalId).modal("show");

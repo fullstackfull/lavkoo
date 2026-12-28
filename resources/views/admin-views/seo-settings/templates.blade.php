@@ -1,186 +1,107 @@
+@use('App\Services\Seo\WordsOfAPattern')
 @extends('layouts.admin.app')
 
-@section('title', translate('SEO_Templates'))
+@section('title', translate('patterns_for_the_words_of_the_search'))
+
+@php
+    $wordNames = WordsOfAPattern::inWords();
+    $kindNames = [
+        'product' => translate('product'), 'category' => translate('category'), 'brand' => translate('brand'), 'vendor' => translate('vendor'),
+        'page' => translate('page'), 'blog' => translate('an_article'), 'home' => translate('the_first_page'),
+    ];
+    $languageNames = collect(webConfigList(name: 'language'))->pluck('name', 'code');
+    $nameOfLanguage = static fn (?string $code): string => $code === null ? translate('without_a_language') : languageNameForItsReaders(code: $code, name: $languageNames[$code] ?? Locale::getDisplayLanguage(getLanguageCode(country_code: $code), 'en'));
+@endphp
 
 @section('content')
+    <x-k.area name="system" script />
     <div class="content container-fluid">
-        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('SEO_Settings') }}
-            </h1>
-        </div>
-
+        <x-k.page-header :title="translate('patterns_for_the_words_of_the_search')" :subtitle="translate('one_sentence_with_gaps_that_every_page_of_a_kind_fills_in_by_itself')" />
         @include('admin-views.seo-settings._inline-menu')
 
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('Add_or_Update_Template') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.seo-settings.templates.save') }}" method="post">
-                            @csrf
-                            <div class="form-group">
-                                <label class="form-label">{{ translate('entity_type') }} <span class="text-danger">*</span></label>
-                                <select name="entity_type" id="entity_type" class="form-control" required>
-                                    @foreach($variables as $entity => $vars)
-                                        <option value="{{ $entity }}">{{ translate($entity) }}</option>
+        <form action="{{ route('admin.seo-settings.templates.save') }}" method="post" data-k-patterns data-k-preview="{{ route('admin.seo-settings.templates.preview') }}">
+            @csrf
+            <x-k.bench style="--k-side: 42%">
+                <div class="k-pane k-sheet" data-k-short="{{ translate('a_little_short') }}" data-k-fits="{{ translate('it_fits') }}" data-k-long="{{ translate('its_end_is_cut_off') }}">
+                    <x-k.part :title="translate('a_pattern')" :lead="translate('there_is_one_for_each_kind_of_page_in_each_language_saving_it_again_replaces_it')">
+                        <div class="k-two-fields">
+                            <x-k.field :label="translate('for_which_pages')" for="entity_type" required>
+                                <select name="entity_type" id="entity_type" class="form-select" required>
+                                    @foreach ($variables as $entity => $vars)
+                                        <option value="{{ $entity }}">{{ $kindNames[$entity] ?? translate($entity) }}</option>
                                     @endforeach
                                 </select>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">{{ translate('language') }} <span class="text-danger">*</span></label>
-                                <select name="language_code" class="form-control" required>
-                                    @foreach($languages as $lang)
-                                        <option value="{{ is_array($lang) ? ($lang['code'] ?? '') : $lang }}">
-                                            {{ is_array($lang) ? ($lang['code'] ?? '') : $lang }}
-                                        </option>
+                            </x-k.field>
+                            <x-k.field :label="translate('Language')" for="language_code" required>
+                                <select name="language_code" id="language_code" class="form-select" required>
+                                    @foreach ($languages as $lang)
+                                        @php $code = is_array($lang) ? ($lang['code'] ?? '') : $lang; @endphp
+                                        <option value="{{ $code }}">{{ $nameOfLanguage($code) }}</option>
                                     @endforeach
                                 </select>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">{{ translate('title_template') }}</label>
-                                <input type="text" name="title_template" id="title_template" class="form-control" dir="ltr"
-                                       placeholder="{product_name} | {store_name}">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">{{ translate('description_template') }}</label>
-                                <textarea name="description_template" id="description_template" class="form-control" rows="3" dir="ltr"></textarea>
-                            </div>
-                            <div class="form-group form-check">
-                                <input type="checkbox" name="is_active" id="tpl_active" class="form-check-input" value="1" checked>
-                                <label class="form-check-label" for="tpl_active">{{ translate('active') }}</label>
-                            </div>
-                            <button type="submit" class="btn btn-primary">{{ translate('save') }}</button>
-                        </form>
-                    </div>
-                </div>
-
-                {{-- Available variables --}}
-                <div class="card mt-3">
-                    <div class="card-header"><h6 class="mb-0">{{ translate('available_variables') }}</h6></div>
-                    <div class="card-body">
-                        @foreach($variables as $entity => $vars)
-                            <div class="mb-2 entity-vars" data-entity="{{ $entity }}">
-                                <strong class="d-block mb-1">{{ translate($entity) }}</strong>
-                                @foreach($vars as $v)
-                                    <button type="button" class="btn btn-sm btn-outline-secondary mb-1 insert-var" data-var="{{ '{'.$v.'}' }}">
-                                        <code dir="ltr">{{ '{'.$v.'}' }}</code>
-                                    </button>
+                            </x-k.field>
+                        </div>
+                        @foreach ($variables as $entity => $vars)
+                            <div class="k-gaps entity-vars" data-entity="{{ $entity }}" data-k-when="entity_type={{ $entity }}" @if (!$loop->first) hidden @endif>
+                                <span>{{ translate('touch_a_word_and_it_stands_where_you_write') }}</span>
+                                @foreach ($vars as $variable)
+                                    <button type="button" class="insert-var" data-var="{{ '{' . $variable . '}' }}">{{ $wordNames[$variable] ?? $variable }}</button>
                                 @endforeach
                             </div>
                         @endforeach
-                    </div>
+                        <x-k.field :label="translate('pattern_of_the_title')" for="title_template">
+                            <input type="text" name="title_template" id="title_template" class="form-control" maxlength="191" dir="auto" value="{{ old('title_template') }}">
+                            <span class="k-length" id="title-advice" data-k-most="60"></span>
+                        </x-k.field>
+                        <x-k.field :label="translate('pattern_of_the_description')" for="description_template">
+                            <textarea name="description_template" id="description_template" class="form-control" rows="3" maxlength="1000" dir="auto">{{ old('description_template') }}</textarea>
+                            <span class="k-length" id="desc-advice" data-k-most="160"></span>
+                        </x-k.field>
+                        <x-k.line kind="switch" for="tpl_active" :label="translate('it_is_used')">
+                            <label class="switcher"><input type="checkbox" name="is_active" id="tpl_active" class="switcher_input" value="1" checked><span class="switcher_control"></span></label>
+                        </x-k.line>
+                    </x-k.part>
+                    <x-k.save making>
+                        <button type="submit" class="k-btn k-btn--primary">{{ translate('save') }}</button>
+                    </x-k.save>
                 </div>
-            </div>
+                <x-slot:side>
+                    <section class="k-pane k-search-sheet k-search-sheet--one">
+                        <p class="k-search-sheet__asked"><x-k.icon name="search" :size="18" /><span>{{ translate('search_result_preview') }}</span></p>
+                        @include('admin-views.seo-settings.partials._in-search', [
+                            'title' => translate('your_title_will_stand_here'),
+                            'text' => translate('your_description_will_stand_here'),
+                            'ids' => ['title' => 'preview-title', 'text' => 'preview-desc'],
+                        ])
+                    </section>
+                    <p class="k-told"><x-k.icon name="info" :size="20" /><span>{{ translate('the_shop_does_not_read_these_patterns_yet_a_product_shows_the_words_written_in_the_product_itself') }}</span></p>
+                </x-slot:side>
+            </x-k.bench>
+        </form>
 
-            <div class="k-desk__list">
-                {{-- Google-style preview --}}
-                <div class="card mb-3">
-                    <div class="card-header"><h6 class="mb-0">{{ translate('search_result_preview') }}</h6></div>
-                    <div class="card-body">
-                        <div class="border rounded p-3">
-                            <div id="preview-title" style="color:#1a0dab;font-size:18px;line-height:1.3">{{ translate('your_seo_title_will_appear_here') }}</div>
-                            <div style="color:#006621;font-size:13px">{{ url('/') }}</div>
-                            <div id="preview-desc" style="color:#545454;font-size:13px">{{ translate('your_meta_description_will_appear_here') }}</div>
-                        </div>
-                        <div class="mt-2 small">
-                            <span id="title-advice" class="text-muted"></span>
-                            <span id="desc-advice" class="text-muted ms-3"></span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('Existing_Templates') }}</h5></div>
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead>
-                                    <tr>
-                                        <th>{{ translate('entity') }}</th>
-                                        <th>{{ translate('language') }}</th>
-                                        <th>{{ translate('title_template') }}</th>
-                                        <th class="text-center">{{ translate('status') }}</th>
-                                        <th class="text-center">{{ translate('action') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                @forelse($templates as $tpl)
-                                    <tr>
-                                        <td>{{ translate($tpl->entity_type) }}</td>
-                                        <td><span class="badge badge-soft-info">{{ $tpl->language_code }}</span></td>
-                                        <td><code dir="ltr">{{ \Illuminate\Support\Str::limit($tpl->title_template, 40) }}</code></td>
-                                        <td class="text-center">
-                                            <span class="badge {{ $tpl->is_active ? 'badge-soft-success' : 'badge-soft-secondary' }}">
-                                                {{ $tpl->is_active ? translate('active') : translate('inactive') }}
-                                            </span>
-                                        </td>
-                                        <td class="text-center">
-                                            <a data-by-post href="{{ route('admin.seo-settings.templates.delete', ['id' => $tpl->id]) }}"
-                                               class="btn btn-sm btn-outline-danger square-btn"
-                                               onclick="return confirm('{{ translate('are_you_sure') }}?')">
-                                                <i class="fi fi-rr-trash"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="5" class="text-center py-4 text-muted">{{ translate('no_templates_yet') }}</td></tr>
-                                @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <section class="k-pane k-kept-words">
+            <h2>{{ translate('patterns_that_are_kept') }}</h2>
+            @if ($templates->isNotEmpty())
+                <ul class="k-patterns">
+                    @foreach ($templates as $tpl)
+                        <li @class(['is-off' => !$tpl->is_active])>
+                            <p class="k-patterns__whose"><b>{{ $kindNames[$tpl->entity_type] ?? translate($tpl->entity_type) }}</b><span>{{ $nameOfLanguage($tpl->language_code) }}</span><span>{{ $tpl->is_active ? translate('it_is_used') : translate('it_rests') }}</span></p>
+                            <div class="k-patterns__words" dir="auto">
+                                @foreach (['title_template' => 'b', 'description_template' => 'p'] as $part => $tag)
+                                    @if ($tpl->{$part})
+                                        <{{ $tag }}>@foreach (WordsOfAPattern::partsOf(pattern: $tpl->{$part}) as $piece)@if ($piece['isFilledIn'])<mark>{{ $piece['word'] }}</mark>@else{{ $piece['word'] }}@endif @endforeach</{{ $tag }}>
+                                    @endif
+                                @endforeach
+                            </div>
+                            <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-pattern="{{ json_encode($tpl->only(['entity_type', 'language_code', 'title_template', 'description_template', 'is_active'])) }}">{{ translate('edit') }}</button>
+                            <a data-by-post href="{{ route('admin.seo-settings.templates.delete', ['id' => $tpl->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}"
+                               onclick="return confirm('{{ translate('are_you_sure') }}?')"><x-k.icon name="trash" :size="16" /></a>
+                        </li>
+                    @endforeach
+                </ul>
+            @else
+                <x-k.empty scene="card" :title="translate('no_templates_yet')" />
+            @endif
+        </section>
     </div>
 @endsection
-
-@push('script')
-    <script>
-        "use strict";
-        (function () {
-            var titleInput = document.getElementById('title_template');
-            var descInput  = document.getElementById('description_template');
-            var previewUrl = "{{ route('admin.seo-settings.templates.preview') }}";
-            var lastFocused = titleInput;
-
-            function advise(el, adviceEl, type) {
-                if (!el) return;
-                fetch(previewUrl + '?template=' + encodeURIComponent(el.value || '') + '&type=' + type, {
-                    headers: {'X-Requested-With': 'XMLHttpRequest'}
-                }).then(function (r) { return r.json(); }).then(function (data) {
-                    var target = document.getElementById(type === 'title' ? 'preview-title' : 'preview-desc');
-                    if (target && data.rendered) target.textContent = data.rendered;
-                    if (adviceEl && data.advice) {
-                        adviceEl.textContent = type + ': ' + data.advice.length + ' (' + data.advice.status + ')';
-                        adviceEl.className = 'small ' + (data.advice.status === 'ok' ? 'text-success' : 'text-warning');
-                    }
-                }).catch(function () { /* preview is advisory only */ });
-            }
-
-            if (titleInput) {
-                titleInput.addEventListener('focus', function () { lastFocused = titleInput; });
-                titleInput.addEventListener('input', function () {
-                    advise(titleInput, document.getElementById('title-advice'), 'title');
-                });
-            }
-            if (descInput) {
-                descInput.addEventListener('focus', function () { lastFocused = descInput; });
-                descInput.addEventListener('input', function () {
-                    advise(descInput, document.getElementById('desc-advice'), 'description');
-                });
-            }
-
-            document.querySelectorAll('.insert-var').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    var target = lastFocused || titleInput;
-                    if (!target) return;
-                    target.value += btn.dataset.var;
-                    target.dispatchEvent(new Event('input'));
-                    target.focus();
-                });
-            });
-        })();
-    </script>
-@endpush

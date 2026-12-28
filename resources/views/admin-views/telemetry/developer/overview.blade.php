@@ -1,82 +1,70 @@
-<div class="dev-grid dev-grid--3">
-    {{-- Live API health, from the monitoring buckets. Unmeasured says so and explains which of the
-         two zeros it is — "nothing called it" and "nothing is collecting" need different actions. --}}
-    <x-k.card :title="translate('api_health')">
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
+{{-- Every client comes into the shop by a door of its own. The taller the arch, the more there is behind it. --}}
+@php($most = max(1, ...array_values($data['summary']['by_audience'])))
+<section class="k-pane k-night k-doors">
+    <header>
+        <h2>{{ translate('the_doors_of_the_shop') }}</h2>
+        <p class="k-apart">
+            <span>{{ translate('endpoints') }}: <b class="k-num">{{ number_format($data['summary']['api']) }}</b></span>
+            <span>{{ translate('only_with_a_key') }}: <b class="k-num">{{ number_format($data['summary']['authenticated']) }}</b></span>
+            <span>{{ translate('open_to_everybody') }}: <b class="k-num">{{ number_format($data['summary']['public']) }}</b></span>
+            @if ($data['summary']['deprecated'] > 0)<span>{{ translate('going_away') }}: <b class="k-num">{{ $data['summary']['deprecated'] }}</b></span>@endif
+        </p>
+    </header>
+    <ul>
+        @foreach ($data['summary']['by_audience'] as $audience => $count)
+            <li><a href="{{ route('admin.developer.section', ['section' => 'explorer', 'audience' => $audience]) }}">
+                <span class="k-doors__arch" style="--k-tall: {{ round(sqrt($count / $most), 3) }}"><b class="k-num">{{ $count }}</b></span>
+                <span>{{ Words::ofCaller(audience: $audience) }}</span>
+            </a></li>
+        @endforeach
+    </ul>
+</section>
+
+<div class="k-manual__pair">
+    <section class="k-pane k-page">
+        <h2>{{ translate('how_the_api_is_doing') }}</h2>
         @if ($data['health']['measured'])
-            <div class="dev-metrics">
-                <div><span class="k-num">{{ number_format($data['health']['requests']) }}</span><small>{{ translate('requests') }} · {{ $data['health']['range'] }}</small></div>
-                <div><span class="k-num">{{ $data['health']['error_rate'] }}%</span><small>{{ translate('error_rate') }}</small></div>
-                <div><span class="k-num">{{ $data['health']['p95'] ?? '—' }}<i>ms</i></span><small>p95</small></div>
-                <div><span class="k-num">{{ $data['health']['p99'] ?? '—' }}<i>ms</i></span><small>p99</small></div>
-            </div>
+            <x-k.figures :rows="[
+                ['label' => translate('calls_in_a_day'), 'value' => number_format($data['health']['requests'])],
+                ['label' => translate('failed'), 'value' => $data['health']['error_rate'] . '%'],
+                ['label' => translate('95_of_100_answers_come_within'), 'value' => $data['health']['p95'] !== null ? number_format($data['health']['p95']) . ' ms' : '—'],
+                ['label' => translate('99_of_100_answers_come_within'), 'value' => $data['health']['p99'] !== null ? number_format($data['health']['p99']) . ' ms' : '—'],
+            ]" />
+            <a class="k-page__on" href="{{ route('admin.developer.section', ['section' => 'health']) }}">{{ translate('which_are_called_most') }}</a>
         @else
-            <x-k.empty :title="translate('not_measured')" :text="$data['health']['reason']" />
+            <p>{{ translate('no_call_has_been_counted_so_nothing_is_said_about_it') }}</p>
         @endif
-    </x-k.card>
-
-    {{-- Documentation quality as a number that moves. Without it, "the portal is incomplete" is an
-         opinion; with it, it is a figure somebody can be asked to improve. --}}
-    <x-k.card :title="translate('documentation_quality')">
-        <div class="dev-score" data-score="{{ $data['quality']['score'] }}">
-            <span class="k-num">{{ $data['quality']['score'] }}</span><i>/100</i>
-        </div>
-        <ul class="dev-list">
-            <li><span>{{ translate('described_by_hand') }}</span><strong>{{ $data['quality']['documented_pct'] }}%</strong></li>
-            <li><span>{{ translate('with_a_request_schema') }}</span><strong>{{ $data['quality']['schema_pct'] }}%</strong></li>
-            <li><span>{{ translate('classified') }}</span><strong>{{ $data['quality']['classified_pct'] }}%</strong></li>
-        </ul>
-        <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.developer.section', ['section' => 'quality']) }}">
-            {{ translate('what_is_missing') }}
-        </a>
-    </x-k.card>
-
-    <x-k.card :title="translate('api_snapshots')">
-        @if ($data['latest_snapshot'])
-            <p class="dev-note">
-                {{ translate('last_snapshot') }}: <strong>{{ $data['latest_snapshot']->label }}</strong>
-                — {{ $data['latest_snapshot']->endpoint_count }} {{ translate('endpoints') }},
-                {{ \Carbon\Carbon::parse($data['latest_snapshot']->captured_at)->diffForHumans() }}.
-            </p>
-        @else
-            <p class="dev-note">{{ translate('no_snapshot_has_been_taken_yet_so_no_change_can_be_detected_against_a_previous_release') }}</p>
-        @endif
-
-        <form action="{{ route('admin.developer.snapshot') }}" method="POST" class="dev-inline-form">
-            @csrf
-            <input type="text" name="label" placeholder="{{ translate('release_name') }}" maxlength="96">
-            <button type="submit" class="k-btn k-btn--sm">{{ translate('capture') }}</button>
-        </form>
-    </x-k.card>
+    </section>
+    <section class="k-pane k-page">
+        <h2>{{ translate('how_complete_this_manual_is') }}</h2>
+        @include('admin-views.telemetry.developer._complete', ['score' => $data['quality']])
+        <a class="k-page__on" href="{{ route('admin.developer.section', ['section' => 'quality']) }}">{{ translate('what_is_missing') }}</a>
+    </section>
 </div>
 
-<div class="dev-grid dev-grid--2">
-    <x-k.card :title="translate('the_api_by_client')">
-        <ul class="dev-list dev-list--bars">
-            @foreach ($data['summary']['by_audience'] as $audience => $count)
-                <li>
-                    <a href="{{ route('admin.developer.section', ['section' => 'explorer', 'audience' => $audience]) }}">
-                        {{ translate($audience) }}
-                    </a>
-                    <span class="dev-bar"><i style="width: {{ round(100 * $count / max(1, $data['summary']['api'])) }}%"></i></span>
-                    <strong>{{ $count }}</strong>
-                </li>
-            @endforeach
-        </ul>
-    </x-k.card>
-
-    <x-k.card :title="translate('recent_api_changes')">
+<div class="k-manual__pair">
+    <section class="k-pane k-page">
+        <h2>{{ translate('what_changed_last') }}</h2>
         @forelse ($data['recent_changes'] as $change)
-            <div class="dev-change dev-change--{{ $change->severity }}">
-                <span class="dev-change__badge">{{ translate($change->severity === 'breaking' ? 'breaking' : $change->change_type) }}</span>
-                <div>
-                    <code>{{ $change->endpoint }}</code>
-                    <small>{{ $change->detail }}</small>
-                </div>
-            </div>
+            @include('admin-views.telemetry.developer._change', ['change' => $change])
         @empty
-            <x-k.empty
-                :title="translate('no_change_recorded_yet')"
-                :text="translate('changes_are_detected_by_comparing_api_snapshots_capture_one_now_and_the_next_one_will_have_something_to_compare_against')" />
+            <p>{{ translate('changes_are_found_by_comparing_two_pictures_of_the_api_take_one_now_and_the_next_has_something_to_be_compared_with') }}</p>
         @endforelse
-    </x-k.card>
+    </section>
+    <section class="k-pane k-page">
+        <h2>{{ translate('take_a_picture_of_the_api') }}</h2>
+        @if ($data['latest_snapshot'])
+            <p>{{ translate('the_last_one') }}: <b dir="auto">{{ $data['latest_snapshot']->label }}</b>، {{ \Carbon\Carbon::parse($data['latest_snapshot']->captured_at)->diffForHumans() }}، {{ translate('endpoints') }}: <b class="k-num">{{ number_format($data['latest_snapshot']->endpoint_count) }}</b></p>
+        @else
+            <p>{{ translate('no_picture_has_been_taken_yet') }}</p>
+        @endif
+        <form action="{{ route('admin.developer.snapshot') }}" method="POST" class="k-take">
+            @csrf
+            <x-k.field :label="translate('name_of_this_release')" for="snapshot-label">
+                <input type="text" name="label" id="snapshot-label" class="form-control" maxlength="96" dir="auto">
+            </x-k.field>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('take_it') }}</button>
+        </form>
+    </section>
 </div>

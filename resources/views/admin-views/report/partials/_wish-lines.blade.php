@@ -1,16 +1,16 @@
 {{-- Every product with how often it is wished for, the bar beside it as long as its wishes next to the most of the page. --}}
 @php($most = max(1, (int) $products->max('wish_list_count')))
-<x-k.data-view class="k-report-list" :title="translate('total_Products')" :count="number_format($products->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_Product_Name')">
+<x-k.data-view class="k-report-list" :order="$sorting" :names="['wishes' => translate('total_in_Wishlist'), 'added' => translate('added_date')]" :title="translate('total_Products')" :count="number_format($products->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_Product_Name')">
     <x-slot:actions>
-        <a class="k-btn k-btn--secondary" href="{{route('admin.stock.wishlist-product-export', ['seller_id'=>$seller_id, 'sort'=>$sort, 'search'=>$search])}}"><x-k.icon name="download" :size="15" /> {{ translate('export') }}</a>
+        <a class="k-btn k-btn--secondary" href="{{route('admin.stock.wishlist-product-export', ['seller_id'=>$seller_id, 'sort'=>$sort, 'search'=>$search] + $sorting->inTheAddress())}}"><x-k.icon name="download" :size="15" /> {{ translate('export') }}</a>
     </x-slot:actions>
 
     <table class="k-table k-table--folds k-lines-table k-wish-lines">
         <thead>
         <tr>
             <th>{{ translate('product_Name') }}</th>
-            <th>{{ translate('added_date') }}</th>
-            <th class="k-table__num">{{ translate('total_in_Wishlist') }}</th>
+            <x-k.sort :order="$sorting" by="added">{{ translate('added_date') }}</x-k.sort>
+            <x-k.sort :order="$sorting" by="wishes" class="k-table__num">{{ translate('total_in_Wishlist') }}</x-k.sort>
         </tr>
         </thead>
         <tbody>

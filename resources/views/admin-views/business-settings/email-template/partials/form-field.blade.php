@@ -24,7 +24,7 @@
                 @if ($lang != 'en')
                     <p class="k-tongue-sheet__word"><x-k.icon name="info" :size="17" />{{ translate('what_stays_empty_here_is_sent_as_it_stands_in_the_english_sheet') }}</p>
                 @endif
-                <x-k.field class="form-group" :label="translate('heading')" for="{{ $lang }}-main-title" :required="$lang == 'en'">
+                <x-k.field class="form-group" :label="translate('heading_of_the_letter')" for="{{ $lang }}-main-title" :required="$lang == 'en'">
                     <input type="text" name="title[{{$lang }}]" data-id="mail-title" id="{{ $lang }}-main-title" value="{{ $told($lang, 'title') }}" class="form-control" dir="auto" data-required-msg="{{ translate('title_field_is_required') }}" {{ $lang == 'en' ? 'required' : '' }}>
                 </x-k.field>
                 <div class="k-field form-group">

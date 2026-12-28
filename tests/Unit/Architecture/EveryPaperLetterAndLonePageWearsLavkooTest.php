@@ -59,7 +59,7 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
 
         foreach (self::INVOICES as $invoice) {
             $words = File::get(resource_path($invoice . '.blade.php'));
-            $this->assertStringContainsString("@include('partials.invoice._style')", $words, $invoice);
+            $this->assertMatchesRegularExpression("/@include\('partials\.invoice\._style'\)|<x-paper\.invoice-style /", $words, $invoice);
             $this->assertStringNotContainsString('<style>', $words, $invoice);
         }
     }

@@ -1,5 +1,7 @@
 {{-- What the list of orders is narrowed by, asked as people ask it. order.js answers the period, the shop and the customer. --}}
 @php
+    use App\Services\Storefront\StorefrontChoice;
+
     $whens = ['all' => 'any_time', 'today' => 'Today', 'this_week' => 'this_Week', 'this_month' => 'this_Month', 'this_year' => 'this_Year', 'custom_date' => 'a_period_of_your_own'];
     $places = [
         'pending' => 'Pending', 'confirmed' => 'Confirmed', 'processing' => 'Packaging', 'out_for_delivery' => 'Out_For_Delivery',
@@ -14,6 +16,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </header>
         <div class="offcanvas-body">
+            @foreach ($sorting->inTheAddress() as $name => $value)<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endforeach
             @if (request('delivery_man_id'))
                 <input type="hidden" name="delivery_man_id" value="{{ requestString('delivery_man_id') }}">
             @endif
@@ -41,6 +44,23 @@
                     </div>
                 </div>
             </section>
+
+            @if (count($markets) > 1)
+                <section>
+                    <h3>{{ translate('in_which_market') }}</h3>
+                    <div class="k-field">
+                        <x-k.choose for="orders-storefront" look="words" class="k-asks__chips" :label="translate('market')">
+                            <x-k.choice value="">{{ translate('all_markets') }}</x-k.choice>
+                            @foreach ($markets as $one)<x-k.choice :value="$one"><x-k.flag :market="$one" :size="18" />{{ StorefrontChoice::nameOf(country: $one) }}</x-k.choice>@endforeach
+                        </x-k.choose>
+                        <select name="storefront" id="orders-storefront" aria-label="{{ translate('market') }}">
+                            <option value="">{{ translate('all_markets') }}</option>
+                            @foreach ($markets as $one)<option value="{{ $one }}" @selected($one === $market)>{{ StorefrontChoice::nameOf(country: $one) }}</option>@endforeach
+                        </select>
+                    </div>
+                    <p>{{ translate('amounts_can_be_put_in_order_once_one_market_is_chosen') }}</p>
+                </section>
+            @endif
 
             <section>
                 <h3>{{ translate('are_they_paid') }}</h3>

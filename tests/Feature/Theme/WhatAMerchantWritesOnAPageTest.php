@@ -10,7 +10,9 @@ use App\Services\Theme\OfferCalendar;
 use App\Services\Theme\SectionDataResolver;
 use App\Services\Theme\SectionReadiness;
 use App\Services\Theme\SectionRegistry;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Mockery;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemeWorld;
@@ -181,14 +183,14 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
 
         $over = $drawn([]);
         $this->assertStringNotContainsString('lk-words-below', $over);
-        $this->assertSame(2, substr_count($over, 'ml-tile__scrim'));
+        $this->assertSame(2, substr_count($over, '--lk-over:'), 'the words of each tile stand on a ground that rises over its photograph');
         $this->assertMatchesRegularExpression('#lk-first-on-phone.*?Oud#s', $over);
         $this->assertSame(1, substr_count($over, 'lk-first-on-phone'));
 
         $below = $drawn(['words_place' => 'below']);
-        $this->assertStringNotContainsString('ml-tile__scrim', $below);
+        $this->assertStringNotContainsString('--lk-over:', $below, 'nothing rises over a photograph that has no words on it');
         $this->assertStringNotContainsString('style="color:', $below, 'white letters are not written on the page');
-        $this->assertMatchesRegularExpression('#<span class="lk-tile-picture">.*?</span>\s*<span class="ml-tile__body">\s*<h4>Winter#s', $below);
+        $this->assertMatchesRegularExpression('#<span class="lk-tile-picture">.*?</span>\s*<span class="ml-tile__body">\s*<span class="ml-tile__words">\s*<h4>Winter#s', $below);
     }
 
     public function test_a_slide_may_lead_to_a_second_place(): void
@@ -246,6 +248,8 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
 
     public function test_the_score_and_the_downloads_of_the_app_are_only_what_the_merchant_typed(): void
     {
+        // The phone beside the words shows the departments of the shop with their pictures; the column is one of the first schema (installation/backup/database.sql).
+        Schema::table('categories', static fn (Blueprint $table) => $table->string('icon', 250)->nullable());
         $app = fn (array $settings): string => $this->drawn('app_download', ['title' => 'Our app', 'qr' => false] + $settings);
 
         $this->assertStringNotContainsString('ml-getapp__told', $app([]));

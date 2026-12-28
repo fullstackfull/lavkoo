@@ -758,6 +758,7 @@
             button.setAttribute("aria-label", video.paused ? button.dataset.play : button.dataset.pause);
         };
         ["play", "pause", "ended"].forEach((name) => video.addEventListener(name, say));
+        video.addEventListener("timeupdate", () => button.style.setProperty("--lk-at", video.duration ? video.currentTime / video.duration : 0));
         button.addEventListener("click", () => {
             stopped = !video.paused;
             stopped ? video.pause() : video.play().catch(say);

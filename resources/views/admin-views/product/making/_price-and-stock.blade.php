@@ -54,7 +54,7 @@
         </div>
 
         <div class="k-fields k-costs__stock">
-            <x-k.field class="show-for-physical-product" id="quantity" :label="translate('Current_Stock_Qty')" for="current_stock" required :help="translate('add_the_Stock_Quantity_of_this_product_that_will_be_visible_to_customers')">
+            <x-k.field class="show-for-physical-product" id="quantity" :label="translate('quantity_in_stock')" for="current_stock" required :help="translate('add_the_Stock_Quantity_of_this_product_that_will_be_visible_to_customers')">
                 <input type="number" min="0" step="1" value="{{ $product ? $prefill->figure($product->current_stock) : 0 }}" placeholder="{{ translate('quantity') }}" name="current_stock" id="current_stock" inputmode="numeric"
                        data-required-msg="{{ translate('current_stock_is_required') }}" class="form-control only-number-input" required>
                 <span class="k-field__hint k-costs__summed">{{ translate('it_is_the_sum_of_the_sizes_and_colours_below') }}</span>
@@ -66,7 +66,7 @@
                     @endforeach
                 </select>
             </x-k.field>
-            <x-k.field :label="translate('Minimum_Order_Qty')" for="minimum_order_qty" required
+            <x-k.field :label="translate('least_per_order')" for="minimum_order_qty" required
                        :help="translate('set_the_minimum_order_quantity_that_customers_must_choose._Otherwise,_the_checkout_process_would_not_start')">
                 <input type="number" min="1" step="1" value="{{ $product->minimum_order_qty ?? 1 }}" placeholder="1" name="minimum_order_qty" id="minimum_order_qty" inputmode="numeric"
                        data-required-msg="{{ translate('minimum_order_quantity_is_required') }}" class="form-control only-number-input" required>

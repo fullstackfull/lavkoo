@@ -29,7 +29,7 @@
                                 <pre dir="ltr">{{ json_encode($check['findings'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}</pre></details>
                         @endif
                     </div>
-                    <span class="k-num">{{ $check['id'] }} · HTTP {{ $check['http_status'] ?? '—' }} · {{ $check['duration_ms'] }} ms</span>
+                    <span class="k-num">{{ $check['id'] }}, HTTP {{ $check['http_status'] ?? '—' }}, {{ $check['duration_ms'] }} ms</span>
                 </li>
             @endforeach
         </ol>

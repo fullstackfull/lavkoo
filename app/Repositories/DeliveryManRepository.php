@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\DeliveryManRepositoryInterface;
 use App\Models\DeliveryMan;
+use App\Services\Delivery\RidersOnTheRoad;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -55,6 +57,8 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface
             ->when(isset($filters['seller_id']), function ($query) use ($filters) {
                 $query->where('seller_id', $filters['seller_id']);
             })
+            ->when(in_array($filters['stands'] ?? null, RidersOnTheRoad::ALL, true), static fn (Builder $riders): Builder => RidersOnTheRoad::narrow(riders: $riders, stand: $filters['stands']))
+            ->when(!empty($filters['holds']), static fn (Builder $riders): Builder => app(RidersOnTheRoad::class)->narrowToHolders(riders: $riders))
             ->when(in_array('review', $relations), function ($query) use ($filters, $relations) {
                 return $query->withCount('review')
                     ->withAvg('review', 'rating');

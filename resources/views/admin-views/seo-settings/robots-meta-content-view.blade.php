@@ -1,256 +1,79 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('SEO_Settings'))
+@php
+    $isForAll = $pageName == 'default';
+    $name = $isForAll ? translate('for_every_page_that_has_no_words_of_its_own') : translate($pageData['page_title'] ?? 'page');
+    $picture = $pageData?->meta_image_full_url['path'] ?? '';
+@endphp
+
+@section('title', $name)
 
 @section('content')
+    <x-k.area name="system" script />
     <div class="content container-fluid">
-        <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('SEO_Settings') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="$name" :subtitle="translate('choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with')" :back="route('admin.seo-settings.robots-meta-content.index')" :backLabel="translate('pages_of_the_shop')" />
         @include('admin-views.seo-settings._inline-menu')
 
-        <div class="card shadow-none">
-            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div class="">
-                    <h4 class="title m-0">{{translate('Robots_Meta_Content_&_OG_Meta_Content')}}</h4>
-                    <p class="m-0">
-                        {{ translate("optimize_your_Websites_performance_indexing_status_and_search_visibility") }}
-                        {{ translate('choose_what_search_engines_may_show_of_this_page_and_the_title_text_and_picture_it_is_shared_with') }}
-                    </p>
-                </div>
-                <div>
-                    <a href="{{ route('admin.seo-settings.robots-meta-content.index') }}" class="text-primary text-decoration-underline fw-semibold">
-                        {{ translate('Back_to_list') }}
-                    </a>
-                </div>
-            </div>
-
-            <div class="card-body p-xl-30">
-                <form action="{{ route('admin.seo-settings.robots-meta-content.page-content-update') }}" method="POST" enctype="multipart/form-data" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
-                    @csrf
-                    @if($pageName == 'default')
-                        <input type="hidden" name="page_name" value="{{ 'default' }}">
-                    @else
-                        <input type="hidden" name="page_name" value="{{ $pageData['page_name'] ?? ''}}">
-                    @endif
-                    <div class="card shadow-none">
-                        <div class="card-body">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row g-3">
-                                        <div class="col-12">
-                                            <label class="form-label">
-                                                {{ translate('Meta_Title') }} <span class="text-danger">*</span>
-                                            </label>
-                                            <input type="text" placeholder="{{ translate('maximum_120_characters') }} ({{ translate('ideal_60_characters') }})"
-                                                   class="form-control" value="{{ $pageData['meta_title'] ?? '' }}"
-                                                   data-required-msg="{{ translate('meta_title_is_required') }}"
-                                                   name="meta_title" required>
-                                        </div>
-                                        <div class="col-12">
-                                            <label class="form-label">{{ translate('meta_description') }} <span class="text-danger">*</span></label>
-                                            <textarea placeholder="{{ translate('maximum_220_characters') }} ({{ translate('ideal_160_characters') }})"
-                                                  class="form-control" rows="5" name="meta_description"
-                                            >{{ $pageData['meta_description'] ?? '' }}</textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="d-flex flex-column gap-20">
-                                        <div class="text-center">
-                                            <label for="" class="form-label fw-semibold mb-0">
-                                                {{ translate('meta_image') }}
-                                            </label>
-                                        </div>
-                                        <div class="upload-file">
-                                            <input type="file" data-picture="page_sharing" name="meta_image" class="upload-file__input single_file_input"
-                                                   data-max-size="{{ getFileUploadMaxSize() }}"
-                                                accept="{{getFileUploadFormats(skip: '.svg,.gif')}}"  value="{{$pageData?->meta_image_full_url['path'] ?? ''}}">
-                                            <label
-                                                class="upload-file__wrapper ratio-2-1">
-                                                <div class="upload-file-textbox text-center {{ !empty($pageData?->meta_image_full_url['path']) ? 'd-none' : '' }}">
-                                                    <img width="34" height="34" class="svg" src="{{dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg')}}" alt="image upload">
-                                                    <h6 class="mt-1 fw-medium lh-base text-center">
-                                                        <span class="text-info">{{ translate('Click to upload') }}</span>
-                                                        <br>
-                                                        {{ translate('or drag and drop') }}
-                                                    </h6>
-                                                </div>
-                                                <img class="upload-file-img" loading="lazy" src="{{$pageData?->meta_image_full_url['path'] ?? ''}}" data-default-src="" alt="">
-                                            </label>
-                                            <div class="overlay">
-                                                <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-                                                    <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                                                        <i class="fi fi-sr-eye"></i>
-                                                    </button>
-                                                    <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                                                        <i class="fi fi-rr-camera"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <x-media-guide for="page_sharing" />
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="p-4 border rounded my-4">
-                                <div class="row g-3">
-                                    <div class="col-md-4 col-xl-2">
-                                        <h5 class="m-0 mt-3">{{translate('canonical_URL')}}</h5>
-                                    </div>
-                                    <div class="col-md-8 col-xl-8">
-                                        <input type="url" placeholder="{{ translate('enter_url') }}..."
-                                               class="form-control" name="canonicals_url" value="{{ $pageData['canonicals_url'] ?? '' }}">
-                                        <div class="mt-2 fs-12">
-                                            <div>
-                                                {{ translate('the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own') }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row g-4">
-                                <div class="col-lg-6 col-xl-5">
-                                    <div
-                                        class="robots-meta-checkbox-card d-flex flex-wrap gap-2 justify-content-between h-100 border rounded p-20">
-                                        <div class="item flex-grow-1">
-                                            <label class="form-check d-flex gap-2 align-items-center cursor-pointer user-select-none">
-                                                <input type="radio" class="form-check-input radio--input" name="meta_index" value="index"
-                                                    {{ (isset($pageData['index']) && $pageData['index'] != 'noindex') || (isset($pageData['index']) && $pageData['index'] == null) ? 'checked' : '' }}
-                                                >
-                                                <label class="form-check-label">{{ translate('index') }}</label>
-                                                <span data-bs-toggle="tooltip" data-bs-title="{{ translate('allow_search_engines_to_put_this_web_page_on_their_list_or_index_and_show_it_on_search_results.') }}">
-                                                    <img src="{{ dynamicAsset('public/assets/back-end/img/query.png')}}"
-                                                         alt="">
-                                                </span>
-                                            </label>
-                                            <label class="form-check d-flex gap-2 align-items-center cursor-pointer user-select-none">
-                                                <input type="checkbox" name="meta_no_follow" value="1" {{ isset($pageData['no_follow']) && $pageData['no_follow'] ? 'checked' : '' }} class="form-check-input checkbox--input input-no-index-sub-element">
-                                                <label class="form-check-label">{{ translate('no_Follow') }}</label>
-                                                <span data-bs-toggle="tooltip" data-bs-title="{{ translate('instruct_search_engines_not_to_follow_links_from_this_web_page.') }}">
-                                                    <img src="{{ dynamicAsset('public/assets/back-end/img/query.png')}}"
-                                                         alt="">
-                                                </span>
-                                            </label>
-                                            <label class="form-check d-flex gap-2 align-items-center cursor-pointer user-select-none">
-                                                <input type="checkbox" name="meta_no_image_index" value="1" {{ isset($pageData['no_image_index']) && $pageData['no_image_index'] ? 'checked' : '' }} class="form-check-input checkbox--input input-no-index-sub-element">
-                                                <label class="form-check-label">{{ translate('No_Image_Index') }}</label>
-                                                <span data-bs-toggle="tooltip" data-bs-title="{{ translate('prevents_images_from_being_listed_or_indexed_by_search_engines') }}">
-                                                    <img src="{{ dynamicAsset('public/assets/back-end/img/query.png')}}"
-                                                         alt="">
-                                                </span>
-                                            </label>
-                                        </div>
-                                        <div class="item flex-grow-1">
-                                            <label class="form-check d-flex gap-2 align-items-center cursor-pointer user-select-none">
-                                                <input type="radio" name="meta_index" value="noindex" class="form-check-input radio--input action-input-no-index-event"
-                                                    {{ (isset($pageData['index']) && $pageData['index'] != 'noindex') || (isset($pageData['index']) && $pageData['index'] == null) ? '' : 'checked' }}
-                                                >
-                                                <label class="form-check-label">{{ translate('no_index') }}</label>
-                                                <span data-bs-toggle="tooltip" data-bs-title="{{ translate('disallow_search_engines_to_put_this_web_page_on_their_list_or_index_and_do_not_show_it_on_search_results.') }}">
-                                                    <img src="{{ dynamicAsset('public/assets/back-end/img/query.png')}}"
-                                                         alt="">
-                                                </span>
-                                            </label>
-                                            <label class="form-check d-flex gap-2 align-items-center cursor-pointer user-select-none">
-                                                <input type="checkbox" name="meta_no_archive" value="1" {{ isset($pageData['no_archive']) && $pageData['no_archive'] ? 'checked' : '' }} class="form-check-input checkbox--input input-no-index-sub-element">
-                                               <label class="form-check-label">{{ translate('No_Archive') }}</label>
-                                                <span data-bs-toggle="tooltip" data-bs-title="{{ translate('instruct_search_engines_not_to_display_this_webpages_cached_or_saved_version.') }}">
-                                                    <img src="{{ dynamicAsset('public/assets/back-end/img/query.png')}}"
-                                                         alt="">
-                                                </span>
-                                            </label>
-                                            <label class="form-check d-flex gap-2 align-items-center cursor-pointer user-select-none">
-                                                <input type="checkbox" name="meta_no_snippet" value="1" {{ isset($pageData['no_snippet']) && $pageData['no_snippet'] ? 'checked' : '' }} class="form-check-input checkbox--input input-no-index-sub-element">
-                                                <label class="form-check-label">{{ translate('No_Snippet') }}</label>
-                                                <span data-bs-toggle="tooltip" data-bs-title="{{ translate('instruct_search_engines_not_to_show_a_summary_or_snippet_of_this_webpages_content_in_search_results.') }}">
-                                                    <img src="{{ dynamicAsset('public/assets/back-end/img/query.png')}}"
-                                                         alt="">
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-6 col-xl-5">
-                                    <div class="robots-meta-checkbox-card d-flex flex-column gap-2 h-100 border rounded p-20">
-                                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                                            <div class="item">
-                                                <label class="form-check d-flex gap-2 user-select-none">
-                                                    <input type="checkbox" class="form-check-input checkbox--input" name="meta_max_snippet" value="1" {{ isset($pageData['max_snippet']) && $pageData['max_snippet'] ? 'checked' : '' }}>
-                                                    <label class="form-check-label">{{ translate('max_Snippet') }}</label>
-                                                    <span data-bs-toggle="tooltip" data-bs-title="{{ translate('determine_the_maximum_length_of_a_snippet_or_preview_text_of_the_webpage.') }}">
-                                                        <img
-                                                            src="{{ dynamicAsset('public/assets/new/back-end/img/query.png')}}"
-                                                            alt="">
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <div class="item w-120px flex-grow-0">
-                                                <input type="text" placeholder="-1" class="form-control h-30 py-0" name="meta_max_snippet_value"
-                                                       value="{{ $pageData['max_snippet_value'] ?? '-1' }}">
-                                            </div>
-                                        </div>
-                                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                                            <div class="item">
-                                                <label class="form-check d-flex gap-2 user-select-none">
-                                                    <input type="checkbox" class="form-check-input checkbox--input" name="meta_max_video_preview" value="1" {{ isset($pageData['max_video_preview']) && $pageData['max_video_preview'] ? 'checked' : '' }}>
-                                                    <label class="form-check-label">{{ translate('max_Video_Preview') }}</label>
-                                                    <span data-bs-toggle="tooltip" data-bs-title="{{ translate('determine_the_maximum_duration_of_a_video_preview_that_search_engines_will_display') }}">
-                                                        <img
-                                                            src="{{ dynamicAsset('public/assets/back-end/img/query.png')}}"
-                                                            alt="">
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <div class="item w-120px flex-grow-0">
-                                                <input type="text" placeholder="-1" class="form-control h-30 py-0" name="meta_max_video_preview_value"
-                                                       value="{{ $pageData['max_video_preview_value'] ?? '-1' }}">
-                                            </div>
-                                        </div>
-                                        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                                            <div class="item">
-                                                <label class="form-check d-flex gap-2 user-select-none">
-                                                    <input type="checkbox" class="form-check-input checkbox--input" name="meta_max_image_preview" value="1" {{ isset($pageData['max_image_preview']) && $pageData['max_image_preview'] ? 'checked' : '' }}>
-                                                    <label class="form-check-label">{{ translate('max_Image_Preview') }}</label>
-                                                    <span data-bs-toggle="tooltip" data-bs-title="{{ translate('determine_the_maximum_size_or_dimensions_of_an_image_preview_that_search_engines_will_display.') }}">
-                                                        <img alt=""
-                                                            src="{{ dynamicAsset('public/assets/back-end/img/query.png')}}">
-                                                    </span>
-                                                </label>
-                                            </div>
-                                            <div class="item w-120px flex-grow-0">
-                                                <div class="select-wrapper">
-                                                    <select class="form-select bg-white h-30 py-0" name="meta_max_image_preview_value">
-                                                        <option value="large" {{ isset($pageData['max_image_preview_value']) && $pageData['max_image_preview_value'] == 'large' ? 'selected' : '' }}>{{ translate('large') }}</option>
-                                                        <option value="medium" {{ isset($pageData['max_image_preview_value']) && $pageData['max_image_preview_value'] == 'medium' ? 'selected' : '' }}>{{ translate('medium') }}</option>
-                                                        <option value="small" {{ isset($pageData['max_image_preview_value']) && $pageData['max_image_preview_value'] == 'small' ? 'selected' : '' }}>{{ translate('small') }}</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+        <form action="{{ route('admin.seo-settings.robots-meta-content.page-content-update') }}" method="POST" enctype="multipart/form-data" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
+            @csrf
+            @if($pageName == 'default')
+                <input type="hidden" name="page_name" value="{{ 'default' }}">
+            @else
+                <input type="hidden" name="page_name" value="{{ $pageData['page_name'] ?? ''}}">
+            @endif
+            <x-k.bench style="--k-side: 42%">
+                <div class="k-pane k-sheet" data-k-lengths data-k-short="{{ translate('a_little_short') }}" data-k-fits="{{ translate('it_fits') }}" data-k-long="{{ translate('longer_than_is_taken') }}">
+                    <x-k.part :title="translate('its_words')">
+                        <x-k.field :label="translate('title_in_the_search')" for="meta_title" required>
+                            <input type="text" class="form-control" id="meta_title" value="{{ old('meta_title', $pageData['meta_title'] ?? '') }}" data-required-msg="{{ translate('meta_title_is_required') }}" name="meta_title" maxlength="60" dir="auto" required>
+                            <span class="k-length" data-k-length="meta_title" data-k-least="30" data-k-most="60"></span>
+                        </x-k.field>
+                        <x-k.field :label="translate('description_in_the_search')" for="meta_description" required>
+                            <textarea class="form-control" rows="4" id="meta_description" name="meta_description" maxlength="160" dir="auto" data-required-msg="{{ translate('meta_description_required') }}" required>{{ old('meta_description', $pageData['meta_description'] ?? '') }}</textarea>
+                            <span class="k-length" data-k-length="meta_description" data-k-least="70" data-k-most="160"></span>
+                        </x-k.field>
+                    </x-k.part>
+                    <x-k.part :title="translate('the_picture_of_a_shared_link')">
+                        <div class="k-shared-picture">
+                            <x-k.drop shape="2/1" :src="$picture" for="meta_image">
+                                <input type="file" data-picture="page_sharing" name="meta_image" id="meta_image" class="upload-file__input single_file_input" data-max-size="{{ getFileUploadMaxSize() }}" data-k-name="{{ translate('the_picture_of_a_shared_link') }}" accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}" value="{{ $pageData?->meta_image_full_url['path'] ?? '' }}">
+                            </x-k.drop>
+                            <x-media-guide for="page_sharing" />
                         </div>
-                    </div>
-                    <div class="d-flex justify-content-end gap-3 mt-3">
-                        <button type="reset" class="btn btn-secondary px-5">
-                            {{ translate('reset') }}
-                        </button>
-                        <button type="{{ config('app.mode') == 'demo' ? 'button' : 'submit' }}" class="btn btn-primary px-5 {{config('app.mode')!='demo'? '' : 'call-demo-alert'}}">
-                            {{ translate('submit') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
+                    </x-k.part>
+                    <x-k.part :title="translate('its_place_in_the_search')">
+                        <x-k.field :label="translate('the_one_address_it_is_found_under')" for="canonicals_url" :hint="translate('the_address_search_engines_list_this_page_under_leave_it_empty_to_use_the_pages_own')">
+                            <input type="url" class="form-control" id="canonicals_url" name="canonicals_url" dir="ltr" value="{{ $pageData['canonicals_url'] ?? '' }}">
+                        </x-k.field>
+                        @include('admin-views.product.partials._seo-section', ['seo' => $pageData])
+                    </x-k.part>
+                    <x-k.save>
+                        <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
+                        <button type="{{ config('app.mode') == 'demo' ? 'button' : 'submit' }}" class="k-btn k-btn--primary {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}">{{ translate('save') }}</button>
+                    </x-k.save>
+                </div>
+                <x-slot:side>
+                    <section class="k-pane k-search-sheet k-search-sheet--one">
+                        <p class="k-search-sheet__asked"><x-k.icon name="search" :size="18" /><span>{{ translate('somebody_searches_for') }} <b dir="auto">{{ $isForAll ? getWebConfig(name: 'company_name') : $name }}</b></span></p>
+                        <div data-k-when="meta_index=index" @if ($pageData?->index === 'noindex') hidden @endif>
+                            @include('admin-views.seo-settings.partials._in-search', [
+                                'title' => $isForAll ? getWebConfig(name: 'company_name') : $name,
+                                'text' => translate('your_description_will_stand_here'),
+                                'address' => ($pageData['page_url'] ?? null) ?: url('/'),
+                                'mirrors' => ['title' => 'meta_title', 'text' => 'meta_description'],
+                            ])
+                        </div>
+                        <p class="k-search-sheet__hidden" data-k-when="meta_index=noindex" @if ($pageData?->index !== 'noindex') hidden @endif><x-k.icon name="eye-off" :size="20" /> {{ translate('it_is_hidden_from_the_search') }}</p>
+                    </section>
+                    <section class="k-pane k-shared">
+                        <h2>{{ translate('when_its_link_is_shared') }}</h2>
+                        <figure>
+                            <img src="{{ $picture }}" data-k-mirror-picture="meta_image" alt="" @if (!$picture) hidden @endif>
+                            <figcaption><bdi dir="ltr">{{ parse_url(url('/'), PHP_URL_HOST) }}</bdi><b data-k-mirror="meta_title" data-k-empty="{{ $name }}" dir="auto"></b><span data-k-mirror="meta_description" dir="auto"></span></figcaption>
+                        </figure>
+                    </section>
+                </x-slot:side>
+            </x-k.bench>
+        </form>
     </div>
-
 @endsection
-
-@push('script')
-
-@endpush

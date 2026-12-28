@@ -4,6 +4,7 @@
 
 @section('content')
     @php
+        use App\Services\Storefront\StorefrontChoice;
         use App\Utils\OrderManager;
         use Illuminate\Support\Arr;
         use Illuminate\Support\Carbon;
@@ -36,9 +37,10 @@
             'order_current_status'     => $orderStatus,
             'order_amount_settlement'  => request('order_amount_settlement'),
             'order_types'              => $orderTypes,
+            'storefront'               => $market,
         ], fn ($value) => !in_array($value, [null, '', [], 'all'], true));
 
-        $list = fn (array $filters, ?string $part = null): string => route('admin.orders.list', ['status' => $part ?? $status] + $filters);
+        $list = fn (array $filters, ?string $part = null): string => route('admin.orders.list', ['status' => $part ?? $status] + $filters + $sorting->inTheAddress());
         $without = fn (string ...$names): array => array_diff_key($currentFilters, array_flip($names));
 
         $stage = fn (string $key, string $label, string $counted): array => ['key' => $key, 'label' => $label, 'count' => $allOrdersInfo[$counted], 'href' => $list($without('order_current_status'), $key)];
@@ -86,6 +88,7 @@
             'order_current_status' => [translate('Order_Status'), $say($orderStatus, $placeNames)],
             'order_amount_settlement' => [translate('Edit_Order_Amount_Settlement'), $say(request('order_amount_settlement', []), ['return' => translate('Has_Return_Amount'), 'due' => translate('Has_due_Amount')])],
             'customer_id' => [translate('Customer'), is_object($customer) ? $customer['f_name'] . ' ' . $customer['l_name'] : $customerId],
+            'storefront' => [translate('market'), $market ? StorefrontChoice::nameOf(country: $market) : null],
             'delivery_man_id' => [translate('delivery_man'), $deliveryMan ? $deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'] : request('delivery_man_id')],
         ]);
         $applied = array_diff_key(array_intersect_key($applied, $currentFilters), $openlyAsked);
@@ -106,7 +109,7 @@
         <x-k.page-header :title="$statusHeading">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download"
-                            :href="route('admin.orders.export-excel', ['status' => $status] + $currentFilters)">
+                            :href="route('admin.orders.export-excel', ['status' => $status] + $currentFilters + $sorting->inTheAddress())">
                     {{ translate('export') }}
                 </x-k.button>
             </x-slot:actions>
@@ -115,7 +118,7 @@
         <x-k.journey :all="['label' => translate('all'), 'count' => $allOrdersInfo['all_orders'], 'href' => $list($currentFilters, 'all')]"
                      :at="$status" :steps="$stages" :exits="$exits" aria-label="{{ translate('where_the_orders_are') }}" />
 
-        <x-k.data-view :selectable="true"
+        <x-k.data-view :selectable="true" :order="$sorting" :names="['number' => translate('order_Date'), 'amount' => translate('amount')]"
                        searchName="searchValue" :searchValue="$searchValue"
                        :searchPlaceholder="translate('search_by_order_number_name_or_phone')">
 
@@ -161,12 +164,12 @@
                     <th class="k-cell--pick">
                         <input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}">
                     </th>
-                    <th>{{ translate('order') }}</th>
+                    <x-k.sort :order="$sorting" by="number">{{ translate('order') }}</x-k.sort>
                     <th class="k-cell--grows">{{ translate('customer') }}</th>
                     <th class="k-cell--goods">{{ translate('products') }}</th>
                     <th class="k-cell--shop">{{ translate('the_shop') }}</th>
                     <th class="k-cell--pay">{{ translate('payment') }}</th>
-                    <th class="k-table__num">{{ translate('amount') }}</th>
+                    <x-k.sort :order="$sorting" by="amount" class="k-table__num">{{ translate('amount') }}</x-k.sort>
                     @if ($status == 'all')
                         <th class="k-cell--state">{{ translate('status') }}</th>
                     @endif
@@ -326,7 +329,7 @@
                         <span class="k-num">{{ $orders->firstItem() }}–{{ $orders->lastItem() }}</span>
                         {{ translate('of') }} <span class="k-num">{{ $orders->total() }}</span>
                     </span>
-                    <div>{!! $orders->appends($currentFilters)->links() !!}</div>
+                    <div>{!! $orders->appends($currentFilters + $sorting->inTheAddress())->links() !!}</div>
                 </x-slot:pager>
             @endif
         </x-k.data-view>

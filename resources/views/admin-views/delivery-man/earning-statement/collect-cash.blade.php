@@ -1,102 +1,47 @@
 @extends('layouts.admin.app')
-@section('title',translate('collect_Cash'))
+
+@section('title', translate('take_the_cash_of_the_rider') . ' ' . $deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'])
 
 @section('content')
-    <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('collect_Cash')}}
-            </h1>
-        </div>
-        <div class="row mb-5">
-            <div class="col-12">
-                <div class="card">
-                    <form action="{{ route('admin.delivery-man.cash-receive', ['id' => $deliveryMan['id']]) }}"
-                          method="post">
-                        @csrf
-                        <div class="card-body">
-                            <h4 class="mb-0 page-header-title d-flex align-items-center gap-2 border-bottom pb-3 mb-3">
-                                <i class="fi fi-sr-money fs-18"></i>
-                                {{translate('collect_Cash')}}
-                            </h4>
-                            <div class="row mb-4">
-                                <div class="col-md-12 mb-3">
-                                    <div class="d-flex flex-wrap gap-2 mt-3 text-dark" id="chosen_price_div">
-                                        <div class="product-description-label">{{translate('total_Cash_In_Hand')}}:
-                                        </div>
-                                        <div class="product-price">
-                                            <strong>{{ riderMoneyOfEach(account: $riderAccount ?? null, figure: 'cash_in_hand') ?? ($deliveryMan['wallet'] ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $deliveryMan->wallet->cash_in_hand), currencyCode: getCurrencyCode(type: 'default')) : 0) }}</strong>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-12">
-@if (isset($riderAccount) && $riderAccount->count() > 1)
-                                    <div class="form-group">
-                                        <select name="currency_code" class="form-control" aria-label="{{ translate('which_money_is_handed_over') }}" required>
-                                            <option value="">{{ translate('which_money_is_handed_over') }}</option>
-                                            @foreach ($riderAccount as $held)
-                                                <option value="{{ $held['currency_code'] }}">{{ $held['currency_code'] }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-@elseif (isset($riderAccount))
-                                    <input type="hidden" name="currency_code" value="{{ $riderAccount->first()['currency_code'] ?? '' }}">
-@endif
-                                    <div class="form-group">
-                                        <input type="number" name="amount" class="form-control" step="any" placeholder="{{translate('enter_withdraw_amount')}}" required>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-flex gap-3 justify-content-end">
-                                <button type="submit" class="btn btn-primary px-4">{{translate('receive')}}</button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+    <x-k.area name="team" script />
 
-        <div class="row">
-            <div class="col-sm-12 mb-3">
-                <div class="card">
-                    <div class="table-responsive datatable-custom br-inherit">
-                        <table
-                            class="k-table">
-                            <thead class="text-capitalize table-nowrap">
-                            <tr>
-                                <th>{{translate('SL')}}</th>
-                                <th>{{translate('delivery_man_name')}}</th>
-                                <th>{{translate('amount')}}</th>
-                                <th>{{translate('transaction_date')}}</th>
-                            </tr>
-                            </thead>
-                            <tbody id="set-rows">
-                            @foreach($transactions as $transaction)
-                                <tr>
-                                    <td>{{ $loop->iteration }}</td>
-                                    <td>
-                                        {{ $deliveryMan['f_name']. ' ' .$deliveryMan['l_name']  }}
-                                    </td>
-                                    <td>
-                                        {{ riderMoney(currencyCode: $transaction['currency_code'], amount: $transaction['credit']) }}
-                                    </td>
-                                    <td>
-                                        {{ date_format( $transaction['created_at'], 'd-M-Y, h:i:s A') }}
-                                    </td>
-                                </tr>
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('collect_Cash')" :back="route('admin.delivery-man.list')" :backLabel="translate('delivery_men')" />
+
+        <div class="k-riders-file">
+            @include('admin-views.delivery-man.partials._pass')
+            <div class="k-riders-file__page">
+                @include('admin-views.delivery-man.pages-inline-menu')
+
+                <section class="k-hands">
+                    <div class="k-hands__said">
+                        <h2>{{ translate('count_it_first_then_write_the_sum') }}</h2>
+                        <p>{{ translate('what_you_write_is_taken_off_the_cash_they_have_on_them_and_they_are_told') }}</p>
+                    </div>
+                    @include('admin-views.delivery-man.partials._take-cash')
+                </section>
+
+                <section class="k-handed">
+                    <h2>{{ translate('what_was_written_in_their_book') }}</h2>
+                    @if (count($transactions) > 0)
+                        <ol id="set-rows">
+                            @foreach ($transactions as $transaction)
+                                <li @class(['is-cash' => $transaction['transaction_type'] === 'cash_in_hand'])>
+                                    <time datetime="{{ $transaction['created_at'] }}">{{ dateForItsReaders($transaction['created_at'], 'j F Y, g:i A') }}</time>
+                                    <span>{{ match ($transaction['transaction_type']) {
+                                        'cash_in_hand' => translate('cash_handed_over'),
+                                        'deliveryman_charge' => translate('fee_of_a_delivery'),
+                                        default => translate($transaction['transaction_type'] ?: 'amount'),
+                                    } }}</span>
+                                    <b class="k-num">{{ riderMoney(currencyCode: $transaction['currency_code'], amount: $transaction['credit']) }}</b>
+                                </li>
                             @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="table-responsive mt-4">
-                        <div class="px-4 d-flex justify-content-lg-end">
-                            {!! $transactions->links() !!}
-                        </div>
-                    </div>
-                    @if(count($transactions)==0)
-                        @include('layouts.admin.partials._empty-state',['text'=>'no_order_found'],['image'=>'default'])
+                        </ol>
+                        @if ($transactions->hasPages())<div class="k-pager"><span></span><div>{!! $transactions->links() !!}</div></div>@endif
+                    @else
+                        <p>{{ translate('nothing_was_handed_over_or_earned_yet') }}</p>
                     @endif
-                </div>
+                </section>
             </div>
         </div>
     </div>
