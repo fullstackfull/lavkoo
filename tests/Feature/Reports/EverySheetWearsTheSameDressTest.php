@@ -42,7 +42,7 @@ final class EverySheetWearsTheSameDressTest extends TestCase
             $table->string('name')->nullable();
             $table->string('symbol')->nullable();
             $table->string('code')->nullable();
-            $table->float('exchange_rate')->nullable();
+            $table->string('exchange_rate');
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
