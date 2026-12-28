@@ -1,11 +1,10 @@
 {{-- The card somebody hands over: who they are to those they work with. It follows what is written beside it. Expects `admin` and `markets`. --}}
 @php
-    use App\Services\AdminService;
     use App\Services\Staff\DoorsOfTheRoles;
+    use App\Services\Staff\StaffModuleAccess;
 
     $face = $admin['image'] ? getStorageImages(path: $admin->image_full_url, type: 'backend-profile') : null;
-    $isMaster = (int) $admin['admin_role_id'] === AdminService::MASTER_ROLE_ID;
-    $opens = $isMaster ? array_keys(DoorsOfTheRoles::doors()) : DoorsOfTheRoles::readingOf(moduleAccess: $admin->role?->module_access)['open'];
+    $opens = array_values(array_filter(array_keys(DoorsOfTheRoles::doors()), static fn (string $door): bool => app(StaffModuleAccess::class)->somewhere(admin: $admin, permissions: [$door])));
 @endphp
 <div class="k-pane k-night k-mine__stage">
     <div class="k-mycard">
