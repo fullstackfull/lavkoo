@@ -65,7 +65,7 @@
                         <ul class="k-person__shut">@foreach ($shut as $module)<li><span class="k-archway k-archway--small" aria-hidden="true"><x-k.icon :name="$doors[$module]['icon']" :size="13" /></span>{{ $doors[$module]['name'] }}</li>@endforeach</ul>
                     </section>
                 @endif
-                @if (isset($employee->role))@unless ($isMaster)<a class="k-person__role" href="{{ route('admin.custom-role.update', [$employee->role->id]) }}">{{ translate('change_what_this_role_opens') }}</a>@endunless@endif
+                @if (isset($employee->role))@unless ($isMaster)<a class="k-person__role" href="{{ route('admin.custom-role.update', [$employee->role->id]) }}">{{ translate('change_what_this_role_opens') }}</a>@endunless @endif
             </div>
         </div>
     </div>
