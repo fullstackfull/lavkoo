@@ -22652,5 +22652,4 @@ return [
 	'the_products_that_were_chosen' => 'المنتجات المختارة',
 	'customers_see_it_now' => 'يراه العملاء الآن',
 	'choose_a_product' => 'اختيار منتج',
-	'show_all' => 'عرض الكل',
 ];

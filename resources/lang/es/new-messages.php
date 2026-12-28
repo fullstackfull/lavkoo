@@ -12104,7 +12104,6 @@ return [
 	'when_a_shop_asks_for_its_money_the_request_waits_here' => 'Cuando una tienda pide su dinero, la solicitud espera aquí hasta que la apruebes y la envíes.',
 	'no_account_is_written_on_this_request' => 'La solicitud no indica ninguna cuenta',
 	'iban' => 'Código IBAN',
-	'iban' => 'Número IBAN',
 	'the_papers_that_wait' => 'Los papeles que esperan',
 	'the_oldest_lies_on_top' => 'El más antiguo está arriba',
 	'the_tray_is_empty' => 'Nada espera tu aprobación',
@@ -12178,5 +12177,4 @@ return [
 	'the_products_that_were_chosen' => 'Los productos elegidos',
 	'customers_see_it_now' => 'Los clientes lo ven ahora',
 	'choose_a_product' => 'Elegir un producto',
-	'show_all' => 'Mostrar todo',
 ];

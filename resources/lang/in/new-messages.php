@@ -4862,5 +4862,4 @@ return [
 	'the_products_that_were_chosen' => 'चुने गए उत्पाद',
 	'customers_see_it_now' => 'ग्राहक इसे अभी देख रहे हैं',
 	'choose_a_product' => 'एक उत्पाद चुनें',
-	'show_all' => 'सभी दिखाएँ',
 ];

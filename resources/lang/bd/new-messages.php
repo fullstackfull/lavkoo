@@ -5012,5 +5012,4 @@ return [
 	'the_products_that_were_chosen' => 'বাছাই করা পণ্যগুলি',
 	'customers_see_it_now' => 'গ্রাহকরা এখন এটি দেখছেন',
 	'choose_a_product' => 'একটি পণ্য বাছাই করুন',
-	'show_all' => 'সব দেখান',
 ];

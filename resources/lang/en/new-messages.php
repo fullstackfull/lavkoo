@@ -15770,5 +15770,4 @@ return [
 	'the_products_that_were_chosen' => 'The products that were chosen',
 	'customers_see_it_now' => 'Customers see it now',
 	'choose_a_product' => 'Choose a product',
-	'show_all' => 'Show all',
 ];
