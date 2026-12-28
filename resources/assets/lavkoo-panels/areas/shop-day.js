@@ -98,4 +98,30 @@
             if (button && page.isConnected) move(button);
         });
     });
+
+    // The shelf of an order: a tick helps whoever packs to see what is still missing. It stays in this browser until the tab is closed and is sent nowhere.
+    onStart('[data-k-shelf]', (shelf) => {
+        const ticks = [...shelf.querySelectorAll('[data-k-found]')];
+        const [count, some, all] = ['count', 'some', 'all'].map((part) => shelf.querySelector(`[data-k-found-${part}]`));
+        if (!ticks.length || !count) return;
+        const drawer = `k-found-${shelf.dataset.kShelf}`;
+        const kept = () => { try { return JSON.parse(sessionStorage.getItem(drawer)) || []; } catch (error) { return []; } };
+        const show = () => {
+            const found = ticks.filter((tick) => tick.checked);
+            const isAll = found.length === ticks.length;
+            if (count.textContent !== String(found.length)) count.textContent = found.length;
+            some.hidden = isAll;
+            all.hidden = !isAll;
+            shelf.classList.toggle('is-found', isAll);
+            return found.map((tick) => tick.value);
+        };
+        const before = kept();
+        ticks.forEach((tick) => { tick.checked = before.includes(tick.value); });
+        show();
+        shelf.addEventListener('change', (event) => {
+            if (!event.target.matches('[data-k-found]')) return;
+            const found = show();
+            try { sessionStorage.setItem(drawer, JSON.stringify(found)); } catch (error) { /* a browser that keeps nothing still shows the ticks */ }
+        });
+    });
 })();
