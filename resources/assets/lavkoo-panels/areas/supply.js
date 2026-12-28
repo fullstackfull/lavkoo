@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { ask, create, onStart } = window.lavkooPanels;
+    const { ask, create, onStart, start } = window.lavkooPanels;
 
     // A product is found by its name: what is written asks the server, what is chosen puts its number into the field of the page.
     const find = (frame) => {
@@ -130,6 +130,31 @@
         form.addEventListener('change', pour);
         form.addEventListener('k:found', (event) => { stock = event.detail ? event.detail.stock : null; pour(); });
         pour();
+    });
+
+    // The paper of an order grows by a line and says how many pieces stand on it.
+    onStart('[data-k-order-paper]', (paper) => {
+        const lines = paper.querySelector('#lines'), blank = paper.querySelector('[data-k-line]');
+        let next = lines.children.length;
+
+        const tell = () => {
+            paper.querySelector('[data-k-lines]').textContent = lines.children.length;
+            paper.querySelector('[data-k-all-pieces]').textContent = [...lines.querySelectorAll('[data-k-pieces]')].reduce((all, field) => all + (Math.trunc(Number(field.value)) || 0), 0).toLocaleString('en-US');
+        };
+        paper.querySelector('#add-line').addEventListener('click', () => {
+            lines.insertAdjacentHTML('beforeend', blank.innerHTML.replaceAll('__i__', next++));
+            start(lines.lastElementChild);
+            tell();
+            lines.lastElementChild.querySelector('.k-find__words')?.focus();
+        });
+        lines.addEventListener('click', (event) => {
+            const taken = event.target.closest('.remove-line');
+            if (!taken || lines.children.length < 2) return;
+            taken.closest('li').remove();
+            tell();
+        });
+        lines.addEventListener('input', tell);
+        tell();
     });
 
     // A form that came back with a mistake opens again, with what was written in it.

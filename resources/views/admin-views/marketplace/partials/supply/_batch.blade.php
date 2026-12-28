@@ -1,7 +1,6 @@
 @php
     $one = $goods[$b->product_id] ?? null;
-    $isPast = $b->isExpired();
-    $isActive = $b->status === 'active';
+    $expired = $b->isExpired();
     $days = $b->expiry_date ? (int) now()->startOfDay()->diffInDays($b->expiry_date->copy()->startOfDay(), true) : null;
     $level = $b->initial_quantity > 0 ? min(1, max(0, $b->quantity / $b->initial_quantity)) : ($b->quantity > 0 ? 1 : 0);
 @endphp
@@ -18,8 +17,10 @@
     <div class="k-vial__said">
         @if ($b->expiry_date)
             <strong class="k-vial__day">{{ dateForItsReaders($b->expiry_date, 'j M Y') }}</strong>
-            @if ($isActive && $b->quantity > 0 && $days <= 400)
-                <span class="k-vial__left">{{ translate($isPast ? 'expired_days_ago' : 'days_left') }}: <b class="k-num">{{ number_format($days) }}</b></span>
+            @if ($expired && $b->status === 'active')
+                <span class="k-vial__left">{{ translate('expired_days_ago') }}: <b class="k-num">{{ number_format($days) }}</b></span>
+            @elseif ($b->status === 'active' && $days <= 400)
+                <span class="k-vial__left">{{ translate('days_left') }}: <b class="k-num">{{ number_format($days) }}</b></span>
             @endif
         @else
             <strong class="k-vial__day">{{ translate('no_day_written') }}</strong>
@@ -33,7 +34,7 @@
         @if ($b->status === 'active' && $b->quantity > 0)
             <form action="{{ route('admin.marketplace.batches.write-off', $b->id) }}" method="post">
                 @csrf
-                <button @class(['k-btn k-btn--sm', 'k-btn--primary' => $isPast, 'k-btn--secondary' => ! $isPast]) data-k-sure="{{ translate('take_these_units_out_of_the_stock') }}: {{ number_format($b->quantity) }}">{{ translate('write_off') }}</button>
+                <button @class(['k-btn k-btn--sm', 'k-btn--primary' => $expired, 'k-btn--secondary' => ! $expired]) data-k-sure="{{ translate('take_these_units_out_of_the_stock') }}: {{ number_format($b->quantity) }}">{{ translate('write_off') }}</button>
             </form>
         @endif
     </div>

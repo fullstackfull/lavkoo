@@ -149,7 +149,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
+    private const ONE_LINE_WRITTEN_ONCE = 'partials/supply/_order-line.blade.php writes the same field of every line, the first and the added ones, with the place of the line in its name';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][description]' => self::ONE_LINE_WRITTEN_ONCE,
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][product_id]' => self::ONE_LINE_WRITTEN_ONCE,
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][qty_ordered]' => self::ONE_LINE_WRITTEN_ONCE,
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][sku]' => self::ONE_LINE_WRITTEN_ONCE,
+        'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][unit_cost]' => self::ONE_LINE_WRITTEN_ONCE,
         'resources/views/admin-views/refund/details.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/admin-views/refund/details.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/admin-views/refund/details.blade.php :: .imgView-owl-next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
