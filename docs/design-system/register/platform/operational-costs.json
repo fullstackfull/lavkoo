@@ -9,7 +9,8 @@
         ],
         "fields": 11,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two parties with a pair of rings between them: our plate and the company's, the term laid out from day to day, the expected services as rings to light."
     },
     "resources/views/admin-views/operational-costs/contracts/index.blade.php": {
         "name": "Cost contracts",
@@ -19,10 +20,10 @@
         "forms": [
             "admin.operational-costs.contracts.index"
         ],
-        "tables": 1,
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every company on one line of time: its versions walked as far as today, today itself as a thread through all of them, drafts dotted."
     },
     "resources/views/admin-views/operational-costs/contracts/rule-form.blade.php": {
         "name": "Contracts: rule form",
@@ -35,7 +36,8 @@
         "tables": 4,
         "fields": 31,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A rule is written where it asks only for what its method takes, and beside it stands the article exactly as the contract will read."
     },
     "resources/views/admin-views/operational-costs/contracts/show.blade.php": {
         "name": "Contracts: show",
@@ -49,10 +51,10 @@
             "admin.operational-costs.contracts.rules.destroy",
             "admin.operational-costs.contracts.show"
         ],
-        "tables": 3,
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A deed on paper: the company at its head, its term with today on it, every price rule an article drawn as what it is (sum, share, stairs of weight, places, tiers), and at the foot of a draft the line one signs on."
     },
     "resources/views/admin-views/operational-costs/entries/index.blade.php": {
         "name": "Cost entries",
