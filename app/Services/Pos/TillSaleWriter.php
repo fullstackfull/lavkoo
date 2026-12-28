@@ -459,7 +459,7 @@ final class TillSaleWriter
             session()->forget($cartId);
             session(['last_order' => $orderId]);
             $this->cartService->getNewCartId();
-            ToastMagic::success(translate('order_placed_successfully'));
+            ToastMagic::success(translate('the_sale_is_done'));
         }
 
         return response()->json();

@@ -26,6 +26,8 @@
         'retry' => translate('retry'),
         'pin' => translate('pin'),
         'did_not_open' => translate('it_did_not_open'),
+        'choose_a_day' => translate('choose_a_day'),
+        'choose_a_day_and_an_hour' => translate('choose_a_day_and_an_hour'),
     ];
 @endphp
 <script type="application/json" id="k-panel-words">@json($panelWords)</script>

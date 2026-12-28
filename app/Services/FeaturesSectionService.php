@@ -35,15 +35,29 @@ class FeaturesSectionService
     public function getDeleteData(object $request, object|null $data): array
     {
         $newArray = [];
+        $isFound = false;
         foreach (settingRowList($data) as $item) {
-            if ($request->title != ($item['title'] ?? null) && $request->subtitle != ($item['subtitle'] ?? null)) {
+            if ($isFound || $request->title != ($item['title'] ?? null) || $request->subtitle != ($item['subtitle'] ?? null)) {
                 $newArray[] = $item;
             } else {
+                $isFound = true;
                 $icon = $item['icon'] ?? null;
                 $this->delete(filePath: "/banner/" . (is_array($icon) ? ($icon['image_name'] ?? '') : $icon));
             }
         }
         return $newArray;
+    }
+
+    /** What the shop came with is said in the language of the visitor; anything a person has written is said as it is. */
+    public function saidOf(string $title): string
+    {
+        return preg_match('/^[a-z0-9]+(_[a-z0-9]+)+$/i', $title) ? translate($title) : $title;
+    }
+
+    /** The panel shows such a title in words; sent back unchanged it must go on speaking every language. */
+    private function titleToKeep(string $kept, string $sent): string
+    {
+        return $sent === $this->saidOf(title: $kept) ? $kept : $sent;
     }
 
     public function getReliabilityUpdateData(object $request, object|null $data): array
@@ -76,7 +90,7 @@ class FeaturesSectionService
             if ($itemData['item'] == $request->input($itemKey)) {
                 $updatedItem = [
                     'item' => $request->input($itemKey),
-                    'title' => $request->input($titleKey) ?? '',
+                    'title' => $this->titleToKeep(kept: $itemData['title'] ?? '', sent: $request->input($titleKey) ?? ''),
                     'image' => $imageArray ?? $itemData['image'],
                     'status' => $request->input($statusKey) ?? 0,
                 ];

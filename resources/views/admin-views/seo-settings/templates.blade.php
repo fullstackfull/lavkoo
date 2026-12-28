@@ -1,7 +1,7 @@
 @use('App\Services\Seo\WordsOfAPattern')
 @extends('layouts.admin.app')
 
-@section('title', translate('SEO_Templates'))
+@section('title', translate('patterns_for_the_words_of_the_search'))
 
 @php
     $wordNames = WordsOfAPattern::inWords();
@@ -32,7 +32,7 @@
                                     @endforeach
                                 </select>
                             </x-k.field>
-                            <x-k.field :label="translate('language')" for="language_code" required>
+                            <x-k.field :label="translate('Language')" for="language_code" required>
                                 <select name="language_code" id="language_code" class="form-select" required>
                                     @foreach ($languages as $lang)
                                         @php $code = is_array($lang) ? ($lang['code'] ?? '') : $lang; @endphp
@@ -67,7 +67,7 @@
                 </div>
                 <x-slot:side>
                     <section class="k-pane k-search-sheet k-search-sheet--one">
-                        <p class="k-search-sheet__asked" aria-hidden="true"><x-k.icon name="search" :size="18" /><span>{{ translate('search_result_preview') }}</span></p>
+                        <p class="k-search-sheet__asked"><x-k.icon name="search" :size="18" /><span>{{ translate('search_result_preview') }}</span></p>
                         @include('admin-views.seo-settings.partials._in-search', [
                             'title' => translate('your_title_will_stand_here'),
                             'text' => translate('your_description_will_stand_here'),
@@ -94,8 +94,7 @@
                                 @endforeach
                             </div>
                             <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-pattern="{{ json_encode($tpl->only(['entity_type', 'language_code', 'title_template', 'description_template', 'is_active'])) }}">{{ translate('edit') }}</button>
-                            <a data-by-post href="{{ route('admin.seo-settings.templates.delete', ['id' => $tpl->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}"
-                               onclick="return confirm('{{ translate('are_you_sure') }}?')"><x-k.icon name="trash" :size="16" /></a>
+                            <a data-by-post href="{{ route('admin.seo-settings.templates.delete', ['id' => $tpl->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}" data-k-surely="{{ ($kindNames[$tpl->entity_type] ?? translate($tpl->entity_type)) . ' (' . $nameOfLanguage($tpl->language_code) . ')' }}"><x-k.icon name="trash" :size="16" /></a>
                         </li>
                     @endforeach
                 </ul>
@@ -104,4 +103,5 @@
             @endif
         </section>
     </div>
+    @include('admin-views.seo-settings.partials._surely', ['title' => translate('delete_the_pattern'), 'lead' => translate('what_is_written_in_it_cannot_be_brought_back')])
 @endsection

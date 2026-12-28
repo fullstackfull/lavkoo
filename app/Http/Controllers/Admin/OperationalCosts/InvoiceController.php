@@ -134,7 +134,7 @@ class InvoiceController extends Controller
             'items' => $items,
             'reconciliations' => $reconciliations,
             'beside' => InvoiceBesideOurs::of($reconciliations, $record->currency),
-            'products' => $this->productNames->lookup($items->pluck('product_id')->filter()),
+            'products' => $this->productNames->readBy(admin: auth('admin')->user(), productIds: $items->pluck('product_id')->filter()),
             'openReconciliations' => LinesOfInvoices::WAITING,
             'unbilled' => $unbilled->take(self::UNBILLED_LIMIT),
             'unbilledCount' => $unbilled->count(),

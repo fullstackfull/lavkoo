@@ -85,7 +85,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_over_offered')), $html);
-        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 20 · ' . e(translate('net_to_offer')) . ': 10', $html);
+        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 20. ' . e(translate('net_to_offer')) . ': 10', $html);
         $this->assertNotNull($first->id + $second->id);
     }
 
@@ -118,9 +118,9 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_over_offered')), $html);
-        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 10 · ' . e(translate('net_to_offer')) . ': 2', $html, 'A still shows 5 and cannot be lowered from here, B shows 5 until it is lowered: more than the 2 left');
+        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 10. ' . e(translate('net_to_offer')) . ': 2', $html, 'A still shows 5 and cannot be lowered from here, B shows 5 until it is lowered: more than the 2 left');
         $this->assertStringContainsString(e(translate('attention_stock_not_updated')), $html);
-        $this->assertStringContainsString(e(translate('publish_skip_outside_the_pool')) . ' · ' . e(translate('the_channel_shows')) . ': 5', $html);
+        $this->assertStringContainsString(e(translate('publish_skip_outside_the_pool')) . '. ' . e(translate('the_channel_shows')) . ': 5', $html);
     }
 
     public function test_the_hub_lists_a_listing_a_rule_now_refuses_while_its_channel_still_shows_the_quantity_it_was_given(): void
@@ -134,7 +134,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
 
         $this->assertStringContainsString(e(translate('attention_stock_not_updated')), $html);
         $this->assertStringContainsString('WHOLE', $html);
-        $this->assertStringContainsString(e(translate('publish_skip_variant_key_required')) . ' · ' . e(translate('the_channel_shows')) . ': 8', $html, 'it shows 8 and will not be updated again');
+        $this->assertStringContainsString(e(translate('publish_skip_variant_key_required')) . '. ' . e(translate('the_channel_shows')) . ': 8', $html, 'it shows 8 and will not be updated again');
         $this->assertNotNull($listing->refresh()->allocation);
     }
 
@@ -240,7 +240,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_over_offered')), $html);
-        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 22 · ' . e(translate('net_to_offer')) . ': 20', $html);
+        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 22. ' . e(translate('net_to_offer')) . ': 20', $html);
         $this->assertStringContainsString('Product ' . self::KUWAITI_PRODUCT, $html);
     }
 
@@ -269,7 +269,7 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
         $html = $this->hub();
 
         $this->assertStringContainsString(e(translate('attention_stock_over_offered')), $html);
-        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 20 · ' . e(translate('net_to_offer')) . ': 10', $html);
+        $this->assertStringContainsString(e(translate('shown_on_channels')) . ': 20. ' . e(translate('net_to_offer')) . ': 10', $html);
     }
 
     /** The markets the products, the shelves and the pools carry, and the switch that makes anything read them. */

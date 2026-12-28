@@ -368,16 +368,47 @@
         panels.start(button.closest('.k-look'));
     });
 
-    // ---- a day as its reader writes it: the browser's own field speaks the language of the browser, so it lies over the written day and only opens its calendar
-    const day = (field) => {
-        const input = field.querySelector('input'), said = field.querySelector('.k-day__said'), nothing = said.textContent;
-        const tell = () => {
-            said.textContent = input.value ? asDay(input.value) : nothing;
-            field.classList.toggle('is-open', !input.value);
-        };
-        ['input', 'change'].forEach((name) => input.addEventListener(name, tell));
-        input.addEventListener('click', () => input.showPicker?.());
+    // ---- a day as its reader writes it. The browser writes a day in the language it was installed in (mm/dd/yyyy), so the day stands in words over its field, and the field
+    // only opens the calendar and takes what is typed. A script of the page may change the field without a word: what is written over it follows every change.
+    const DAYS = [DAY, { ...DAY, month: 'short' }, { day: 'numeric', month: 'numeric', year: 'numeric' }];
+    const HOUR = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+    const WORDS = JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}');
+    const followsItsDay = (field, tell) => {
+        const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        Object.defineProperty(field, 'value', { ...own, set(value) { own.set.call(field, value); tell(); } });
+        ['input', 'change'].forEach((name) => field.addEventListener(name, tell));
+        field.form?.addEventListener('reset', () => setTimeout(tell));
+        field.addEventListener('click', () => !field.readOnly && field.showPicker?.());
         tell();
+    };
+
+    // `x-k.day`: the written day is the thing itself.
+    const day = (part) => {
+        const field = part.querySelector('input'), said = part.querySelector('.k-day__said'), nothing = said.textContent;
+        followsItsDay(field, () => {
+            said.textContent = field.value ? asDay(field.value) : nothing;
+            part.classList.toggle('is-open', !field.value);
+        });
+    };
+
+    // A field for a day in any other form keeps its own dress; the longest way of writing the day that finds room is taken.
+    const dayOver = (field) => {
+        if (field.closest('.k-day, .k-dayface')) return;
+        const holder = create('span', 'k-dayface'), face = create('span', ''), hasHour = field.type === 'datetime-local';
+        const nothing = field.dataset.kDay ?? WORDS[hasHour ? 'choose_a_day_and_an_hour' : 'choose_a_day'] ?? '';
+        const tell = () => {
+            const at = field.value && new Date(hasHour ? field.value : `${field.value}T00:00`);
+            holder.classList.toggle('is-empty', !at);
+            face.textContent = at ? '' : nothing;
+            if (at) DAYS.some((way) => { face.textContent = at.toLocaleString(language(), hasHour ? { ...way, ...HOUR } : way); return face.scrollWidth <= face.clientWidth; });
+        };
+        face.setAttribute('aria-hidden', 'true');
+        field.before(holder);
+        holder.append(field, face);
+        field.addEventListener('blur', () => holder.classList.remove('is-typing'));
+        field.addEventListener('keydown', ({ key }) => { if (/^[0-9]$|^Arrow|^Backspace$|^Delete$/.test(key)) holder.classList.add('is-typing'); });
+        followsItsDay(field, tell);
+        new ResizeObserver(tell).observe(holder);
     };
 
     Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
@@ -388,6 +419,7 @@
     onStart('form:has([data-k-counted])', (form) => whenChanged(form, () => countWords(form)));
     onStart('[data-k-save]', save);
     onStart('.k-day', day);
+    onStart('input[type="date"], input[type="datetime-local"]', dayOver);
     onStart('.k-view__quick', (strip) => drawnAside(strip));
     onStart('.k-look__fold', fold);
     onStart('.k-room', room);

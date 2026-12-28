@@ -1,7 +1,7 @@
 @use('App\Services\Seo\WhatCanBeFound')
 @extends('layouts.admin.app')
 
-@section('title', translate('SEO_Content'))
+@section('title', translate('words_of_one_page_for_the_search'))
 
 @php
     $languageNames = collect(webConfigList(name: 'language'))->pluck('name', 'code');
@@ -39,7 +39,7 @@
                 <x-k.field :label="translate('or_its_number')" for="entity_id">
                     <input type="number" name="entity_id" id="entity_id" class="form-control" min="1" value="{{ $words === '' ? $entityId : '' }}">
                 </x-k.field>
-                <x-k.field :label="translate('language')" for="k-language">
+                <x-k.field :label="translate('Language')" for="k-language">
                     <select name="language" id="k-language" class="form-select">
                         @foreach ($languages as $lang)
                             <option value="{{ $lang }}" @selected($language === $lang)>{{ $nameOfLanguage($lang) }}</option>
@@ -50,10 +50,10 @@
             </form>
             @if (!$entityId)
                 @if ($called->isNotEmpty())
-                    <p class="k-which__lead">{{ $words === '' ? translate('the_newest') : translate('found') }}</p>
+                    <p class="k-which__lead">{{ $words === '' ? translate('added_last') : translate('found') }}</p>
                     <ul class="k-which__found">
                         @foreach ($called as $id => $name)
-                            <li><a href="{{ route('admin.seo-settings.translations.index', ['entity_type' => $entityType ?? 'product', 'entity_id' => $id, 'language' => $language]) }}"><bdi>{{ $name }}</bdi></a></li>
+                            <li><a href="{{ route('admin.seo-settings.translations.index', ['entity_type' => $entityType ?? 'product', 'entity_id' => $id, 'language' => $language]) }}" dir="auto">{{ $name }}</a></li>
                         @endforeach
                     </ul>
                 @else
@@ -71,7 +71,7 @@
                 <input type="hidden" name="language_code" value="{{ $language }}">
                 <x-k.bench style="--k-side: 42%">
                     <div class="k-pane k-sheet" data-k-lengths data-k-short="{{ translate('a_little_short') }}" data-k-fits="{{ translate('it_fits') }}" data-k-long="{{ translate('its_end_is_cut_off') }}">
-                        <x-k.part :title="$entityName ?? $kindNames[$entityType] . ' ' . $entityId" :lead="$kindNames[$entityType] . ' · ' . $nameOfLanguage($language)">
+                        <x-k.part :title="$entityName ?? $kindNames[$entityType] . ' ' . $entityId" :lead="$kindNames[$entityType] . '، ' . $nameOfLanguage($language)">
                             <x-k.field :label="translate('title_in_the_search')" for="title">
                                 <input type="text" name="title" id="title" class="form-control" maxlength="191" @if ($isRtl) dir="rtl" @endif value="{{ old('title', $existing->title ?? '') }}">
                                 <span class="k-length" data-k-length="title" data-k-least="30" data-k-most="60"></span>
@@ -116,7 +116,7 @@
                     <x-slot:side>
                         @if ($resolved)
                             <section class="k-pane k-search-sheet k-search-sheet--one">
-                                <p class="k-search-sheet__asked" aria-hidden="true"><x-k.icon name="search" :size="18" /><span>{{ $entityName }}</span></p>
+                                <p class="k-search-sheet__asked"><x-k.icon name="search" :size="18" /><span>{{ translate('somebody_searches_for') }} <b dir="auto">{{ $entityName }}</b></span></p>
                                 @include('admin-views.seo-settings.partials._in-search', [
                                     'title' => $resolved['title'] ?: ($entityName ?? translate('it_has_no_title_yet')),
                                     'text' => $resolved['description'] ?: translate('it_has_no_description'),
@@ -146,12 +146,11 @@
                         <li>
                             @include('admin-views.seo-settings.partials._in-search', ['title' => $row->title ?: ($name ?? translate('it_has_no_title_yet')), 'text' => $row->description])
                             <div class="k-search-sheet__mend">
-                                <p><b><bdi>{{ $name ?? translate('it_is_no_longer_there') }}</bdi></b><span>{{ $kindNames[$kind] ?? '' }} · {{ $nameOfLanguage($row->language_code) }}</span></p>
+                                <p><b><bdi>{{ $name ?? translate('it_is_no_longer_there') }}</bdi></b><span>{{ $kindNames[$kind] ?? '' }}</span><span>{{ $nameOfLanguage($row->language_code) }}</span></p>
                                 @if ($kind && $name)
                                     <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.seo-settings.translations.index', ['entity_type' => $kind, 'entity_id' => $row->seoable_id, 'language' => $row->language_code]) }}">{{ translate('edit') }}</a>
                                 @endif
-                                <a data-by-post href="{{ route('admin.seo-settings.translations.delete', ['id' => $row->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}"
-                                   onclick="return confirm('{{ translate('are_you_sure') }}?')"><x-k.icon name="trash" :size="16" /></a>
+                                <a data-by-post href="{{ route('admin.seo-settings.translations.delete', ['id' => $row->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}" data-k-surely="{{ $name ?? translate('it_is_no_longer_there') }}"><x-k.icon name="trash" :size="16" /></a>
                             </div>
                         </li>
                     @endforeach
@@ -161,4 +160,5 @@
             @endif
         </section>
     </div>
+    @include('admin-views.seo-settings.partials._surely', ['title' => translate('delete_these_words'), 'lead' => translate('the_words_of_the_shop_itself_take_their_place')])
 @endsection

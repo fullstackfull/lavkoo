@@ -25,7 +25,7 @@
         "seen by": "the head office",
         "old look": 0,
         "state": "composed",
-        "composed": "Each offer is a ticket beside two rings: linked and with each one's share where the shop agreed, apart where the platform still pays alone; the answers of the shops stand below as a story."
+        "composed": "Each shared offer is its ticket beside two rings, platform and shop, that close together once the shop agrees; without an offer the rings alone stand on the night stage, and every answer of a shop takes one line of the page."
     },
     "resources/views/admin-views/coupon/details-quick-view.blade.php": {
         "name": "Coupon: details quick view",

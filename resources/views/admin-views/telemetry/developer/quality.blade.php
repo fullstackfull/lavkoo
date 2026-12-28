@@ -36,7 +36,7 @@
             <li>
                 <a href="{{ route('admin.developer.endpoint', ['id' => $warning['id']]) }}"><code class="k-address" dir="ltr">{{ $warning['endpoint'] }}</code></a>
                 <span>{{ Words::ofCaller(audience: $warning['audience']) }}</span>
-                <small>{{ implode(' · ', array_map(Words::ofGap(...), $warning['missing'])) }}</small>
+                <small class="k-apart">@foreach ($warning['missing'] as $gap)<span>{{ Words::ofGap(reason: $gap) }}</span>@endforeach</small>
             </li>
         @endforeach
     </ul>

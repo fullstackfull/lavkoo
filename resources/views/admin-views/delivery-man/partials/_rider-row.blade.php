@@ -19,24 +19,28 @@
             <span>
                 <a class="k-table__key" dir="auto" title="{{ $name }}" href="{{ $file }}">{{ $name }}</a>
                 <span class="k-table__under">
-                    <a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a>
+                    @if ($phone)<a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a>@endif
                     <a class="k-riders__mail" href="mailto:{{ $deliveryMen['email'] }}" data-k-tip="{{ $deliveryMen['email'] }}" aria-label="{{ $deliveryMen['email'] }}"><x-k.icon name="mail" :size="15" /></a>
                 </span>
             </span>
         </div>
     </td>
     <td class="k-cell--road" data-k-name="{{ translate('orders_with_them_now') }}">
-        <div @class(['k-out', 'is-empty' => !$underway])>
-            @foreach (RidersOnTheRoad::STRETCHES as $stretch => $most)
-                @php $count = $carried[$stretch] ?? 0; @endphp
-                <span class="is-{{ $stretch }}" @if ($count) data-k-tip="{{ translate('left_the_shop') }} {{ $stretchNames[$stretch] }}: {{ $count }}" @endif>
-                    @if ($count)<i aria-hidden="true">@for ($dot = 0; $dot < min($count, 12); $dot++)<i></i>@endfor</i><b class="k-num">{{ $count }}</b>@endif
-                </span>
-            @endforeach
-        </div>
-        <span class="k-table__under">
-            <a @class(['is-none' => !$deliveryMen->orders_count]) href="{{ route('admin.orders.list', ['all', 'delivery_man_id' => $deliveryMen['id']]) }}">{{ translate('all_their_orders') }}: <span class="k-num">{{ $deliveryMen->orders_count }}</span></a>
-        </span>
+        @if ($underway)
+            <div class="k-out">
+                @foreach (RidersOnTheRoad::STRETCHES as $stretch => $most)
+                    @php $count = $carried[$stretch] ?? 0; @endphp
+                    <span class="is-{{ $stretch }}" @if ($count) data-k-tip="{{ translate('left_the_shop') }} {{ $stretchNames[$stretch] }}: {{ $count }}" @endif>
+                        @if ($count)<i aria-hidden="true">@for ($dot = 0; $dot < min($count, 12); $dot++)<i></i>@endfor</i><b class="k-num">{{ $count }}</b>@endif
+                    </span>
+                @endforeach
+            </div>
+        @else
+            <span class="k-riders__nothing">{{ translate('no_orders_with_them') }}</span>
+        @endif
+        @if ($deliveryMen->orders_count)
+            <span class="k-table__under"><a href="{{ route('admin.orders.list', ['all', 'delivery_man_id' => $deliveryMen['id']]) }}">{{ translate('all_their_orders') }}: <span class="k-num">{{ $deliveryMen->orders_count }}</span></a></span>
+        @endif
     </td>
     @if ($showsMoney)
         <td class="k-table__num k-cell--cash" data-k-name="{{ translate('cash_in_hand') }}">
@@ -62,14 +66,10 @@
                        {{ $deliveryMen->is_active == 1 ? 'checked' : '' }} aria-label="{{ translate('may_work') }}: {{ $name }}"
                        data-modal-type="input-change-form"
                        data-modal-form="#deliveryman_status{{ $deliveryMen['id'] }}-form"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/deliveryman-status-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/deliveryman-status-off.png') }}"
                        data-on-title="{{ translate('let_this_rider_work_again') . ' ' . $name . $asks }}"
                        data-off-title="{{ translate('stop_this_rider') . ' ' . $name . $asks }}"
                        data-on-message="<p>{{ translate('if_enabled_this_deliveryman_can_log_in_to_the_system_and_deliver_products') }}</p>"
-                       data-off-message="<p>{{ translate('if_disabled_this_deliveryman_cannot_log_in_to_the_system_and_deliver_any_products') }}</p>@if ($underway)<p>{{ translate('orders_with_them_now') }}: {{ $underway }}</p>@endif"
-                       data-on-button-text="{{ translate('turn_on') }}"
-                       data-off-button-text="{{ translate('turn_off') }}">
+                       data-off-message="<p>{{ translate('if_disabled_this_deliveryman_cannot_log_in_to_the_system_and_deliver_any_products') }}</p>@if ($underway)<p>{{ translate('orders_with_them_now') }}: {{ $underway }}</p>@endif">
                 <span class="switcher_control"></span>
             </label>
         </form>

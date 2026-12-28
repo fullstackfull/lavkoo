@@ -3,7 +3,8 @@
         "name": "Vat/Tax",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "A drawing with invented figures that no controller opens; the tax is set up on the pages of Modules/TaxModule."
     },
     "resources/views/admin-views/vat-tax/setup-calculation.blade.php": {
         "name": "Setup Calculation",
@@ -13,6 +14,7 @@
         ],
         "fields": 7,
         "old look": 10,
-        "state": "waits"
+        "state": "apart",
+        "why": "A drawing with invented figures that no controller opens; the tax is set up on the pages of Modules/TaxModule."
     }
 }

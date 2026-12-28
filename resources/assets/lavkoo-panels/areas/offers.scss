@@ -25,7 +25,7 @@
   .k-stub { min-width: 112px; white-space: nowrap; }
   .k-cell--grows { min-width: 196px; }
   .k-table__num { width: 132px; min-width: 120px; white-space: normal; .k-table__under { white-space: normal; } }
-  .k-cell--grows .k-table__under { display: flex; gap: 12px; width: auto; code { color: var(--p-accent-text); font: 700 13px/1.5 var(--p-font); direction: ltr; } .k-num { font-weight: 600; } }
+  .k-cell--grows .k-table__under { display: flex; flex-wrap: wrap; gap: 0 12px; width: auto; code { color: var(--p-accent-text); font: 700 13px/1.5 var(--p-font); direction: ltr; } .k-num { font-weight: 600; } }
   .k-cell--term { width: 190px; min-width: 176px; }
   .k-cell--payer { max-width: 150px; font-size: 13.5px; }
   .k-cell--switch, .k-cell--do { width: 1%; }

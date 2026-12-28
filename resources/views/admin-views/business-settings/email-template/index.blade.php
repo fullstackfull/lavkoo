@@ -17,7 +17,7 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', translate('email_templates'))
+@section('title', translate('letters_of_the_shop'))
 
 @push('css_or_js')
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/libs/summernote/summernote-bs5.min.css') }}">

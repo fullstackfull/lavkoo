@@ -6,7 +6,7 @@
     @if ($lines === [])
         <x-k.empty scene="bag_empty" :title="translate('no_sales_in_this_period')" :text="translate('no_sales_in_this_period_help')" />
     @else
-        <div class="k-table-wrap">
+        <div class="k-table-wrap table-responsive">
             <table class="k-table k-table--folds">
                 <thead><tr>
                     <th>{{ $kind === 'channel' ? translate('sales_channel') : translate('provider') }}</th>

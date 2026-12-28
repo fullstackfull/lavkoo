@@ -6,12 +6,12 @@
         ? 'address_zip_banner_info'
         : ($notice['mode_chosen'] === 'off' ? 'address_zip_banner_blocks_mode' : 'address_zip_banner_conflict');
 @endphp
-<div class="alert {{ $warning ? 'alert-warning' : 'alert-info' }} fs-12 mb-4" role="alert">
-    <p class="mb-2">{{ translate($text) }}</p>
-    <div class="d-flex flex-wrap gap-3 align-items-center">
-        <span>{{ translate('address_zip_banner_count') }}: <strong>{{ number_format($notice['saudi_without_zip']) }}</strong></span>
-        @if (Route::has('admin.address-system.index'))
-            <a href="{{ route('admin.address-system.index') }}">{{ translate('address_open_address_system') }}</a>
-        @endif
+<x-k.word :tone="$warning ? 'warning' : 'info'" class="mb-4">
+    <div role="alert">
+        <p>{{ translate($text) }}</p>
+        <p>{{ translate('address_zip_banner_count') }}: <strong>{{ number_format($notice['saudi_without_zip']) }}</strong>
+            @if (Route::has('admin.address-system.index'))
+                <a class="ms-3" href="{{ route('admin.address-system.index') }}">{{ translate('address_open_address_system') }}</a>
+            @endif</p>
     </div>
-</div>
+</x-k.word>

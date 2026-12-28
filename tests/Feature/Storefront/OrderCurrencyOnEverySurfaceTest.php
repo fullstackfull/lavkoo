@@ -1027,12 +1027,12 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
         $this->assertSame(1, $received['count']);
         $this->assertStringContainsString(route('admin.orders.details', ['id' => $order->id]), $received['view']);
         $this->assertSame(['2.500KD'], $this->moneyPrintedIn($received['view']));
-        $this->assertStringContainsString(translate('received'), $received['view']);
-        $this->assertStringNotContainsString(translate('not_received'), $received['view']);
+        $this->assertStringContainsString(translate('is_theirs_now'), $received['view']);
+        $this->assertStringNotContainsString(translate('is_theirs_once_delivered_and_paid'), $received['view']);
 
         $other = $read(['order_status' => ['pending']]);
         $this->assertSame(0, $other['count']);
-        $this->assertStringContainsString(translate('no_data_to_show'), $other['view']);
+        $this->assertStringContainsString(translate('no_order_earned_them_anything_here'), $other['view']);
         $this->assertSame([], $this->moneyPrintedIn($other['view']));
 
         $this->giveTheDeliveryTo(courier: self::COURIER, order: $this->placeOrderFrom(country: 'KW', productId: self::KUWAITI_PRODUCT), charge: 1.5);

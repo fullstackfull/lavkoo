@@ -1,7 +1,7 @@
 {{-- What the console may do, and whether answers are learned. --}}
 @php($fields = $data['fields'] ?? [])
 <section class="k-pane k-page">
-    <p>{{ translate('what_is_sent_is_a_real_request_to_this_shop') }} {{ translate('money_signing_in_and_removing_are_never_sent_whatever_is_chosen_here') }}</p>
+    <p>{{ translate('what_is_sent_is_a_real_request_to_this_shop') }}<br>{{ translate('money_signing_in_and_removing_are_never_sent_whatever_is_chosen_here') }}</p>
     <form action="{{ route('admin.settings.policies.update', ['group' => 'developer']) }}" method="post">
         @csrf
         @foreach ($fields as $key => $field)
@@ -15,7 +15,7 @@
                 @error($key)<span class="k-field__error" role="alert">{{ $message }}</span>@enderror
             </x-k.line>
         @endforeach
-        <x-k.step-up id="policies-developer" />
+        <x-k.step-up id="policies-developer" class="k-step-up" />
         <x-k.save><button class="k-btn k-btn--primary">{{ translate('save') }}</button></x-k.save>
     </form>
 </section>

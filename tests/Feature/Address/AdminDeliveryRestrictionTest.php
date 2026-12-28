@@ -66,7 +66,7 @@ class AdminDeliveryRestrictionTest extends AdminAddressTestCase
 
         $html = $this->page();
 
-        $this->assertStringContainsString('alert-warning', $html);
+        $this->assertStringContainsString('k-word--warning', $html);
         $this->assertStringContainsString(e(translate('address_zip_banner_blocks_mode')), $html);
         $this->assertStringContainsString(route('admin.address-system.index'), $html);
         $this->assertSame(['level' => 'warning', 'zip_restriction' => true, 'mode_chosen' => 'off', 'mode_in_force' => 'off', 'saudi_without_zip' => 1], app(DeliveryRestrictionNotice::class)->forPage());
@@ -79,7 +79,7 @@ class AdminDeliveryRestrictionTest extends AdminAddressTestCase
 
         $html = $this->page();
 
-        $this->assertStringContainsString('alert-warning', $html);
+        $this->assertStringContainsString('k-word--warning', $html);
         $this->assertStringContainsString(e(translate('address_zip_banner_conflict')), $html);
         $this->assertStringNotContainsString(e(translate('address_zip_banner_blocks_mode')), $html);
     }
@@ -91,9 +91,9 @@ class AdminDeliveryRestrictionTest extends AdminAddressTestCase
 
         $html = $this->page();
 
-        $this->assertStringContainsString('alert-info', $html);
+        $this->assertStringContainsString('class="k-word mb-4"', $html);
         $this->assertStringContainsString(e(translate('address_zip_banner_info')), $html);
-        $this->assertStringNotContainsString('alert-warning', $html);
+        $this->assertStringNotContainsString('k-word--warning', $html);
     }
 
     public function test_the_count_is_of_saved_saudi_addresses_with_a_blank_zip_and_nothing_else(): void

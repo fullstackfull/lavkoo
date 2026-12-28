@@ -99,7 +99,6 @@ class NoRefusalIsWrittenInEnglishForEveryReaderTest extends TestCase
     public static function filesWhoseDottedKeysAreNotRefusals(): array
     {
         return [
-            'a template variable mapped to its operator label' => ['app/Http/Controllers/Admin/IntegrationTemplateController.php'],
             'a health figure mapped to what it counts' => ['app/Services/PlatformAdmin/PlatformHealthService.php'],
         ];
     }

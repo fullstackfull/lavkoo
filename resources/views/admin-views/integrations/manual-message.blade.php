@@ -35,6 +35,8 @@
                             @endif
                         </x-k.facts>
                     </div>
+                @else
+                    @include('admin-views.integrations.partials._window-of-a-day', ['hours' => null])
                 @endif
             </section>
 

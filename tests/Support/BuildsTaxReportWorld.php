@@ -267,10 +267,16 @@ trait BuildsTaxReportWorld
         return $this->amountsIn(html_entity_decode(strip_tags(str_replace('<br>', ' + ', $response->getContent()))));
     }
 
+    /** The panels write 1.000 KD with a space that never breaks, and a sheet makes a common one of it; what these tests are about is the amount. */
+    private static function together(string $text): string
+    {
+        return (string) preg_replace('~(?<=\d)[\x{00A0} ](?=SR|KD|\$)~u', '', $text);
+    }
+
     /** @return list<string> */
     protected function amountsIn(string $text): array
     {
-        preg_match_all('~' . self::AMOUNT . '(?: \+ ' . self::AMOUNT . ')*~', $text, $found);
+        preg_match_all('~' . self::AMOUNT . '(?: \+ ' . self::AMOUNT . ')*~', self::together($text), $found);
 
         return $found[0];
     }
@@ -286,7 +292,7 @@ trait BuildsTaxReportWorld
         $cells = [];
 
         foreach ($sheet->getCoordinates(sorted: true) as $coordinate) {
-            $value = trim((string) $sheet->getCell($coordinate)->getValue());
+            $value = trim(self::together((string) $sheet->getCell($coordinate)->getValue()));
             if ($value !== '') {
                 $cells[$coordinate] = $value;
             }

@@ -3,6 +3,8 @@
 @import "markets/street";
 @import "markets/register";
 @import "markets/toward";
+@import "markets/desk";
+@import "markets/places";
 
 .content.container-fluid form > .k-save { margin-inline: 0; }
 .content.container-fluid ol > li { margin-bottom: 0; }
@@ -16,4 +18,3 @@
   &[open] > summary::after { rotate: 180deg; }
   > form { display: grid; gap: 16px; margin: 0; padding: 6px 4px 22px; > .k-btn { justify-self: start; min-height: 44px; padding-inline: 24px; } }
 }
-.k-day.k-day--field { display: flex; width: 100%; min-height: 48px; border-radius: 14px; background: var(--p-well); box-shadow: inset 0 -1.5px 0 var(--p-shelf); > .k-day__said { flex: 1; } }

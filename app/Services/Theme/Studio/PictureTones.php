@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * The colour a photograph has along each of its edges, so the ground its words stand on goes on in the same colour and no shade has to lie over the picture.
+ * The colour a photograph has along each of its edges, so the ground its words stand on goes on in the same colour and no shade has to lie over the picture, and where in it
+ * the things stand, so no frame cuts them off and no words cover them.
  *
  * It is read once from the smallest copy that stands on this computer and remembered; a picture that lies elsewhere, or cannot be opened, has no tone, and whoever asked
  * keeps the green of the house. No page waits for another computer because of it.
@@ -35,9 +36,23 @@ final class PictureTones
 
     private const MOST_PIXELS = 16_000_000;
 
-    private const REMEMBERED_AS = 'picture-tones:1:';
+    /** To find the things the picture is looked at a little closer, and what differs from its neighbours by less than this is light on a wall and no thing. */
+    private const CLOSER = 48;
+
+    private const LIGHT = 40;
+
+    /** Fewer points than these that differ, and the picture is a cloth or a wall. */
+    private const LEAST = 5000;
+
+    /** The one point in this many at either end that is left out: a petal beside the bottle does not move it. */
+    private const STRAY = .04;
+
+    private const REMEMBERED_AS = 'picture-tones:3:';
 
     private const ASKED_AGAIN_AFTER = 3600;
+
+    /** @var array<string, array<string, mixed>> what was read since the page began, so a picture that stands on it twice is asked for once */
+    private static array $read = [];
 
     public function __construct(private readonly ExperienceContrast $contrast)
     {
@@ -62,7 +77,7 @@ final class PictureTones
     /**
      * The same under words whose colour the merchant chose: the picture's own tone where his colour is read on it, and else what the theme lays under light or under dark words.
      */
-    public function styleUnder(string $ink, ?string $address, string $edge): string
+    public function styleUnder(string $ink, ?string $address, string $edge, string $as = ''): string
     {
         if (preg_match('/^#[0-9a-f]{6}$/i', $ink) !== 1) {
             $ink = ExperienceContrast::LIGHT_INK;
@@ -75,7 +90,7 @@ final class PictureTones
         $isDark = $this->contrast->inkOn(ground: $ink) === ExperienceContrast::LIGHT_INK;
         $isAlike = $tone !== null && ($this->contrast->inkOn(ground: $tone) === ExperienceContrast::DARK_INK) === $isDark;
 
-        return ($isAlike ? '--lk-foot:' . $this->readUnder(ink: $ink, tone: $tone) . ';' : ($isDark ? '--lk-foot:#F6F0E4;' : '')) . "--lk-said:{$ink};";
+        return ($isAlike ? "--lk-foot{$as}:" . $this->readUnder(ink: $ink, tone: $tone) . ';' : ($isDark ? "--lk-foot{$as}:#F6F0E4;" : '')) . "--lk-said{$as}:{$ink};";
     }
 
     private function readUnder(string $ink, string $tone): string
@@ -115,18 +130,84 @@ final class PictureTones
     /** @return array<string, string> a colour for each edge, or nothing */
     public function of(?string $address): array
     {
+        return array_intersect_key($this->recordOf(address: $address), array_flip(self::EDGES));
+    }
+
+    /**
+     * The part of the picture its things take, in hundredths of its width and height. Nothing for a cloth, a wall, or a picture that is not here.
+     *
+     * @return array{left: int, top: int, right: int, bottom: int}|null
+     */
+    public function things(?string $address): ?array
+    {
+        return $this->recordOf(address: $address)['things'] ?? null;
+    }
+
+    /**
+     * Where a frame of another shape holds the picture so that its things stay whole, as the two properties a style sheet takes it by. A point the merchant chose is written on the
+     * picture itself and goes before it.
+     */
+    public function focus(?string $address, string $as = ''): string
+    {
+        $things = $this->things(address: $address);
+
+        return $things === null ? '' : sprintf('--lk-at-x%1$s:%2$d%%;--lk-at-y%1$s:%3$d%%;', $as, $this->held($things['left'], $things['right']), $this->held($things['top'], $things['bottom']));
+    }
+
+    /**
+     * Whether words at the start or the end of the line would lie on the things of the picture.
+     *
+     * @param  array<string, mixed>  $section
+     */
+    public function wouldLieUnder(string $place, ?string $address, array $section): bool
+    {
+        $things = $this->things(address: $address);
+
+        return $things !== null && (self::edgeUnder(place: $place, section: $section) === 'left' ? $things['left'] < 38 : $things['right'] > 62);
+    }
+
+    /**
+     * The side a wide photograph leaves free: where it stands on the page, the edge of the picture itself that lies there, and how much of its width it takes in hundredths.
+     * Nothing where its things stand in the middle.
+     *
+     * @param  array<string, mixed>  $section
+     * @return array{side: string, edge: string, share: int}|null
+     */
+    public function freeSideOf(?string $address, array $section): ?array
+    {
+        $things = $this->things(address: $address);
+        $edge = match (true) {
+            $things === null => null,
+            $things['right'] <= 62 => 'right',
+            $things['left'] >= 38 => 'left',
+            default => null,
+        };
+        $isTurned = ExperienceStyles::turned(section: $section) === (session('direction') === 'rtl' ? 'lk-turned-rtl' : 'lk-turned-ltr');
+
+        return $edge === null ? null : ['side' => $isTurned ? ($edge === 'right' ? 'left' : 'right') : $edge, 'edge' => $edge, 'share' => min(52, $edge === 'right' ? 100 - $things['right'] : $things['left'])];
+    }
+
+    /** A frame that shows half of the picture has its things in the middle; one that shows more of it is only the better off. */
+    private function held(int $from, int $to): int
+    {
+        return max(0, min(100, $from + $to - 50));
+    }
+
+    /** @return array<string, mixed> */
+    private function recordOf(?string $address): array
+    {
         $file = $this->fileOf(address: (string) $address);
         if ($file === null) {
             return [];
         }
-        $known = Cache::get(self::REMEMBERED_AS . sha1($file));
-        if (is_array($known)) {
-            return $known;
+        $key = self::REMEMBERED_AS . sha1($file);
+        $known = self::$read[$key] ?? Cache::get($key);
+        if (!is_array($known)) {
+            $known = $this->read(file: $file);
+            $known === [] ? Cache::put($key, $known, self::ASKED_AGAIN_AFTER) : Cache::forever($key, $known);
         }
-        $tones = $this->read(file: $file);
-        $tones === [] ? Cache::put(self::REMEMBERED_AS . sha1($file), $tones, self::ASKED_AGAIN_AFTER) : Cache::forever(self::REMEMBERED_AS . sha1($file), $tones);
 
-        return $tones;
+        return self::$read[$key] = $known;
     }
 
     /** Only a picture that came with the theme or was stored by the shop, and only below the folder it belongs to. */
@@ -143,7 +224,7 @@ final class PictureTones
         return preg_match('~/storage/(?:app/public/)?(.+)$~', $path, $said) === 1 ? Storage::disk('public')->path($said[1]) : null;
     }
 
-    /** @return array<string, string> */
+    /** @return array<string, mixed> */
     private function read(string $file): array
     {
         $copy = PictureSizes::copiesOf($file)[0] ?? $file;
@@ -156,27 +237,82 @@ final class PictureTones
         if ($picture === false) {
             return [];
         }
-        $small = imagecreatetruecolor(self::POINTS, self::POINTS);
-        imagefill($small, 0, 0, imagecolorallocate($small, 255, 253, 247));
-        imagecopyresampled($small, $picture, 0, 0, 0, 0, self::POINTS, self::POINTS, imagesx($picture), imagesy($picture));
+        $small = $this->squareOf(picture: $picture, points: self::POINTS);
         $last = self::POINTS - self::DEPTH;
 
         return [
-            'top' => $this->average($small, 0, 0, self::POINTS, self::DEPTH), 'bottom' => $this->average($small, 0, $last, self::POINTS, self::DEPTH),
-            'left' => $this->average($small, 0, 0, self::DEPTH, self::POINTS), 'right' => $this->average($small, $last, 0, self::DEPTH, self::POINTS),
+            'top' => $this->middle($small, 0, 0, self::POINTS, self::DEPTH), 'bottom' => $this->middle($small, 0, $last, self::POINTS, self::DEPTH),
+            'left' => $this->middle($small, 0, 0, self::DEPTH, self::POINTS), 'right' => $this->middle($small, $last, 0, self::DEPTH, self::POINTS),
+            'things' => $this->thingsIn(small: $this->squareOf(picture: $picture, points: self::CLOSER)),
         ];
     }
 
-    private function average(GdImage $picture, int $left, int $top, int $width, int $height): string
+    private function squareOf(GdImage $picture, int $points): GdImage
     {
-        $sum = [0, 0, 0];
-        for ($x = $left; $x < $left + $width; $x++) {
-            for ($y = $top; $y < $top + $height; $y++) {
-                $point = imagecolorat($picture, $x, $y);
-                $sum = [$sum[0] + ($point >> 16 & 255), $sum[1] + ($point >> 8 & 255), $sum[2] + ($point & 255)];
+        $small = imagecreatetruecolor($points, $points);
+        imagefill($small, 0, 0, imagecolorallocate($small, 255, 253, 247));
+        imagecopyresampled($small, $picture, 0, 0, 0, 0, $points, $points, imagesx($picture), imagesy($picture));
+
+        return $small;
+    }
+
+    /** @return array{left: int, top: int, right: int, bottom: int}|null */
+    private function thingsIn(GdImage $small): ?array
+    {
+        $columns = $rows = array_fill(0, self::CLOSER, 0);
+        for ($x = 1; $x < self::CLOSER - 1; $x++) {
+            for ($y = 1; $y < self::CLOSER - 1; $y++) {
+                $differs = max(0, $this->apart($small, $x - 1, $y, $x + 1, $y) + $this->apart($small, $x, $y - 1, $x, $y + 1) - self::LIGHT);
+                $columns[$x] += $differs;
+                $rows[$y] += $differs;
+            }
+        }
+        if (array_sum($columns) < self::LEAST) {
+            return null;
+        }
+
+        return ['left' => $this->reached($columns, self::STRAY), 'top' => $this->reached($rows, self::STRAY), 'right' => $this->reached($columns, 1 - self::STRAY), 'bottom' => $this->reached($rows, 1 - self::STRAY)];
+    }
+
+    private function apart(GdImage $picture, int $x, int $y, int $toX, int $toY): int
+    {
+        [$one, $other] = [imagecolorat($picture, $x, $y), imagecolorat($picture, $toX, $toY)];
+
+        return abs(($one >> 16 & 255) - ($other >> 16 & 255)) + abs(($one >> 8 & 255) - ($other >> 8 & 255)) + abs(($one & 255) - ($other & 255));
+    }
+
+    /** @param  array<int, int>  $line */
+    private function reached(array $line, float $share): int
+    {
+        $goal = array_sum($line) * $share;
+        $sum = 0;
+        foreach ($line as $at => $amount) {
+            $sum += $amount;
+            if ($sum >= $goal) {
+                return (int) round(100 * ($at + .5) / count($line));
             }
         }
 
-        return vsprintf('#%02X%02X%02X', array_map(static fn (int $colour): int => (int) round($colour / ($width * $height)), $sum));
+        return 100;
+    }
+
+    /** The colour in the middle of all those along the edge, so a leaf that reaches it does not tint the ground. */
+    private function middle(GdImage $picture, int $left, int $top, int $width, int $height): string
+    {
+        $seen = [[], [], []];
+        for ($x = $left; $x < $left + $width; $x++) {
+            for ($y = $top; $y < $top + $height; $y++) {
+                $point = imagecolorat($picture, $x, $y);
+                $seen[0][] = $point >> 16 & 255;
+                $seen[1][] = $point >> 8 & 255;
+                $seen[2][] = $point & 255;
+            }
+        }
+
+        return vsprintf('#%02X%02X%02X', array_map(static function (array $line): int {
+            sort($line);
+
+            return $line[intdiv(count($line), 2)];
+        }, $seen));
     }
 }

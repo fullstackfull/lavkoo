@@ -16,11 +16,7 @@
     <x-k.area name="team" script />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('their_file')" :back="route('admin.delivery-man.list')" :backLabel="translate('delivery_men')">
-            <x-slot:actions>
-                @if ((int) $deliveryMan['seller_id'] === 0)<x-k.button variant="secondary" icon="edit" :href="route('admin.delivery-man.edit', [$deliveryMan['id']])">{{ translate('change_their_details') }}</x-k.button>@endif
-            </x-slot:actions>
-        </x-k.page-header>
+        @include('admin-views.delivery-man.partials._head')
 
         <div class="k-riders-file">
             @include('admin-views.delivery-man.partials._pass')
@@ -30,9 +26,7 @@
                 <div class="k-owed">
                     <section class="k-owed__ours">
                         <h2>{{ translate('the_shops_cash_with_them') }}</h2>
-                        <div class="k-satchel" aria-hidden="true">
-                            <svg viewBox="0 0 210 170"><path class="is-strap" d="M34 64C34 8 176 8 176 64"/>@if ($holds->isNotEmpty())<g class="is-notes"><path d="M52 30h84v50H52z"/><path d="M74 22h84v56H74z"/><circle cx="116" cy="46" r="11"/></g>@endif<path class="is-bag" d="M20 62h170v88a14 14 0 0 1-14 14H34a14 14 0 0 1-14-14z"/><path class="is-flap" d="M14 58h182l-6 44c-2 12-10 18-22 18H42c-12 0-20-6-22-18z"/><path class="is-lock" d="M92 110h26v20a6 6 0 0 1-6 6H98a6 6 0 0 1-6-6z"/></svg>
-                        </div>
+                        @include('admin-views.delivery-man.partials._satchel', ['isFull' => $holds->isNotEmpty()])
                         <p class="visually-hidden">{{ translate('cash_in_hand') }}</p>
                         @forelse ($holds as $line)
                             <strong class="k-num">{{ $money($line, $line['cash_in_hand']) }}</strong>
@@ -80,10 +74,12 @@
                     <div @class(['k-bankcard', 'k-night' => $deliveryMan->account_no, 'is-blank' => !$deliveryMan->account_no])>
                         <b dir="auto">{{ $deliveryMan->bank_name ?? translate('no_bank_yet') }}</b>
                         <span class="k-bankcard__number" dir="ltr" aria-label="{{ translate('account_no') }}">{{ $deliveryMan->account_no ?? '•••• •••• ••••' }}</span>
-                        <dl>
-                            <div><dt>{{ translate('holder_name') }}</dt><dd dir="auto">{{ $deliveryMan->holder_name ?? '-' }}</dd></div>
-                            <div><dt>{{ translate('branch') }}</dt><dd dir="auto">{{ $deliveryMan->branch ?? '-' }}</dd></div>
-                        </dl>
+                        @if ($deliveryMan->holder_name || $deliveryMan->branch)
+                            <dl>
+                                @if ($deliveryMan->holder_name)<div><dt>{{ translate('holder_name') }}</dt><dd dir="auto">{{ $deliveryMan->holder_name }}</dd></div>@endif
+                                @if ($deliveryMan->branch)<div><dt>{{ translate('branch') }}</dt><dd dir="auto">{{ $deliveryMan->branch }}</dd></div>@endif
+                            </dl>
+                        @endif
                     </div>
                 </section>
             </div>

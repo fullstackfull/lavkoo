@@ -74,7 +74,10 @@ class PagesController extends BaseController
         $businessPage = $this->businessPageRepo->getFirstWhere(params: ['slug' => $request['slug']], relations: ['banner']);
         abort_if($businessPage === null, 404);
 
-        return view('admin-views.pages-and-media.update', compact('businessPage'));
+        return view('admin-views.pages-and-media.update', [
+            'businessPage' => $businessPage,
+            'addressStays' => $this->businessPageService->keepsItsAddress(slug: $businessPage['slug']),
+        ]);
     }
 
     public function getUpdate(BusinessPageUpdateRequest $request): RedirectResponse

@@ -1,12 +1,12 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('SEO_Settings'))
-
 @php
     $isForAll = $pageName == 'default';
     $name = $isForAll ? translate('for_every_page_that_has_no_words_of_its_own') : translate($pageData['page_title'] ?? 'page');
     $picture = $pageData?->meta_image_full_url['path'] ?? '';
 @endphp
+
+@section('title', $name)
 
 @section('content')
     <x-k.area name="system" script />
@@ -54,7 +54,7 @@
                 </div>
                 <x-slot:side>
                     <section class="k-pane k-search-sheet k-search-sheet--one">
-                        <p class="k-search-sheet__asked" aria-hidden="true"><x-k.icon name="search" :size="18" /><span>{{ $isForAll ? getWebConfig(name: 'company_name') : $name }}</span></p>
+                        <p class="k-search-sheet__asked"><x-k.icon name="search" :size="18" /><span>{{ translate('somebody_searches_for') }} <b dir="auto">{{ $isForAll ? getWebConfig(name: 'company_name') : $name }}</b></span></p>
                         <div data-k-when="meta_index=index" @if ($pageData?->index === 'noindex') hidden @endif>
                             @include('admin-views.seo-settings.partials._in-search', [
                                 'title' => $isForAll ? getWebConfig(name: 'company_name') : $name,

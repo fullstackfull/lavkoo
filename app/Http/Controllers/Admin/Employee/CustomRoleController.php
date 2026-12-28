@@ -10,6 +10,7 @@ use App\Exports\EmployeeRoleListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\CustomRoleRequest;
 use App\Services\AdminService;
+use App\Services\Staff\DoorsOfTheRoles;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Traits\PaginatorTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -28,6 +29,7 @@ class CustomRoleController extends BaseController
         private readonly AdminRepositoryInterface     $adminRepo,
         private readonly AdminRoleRepositoryInterface $adminRoleRepo,
         private readonly SensitiveAdminAction         $sensitive,
+        private readonly DoorsOfTheRoles              $doors,
     )
     {
     }
@@ -47,7 +49,7 @@ class CustomRoleController extends BaseController
             filters: ['admin_role_id' => $request['role']],
             dataLimit: 'all'
         );
-        return view('admin-views.custom-role.create', compact('roles', 'employeeRolePermission'));
+        return view('admin-views.custom-role.create', ['roles' => $roles, 'employeeRolePermission' => $employeeRolePermission, 'people' => $this->doors->people()]);
     }
 
     public function add(CustomRoleRequest $request): RedirectResponse
@@ -72,7 +74,11 @@ class CustomRoleController extends BaseController
         }
         $employeeRolePermission = GlobalConstant::EMPLOYEE_ROLE_MODULE_PERMISSION;
         $role = $this->adminRoleRepo->getFirstWhere(params: ['id' => $id]);
-        return view('admin-views.custom-role.edit', compact('role', 'employeeRolePermission'));
+        if (!$role) {
+            ToastMagic::warning(translate('role_not_found'));
+            return redirect()->route('admin.custom-role.create');
+        }
+        return view('admin-views.custom-role.edit', ['role' => $role, 'employeeRolePermission' => $employeeRolePermission, 'people' => $this->doors->people()[$role['id']] ?? 0]);
     }
 
     public function update(CustomRoleRequest $request): RedirectResponse

@@ -1,0 +1,10 @@
+// What the shop says about itself: its pages of text, the answers it has ready, what it promises, where else it is found, and the page that invites shops.
+@import "../mixins";
+@import "pages/folios";
+@import "pages/answers";
+@import "pages/vows";
+@import "pages/hearth";
+@import "../tells";
+
+// The bar at the foot of a form that stands on the page itself has no pane to reach the edge of.
+.container-fluid > form > .k-save.k-save, [data-k-features-save] > .k-save.k-save { margin-inline: 0; }

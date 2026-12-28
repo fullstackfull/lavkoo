@@ -1,200 +1,31 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('edit_Role'))
+@section('title', translate('role') . ' ' . $role['name'])
 
 @section('content')
+    @php $held = array_values(array_filter((array) json_decode((string) $role['module_access'], true), is_string(...))); @endphp
+    <x-k.area name="team" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2 text-capitalize">
-                {{ translate('role_update') }}
-            </h1>
-        </div>
-        <div class="card">
-            <div class="card-body">
-                <form id="submit-create-role" action="{{ route('admin.custom-role.update',[$role['id']]) }}"
-                      method="post" class="k-rights text-start">
-                    @csrf
-                    <div class="row">
-                        <div class="col-lg-6">
-                            <input type="hidden" name="id" value="{{ $role['id'] }}">
-                            <div class="form-group mb-4">
-                                <label for="name" class="form-label">{{ translate('role_name') }}</label>
-                                <input type="text" name="name" value="{{ $role['name'] }}" class="form-control"
-                                       id="name"
-                                       aria-describedby="emailHelp"
-                                       placeholder="{{ translate('ex').':'.translate('store') }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex gap-4 flex-wrap mb-4">
-                        <label for="module" class="form-label mb-0">{{ translate('module_permission').':'}}</label>
-                        <div class="form-group d-flex gap-2">
-                            <input type="checkbox" id="select-all-module"
-                                   class="form-check-input checkbox--input checkbox--input_lg cursor-pointer">
-                            <label class="form-check-label cursor-pointer text-capitalize"
-                                   for="select-all-module">{{ translate('select_all') }}</label>
-                        </div>
-                    </div>
-
-                    <div class="row gy-2 mb-4">
-                        @foreach($employeeRolePermission as $employeeRoleKey => $employeeRole)
-                            <div class="col-sm-6 col-lg-3">
-                                <div class="form-group d-flex gap-2">
-                                    <input type="checkbox" name="modules[]" value="{{ $employeeRoleKey }}"
-                                           class="form-check-input checkbox--input module-permission"
-                                           id="{{ $employeeRoleKey }}-permission"
-                                        {{ in_array($employeeRoleKey, (array)json_decode($role['module_access'])) ? 'checked' : '' }}>
-                                    <label class=""
-                                           style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
-                                           for="{{ $employeeRoleKey }}-permission">
-                                        {{ translate($employeeRole) }}
-                                    </label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    {{-- Monitoring is split finer than a single module because it exposes far more
-                         than most screens: revenue as it happens, error messages quoting real data,
-                         a log viewer, and settings that change how the system behaves. Holding the
-                         System Settings module keeps the read-only view; the rest is deliberate. --}}
-                    <h5 class="mb-2">{{ translate('monitoring') }}</h5>
-                    <div class="row gy-2 mb-4">
-                        @foreach (\App\Services\Monitoring\MonitoringPermissionService::all() as $monitoringKey => $monitoringLabel)
-                            <div class="col-sm-6 col-lg-4">
-                                <div class="form-group d-flex gap-2">
-                                    <input type="checkbox" name="modules[]" value="{{ $monitoringKey }}"
-                                           class="form-check-input checkbox--input module-permission"
-                                           id="{{ $monitoringKey }}-permission"
-                                        {{ in_array($monitoringKey, (array) json_decode($role['module_access'])) ? 'checked' : '' }}>
-                                    <label class=""
-                                           style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
-                                           for="{{ $monitoringKey }}-permission">
-                                        {{ translate($monitoringLabel) }}
-                                    </label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-
-                    {{-- The storefronts of the platform (GCC). Split into three because the person who writes a legal text must not be the person who puts it in force,
-                         and because opening or stopping a country is a decision of its own. No role holds them until they are granted here; the master admin holds all. --}}
-                    <h5 class="mb-2">{{ translate('storefronts') }}</h5>
-                    <div class="row gy-2 mb-4">
-                        @foreach (\App\Services\Storefront\StorefrontPermissionService::all() as $storefrontKey => $storefrontLabel)
-                            <div class="col-sm-6 col-lg-4">
-                                <div class="form-group d-flex gap-2">
-                                    <input type="checkbox" name="modules[]" value="{{ $storefrontKey }}"
-                                           class="form-check-input checkbox--input module-permission"
-                                           id="{{ $storefrontKey }}-permission"
-                                        {{ in_array($storefrontKey, (array) json_decode($role['module_access'])) ? 'checked' : '' }}>
-                                    <label class=""
-                                           style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
-                                           for="{{ $storefrontKey }}-permission">
-                                        {{ translate($storefrontLabel) }}
-                                    </label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    {{-- The reach of an employee's SCOPE (G1-11). One key: a role that holds it reads customer transactions -- wallet, loyalty, order and
-                         refund -- of every country, while its orders, products and every other screen stay narrowed to that employee's own markets. It exists so that a
-                         finance reader does not have to be made a master admin. No role holds it until it is granted here. --}}
-                    <h5 class="mb-2">{{ translate('staff_scope') }}</h5>
-                    <div class="row gy-2 mb-4">
-                        @foreach (\App\Services\Staff\StaffPermissionService::all() as $staffScopeKey => $staffScopeLabel)
-                            <div class="col-sm-6 col-lg-4">
-                                <div class="form-group d-flex gap-2">
-                                    <input type="checkbox" name="modules[]" value="{{ $staffScopeKey }}"
-                                           class="form-check-input checkbox--input module-permission"
-                                           id="{{ $staffScopeKey }}-permission"
-                                           {{ in_array($staffScopeKey, (array) json_decode($role['module_access'])) ? 'checked' : '' }}>
-                                    <label class="" style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
-                                           for="{{ $staffScopeKey }}-permission">
-                                        {{ translate($staffScopeLabel) }}
-                                    </label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    {{-- The App Builder, split the same way and for the same reason: composing a
-                         page is recoverable, publishing one changes what every customer sees. The
-                         module grant carries everything except publishing, so an existing role
-                         keeps exactly what it had. --}}
-                    <h5 class="mb-2">{{ translate('app_builder') }}</h5>
-                    <div class="row gy-2 mb-4">
-                        @foreach (\App\Services\Theme\ThemePermissionService::all() as $themeKey => $themeLabel)
-                            <div class="col-sm-6 col-lg-4">
-                                <div class="form-group d-flex gap-2">
-                                    <input type="checkbox" name="modules[]" value="{{ $themeKey }}"
-                                           class="form-check-input checkbox--input module-permission"
-                                           id="{{ $themeKey }}-permission"
-                                        {{ in_array($themeKey, (array) json_decode($role['module_access'])) ? 'checked' : '' }}>
-                                    <label class=""
-                                           style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
-                                           for="{{ $themeKey }}-permission">
-                                        {{ translate($themeLabel) }}
-                                    </label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <h5 class="mb-2">{{ translate('analytics') }}</h5>
-                    <div class="row gy-2 mb-4">
-                        @foreach (\App\Services\Analytics\AnalyticsPermissionService::all() as $analyticsKey => $analyticsLabel)
-                            <div class="col-sm-6 col-lg-4">
-                                <div class="form-group d-flex gap-2">
-                                    <input type="checkbox" name="modules[]" value="{{ $analyticsKey }}"
-                                           class="form-check-input checkbox--input module-permission"
-                                           id="{{ $analyticsKey }}-permission"
-                                        {{ in_array($analyticsKey, (array) json_decode($role['module_access'])) ? 'checked' : '' }}>
-                                    <label class=""
-                                           style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
-                                           for="{{ $analyticsKey }}-permission">
-                                        {{ translate($analyticsLabel) }}
-                                    </label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-
-                    {{-- The Developer Portal, split for the reason the console makes obvious:
-                         reading what an endpoint does and firing it at this installation are not
-                         the same act. The module grant carries the documentation; sending a request
-                         and capturing a snapshot are asked for. --}}
-                    <h5 class="mb-2">{{ translate('developer_portal') }}</h5>
-                    <div class="row gy-2 mb-4">
-                        @foreach (\App\Services\DeveloperPortal\DeveloperPortalPermissionService::all() as $developerKey => $developerLabel)
-                            <div class="col-sm-6 col-lg-4">
-                                <div class="form-group d-flex gap-2">
-                                    <input type="checkbox" name="modules[]" value="{{ $developerKey }}"
-                                           class="form-check-input checkbox--input module-permission"
-                                           id="{{ $developerKey }}-permission"
-                                        {{ in_array($developerKey, (array) json_decode($role['module_access'])) ? 'checked' : '' }}>
-                                    <label class=""
-                                           style="{{ session('direction') === "rtl" ? 'margin-right: 1.25rem;' : '' }};"
-                                           for="{{ $developerKey }}-permission">
-                                        {{ translate($developerLabel) }}
-                                    </label>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <x-k.step-up id="role-update" action="role_change" />
-                    <div class="d-flex justify-content-end gap-3">
-                        <button type="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
-                        <button type="submit" class="btn btn-primary">{{ translate('update') }}</button>
-                    </div>
-                </form>
-            </div>
-        </div>
+        <x-k.page-header :title="translate('role') . ' ' . $role['name']" :subtitle="$people ? translate('a_change_reaches_everybody_with_this_role_at_once') . ': ' . $people : translate('nobody_has_this_role_yet')"
+                         :back="route('admin.custom-role.create')" :backLabel="translate('roles_and_permissions')" />
+        <x-k.bench class="k-joining">
+            <form id="submit-create-role" action="{{ route('admin.custom-role.update',[$role['id']]) }}" method="post" class="k-pane k-sheet" novalidate data-k-first-what-is-wrong data-k-rights>
+                @csrf
+                <input type="hidden" name="id" value="{{ $role['id'] }}">
+                <x-k.part :title="translate('name_of_the_role')" :lead="translate('name_it_after_the_work_not_after_the_person')">
+                    <x-k.field class="k-joining__name" :label="translate('role_name')" for="name" required>
+                        <input type="text" name="name" value="{{ $role['name'] }}" class="form-control" id="name" data-required-msg="{{translate('name_field_is_required')}}" placeholder="{{ translate('for_example_the_order_desk') }}" required>
+                    </x-k.field>
+                </x-k.part>
+                @include('admin-views.custom-role.partials._rights')
+                <x-k.step-up id="role-update" action="role_change" class="k-own-word" />
+                <x-k.save>
+                    <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
+                    <button type="submit" class="k-btn k-btn--primary">{{ translate('save_Changes') }}</button>
+                </x-k.save>
+            </form>
+            <x-slot:side><x-k.look :title="translate('what_this_role_opens')">@include('admin-views.custom-role.partials._plate')</x-k.look></x-slot:side>
+        </x-k.bench>
     </div>
 @endsection
 
