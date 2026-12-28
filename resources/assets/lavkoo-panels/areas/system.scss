@@ -231,3 +231,30 @@ p.k-told { margin: 6px 0 12px; padding: 11px 16px; border-radius: 16px; span { c
 .k-plugs__none { margin-bottom: 20px; padding-block: 34px; }
 .k-plugging { .k-update__server { grid-column: auto; padding-top: 0; border: 0; h2:not(.k-plugging__name) { margin-top: 18px; font-size: 14.5px; } } .k-plugging__name { margin: 0; font-size: 19px; } }
 .k-plugging__lead { color: var(--p-text-2); font-size: 14px; }
+
+// ---- the letters: four envelopes say to whom, and the letter lies open beside its words
+.k-post { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.k-envelope { position: relative; display: grid; align-content: end; gap: 0; min-height: 104px; padding: 46px 18px 13px; overflow: hidden; border-radius: 16px; background: linear-gradient(165deg, #fdf9ee, #efe5cf); box-shadow: 0 10px 22px -14px rgb(6 41 27 / .5); color: #0b3d2a; transition: transform var(--p-fast) var(--p-ease); b { font-size: 15px; font-weight: 800; } small { color: #56614f; font-size: 12.5px; }
+	i { position: absolute; inset: 0 0 auto; height: 44px; background: linear-gradient(180deg, #e9d3b4, #f3e6cd); clip-path: polygon(0 0, 100% 0, 50% 100%); &::after { content: ""; position: absolute; inset: 0; } }
+	&::after { content: ""; position: absolute; top: 30px; left: 50%; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c98a5a, #9c5f33); box-shadow: 0 2px 5px rgb(60 30 10 / .35); }
+	&:is(:hover, :focus-visible) { transform: translateY(-3px); color: #0b3d2a; }
+	&[aria-current] { background: linear-gradient(165deg, #14694c, #0a4430); color: #fdf9ee; small { color: #cfe0d2; } i { background: linear-gradient(180deg, #0c5a3f, #1c7a58); } &::after { background: radial-gradient(circle at 35% 30%, #f7e6c8, #d9b98a); } } }
+.k-post__which { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; > .k-way { flex: 1 1 420px; min-width: 0; } }
+.k-post__market { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; label { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; } select { width: auto; max-width: 100%; } }
+.k-leaves { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; margin-bottom: 16px; padding: 16px 22px; h2 { margin: 0; font-size: 18px; font-weight: 800; } p { margin: 2px 0 0; color: var(--p-text-2); font-size: 14px; } .switcher { margin: 0; } }
+.k-leaves__turn { display: flex; align-items: center; gap: 12px; }
+.k-leaves__seal { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; &:not(img) { background: linear-gradient(160deg, #14694c, #06301f); color: #f7e6c8; } }
+.k-leaves__said { margin: 0; font-size: 14px; font-weight: 700; }
+.k-leaves__forget { grid-column: 2 / -1; }
+.k-unfolded { border-radius: 26px; background: #e9e1cf; box-shadow: var(--p-shadow-card, 0 18px 40px -26px rgb(6 41 27 / .5)); overflow: hidden; }
+.k-unfolded__head { display: flex; align-items: center; gap: 9px; margin: 0; padding: 14px 20px; background: linear-gradient(120deg, #06301f, #0c5a3f); color: #f7e6c8; font-size: 14px; font-weight: 700; }
+.k-unfolded__sheet { display: grid; padding: 0; background: #f7f2e6; > * { min-width: 0; } .lk-mail.lk-mail :is(h1, h2, h3) { color: #0b2f21 !important; } }
+.k-tongue-sheet { display: grid; gap: 18px; &.d-none { display: none; } .k-field { margin: 0; } }
+.k-tongue-sheet__word { display: flex; gap: 9px; margin: 0; color: var(--p-text-2); font-size: 13.5px; line-height: 1.65; svg { flex: none; margin-top: 3px; } }
+.k-filled-in { display: flex; margin-top: 18px; flex-wrap: wrap; gap: 8px; padding: 16px 18px; border-radius: 20px; background: var(--p-well); p { flex-basis: 100%; margin: 0 0 4px; color: var(--p-text-2); font-size: 13.5px; } button { display: grid; justify-items: start; padding: 7px 14px; border: 0; border-radius: 14px; background: var(--p-surface); box-shadow: inset 0 0 0 1px var(--p-line); color: var(--p-text); text-align: start; &:hover { background: var(--p-fill-2); } } b { font-size: 13px; font-weight: 700; } bdi { color: var(--p-muted); font-size: 12px; } }
+.k-letter-pictures { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; > * { flex: 1 1 290px; min-width: 0; max-width: 420px; } .k-drop, .k-drop__place { min-height: 0; min-width: 0; } > :first-child:not(:last-child) { flex: 0 0 170px; } }
+.k-foot-ways { display: flex; flex-wrap: wrap; gap: 6px 22px; label { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; margin: 0; cursor: pointer; font-size: 14px; } .form-check-input { margin: 0; } }
+.k-foot-ways__none { color: var(--p-muted); font-size: 14px; }
+.k-line__way { font-size: 13.5px; font-weight: 700; color: var(--p-link); }
+.k-letter-desk .note-editor.note-frame { overflow: hidden; border: 1px solid var(--p-line-strong); border-radius: 18px; background: var(--p-surface); box-shadow: none; .note-toolbar { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 8px; border-bottom: 1px solid var(--p-line); background: var(--p-well); } .note-btn-group { margin: 0; } .note-btn { min-width: 34px; height: 34px; padding: 0 9px; border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--p-text); &:is(:hover, .active) { background: var(--p-fill-2); } } .note-editable { padding: 16px 18px; background: var(--p-surface); color: var(--p-text); } .note-statusbar { border: 0; background: var(--p-well); } }
+@media (max-width: 640px) { .k-leaves { grid-template-columns: auto minmax(0, 1fr); > .k-leaves__turn, > form { grid-column: 1 / -1; justify-content: space-between; } } .k-post { grid-template-columns: 1fr 1fr; } }

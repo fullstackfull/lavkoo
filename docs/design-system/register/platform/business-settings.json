@@ -141,19 +141,17 @@
         "kind": "page",
         "address": "/admin/system-setup/email-templates/vendor/registration",
         "seen by": "the head office",
-        "windows": [
-            "readInstructionModal"
-        ],
         "forms": [
             "admin.system-setup.email-templates.forget-market",
             "admin.system-setup.email-templates.update",
             "admin.system-setup.email-templates.update-status",
             "admin.system-setup.email-templates.view"
         ],
-        "fields": 17,
+        "fields": 14,
         "uploads": 3,
-        "old look": 38,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four envelopes with a seal say to whom the shop writes; each letter has a plain name, says when it leaves and whether it is sent. The letter itself lies open beside its words and follows every key, language, switch and picture; words that are filled in are touched and stand where one was writing. A market's own letter wears its flag and says what being off means."
     },
     "resources/views/admin-views/business-settings/email-template/partials/admin-mail-inline-menu.blade.php": {
         "name": "Admin mail inline menu",

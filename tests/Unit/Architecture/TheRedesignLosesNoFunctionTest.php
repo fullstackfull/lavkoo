@@ -48,6 +48,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_BAR_THAT_NEVER_MOVED = 'The drawers of the file room had a bar for the way up that no script ever moved, the form is sent by the browser.';
 
+    private const ONE_SWITCH_FOR_ALL_THE_SHEETS = 'custom.js opens the sheet of a language by the id of its tab; the second way did the same once more.';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -236,6 +238,17 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_SWITCH_FOR_ALL_THE_SHEETS,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[cancellation_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[contact_us]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[privacy_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[refund_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .instruction-carousel' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .instruction-pagination' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .instruction-pagination-custom' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .swiper-button-next' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .swiper-button-prev' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/business-settings/email-template/index.blade.php :: .swiper-slide' => self::A_WINDOW_NOBODY_COULD_OPEN,
         'resources/themes/default/web-views/home.blade.php :: .get-view-by-onclick' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
         'resources/themes/default/web-views/home.blade.php :: .title' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
         'resources/themes/default/web-views/home.blade.php :: data-bg-img' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
