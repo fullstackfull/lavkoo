@@ -346,6 +346,8 @@ body.v2-active :is(.alert--message-2, .alert--message-3) {
 // What was done, or was not, is said in one place under the bar of the page. A thing that succeeded is ticked, one that failed is crossed.
 .k-toasts { inset-block-start: 76px; inset-inline: 0; margin-inline: auto; align-items: center; inline-size: min(560px, calc(100vw - 24px)); }
 body.has-side .k-toasts { @media (min-width: 1200px) { inset-inline-end: calc(var(--k-side-w) + 40px); inset-inline-start: 100px; } }
+// The older notice of the panels takes the ground and the ink of the page it stands on, or its words are ivory on white in the dark.
+body .toast-container { --toast-item-bg: var(--p-surface-2); --toast-item-color: var(--p-text); --toast-close-btn-color: var(--p-text); --toast-custom-btn-color: var(--p-text); }
 .k-toasts .k-toast { align-items: center; gap: 12px; max-width: 100%; min-height: 48px; padding: 6px 14px; border: 0; border-radius: 24px; background: var(--p-notice-ground); color: var(--p-text); box-shadow: var(--p-float), inset 0 1px 0 var(--p-edge-lamp); animation: k-comes-down var(--p-slow) var(--p-spring); }
 .k-toasts .k-toast::before { content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--k-tone, var(--p-fill-2)); -webkit-mask: var(--k-sign, none); mask: var(--k-sign, none); animation: k-is-said .5s .12s cubic-bezier(.22, 1.5, .4, 1) backwards; }
 @function sign($drawn) { @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cmask id='m'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23fff'/%3E%3Cpath d='#{$drawn}' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='14' cy='14' r='14' mask='url(%23m)'/%3E%3C/svg%3E"); }

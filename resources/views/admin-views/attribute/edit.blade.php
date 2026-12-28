@@ -1,89 +1,34 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Attribute'))
+@php $name = $attribute->translations->where('key', 'name')->firstWhere('locale', getDefaultLanguage())?->value ?: $attribute['name']; @endphp
+@section('title', translate('change_the_attribute') . ': ' . $name)
 
 @section('content')
+    <x-k.area name="catalogue" script />
     <div class="content container-fluid">
-
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex gap-2 align-items-center">
-                {{ translate('update_attribute') }}
-            </h1>
-        </div>
-
-        <div class="row">
-            <div class="col-md-12 mb-10">
-                <div class="card">
-                    <div class="card-body text-start">
-                        <form action="{{route('admin.attribute.update', [$attribute['id']])}}" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
-                            @csrf
-                            <div class="table-responsive w-auto overflow-y-hidden mb-4">
-                                <div class="position-relative nav--tab-wrapper">
-                                    <ul class="nav nav-pills nav--tab text-capitalize lang_tab" id="pills-tab"
-                                        role="tablist">
-                                        @foreach($language as $lang)
-                                            <li class="nav-item px-0">
-                                                <a data-bs-toggle="pill" data-bs-target="#{{ $lang }}-form" role="tab"
-                                                   class="nav-link px-2 {{ $lang == $defaultLanguage ? 'active' : '' }}"
-                                                   id="{{ $lang }}-link">
-                                                    {{ getLanguageName($lang).' ('.strtoupper($lang).')' }}
-                                                </a>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                    <div class="nav--tab__prev">
-                                        <button type="button" class="btn btn-circle border-0 bg-white text-primary">
-                                            <i class="fi fi-sr-angle-left"></i>
-                                        </button>
-                                    </div>
-                                    <div class="nav--tab__next">
-                                        <button type="button" class="btn btn-circle border-0 bg-white text-primary">
-                                            <i class="fi fi-sr-angle-right"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="tab-content" id="pills-tabContent">
-                                @foreach($language as $lang)
-                                        <?php
-                                        if (count($attribute['translations'])) {
-                                            $translate = [];
-                                            foreach ($attribute['translations'] as $translations) {
-                                                if ($translations->locale == $lang && $translations->key == "name") {
-                                                    $translate[$lang]['name'] = $translations->value;
-                                                }
-                                            }
-                                        }
-                                        ?>
-                                    <div class="tab-pane fade {{ $lang == $defaultLanguage ? 'show active' : '' }}"
-                                         id="{{ $lang }}-form" aria-labelledby="{{ $lang }}-link" role="tabpanel">
-                                        <input type="hidden" id="id">
-                                        <label class="form-label" for="name">
-                                            {{ translate('attribute_Name') }}
-                                            <span class="text-danger">*</span>
-                                            ({{strtoupper($lang)}})
-                                        </label>
-                                        <input type="text" name="name[]"
-                                               value="{{$lang==$defaultLanguage?$attribute['name']:($translate[$lang]['name']??'') }}"
-                                               class="form-control" id="name"
-                                                  data-required-msg="{{ translate('name_is_required') }}"
-                                               placeholder="{{ translate('enter_Attribute_Name') }}" {{$lang == $defaultLanguage ? 'required':''}}>
-                                    </div>
-                                    <input type="hidden" name="lang[]" value="{{$lang }}" id="lang">
-                                @endforeach
-                            </div>
-                            <div class="d-flex justify-content-end gap-3 mt-4">
-                                <button type="reset" class="btn px-4 btn-secondary">{{ translate('reset') }}</button>
-                                <button type="submit" class="btn px-4 btn-primary">{{ translate('update') }}</button>
-                            </div>
-                        </form>
+        <x-k.page-header :title="$name" :back="route('admin.attribute.view')" :backLabel="translate('product_Attribute_Setup')" />
+        <div class="k-one-trait">
+            <form action="{{ route('admin.attribute.update', [$attribute['id']]) }}" method="post" data-k-asks-first
+                  class="k-pane k-one-trait__name form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate">
+                @csrf
+                <h2>{{ translate('its_name_in_every_language') }}</h2>
+                @include('admin-views.attribute.partials._names')
+                <x-k.save>
+                    <button type="reset" class="btn btn-secondary px-4">{{ translate('reset') }}</button>
+                    <button type="submit" class="btn btn-primary px-4">{{ translate('update') }}</button>
+                </x-k.save>
+            </form>
+            <aside class="k-one-trait__use">
+                <p>{{ translate('products_that_are_chosen_by_it') }}</p>
+                <b class="k-num">{{ number_format($used[$attribute['id']] ?? 0) }}</b>
+                @if ($asksForValues)
+                    <h2>{{ translate('its_values') }}</h2>
+                    <div class="k-strips">
+                        @foreach ($values as $value)@include('admin-views.attribute.partials._strip') @endforeach
+                        <a class="k-strip k-strip--more" href="{{ route('admin.attribute.option-values.index', ['attribute' => $attribute['id']]) }}">{{ translate($values->isEmpty() ? 'write_its_values' : 'change_its_values') }}</a>
                     </div>
-                </div>
-            </div>
+                @endif
+            </aside>
         </div>
     </div>
 @endsection
-
-@push('script')
-    <script src="{{ dynamicAsset(path: 'public/assets/backend/admin/js/products/products-management.js') }}"></script>
-@endpush

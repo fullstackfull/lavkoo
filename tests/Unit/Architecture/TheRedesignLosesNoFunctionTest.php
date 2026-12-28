@@ -251,6 +251,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_NAME_COMES_FROM_THE_SWITCH = 'the switch is written once for the home page and for its auctions, so its name stands in a variable: auction_home_status is still sent, to the same address and under the same condition';
 
+    private const A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE = 'a brand is added and changed on brand/add-new and brand/edit with every field the drawers of the list held; the list opens those pages';
+
+    private const ONE_WINDOW_DELETES_A_BRAND = 'brand/partials/_leaving.blade.php is one window for every brand: it says how many products move, lets another brand be picked among all of them and posts to the same address';
+
+    private const ONE_DRAWER_READS_A_BRAND = 'one drawer is filled with the brand that was pressed (brand/partials/_about.blade.php) and holds what the drawer of each brand held, with the ways to change and delete it';
+
+    private const THE_SEARCH_STANDS_IN_THE_HEAD_OF_THE_LIST = 'the search asks the same address by GET under the same name (searchValue); nothing else narrows this list, so nothing else is carried';
+
+    private const THE_LANGUAGES_STAND_BESIDE_EACH_OTHER = 'the name of an attribute is written in every language beside each other (attribute/partials/_names.blade.php), so no tab hides one; the same fields go to the same address';
+
+    private const ONE_WINDOW_DELETES_AN_ATTRIBUTE = 'one window names the attribute and the products it is chosen on, and posts its id to the same address';
+
     private const THE_GUIDE_UNFOLDS_BY_ITSELF = 'the parts of the guide are native details with the same ids: the summary unfolds what the button opened';
 
     private const THE_LIST_STANDS_OPEN = 'the products that can come in stand open on the page, with their search over them, so no button has to open a list first';
@@ -1485,6 +1497,94 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/category/view.blade.php :: when $categoryType == \'sub_category\' && isset($parentCategories)' => self::A_CATEGORY_IS_MADE_ABOVE_THE_LIST,
         'resources/views/admin-views/category/view.blade.php :: when $categoryType == \'sub_sub_category\'' => self::A_CATEGORY_IS_MADE_ABOVE_THE_LIST,
         'resources/views/admin-views/category/view.blade.php :: when $categoryType == \'sub_sub_category\' && isset($parentCategories)' => self::A_CATEGORY_IS_MADE_ABOVE_THE_LIST,
+        'resources/views/admin-views/attribute/edit.blade.php :: #id' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/edit.blade.php :: #name' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/edit.blade.php :: .nav--tab' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/edit.blade.php :: .nav--tab__next' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/edit.blade.php :: .nav--tab__prev' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/edit.blade.php :: form POST {{route(\'admin.attribute.update\', [$attribute[\'id\']])}}' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/edit.blade.php :: opens #{{ $lang }}-form' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: #attribute-form' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: #attribute-id' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: #default-language' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: #route-admin-attribute-delete' => self::ONE_WINDOW_DELETES_AN_ATTRIBUTE,
+        'resources/views/admin-views/attribute/view.blade.php :: #submit-btn' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: .attribute-delete-button' => self::ONE_WINDOW_DELETES_AN_ATTRIBUTE,
+        'resources/views/admin-views/attribute/view.blade.php :: .nav--tab' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: .nav--tab__next' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: .nav--tab__prev' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: .product-attribute-management' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: data-url' => self::ONE_WINDOW_DELETES_AN_ATTRIBUTE,
+        'resources/views/admin-views/attribute/view.blade.php :: field {{ $key }}' => self::THE_SEARCH_STANDS_IN_THE_HEAD_OF_THE_LIST,
+        'resources/views/admin-views/attribute/view.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_STANDS_IN_THE_HEAD_OF_THE_LIST,
+        'resources/views/admin-views/attribute/view.blade.php :: form GET the page itself' => self::THE_SEARCH_STANDS_IN_THE_HEAD_OF_THE_LIST,
+        'resources/views/admin-views/attribute/view.blade.php :: opens #{{ $lang }}-form' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/attribute/view.blade.php :: when app(App\Services\Catalogue\AttributeOptionValues::class)->isEnabled()' => self::THE_LANGUAGES_STAND_BESIDE_EACH_OTHER,
+        'resources/views/admin-views/brand/add-new.blade.php :: .action-preview-for-uploaded-image' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/add-new.blade.php :: .brand-setup-form' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/add-new.blade.php :: data-preview-elements' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/edit.blade.php :: .brand-setup-form' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: #get-brands' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: #meta_description' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: #meta_title' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: #reset' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: #select-brand-modal' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: .action-preview-for-uploaded-image' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .brand-edit-back-btn' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .brand-edit-btn' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .brand-option' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: .brand-setup-form' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .brand-title-message' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: .custom-select' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: .delete-brand' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: .edit_btn' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .nav--tab' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .nav--tab__next' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .nav--tab__prev' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .overlay' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .product-brand-update-form-submit' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: .single_file_input' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .upload-file' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .upload-file-img' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .upload-file-textbox' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .upload-file__input' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: .view_btn' => self::ONE_DRAWER_READS_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: data-brands' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: data-default-src' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: data-max-size' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: data-maxlength' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: data-placeholder' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: data-preview-elements' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: data-product-count' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: data-required-msg' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: data-text' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: data-url' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: field image' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: field image_alt_text' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: field lang[]' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: field meta_description' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: field meta_image' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: field meta_title' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: field name[]' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: field page_banner' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_STANDS_IN_THE_HEAD_OF_THE_LIST,
+        'resources/views/admin-views/brand/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_STANDS_IN_THE_HEAD_OF_THE_LIST,
+        'resources/views/admin-views/brand/list.blade.php :: file image' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: file meta_image' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: file page_banner' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: form GET the page itself' => self::THE_SEARCH_STANDS_IN_THE_HEAD_OF_THE_LIST,
+        'resources/views/admin-views/brand/list.blade.php :: form POST {{ route(\'admin.brand.add-new\') }}' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: form POST {{ route(\'admin.brand.update\', [$brand[\'id\']]) }}' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: opens #brandAddOffcanvas' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: opens #brandEditOffcanvas-{{ $brand[\'id\'] }}' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: opens #brandEditOffcanvas-{{$brand[\'id\']}}' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: opens #brandViewOffcanvas-{{ $brand[\'id\'] }}' => self::ONE_DRAWER_READS_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: opens #deleteModal-{{$brand[\'id\']}}' => self::ONE_WINDOW_DELETES_A_BRAND,
+        'resources/views/admin-views/brand/list.blade.php :: opens #{{ $lang }}offcanvas-edit-form' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: opens #{{ $lang }}offcanvas-form' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: route admin.banner.update' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: when !$currentBanner->published' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/layouts/admin/component.blade.php :: data-product-count' => 'a page of samples: nothing there was ever counted, and the script that read the count from the list of the brands is gone',
     ];
 
     /**

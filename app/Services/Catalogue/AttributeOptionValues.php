@@ -3,6 +3,7 @@
 namespace App\Services\Catalogue;
 
 use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -92,6 +93,24 @@ final class AttributeOptionValues
         }
 
         return $this->answers[$key] = $values;
+    }
+
+    /**
+     * Every value on record for these attributes, the ones that are switched off as well: for the pages of the attributes, not for a product form.
+     *
+     * @param list<int> $attributeIds
+     * @return Collection<int, Collection<int, object>> by the id of the attribute, each market's own before the ones offered everywhere
+     */
+    public function recordedFor(array $attributeIds): Collection
+    {
+        if (!$this->isEnabled()) {
+            return collect();
+        }
+
+        return DB::table(self::TABLE)->whereIn('attribute_id', $attributeIds)
+            ->orderByRaw('case when market = ? then 1 else 0 end', [self::EVERY_MARKET])->orderBy('sort_order')->orderBy('id')
+            ->get(['id', 'attribute_id', 'market', 'value', 'label', 'is_active'])
+            ->groupBy('attribute_id');
     }
 
     /** Forgets what was read, for a console run or a test that records a value mid-process. */
