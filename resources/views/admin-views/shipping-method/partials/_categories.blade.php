@@ -6,16 +6,16 @@
             @if ($item->category)
                 <li class="k-arcade__one" data-k-line>
                     <img class="k-arcade__arch" src="{{ getStorageImages(path: $item->category->icon_full_url, type: 'backend-category') }}" alt="" width="180" height="150" loading="lazy">
-                    <label class="k-arcade__name" for="category-cost-{{ $item->id }}" dir="auto">{{ $item->category->name }}</label>
+                    <label class="k-arcade__name" for="category-cost-{{ $item->id }}" dir="auto">{{ $item->category->default_name }}</label>
                     <input type="hidden" name="ids[]" value="{{ $item->id }}">
                     <input type="hidden" name="category_ids[]" value="{{ $item->category->id }}">
                     <span class="k-unit">
-                        <input type="number" class="form-control" id="category-cost-{{ $item->id }}" data-k-name="{{ $item->category->name }}"
+                        <input type="number" class="form-control" id="category-cost-{{ $item->id }}" data-k-name="{{ $item->category->default_name }}"
                                min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="cost[]" placeholder="0"
                                value="{{ usdToDefaultCurrency(amount: $item->cost) }}">
                         <span class="k-unit__of" aria-hidden="true">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>
                     </span>
-                    <label class="k-arcade__each"><input class="form-check-input" type="checkbox" name="multiplyQTY[]" value="{{ $item->id }}" data-k-name="{{ $item->category->name }}"
+                    <label class="k-arcade__each"><input class="form-check-input" type="checkbox" name="multiplyQTY[]" value="{{ $item->id }}" data-k-name="{{ $item->category->default_name }}"
                         {{ $item->multiply_qty == 1 ? 'checked' : '' }}> {{ translate('for_every_piece') }}</label>
                 </li>
             @endif

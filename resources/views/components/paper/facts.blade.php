@@ -1,5 +1,5 @@
 @props(['facts'])
-@php($start = (session('direction') ?? 'ltr') === 'rtl' ? 'right' : 'left')
+@php($start = isReadFromTheRight() ? 'right' : 'left')
 <table class="paper-facts" width="100%">
     @foreach (array_chunk($facts, 2, true) as $pair)
         <tr>

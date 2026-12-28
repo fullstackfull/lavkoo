@@ -600,7 +600,7 @@ class StorefrontOrderHistoryTest extends ApiAddressTestCase
         $page = $this->websiteHistoryOf($customer);
 
         $page->assertDontSee('id="orderMarketFilter"', escape: false);
-        $page->assertDontSee('title-semidark fs-12 text-uppercase', escape: false);
+        $page->assertDontSee('lk-order__market', escape: false);
         $page->assertSee($this->orderNumberOf($orders['SA']), escape: false);
         $page->assertSee($this->orderNumberOf($orders['KW']), escape: false);
     }

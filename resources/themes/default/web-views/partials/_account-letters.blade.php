@@ -20,7 +20,7 @@
         @if (!$letter['isMine'])<img class="lk-letter__face" src="{{ $letter['face'] }}" alt="" width="40" height="40" loading="lazy">@endif
         <div class="lk-letter__body">
             @foreach ($papers as $file)
-                @php $size = FileManagerLogic::getFileSize($file['path'] ?? null); @endphp
+                @php $size = empty($file['path']) ? 'Unknown Size' : FileManagerLogic::getFileSize($file['path']); @endphp
                 <a class="lk-paper" href="{{ $file['path'] ?? '' }}" download target="_blank">
                     <x-lk.icon name="file" />
                     <span><bdi>{{ $file['key'] }}</bdi>@if ($size !== 'Unknown Size')<small><bdi>{{ $size }}</bdi></small>@endif</span>

@@ -2,7 +2,7 @@
 @props(['figures', 'says' => null])
 @php
     $figures = array_map(static fn (int|string $name, mixed $figure): array => is_array($figure) ? $figure : [$name, $figure], array_keys($figures), $figures);
-    $start = (session('direction') ?? 'ltr') === 'rtl' ? 'right' : 'left';
+    $start = isReadFromTheRight() ? 'right' : 'left';
     $across = min(3, max(1, count($figures)));
 @endphp
 <table class="paper-answer" width="100%">

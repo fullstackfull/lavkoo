@@ -241,7 +241,7 @@ class StorefrontOrderPagesTest extends StorefrontTestCase
 
         $html = $this->renderInvoice($this->makeOrderKeeping($this->legacyCopy()), $this->shopIdentity());
 
-        $this->assertSame(1, preg_match('/<span class="fw-semibold">VAT<\/span>\s*:\s*300000000000003/', $html), 'the line the invoice always had');
+        $this->assertSame(1, preg_match('/<span class="deed-quiet">VAT<\/span>\s*<span dir="ltr">300000000000003</', $html), 'the line the invoice always had');
         $this->assertStringNotContainsString('Lavkoo Kuwait Trading Co.', $html);
     }
 
