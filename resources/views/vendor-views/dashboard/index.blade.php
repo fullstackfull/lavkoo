@@ -60,14 +60,14 @@
             @endif
         </div>
 
-        @if ($doors->may('payouts.request'))
+        @if ($doors->may('payouts.request') && $whyClosed === null)
             <x-k.dialog id="balance-modal" :title="translate('draw_your_balance')">
                 <form action="{{ route('vendor.dashboard.withdraw-request') }}" method="post" class="k-draw">
                     @csrf
                     @include("vendor-views.withdraw._withdraw-request-form")
                     <footer class="k-draw__end">
+                        <button type="button" class="k-btn k-btn--secondary" data-dismiss="modal">{{ translate('close') }}</button>
                         <button type="submit" class="k-btn k-btn--primary">{{ translate('Send_Request') }}</button>
-                        <button type="button" class="k-btn" data-dismiss="modal">{{ translate('close') }}</button>
                     </footer>
                 </form>
             </x-k.dialog>

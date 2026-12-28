@@ -17,7 +17,7 @@
             @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $available + min(0, $held['reserved']), 'held' => $held['pending'], 'away' => abs($held['reserved'])])
             <div class="k-purse__said">
                 <h2>{{ translate('vendor_Wallet') }} ({{ $code }})</h2>
-                <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, $held['withdrawable']) }}</b> <span>{{ $held['withdrawable'] < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
+                <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, abs($held['withdrawable'])) }}</b> <span>{{ $held['withdrawable'] < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
                 <dl>
                     <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending']) }}</dd></div>
                     <div class="is-free"><dt>{{ translate('the_return_period_is_over') }}</dt><dd class="k-num">{{ accountMoney($code, $available) }}</dd></div>
@@ -45,7 +45,12 @@
     @endif
     <footer class="k-purse__end">
         @if (app(\App\Services\Marketplace\OpenDoors::class)->may('payouts.request'))
-            <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#balance-modal">{{ translate('draw_your_balance') }}</button>
+            @if ($whyClosed === null)
+                <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#balance-modal">{{ translate('draw_your_balance') }}</button>
+            @else
+                {{-- An account of several balances is asked balance by balance on the page of the payouts; the window here would only be refused. --}}
+                <a class="k-btn k-btn--{{ collect($account)->contains(static fn (array $held): bool => $held['withdrawable'] > 0) ? 'primary' : 'secondary' }}" href="{{ route('vendor.business-settings.payouts.index') }}">{{ translate('payouts') }}</a>
+            @endif
         @endif
         @unless ($isOneCurrency)
             <details class="k-purse__old">

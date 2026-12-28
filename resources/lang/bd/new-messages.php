@@ -2647,7 +2647,7 @@ return [
 	'_products_under_this_brand' => ' এই ব্র্যান্ডের অধীনে পণ্য',
 	'_button_and_turn_the_status_switch_off.' => ' বোতাম এবং স্ট্যাটাস সুইচ বন্ধ করুন।',
 	'Contact' => 'যোগাযোগ',
-	'Total_Product_Sale' => 'মোট পণ্য বিক্রয়',
+	'Total_Product_Sale' => 'বিক্রি হওয়া পণ্য',
 	'_it_will_be_permanently_removed_and_wont_be_visible_to_customers' => ' এটি স্থায়ীভাবে সরানো হবে এবং গ্রাহকদের কাছে দৃশ্যমান হবে না',
 	'Turn_On_' => 'চালু করুন ',
 	'Turn_Off_' => 'বন্ধ করুন ',

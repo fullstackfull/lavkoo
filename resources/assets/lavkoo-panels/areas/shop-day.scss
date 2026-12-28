@@ -118,6 +118,8 @@
 
 // ---- the orders of the shop: what has to leave today hangs on a rail, and the road and the list stand under it
 .k-shop-orders { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; > .k-page-head { margin-bottom: 0; } .k-journey { margin: 0; } .k-goods img { width: 42px; height: 42px; } .k-goods img + img { margin-inline-start: -24px; } .k-cell--grows { width: 30%; } .has-left { opacity: .5; } }
+// Where the list is narrow the name of the customer keeps its room, and what stands beside it moves closer together.
+@container k-rows (min-width: 600px) and (max-width: 1020px) { .k-shop-orders .k-table--folds { .k-cell--grows { min-width: 100px; strong { white-space: normal; } } :is(th, td) { padding-inline: 6px; } .k-cell--key > .k-row { flex-wrap: wrap; max-width: 92px; gap: 0 6px; } .k-goods img:nth-child(3) { display: none; } .k-table__actions { gap: 0; } .k-next { padding-inline: 14px; } } }
 @container k-rows (max-width: 599px) { .k-shop-orders .k-table-wrap .k-sort-by--folded { margin-bottom: 4px; }
   .k-shop-orders .k-table.k-table--folds.k-table--card tbody tr { grid-template: "key pay" auto "who sum" auto "goods state" auto "do do" auto / minmax(0, 1fr) auto; gap: 6px 14px; padding-inline: 4px; }
   .k-shop-orders .k-table.k-table--folds.k-table--card tbody { .k-table__num { grid-area: sum; justify-self: end; } .k-cell--do:has(.k-next) { grid-area: do; display: block; .k-table__actions { margin: 6px 0 0; > :not(.k-next) { display: none; } .k-next { width: 100%; min-height: 46px; border-radius: 23px; } } } } }

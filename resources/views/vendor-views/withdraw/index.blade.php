@@ -10,6 +10,10 @@
         $askedFor = abs((float) ($vendorWallet?->pending_withdraw ?? 0));
         // The name of these three figures says already that several currencies are added in them.
         $added = static fn (string|int|float|null $amount): string => trim(\Illuminate\Support\Str::before($walletMoney->written(amount: $amount), '('));
+        /* Whether any of the balances holds something that could be asked for today. */
+        $holds = collect($account);
+        $canAskToday = $holds->contains(static fn (array $held): bool => $held['withdrawable'] > 0);
+        $isInASettlement = $holds->contains(static fn (array $held): bool => \App\Services\Marketplace\VendorLedger::rowsOf(held: $held)['settling'] > 0);
         $firstCard = $vendorWithdrawMethods->firstWhere('is_default', 1) ?? $vendorWithdrawMethods->first();
     @endphp
     <x-k.area name="shop-day" />
@@ -49,7 +53,10 @@
                     @endif
                 </a>
                 <div class="k-mine__ask">
-                    @if ($whyClosed !== null)
+                    @if ($whyClosed !== null && $account && !$canAskToday)
+                        <p>{{ $isInASettlement ? translate('your_earnings_are_in_a_settlement_that_the_administration_is_preparing_and_reach_you_with_it') : translate('there_is_nothing_to_ask_for_today_your_earnings_open_when_the_return_period_of_each_order_ends') }}</p>
+                        <x-k.button :href="route('vendor.business-settings.payouts.index')" size="lg">{{ translate('payouts') }}</x-k.button>
+                    @elseif ($whyClosed !== null)
                         <p>{{ $whyClosed }}</p>
                         <x-k.button :href="route('vendor.business-settings.payouts.index')" variant="primary" size="lg">{{ translate('ask_for_your_money') }}</x-k.button>
                     @elseif ($mine <= 0)

@@ -180,7 +180,7 @@
                                 @include('vendor-views.dashboard.partials._jar', ['key' => $code, 'free' => $rows['available'] + min(0, $held['reserved']), 'held' => $held['pending'], 'away' => abs($held['reserved'])])
                                 <div class="k-purse__said">
                                     <h2>{{ translate('vendor_Wallet') }} ({{ $code }})</h2>
-                                    <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, $held['withdrawable']) }}</b> <span>{{ $held['withdrawable'] < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
+                                    <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, abs($held['withdrawable'])) }}</b> <span>{{ $held['withdrawable'] < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
                                     <dl>
                                         <div class="is-free"><dt>{{ translate('the_return_period_is_over') }}</dt><dd class="k-num">{{ accountMoney($code, $rows['available']) }}</dd></div>
                                         @if ($rows['settling'] > 0)

@@ -7,7 +7,7 @@
         <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
         <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="offcanvasRestockFilterLabel">
             <div class="offcanvas-header">
-                <h3 id="offcanvasRestockFilterLabel">{{ translate('Filter') }}</h3>
+                <h3 id="offcanvasRestockFilterLabel">{{ translate('which_products_do_you_want') }}</h3>
                 <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
             </div>
             <div class="offcanvas-body">
@@ -31,8 +31,8 @@
                 </section>
             </div>
             <div class="offcanvas-footer k-asks__foot">
-                <a class="k-btn k-btn--secondary" href="{{ url()->current() }}">{{ translate('Clear_Filter') }}</a>
-                <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
+                <a class="k-btn k-btn--secondary" href="{{ url()->current() }}">{{ translate('clear_all') }}</a>
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('show_them') }}</button>
             </div>
         </div>
     </div>

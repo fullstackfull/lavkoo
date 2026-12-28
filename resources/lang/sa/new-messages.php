@@ -5598,7 +5598,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'Too_Many_Requests' => 'طلبات كثيرة جدًا',
 	'Total_Earning' => 'إجمالي الربح',
 	'Total_Item_Price' => 'إجمالي المنتجات',
-	'Total_Product_Sale' => 'إجمالي مبيعات المنتج',
+	'Total_Product_Sale' => 'القطع المبيعة',
 	'Total_Shipping' => 'إجمالي الشحن',
 	'Total_number_of_auctions_you_have_created_within_the_selected_date_range' => 'إجمالي عدد المزادات التي قمت بإنشائها خلال النطاق الزمني المحدد',
 	'Track' => 'تتبّع',

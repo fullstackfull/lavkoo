@@ -160,6 +160,7 @@ class DashboardController extends BaseController
             'account' => $walletMoney->addsSeveralCurrencies() ? $this->ledger->account(sellerId: $vendorId) : [],
             'withdrawRequests' => $withdrawRequests,
             'vendorWithdrawMethods' => $vendorWithdrawMethods,
+            'whyClosed' => app(\App\Services\Marketplace\PayoutService::class)->whyTheOldWithdrawalIsClosed(sellerId: $vendorId),
 
             'dashboardData' => $dashboardData,
             'earnings' => $this->earningsInEachCurrency(walletMoney: $walletMoney, from: $from, to: $to, range: $range, type: 'month'),
