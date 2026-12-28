@@ -128,11 +128,11 @@
 @keyframes k-fades { from { opacity: 0; } }
 .k-gates__part { min-height: 1.6em; margin: 0; font-size: 14px; color: var(--p-muted); b { font-weight: 600; color: var(--p-text); } }
 .k-gates .is-money { grid-template-rows: none; align-content: center; justify-items: start; gap: 10px; padding-inline-start: 26px; b { display: block; font-size: 24px; font-weight: 350; letter-spacing: -.035em; line-height: 1.35; color: var(--p-text); } span { font-size: 14px; color: var(--p-muted); } > .k-gates__coin { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: var(--p-lamp); color: var(--p-lamp-ink); box-shadow: var(--p-lamp-glow); } }
-.k-gates .is-money > div:has(> b:nth-child(4)) { columns: 2; column-gap: 18px; column-width: 96px; b { font-size: 15px; font-weight: 500; letter-spacing: 0; } }
-.k-gates__note { margin: 0 0 24px; }
+.k-gates .is-money > div:has(> b:nth-child(4)) { columns: 2; column-gap: 18px; column-width: 96px; b { font-size: 15px; font-weight: 500; letter-spacing: 0; } > span { display: block; column-span: all; } }
+.k-note.k-gates__note { margin: 12px 0 26px; }
 .k-visits-none { padding-block: 34px; }
 .k-looked-at__bar { display: block; width: calc(var(--k-share) * 1%); min-width: 6px; height: 7px; margin-top: 8px; border-radius: 5px; background: linear-gradient(to right, var(--p-sand) calc(var(--k-part) * 1%), color-mix(in srgb, var(--p-em) 70%, transparent) 0); [dir="rtl"] & { background: linear-gradient(to left, var(--p-sand) calc(var(--k-part) * 1%), color-mix(in srgb, var(--p-em) 70%, transparent) 0); } }
-.k-looked-at { padding: 20px 20px 10px; > .k-table { margin-top: 10px; } .k-cell--place { width: 48%; } }
+.k-looked-at { padding: 20px 20px 10px; .k-table-wrap { margin-top: 10px; } .k-cell--place { width: 48%; } }
 
 // ---- the tax of the shop: out of a hundred stones, the lit ones are tax
 .k-tax-of-shop__ask { align-items: end; > label { display: grid; gap: 4px; margin: 0; flex: 0 1 270px; > span { font-size: 13px; font-weight: 500; color: var(--p-muted); } } }
@@ -155,6 +155,8 @@
   .k-gates .is-money { padding: 14px 0 0; justify-items: start; > .k-gates__coin { justify-self: center; width: 54px; height: 54px; } }
 }
 @media (max-width: 767px) {
+  .k-gates .is-money > div:has(> b:nth-child(4)) { column-gap: 10px; b { font-size: 14px; } }
+  .k-looked-at { padding: 18px 14px 6px; } .k-table.k-lines-table tbody tr:not(:has(> .k-cell--pick)) .k-cell--place:has(.k-looked-at__bar) { grid-column: 1 / -1; display: block; text-align: start; padding-block-end: 6px !important; &::before { display: none; } }
   .k-sold { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .k-table.k-race.k-race tbody .k-race__run { grid-column: 1 / -1; display: block; padding-block-end: 6px !important; &::before { display: none; } > a { width: 100%; } } .k-race__track { --k-at: calc(var(--k-share) * 1% * .74); }
   .k-shelf-counts { justify-content: space-between; gap: 10px; width: 100%; li { grid-template-columns: auto; justify-items: center; text-align: center; row-gap: 4px; } .k-vial { grid-row: auto; } b { font-size: 30px; } span { font-size: 12.5px; } }

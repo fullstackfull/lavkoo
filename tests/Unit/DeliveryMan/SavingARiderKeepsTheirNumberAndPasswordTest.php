@@ -11,7 +11,9 @@ use Tests\TestCase;
 /** A rider opened in a panel and saved with nothing changed signs in as before: with the same number and the same password. */
 class SavingARiderKeepsTheirNumberAndPasswordTest extends TestCase
 {
-    private const EDIT_SCREENS = ['admin-views/delivery-man/partials/_sheet', 'vendor-views/delivery-man/update-view'];
+    /** One sheet, which the platform and the shop both open. */
+    private const THE_SHEET = 'admin-views/delivery-man/partials/_sheet';
+    private const EDIT_SCREENS = ['admin-views/delivery-man/edit', 'vendor-views/delivery-man/update-view'];
 
     public function test_a_password_left_empty_is_not_written(): void
     {
@@ -33,10 +35,16 @@ class SavingARiderKeepsTheirNumberAndPasswordTest extends TestCase
     public function test_both_panels_show_the_number_through_that_one_place(): void
     {
         foreach (self::EDIT_SCREENS as $screen) {
+            $this->assertStringContainsString("@include('" . str_replace('/', '.', self::THE_SHEET) . "'", file_get_contents(resource_path("views/{$screen}.blade.php")), $screen);
+        }
+
+        foreach ([self::THE_SHEET, ...self::EDIT_SCREENS] as $screen) {
             $written = file_get_contents(resource_path("views/{$screen}.blade.php"));
-            $this->assertStringContainsString("countryCodeWithItsPlus(\$deliveryMan['country_code']) . \$deliveryMan['phone']", $written);
             $this->assertDoesNotMatchRegularExpression('/name="(confirm_)?password"[^>]*\srequired(?!-)/', $written);
         }
+
+        $sheet = file_get_contents(resource_path('views/' . self::THE_SHEET . '.blade.php'));
+        $this->assertStringContainsString("countryCodeWithItsPlus(\$deliveryMan['country_code']) . \$deliveryMan['phone']", $sheet);
     }
 
     /** @param array<string, string|null> $told */

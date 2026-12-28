@@ -38,6 +38,10 @@ class AnalyticsController extends BaseController
      */
     private function goodsOf(array $rows, int $vendorId): Collection
     {
+        if ($rows === []) {
+            return collect();
+        }
+
         return Product::query()->whereIn('id', array_map(static fn (object $row): int => (int) $row->entity_id, $rows))
             ->where(['added_by' => 'seller', 'user_id' => $vendorId])
             ->get()->keyBy('id');

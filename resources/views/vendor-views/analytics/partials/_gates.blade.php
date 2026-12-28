@@ -29,7 +29,7 @@
         @endforeach
         <li class="is-money">
             <span class="k-gates__coin" aria-hidden="true"><x-k.icon name="wallet" :size="30" /></span>
-            <div>@foreach ($data['earned'] ?: ['' => []] as $code => $earned)<b>{{ amountOfEach([$code => $earned], 'revenue') }}</b>@endforeach<span>{{ translate('revenue') }}</span></div>
+            <div>@foreach ($data['earned'] ?: ['' => []] as $code => $earned)<b>{{ $code === '' ? amountOfEach([$code => $earned], 'revenue') : amountWithCode($earned['revenue'], $code) }}</b>@endforeach<span>{{ translate('revenue') }}</span></div>
         </li>
     </ol>
 </section>
