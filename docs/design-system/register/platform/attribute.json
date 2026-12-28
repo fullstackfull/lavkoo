@@ -8,8 +8,9 @@
             "admin.attribute.update"
         ],
         "fields": 1,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The name in every language side by side, with the products it is chosen on and its test strips beside it."
     },
     "resources/views/admin-views/attribute/option-values.blade.php": {
         "name": "Option values",
@@ -21,22 +22,27 @@
             "admin.attribute.option-values.status",
             "admin.attribute.option-values.store"
         ],
-        "tables": 1,
-        "fields": 4,
-        "old look": 3,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The values stand as test strips in one holder for each market; a new strip is drawn while its value, label and place are typed."
     },
     "resources/views/admin-views/attribute/view.blade.php": {
         "name": "Attribute",
         "kind": "page",
         "address": "/admin/attribute/view",
         "seen by": "the head office",
-        "forms": [
-            "admin.attribute.store"
+        "windows": [
+            "k-leaving"
         ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 9,
-        "state": "waits"
+        "forms": [
+            "admin.attribute.delete",
+            "admin.attribute.store",
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One line at the head names a new attribute or changes one in place; below it each attribute stands with its values as paper test strips."
     }
 }

@@ -19,8 +19,9 @@
             "admin.integrations.chatwoot.save"
         ],
         "fields": 5,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of a message from the shop to the customer's phone stands beside the form and lights a station for every thing that is filled; the plate above names what is still missing. No address of the panel opens it: seen through a route made for the look."
     },
     "resources/views/admin-views/integrations/manual-message.blade.php": {
         "name": "Manual Message",
@@ -45,12 +46,13 @@
             "zender"
         ],
         "forms": [
-            "#zender-test-form",
-            "admin.zender.settings.update"
+            "admin.zender.settings.update",
+            "admin.zender.test"
         ],
         "fields": 13,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The code arrives on the phone as a text message or in WhatsApp while its words are written; the plate above says what is missing before Zender can send, and only the fields of the chosen way are open."
     },
     "resources/views/admin-views/integrations/templates.blade.php": {
         "name": "WhatsApp Template Automations",
@@ -59,7 +61,8 @@
             "admin.integrations.templates.save"
         ],
         "fields": 5,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every approved message is a line that opens: what starts it, who gets it, what fills its gaps, and the bubble that takes the chosen words at once. No address of the panel opens it: seen through a route made for the look."
     }
 }

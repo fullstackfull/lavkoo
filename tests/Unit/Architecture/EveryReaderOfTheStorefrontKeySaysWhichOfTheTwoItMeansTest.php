@@ -54,6 +54,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Console/Commands/WalletProveMarketAccountsCommand.php' => 'a customer has one account in a country, and it is the country\'s accounts that are proven',
         'app/Enums/Wallet/MarketBalanceKind.php' => 'names the column a ledger row is read by when the balance of a country is added up',
         'app/Http/Controllers/Admin/Customer/CustomerWalletController.php' => 'the balance a credit is answered with is the wallet of the country',
+        'app/Http/Controllers/Admin/OperationalCosts/RuleInWords.php' => 'a price of a contract holds for the countries the goods go to',
         'app/Http/Controllers/Admin/Shipping/CrossBorderPairController.php' => 'the pairs an operator opens are pairs of countries',
         'app/Http/Controllers/Admin/Shipping/CrossBorderRouteRateController.php' => 'a route is priced from a country to a country',
         'app/Http/Controllers/Admin/Shipping/ProductDestinationPermissionController.php' => 'a product is permitted in a destination country',

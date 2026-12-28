@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\AdminRepositoryInterface;
 use App\Models\Admin;
+use App\Services\Staff\StaffByMarket;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -90,6 +91,7 @@ class AdminRepository implements AdminRepositoryInterface
             ->when($filters['admin_role_id'] && $filters['admin_role_id'] != 'all', function($query)use ($filters){
                 $query->where('admin_role_id', $filters['admin_role_id']);
             })
+            ->when($filters['market'] ?? null, fn ($query, $market) => $query->whereIn('id', app(StaffByMarket::class)->idsOf(market: $market)))
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(array_key_first($orderBy),array_values($orderBy)[0]);
             });

@@ -45,6 +45,36 @@ final class TemplateWords
         };
     }
 
+    public static function ofTheState(?string $state): string
+    {
+        return match (strtoupper((string) $state)) {
+            'APPROVED' => translate('approved_by_whatsapp'),
+            'PENDING' => translate('waiting_for_whatsapp'),
+            'REJECTED' => translate('refused_by_whatsapp'),
+            'PAUSED' => translate('paused_by_whatsapp'),
+            default => (string) $state,
+        };
+    }
+
+    public static function ofTheKind(string $kind): string
+    {
+        return match (strtoupper($kind)) {
+            'MARKETING' => translate('a_marketing_letter'),
+            'UTILITY' => translate('a_letter_about_an_order'),
+            'AUTHENTICATION' => translate('a_letter_with_a_code'),
+            default => $kind,
+        };
+    }
+
+    public static function ofTheGaps(string $format): string
+    {
+        return match (strtoupper($format)) {
+            'POSITIONAL' => translate('by_number'),
+            'NAMED' => translate('by_name'),
+            default => $format,
+        };
+    }
+
     /** The provider names a language "ar" or "en_US". */
     public static function ofTheLanguage(string $language): string
     {

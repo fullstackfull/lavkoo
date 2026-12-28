@@ -14,10 +14,10 @@
             "admin.custom-role.store",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 11,
-        "old look": 14,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A corridor: every role is a row of fourteen doors, lit where it opens them, with how many people have it; below, a new role is written by opening doors."
     },
     "resources/views/admin-views/custom-role/edit.blade.php": {
         "name": "Edit Role",
@@ -30,8 +30,9 @@
         "forms": [
             "admin.custom-role.update"
         ],
-        "fields": 9,
-        "old look": 8,
-        "state": "waits"
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The doors of one role to open and shut, the heavier rights by name with everything, only look or nothing per room, and a plate that follows every tick."
     }
 }

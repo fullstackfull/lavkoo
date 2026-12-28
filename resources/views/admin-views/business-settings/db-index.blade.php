@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('clean_database'))
+@section('title', translate('empty_the_database'))
 
 @section('content')
     @php $shelves = \App\Services\Database\ShelvesOfTheDatabase::of(tables: $tables, rows: $rows); @endphp

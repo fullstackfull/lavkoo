@@ -1,7 +1,7 @@
 @use('App\Services\Seo\WordsOfAPattern')
 @extends('layouts.admin.app')
 
-@section('title', translate('SEO_Templates'))
+@section('title', translate('patterns_for_the_words_of_the_search'))
 
 @php
     $wordNames = WordsOfAPattern::inWords();
@@ -32,7 +32,7 @@
                                     @endforeach
                                 </select>
                             </x-k.field>
-                            <x-k.field :label="translate('language')" for="language_code" required>
+                            <x-k.field :label="translate('Language')" for="language_code" required>
                                 <select name="language_code" id="language_code" class="form-select" required>
                                     @foreach ($languages as $lang)
                                         @php $code = is_array($lang) ? ($lang['code'] ?? '') : $lang; @endphp
@@ -67,7 +67,7 @@
                 </div>
                 <x-slot:side>
                     <section class="k-pane k-search-sheet k-search-sheet--one">
-                        <p class="k-search-sheet__asked" aria-hidden="true"><x-k.icon name="search" :size="18" /><span>{{ translate('search_result_preview') }}</span></p>
+                        <p class="k-search-sheet__asked"><x-k.icon name="search" :size="18" /><span>{{ translate('search_result_preview') }}</span></p>
                         @include('admin-views.seo-settings.partials._in-search', [
                             'title' => translate('your_title_will_stand_here'),
                             'text' => translate('your_description_will_stand_here'),

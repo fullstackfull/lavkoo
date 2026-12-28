@@ -1,104 +1,66 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('option_values'))
+@php $name = $attribute->translations->firstWhere('key', 'name')?->value ?: $attribute['name']; @endphp
+@section('title', translate('option_values') . ': ' . $name)
 
 @section('content')
+    @php use App\Services\Storefront\StorefrontChoice; @endphp
+    <x-k.area name="catalogue" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex gap-2 align-items-center">
-                {{ translate('option_values') }} &mdash; {{ $attribute->name }}
-            </h1>
-            <p class="mb-0 fs-12">
-                {{ translate('values_recorded_here_are_offered_on_the_product_forms_beside_the_field_a_value_that_is_not_on_the_list_can_still_be_typed') }}
-            </p>
-        </div>
+        <x-k.page-header :title="translate('option_values') . ': ' . $name" :back="route('admin.attribute.view')" :backLabel="translate('product_Attribute_Setup')" />
+        <p class="k-cut__why">{{ translate('values_recorded_here_are_offered_on_the_product_forms_beside_the_field_a_value_that_is_not_on_the_list_can_still_be_typed') }}</p>
 
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card">
-                    <div class="card-body">
-                        <form action="{{ route('admin.attribute.option-values.store', ['attribute' => $attribute->id]) }}" method="post">
-                            @csrf
-                            <div class="form-group">
-                                <label class="form-label" for="value">{{ translate('value') }}</label>
-                                <input type="text" class="form-control" id="value" name="value" maxlength="191" required
-                                       placeholder="{{ translate('what_is_written_onto_the_product') }}">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="label">{{ translate('label') }}</label>
-                                <input type="text" class="form-control" id="label" name="label" maxlength="191"
-                                       placeholder="{{ translate('what_the_screen_shows_optional') }}">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="market">{{ translate('market') }}</label>
-                                <select class="form-control" id="market" name="market">
-                                    <option value="">{{ translate('every_market') }}</option>
-                                    @foreach($markets as $code => $name)
-                                        <option value="{{ $code }}">{{ $name }} ({{ $code }})</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label" for="sort_order">{{ translate('order') }}</label>
-                                <input type="number" class="form-control" id="sort_order" name="sort_order" min="0" max="65535" value="0">
-                            </div>
-                            <button type="submit" class="btn btn--primary w-100">{{ translate('add') }}</button>
-                        </form>
-                    </div>
-                </div>
+        <form action="{{ route('admin.attribute.option-values.store', ['attribute' => $attribute->id]) }}" method="post" class="k-pane k-cut" data-k-asks-first data-k-bench>
+            @csrf
+            <div class="k-blotter k-blotter--new" aria-hidden="true"><span class="k-num" data-k-mirror="sort_order" data-k-empty="0"></span><strong data-k-mirror="value" data-k-empty="{{ translate('the_value') }}" dir="auto"></strong><small data-k-mirror="label" dir="auto"></small></div>
+            <div class="k-cut__fields">
+                <x-k.field :label="translate('the_value')" for="value" required :hint="translate('what_is_written_onto_the_product')">
+                    <input type="text" class="form-control" id="value" name="value" maxlength="191" required dir="auto" autocomplete="off" value="{{ old('value') }}" data-required-msg="{{ translate('write_the_value') }}">
+                </x-k.field>
+                <x-k.field :label="translate('how_it_is_shown')" for="label" :hint="translate('what_the_screen_shows_optional')">
+                    <input type="text" class="form-control" id="label" name="label" maxlength="191" dir="auto" autocomplete="off" value="{{ old('label') }}">
+                </x-k.field>
+                <x-k.field class="k-cut__order" :label="translate('place_in_the_row')" for="sort_order">
+                    <input type="number" class="form-control" id="sort_order" name="sort_order" min="0" max="65535" value="{{ old('sort_order', 0) }}">
+                </x-k.field>
+                <x-k.field class="k-cut__market" :label="translate('market')" for="market">
+                    <x-k.choose for="market" look="words" class="k-cut__markets" :label="translate('market')">
+                        <x-k.choice value="">{{ translate('every_market') }}</x-k.choice>
+                        @foreach ($markets as $code => $nameOfTheMarket)<x-k.choice :value="$code"><x-k.flag :market="$code" :size="18" /> {{ StorefrontChoice::nameOf(country: $code) }}</x-k.choice> @endforeach
+                    </x-k.choose>
+                    <select class="form-control" id="market" name="market">
+                        <option value="">{{ translate('every_market') }}</option>
+                        @foreach ($markets as $code => $nameOfTheMarket)
+                            <option value="{{ $code }}" {{ old('market') === $code ? 'selected' : '' }}>{{ StorefrontChoice::nameOf(country: $code) }}</option>
+                        @endforeach
+                    </select>
+                </x-k.field>
+                <button type="submit" class="btn btn-primary">{{ translate('add_the_value') }}</button>
             </div>
+        </form>
 
-            <div class="k-desk__list">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table align-middle">
-                                <thead>
-                                <tr>
-                                    <th>{{ translate('value') }}</th>
-                                    <th>{{ translate('label') }}</th>
-                                    <th>{{ translate('market') }}</th>
-                                    <th>{{ translate('order') }}</th>
-                                    <th>{{ translate('status') }}</th>
-                                    <th class="text-end">{{ translate('action') }}</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                @forelse($values as $value)
-                                    <tr>
-                                        <td>{{ $value->value }}</td>
-                                        <td>{{ $value->label ?? '-' }}</td>
-                                        <td>{{ $value->market !== "" ? $value->market : translate("every_market") }}</td>
-                                        <td>{{ $value->sort_order }}</td>
-                                        <td>
-                                            <form action="{{ route('admin.attribute.option-values.status', ['attribute' => $attribute->id, 'value' => $value->id]) }}" method="post">
-                                                @csrf
-                                                <input type="hidden" name="status" value="{{ $value->is_active ? 0 : 1 }}">
-                                                <button type="submit" class="btn btn-sm {{ $value->is_active ? 'btn-outline-success' : 'btn-outline-secondary' }}">
-                                                    {{ $value->is_active ? translate('active') : translate('inactive') }}
-                                                </button>
-                                            </form>
-                                        </td>
-                                        <td class="text-end">
-                                            <form action="{{ route('admin.attribute.option-values.delete', ['attribute' => $attribute->id, 'value' => $value->id]) }}" method="post">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">{{ translate('remove') }}</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" class="text-center">
-                                            {{ translate('no_value_is_recorded_yet_so_the_product_forms_show_the_field_they_always_showed') }}
-                                        </td>
-                                    </tr>
-                                @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @forelse ($values->groupBy('market') as $market => $ofOneMarket)
+            <section class="k-pane k-holder">
+                <h2>@if ($market !== '')<x-k.flag :market="$market" :size="24" />@endif <span>{{ $market === '' ? translate('every_market') : StorefrontChoice::nameOf(country: $market) }}</span> <b class="k-num">{{ $ofOneMarket->count() }}</b></h2>
+                <ul>
+                    @foreach ($ofOneMarket as $value)
+                        <li>
+                            <div class="k-blotter {{ $value->is_active ? '' : 'is-matt' }}"><span class="k-num" data-k-tip="{{ translate('place_in_the_row') }}">{{ $value->sort_order }}</span><strong dir="auto">{{ $value->value }}</strong>@if ($value->label && $value->label !== $value->value)<small dir="auto">{{ $value->label }}</small>@endif</div>
+                            <div class="k-holder__ways">
+                                <form action="{{ route('admin.attribute.option-values.status', ['attribute' => $attribute->id, 'value' => $value->id]) }}" method="post">
+                                    @csrf
+                                    <input type="hidden" name="status" value="{{ $value->is_active ? 0 : 1 }}">
+                                    <label class="switcher"><input type="checkbox" class="switcher_input" data-k-sends {{ $value->is_active ? 'checked' : '' }} aria-label="{{ translate('offered_on_the_product_forms') }}: {{ $value->value }}"><span class="switcher_control"></span></label>
+                                </form>
+                                <button type="button" class="k-round k-round--small delete-data" data-id="option-value-{{ $value->id }}" aria-label="{{ translate('remove') }}: {{ $value->value }}" data-k-tip="{{ translate('remove') }}"><x-k.icon name="trash" :size="16" /></button>
+                                <form action="{{ route('admin.attribute.option-values.delete', ['attribute' => $attribute->id, 'value' => $value->id]) }}" method="post" id="option-value-{{ $value->id }}">@csrf</form>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @empty
+            <x-k.empty scene="bottle_empty" :title="translate('no_value_yet')" :text="translate('no_value_is_recorded_yet_so_the_product_forms_show_the_field_they_always_showed')" />
+        @endforelse
     </div>
 @endsection

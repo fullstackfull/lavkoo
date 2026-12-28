@@ -75,7 +75,8 @@ body.v2-active .k-search .k-input:focus { background-color: var(--p-lit); }
 .k-field__hint, .k-line__hint { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--p-muted); max-width: 62ch; }
 .k-field__error, body.v2-active .v2-main :is(label.error, span.error, .invalid-feedback, .input-required-message) { font-size: 13px; font-weight: 600; color: var(--p-bad); }
 // What stands beside the name of a field: a question mark, and at the end what writes into it.
-.k-field__named { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 26px; > .k-field__label { margin: 0; } > :last-child:not(.k-field__label, .k-help) { margin-inline-start: auto; } }
+// A name with a question mark or a counter beside it is no taller than a name alone: fields that share a line begin at one height.
+.k-field__named { display: flex; align-items: center; gap: 4px; min-width: 0; > :where(:not(.k-field__label)) { margin-block: -5px; } > .k-field__label { margin: 0; } > :last-child:not(.k-field__label, .k-help) { margin-inline-start: auto; } }
 [dir="rtl"] .k-field__named > .k-room:last-child { margin-inline: 0 auto; }
 .k-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-field, 230px)), 1fr)); gap: 18px 16px; align-items: start; > .is-whole { grid-column: 1 / -1; } }
 
@@ -166,7 +167,7 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-field.form-group.k-field { margin: 0; }
 .k-line__answer { min-width: 0; > .form-group { margin: 0; } }
 .k-line--whole { grid-template-columns: minmax(0, 1fr); gap: 10px; .k-line__ask { padding-top: 0; } }
-.k-line--switch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; .k-line__ask { padding-top: 0; } }
+.k-line--switch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; .k-line__ask { padding-top: 0; } .k-line__answer > .switcher { vertical-align: top; } }
 .k-line--middle { align-items: center; .k-line__ask { padding-top: 0; } }
 .k-line.has-changed .k-line__name::after, .k-field.has-changed > .k-field__label::after { content: ""; align-self: center; display: inline-block; width: 7px; height: 7px; margin-inline-start: 6px; border-radius: 50%; background: var(--p-sand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sand) 26%, transparent); }
 @container (max-width: 620px) { .k-line:not(.k-line--switch) { grid-template-columns: minmax(0, 1fr); gap: 8px; .k-line__ask { padding-top: 0; } } .k-part__beside .k-scene { display: none; } }

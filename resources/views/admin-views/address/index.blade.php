@@ -8,159 +8,123 @@
         $catalog = $report['catalog'];
         $addresses = $report['addresses'];
         $import = $report['last_import'];
-        $modeTone = ['off' => 'neutral', 'soft' => 'info', 'strict' => 'success'];
         $deliveryZoneUrl = Route::has('admin.business-settings.delivery-zone.index') ? route('admin.business-settings.delivery-zone.index') : null;
         $syncTone = ['full' => 'success', 'partial' => 'warning', 'failed' => 'danger'];
+        $isCounted = $addresses['legacy_matched'] !== null;
+        // Forty envelopes for all the saved addresses: what has any keeps one, however few they are.
+        $envelopesFor = static fn (int $rows): int => $rows === 0 ? 0 : max(1, (int) round($rows / max(1, $addresses['saudi']) * 40));
+        $waiting = $envelopesFor($isCounted ? $addresses['legacy_unmatched'] : $addresses['legacy']);
+        $sure = $envelopesFor((int) $addresses['legacy_matched']);
+        $known = max(0, 40 - $waiting - $sure);
     @endphp
+    <x-k.area name="markets" />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('address_system')" :subtitle="translate('address_system_subtitle')" />
         @include('admin-views.address.partials._tabs', ['active' => 'overview'])
 
         @if ($report['zip_restriction'] && $mode['configured'] !== 'off')
-            <div class="alert alert-warning fs-12" role="alert">
-                {{ translate('address_zip_conflict_active') }}
-                @if ($deliveryZoneUrl)<a class="alert-link" href="{{ $deliveryZoneUrl }}">{{ translate('address_open_delivery_restriction') }}</a>@endif
-            </div>
+            <x-k.word tone="warning"><p role="alert">{{ translate('address_zip_conflict_active') }}
+                @if ($deliveryZoneUrl)<a href="{{ $deliveryZoneUrl }}">{{ translate('address_open_delivery_restriction') }}</a>@endif</p></x-k.word>
         @endif
 
-        <div class="row g-3 mb-3">
-            <div class="col-lg-7">
-                <x-k.card :title="translate('address_mode')" class="h-100">
-                    <div class="d-flex flex-wrap gap-3 mb-3 fs-12">
-                        <span>{{ translate('address_mode_in_force') }}: <x-k.badge :tone="$modeTone[$mode['in_force']]">{{ translate('address_mode_' . $mode['in_force']) }}</x-k.badge></span>
-                        <span>{{ translate('address_mode_chosen') }}: <x-k.badge :tone="$modeTone[$mode['configured']]">{{ translate('address_mode_' . $mode['configured']) }}</x-k.badge></span>
-                    </div>
+        {{-- The sorting room: every saved address is an envelope, green where the shop knows its city, open where a person still has to say. --}}
+        <section class="k-sorting" aria-label="{{ translate('address_saved_saudi_addresses') }}">
+            <div class="k-sorting__all"><b class="k-stat__value k-num">{{ number_format($addresses['saudi']) }}</b><span>{{ translate('address_saudi_total') }}</span></div>
+            <div class="k-sorting__wall" aria-hidden="true">
+                @for ($envelope = 0; $envelope < 40; $envelope++)<i @class(['is-known' => $addresses['saudi'] > 0 && $envelope < $known, 'is-sure' => $envelope >= $known && $envelope < $known + $sure, 'is-waiting' => $envelope >= $known + $sure])></i>@endfor
+            </div>
+            <dl class="k-sorting__parts">
+                <div class="is-known"><dt><i aria-hidden="true"></i>{{ translate('address_unified_count') }}</dt><dd class="k-stat__value k-num">{{ number_format($addresses['unified']) }}</dd></div>
+                @if ($isCounted)
+                    <div class="is-sure"><dt><i aria-hidden="true"></i>{{ translate('address_legacy_matched_count') }}</dt><dd class="k-stat__value k-num">{{ number_format($addresses['legacy_matched']) }}</dd></div>
+                    <div class="is-waiting"><dt><i aria-hidden="true"></i>{{ translate('address_legacy_unmatched_count') }}</dt><dd class="k-stat__value k-num">{{ number_format($addresses['legacy_unmatched']) }}</dd></div>
+                @endif
+                <div><dt>{{ translate('address_needing_completion') }}</dt><dd class="k-stat__value k-num">{{ number_format($addresses['needing_completion']) }}</dd></div>
+                <div><dt>{{ translate('address_without_zip') }}</dt><dd class="k-stat__value k-num">{{ number_format($addresses['without_zip']) }}</dd></div>
+            </dl>
+            @unless ($isCounted)<p class="k-toward__note"><x-k.icon name="info" :size="17" />{{ translate('address_legacy_not_counted') }}</p>@endunless
+            <x-k.button variant="primary" :href="route('admin.address-system.legacy.index')">{{ translate('address_open_legacy_review') }}</x-k.button>
+        </section>
 
-                    @if ($mode['configured'] !== $mode['in_force'] && !$report['zip_restriction'])
-                        <div class="alert alert-warning fs-12">{{ translate('address_mode_held_off_no_cities') }}</div>
-                    @endif
-
-                    @if ($blocked !== [])
-                        <div class="alert alert-warning fs-12" role="alert">
-                            <ul class="mb-0 ps-3">
-                                @foreach ($blocked as $problem)
-                                    <li>{{ translate($problem) }}</li>
-                                @endforeach
-                            </ul>
+        <div class="k-atlas">
+            <x-k.part :title="translate('address_mode')">
+                @if ($mode['configured'] !== $mode['in_force'])
+                    <x-k.facts :items="[[translate('address_mode_in_force'), translate('address_mode_' . $mode['in_force'])], [translate('address_mode_chosen'), translate('address_mode_' . $mode['configured'])]]" />
+                @endif
+                @if ($mode['configured'] !== $mode['in_force'] && !$report['zip_restriction'])
+                    <x-k.word tone="warning"><p>{{ translate('address_mode_held_off_no_cities') }}</p></x-k.word>
+                @endif
+                @if ($blocked !== [])
+                    <x-k.word tone="warning">
+                        <div role="alert">
+                            @foreach ($blocked as $problem)<p>{{ translate($problem) }}</p>@endforeach
                             @if ($report['zip_restriction'] && $deliveryZoneUrl)
-                                <a class="alert-link d-inline-block mt-2" href="{{ $deliveryZoneUrl }}">{{ translate('address_open_delivery_restriction') }}</a>
+                                <p><a href="{{ $deliveryZoneUrl }}">{{ translate('address_open_delivery_restriction') }}</a></p>
                             @endif
                         </div>
-                    @endif
+                    </x-k.word>
+                @endif
 
-                    <form method="POST" action="{{ route('admin.address-system.mode.update') }}">@csrf
+                <form method="POST" action="{{ route('admin.address-system.mode.update') }}">@csrf
+                    <div class="k-writing">
                         @foreach ($modes as $option)
-                            <label class="d-flex gap-2 align-items-start border rounded p-2 mb-2">
-                                <input class="form-check-input mt-1" type="radio" name="mode" value="{{ $option }}"
+                            <label class="k-writing__way is-{{ $option }}">
+                                <span class="k-writing__card" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                <input class="form-check-input" type="radio" name="mode" value="{{ $option }}"
                                        @checked($mode['configured'] === $option) @disabled($option !== 'off' && $blocked !== [])>
-                                <span>
-                                    <strong>{{ translate('address_mode_' . $option) }}</strong>
-                                    <span class="d-block fs-12 text-muted">{{ translate('address_mode_' . $option . '_help') }}</span>
-                                </span>
+                                <b>{{ translate('address_mode_' . $option) }}</b>
+                                <small>{{ translate('address_mode_' . $option . '_help') }}</small>
                             </label>
                         @endforeach
-                        <button class="btn btn-primary btn-sm" type="submit">{{ translate('address_mode_save') }}</button>
-                    </form>
-                </x-k.card>
-            </div>
-
-            <div class="col-lg-5">
-                <x-k.card :title="translate('address_lists')" class="h-100">
-                    <div class="k-stats">
-                        <x-k.stat :label="translate('address_regions')" :value="number_format($catalog['regions_active'])" :caption="translate('address_switched_off_count') . ': ' . number_format($catalog['regions'] - $catalog['regions_active'])" :href="route('admin.address-system.regions.index')" />
-                        <x-k.stat :label="translate('address_cities')" :value="number_format($catalog['cities_active'])" :caption="translate('address_switched_off_count') . ': ' . number_format($catalog['cities'] - $catalog['cities_active'])" :href="route('admin.address-system.cities.index')" />
-                        <x-k.stat :label="translate('address_aliases')" :value="number_format($catalog['aliases'])" />
                     </div>
-                </x-k.card>
-            </div>
-        </div>
+                    <x-k.button type="submit" variant="primary">{{ translate('address_mode_save') }}</x-k.button>
+                </form>
+            </x-k.part>
 
-        <x-k.card :title="translate('address_saved_saudi_addresses')" class="mb-3">
-            <x-slot:actions>
-                <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.address-system.legacy.index') }}">{{ translate('address_open_legacy_review') }}</a>
-            </x-slot:actions>
-            <div class="k-stats">
-                <x-k.stat :label="translate('address_saudi_total')" :value="number_format($addresses['saudi'])" />
-                <x-k.stat :label="translate('address_unified_count')" :value="number_format($addresses['unified'])" />
-                <x-k.stat :label="translate('address_legacy_matched_count')" :value="$addresses['legacy_matched'] === null ? '—' : number_format($addresses['legacy_matched'])" />
-                <x-k.stat :label="translate('address_legacy_unmatched_count')" :value="$addresses['legacy_unmatched'] === null ? '—' : number_format($addresses['legacy_unmatched'])" />
-                <x-k.stat :label="translate('address_needing_completion')" :value="number_format($addresses['needing_completion'])" />
-                <x-k.stat :label="translate('address_without_zip')" :value="number_format($addresses['without_zip'])" />
-            </div>
-            @if ($addresses['legacy_matched'] === null)
-                <p class="fs-12 text-muted mt-2 mb-0">{{ translate('address_legacy_not_counted') }}</p>
-            @endif
-        </x-k.card>
+            <x-k.part :title="translate('address_lists')">
+                <x-slot:beside><x-k.button size="sm" icon="download" :href="route('admin.address-system.import.index')">{{ translate('import') }}</x-k.button></x-slot:beside>
+                <div class="k-shelfmarks">
+                    <a href="{{ route('admin.address-system.regions.index') }}"><x-k.icon name="arch" :size="26" /><b class="k-stat__value k-num">{{ number_format($catalog['regions_active']) }}</b><span>{{ translate('address_regions') }}</span><small>{{ translate('address_switched_off_count') }}: {{ number_format($catalog['regions'] - $catalog['regions_active']) }}</small></a>
+                    <a href="{{ route('admin.address-system.cities.index') }}"><x-k.icon name="pin" :size="26" /><b class="k-stat__value k-num">{{ number_format($catalog['cities_active']) }}</b><span>{{ translate('address_cities') }}</span><small>{{ translate('address_switched_off_count') }}: {{ number_format($catalog['cities'] - $catalog['cities_active']) }}</small></a>
+                    <span><x-k.icon name="quote" :size="26" /><b class="k-stat__value k-num">{{ number_format($catalog['aliases']) }}</b><span>{{ translate('address_aliases') }}</span></span>
+                </div>
+                @if ($import === null)
+                    <p>{{ translate('address_data_none') }}</p>
+                @else
+                    <x-k.facts>
+                        @if ($import['source'])<div><dt>{{ translate('source') }}</dt><dd><bdi dir="ltr">{{ $import['source'] }}</bdi></dd></div>@endif
+                        <div><dt>{{ translate('address_cities') }}</dt><dd class="k-num">{{ number_format($import['cities']) }}</dd></div>
+                        @if ($import['snapshot_at'])<div><dt>{{ translate('address_data_snapshot') }}</dt><dd><time datetime="{{ $import['snapshot_at']->toDateString() }}">{{ dateForItsReaders(date: $import['snapshot_at'], format: 'j F Y') }}</time></dd></div>@endif
+                        @if ($import['loaded_at'])<div><dt>{{ translate('address_data_loaded') }}</dt><dd><time datetime="{{ $import['loaded_at']->toDateString() }}">{{ dateForItsReaders(date: $import['loaded_at'], format: 'j F Y') }}</time></dd></div>@endif
+                    </x-k.facts>
+                @endif
+            </x-k.part>
 
-        <div class="row g-3">
-            <div class="col-lg-5">
-                <x-k.card :title="translate('address_data')" class="h-100">
-                    <x-slot:actions>
-                        <a class="btn btn-outline-primary btn-sm" href="{{ route('admin.address-system.import.index') }}">{{ translate('import') }}</a>
-                    </x-slot:actions>
-                    @if ($import === null)
-                        <p class="fs-12 text-muted mb-0">{{ translate('address_data_none') }}</p>
-                    @else
-                        <div class="pair-list">
-                            <div><span class="key">{{ translate('source') }}</span><span>:</span><span class="value" dir="ltr">{{ $import['source'] ?? '—' }}</span></div>
-                            <div><span class="key">{{ translate('address_cities') }}</span><span>:</span><span class="value">{{ number_format($import['cities']) }}</span></div>
-                            <div><span class="key">{{ translate('address_data_snapshot') }}</span><span>:</span><span class="value">{{ $import['snapshot_at']?->toDateString() ?? '—' }}</span></div>
-                            <div><span class="key">{{ translate('address_data_loaded') }}</span><span>:</span><span class="value">{{ $import['loaded_at']?->toDateString() ?? '—' }}</span></div>
-                        </div>
-                    @endif
-                </x-k.card>
-            </div>
-
-            <div class="col-lg-7">
-                <x-k.card :title="translate('address_provider_mappings')" :padded="false" class="h-100">
-                    @if (! $report['mappings_ready'])
-                        <p class="fs-12 text-muted p-3 mb-0">{{ translate('address_mappings_not_ready') }}</p>
-                    @elseif ($report['providers'] === [])
-                        <p class="fs-12 text-muted p-3 mb-0">{{ translate('address_no_provider_mappings') }}</p>
-                    @else
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead>
-                                <tr>
-                                    <th>{{ translate('address_provider') }}</th>
-                                    <th>{{ translate('address_mapping_approved') }}</th>
-                                    <th>{{ translate('address_mapping_pending') }}</th>
-                                    <th>{{ translate('address_mapping_rejected') }}</th>
-                                    <th>{{ translate('address_mapping_retired') }}</th>
-                                    <th>{{ translate('address_cities_without_mapping') }}</th>
-                                    <th>{{ translate('address_last_city_sync') }}</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                @foreach ($report['providers'] as $provider)
-                                    <tr>
-                                        <td>{{ $provider['label'] }}</td>
-                                        <td>{{ number_format($provider['approved']) }}</td>
-                                        <td>{{ number_format($provider['pending']) }}</td>
-                                        <td>{{ number_format($provider['rejected']) }}</td>
-                                        <td>{{ number_format($provider['retired']) }}</td>
-                                        <td>{{ number_format($provider['cities_without_approved']) }}</td>
-                                        <td>
-                                            @if ($provider['last_sync'])
-                                                <x-k.badge :tone="$syncTone[$provider['last_sync']['verdict']] ?? 'neutral'">{{ translate('address_sync_' . $provider['last_sync']['verdict']) }}</x-k.badge>
-                                                <div class="fs-10 text-muted">{{ $provider['last_sync']['at']?->diffForHumans() }}</div>
-                                            @else
-                                                —
-                                            @endif
-                                        </td>
-                                    </tr>
+            <x-k.part :title="translate('address_provider_mappings')">
+                @if (Route::has('admin.fulfillment-providers.torod.matching'))
+                    <x-slot:beside><x-k.button size="sm" icon="link" :href="route('admin.fulfillment-providers.torod.matching')">{{ translate('address_open_provider_matching') }}</x-k.button></x-slot:beside>
+                @endif
+                @if (! $report['mappings_ready'])
+                    <p>{{ translate('address_mappings_not_ready') }}</p>
+                @elseif ($report['providers'] === [])
+                    <p>{{ translate('address_no_provider_mappings') }}</p>
+                @else
+                    @foreach ($report['providers'] as $provider)
+                        <article class="k-reach">
+                            <h3 dir="auto">{{ $provider['label'] }}</h3>
+                            @if ($provider['last_sync'])
+                                <p><x-k.badge :tone="$syncTone[$provider['last_sync']['verdict']] ?? 'neutral'">{{ translate('address_sync_' . $provider['last_sync']['verdict']) }}</x-k.badge> <small>{{ translate('address_last_city_sync') }}: {{ $provider['last_sync']['at']?->diffForHumans() }}</small></p>
+                            @endif
+                            <div class="k-reach__bar" style="--k-reached: {{ round(max(0, $catalog['cities_active'] - $provider['cities_without_approved']) / max(1, $catalog['cities_active']) * 100, 1) }}%" aria-hidden="true"><i></i></div>
+                            <dl>
+                                @foreach (['approved' => 'address_mapping_approved', 'pending' => 'address_mapping_pending', 'rejected' => 'address_mapping_rejected', 'retired' => 'address_mapping_retired', 'cities_without_approved' => 'address_cities_without_mapping'] as $part => $words)
+                                    <div><dt>{{ translate($words) }}</dt><dd class="k-num">{{ number_format($provider[$part]) }}</dd></div>
                                 @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-                    @if (Route::has('admin.fulfillment-providers.torod.matching'))
-                        <x-slot:footer>
-                            <a href="{{ route('admin.fulfillment-providers.torod.matching') }}">{{ translate('address_open_provider_matching') }}</a>
-                        </x-slot:footer>
-                    @endif
-                </x-k.card>
-            </div>
+                            </dl>
+                        </article>
+                    @endforeach
+                @endif
+            </x-k.part>
         </div>
     </div>
 @endsection

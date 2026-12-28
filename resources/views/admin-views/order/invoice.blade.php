@@ -169,7 +169,7 @@
                     @foreach ($taken as $what => $amount)
                         <tr>
                             <td>{{ $what }}</td>
-                            <td class="is-end" dir="ltr">-{{ $money($amount) }}</td>
+                            <td class="is-end" dir="ltr">{{ $amount > 0 ? '-' : '' }}{{ $money($amount) }}</td>
                         </tr>
                     @endforeach
                     <tr>
@@ -179,7 +179,7 @@
                     @foreach ($takenLater as $what => $amount)
                         <tr>
                             <td>{{ $what }}</td>
-                            <td class="is-end" dir="ltr">-{{ $money($amount) }}</td>
+                            <td class="is-end" dir="ltr">{{ $amount > 0 ? '-' : '' }}{{ $money($amount) }}</td>
                         </tr>
                     @endforeach
                     <tr>

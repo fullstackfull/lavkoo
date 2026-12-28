@@ -3,9 +3,9 @@
 
     $isDefault = array_key_exists('default', $language) && $language['default'];
     $isOn = $isDefault || $language['status'] == 1;
-    $ofAll = max(1, $far['all']);
-    $told = $far['told'] / $ofAll * 100;
-    $english = $far['english'] / $ofAll * 100;
+    $asked = max(1, $far['told'] + $far['english']);
+    $told = $far['told'] / $asked * 100;
+    $english = $far['english'] / $asked * 100;
     $itsName = languageNameForItsReaders(code: $language['code'], name: $language['name']);
 @endphp
 {{-- One language: its letter in a ring that closes with every text that is told in it. --}}
@@ -28,8 +28,8 @@
         </p>
         <p class="k-tongue__share"><b class="k-num">{{ number_format($far['share'], $far['share'] < 100 ? 1 : 0) }}%</b>
             @if ($far['english'] + $far['unmet'] > 0)
-                <span>{{ translate('still_in_english') }}: <span class="k-num">{{ number_format($far['english']) }}</span></span>
-                <span>{{ translate('not_opened_yet') }}: <span class="k-num">{{ number_format($far['unmet']) }}</span></span>
+                @if ($far['english'] > 0)<span>{{ translate('still_in_english') }}: <span class="k-num">{{ number_format($far['english']) }}</span></span>@endif
+                @if ($far['unmet'] > 0)<small>{{ translate('they_join_when_their_page_is_opened') }}: <span class="k-num">{{ number_format($far['unmet']) }}</span></small>@endif
             @elseif ($language['code'] === 'en')
                 <span>{{ translate('every_other_language_is_translated_from_it') }}</span>
             @endif
