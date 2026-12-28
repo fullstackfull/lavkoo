@@ -60,7 +60,7 @@ final class TheHeadOfEveryStorefrontPageIndexesSettingsThatMayHaveNoRowTest exte
         'themes/default/web-views/partials/_robotsMetaContentData.blade.php' => 3,
     ];
 
-    /** The one page whose deal-id reads are not guarded by anything else. */
+    /** The page that shows one deal, the one its address names. */
     private const DEAL_PAGE = 'themes/default/web-views/products/flash-deals.blade.php';
 
     /** @return array<string, array{0: string}> */
@@ -322,49 +322,12 @@ final class TheHeadOfEveryStorefrontPageIndexesSettingsThatMayHaveNoRowTest exte
         }
     }
 
-    public function test_the_deal_pages_own_lines_render_rather_than_raising_when_no_deal_is_running(): void
-    {
-        foreach ($this->dealPagesLines() as $line) {
-            $rendered = Blade::render($line, ['web_config' => ['flash_deals' => null]]);
-
-            // Not `flash_deals`: the input's own name attribute is `flash_deals_id`, so the source marker has to be the variable.
-            $this->assertStringNotContainsString(
-                '$web_config',
-                $rendered,
-                'the deal page rendered its own source rather than the value, so this case proved nothing: ' . trim($rendered),
-            );
-            $this->assertStringContainsString(
-                '"0"',
-                $rendered,
-                'the deal page wrote something other than the 0 its fifteen guarded twins write: ' . trim($rendered),
-            );
-        }
-    }
-
-    public function test_the_deal_id_still_reaches_the_page_when_a_deal_is_running(): void
-    {
-        foreach ($this->dealPagesLines() as $line) {
-            $rendered = Blade::render($line, ['web_config' => ['flash_deals' => ['id' => 4321]]]);
-
-            $this->assertStringContainsString(
-                '4321',
-                $rendered,
-                'the deal page no longer writes the id of a deal that is running, so the guard swallowed the feature',
-            );
-        }
-    }
-
-    /** The deal page's two lines that read the id, taken out of the real file. */
-    private function dealPagesLines(): array
+    /** The page of a deal is told which deal it opens (EveryPageOfDoorsIsSearchedAndOrderedTest reads it); the running deal of the settings, which may be none or another, is not its business. */
+    public function test_the_page_of_a_deal_does_not_ask_the_settings_which_deal_is_running(): void
     {
         $path = resource_path(self::DEAL_PAGE);
 
-        $this->assertFileExists($path, self::DEAL_PAGE . ' is what these cases render, and it is no longer in the tree');
-
-        $lines = array_values(array_filter(file($path) ?: [], static fn(string $line): bool => str_contains($line, self::DEAL_ID)));
-
-        $this->assertCount(2, $lines, self::DEAL_PAGE . ' no longer reads the deal id exactly twice: re-read it before trusting this class');
-
-        return $lines;
+        $this->assertFileExists($path);
+        $this->assertStringNotContainsString("web_config['flash_deals']", (string) file_get_contents($path));
     }
 }
