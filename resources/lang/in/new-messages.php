@@ -1303,7 +1303,7 @@ return [
 	'shop_by_interest' => 'Shop by interest',
 	'large_tiles_that_lead_to_a_ready_made_filtered_page_skin_type_concern_routine' => 'Large tiles that lead to a ready-made filtered page (skin type, concern, routine)',
 	'tile_height' => 'Tile height',
-	'stories' => 'Stories',
+	'stories' => 'कहानियाँ',
 	'vertical_story_cards_that_open_full_screen_and_link_to_a_product' => 'Vertical story cards that open full screen and link to a product',
 	'the_newest_published_posts_from_your_blog' => 'The newest published posts from your blog',
 	'the_blog_module_exposes_no_public_api' => 'The blog module exposes no public api',
@@ -8315,4 +8315,6 @@ return [
 	'cross_border_selling' => 'सीमा-पार बिक्री',
 	'shipping_permissions' => 'शिपिंग अनुमतियाँ',
 	'Manual_Message' => 'मैन्युअल संदेश',
+	'open_the_story' => 'कहानी खोलें',
+	'scan_it_with_the_camera_of_the_phone' => 'फ़ोन का कैमरा कोड की ओर करें',
 ];

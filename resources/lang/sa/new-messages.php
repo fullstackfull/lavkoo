@@ -16692,4 +16692,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'leave_the_password_empty_to_keep_the_one_they_have' => 'اترك كلمة المرور فارغة لتبقى كما هي',
 	'this_key_fits' => 'كلمة المرور قوية وكُتبت مرتين كما هي',
 	'between_the_markets' => 'بين الأسواق',
+	'open_the_story' => 'افتح القصة',
+	'scan_it_with_the_camera_of_the_phone' => 'وجّه كاميرا الهاتف إلى الرمز',
 ];

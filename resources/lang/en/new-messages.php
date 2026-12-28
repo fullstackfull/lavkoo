@@ -19220,4 +19220,6 @@ return [
 	'leave_the_password_empty_to_keep_the_one_they_have' => 'Leave the password empty to keep the one they have',
 	'this_key_fits' => 'Strong, and written the same twice',
 	'between_the_markets' => 'Between the markets',
+	'open_the_story' => 'Open the story',
+	'scan_it_with_the_camera_of_the_phone' => 'Point your phone\'s camera at the code',
 ];
