@@ -491,7 +491,8 @@ trait BuildsOrderCurrencySurfaces
     {
         preg_match_all('/(?:[\d,]+\.\d{2,3}\s*(?:SAR|KD|KWD|AED|\$)|(?:SAR|KD|KWD|AED|\$)\s*[\d,]+\.\d{2,3})/u', $html, $matches);
 
-        return array_values(array_unique($matches[0]));
+        // A page keeps a space between an amount and its letters; what is compared here is the amount and the money it is in.
+        return array_values(array_unique(preg_replace('/\s+/u', '', $matches[0])));
     }
 
     /**
