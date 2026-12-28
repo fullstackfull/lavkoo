@@ -19962,4 +19962,8 @@ return [
 	'shall_your_account_go_for_good' => 'هل تحذف حسابك نهائيًا؟',
 	'keep_my_account' => 'إبقاء حسابي',
 	'it_cannot_go_while_an_order_credit_or_points_are_left' => 'لا يُحذف الحساب ما دام فيه طلب لم يصل أو رصيد أو نقاط.',
+	'your_shop_takes_orders_again_after_the_holiday' => 'يستقبل متجرك الطلبات بعد الإجازة',
+	'yes_take_it_back' => 'نعم، ألغِ الطلب',
+	'leave_the_request' => 'أبقِ الطلب',
+	'you_took_it_back' => 'ألغيته أنت',
 ];

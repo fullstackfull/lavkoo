@@ -12645,4 +12645,8 @@ return [
 	'shall_your_account_go_for_good' => 'क्या अपना खाता हमेशा के लिए हटाएं?',
 	'keep_my_account' => 'मेरा खाता रखें',
 	'it_cannot_go_while_an_order_credit_or_points_are_left' => 'जब तक कोई ऑर्डर रास्ते में है, या बैलेंस या पॉइंट बचे हैं, खाता हटाया नहीं जा सकता।',
+	'your_shop_takes_orders_again_after_the_holiday' => 'छुट्टी के बाद आपकी दुकान फिर ऑर्डर लेगी',
+	'yes_take_it_back' => 'हाँ, अनुरोध रद्द करें',
+	'leave_the_request' => 'अनुरोध रहने दें',
+	'you_took_it_back' => 'आपने रद्द किया',
 ];

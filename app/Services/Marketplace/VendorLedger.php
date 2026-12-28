@@ -268,6 +268,23 @@ class VendorLedger
     }
 
     /**
+     * The rows a person reads under "you can ask for", which add up to it: what is free, and what of that a settlement being prepared has claimed.
+     *
+     * The bucket `available` never goes down again after a payout, because the entry that takes the money out stands under `paid` or `reserved`; read to
+     * a seller as it is, it counts money that has already left. What a paid settlement claimed lies under `paid`, not among what is free.
+     *
+     * @param  array<string, float>  $held  one currency of {@see account()}
+     * @return array{free: float, settling: float}
+     */
+    public static function rowsOf(array $held): array
+    {
+        $claimed = $held['balance'] - $held['pending'] - $held['withdrawable'];
+        $settling = round(max(0.0, min($claimed, $held['available'] - $held['withdrawable'])), 4);
+
+        return ['free' => round($held['withdrawable'] + $settling, 4), 'settling' => $settling];
+    }
+
+    /**
      * The currency the money under each label of a seller's entries is in: the one it names, or the store's own when it names none.
      *
      * A label is believed when the seller has a commission in that currency, because one is recorded beside every sale. The ledger once stamped

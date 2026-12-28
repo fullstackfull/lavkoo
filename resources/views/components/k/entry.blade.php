@@ -35,7 +35,7 @@
                 <p class="k-entry__lead">{{ $lead }}</p>
             @endif
             {{ $slot }}
-            <p class="k-entry__foot">© {{ date('Y') }} {{ getWebConfig(name: 'company_name') }}</p>
+            <p class="k-entry__foot"><bdi dir="ltr">© {{ date('Y') }} {{ getWebConfig(name: 'company_name') }}</bdi></p>
         </div>
     </section>
 </main>

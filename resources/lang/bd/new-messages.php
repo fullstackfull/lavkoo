@@ -12794,4 +12794,8 @@ return [
 	'shall_your_account_go_for_good' => 'আপনার অ্যাকাউন্ট চিরতরে মুছবেন?',
 	'keep_my_account' => 'আমার অ্যাকাউন্ট রাখুন',
 	'it_cannot_go_while_an_order_credit_or_points_are_left' => 'পথে থাকা অর্ডার, ব্যালেন্স বা পয়েন্ট থাকলে অ্যাকাউন্ট মুছা যায় না।',
+	'your_shop_takes_orders_again_after_the_holiday' => 'ছুটির পর আপনার দোকান আবার অর্ডার নেবে',
+	'yes_take_it_back' => 'হ্যাঁ, অনুরোধ বাতিল করুন',
+	'leave_the_request' => 'অনুরোধ রাখুন',
+	'you_took_it_back' => 'আপনি বাতিল করেছেন',
 ];

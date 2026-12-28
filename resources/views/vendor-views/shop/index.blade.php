@@ -60,7 +60,7 @@
                 @csrf
                 <input type="hidden" name="id" value="{{ $shop->id }}">
                 <div class="k-latch__head">
-                    <h2><label for="shop-is-open">{{ $shop?->temporary_close == 1 ? translate('your_shop_is_closed') : translate('your_shop_takes_orders') }}</label></h2>
+                    <h2><label for="shop-is-open">{{ $shop?->temporary_close == 1 ? translate('your_shop_is_closed') : ($isAway ? translate('your_shop_takes_orders_again_after_the_holiday') : translate('your_shop_takes_orders')) }}</label></h2>
                     <label class="switcher">
                         <input type="checkbox" class="switcher_input custom-modal-plugin" id="shop-is-open"
                                name="status" value="1"

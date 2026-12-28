@@ -23524,4 +23524,8 @@ return [
 	'shall_your_account_go_for_good' => 'Delete your account for good?',
 	'keep_my_account' => 'Keep my account',
 	'it_cannot_go_while_an_order_credit_or_points_are_left' => 'An account cannot be deleted while it still has an order on its way, credit or points.',
+	'your_shop_takes_orders_again_after_the_holiday' => 'Your shop takes orders again after the holiday',
+	'yes_take_it_back' => 'Yes, cancel the request',
+	'leave_the_request' => 'Keep the request',
+	'you_took_it_back' => 'You cancelled it',
 ];

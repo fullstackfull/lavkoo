@@ -19964,4 +19964,8 @@ return [
 	'shall_your_account_go_for_good' => '¿Eliminar tu cuenta para siempre?',
 	'keep_my_account' => 'Conservar mi cuenta',
 	'it_cannot_go_while_an_order_credit_or_points_are_left' => 'La cuenta no se puede eliminar mientras tenga un pedido en camino, saldo o puntos.',
+	'your_shop_takes_orders_again_after_the_holiday' => 'Tu tienda vuelve a recibir pedidos después de las vacaciones',
+	'yes_take_it_back' => 'Sí, cancelar la solicitud',
+	'leave_the_request' => 'Mantener la solicitud',
+	'you_took_it_back' => 'Lo cancelaste',
 ];

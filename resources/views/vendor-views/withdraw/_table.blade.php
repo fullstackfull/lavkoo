@@ -22,6 +22,7 @@
                     <button type="button" class="k-round delete show-delete-data-alert" aria-label="{{ translate('take_the_request_back') }}" data-k-tip="{{ translate('take_the_request_back') }}"
                             data-alert-title="{{ translate('do_you_take_this_request_back') }}"
                             data-alert-text="{{ translate('the_amount_returns_to_your_balance_and_you_can_ask_for_it_again') }}"
+                            data-alert-confirm="{{ translate('yes_take_it_back') }}" data-alert-cancel="{{ translate('leave_the_request') }}"
                             data-id="vendor-withdraw-delete-form-{{ $withdrawRequest['id'] }}"><x-k.icon name="trash" :size="17" /></button>
                 @endif
             </div>
