@@ -35,8 +35,8 @@
             "messages",
             "to its own address"
         ],
-        "fields": 16,
-        "old look": 16,
+        "fields": 15,
+        "old look": 9,
         "state": "waits"
     }
 }

@@ -65,5 +65,11 @@
         "kind": "answer",
         "old look": 0,
         "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_svg-icon-container.blade.php": {
+        "name": "Svg icon container",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
     }
 }
