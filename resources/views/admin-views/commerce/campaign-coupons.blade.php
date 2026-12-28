@@ -55,7 +55,7 @@
                         @endif
                     </h2>
                     <div class="k-stubs__grid">
-                        @foreach ($coupons as $coupon)
+                        @foreach ($coupons->sortBy(static fn ($coupon): bool => !in_array($coupon->id, $linked, true)) as $coupon)
                             @php($spend = $spending[$coupon->id])
                             @php($rule = $items[$coupon->id])
                             <label class="k-stub-pick {{ $coupon->status ? '' : 'is-off' }}" for="coupon-{{ $coupon->id }}" data-k-off="{{ $takesOff($coupon) }}" data-k-code="{{ $coupon->code }}">

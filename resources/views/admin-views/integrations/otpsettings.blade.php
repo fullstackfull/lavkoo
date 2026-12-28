@@ -13,7 +13,7 @@
 
         @include('admin-views.integrations.partials._said')
 
-        <form method="POST" action="{{ route('admin.zender.settings.update') }}" id="zender-form" data-k-code>
+        <form method="POST" action="{{ route('admin.zender.settings.update') }}" id="zender-form">
             @csrf
             @method('PUT')
             <section class="k-sends {{ $isOn && $missing === null ? 'is-lit' : '' }}">

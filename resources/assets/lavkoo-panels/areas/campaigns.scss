@@ -30,15 +30,16 @@
   > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-bottom: 24px; h2 { margin: 0; font-size: 21px; font-weight: 700; color: var(--p-text); } p { margin: 0; font-size: 14px; color: var(--p-text-2); } }
   > ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(92px, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; overflow-x: clip; border-bottom: 3px solid color-mix(in srgb, var(--p-sand) 45%, transparent); padding-bottom: 14px; }
   li { margin: 0; }
-  a { display: grid; justify-items: center; gap: 2px; color: var(--p-text); text-decoration: none; border-radius: 16px; }
-  b { display: inline-flex; align-items: center; gap: 7px; margin-top: 13px; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
-  small { display: inline-flex; gap: 5px; font-size: 13px; color: var(--p-text-2); white-space: nowrap; }
+  a { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); justify-items: center; gap: 2px; height: 100%; color: var(--p-text); text-decoration: none; border-radius: 16px; }
+  b { display: grid; justify-items: center; align-content: start; gap: 6px; margin-top: 14px; font-size: 14.5px; font-weight: 700; line-height: 1.35; text-align: center; }
+  small { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; font-size: 12.5px; color: var(--p-text-2); }
   .k-front { width: 100%; transition: transform var(--p-base) var(--p-spring); }
   a:is(:hover, :focus-visible) .k-front { transform: translateY(-7px); }
 }
 
 // ---- one shop: its page with four places, and beside each place the days
 .k-hanging { padding: 22px 28px 20px; margin-bottom: 30px; }
+:has(> .k-maker:not(.is-open)) > .k-hanging { max-height: 2400px; }
 .k-hanging__shops, .k-hanging__pages { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -8px 20px; a { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: 19px; color: var(--p-text-2); font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; &:hover { background: var(--p-fill); color: var(--p-text); } &[aria-current] { background: var(--p-lit); color: var(--p-text); } } }
 .k-hanging__wall { position: relative; display: grid; grid-template-columns: 224px minmax(0, 1fr); column-gap: 26px;
   &::before { content: ""; grid-column: 1; grid-row: 1 / span 5; margin: 0 -12px -12px; border-radius: 18px 18px 14px 14px; background: linear-gradient(180deg, #fffdf6, #efe8d5); box-shadow: 0 26px 44px -20px rgb(0 0 0 / .6), inset 0 1px 0 #fff; }
@@ -109,11 +110,13 @@
   .k-street { padding: 22px 0 18px; > header { padding-inline: 20px; } > ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 122px; overflow-x: auto; padding: 8px 20px 14px; scroll-snap-type: x proximity; scrollbar-width: none; li { scroll-snap-align: center; } } }
   .k-hanging { padding: 18px 16px; }
   .k-hanging__shops, .k-hanging__pages { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 12px; scrollbar-width: none; }
-  .k-hanging__wall { grid-template-columns: 96px minmax(0, 1fr); column-gap: 20px; &::before { margin-inline: -8px; } }
+  .k-hanging__wall { grid-template-columns: 88px minmax(0, 1fr); column-gap: 18px; &::before { margin-inline: -8px; } }
   .k-hanging__place { padding: 7px 8px; strong { font-size: 12.5px; line-height: 1.35; } small { display: none; } }
   .k-hanging__page { font-size: 12.5px; }
   .k-hanging__head time:not(:last-of-type) { display: none; }
-  .k-ribbon > :is(button, span) { padding-inline: 9px; }
+  .k-ribbon > :is(button, span) { padding: 6px 9px; line-height: 1.35; bdi { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; } }
+  .k-ribbon.is-seen > :is(button, span) { line-height: 1.35; }
+  .k-ribbon.is-coming > :is(button, span) { padding: 5px 3px; font-size: 12.5px; letter-spacing: -.02em; bdi { display: -webkit-box; margin: 0; padding: 1px 3px; } }
   .k-hanging .k-hanging__key { margin-top: 32px; padding-inline-start: 0; }
 }
 @media (max-width: 767px) {
@@ -300,7 +303,7 @@
 .k-code-way { display: grid; gap: 16px; margin-top: 16px; &[hidden] { display: none; } }
 .k-code-way--two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .k-sends > label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 14px; font-weight: 600; color: var(--p-text); cursor: pointer; }
-[data-k-code] { .k-part > .k-field ~ .k-field { margin-top: 16px; } [data-k-code-lost] { margin: 6px 0 0; color: var(--p-warn); } }
+#zender-form { .k-part > .k-field ~ .k-field { margin-top: 16px; } [data-k-code-lost] { margin: 6px 0 0; color: var(--p-warn); } }
 .k-codetrial { margin-top: 24px; > p { font-size: 14px; line-height: 1.7; color: var(--p-text-2); } }
 // ---- the way of a message from the shop to the phone, a station for every thing the link needs
 .k-chatroad { position: relative; display: grid; gap: 34px; margin: 0; padding: 14px 6px 10px; list-style: none;
