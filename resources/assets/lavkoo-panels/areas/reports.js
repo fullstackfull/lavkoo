@@ -52,6 +52,20 @@
         show();
     });
 
+    // All figures of a line open beneath it.
+    onStart('[data-k-line-open]', (button) => {
+        const more = document.getElementById(button.getAttribute('aria-controls')), line = button.closest('tr');
+        const turn = () => {
+            const isOpen = more.hidden;
+            more.hidden = !isOpen;
+            line.classList.toggle('is-open', isOpen);
+            button.setAttribute('aria-expanded', String(isOpen));
+        };
+        line.addEventListener('click', ({ target }) => {
+            if (target.closest('[data-k-line-open]') || !(target.closest('a, button, input, label') || String(getSelection()))) turn();
+        });
+    });
+
     // The lines of a table that are counted in the currency that is open. Lines without a figure step back, and of a long table only the first stand there until the rest is asked for.
     onStart('[data-k-lines]', (lines) => {
         const still = lines.querySelector('[data-k-still-lines]'), rest = lines.querySelector('[data-k-rest]'), rows = [...lines.querySelectorAll('tbody > tr')], first = Number(lines.dataset.kFirst) || Infinity;

@@ -1,16 +1,18 @@
-{{-- The vendors who earned most in the currency that is open, each as long as its share of the first. --}}
+{{-- The vendors who earned most in the currency that is open, each as long as its share of the first in the same money. --}}
 <section class="k-leading">
     <header class="k-pane__head"><h2 class="k-title">{{ translate('who_earned_the_most') }}</h2></header>
     @foreach ($total_earning_blocks as $block)
         @php
-            $leading = $rowsOf($block)->filter(static fn (array $row): bool => $row['vendor_id'] && $row['total_earning'] > 0)->sortByDesc('total_earning')->take(9);
-            $most = (float) $leading->max('total_earning');
+            $leading = $rowsOf($block)->filter(static fn (array $row): bool => $row['vendor_id'] && $row['total_earning'] > 0);
+            $mostOf = $leading->groupBy(static fn (array $row): string => $money::keyOf($row))->map(static fn ($rows): float => (float) $rows->max('total_earning'));
+            $shareOf = static fn (array $row): float => $row['total_earning'] / $mostOf[$money::keyOf($row)];
+            $leading = $leading->sortByDesc($shareOf)->take(9);
         @endphp
         <div {{ $money->marks($block) }}>
-            @if ($most > 0)
+            @if ($leading->isNotEmpty())
                 <ol class="k-bars">
                     @foreach ($leading as $leader)
-                        @php($share = round($leader['total_earning'] / $most, 4))
+                        @php($share = round($shareOf($leader), 4))
                         <li>
                             <span class="k-bars__name"><a href="{{ route('admin.vendors.view', ['id' => $leader['vendor_id']]) }}" dir="auto">{{ $leader['vendor_info'] }}</a></span>
                             <b class="k-bars__value" dir="ltr">{{ orderMoney(order: $leader, amount: $leader['total_earning']) }}</b>
