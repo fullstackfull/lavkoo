@@ -3015,7 +3015,7 @@ return [
 	'product_not_available_right_now' => 'उत्पाद अभी उपलब्ध नहीं है',
 	'product_restock_request_removed_successfully' => 'दोबारा स्टॉक का अनुरोध हटा दिया गया',
 	'profile_updated_successfully' => 'प्रोफ़ाइल अपडेट हो गई',
-	'refund_refunded' => 'रिफ़ंड कर दिया गया',
+	'refund_refunded' => 'पैसा वापस कर दिया गया',
 	'refund_rejected' => 'रिफ़ंड अस्वीकृत',
 	'refund_request_not_found' => 'रिफ़ंड अनुरोध नहीं मिला',
 	'registration_Verification_Code' => 'पंजीकरण सत्यापन कोड',
@@ -10982,4 +10982,7 @@ return [
 	'this_parcel_holds_a_part_of_your_order_only' => 'इस पार्सल में आपके ऑर्डर का केवल एक हिस्सा है',
 	'and_these_you_have_not_rated_yet' => 'इन्हें आपने अभी रेट नहीं किया है',
 	'how_do_you_like_what_you_bought' => 'आपको अपनी ख़रीदारी कैसी लगी?',
+	'a_product_that_is_no_longer_sold_can_not_be_rated' => 'जो उत्पाद अब नहीं बिकता उसे रेट नहीं किया जा सकता',
+	'we_found_your_order' => 'हमें आपका ऑर्डर मिल गया',
+	'this_file_can_not_be_opened_write_to_us_and_we_send_it_to_you' => 'यह फ़ाइल नहीं खुल रही। हमें लिखें, हम इसे आपको भेज देंगे।',
 ];

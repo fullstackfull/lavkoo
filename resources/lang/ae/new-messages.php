@@ -6633,7 +6633,7 @@ return [
 	'it_looks_like_your_mail_configuration_is_not_set_up_yet.' => 'إعدادات البريد غير مضبوطة بعد.',
 	'Customer_not_found!' => 'لم يُعثر على العميل',
 	'The password and con password must match.' => 'The password and con password must match.',
-	'OTP_sent_successfully' => 'تم إرسال كلمة المرور لمرة واحدة (OTP) بنجاح',
+	'OTP_sent_successfully' => 'أرسلنا إليك رمز التحقق',
 	'otp_verified' => 'تم التحقق من OTP',
 	'password_changed_successfully' => 'تم تغيير كلمة المرور بنجاح',
 	'you_can_download_the_example_file_to_understand_how_the_data_must_be_filled.' => 'يمكنك تنزيل ملف المثال لفهم كيفية ملء البيانات.',
@@ -28749,4 +28749,7 @@ return [
 	'this_parcel_holds_a_part_of_your_order_only' => 'في هذه الشحنة جزء من طلبك فقط',
 	'and_these_you_have_not_rated_yet' => 'منتجات لم تقيّمها بعد',
 	'how_do_you_like_what_you_bought' => 'ما رأيك فيما اشتريته؟',
+	'a_product_that_is_no_longer_sold_can_not_be_rated' => 'لا يمكن تقييم منتج لم يعد معروضًا للبيع',
+	'we_found_your_order' => 'وجدنا طلبك',
+	'this_file_can_not_be_opened_write_to_us_and_we_send_it_to_you' => 'تعذّر فتح هذا الملف. راسلنا وسنرسله إليك.',
 ];

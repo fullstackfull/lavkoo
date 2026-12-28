@@ -64,7 +64,7 @@
     @endif
 </x-lk.tabs>
 
-<div class="modal fade" id="refund_details_modal" data-not-there="{{ translate('the_shop_keeps_no_request_for_this_item') }}" tabindex="-1" aria-labelledby="refund_details_title" aria-hidden="true">
+<div class="modal fade" id="refund_details_modal" data-not-there="{{ translate('the_shop_keeps_no_request_for_this_item') }}" data-went-wrong="{{ translate('something_went_wrong') }}" tabindex="-1" aria-labelledby="refund_details_title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="lk-window__head">

@@ -18308,4 +18308,7 @@ return [
 	'this_parcel_holds_a_part_of_your_order_only' => 'في هذه الشحنة جزء من طلبك فقط',
 	'and_these_you_have_not_rated_yet' => 'منتجات لم تقيّمها بعد',
 	'how_do_you_like_what_you_bought' => 'ما رأيك فيما اشتريته؟',
+	'a_product_that_is_no_longer_sold_can_not_be_rated' => 'لا يمكن تقييم منتج لم يعد معروضًا للبيع',
+	'we_found_your_order' => 'وجدنا طلبك',
+	'this_file_can_not_be_opened_write_to_us_and_we_send_it_to_you' => 'تعذّر فتح هذا الملف. راسلنا وسنرسله إليك.',
 ];
