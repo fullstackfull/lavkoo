@@ -93,92 +93,25 @@
                         <span class="v2-badge-dot">{{ $v2PendingOrderCount > 99 ? '99+' : $v2PendingOrderCount }}</span>
                     @endif
                 </button>
-                {{-- 1:1 port of the v1 .dropdown-cart popup with v2-prefixed
-                     class names. Same <table>-based 3-column layout (thumbs /
-                     order info / action), same stacked-thumbnail pattern with
-                     +N overflow chip on the third tile. CSS lives in admin-v2.css
-                     under .v2-pop-* selectors so v2 doesn't depend on Bootstrap
-                     dropdown-cart, ms-n-6px, extra-images, btn-square, etc. --}}
-                <div class="v2-dropdown-menu v2-orders-menu">
-                    <div class="v2-pop">
-                        <div class="v2-pop-head">
-                            <div class="v2-pop-head-title">
-                                <h4>{{ translate('total_orders') }}</h4>
-                                <span>{{ $v2PendingOrderCount }}</span>
-                            </div>
-                            <a class="v2-pop-view-all" href="{{ route('admin.orders.list', ['status' => 'pending']) }}">
-                                {{ translate('view_all') }}
-                                <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M5 10h10"/><path d="m11 6 4 4-4 4"/>
-                                </svg>
-                            </a>
-                        </div>
-                        <div class="v2-pop-scroll">
-                            <table class="v2-pop-table">
-                                <tbody>
-                                    @forelse ($v2Last5Orders as $v2Order)
-                                        @php
-                                            $v2Thumbs = [];
-                                            foreach ($v2Order->details as $d) {
-                                                $img = $d?->productAllStatus?->thumbnail_full_url;
-                                                if ($img && ($img['status'] ?? 0) === 200) {
-                                                    $v2Thumbs[] = $img;
-                                                }
-                                            }
-                                        @endphp
-                                        <tr>
-                                            <td>
-                                                <div class="v2-pop-thumbs">
-                                                    @if (count($v2Thumbs))
-                                                        @foreach ($v2Thumbs as $idx => $v2ThumbItem)
-                                                            <div class="v2-pop-thumb-wrap{{ $idx > 2 ? ' is-hidden' : '' }}">
-                                                                <img src="{{ getStorageImages(path: $v2ThumbItem, type: 'backend-product') }}" alt="product image">
-                                                                @if ($idx == 2 && count($v2Thumbs) > 3)
-                                                                    <div class="v2-pop-thumb-more">
-                                                                        <span>+ {{ count($v2Thumbs) - 3 }}</span>
-                                                                    </div>
-                                                                @endif
-                                                            </div>
-                                                        @endforeach
-                                                    @else
-                                                        <img src="{{ getStorageImages(path: '', type: 'backend-product') }}" alt="placeholder">
-                                                    @endif
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="v2-pop-info">
-                                                    <div class="v2-pop-row">
-                                                        <div class="v2-pop-label">{{ translate('Order_id') }}</div>
-                                                        :
-                                                        <span class="v2-pop-value">{{ $v2Order->id }}</span>
-                                                    </div>
-                                                    <div class="v2-pop-row">
-                                                        <div class="v2-pop-label">{{ translate('Order_Amount') }}</div>
-                                                        :
-                                                        <span class="v2-pop-value">{{ orderMoney(order: $v2Order, amount: $v2Order->order_amount) }}</span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="v2-pop-action-wrap">
-                                                    <a class="v2-pop-action" href="{{ route('admin.orders.details', ['id' => $v2Order->id]) }}"
-                                                       title="{{ translate('view') }}">
-                                                        <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                                                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                            <path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6Z"/><circle cx="10" cy="10" r="2.5"/>
-                                                        </svg>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr><td colspan="3" class="v2-pop-empty">{{ translate('no_pending_orders') }}</td></tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
+                {{-- The five that came last and wait for an answer, each with its goods on the shelf. --}}
+                <div class="v2-dropdown-menu v2-orders-menu k-fresh">
+                    <div class="k-fresh__head">
+                        <h4>{{ translate('pending_Orders') }} <span class="k-num">{{ $v2PendingOrderCount }}</span></h4>
+                        <a href="{{ route('admin.orders.list', ['status' => 'pending']) }}">{{ translate('view_all') }}</a>
                     </div>
+                    @forelse ($v2Last5Orders as $v2Order)
+                        @php $v2Thumbs = $v2Order->details->map(static fn ($detail) => $detail?->productAllStatus?->thumbnail_full_url)->filter(static fn ($image): bool => $image && ($image['status'] ?? 0) === 200)->values(); @endphp
+                        <a class="k-fresh__one" href="{{ route('admin.orders.details', ['id' => $v2Order->id]) }}">
+                            <span class="k-fresh__goods" aria-hidden="true">
+                                @forelse ($v2Thumbs->take(3) as $v2Thumb)<img src="{{ getStorageImages(path: $v2Thumb, type: 'backend-product') }}" alt="" loading="lazy">
+                                @empty<img src="{{ getStorageImages(path: '', type: 'backend-product') }}" alt="">@endforelse
+                                @if ($v2Thumbs->count() > 3)<i class="k-num">+{{ $v2Thumbs->count() - 3 }}</i>@endif
+                            </span>
+                            <span class="k-fresh__said"><b class="k-num">{{ $v2Order->id }}</b><bdi class="k-num">{{ orderMoney(order: $v2Order, amount: $v2Order->order_amount) }}</bdi></span>
+                        </a>
+                    @empty
+                        <p class="k-fresh__none">{{ translate('no_pending_orders') }}</p>
+                    @endforelse
                 </div>
             </div>
         @endif
@@ -227,7 +160,7 @@
                            href="javascript:"
                            data-action="{{ route('change-language') }}"
                            data-language-code="{{ $v2LangCode }}">
-                            <img width="20" height="20" style="border-radius:50%;object-fit:cover;"
+                            <img class="k-tongue" width="20" height="20"
                                  src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . $v2LangFlagCode . '.png') }}"
                                  alt="{{ $v2Lang['name'] ?? $v2LangCode }}">
                             <span class="text-capitalize">{{ $v2Lang['name'] ?? $v2LangCode }}</span>

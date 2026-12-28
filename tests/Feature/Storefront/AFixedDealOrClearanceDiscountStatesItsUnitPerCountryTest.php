@@ -242,7 +242,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $bothProducts = ['productIds' => [self::IN_KUWAIT, self::IN_SAUDI_ARABIA]];
         $boxes = $this->panel($screen, 'get', 'multiple-product-details', $bothProducts)->assertOk()->json('result');
 
-        foreach ([self::IN_KUWAIT => ['KD', 'KD7.500'], self::IN_SAUDI_ARABIA => ['SAR', 'SAR75.00']] as $productId => [$unit, $price]) {
+        foreach ([self::IN_KUWAIT => ['KD', "KD\u{00A0}7.500"], self::IN_SAUDI_ARABIA => ['SAR', "SAR\u{00A0}75.00"]] as $productId => [$unit, $price]) {
             $this->assertMatchesRegularExpression('~<strong>' . $price . '</strong>.*name="discount_type\[' . $productId . '\]"~s', $boxes);
             $this->assertSame(1, preg_match('~name="discount_type\[' . $productId . '\]".*?<option value="flat">(.*?)</option>~s', $boxes, $flat));
             $this->assertSame($unit, $flat[1], 'the box of product ' . $productId . ' names another market\'s unit');
@@ -257,7 +257,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $found = $this->panel($screen, 'get', 'search', ['searchValue' => 'Product'])->assertOk()->json('result');
 
-        foreach (['KD7.000', 'KD7.500', 'SAR75.00'] as $price) {
+        foreach (["KD\u{00A0}7.000", "KD\u{00A0}7.500", "SAR\u{00A0}75.00"] as $price) {
             $this->assertStringContainsString($price, $found);
         }
     }
@@ -284,7 +284,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $this->assertSame([7.5, 0.5, 7.0], $this->figuresIn($ofKuwait, 'KD'));
         $this->assertSame([75.0, 3.75, 71.25], $this->figuresIn($ofSaudiArabia, 'SAR'));
-        $this->assertStringContainsString('KD7.500', $ofKuwait, 'dinars are not written to the fils');
+        $this->assertStringContainsString("KD\u{00A0}7.500", $ofKuwait, 'dinars are not written to the fils');
         $this->assertStringNotContainsString('SAR', $ofKuwait);
         $this->assertPrintsNoMoneyIn('KD', $ofSaudiArabia);
         $this->assertStringNotContainsString('(SAR)', $page, 'one unit was named for a column that has two');
@@ -314,7 +314,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $page = $this->listOf($screen);
 
-        $opensWith = [self::IN_KUWAIT => ['0.5', 'KD', 'KD7.500'], self::IN_SAUDI_ARABIA => ['3.75', 'SAR', 'SAR75.00']];
+        $opensWith = [self::IN_KUWAIT => ['0.5', 'KD', "KD\u{00A0}7.500"], self::IN_SAUDI_ARABIA => ['3.75', 'SAR', "SAR\u{00A0}75.00"]];
         foreach ($opensWith as $productId => [$amount, $unit, $price]) {
             $row = $this->rowOf($page, $productId);
             $this->assertStringContainsString('data-discount-amount="' . $amount . '"', $row);
@@ -393,8 +393,8 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->openTheSale($screen);
         $this->type($screen, [self::IN_KUWAIT => '0.505', self::IN_SAUDI_ARABIA => '3.75']);
 
-        $this->assertSame(['KD0.505', 'KD6.995'], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT), $screen . ' typed it for Kuwait');
-        $this->assertSame(['SAR3.75', 'SAR71.25'], $this->discountAndPriceShownIn('SA', self::IN_SAUDI_ARABIA), $screen . ' typed it for Saudi Arabia');
+        $this->assertSame(["KD\u{00A0}0.505", "KD\u{00A0}6.995"], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT), $screen . ' typed it for Kuwait');
+        $this->assertSame(["SAR\u{00A0}3.75", "SAR\u{00A0}71.25"], $this->discountAndPriceShownIn('SA', self::IN_SAUDI_ARABIA), $screen . ' typed it for Saudi Arabia');
     }
 
     // ---- a deal -----------------------------------------------------------------------------------------------------------------------
@@ -408,13 +408,13 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->assertSaved($this->adminPanel('post', 'deal/add-product/1', ['product_id' => [self::IN_KUWAIT, self::IN_SAUDI_ARABIA]]), by: 'the deal');
         $page = $this->adminPanel('get', 'deal/add-product/1')->assertOk()->getContent();
 
-        $this->assertStringContainsString('KD7.500', $this->rowOf($page, self::IN_KUWAIT));
+        $this->assertStringContainsString("KD\u{00A0}7.500", $this->rowOf($page, self::IN_KUWAIT));
         $this->assertStringNotContainsString('SAR', $this->rowOf($page, self::IN_KUWAIT));
-        $this->assertStringContainsString('SAR75.00', $this->rowOf($page, self::IN_SAUDI_ARABIA));
+        $this->assertStringContainsString("SAR\u{00A0}75.00", $this->rowOf($page, self::IN_SAUDI_ARABIA));
         $amountsOfTheDeal = DB::table('flash_deal_products')->pluck('discount')->map(floatval(...))->all();
         $this->assertSame([0.0, 0.0], $amountsOfTheDeal, 'a deal has an amount of its own, and nothing says its unit');
-        $this->assertSame(['KD0.500', 'KD7.000'], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT));
-        $this->assertSame(['SAR3.75', 'SAR71.25'], $this->discountAndPriceShownIn('SA', self::IN_SAUDI_ARABIA));
+        $this->assertSame(["KD\u{00A0}0.500", "KD\u{00A0}7.000"], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT));
+        $this->assertSame(["SAR\u{00A0}3.75", "SAR\u{00A0}71.25"], $this->discountAndPriceShownIn('SA', self::IN_SAUDI_ARABIA));
     }
 
     // ---- the doors --------------------------------------------------------------------------------------------------------------------

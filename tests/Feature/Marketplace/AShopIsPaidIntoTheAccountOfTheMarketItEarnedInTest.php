@@ -617,6 +617,8 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
         $this->createSellerApiTable('shops', static function (Blueprint $table): void {
             $table->unsignedBigInteger('seller_id')->nullable();
             $table->string('name')->nullable();
+            $table->string('image')->nullable();
+            $table->string('image_storage_type', 10)->default('public')->nullable();
             $table->json('setup_guide')->nullable();
             $table->timestamps();
         });

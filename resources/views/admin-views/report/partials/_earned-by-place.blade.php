@@ -12,13 +12,14 @@
             $span = $most - $least;
             $best = $most > 0 ? array_search($most, $places, true) : null;
             $every = (int) ceil(count($places) / 12);
+            $bestAt = $best === null ? 0 : (int) array_search($best, array_keys($places), true);
         @endphp
         <div class="k-beat-of" {{ $money->marks($block) }}>
             @if ($span > 0)
                 <ol class="k-beat" style="--k-many: {{ count($places) }}; --k-ground: {{ round(-$least / $span * 100, 2) }}" @if ($every > 1) data-k-dense @endif aria-label="{{ translate('earning_Statistics') }}">
                     @foreach ($places as $place => $amount)
                         @php([$from, $tall] = [round((min(0, $amount) - $least) / $span * 100, 2), round(abs($amount) / $span * 100, 2)])
-                        <li @class(['k-beat__time', 'is-best' => $place === $best, 'is-away' => $amount < 0]) style="--k-from: {{ $from }}; --k-tall: {{ $tall }}" @if ($loop->index % $every === 0) data-k-said @endif
+                        <li @class(['k-beat__time', 'is-best' => $place === $best, 'is-away' => $amount < 0]) style="--k-from: {{ $from }}; --k-tall: {{ $tall }}" @if ($loop->index % $every === 0) data-k-said @endif @if (($loop->index - $bestAt) % 2 === 0) data-k-few @endif
                             data-k-tip="{{ PlaceInWords::of(place: $place) }}" data-k-tip-note="{{ orderMoney(order: $block, amount: $amount) }}">
                             <span class="k-beat__field" aria-hidden="true"><i></i></span>
                             <span class="k-beat__place">{{ PlaceInWords::of(place: $place, month: 'M') }}</span>

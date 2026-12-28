@@ -343,12 +343,25 @@
         panels.start(button.closest('.k-look'));
     });
 
+    // ---- a day as its reader writes it: the browser's own field speaks the language of the browser, so it lies over the written day and only opens its calendar
+    const day = (field) => {
+        const input = field.querySelector('input'), said = field.querySelector('.k-day__said'), nothing = said.textContent;
+        const tell = () => {
+            said.textContent = input.value ? asDay(input.value) : nothing;
+            field.classList.toggle('is-open', !input.value);
+        };
+        ['input', 'change'].forEach((name) => input.addEventListener(name, tell));
+        input.addEventListener('click', () => input.showPicker?.());
+        tell();
+    };
+
     Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
 
     onStart('[data-k-choose]', choose);
     onStart('[data-k-markets]', chips);
     onStart('[data-k-bench]', mirror);
     onStart('[data-k-save]', save);
+    onStart('.k-day', day);
     onStart('.k-look__fold', fold);
     onStart('.k-room', room);
     onStart('[data-k-way]', way);
