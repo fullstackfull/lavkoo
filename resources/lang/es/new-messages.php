@@ -5690,7 +5690,7 @@ return [
 	'xRt56bgST6' => 'XRt56bgST6',
 	'Please_complete_minimum_Order_Amount' => 'Please complete minimum Order Amount',
 	'Check_minimum_order_amount_requirement' => 'Check minimum order amount requirement',
-	'product_Info' => 'Product Info',
+	'product_Info' => 'Información del producto',
 	'then_you_can_not_change_this_status' => 'Then you can not change this status',
 	'you_can_approve_that_refund_request_two_times' => 'You can approve that refund request two times',
 	'you_can_reject_that_refund_request_two_times' => 'You can reject that refund request two times',
