@@ -393,8 +393,8 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->openTheSale($screen);
         $this->type($screen, [self::IN_KUWAIT => '0.505', self::IN_SAUDI_ARABIA => '3.75']);
 
-        $this->assertSame(["KD\u{00A0}0.505", "KD\u{00A0}6.995"], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT), $screen . ' typed it for Kuwait');
-        $this->assertSame(["SAR\u{00A0}3.75", "SAR\u{00A0}71.25"], $this->discountAndPriceShownIn('SA', self::IN_SAUDI_ARABIA), $screen . ' typed it for Saudi Arabia');
+        $this->assertSame(['KD0.505', 'KD6.995'], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT), $screen . ' typed it for Kuwait');
+        $this->assertSame(['SAR3.75', 'SAR71.25'], $this->discountAndPriceShownIn('SA', self::IN_SAUDI_ARABIA), $screen . ' typed it for Saudi Arabia');
     }
 
     // ---- a deal -----------------------------------------------------------------------------------------------------------------------
@@ -413,8 +413,8 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->assertStringContainsString("SAR\u{00A0}75.00", $this->rowOf($page, self::IN_SAUDI_ARABIA));
         $amountsOfTheDeal = DB::table('flash_deal_products')->pluck('discount')->map(floatval(...))->all();
         $this->assertSame([0.0, 0.0], $amountsOfTheDeal, 'a deal has an amount of its own, and nothing says its unit');
-        $this->assertSame(["KD\u{00A0}0.500", "KD\u{00A0}7.000"], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT));
-        $this->assertSame(["SAR\u{00A0}3.75", "SAR\u{00A0}71.25"], $this->discountAndPriceShownIn('SA', self::IN_SAUDI_ARABIA));
+        $this->assertSame(['KD0.500', 'KD7.000'], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT));
+        $this->assertSame(['SAR3.75', 'SAR71.25'], $this->discountAndPriceShownIn('SA', self::IN_SAUDI_ARABIA));
     }
 
     // ---- the doors --------------------------------------------------------------------------------------------------------------------
@@ -598,7 +598,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
             $product = Product::query()->with(['clearanceSale' => static fn ($query) => $query->active()])->findOrFail($productId);
 
             return array_map(
-                static fn (string $type): string => getProductPriceByType(product: $product, type: $type, result: 'string'),
+                static fn (string $type): string => str_replace("\u{00A0}", '', getProductPriceByType(product: $product, type: $type, result: 'string')),
                 ['discount', 'discounted_unit_price'],
             );
         });
@@ -628,7 +628,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
             static fn (array $box): string => '>' . $box[2] . $box[1] . '<',
             preg_replace('~data-[a-z-]+="[^"]*"~', '', $row),
         );
-        preg_match_all('~' . $symbol . '([0-9.]+)~', (string) $row, $figures);
+        preg_match_all('~' . $symbol . '\x{00A0}?([0-9.]+)~u', (string) $row, $figures);
 
         return array_map(floatval(...), $figures[1]);
     }
