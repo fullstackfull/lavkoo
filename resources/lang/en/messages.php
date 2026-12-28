@@ -5293,7 +5293,7 @@ return [
     "average_Earning_Value" => "Average Earning Value",
     "vendor_Wallet_Status" => "Vendor Wallet Status",
     "wallet_Amount" => "Wallet Amount",
-    "withdrawble_Balance" => "Withdrawble Balance",
+    "withdrawble_Balance" => "Withdrawable balance",
     "vendor_Info" => "Vendor Info",
     "earn_From_Order" => "Earn From Order",
     "commission_Given" => "Commission Given",

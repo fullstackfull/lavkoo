@@ -63,7 +63,7 @@
                         @foreach ($figures as $name => $words)
                             <div @if (!(float) $transaction[$name]) data-k-nothing @endif><dt>{{ $words }}</dt><dd dir="ltr">{{ orderMoney(order: $transaction, amount: $transaction[$name]) }}</dd></div>
                         @endforeach
-                        <div><dt>{{ translate('delivered_by') }}</dt><dd>{{ $transaction['delivered_by'] ?: translate('not_found') }}</dd></div>
+                        <div><dt>{{ translate('delivered_by') }}</dt><dd>{{ $transaction['delivered_by'] ? translateIfKnown($transaction['delivered_by']) : translate('not_found') }}</dd></div>
                     </dl>
                 </td>
             </tr>
