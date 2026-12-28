@@ -93,13 +93,13 @@ $over: "body.v2-active";
 @media (max-width: 575px) { #{$over} .offcanvas.offcanvas-end, #{$over} .offcanvas.offcanvas-start { --bs-offcanvas-width: auto; inset: auto 0 0 !important; width: auto; max-height: 90dvh; margin: 0; border-radius: 28px 28px 0 0; &:not(.show) { transform: translateY(100%); } } }
 
 // The drawer of a shop's panel (Bootstrap 4, `.offcanvas-sidebar`) that asks what a list is narrowed to (`k-asks`) or gives advice (`k-tells`): the same floating sheet.
-#{$over} .offcanvas-sidebar:is(.k-asks, .k-tells) { --bs-offcanvas-width: min(468px, calc(100vw - 24px)); .offcanvas-overlay { background: var(--p-veil); }
+#{$over} .offcanvas-sidebar:is(.k-asks, .k-tells) { --bs-offcanvas-width: min(468px, calc(100vw - 24px)); .offcanvas-overlay { background: rgb(3 27 20 / .52); }
   .offcanvas-content { display: flex; flex-direction: column; inset-block: 12px; height: auto; overflow: hidden; border-radius: var(--p-r-stage); background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text-2); }
   &.active .offcanvas-content { inset-inline-end: 12px; } .offcanvas-header { display: flex; align-items: center; justify-content: space-between; } .offcanvas-body { flex: 1; min-height: 0; overflow-y: auto; } }
 @media (max-width: 575px) { #{$over} .offcanvas-sidebar:is(.k-asks, .k-tells) { .offcanvas-content { inset: auto 0 0; width: auto; max-height: 90dvh; border-radius: 28px 28px 0 0; transform: translateY(100%); transition: transform var(--p-slow) var(--p-ease), visibility var(--p-slow); } &.active .offcanvas-content { inset-inline-end: 0; transform: none; } } }
 
 // The drawer of the two centres (`x-k.drawer`) is the same sheet again: what asks a question looks alike in every house.
-#{$over} .k-drawer-backdrop { background: var(--p-veil); }
+#{$over} .k-drawer-backdrop { background: rgb(3 27 20 / .52); }
 #{$over} .k-drawer { inset-block: 12px; border: 0; border-radius: var(--p-r-stage); background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text-2); overflow: hidden; visibility: hidden; transition: transform var(--p-slow) var(--p-ease), visibility var(--p-slow); &.is-open { inset-inline-end: 12px; visibility: visible; } }
 #{$over} .k-drawer__head { min-height: 68px; padding: 14px 24px; border: 0; > .k-btn { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; background: var(--p-fill); transition: background-color var(--p-fast), rotate var(--p-slow) var(--p-spring); &:hover { background: var(--p-fill-2); rotate: 90deg; } } }
 #{$over} .k-drawer__title { margin: 0; font-size: 20px; font-weight: 800; color: var(--p-text); }

@@ -15,7 +15,7 @@
 <div class="v2-shop-of-the-menu is-{{ $standsAs }}">
     <a class="v2-brand-logo" href="{{ $home }}" title="{{ $nameOfTheShop }}">
         <img src="{{ $logo }}" alt="{{ $shop?->name ? '' : $nameOfTheShop }}">
-        @if ($shop?->name)<b dir="auto">{{ $shop->name }}</b>@endif
+        @if ($shop?->name)<b><bdi>{{ $shop->name }}</bdi></b>@endif
     </a>
     <a class="v2-shop-lamp" href="{{ route('vendor.shop.index') }}">{{ $standsAsWords[$standsAs] }}</a>
 </div>

@@ -61,8 +61,8 @@
                             $daily = $velocity[$product->id] ?? 0.0;
                             $cover = $list->coverage($available, $daily);
                             $standing = $list->stateFor($available, $cover, $summary['threshold'])['state'];
-                            /* A bottle is full with a month of sales in it; one nobody buys is measured by the shop's own low mark. */
-                            $full = $available <= 0 ? 0 : max(6, min(100, (int) round($cover === null ? $available / max(1, $summary['threshold'] * 4) * 100 : $cover / 30 * 100)));
+                            /* A bottle is full with four times the shop's own low mark in it and with a month of sales: of the two the emptier is drawn. */
+                            $full = $available <= 0 ? 0 : max(6, min(100, (int) round($available / max(1, $summary['threshold'] * 4) * 100), $cover === null ? 100 : (int) round($cover / 30 * 100)));
                             $editUrl = $mayChange ? url('vendor/products/update/' . $product->id) : url('vendor/products/view/' . $product->id);
                         @endphp
                         <tr data-k-goes="{{ $editUrl }}">

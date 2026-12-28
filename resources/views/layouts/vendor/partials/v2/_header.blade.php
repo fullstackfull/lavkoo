@@ -410,7 +410,7 @@
                     <span class="v2-avatar-status" aria-hidden="true"></span>
                 </span>
                 <span class="v2-profile-inline" aria-hidden="true">
-                    <span class="v2-profile-inline-name">{{ $v2PersonName }}</span>
+                    <span class="v2-profile-inline-name" dir="auto">{{ $v2PersonName }}</span>
                     <span class="v2-profile-inline-role">{{ $v2PersonNote }}</span>
                 </span>
                 <span class="v2-avatar-caret" aria-hidden="true">
@@ -423,7 +423,7 @@
                     <img src="{{ $v2PersonPhoto }}"
                          alt="{{ translate('image_description') }}">
                     <div>
-                        <div class="v2-profile-name">{{ $v2PersonName }}</div>
+                        <div class="v2-profile-name" dir="auto">{{ $v2PersonName }}</div>
                         <div class="v2-profile-role">{{ $v2PersonNote }}</div>
                     </div>
                 </div>

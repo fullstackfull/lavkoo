@@ -48,6 +48,7 @@ class EveryWalletTotalWrittenInPhpIsListedTest extends TestCase
     /** Every file that works one out to show it. */
     private const EVERY_PLACE_THAT_ONLY_SHOWS_ONE = [
         'app/Http/Controllers/Admin/ReportController.php' => 'what the shops together can withdraw, on the vendor earning report',
+        'app/Services/Delivery/RidersOfAShop.php' => 'what lies between a shop and each of its riders, for the shop’s own list of them',
         'app/Traits/CommonTrait.php' => 'what a courier has earned in all, for the courier’s own pages',
     ];
 

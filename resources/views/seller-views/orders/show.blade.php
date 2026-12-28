@@ -91,7 +91,7 @@
                                 {{-- Hidden on purpose; the courier gets the whole number when the parcel is handed over. --}}
                                 <div><dt>{{ translate('phone') }}</dt><dd><bdi class="k-num" dir="ltr">{{ Str::mask((string) ($order->shippingAddress->phone ?? ''), '•', 5, 5) }}</bdi></dd></div>
                             @endif
-                            <div><dt>{{ translate('who_brings_it') }}</dt><dd dir="auto">{{ $order->deliveryMan ? trim($order->deliveryMan->f_name . ' ' . $order->deliveryMan->l_name) : ($order->order_type === 'POS' ? translate('taken_along_in_the_shop') : ($order->shipping_type ? translate($order->shipping_type) : translate('nobody_yet'))) }}</dd></div>
+                            <div><dt>{{ translate('who_brings_it') }}</dt><dd dir="auto">{{ $order->deliveryMan ? trim($order->deliveryMan->f_name . ' ' . $order->deliveryMan->l_name) : ($order->order_type === 'POS' ? translate('taken_along_in_the_shop') : ($order->delivery_service_name ?: translate('nobody_yet'))) }}</dd></div>
                             @if ($order->expected_delivery_date)<div><dt>{{ translate('promised_delivery') }}</dt><dd>{{ dateForItsReaders(Carbon::parse($order->expected_delivery_date), 'j M') }}</dd></div>@endif
                         </x-k.facts>
                         <p class="k-one__quiet">{{ translate('disclaimer_customer_contact') }}</p>

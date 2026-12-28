@@ -6,7 +6,7 @@
         <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
         <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="offcanvasProductFilterLabel">
             <div class="offcanvas-header">
-                <h3 id="offcanvasProductFilterLabel">{{ translate('Filter') }}</h3>
+                <h3 id="offcanvasProductFilterLabel">{{ translate('which_products_do_you_want') }}</h3>
                 <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
             </div>
             @php
@@ -23,8 +23,8 @@
                 ])
             </div>
             <div class="offcanvas-footer k-asks__foot">
-                <a class="k-btn k-btn--secondary" href="{{ route('vendor.products.list', ['type' => request('type')]) }}">{{ translate('Clear_Filter') }}</a>
-                <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
+                <a class="k-btn k-btn--secondary" href="{{ route('vendor.products.list', ['type' => request('type')]) }}">{{ translate('clear_all') }}</a>
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('show_them') }}</button>
             </div>
         </div>
     </div>
