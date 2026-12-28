@@ -37,6 +37,18 @@
 
     // A name on the picture unfolds what stands under that name further down.
     onStart('[data-k-opens]', (link) => link.addEventListener('click', () => { document.getElementById(link.dataset.kOpens).open = true; }));
+
+    // The window that ties a fact to an account opens with the fact beside whose button it was asked for, and a fact brings its own kind.
+    onStart('[data-k-tie]', (form) => {
+        const [fact, kind] = ['fact_code', 'fact_kind'].map((name) => form.elements[name]);
+        const follow = () => { kind.value = fact.selectedOptions[0]?.dataset.kind ?? kind.value; };
+        fact.addEventListener('change', follow);
+        form.closest('.modal').addEventListener('show.bs.modal', (event) => {
+            const asked = event.relatedTarget?.dataset.kTies;
+            if (asked) fact.value = asked;
+            follow();
+        });
+    });
 })();
 
 // An address that has to be written somewhere else is taken along with one press.

@@ -81,7 +81,7 @@
         <section class="k-part" aria-labelledby="k-signs-name">
             <header class="k-part__head"><h2 class="k-part__title" id="k-signs-name">{{ translate('governorate_rates') }}</h2><p class="k-part__lead">{{ translate('per_kg_price_synced_from_delivery_syria') }}.</p></header>
             @if ($rates->isEmpty())
-                <x-k.empty scene="van" :title="translate('no_rates_synced_yet')" :lead="translate('press_verify_and_sync_when_the_key_is_saved_and_the_prices_of_all_governorates_come_in')" />
+                <x-k.empty scene="van" :title="translate('no_rates_synced_yet')" :text="translate('press_verify_and_sync_when_the_key_is_saved_and_the_prices_of_all_governorates_come_in')" />
             @else
                 <ul class="k-signs">
                     @foreach ($rates as $rate)

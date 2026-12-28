@@ -71,16 +71,16 @@
         @if (!empty($undelivered))
             <section class="k-part" aria-labelledby="k-undelivered-name">
                 <header class="k-part__head"><h2 class="k-part__title" id="k-undelivered-name">{{ translate('messages_that_were_never_delivered') }}</h2></header>
-                <ol class="k-papers">
+                <ol class="k-leaflets">
                     @foreach ($undelivered as $attempt)
-                        <li class="k-paper is-returned">
-                            <span class="k-paper__mark"><x-k.icon :name="$marks[$attempt['channel']]['icon'] ?? 'mail'" :size="20" /></span>
-                            <div class="k-paper__said">
+                        <li class="k-leaflet is-returned">
+                            <span class="k-leaflet__mark"><x-k.icon :name="$marks[$attempt['channel']]['icon'] ?? 'mail'" :size="20" /></span>
+                            <div class="k-leaflet__said">
                                 <b>{{ $marks[$attempt['channel']]['name'] ?? $attempt['channel'] }}@if ($attempt['recipient_type'] ?? null) {{ translate('to') }} {{ ['customer' => translate('customer'), 'vendor' => translate('vendor'), 'seller' => translate('vendor'), 'admin' => translate('admin'), 'delivery_man' => translate('delivery_man')][$attempt['recipient_type']] ?? $attempt['recipient_type'] }}@endif</b>
                                 <p dir="auto">{{ translate('provider_answer') }}: {{ $attempt['provider_error'] ?? '-' }}</p>
                                 <small>{{ translate('template') }}: <bdi dir="ltr">{{ $attempt['template_key'] }}</bdi></small>
                             </div>
-                            <div class="k-paper__side">
+                            <div class="k-leaflet__side">
                                 @if ($attempt['storefront_country'] ?? null)<span><x-k.flag :market="$attempt['storefront_country']" :size="18" /> {{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $attempt['storefront_country']) }}</span>@else<span>{{ translate('every_storefront') }}</span>@endif
                                 <span>{{ translate('attempts') }}: <span class="k-num">{{ $attempt['attempt'] }}</span></span>
                                 <time>{{ ($attempt['created_at'] ?? null) ? dateForItsReaders($attempt['created_at'], 'j M Y, H:i') : '-' }}</time>
