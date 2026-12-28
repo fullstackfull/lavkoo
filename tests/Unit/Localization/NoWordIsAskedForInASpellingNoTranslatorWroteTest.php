@@ -708,7 +708,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         'sub_title_is_required' => 'Sub_Title_is_required',
         'recently_viewed' => 'Recently_Viewed',
         'Method_For' => 'method_for',
-        'UPCOMING' => 'Upcoming',
+        'UPCOMING' => 'upcoming',
         'order_&_shipping_info' => 'order_&_Shipping_Info',
         'App_Builder' => 'app_builder',
         'Category_name' => 'Category_Name',
