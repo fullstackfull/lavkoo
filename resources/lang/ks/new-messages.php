@@ -15646,4 +15646,6 @@ return [
 	'the_words_of_the_template_are_kept_at_whatsapp_here_stands_what_it_is_filled_with' => 'نص القالب محفوظ لدى واتساب. يظهر هنا ما يُملأ به لهذا العميل.',
 	'the_chosen_template_is_not_there_or_is_switched_off' => 'القالب المختار غير موجود أو غير مفعّل.',
 	'the_message_was_handed_over_for_this_many_customers' => 'سُلّمت الرسالة إلى واتساب، وعدد العملاء',
+	'nothing_was_sent' => 'لم تُرسل أي رسالة',
+	'has_not_agreed_to_marketing_on_whatsapp' => 'لم يوافق على رسائل التسويق',
 ];

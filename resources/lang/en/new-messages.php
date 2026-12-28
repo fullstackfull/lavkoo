@@ -19210,4 +19210,6 @@ return [
 	'the_words_of_the_template_are_kept_at_whatsapp_here_stands_what_it_is_filled_with' => 'The text of the template is kept at WhatsApp. Here stands what it is filled with for this customer.',
 	'the_chosen_template_is_not_there_or_is_switched_off' => 'The chosen template is not there or is switched off.',
 	'the_message_was_handed_over_for_this_many_customers' => 'The message was handed to WhatsApp. Customers',
+	'nothing_was_sent' => 'No message was sent',
+	'has_not_agreed_to_marketing_on_whatsapp' => 'Has not agreed to marketing',
 ];

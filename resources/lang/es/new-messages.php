@@ -15664,4 +15664,6 @@ return [
 	'the_words_of_the_template_are_kept_at_whatsapp_here_stands_what_it_is_filled_with' => 'El texto de la plantilla está en WhatsApp. Aquí se ve con qué se rellena para este cliente.',
 	'the_chosen_template_is_not_there_or_is_switched_off' => 'La plantilla elegida no existe o está apagada.',
 	'the_message_was_handed_over_for_this_many_customers' => 'El mensaje se entregó a WhatsApp. Clientes',
+	'nothing_was_sent' => 'No se envió ningún mensaje',
+	'has_not_agreed_to_marketing_on_whatsapp' => 'No aceptó publicidad',
 ];

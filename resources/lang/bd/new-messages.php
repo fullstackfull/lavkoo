@@ -8497,4 +8497,6 @@ return [
 	'the_words_of_the_template_are_kept_at_whatsapp_here_stands_what_it_is_filled_with' => 'টেমপ্লেটের লেখা WhatsApp-এ রাখা আছে। এই গ্রাহকের জন্য কী বসবে তা এখানে।',
 	'the_chosen_template_is_not_there_or_is_switched_off' => 'বাছাই করা টেমপ্লেট নেই বা বন্ধ।',
 	'the_message_was_handed_over_for_this_many_customers' => 'বার্তা WhatsApp-কে দেওয়া হয়েছে। গ্রাহক',
+	'nothing_was_sent' => 'কোনো বার্তা পাঠানো হয়নি',
+	'has_not_agreed_to_marketing_on_whatsapp' => 'মার্কেটিংয়ে রাজি হয়নি',
 ];

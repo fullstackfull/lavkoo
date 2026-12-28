@@ -8349,4 +8349,6 @@ return [
 	'the_words_of_the_template_are_kept_at_whatsapp_here_stands_what_it_is_filled_with' => 'टेम्पलेट का पाठ WhatsApp पर रखा है। यहाँ दिखता है कि इस ग्राहक के लिए क्या भरा जाएगा।',
 	'the_chosen_template_is_not_there_or_is_switched_off' => 'चुना गया टेम्पलेट नहीं है या बंद है।',
 	'the_message_was_handed_over_for_this_many_customers' => 'संदेश WhatsApp को सौंपा गया। ग्राहक',
+	'nothing_was_sent' => 'कोई संदेश नहीं भेजा गया',
+	'has_not_agreed_to_marketing_on_whatsapp' => 'मार्केटिंग के लिए सहमत नहीं',
 ];
