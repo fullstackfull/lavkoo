@@ -75,8 +75,7 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/shipping-method/partials/_categories.blade.php',
         'admin-views/shipping-method/partials/_new.blade.php',
         'admin-views/shipping-method/update-view.blade.php',
-        'vendor-views/coupon/index.blade.php',
-        'vendor-views/coupon/update-view.blade.php',
+        'vendor-views/coupon/partials/_fields.blade.php',
         // The box of `vendor-views/delivery-man/wallet/index` stood in a window whose form led nowhere and went with it on 2026-12-28; cash is taken
         // on `wallet/cash-collect`, whose box takes any step because a rider may hold the coins of another market.
         'vendor-views/marketplace/payouts.blade.php',

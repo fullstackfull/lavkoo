@@ -50,3 +50,40 @@
 // ---- one coupon, laid on the table
 .k-coupon-card { display: grid; }
 .k-coupon-card__stage { display: grid; place-items: center; padding: 34px 24px 30px; border-radius: var(--p-r-stage) var(--p-r-stage) 0 0; + .k-coupon-card__said { display: grid; gap: 14px; padding: 22px 26px 24px; } }
+
+// ---- a shop makes its coupon. Under the ticket one order stands as a strip: what the customer still pays, and the piece the shop gives of it.
+.k-look--with-example { .k-ticket { width: min(100%, 304px); } .k-ticket__code { gap: 2px; i { min-width: 0; width: 24px; } } .k-ticket__head { padding: 16px 22px 18px; } .k-ticket__foot { padding: 16px 18px; } }
+.k-example { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--p-line); h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text-2); } dl { display: grid; gap: 5px; margin: 0; } }
+.k-example__bar { display: flex; gap: 3px; height: 30px; i { min-width: 0; transition: flex-grow var(--p-slow) var(--p-ease); } }
+.k-example__paid { flex: var(--k-paid, 1) 1 0; border-radius: 10px 3px 3px 10px; background: #fdfcf7; [dir="rtl"] & { border-radius: 3px 10px 10px 3px; } }
+.k-example__given { flex: var(--k-given, 0) 1 0; border-radius: 3px 10px 10px 3px; background: linear-gradient(150deg, #dcb888, #b98f5c); [dir="rtl"] & { border-radius: 10px 3px 3px 10px; } }
+.k-example__one { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; dt { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--p-text-2); &::before { content: ""; width: 10px; height: 10px; border-radius: 3px; } } dd { margin: 0; font-weight: 700; } &.is-paid dt::before { background: #fdfcf7; } &.is-given { dt::before { background: #dcb888; } dd { font-size: 18px; color: var(--p-sand); } } &.is-basket dt::before { box-shadow: inset 0 0 0 1.5px currentColor; } }
+.k-example__most, .k-example__word { margin: 0; font-size: 13px; line-height: 1.6; color: var(--p-text-2); b { white-space: nowrap; color: var(--p-text); } &.is-wrong { padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--p-sand) 18%, transparent); color: var(--p-text); } }
+.k-example.is-waiting { dl { display: none; } .k-example__bar { border-radius: 10px; border: 1.5px dashed var(--p-line-strong, var(--p-line)); i { display: none; } } }
+.k-example.is-delivery :is(dl, .k-example__bar) { display: none; }
+
+// The questions stand close, three in a row where there is room, so that the coupons the shop has are seen under them.
+@container (min-width: 620px) { .k-coupon-sheet .k-part__fields.k-fields { grid-template-columns: 1.22fr 1fr 1fr; > * { min-width: 0; } } .k-coupon-sheet .k-part:last-of-type .k-part__fields.k-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.k-coupon-sheet { .k-field__named { margin-bottom: 8px; } .k-segments--fields label { padding-inline: 13px; } .k-market-of-it { padding-top: 18px; } .k-part { padding-block: 14px 4px; } .k-part__head { margin-bottom: 0; } .k-part__fields { padding-block: 6px 12px; } .k-choice--pictured { min-height: 0; } }
+.k-purse .k-table-wrap { overflow: visible; }
+.k-own-ticket__do { display: flex; flex: none; align-items: center; gap: 2px; margin-inline-end: -8px; form { display: none; } }
+
+// ---- the coupons of a shop are few: each is a ticket that lies there, its stub at one end and its paper at the other
+.k-purse { margin-top: 26px; }
+.k-purse__tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 18px; padding: 6px 0 10px; }
+.k-own-ticket { --k-paper: #fffefa; display: grid; grid-template-columns: 148px minmax(0, 1fr); min-width: 0; filter: drop-shadow(0 1px 1px rgb(6 41 27 / .12)) drop-shadow(0 12px 20px rgb(6 41 27 / .1)); transition: translate var(--p-base) var(--p-spring); &:hover { translate: 0 -2px; } }
+:root[data-k-theme="dark"] .k-own-ticket { --k-paper: #123f2e; filter: drop-shadow(0 12px 20px rgb(0 0 0 / .3)); }
+.k-own-ticket__stub, .k-own-ticket__paper { --k-tear: 100%; min-width: 0; -webkit-mask: radial-gradient(circle 10px at var(--k-tear) 0, transparent 9.5px, #000 10px) 0 0 / 100% 51% no-repeat, radial-gradient(circle 10px at var(--k-tear) 100%, transparent 9.5px, #000 10px) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle 10px at var(--k-tear) 0, transparent 9.5px, #000 10px) 0 0 / 100% 51% no-repeat, radial-gradient(circle 10px at var(--k-tear) 100%, transparent 9.5px, #000 10px) 0 100% / 100% 51% no-repeat; }
+.k-own-ticket__stub { display: grid; align-content: center; justify-items: center; gap: 8px; padding: 18px 14px; border-start-start-radius: 20px; border-end-start-radius: 20px; background: radial-gradient(120% 90% at 100% 0, #e9cfa6, transparent 50%), linear-gradient(150deg, #dcb888, #c9a77e 60%, #b98f5c); color: #06291b; text-align: center; strong { font-size: 32px; font-weight: 300; line-height: 1.15; letter-spacing: -.02em; &.is-long { font-size: 20px; font-weight: 700; } &.is-words { font-size: 16px; font-weight: 800; letter-spacing: 0; } } code { max-width: 100%; padding: 2px 9px; border-radius: 8px; background: rgb(255 255 255 / .42); color: inherit; font: 700 12.5px/1.7 var(--p-font); letter-spacing: .05em; overflow-wrap: anywhere; direction: ltr; } }
+.k-own-ticket__paper { --k-tear: 0%; display: grid; gap: 10px; align-content: space-between; padding: 14px 20px 10px; border-start-end-radius: 20px; border-end-end-radius: 20px; background: var(--k-paper); header, footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; form { margin: 0; } } h4 { display: -webkit-box; margin: 0; overflow: hidden; font-size: 15.5px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } footer { font-size: 13.5px; color: var(--p-text-2); b { color: var(--p-text); } small { display: block; font-size: 13px; } } }
+[dir="rtl"] { .k-own-ticket__stub { --k-tear: 0%; } .k-own-ticket__paper { --k-tear: 100%; } }
+.k-own-ticket__terms { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-size: 13.5px; color: var(--p-text-2); b { white-space: nowrap; font-weight: 700; color: var(--p-text); } }
+.k-own-ticket__whose { margin: 0; font-size: 13px; color: var(--p-text-2); span { display: block; } }
+.k-own-ticket.is-out .k-own-ticket__stub { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--p-muted) 16%, transparent) 0 1px, transparent 1px 7px), color-mix(in srgb, var(--p-muted) 20%, var(--k-paper)); color: var(--p-text-2); code { background: color-mix(in srgb, var(--k-paper) 60%, transparent); } }
+.k-purse__stubs { display: grid; gap: 0; margin: 12px 0 0; padding: 0; list-style: none; li { display: grid; grid-template-columns: 124px minmax(0, 1fr) 210px minmax(150px, auto); align-items: center; gap: 8px 20px; padding: 12px 2px; border-block-end: 1px solid var(--p-line); } }
+.k-purse__stubs .k-stub { white-space: nowrap; }
+.k-own-ticket:not(.is-out) .k-own-ticket__stub code { color: #06291b; }
+.k-purse__what { display: grid; min-width: 0; strong { justify-self: start; overflow-wrap: anywhere; font-weight: 600; } > span { font-size: 13.5px; color: var(--p-text-2); } code { color: var(--p-accent-text); font: 700 13px/1.5 var(--p-font); direction: ltr; } }
+.k-purse__payer { font-size: 13.5px; color: var(--p-text-2); a { font-weight: 600; color: var(--p-accent-text); } }
+@media (max-width: 767px) { .k-purse__stubs li { grid-template-columns: 112px minmax(0, 1fr); .k-term, .k-purse__payer { grid-column: 1 / -1; } } }
+@media (max-width: 479px) { .k-own-ticket { grid-template-columns: 112px minmax(0, 1fr); } .k-own-ticket__stub { padding: 14px 10px; strong { font-size: 26px; &.is-long { font-size: 16px; } } code { padding-inline: 5px; font-size: 11.5px; letter-spacing: 0; } } .k-own-ticket__paper { padding: 12px 14px 8px 12px; footer { flex-wrap: wrap; > :first-child { flex: 1 0 auto; } } .k-own-ticket__do { margin-inline-start: auto; } } }

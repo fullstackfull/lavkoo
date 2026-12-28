@@ -39,7 +39,7 @@
     </div>
     <div class="k-handset__told">
         <h2 id="k-handset-title">{{ match (true) { $traffic['totals']['requests'] === 0 && $starts === 0 => strtr(translate(':app_was_not_heard_of_in_this_time'), [':app' => $name]), $whole === null => strtr(translate(':app_does_not_say_whether_it_falls_down'), [':app' => $name]), $fell === 0 => strtr(translate(':app_did_not_fall_down_once'), [':app' => $name]), default => strtr(translate(':app_fell_down_:count'), [':app' => $name, ':count' => InWords::figure(value: $fell)]) } }}</h2>
-        <p>{{ strtr(translate('time_shown_:range'), [':range' => InWords::range(range: $range)]) }}</p>
+        <p>{{ InWords::lately(range: $range) }}</p>
         <dl>
             <div><dt>{{ translate('openings_of_the_app') }}</dt><dd class="k-num">{{ $starts === 0 ? '—' : InWords::figure(value: $starts) }}</dd></div>
             <div data-tone="{{ $toneOf($whole) }}"><dt>{{ translate('without_falling_down') }}</dt><dd class="k-num">{{ $said($whole) }}</dd></div>

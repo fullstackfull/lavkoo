@@ -54,6 +54,33 @@ class TheTagSaysWhatTheLastPiecesDoTest extends TestCase
         $this->assertLessThan(0, $priceOf('product_wise', 'flat', 95));
     }
 
+    public function test_the_ribbon_counts_both_ends_of_the_days_that_passed_and_that_are_left(): void
+    {
+        $days = fn (string $first, string $last): array => TheLastPieces::daysOf(sale: $this->sale(['duration_start_date' => $first, 'duration_end_date' => $last]));
+
+        $this->assertNull(TheLastPieces::daysOf(sale: null));
+        $this->assertNull(TheLastPieces::daysOf(sale: $this->sale(['duration_end_date' => null])));
+        $this->assertSame(['long' => 11, 'passed' => 6, 'left' => 5, 'toCome' => 0], $days('2026-12-20 09:00:00', '2026-12-30 05:00:00'));
+        $this->assertSame(['long' => 1, 'passed' => 0, 'left' => 1, 'toCome' => 0], $days('2026-12-26 23:00:00', '2026-12-26 23:59:59'));
+        $this->assertSame(['long' => 3, 'passed' => 0, 'left' => 7, 'toCome' => 4], $days('2026-12-30 00:00:00', '2027-01-01 23:59:59'));
+        $this->assertSame(['long' => 2, 'passed' => 2, 'left' => 0, 'toCome' => 0], $days('2026-12-20 00:00:00', '2026-12-21 23:59:59'));
+    }
+
+    public function test_the_form_holds_what_is_stored_and_after_a_refusal_what_was_sent(): void
+    {
+        $sale = $this->sale($this->between('10:00:00', '22:00:00'));
+
+        $this->assertSame([
+            'days' => '12/20/2026 09:00:00 AM - 01/05/2027 09:00:00 AM', 'from' => '2026-12-20', 'until' => '2027-01-05',
+            'hours' => '10:00:00 AM - 10:00:00 PM', 'opens' => '10:00', 'closes' => '22:00',
+        ], TheLastPieces::writtenInItsForm(sale: $sale));
+        $this->assertSame(array_fill_keys(['days', 'from', 'until', 'hours', 'opens', 'closes'], ''), TheLastPieces::writtenInItsForm(sale: null));
+
+        $sent = TheLastPieces::writtenInItsForm(sale: $sale, daysSent: '02/01/2027 12:00:00 AM - 02/03/2027 11:59:59 PM', hoursSent: 'no hours');
+        $this->assertSame(['2027-02-01', '2027-02-03', 'no hours', '', ''], [$sent['from'], $sent['until'], $sent['hours'], $sent['opens'], $sent['closes']]);
+        $this->assertSame('2026-12-20', TheLastPieces::writtenInItsForm(sale: $sale, daysSent: ['a list'])['from']);
+    }
+
     private function stateOf(array $said): string
     {
         return TheLastPieces::stateOf(sale: $this->sale($said));

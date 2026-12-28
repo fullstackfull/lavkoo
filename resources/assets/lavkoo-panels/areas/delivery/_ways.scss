@@ -21,7 +21,7 @@
 .k-carry .k-save.has-changes { position: static; }
 
 // ---- the ways a customer chooses from
-.k-ways__head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; > :first-child { flex: 1 1 340px; min-width: 0; } h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 800; color: var(--p-text); } p { margin: 3px 0 0; font-size: 14px; color: var(--p-text-2); } .k-search { width: 240px; } }
+.k-ways__head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; > :first-child { flex: 1 1 260px; min-width: 0; } h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 800; color: var(--p-text); } p { margin: 3px 0 0; font-size: 14px; color: var(--p-text-2); } .k-search { width: 240px; } }
 .k-ways { container: k-ways / inline-size; }
 .k-ways__market { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 0 26px; padding-block: 8px; border-top: 1px solid var(--p-line-strong); &:last-child { border-bottom: 1px solid var(--p-line-strong); }
     > h3 { display: flex; align-items: center; gap: 12px; align-self: start; min-height: 68px; margin: 0; font-size: 16px; font-weight: 700; color: var(--p-text); }
@@ -37,7 +37,7 @@
 .k-out__sign { position: relative; flex: none; margin-inline-start: 6px; padding: 7px 15px; border-radius: 10px; background: var(--p-surface); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--p-em) 46%, transparent), 0 12px 18px -14px rgb(18 70 48 / .6); font-size: 14.5px; font-weight: 700; line-height: 1.35; white-space: nowrap; color: var(--p-text); }
 .k-out__do { display: flex; gap: 4px; }
 .k-out:has(.switcher_input:not(:checked)) { .k-out__name b, .k-out__sign { color: var(--p-muted); } .k-out__road { opacity: .4; } .k-out__sign { box-shadow: 0 0 0 1.5px var(--p-line-strong); background: none; } }
-@container k-ways (max-width: 700px) {
+@container k-ways (max-width: 860px) {
   .k-ways__market { grid-template-columns: minmax(0, 1fr); > h3 { min-height: 46px; } }
   .k-out { grid-template-columns: minmax(0, 1fr) auto auto; padding-block: 12px; > .k-out__way { grid-column: 1 / -1; grid-row: 2; padding-top: 6px; } .k-round { width: 44px; height: 44px; } }
 }

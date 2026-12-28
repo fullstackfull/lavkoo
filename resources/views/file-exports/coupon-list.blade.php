@@ -1,21 +1,15 @@
 @use('App\Services\Storefront\CouponCountry')
-<html>
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('store_Name') => ($data['vendor'] ?? null)?->shop?->name,
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th style="font-size: 18px">{{translate('coupon_list')}}</th>
-    </tr>
-    <tr>
-        <th>{{translate('Search_Criteria').' '.'-'}}</th>
-        <th></th>
-        <th>
-            {{translate('search_Bar_Content').' '.'-'.' '.($data['search'] ?? 'N/A')}}
-            @if(isset($data['vendor']))
-                <br>
-                {{translate('store_Name')}} - {{$data['vendor']?->shop?->name}}
-            @endif
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('coupon_list')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}    </td>
         <td> {{translate('coupon_title')}}</td>
@@ -38,9 +32,9 @@
             <td> {{$item['code']}}    </td>
             <td> {{translate($item['coupon_type'])}}</td>
             <td> {{ $item['order_count'] }}    </td>
-            <td> {{ $item['limit']==0 ? 'N/A' : $item['limit'] }}    </td>
+            <td> {{ $item['limit']==0 ? translate('N/A') : $item['limit'] }}    </td>
             <td> {{ CouponCountry::inMoneyOf(coupon: $item, callback: fn () => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item['min_purchase'] ?? 0))) }}    </td>
-            <td> {{ $item['discount_type'] == 'percentage' ? CouponCountry::inMoneyOf(coupon: $item, callback: fn () => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item['max_discount'] ?? 0))) : 'N/A'   }}    </td>
+            <td> {{ $item['discount_type'] == 'percentage' ? CouponCountry::inMoneyOf(coupon: $item, callback: fn () => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item['max_discount'] ?? 0))) : translate('N/A') }}    </td>
             <td> {{ translate($item['discount_type']) }} </td>
             <td> {{ $item['discount_type'] == 'percentage' ? ( $item['discount'] ."%" ):  CouponCountry::inMoneyOf(coupon: $item, callback: fn () => setCurrencySymbol(amount: usdToDefaultCurrency(amount: $item['discount'] ?? 0)))  }}    </td>
             <td> {{ \App\Services\CouponService::whoPaysInWords(coupon: $item) }}    </td>
@@ -50,4 +44,3 @@
     @endforeach
     </thead>
 </table>
-</html>

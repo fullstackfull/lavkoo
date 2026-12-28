@@ -1,35 +1,28 @@
-<div class="row">
-    <div class="col-lg-12 text-center ">
-        <h1>{{ translate('Tax_List') }}</h1>
-    </div>
-    <div class="col-lg-12">
-        <table>
-            <thead>
-            <tr>
-                <th>{{ translate('filter_Criteria') }}</th>
-                <th></th>
-                <th>
-                    {{ translate('search_Bar_Content')  }}: {{ $data['search'] ?? translate('N/A') }}
-                </th>
-                <th></th>
-            </tr>
-            <tr>
-                <th class="border-0">{{ translate('sl') }}</th>
-                <th class="border-0">{{ translate('tax_name') }}</th>
-                <th class="border-0">{{ translate('tax_rate') }}</th>
-                <th class="border-0 text-end">{{ translate('status') }}</th>
-
-            </thead>
-            <tbody>
-            @foreach($data['data'] as $key => $taxVat)
-                <tr>
-                    <td>{{ $loop->index + 1 }}</td>
-                    <td>{{ $taxVat->name }}</td>
-                    <td>{{ $taxVat->tax_rate }} %</td>
-                    <td>{{ $taxVat->is_active == 1 ? translate('Active') : translate('Inactive')  }}</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate('Tax_List')" :facts="$facts"/>
+    <tr>
+        <th>{{ translate('SL') }}</th>
+        <th>{{ translate('tax_name') }}</th>
+        <th>{{ translate('tax_rate') }}</th>
+        <th>{{ translate('status') }}</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach($data['data'] as $taxVat)
+        <tr>
+            <td>{{ $loop->iteration }}</td>
+            <td>{{ $taxVat->name }}</td>
+            <td>{{ $taxVat->tax_rate }} %</td>
+            <td>{{ $taxVat->is_active == 1 ? translate('Active') : translate('Inactive') }}</td>
+        </tr>
+    @endforeach
+    </tbody>
+</table>

@@ -1,47 +1,26 @@
-<html>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $inWords = fn (string $status): string => translate($status === 'failed' ? 'failed_to_deliver' : $status);
+    $hasOwnDays = ($data['date_type'] ?? null) === 'custom_date';
+    $facts = [
+        translate('filter_criteria') => [
+            translate('order_Status') => $data['order_status'] === 'all' ? null : $inWords($data['order_status']),
+            translate('order_Type') => translate(match ($data['order_type']) {
+                'admin' => 'inhouse',
+                'default_type' => 'website_order',
+                default => $data['order_type'],
+            }),
+            translate('store') => $data['seller']?->shop?->name ?? translate('all'),
+            translate('customer_Name') => SheetFacts::person(person: $data['customer'] ?? null) ?: translate('All_Customers'),
+            ...SheetFacts::period(type: ($data['date_type'] ?? null) ?: 'all', from: $hasOwnDays ? $data['from'] : null, to: $hasOwnDays ? $data['to'] : null),
+            translate('search') => $data['searchValue'] ?? null,
+        ],
+        ...$data['order_status'] === 'all' ? [translate('order_Status') => SheetFacts::side(counts: collect($data['status_array'])->mapWithKeys(fn (int|string $count, string $status): array => [$inWords($status) => $count])->all())] : [],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th style="font-size: 18px">{{ translate('order_List') }}</th>
-    </tr>
-    <tr>
-
-        <th>{{ translate('filter_criteria').' '.'-' }}</th>
-        <th></th>
-        <th>
-            @if($data['order_status'] != 'all')
-                {{ translate('order_Status').' '.'-'.' '.translate($data['order_status'] != 'failed' ? $data['order_status'] : 'failed_to_deliver') }}
-                <br>
-            @endif
-            {{ translate('search_Bar_Content').' '.'-'.' '.$data['searchValue'] ?? 'N/A'}}
-            <br>
-            {{ translate('order_Type').' '.'-'.' '.translate($data['order_type']== 'admin' ? 'inhouse' : ($data['order_type'] == 'default_type' ? 'website_order' : $data['order_type']) ) }}
-            <br>
-            {{ translate('store').' '.'-'.' '.ucwords($data['seller']?->shop?->name ?? translate('all')) }}
-            <br>
-            {{ translate('customer_Name').' '.'-'.' '.ucwords(isset($data['customer']->f_name) ? $data['customer']->f_name.' '.$data['customer']->l_name : translate('All_Customers') ) }}
-            <br>
-            {{ translate('date_type').' '.'-'.' '.translate(!empty($data['date_type']) ? $data['date_type'] : 'all') }}
-            <br>
-            @if ($data['date_type'] == 'custom_date')
-                {{ translate('from').' '.'-'.' '.$data['from'] ?? date('d M, Y',strtotime($data['from'])) }}
-                <br>
-                {{ translate('to').' '.'-'.' '.$data['to'] ?? date('d M, Y',strtotime($data['to'])) }}
-                <br>
-            @endif
-        </th>
-    </tr>
-    <tr>
-        @if($data['order_status'] == 'all')
-            <th>{{ translate('order_Status') }}</th>
-            <th></th>
-            <th>
-                @foreach ($data['status_array'] as $key=>$value)
-                    {{ translate($key != 'failed' ? $key : 'failed_to_deliver').' '.'-'.' '.$value}}
-                @endforeach
-            </th>
-        @endif
-    </tr>
+    <x-sheet.head :title="translate('order_List')" :facts="$facts"/>
     <tr>
         <th> {{ translate('SL') }}    </th>
         <th> {{ translate('Order_ID') }}    </th>
@@ -106,10 +85,9 @@
             <td> {{ translate($order->payment_status) }}</td>
             @if($data['order_status'] == 'all')
                 <td> {{ translate($order->order_status) }}</td>
-                <td> {{ $order->edited_status ? translate('Modified') : translate('Unmodified') }}</td>
             @endif
+            <td> {{ $order->edited_status ? translate('Modified') : translate('Unmodified') }}</td>
         </tr>
     @endforeach
     </tbody>
 </table>
-</html>

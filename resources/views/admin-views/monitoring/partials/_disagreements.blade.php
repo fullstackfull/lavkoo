@@ -1,7 +1,7 @@
 {{--
     Where two books of the shop do not say the same: one line for every comparison, the ones that disagree first, with how often they do.
     Unfolded, a line says what to do and lists what was found. What agrees stands together at the end, what could not be compared says so.
-    $disagreements: key, count, exact, loud, state, note, remedy, source, more (server notes), said (how much is at stake), columns, rows, truncated.
+    $disagreements: key, count, exact, loud, state, note, remedy, source, more (server notes), said (how much is at stake), money (the same in each currency, a list), columns, rows, truncated.
 --}}
 @php
     use App\Services\Monitoring\InWords;
@@ -20,7 +20,8 @@
                     <details>
                         <summary>
                             <b class="k-books__count k-num">{{ InWords::figure(value: $one['count']) }}{{ $one['exact'] ? '' : '+' }}</b>
-                            <span class="k-case__what"><b>{{ translate('disagrees_' . $one['key']) }}</b>@if ($one['said'])<small>{{ $one['said'] }}</small>@endif</span>
+                            <span class="k-case__what"><b>{{ translate('disagrees_' . $one['key']) }}</b>@if ($one['said'])<small>{{ $one['said'] }}</small>@endif
+                                @if (!empty($one['money']))<small class="k-books__money">{{ translate('money_in_them') }} @foreach ($one['money'] as $sum)<bdi class="k-num">{{ $sum }}</bdi>@endforeach</small>@endif</span>
                         </summary>
                         <div class="k-case__more">
                             <p class="k-books__advice">{{ translate('advice_' . $one['key']) }}</p>

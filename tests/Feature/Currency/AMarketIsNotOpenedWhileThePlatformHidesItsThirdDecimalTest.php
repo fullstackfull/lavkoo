@@ -248,7 +248,7 @@ class AMarketIsNotOpenedWhileThePlatformHidesItsThirdDecimalTest extends TestCas
      */
     public function test_the_vendor_coupon_form_takes_its_step_from_the_decimals_it_fills_the_field_with(): void
     {
-        $form = file_get_contents(resource_path('views/vendor-views/coupon/update-view.blade.php'));
+        $form = file_get_contents(resource_path('views/vendor-views/coupon/partials/_fields.blade.php'));
 
         self::assertSame(
             3,
@@ -259,10 +259,11 @@ class AMarketIsNotOpenedWhileThePlatformHidesItsThirdDecimalTest extends TestCas
         self::assertStringNotContainsString('step=".01"', $form, 'the hard two-decimal step is back on the form the register named');
         self::assertSame(
             3,
-            substr_count($form, 'usdToDefaultCurrencyForEditing('),
+            substr_count($form, '$inCoins(\''),
             'and the three values still come from the reader whose decimals the step now follows -- if this drops, the pair is broken '
             . 'again from the other side',
         );
+        self::assertSame(1, substr_count($form, 'usdToDefaultCurrencyForEditing('), 'which they ask through the one reader of the form');
     }
 
     // ---- the world ------------------------------------------------------------------------------------------------------------------
