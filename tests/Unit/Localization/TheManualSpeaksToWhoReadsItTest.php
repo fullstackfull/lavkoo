@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit\DeveloperPortal;
+namespace Tests\Unit\Localization;
 
 use App\Services\DeveloperPortal\ApiManifest;
 use App\Services\DeveloperPortal\PortalNavigation;

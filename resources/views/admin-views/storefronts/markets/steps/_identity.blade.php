@@ -1,12 +1,15 @@
-<x-k.card :title="translate('market_step_identity')" class="mb-3">
-    <p class="fs-12 text-muted mb-3">{{ translate('country') }}: <span dir="ltr">{{ $setup['market']['country'] ?? $code }}</span> · {{ translate('code_of_the_market') }}: <span dir="ltr">{{ $code }}</span></p>
+<x-k.part :title="translate('market_step_identity')" data-k-bench>
+    <div class="k-named">
+        @include('admin-views.storefronts.markets.partials._sign', ['market' => $setup['market']])
+        <x-k.facts :items="[[translate('country'), \App\Services\Storefront\StorefrontChoice::nameOf(country: $setup['market']['country'] ?? $code)], [translate('code_of_the_market'), $code]]" />
+    </div>
     <form method="POST" action="{{ route('admin.storefronts.markets.update', $code) }}">@csrf
         <input type="hidden" name="parts[]" value="identity">
         <fieldset @disabled(!$mayDescribe)>
             @include('admin-views.storefronts.markets.partials._identity-fields', ['market' => $setup['market']])
             @if ($mayDescribe)
-                <button class="btn btn-primary btn-sm mt-3" type="submit">{{ translate('save') }}</button>
+                <x-k.button type="submit" variant="primary">{{ translate('save') }}</x-k.button>
             @endif
         </fieldset>
     </form>
-</x-k.card>
+</x-k.part>

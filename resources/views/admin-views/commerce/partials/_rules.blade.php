@@ -17,6 +17,7 @@
             <input type="number" step="any" class="form-control" data-k-rule="value" aria-label="{{ translate('value') }}">
             <span data-k-rule="between" hidden>{{ translate('and') }}</span>
             <input type="number" step="any" class="form-control" data-k-rule="to" aria-label="{{ translate('up_to') }}" hidden>
+            <span class="k-rule__unit" data-k-rule="unit" hidden>{{ countedWord(of: 'day', count: 30) }}</span>
             <span class="k-pickfield" data-k-rule="set" data-resource="" hidden></span>
         </span>
         <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon k-rule__off" aria-label="{{ translate('take_this_condition_out') }}"><x-k.icon name="close" :size="15" /></button>

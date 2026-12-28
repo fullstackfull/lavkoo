@@ -3,5 +3,5 @@
     @if ($s['image'])<span class="lk-floating__picture">@include('theme-sections.partials.picture', ['card' => ['image_alt' => ' '] + $s, 'section' => $s])</span>@endif
     <span class="lk-floating__words"><b>{{ $s['text'] }}</b>@if ($s['detail'])<small>{{ $s['detail'] }}</small>@endif</span>
     @if ($s['link'])<a class="ml-btn" href="{{ $s['link'] }}">{{ $s['button_text'] ?: translate('shop_now') }}</a>@endif
-    <button type="button" class="lk-floating__close" aria-label="{{ translate('close') }}">&times;</button>
+    <button type="button" class="lk-floating__close" aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button>
 </aside>

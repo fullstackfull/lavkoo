@@ -21,6 +21,11 @@ return [
             'resources/views/admin-views/operational-costs/entries/show.blade.php' => [
                 '$costComponent ? translate($costComponent->costClass()->labelKey()) : $entry->cost_class',
             ],
+            // the lengths of three stretches of a drawn line, in percent
+            'resources/views/admin-views/operational-costs/partials/_beside-price.blade.php' => [
+                '$shares[\'cost\']',
+                '$shares[\'price\']',
+            ],
             'resources/views/admin-views/partials/_sales-channels-product.blade.php' => [
                 '$row[\'listing\']->price_publish ? translate(\'price\') : \'\'',
             ],

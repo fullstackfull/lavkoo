@@ -3,46 +3,25 @@
      doors edit the same record. Pass $currentBanner (nullable App\Models\Banner).
      A banner that also heads the page in a market this employee does not work with is shown without
      its link to Banner Setup: an upload here becomes a banner of their own markets. --}}
-@php($__currentBannerUrl = isset($currentBanner) && $currentBanner
-    ? getStorageImages(path: $currentBanner->photo_full_url, type: 'banner')
-    : '')
-@php($__bannerMarkets = app(\App\Services\Storefront\BannerMarkets::class))
-
-@if ($__bannerMarkets->mayCreate())
-<div class="p-12 p-sm-20 bg-section rounded mt-3">
-    <div class="d-flex flex-column gap-20 text-center">
-        <div>
-            <label class="form-label fw-semibold mb-1">{{ translate('page_banner') }} <span class="text-muted fw-normal">({{ translate('optional') }})</span></label>
-            <p class="fs-12 mb-0">{{ translate('shown_at_the_top_of_this_page_on_the_storefront') }}</p>
-        </div>
-
-        <div class="upload-file">
-            <input type="file" data-picture="page_top_banner" name="page_banner" class="upload-file__input single_file_input"
+@php
+    $currentBanner ??= null;
+    $bannerNow = $currentBanner ? getStorageImages(path: $currentBanner->photo_full_url, type: 'banner') : '';
+    $bannerMarkets = app(\App\Services\Storefront\BannerMarkets::class);
+@endphp
+@if ($bannerMarkets->mayCreate())
+    <x-k.field class="k-page-banner" :label="translate('page_banner')" for="page-banner" :hint="translate('shown_at_the_top_of_this_page_on_the_storefront')">
+        <x-slot:beside><small class="k-optional">{{ translate('optional') }}</small></x-slot:beside>
+        <x-k.drop shape="3/1" :src="$bannerNow" for="page-banner">
+            <input type="file" data-picture="page_top_banner" name="page_banner" id="page-banner" class="upload-file__input single_file_input"
                    accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}"
                    data-max-size="{{ getFileUploadMaxSize() }}">
-            <label class="upload-file__wrapper">
-                <div class="upload-file-textbox text-center {{ $__currentBannerUrl ? 'd--none' : '' }}">
-                    <img width="34" height="34" class="svg" src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}" alt="">
-                    <h6 class="mt-1 fw-medium lh-base text-center">
-                        <span class="text-info">{{ translate('Click_to_upload') }}</span><br>
-                        {{ translate('or drag and drop') }}
-                    </h6>
-                </div>
-                <img class="upload-file-img" loading="lazy"
-                     src="{{ $__currentBannerUrl }}" data-default-src="{{ $__currentBannerUrl }}" alt="">
-            </label>
-        </div>
+        </x-k.drop>
         <x-media-guide for="page_top_banner" />
-
-        @if (!empty($currentBanner) && $__bannerMarkets->mayChange($currentBanner))
-            <p class="fs-10 mb-0">
-                {{ translate('also_editable_in_banner_setup') }} —
-                <a href="{{ route('admin.banner.update', ['id' => $currentBanner->id]) }}">#{{ $currentBanner->id }}</a>
-                @if (!$currentBanner->published)
-                    <span class="badge badge-soft-danger">{{ translate('unpublished_will_not_show') }}</span>
-                @endif
+        @if ($currentBanner && $bannerMarkets->mayChange($currentBanner))
+            <p class="k-page-banner__also">
+                <a class="k-link" href="{{ route('admin.banner.update', ['id' => $currentBanner->id]) }}">{{ translate('also_editable_in_banner_setup') }}</a>
+                @if (!$currentBanner->published)<x-k.badge tone="warning">{{ translate('unpublished_will_not_show') }}</x-k.badge>@endif
             </p>
         @endif
-    </div>
-</div>
+    </x-k.field>
 @endif

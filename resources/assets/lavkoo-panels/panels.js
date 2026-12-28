@@ -102,6 +102,14 @@
         });
     };
 
+    // A window that is still rising hears no "close" in either Bootstrap. Whoever answers that quickly is heard as soon as it stands.
+    const windowsHearAQuickAnswer = () => document.addEventListener('click', ({ target }) => {
+        const host = target.closest?.('.modal [data-bs-dismiss="modal"], .modal [data-dismiss="modal"]')?.closest('.modal');
+        if (!host || !window.jQuery) return;
+        const asked = window.jQuery(host).off('.kAnswered');
+        asked.one('shown.bs.modal.kAnswered', () => asked.modal('hide')).one('hidden.bs.modal.kAnswered', () => asked.off('.kAnswered'));
+    });
+
     // On a phone a row stands without the head of its table, so every cell knows the name of its column.
     const nameTheCells = () => document.querySelectorAll('.k-table--folds:not(.k-table--card)').forEach((table) => {
         const names = [...(table.tHead?.rows[0]?.cells || [])].map((head) => (head.querySelector('.visually-hidden, input') ? '' : head.textContent.replace(/\s+/g, ' ').trim()));
@@ -358,6 +366,7 @@
         makeRoomForNotices();
         drawersAnswerToTheKeyboard();
         menusAnswerToTheKeyboard();
+        windowsHearAQuickAnswer();
     };
 
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();

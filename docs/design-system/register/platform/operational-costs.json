@@ -9,7 +9,8 @@
         ],
         "fields": 11,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two parties with a pair of rings between them: our plate and the company's, the term laid out from day to day, the expected services as rings to light."
     },
     "resources/views/admin-views/operational-costs/contracts/index.blade.php": {
         "name": "Cost contracts",
@@ -19,10 +20,10 @@
         "forms": [
             "admin.operational-costs.contracts.index"
         ],
-        "tables": 1,
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every company on one line of time: its versions walked as far as today, today itself as a thread through all of them, drafts dotted."
     },
     "resources/views/admin-views/operational-costs/contracts/rule-form.blade.php": {
         "name": "Contracts: rule form",
@@ -35,7 +36,8 @@
         "tables": 4,
         "fields": 31,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A rule is written where it asks only for what its method takes, and beside it stands the article exactly as the contract will read."
     },
     "resources/views/admin-views/operational-costs/contracts/show.blade.php": {
         "name": "Contracts: show",
@@ -49,10 +51,10 @@
             "admin.operational-costs.contracts.rules.destroy",
             "admin.operational-costs.contracts.show"
         ],
-        "tables": 3,
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A deed on paper: the company at its head, its term with today on it, every price rule an article drawn as what it is (sum, share, stairs of weight, places, tiers), and at the foot of a draft the line one signs on."
     },
     "resources/views/admin-views/operational-costs/entries/index.blade.php": {
         "name": "Cost entries",
@@ -111,7 +113,8 @@
         "tables": 1,
         "fields": 25,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The invoice copied down where things stand on the paper, its lines added up beside it on a spirit level while one types."
     },
     "resources/views/admin-views/operational-costs/invoices/index.blade.php": {
         "name": "Invoices and reconciliation",
@@ -121,10 +124,10 @@
         "forms": [
             "admin.operational-costs.invoices.index"
         ],
-        "tables": 1,
         "fields": 9,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The post: every invoice looks out of its cover, further out while somebody still has to say yes to it, with its lines as a strip of matched, partly matched and unmatched."
     },
     "resources/views/admin-views/operational-costs/invoices/show.blade.php": {
         "name": "Invoice",
@@ -138,10 +141,10 @@
             "admin.operational-costs.invoices.resolve",
             "admin.operational-costs.invoices.void"
         ],
-        "tables": 4,
         "fields": 3,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A pair of scales leans by what is asked beyond what was counted; below it each line of the company lies beside ours with the difference lit and decided in place."
     },
     "resources/views/admin-views/operational-costs/product-costs/index.blade.php": {
         "name": "Product costs",
@@ -152,17 +155,17 @@
             "admin.operational-costs.product-costs.index",
             "admin.operational-costs.product-costs.store"
         ],
-        "tables": 1,
         "fields": 17,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The stock as boxes on a shelf, each as wide as its worth and filled with what is left; goods without a cost come first; every batch lays cost and landed cost along its selling price, so what is between them is seen."
     },
     "resources/views/admin-views/operational-costs/product-costs/show.blade.php": {
         "name": "Cost layer",
         "kind": "page",
-        "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One batch as a standing glass that empties sale by sale, one unit on its line from cost to price, and below it what took units out and what put them back."
     },
     "resources/views/admin-views/operational-costs/profit/index.blade.php": {
         "name": "Profitability",

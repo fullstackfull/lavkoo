@@ -11,7 +11,7 @@ use Tests\TestCase;
 /** A rider opened in a panel and saved with nothing changed signs in as before: with the same number and the same password. */
 class SavingARiderKeepsTheirNumberAndPasswordTest extends TestCase
 {
-    private const EDIT_SCREENS = ['admin-views/delivery-man/edit', 'vendor-views/delivery-man/update-view'];
+    private const EDIT_SCREENS = ['admin-views/delivery-man/partials/_sheet', 'vendor-views/delivery-man/update-view'];
 
     public function test_a_password_left_empty_is_not_written(): void
     {
@@ -35,7 +35,7 @@ class SavingARiderKeepsTheirNumberAndPasswordTest extends TestCase
         foreach (self::EDIT_SCREENS as $screen) {
             $written = file_get_contents(resource_path("views/{$screen}.blade.php"));
             $this->assertStringContainsString("countryCodeWithItsPlus(\$deliveryMan['country_code']) . \$deliveryMan['phone']", $written);
-            $this->assertDoesNotMatchRegularExpression('/name="(confirm_)?password"[^>]*\srequired/', $written);
+            $this->assertDoesNotMatchRegularExpression('/name="(confirm_)?password"[^>]*\srequired(?!-)/', $written);
         }
     }
 

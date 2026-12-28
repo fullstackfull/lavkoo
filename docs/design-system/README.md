@@ -152,6 +152,7 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `<x-k.empty scene title text>` | nothing there yet, or nothing found: say which, and offer the way on |
 | `<x-k.waiting>`, `.k-ghost`, `.k-failed` | waiting, the shape of what will come, and what did not open (with "again") |
 | `<x-k.dialog id title scene>`, `<x-k.drawer id title>` | a window for a decision; a drawer to edit beside the list |
+| `.custom-modal-plugin` on a switch | the question before a switch turns: its lamp lights up or goes out over the words (`<x-k.turn>`). The pictures `data-on-image` / `data-off-image` of the old template are no longer read |
 | `<x-k.scene name height>` | one of our pictures |
 | `<x-k.icon name>` | a line icon; the font icons of the old template (`tio-*`, `fi-*`) are not used in new markup |
 

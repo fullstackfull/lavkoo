@@ -90,7 +90,7 @@ class BrandController extends BaseController
         }
         $products = $this->productRepo->getListWhere(filters: ['brand_id' => $request['id']], dataLimit: 'all');
         foreach ($products as $product) {
-            $this->productRepo->updateByParams(params: ['id' => $product['id'], 'brand_id' => $request['id']], data: ['brand_id' => $request['brand_id'], 'sub_category_id' => null, 'sub_sub_category_id' => null]);
+            $this->productRepo->updateByParams(params: ['id' => $product['id'], 'brand_id' => $request['id']], data: ['brand_id' => $request['brand_id']]);
         }
         $brandService->deleteImage(data: $brand);
         $this->translationRepo->delete(model: 'App\Models\Brand', id: $request['id']);

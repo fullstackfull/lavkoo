@@ -60,7 +60,6 @@
         "kind": "page",
         "address": "/admin/storefronts/markets",
         "seen by": "the head office",
-        "tables": 1,
         "old look": 0,
         "state": "waits"
     },
