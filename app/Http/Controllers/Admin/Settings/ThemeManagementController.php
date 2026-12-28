@@ -234,7 +234,7 @@ class ThemeManagementController extends BaseController
             return;
         }
 
-        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', StarterContent::namesOf(kinds: $kinds)));
+        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . sideBySide(StarterContent::namesOf(kinds: $kinds)));
     }
 
     /** Which theme customers of its storefront see. A theme with nothing published has nothing to show them, so it cannot be chosen yet. */
@@ -379,7 +379,7 @@ class ThemeManagementController extends BaseController
 
         if ($findings['blocking'] !== []) {
             ToastMagic::error(
-                count($findings['blocking']) . ' ' . translate('sections_are_not_ready_to_publish') . '!',
+                strtr(translate('put_:sections_right_before_publishing'), [':sections' => countOf(of: 'section', count: count($findings['blocking']))]),
             );
 
             return $this->backToIndex()->with('theme_publish_findings', $findings);
@@ -469,7 +469,7 @@ class ThemeManagementController extends BaseController
         $findings = app(PublishValidator::class)->inspect($version);
         if ($findings['blocking'] !== []) {
             ToastMagic::error(
-                count($findings['blocking']) . ' ' . translate('sections_are_not_ready_to_publish') . '!',
+                strtr(translate('put_:sections_right_before_publishing'), [':sections' => countOf(of: 'section', count: count($findings['blocking']))]),
             );
 
             return $this->backToIndex()->with('theme_publish_findings', $findings);

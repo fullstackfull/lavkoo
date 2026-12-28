@@ -300,3 +300,10 @@ li:last-child > .k-kinds__rail { margin-inline-end: -16px; border-start-end-radi
 .k-asked__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin: 8px 0 0; b { font-size: 24px; font-weight: 300; letter-spacing: -.02em; color: var(--p-text); } del { font-size: 14px; color: var(--p-muted); } }
 .k-asked > footer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding-top: 14px; border-top: 1px solid var(--p-line); .k-table__actions { display: flex; align-items: center; opacity: 1; } > form { display: none; } }
 @media (max-width: 479px) { .k-asked { grid-template-columns: 92px minmax(0, 1fr); gap: 14px 16px; padding: 16px; border-radius: 62px 22px 22px 22px; } [dir="rtl"] .k-asked { border-radius: 22px 62px 22px 22px; } .k-asked__niche > img { width: 92px; height: 118px; border-radius: 46px 46px 9px 9px; } }
+
+// ---- the kinds of one product counted one under the other, in the window at the side
+.k-kinds-counted { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: minmax(0, 1fr) 156px; align-items: center; gap: 10px 16px; padding-block: 14px; border-block-end: 1px solid var(--p-line); &:last-child { border: 0; } > label { display: grid; justify-items: start; gap: 5px; margin: 0; font-size: 16px; font-weight: 700; color: var(--p-text); > bdi { overflow-wrap: anywhere; } }
+  > .k-tally__box { grid-template-columns: 44px minmax(0, 1fr) 44px; > input { font-size: 21px; } } > p { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; > label { display: grid; gap: 4px; margin: 0; font-size: 13px; font-weight: 600; color: var(--p-muted); } } } }
+.k-asked-again { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px; border-radius: 14px; background: var(--p-lamp); color: var(--p-lamp-ink); font-size: 13px; font-weight: 700; }
+// the sum stands over the numbers it is made of
+.k-counting:has(.k-kinds-counted) .k-counting__all > input { width: 156px; }

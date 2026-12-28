@@ -3,7 +3,7 @@
     $leaves = array_filter([
         $gov?->requires_moderation ? translate('every_product_is_looked_at_before_it_is_sold') : null,
         $gov?->tax_class ? translate('tax_class') . ': ' . $gov->tax_class : null,
-        $gov?->required_attributes ? translate('a_product_must_say') . ': ' . collect($gov->required_attributes)->implode('، ') : null,
+        $gov?->required_attributes ? translate('a_product_must_say') . ': ' . sideBySide($gov->required_attributes) : null,
         $gov?->shipping_restricted ? translate('shipping_restricted') . ($gov->restriction_note ? ': ' . $gov->restriction_note : '') : null,
     ]);
     $hasItsOwn = $leaves || $gov?->return_window_days !== null;

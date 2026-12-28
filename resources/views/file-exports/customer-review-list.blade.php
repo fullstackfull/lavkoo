@@ -28,7 +28,7 @@
                 @endif
                 <td> {{translate('item_Price')}}	</td>
                 <td> {{translate('rating')}}</td>
-                <td> {{translate('review')}}</td>
+                <td> {{translate('review_in_words')}}</td>
             </tr>
             @foreach ($data['reviews'] as $key=>$item)
                 <tr >

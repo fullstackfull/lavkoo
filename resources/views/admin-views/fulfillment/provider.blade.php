@@ -40,7 +40,7 @@
                     @endif
                 @endif
                 @if ($card['readiness']->missing !== [])
-                    <p><b>{{ translate('missing_configuration') }}:</b> {{ collect($card['readiness']->missing)->map(fn ($key) => translate('setting_' . $key))->implode(', ') }}</p>
+                    <p><b>{{ translate('missing_configuration') }}:</b> {{ sideBySide(collect($card['readiness']->missing)->map(fn ($key) => translate('setting_' . $key))->all()) }}</p>
                 @endif
             </div>
             <div class="k-dock__do">

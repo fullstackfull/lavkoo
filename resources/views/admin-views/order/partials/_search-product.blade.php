@@ -1,11 +1,8 @@
-@php
-    use App\Services\Catalog\ProductCodeScope;
-@endphp
 @forelse ($products as $product)
     <div class="select-order-edit-product-item {{ $product->product_type == 'digital' ? 'disabled' : '' }}" role="button" tabindex="{{ $product->product_type == 'digital' ? -1 : 0 }}" data-product-id="{{ $product['id'] }}" data-order-id="{{ $orderId }}">
         <img src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}" alt="" width="56" height="56" loading="lazy">
         <span>
-            <b class="product-name" dir="auto">{{ $product['name'] }}{{ app(ProductCodeScope::class)->countryTag(product: $product) }}</b>
+            <b class="product-name" dir="auto">{{ $product['name'] }}</b>@include('admin-views.partials._market-of-a-product')
             <small>
                 <span dir="auto">{{ isset($product->category) ? $product->category->name : translate('category_not_found') }}</span>
                 @if($product?->product_type !== 'digital')<span dir="auto">{{ isset($product->brand) ? $product?->brand?->name : translate('brands_not_found') }}</span>@endif

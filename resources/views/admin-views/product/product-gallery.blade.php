@@ -21,7 +21,8 @@
             'filter_brand_ids' => [translate('Brand'), $say('filter_brand_ids', collect($productBrands)->pluck('default_name', 'id')->all())],
         ]), $asked);
         // The market a product is priced for, where markets are told apart at all.
-        $marketOf = static fn ($product): string => ltrim(app(ProductCodeScope::class)->countryTag(product: $product), ' ·');
+        $codeScope = app(ProductCodeScope::class);
+        $marketOf = static fn ($product): ?string => $codeScope->enabled() ? $codeScope->countryOfProduct(product: $product) : null;
         $openCategories = array_map('strval', Arr::wrap(request('filter_category_ids', [])));
     @endphp
 

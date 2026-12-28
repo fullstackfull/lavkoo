@@ -4,9 +4,9 @@
         translate('Summary') => [
             translate('from') => SheetFacts::day(date: $data['from'] ?? null),
             translate('to') => SheetFacts::day(date: $data['to'] ?? null),
-            translate('Total_Tax_Amount') => $data['reportMoney']->printed(figures: $data['total_tax_amount']),
-            translate('total_amount') => $data['reportMoney']->printed(figures: $data['total_amount']),
         ],
+        translate('Total_Tax_Amount') => SheetFacts::amounts(written: $data['reportMoney']->printed(figures: $data['total_tax_amount'])),
+        translate('total_amount') => SheetFacts::amounts(written: $data['reportMoney']->printed(figures: $data['total_amount'])),
     ];
 @endphp
 <table>

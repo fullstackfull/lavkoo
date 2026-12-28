@@ -248,7 +248,7 @@ class LanguageController extends BaseController
             'status' => $response['status'],
             'message' => $response['message'],
             'due_message' => $response['due_message'],
-            'translate_success_message' => $response['translateCountSuccess'] > 0 ? translate('your') . ' ' . $response['translateCountSuccess'] . ' ' . translate('messages_successfully_translated') : translate('all_messages_are_in_translated'),
+            'translate_success_message' => $response['translateCountSuccess'] > 0 ? strtr(translate(':words_were_translated'), [':words' => countOf(of: 'text', count: $response['translateCountSuccess'])]) : translate('all_messages_are_in_translated'),
         ]);
     }
 

@@ -17,7 +17,7 @@
 @endphp
 <table>
     <thead>
-    <x-sheet.head :title="translate('vendor_Withdraw_Request')" :facts="$facts"/>
+    <x-sheet.head :title="translate(($data['data-from'] ?? null) == 'admin' ? 'vendor_Withdraw_Request' : 'withdraw_requests')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}    </td>
         <td> {{translate('amount')}}</td>

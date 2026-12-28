@@ -2,13 +2,14 @@
 @php
     $facts = [
         translate('Summary') => [
+            translate('store_Name') => $data['shop']['name'] ?? null,
             translate('from') => SheetFacts::day(date: $data['startDate'] ?? null),
             translate('to') => SheetFacts::day(date: $data['endDate'] ?? null),
             translate('total_orders') => $data['totalOrders'] ?? null,
-            translate('total_order_amount') => isset($data['totalOrderAmount']) ? $data['reportMoney']->printed(figures: $data['totalOrderAmount']) : null,
-            translate('total_tax') => isset($data['totalTax']) ? $data['reportMoney']->printed(figures: $data['totalTax']) : null,
             translate('search') => $data['search'] ?? null,
         ],
+        ...isset($data['totalOrderAmount']) ? [translate('total_order_amount') => SheetFacts::amounts(written: $data['reportMoney']->printed(figures: $data['totalOrderAmount']))] : [],
+        ...isset($data['totalTax']) ? [translate('total_tax') => SheetFacts::amounts(written: $data['reportMoney']->printed(figures: $data['totalTax']))] : [],
     ];
 @endphp
 <table>
@@ -44,7 +45,7 @@
                 @foreach($taxes->groupBy('tax_on')->sortKeys() as $chargedOn => $taxesOfOne)
                     @foreach($taxesOfOne->groupBy('tax_name') as $taxName => $taxesOfOneName)
                         <br>
-                        {{ $chargedOn == 'basic' ? translate('order_tax') : ucwords(translateIfKnown(str_replace('_', ' ', $chargedOn))) }}, {{ ucwords($taxName) }}: {{ $data['taxLines'][$orderTransaction['id']][$chargedOn . '|' . $taxName] }}
+                        {{ $chargedOn == 'basic' ? translate('order_tax') : ucwords(translateIfKnown(str_replace('_', ' ', $chargedOn))) }} – {{ ucwords($taxName) }}: {{ $data['taxLines'][$orderTransaction['id']][$chargedOn . '|' . $taxName] }}
                     @endforeach
                 @endforeach
             </td>

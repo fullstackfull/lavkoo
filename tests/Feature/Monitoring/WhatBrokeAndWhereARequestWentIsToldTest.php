@@ -75,8 +75,9 @@ class WhatBrokeAndWhereARequestWentIsToldTest extends TestCase
 
     public function test_two_of_a_thing_is_a_word_of_its_own(): void
     {
-        $this->assertSame(translate('two_hours'), InWords::lasting(seconds: 7200));
-        $this->assertSame(translate('two_times'), InWords::counted(of: 'time', count: 2));
+        session()->put('local', 'sa');
+        $this->assertSame('ساعتين', InWords::lasting(seconds: 7200));
+        $this->assertSame('مرتين', InWords::counted(of: 'time', count: 2));
         $this->assertSame(countOf(of: 'hour', count: 3), InWords::lasting(seconds: 10800));
     }
 

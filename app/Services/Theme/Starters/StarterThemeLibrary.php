@@ -101,7 +101,7 @@ final class StarterThemeLibrary
         foreach ($this->all() as $starter => $about) {
             foreach (['home' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page']] + $about['pages'] as $page => $title) {
                 $shelf[] = [
-                    'ready' => "{$starter}:{$page}", 'kind' => ThemeSavedPart::PAGE, 'name' => $this->content->said($title, $locale) . ' · ' . $about['name'],
+                    'ready' => "{$starter}:{$page}", 'kind' => ThemeSavedPart::PAGE, 'name' => $this->content->said($title, $locale) . ' (' . $about['name'] . ')',
                     'types' => array_values(array_unique(array_column($this->pageOf(starter: $starter, page: $page), 'type'))),
                 ];
             }

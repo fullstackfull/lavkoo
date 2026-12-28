@@ -678,7 +678,7 @@ final class TillCart
         session()->put(SessionKey::CURRENT_USER, $request['cart_id']);
         $this->cartService->customerOnHoldStatus(status: false);
 
-        ToastMagic::success($request['cart_id'] . ' ' . translate('order_is_now_resumed'));
+        ToastMagic::success(translate('the_sale_is_back_on_the_receipt'));
 
         return $this->backToTheTill(panel: $panel);
     }

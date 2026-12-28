@@ -37,7 +37,7 @@ final class PlatformThemeForm
 
             foreach (self::otherPicturesOf(key: $key, field: $field) as $name => $label) {
                 if (!empty($settings[$name])) {
-                    $fields[] = ['label' => translate($field['label'] ?? $key) . ' · ' . translate($label)]
+                    $fields[] = ['label' => translate($field['label'] ?? $key) . ' (' . translate($label) . ')']
                         + self::described(key: $name, field: $field, settings: $settings) + ['guide' => $guides[$name] ?? null];
                 }
             }

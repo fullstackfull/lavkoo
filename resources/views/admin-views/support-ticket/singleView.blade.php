@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', $ticket['subject'] ?: translate('support_Ticket'))
+@section('title', $ticket['subject'] ?: translate('support_ticket'))
 
 @section('content')
     <x-k.area name="talk" script />

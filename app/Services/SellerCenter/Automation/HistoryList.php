@@ -116,7 +116,7 @@ class HistoryList
         $seconds = max(0, $run->finished_at->getTimestamp() - $run->started_at->getTimestamp());
 
         return $seconds < 60
-            ? ($seconds === 0 ? null : Copy::line('n_seconds', ['count' => $seconds]))
+            ? ($seconds === 0 ? null : countOf(of: 'second', count: $seconds))
             : Copy::duration(intdiv($seconds, 60));
     }
 

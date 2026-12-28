@@ -176,6 +176,6 @@ class OdooOutboxController extends Controller
             }
         }
 
-        return $parts === [] ? translate('odoo_nothing_was_due') : implode(' · ', $parts);
+        return $parts === [] ? translate('odoo_nothing_was_due') : sideBySide($parts);
     }
 }

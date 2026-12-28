@@ -65,7 +65,7 @@
             </ol>
             <div class="k-contract__sign">
                 <label>
-                    <input type="checkbox" name="agree" value="1" required>
+                    <input type="checkbox" class="k-tick" name="agree" value="1" required>
                     <span>{{ translate('i_agree_that_my_shop_pays_its_part_of_the_platforms_discounts_within_these_bounds') }}</span>
                 </label>
                 @if ($errors->has('agree'))<p class="k-field__error" role="alert">{{ $errors->first('agree') }}</p>@endif
