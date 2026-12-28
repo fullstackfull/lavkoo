@@ -17,7 +17,7 @@
 @endphp
 
 @section('content')
-    <x-k.area name="supply" />
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('open_seller_issues')" :subtitle="translate('an_issue_closes_when_the_condition_stops_being_true')" />
         @include('admin-views.marketplace.seller-operations._nav')

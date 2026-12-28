@@ -43,7 +43,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "Bottles on shelves by the day they expire: what is past its day stands first in the dark with the key to take it out of the stock, then what comes soon, what has time, what has no day and what is used up; each bottle is as full as its batch still is."
+        "composed": "Bottles on shelves by the day they expire: what is past its day stands first with the key to take it out of the stock, then what comes soon and what has time; what has no day and what is used up share the last row; each bottle is as full as its batch still is."
     },
     "resources/views/admin-views/marketplace/brand-registry.blade.php": {
         "name": "Brand registry",
@@ -138,7 +138,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "A count is put right beside the bottle it changes, whose level falls or rises before anything is written; under it the book of the stock, day by day, with what moved, why and what was left."
+        "composed": "A count is put right beside the bottle it changes, whose level falls or rises before anything is written; under it the book of the stock, day by day, with what moved, why, what was left, and for a transfer from which house to which."
     },
     "resources/views/admin-views/marketplace/payment-routing.blade.php": {
         "name": "Payment routing",
@@ -205,7 +205,7 @@
         "fields": 9,
         "old look": 0,
         "state": "composed",
-        "composed": "The order is written on its own paper: to whom, for when and in which money, then line after line, a product found by its name or a thing in words, with the lines and pieces counted below."
+        "composed": "One order paper with a torn foot: from whom, when and in which money at the head, a line for each product, and the count of lines and pieces beside the button that writes the draft"
     },
     "resources/views/admin-views/marketplace/purchase-order-show.blade.php": {
         "name": "Marketplace: purchase order show",

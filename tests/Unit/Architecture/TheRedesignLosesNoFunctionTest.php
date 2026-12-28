@@ -54,6 +54,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM = 'the field is there under its name; the counting script finds it by the form it stands in (areas/system.js), not by an id';
 
+    private const THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA = 'the script that stood in the page is in resources/assets/lavkoo-panels/areas/system.js now: it reads the fields of the console by their names, opens the languages of a sample (data-k-tongues) and copies with the copy button of the kit';
+
+    private const THE_KEY_IS_SHOWN_ONLY_WHERE_IT_IS_A_HEADER = 'the condition still stands, narrower: what is copied is a line of a request, so a session or a secret that is agreed on elsewhere is told in words and not in a box of code';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -85,6 +89,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const LAID_DOWN_FROM_A_TEMPLATE = 'a new line is a copy of the same partial, kept in a <template> of the page; the words and the numbers a script once needed to write it are not asked for any more, and shops.js counts is_required[] anew';
 
     private const A_NAME_THE_LIST_NEVER_READ = 'neither a controller nor a script of these pages reads this name';
+
+    private const THE_DRAWER_CLOSES_ITSELF = 'the panel these marks slid in and out was replaced by the drawer it stood in long ago; the drawer has its own way to close, and the crosses inside it did nothing';
+
+    private const THE_REQUESTS_ARE_CHOSEN_BY_LINKS = 'the four states stand over the envelopes as links to the same page with ?status=, which keep the search and lead the file along; the address the list was asked from still answers';
+
+    private const NO_SCRIPT_ASKS_FOR_THESE_WORDS = 'the words and the picture belonged to the script of an older picker with the id coba, which these pages no longer have; the picker they do have carries its words on itself';
+
+    private const THE_PAPERS_LIE_ON_ONE_DESK = 'the papers of a person lie side by side on one desk and are all seen, so nothing slides';
+
+    private const THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE = 'no script wrote into this line; the key under the two passwords says at once whether they were written alike';
 
     private const THE_CHOICES_STAND_OPEN = 'the states and the two ways of the payment stand over the list as ticks that are all seen, in the same #status and #payment the script reads; there is no list to unfold and no leaf to turn';
 
@@ -253,6 +267,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_MAP_NOBODY_OPENED = 'no button of the page opened this window and nothing drew the map in it';
 
+    private const THE_INVOICE_ASKS_AT_ITS_HEAD = 'the paper asks the same once at its head, or in x-paper.party and x-paper.issuer, and prints every line it printed; .main-content was a width for the old sheet';
+
     private const THE_COUNTER_ASKS_ONCE = 'the part is drawn once, at the head of its template or by a part of the design system, and the same question is answered there: which goods, which kind, which price, whose book; the mark itself was read by no script';
 
     private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
@@ -266,6 +282,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_NEXT_STEP_OF_A_CAMPAIGN = 'CampaignCalendar::stateOf() says which of five states a campaign is in, and _campaign.blade.php offers every status the rules allow';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $billingAddress->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->edited_status == 1 && $order?->latestEditHistory?->order_return_payment_status == "returned"' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->offlinePayments' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->order_type != \'default_type\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->order_type == \'POS\' || $order->order_type == \'pos\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order->order_type == \'default_type\' && $order?->is_shipping_free != 1' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_due_payment_status == \'paid\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order?->latestEditHistory?->order_return_payment_status == \'returned\'' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && $order?->latestEditHistory' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order[\'edited_status\'] == 1 && ($order?->latestEditHistory?->order_due_payment_status == "paid" || $order?->latestEditHistory?->order_due_…' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $order[\'payment_method\'] == \'cash_on_delivery\' && $order[\'bring_change_amount\'] > 0' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when $shipping->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when isset($invoiceSettings[\'business_identity_status\']) && $invoiceSettings[\'business_identity_status\']' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
+        'resources/views/admin-views/order/invoice.blade.php :: when isset($invoiceSettings[\'terms_and_condition\'])' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/pos/order/order-details.blade.php :: #location_map_canvas' => self::THE_MAP_NOBODY_OPENED,
         'resources/views/admin-views/pos/order/order-details.blade.php :: .custom-select' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
         'resources/views/admin-views/pos/order/order-details.blade.php :: data-placeholder' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
@@ -282,6 +313,29 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pos/order/order-details.blade.php :: when ($productDetails[\'digital_product_type\'] ?? \'\') == \'ready_after_sell\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
         'resources/views/admin-views/pos/order/order-details.blade.php :: when isset($order[\'transaction_ref\']) && (($order[\'payment_method\'] ?? \'\') != \'cash_on_delivery\') && (($order[\'payment_method\'] ?? \'\') != \'pay_b…' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
         'resources/views/admin-views/pos/order/order-details.blade.php :: when isset($productDetails[\'digital_product_type\']) && ($productDetails[\'digital_product_type\'] ?? \'\') == \'ready_after_sell\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: when $endpoint[\'auth\'][\'header\']' => self::THE_KEY_IS_SHOWN_ONLY_WHERE_IT_IS_A_HEADER,
+        'resources/views/admin-views/telemetry/developer/customer_app.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/customer_app.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/delivery_app.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/delivery_app.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/deprecations.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/deprecations.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/explorer.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/explorer.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/pagination.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/pagination.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/partner.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/partner.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/uploads.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/uploads.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/uploads.blade.php :: when ($field[\'type\'] ?? null) === \'file\'' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/vendor_app.blade.php :: when $endpoint[\'auth\'][\'optional_auth\'] ?? false' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer/vendor_app.blade.php :: when $endpoint[\'auth\'][\'required\']' => self::THE_WORDS_ARE_CHOSEN_IN_THE_PART,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-console-field' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-console-path' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-copy-target' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-panel' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/telemetry/developer-endpoint.blade.php :: data-tab' => self::THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA,
         'resources/views/admin-views/seo-settings/templates.blade.php :: #description_template' => self::THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM,
         'resources/views/admin-views/seo-settings/templates.blade.php :: #title_template' => self::THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM,
         'resources/views/admin-views/seo-settings/robots-meta-content-view.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
@@ -1007,6 +1061,27 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: #order_stats' => self::A_NAME_THE_LIST_NEVER_READ,
         'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: form GET ' => self::A_WINDOW_THAT_SENT_NOTHING,
         'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: opens #exampleModal' => self::A_WINDOW_THAT_SENT_NOTHING,
+        'resources/views/admin-views/delivery-man/withdraw/_details.blade.php :: .withdraw-info-hide' => self::THE_DRAWER_CLOSES_ITSELF,
+        'resources/views/admin-views/delivery-man/withdraw/_details.blade.php :: .withdraw-info-sidebar' => self::THE_DRAWER_CLOSES_ITSELF,
+        'resources/views/admin-views/delivery-man/withdraw/_details.blade.php :: .withdraw-info-sidebar-overlay' => self::THE_DRAWER_CLOSES_ITSELF,
+        'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: #get-status-filter-route' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: .custom-select' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: .status-filter' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: #coba-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: #extension-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: #size-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: data-url' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/delivery-man/index.blade.php :: #coba-image' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: #extension-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: #size-error' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: data-url' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/index.blade.php :: .imageSlide_next' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/delivery-man/index.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
+        'resources/views/admin-views/delivery-man/edit.blade.php :: .pass' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,

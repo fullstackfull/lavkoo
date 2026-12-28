@@ -84,9 +84,9 @@ class ExperimentVersions
     {
         return match ($field) {
             'title' => CommerceWords::of(word: 'title'),
-            'subtitle' => translate('subtitle'),
-            'button_text' => translate('button_text'),
-            'image' => translate('picture'),
+            'subtitle' => translate('Subtitle'),
+            'button_text' => translate('Button_Text'),
+            'image' => translate('Image'),
             'style' => translate('arrangement'),
             'columns' => translate('columns'),
             'limit' => translate('how_many_things_it_shows'),

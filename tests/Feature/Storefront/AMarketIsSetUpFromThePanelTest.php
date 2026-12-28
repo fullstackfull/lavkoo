@@ -290,6 +290,22 @@ class AMarketIsSetUpFromThePanelTest extends AdminStorefrontScreenTestCase
         $this->assertSame(2.125, (float) DB::table('shipping_methods')->find($method)->cost, 'a cost was converted at the rates of another currency');
     }
 
+    /** A market that was there from the first day trades in its own money too, and may name its ways as the other markets name theirs. */
+    public function test_a_method_of_a_market_of_the_configuration_goes_through_its_form_unchanged(): void
+    {
+        $this->giveItsCurrency('KWD');
+        $this->buildTheTablesOfTheShippingScreen();
+        $this->signInAs(self::MASTER);
+        $sold = ['title' => 'Standard delivery', 'duration' => '2 days', 'creator_type' => 'admin', 'creator_id' => self::MASTER, 'status' => 1];
+        DB::table('shipping_methods')->insert([...$sold, 'cost' => 5, 'storefront_country' => 'SA']);
+        $method = DB::table('shipping_methods')->insertGetId([...$sold, 'cost' => 1.475, 'storefront_country' => 'KW']);
+
+        $this->get(route('admin.business-settings.shipping-method.index'))->assertOk()->assertSee('KWD')->assertSee('1.475');
+        $this->get(route('admin.business-settings.shipping-method.update', $method))->assertOk()->assertSee('value="1.475"', false)->assertSee('step="0.001"', false);
+        $this->post(route('admin.business-settings.shipping-method.update', $method), ['title' => 'Standard delivery', 'duration' => '2 days', 'cost' => '1.475'])->assertSessionHasNoErrors();
+        $this->assertSame(1.475, (float) DB::table('shipping_methods')->find($method)->cost);
+    }
+
     public function test_what_was_written_in_words_is_kept_as_the_rules_the_platform_matches_with(): void
     {
         $egypt = $this->addFromThePanel($this->formOfEgypt());

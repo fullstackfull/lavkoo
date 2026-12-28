@@ -16,12 +16,11 @@
     </h2>
     <p>
         @if($data['type'] == 'google' || $data['type'] == 'facebook' || $data['type'] == 'apple')
-            {{ translate('it_looks_like_your_'.$data['type'].'_login_configuration_is_not_set_up_yet.') }}
-            {{ translate('to_enable_the_'.$data['type'].'_login_option_please_set_up_the_'.$data['type'].'_configuration_first.') }}
+            {{ translate('its_keys_are_not_written_down_yet_without_them_nobody_could_come_in_this_way') }}
         @elseif($data['type'] == 'otp' || $data['type'] == 'otp-login')
-            {{ translate('it_looks_like_your_sms_configuration_is_not_set_up_yet.') }} {{ translate('to_enable_the_otp_system_please_set_up_the_sms_configuration_first') }}
+            {{ translate('no_company_for_text_messages_is_set_up_yet_so_no_code_would_reach_anybody') }}
         @elseif($data['type'] == 'email')
-            {{ translate('it_looks_like_your_mail_configuration_is_not_set_up_yet.') }} {{ translate('to_enable_the_mail_service_please_set_up_the_mail_configuration_first') }}
+            {{ translate('no_mailbox_is_set_up_yet_so_no_letter_would_reach_anybody') }}
         @endif
     </p>
 </header>

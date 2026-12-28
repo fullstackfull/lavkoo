@@ -1,15 +1,16 @@
-<x-k.card :title="translate('openapi')">
-    <p class="dev-note">{{ translate('generated_from_the_live_route_table_and_the_validation_rules_each_endpoint_enforces_it_cannot_describe_an_endpoint_this_application_does_not_serve') }}</p>
-    <div class="dev-downloads">
-        <a class="k-btn" href="{{ route('admin.developer.openapi', ['format' => 'json']) }}">JSON</a>
-        <a class="k-btn k-btn--ghost" href="{{ route('admin.developer.openapi', ['format' => 'yaml']) }}">YAML</a>
-    </div>
-    <p class="dev-note">{{ translate('narrow_the_spec_by_client') }}:</p>
-    <div class="dev-downloads">
-        @foreach (['customer_app', 'vendor_app', 'delivery_app', 'partner'] as $audience)
-            <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.developer.openapi', ['audience' => $audience]) }}">
-                {{ translate($audience) }}
-            </a>
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
+<section class="k-pane k-page">
+    <p>{{ translate('the_whole_api_in_one_file_for_tools_that_write_code_or_tests_from_it_made_from_what_the_shop_really_answers') }}</p>
+    <ul class="k-papers">
+        @foreach ([null, 'customer_app', 'vendor_app', 'delivery_app', 'partner'] as $audience)
+            <li>
+                <span class="k-papers__sheet" aria-hidden="true">{ }</span>
+                <h2>{{ $audience ? Words::ofCaller(audience: $audience) : translate('the_whole_api') }}</h2>
+                <p>{{ translate('endpoints') }}: <b class="k-num">{{ number_format($audience ? ($manifest['summary']['by_audience'][$audience] ?? 0) : $manifest['summary']['api']) }}</b></p>
+                @foreach (['json' => 'JSON', 'yaml' => 'YAML'] as $format => $name)
+                    <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.developer.openapi', array_filter(['format' => $format, 'audience' => $audience])) }}"><x-k.icon name="download" :size="15" /> {{ $name }}</a>
+                @endforeach
+            </li>
         @endforeach
-    </div>
-</x-k.card>
+    </ul>
+</section>

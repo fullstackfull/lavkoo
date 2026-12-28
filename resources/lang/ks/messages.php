@@ -8673,7 +8673,7 @@ return [
 	"with_special_offer" => 'بعرض خاص',
 	"with_these_wallet_settings,_customers_can_receive_refunds_directly_into_their_customer_wallet_for_easy_access." => "باستخدام إعدادات المحفظة هذه، يمكن للعملاء استلام المبالغ المستردة مباشرة في محفظة العملاء الخاصة بهم لسهولة الوصول إليها.",
 	"with_us" => "معنا",
-	"withdraw" => "انسحاب",
+	"withdraw" => 'سحب',
 	"withdraw_Amount" => "مبلغ السحب",
 	"withdraw_Request" => "طلب سحب",
 	"withdraw_Request_Table" => "جدول طلبات السحب",

@@ -49,7 +49,15 @@ class DeliverymanWithdrawController extends Controller
             relations: ['deliveryMan'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        return view('admin-views.delivery-man.withdraw.index', compact('withdrawRequests'));
+        $pending = $this->withdrawRequestRepo->getListWhere(
+            filters: ['admin_id' => 0, 'whereNotNull' => 'delivery_man_id', 'status' => 'pending'],
+            dataLimit: 'all',
+        );
+
+        return view('admin-views.delivery-man.withdraw.index', [
+            'withdrawRequests' => $withdrawRequests,
+            'waiting' => ['count' => $pending->count(), 'oldest' => $pending->min('created_at')],
+        ]);
     }
 
     public function getFiltered(Request $request): JsonResponse
@@ -63,7 +71,7 @@ class DeliverymanWithdrawController extends Controller
         );
         return response()->json([
             'view' => view('admin-views.delivery-man.withdraw._table', compact('withdrawRequests'))->render(),
-            'count' => $withdrawRequests->count(),
+            'count' => $withdrawRequests->total(),
         ], 200);
     }
 

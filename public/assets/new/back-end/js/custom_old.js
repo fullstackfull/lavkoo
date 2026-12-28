@@ -1045,7 +1045,7 @@ $(".form-submit").on("click", async function()  {
                         });
                     }
                     else {
-                        toastMagic.error(inTheirWords("Something went wrong!"));
+                        toastMagic.error((xhr.status === 403 && xhr.responseJSON?.message) || inTheirWords("Something went wrong!"));
                     }
                 },
                 complete: function() {

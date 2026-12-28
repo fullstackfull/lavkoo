@@ -1,34 +1,23 @@
-{{-- Traffic, not intention, is what decides whether a version can be retired. --}}
-<x-k.card :title="translate('api_versions')">
-    <table class="dev-table">
-        <thead><tr>
-            <th>{{ translate('version') }}</th><th>{{ translate('endpoints') }}</th>
-            <th>{{ translate('deprecated') }}</th><th>{{ translate('clients') }}</th>
-            <th>{{ translate('traffic_30d') }}</th>
-        </tr></thead>
-        <tbody>
-        @foreach ($data['versions'] as $version => $info)
-            <tr>
-                <td><code>{{ $version }}</code></td>
-                <td>{{ $info['endpoints'] }}</td>
-                <td>{{ $info['deprecated'] ?: '—' }}</td>
-                <td class="dev-muted">
-                    @foreach ($info['audiences'] as $audience => $count)
-                        {{ translate($audience) }} {{ $count }}@if (!$loop->last) · @endif
-                    @endforeach
-                </td>
-                <td>
-                    @if ($info['traffic']['measured'] ?? false)
-                        <strong>{{ number_format($info['traffic']['hits_30d']) }}</strong>
-                        @if ($info['traffic']['hits_30d'] === 0)
-                            <x-k.badge tone="success">{{ translate('retirable') }}</x-k.badge>
-                        @endif
-                    @else
-                        <span class="dev-muted">{{ translate('not_measured') }}</span>
-                    @endif
-                </td>
-            </tr>
-        @endforeach
-        </tbody>
-    </table>
-</x-k.card>
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
+{{-- Not the plan but the calls decide whether a version can go. --}}
+<ul class="k-versions">
+    @foreach ($data['versions'] as $version => $info)
+        <li class="k-pane">
+            <header><h2 dir="ltr">{{ $version === 'unversioned' ? '—' : $version }}</h2>@if ($version === 'unversioned')<p>{{ translate('its_address_names_no_version') }}</p>@endif</header>
+            <p class="k-versions__many">{{ translate('endpoints') }}: <b class="k-num">{{ number_format($info['endpoints']) }}</b>@if ($info['deprecated']) · {{ translate('going_away') }}: <b class="k-num">{{ $info['deprecated'] }}</b>@endif</p>
+            <ul class="k-bars">
+                @foreach (collect($info['audiences'])->sortDesc() as $audience => $count)
+                    <li><span class="k-bars__name">{{ Words::ofCaller(audience: $audience) }}</span><b class="k-bars__value k-num">{{ $count }}</b><span class="k-bars__track"><i style="--k-share: {{ round($count / max(1, $info['endpoints']), 3) }}"></i></span></li>
+                @endforeach
+            </ul>
+            <footer>
+                @if ($info['traffic']['measured'] ?? false)
+                    {{ translate('calls_in_30_days') }}: <b class="k-num">{{ number_format($info['traffic']['hits_30d']) }}</b>
+                    @if ($info['traffic']['hits_30d'] === 0)<strong>{{ translate('nobody_calls_it_any_more') }}</strong>@endif
+                @else
+                    {{ translate('its_calls_are_not_counted') }}
+                @endif
+            </footer>
+        </li>
+    @endforeach
+</ul>

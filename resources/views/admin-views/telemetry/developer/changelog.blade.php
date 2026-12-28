@@ -1,51 +1,33 @@
-{{-- Generated from snapshot diffs. Nobody writes these entries, which is the only way a changelog
-     survives a busy quarter. --}}
-<div class="dev-filters">
-    @foreach (['' => 'all', 'breaking' => 'breaking', 'warning' => 'warning'] as $value => $label)
-        <a class="k-chip {{ request()->query('severity') === ($value ?: null) ? 'is-active' : '' }}"
-           href="{{ route('admin.developer.section', array_filter(['section' => 'changelog', 'severity' => $value])) }}">
-            {{ translate($label) }}
-        </a>
+{{-- Nobody writes these lines: they are what two pictures of the API differ in. --}}
+<nav class="k-segments k-manual__sift" data-k-segments aria-label="{{ translate('filter') }}">
+    @foreach (['' => translate('everything'), 'breaking' => translate('old_clients_break'), 'warning' => translate('worth_a_look')] as $value => $label)
+        <a href="{{ route('admin.developer.section', array_filter(['section' => 'changelog', 'severity' => $value])) }}" @if (request()->query('severity') === ($value ?: null)) aria-current="page" @endif>{{ $label }}</a>
     @endforeach
-</div>
-
-<x-k.card>
-    @forelse ($data['changes'] as $change)
-        <div class="dev-change dev-change--{{ $change->severity }}">
-            <span class="dev-change__badge">
-                {{ $change->severity === 'breaking' ? translate('breaking') : translate($change->change_type) }}
-            </span>
-            <div>
-                <code>{{ $change->endpoint }}</code>
-                <small>{{ $change->detail }}</small>
-                <span class="dev-muted">
-                    {{ translate($change->detail_type) }} ·
-                    {{ \Carbon\Carbon::parse($change->detected_at)->diffForHumans() }}
-                    @if ($change->version) · {{ $change->version }} @endif
-                </span>
-            </div>
-        </div>
-    @empty
-        <x-k.empty
-            :title="translate('nothing_recorded_yet')"
-            :text="translate('changes_appear_here_when_two_api_snapshots_can_be_compared_take_one_now_and_the_next_release_will_produce_a_changelog_by_itself')" />
-    @endforelse
-</x-k.card>
-
-<x-k.card :title="translate('snapshots')">
-    <table class="dev-table">
-        <thead><tr><th>{{ translate('label') }}</th><th>{{ translate('version') }}</th><th>{{ translate('endpoints') }}</th><th>{{ translate('captured') }}</th></tr></thead>
-        <tbody>
-        @forelse ($data['snapshots'] as $snapshot)
-            <tr>
-                <td>{{ $snapshot->label }}</td>
-                <td class="dev-muted">{{ $snapshot->app_version ?: '—' }}</td>
-                <td>{{ $snapshot->endpoint_count }}</td>
-                <td class="dev-muted">{{ \Carbon\Carbon::parse($snapshot->captured_at)->diffForHumans() }}</td>
-            </tr>
+</nav>
+<div class="k-manual__pair k-manual__pair--wide">
+    <section class="k-pane k-page">
+        @forelse (collect($data['changes'])->groupBy(fn (object $change): string => substr($change->detected_at, 0, 10)) as $day => $changes)
+            <h2>{{ dateForItsReaders(date: $day, format: 'j F Y') }}</h2>
+            @foreach ($changes as $change)
+                @include('admin-views.telemetry.developer._change', ['change' => $change])
+            @endforeach
         @empty
-            <tr><td colspan="4" class="dev-muted">{{ translate('none_yet') }}</td></tr>
+            <x-k.empty scene="hourglass" :title="translate('no_change_has_been_found')" :text="translate('changes_are_found_by_comparing_two_pictures_of_the_api_take_one_now_and_the_next_has_something_to_be_compared_with')" />
         @endforelse
-        </tbody>
-    </table>
-</x-k.card>
+    </section>
+    <section class="k-pane k-page">
+        <h2>{{ translate('pictures_of_the_api') }}</h2>
+        @forelse ($data['snapshots'] as $snapshot)
+            <p class="k-shot"><b dir="auto">{{ $snapshot->label }}</b><span>{{ \Carbon\Carbon::parse($snapshot->captured_at)->diffForHumans() }} · {{ translate('endpoints') }}: <b class="k-num">{{ number_format($snapshot->endpoint_count) }}</b>@if ($snapshot->app_version) · <bdi>v{{ $snapshot->app_version }}</bdi>@endif</span></p>
+        @empty
+            <p>{{ translate('no_picture_has_been_taken_yet') }}</p>
+        @endforelse
+        <form action="{{ route('admin.developer.snapshot') }}" method="POST" class="k-take">
+            @csrf
+            <x-k.field :label="translate('name_of_this_release')" for="snapshot-label">
+                <input type="text" name="label" id="snapshot-label" class="form-control" maxlength="96" dir="auto">
+            </x-k.field>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('take_it') }}</button>
+        </form>
+    </section>
+</div>
