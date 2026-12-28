@@ -685,33 +685,42 @@ function showInstantImage(link) {
     $("#show-modal-view").modal("toggle");
 }
 
-function couponCode() {
-    $("#apply-coupon-code").on("click", function () {
-        $.ajaxSetup({
-            headers: {
-                "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
-            },
-        });
-        $.ajax({
-            type: "POST",
-            url: $("#route-coupon-apply").data("url"),
-            data: $("#coupon-code-ajax").serializeArray(),
-            success: function (data) {
-                let messages = data.messages;
-                if (data.status) {
-                    toastr.success(messages);
-                } else {
-                    toastr.error(messages);
-                }
-                setTimeout(function () {
-                    location.reload();
-                }, 2000);
-            },
-        });
+/* A coupon is taken or refused beside its own field. Taken, the sums are drawn anew; refused, nothing on the page moves. */
+$(document).on("click", "#apply-coupon-code", function () {
+    const button = this, said = $("#lk-coupon-said"), field = $("#coupon-code-ajax [name=code]");
+    const refuse = (words) => { said.text(words).prop("hidden", false); field.attr("aria-invalid", "true").trigger("focus"); };
+    said.prop("hidden", true);
+    if (!field.val().trim()) return refuse(said.data("empty"));
+    $.ajax({
+        type: "POST",
+        url: $("#route-coupon-apply").data("url"),
+        headers: { "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content") },
+        data: $("#coupon-code-ajax").serializeArray(),
+        beforeSend: () => window.lk?.waits(button, true),
+        success: function (data) {
+            window.lk?.waits(button, false);
+            if (!data.status) return refuse([].concat(data.messages).join(" "));
+            toastr.success(data.messages);
+            drawTheBasketAgain();
+        },
+        error: () => window.lk?.waits(button, false),
     });
-}
+});
 
-couponCode();
+$(document).on("keydown", "#coupon-code-ajax [name=code]", function (event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        $("#apply-coupon-code").trigger("click");
+    }
+});
+
+$(document).on("click", "[data-lk-uncoupon]", function () {
+    window.lk?.waits(this, true);
+    $.get(this.dataset.link, function (data) {
+        toastr.success(data.messages);
+        drawTheBasketAgain();
+    });
+});
 
 $(".password-toggle-btn").on("click", function () {
     let checkbox = $(this).find("input[type=checkbox]");
@@ -1346,7 +1355,7 @@ $(document).on("click", "[data-restock-of]", function () {
     requestProductRestock({ id: productId, product_variation_code: "" }, $(`[data-restock-of="${productId}"]`));
 });
 
-function checkoutFromCartList() {
+function checkoutFromCartList(button) {
     let orderNote = $("#order_note").val();
     $.post({
         url: $("#route-order-note").data("url"),
@@ -1354,23 +1363,24 @@ function checkoutFromCartList() {
             _token: $('meta[name="_token"]').attr("content"),
             order_note: orderNote,
         },
-        beforeSend: function () {
-            $("#loading").show();
-        },
+        beforeSend: () => window.lk?.waits(button, true),
         success: function (response) {
             if (response.status === 0) {
+                window.lk?.waits(button, false);
                 response.message.map(function (message) {
                     toastr.error(message);
                 });
+                // Most often it is the way of sending that was not chosen yet, and that stands further up.
+                const open = [...document.querySelectorAll(".lk-ways")].find((ways) => !ways.querySelector("[aria-pressed=true]"));
+                open?.scrollIntoView({ block: "center", behavior: "smooth" });
+                open?.querySelector("button").focus({ preventScroll: true });
             } else {
                 location.href = response.redirect
                     ? response.redirect
                     : $("#route-checkout-details").data("url");
             }
         },
-        complete: function () {
-            $("#loading").hide();
-        },
+        error: () => window.lk?.waits(button, false),
     });
 }
 
@@ -1394,220 +1404,160 @@ function orderSummaryStickyFunction() {
 $(window).on("resize", orderSummaryStickyFunction);
 $(window).on("scroll", orderSummaryStickyFunction);
 
+/* ---- the basket: every press is heard once on the page itself, however often its parts are drawn anew ---- */
+$(document).on("click", "button.action-update-cart-quantity", function () {
+    updateCartQuantity(this.dataset.cartId, this.dataset.productId, this.dataset.action, this.dataset.event);
+});
+
+$(document).on("change", "input.action-update-cart-quantity", function () {
+    updateCartQuantity(this.dataset.cartId, this.dataset.productId, 0, "");
+});
+
+$(document).on("input", ".cart-qty-input, .qty_input", function () {
+    this.value = this.value.replace(/[^0-9]/g, "");
+});
+
+$(document).on("click", ".action-update-cart-quantity-list", function () {
+    updateCartQuantityList(this.dataset.minimumOrder, this.dataset.cartId, this.dataset.increment, this.dataset.event);
+});
+
+$(document).on("change", ".action-change-update-cart-quantity-list", function () {
+    updateCartQuantityList(this.dataset.minimumOrder, this.dataset.cartId, 0, "");
+});
+
+$(document).on("change", ".shop-head-check", function () {
+    $(this).closest(".cart_information").find(".shop-item-check").prop("checked", this.checked);
+    sendWhatIsTicked();
+});
+
+$(document).on("change", ".shop-item-check", function () {
+    cartListQuantityUpdateInit();
+    sendWhatIsTicked();
+});
+
+/** The tick of a shop follows the ticks of its goods. */
 function cartListQuantityUpdateInit() {
-    $(".action-update-cart-quantity").on("click", function () {
-        let cartId = $(this).data("cart-id");
-        let productId = $(this).data("product-id");
-        let action = $(this).data("action");
-        let event = $(this).data("event");
-        updateCartQuantity(cartId, productId, action, event);
+    document.querySelectorAll(".cart_information").forEach((shop) => {
+        const goods = [...shop.querySelectorAll(".shop-item-check")], head = shop.querySelector(".shop-head-check");
+        if (!head) return;
+        head.checked = goods.every((one) => one.checked);
+        head.indeterminate = !head.checked && goods.some((one) => one.checked);
     });
-
-    $(".action-update-cart-quantity-list").on("click", function () {
-        let minimumOrderQuantity = $(this).data("minimum-order");
-        let key = $(this).data("cart-id");
-        let increment = $(this).data("increment");
-        let event = $(this).data("event");
-        updateCartQuantityList(minimumOrderQuantity, key, increment, event);
-    });
-
-    $(".action-change-update-cart-quantity-list").on("change", function () {
-        let minimumOrderQuantity = $(this).data("minimum-order");
-        let key = $(this).data("cart-id");
-        let increment = $(this).data("increment");
-        let event = $(this).data("event");
-        updateCartQuantityList(minimumOrderQuantity, key, increment, event);
-    });
-
-    $(".action-update-cart-quantity-list-mobile").on("click", function () {
-        let minimumOrderQuantity = $(this).data("minimum-order");
-        let key = $(this).data("cart-id");
-        let increment = $(this).data("increment");
-        let event = $(this).data("event");
-        updateCartQuantityListMobile(
-            minimumOrderQuantity,
-            key,
-            increment,
-            event
-        );
-    });
-
-    $(".action-change-update-cart-quantity-list-mobile").on(
-        "change",
-        function () {
-            let minimumOrderQuantity = $(this).data("minimum-order");
-            let key = $(this).data("cart-id");
-            let increment = $(this).data("increment");
-            let event = $(this).data("event");
-            updateCartQuantityListMobile(
-                minimumOrderQuantity,
-                key,
-                increment,
-                event
-            );
-        }
-    );
-
-    $(document).ready(function () {
-        $(".cart_information").each(function () {
-            let allShopItemsInChecked = true;
-            $(this)
-                .find(".shop-item-check")
-                .each(function () {
-                    if (!$(this).prop("checked")) {
-                        allShopItemsInChecked = false;
-                        return false;
-                    }
-                });
-            $(this)
-                .find(".shop-head-check")
-                .prop("checked", allShopItemsInChecked);
-        });
-    });
-
-    $(".shop-head-check").on("change", function () {
-        $(this)
-            .parents(".cart_information")
-            .find(".shop-item-check")
-            .prop("checked", this.checked);
-    });
-
-    $(".shop-item-check").on("change", function () {
-        var allChecked = true;
-        $(this)
-            .parents(".cart_information")
-            .find(".shop-item-check")
-            .each(function () {
-                if (!$(this).prop("checked")) {
-                    allChecked = false;
-                    return false;
-                }
-            });
-        $(this)
-            .parents(".cart_information")
-            .find(".shop-head-check")
-            .prop("checked", allChecked);
-    });
-
-    $(".shop-head-check-desktop").on("change", function () {
-        getCartSelectCartItemsCheckedValues(
-            '.cart_information input[type="checkbox"].shop-item-check-desktop'
-        );
-    });
-
-    $(".shop-head-check-mobile").on("change", function () {
-        getCartSelectCartItemsCheckedValues(
-            '.cart_information input[type="checkbox"].shop-item-check-mobile'
-        );
-    });
-
-    $(".shop-item-check-desktop").on("change", function () {
-        getCartSelectCartItemsCheckedValues(
-            '.cart_information input[type="checkbox"].shop-item-check-desktop'
-        );
-    });
-
-    $(".shop-item-check-mobile").on("change", function () {
-        getCartSelectCartItemsCheckedValues(
-            '.cart_information input[type="checkbox"].shop-item-check-mobile'
-        );
-    });
-
-    function getCartSelectCartItemsCheckedValues(elementSelector) {
-        let checkedValues = [];
-        $(elementSelector).each(function () {
-            if ($(this).prop("checked")) {
-                checkedValues.push($(this).val());
-            }
-        });
-        getCartSelectCartItemsRequest(checkedValues);
-    }
-
-    function getCartSelectCartItemsRequest(checkedValues) {
-        $.ajaxSetup({
-            headers: {
-                "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
-            },
-        });
-        $.ajax({
-            url: $("#get-cart-select-cart-items").data("route"),
-            type: "POST",
-            data: {
-                ids: checkedValues,
-            },
-            beforeSend: function () {
-                $("#loading").show();
-            },
-            success: function (response) {
-                $("#cart-summary").empty().html(response.htmlView);
-                toastr.success(response.message);
-                cartListQuantityUpdateInit();
-                setShippingIdFunctionCartDetails();
-                $('[data-toggle="tooltip"]').tooltip();
-                actionCheckoutFunctionInit();
-                couponCode();
-                updateNavCart();
-            },
-            complete: function () {
-                $("#loading").hide();
-            },
-        });
-    }
 }
 
 cartListQuantityUpdateInit();
 
-function actionCheckoutFunctionInit() {
-    $(".action-checkout-function").on("click", function () {
-        let getRoute = $("#route-action-checkout-function").data("route");
-        if (getRoute && getRoute.toString() === "shop-cart") {
-            checkoutFromCartList();
-        } else if (getRoute && getRoute.toString() === "checkout-details") {
-            checkoutFromShipping();
-        } else if (getRoute && getRoute.toString() === "checkout-payment") {
-            checkoutFromPayment();
-        }
-    });
-
-    $(".action-set-shipping-id").on("change", function () {
-        let cartGroupId = $(this).data("product-id");
-        let id = $(this).val();
-        setShippingId(id, cartGroupId);
-    });
-}
-
-actionCheckoutFunctionInit();
-
-function removeFromCart(key) {
-    $.post(
-        $("#route-cart-remove").data("url"),
-        {
-            _token: $('meta[name="_token"]').attr("content"),
-            key: key,
-        },
-        function (response) {
-            $("#cod-for-cart").hide();
+function sendWhatIsTicked() {
+    $("[data-lk-sums]").addClass("is-counting");
+    $.ajax({
+        url: $("#get-cart-select-cart-items").data("route"),
+        type: "POST",
+        headers: { "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content") },
+        data: { ids: $(".cart_information .shop-item-check:checked").map((at, one) => one.value).get() },
+        success: function (response) {
+            putTheBasket(response.htmlView);
             updateNavCart();
-            $("#cart-summary").empty().html(response.data);
-            couponCode();
-            toastr.info(
-                $("#message-item-has-been-removed-from-cart").data("text"),
-                {
-                    CloseButton: true,
-                    ProgressBar: true,
-                }
-            );
-            let segment_array = window.location.pathname.split("/");
-            let segment = segment_array[segment_array.length - 1];
-            if (
-                segment === "checkout-payment" ||
-                segment === "checkout-details"
-            ) {
-                location.reload();
-            }
-        }
-    );
+        },
+        complete: () => $("[data-lk-sums]").removeClass("is-counting"),
+    });
 }
+
+/** What the sums say now, and how far the van has come, so that the new ones can start from there. */
+function sumsOf(place) {
+    const figures = {}, ways = {};
+    place.querySelectorAll("[data-lk-sum]").forEach((sum) => { const figure = sum.querySelector(".lk-price__now, bdi") || sum; figures[sum.dataset.lkSum] = [figure.innerHTML, figure.textContent.trim()]; });
+    place.querySelectorAll("[data-lk-freight]").forEach((way) => { ways[way.dataset.lkFreight] = way.style.getPropertyValue("--way"); });
+    return { figures, ways };
+}
+
+function rollTheSums(place, before) {
+    place.querySelectorAll("[data-lk-sum]").forEach((sum) => {
+        const figure = sum.querySelector(".lk-price__now, bdi") || sum, said = figure.textContent.trim(), old = before.figures[sum.dataset.lkSum];
+        if (!old || old[1] === said || !window.lk) return;
+        figure.innerHTML = old[0];
+        window.lk.roll(figure, said);
+    });
+    place.querySelectorAll("[data-lk-freight]").forEach((way) => {
+        const there = way.style.getPropertyValue("--way"), old = before.ways[way.dataset.lkFreight];
+        if (old === undefined || old === there) return;
+        way.style.setProperty("--way", old);
+        way.offsetWidth;
+        way.style.setProperty("--way", there);
+    });
+}
+
+/** The basket as the server has drawn it, in the place of the one that was there: what is written, where one stands and what was read stay. */
+function putTheBasket(html) {
+    const place = document.getElementById("cart-summary");
+    if (!place) return;
+    const before = sumsOf(place), at = place.contains(document.activeElement) ? document.activeElement : null, note = place.querySelector("#order_note"), code = place.querySelector("#coupon-code-ajax [name=code]");
+    const again = !at ? null : at.id ? "#" + CSS.escape(at.id) : at.matches(".shop-item-check") ? `.shop-item-check[value="${at.value}"]` : at.dataset.cartId ? `.${at.classList.contains("qty_minus") ? "qty_minus" : "qty_plus"}[data-cart-id="${at.dataset.cartId}"]` : at.dataset.id ? `[data-cart-group="${at.dataset.cartGroup}"][data-id="${at.dataset.id}"]` : null;
+    place.innerHTML = html;
+    if (note && place.querySelector("#order_note")) place.querySelector("#order_note").value = note.value;
+    if (code && place.querySelector("#coupon-code-ajax [name=code]")) place.querySelector("#coupon-code-ajax [name=code]").value = code.value;
+    if (again) place.querySelector(again)?.focus({ preventScroll: true });
+    cartListQuantityUpdateInit();
+    orderSummaryStickyFunction();
+    rollTheSums(place, before);
+}
+
+/**
+ * Asks for the page once more and puts in only what was counted anew. Where this is another page by now (nothing is left to buy) that one is opened; the page one pays on has the sum in
+ * every way to pay, so it is loaded whole.
+ */
+function drawTheBasketAgain() {
+    const basket = document.getElementById("cart-summary"), sums = document.querySelector("[data-lk-sums]");
+    if (!basket && !sums) return;
+    if (/checkout-payment\/?$/.test(location.pathname)) return location.reload();
+    $("[data-lk-sums]").addClass("is-counting");
+    fetch(location.href, { credentials: "same-origin" }).then((answer) => {
+        if (new URL(answer.url).pathname !== location.pathname) return location.assign(answer.url);
+        return answer.text().then((text) => {
+            const page = new DOMParser().parseFromString(text, "text/html"), there = page.getElementById("cart-summary");
+            if (basket && there) return putTheBasket(there.innerHTML);
+            if ((page.getElementById("physical_product") || {}).value !== (document.getElementById("physical_product") || {}).value) return location.reload();
+            const before = sumsOf(document);
+            ["[data-lk-sums]", "[data-lk-thumb]"].forEach((part) => { const fresh = page.querySelector(part), old = document.querySelector(part); if (fresh && old) old.replaceWith(fresh); });
+            orderSummaryStickyFunction();
+            rollTheSums(document, before);
+        });
+    }).catch(() => location.reload());
+}
+
+/** What was taken out can be put back for as long as the message stands there: by the same address and with the same choice as from the page of the product. */
+function sayItIsGone(line, quantity) {
+    const words = $("#message-item-has-been-removed-from-cart").data("text"), again = line && line.dataset.lkAgain;
+    if (!again || !window.lk) return toastr.info(words);
+    window.lk.say(words, {
+        action: {
+            text: inTheirWords("Undo"),
+            run: () => $.post($("#route-cart-add").data("url"), Object.assign(JSON.parse(again), { quantity, buy_now: 0, _token: $('meta[name="_token"]').attr("content") }), function (response) {
+                if (response.status != 1) toastr.error(response.message);
+                updateNavCart();
+                drawTheBasketAgain();
+            }),
+        },
+    });
+}
+
+/** Kept by its name for the pages that call it: the buttons are heard on the page itself. */
+function actionCheckoutFunctionInit() {}
+
+$(document).on("click", ".action-checkout-function", function () {
+    const page = String($("#route-action-checkout-function").data("route") || "");
+    if (this.classList.contains("custom-disabled")) return toastr.info(inTheirWords("Tick what you want to order first."));
+    if (page === "shop-cart") {
+        checkoutFromCartList(this);
+    } else if (page === "checkout-details") {
+        checkoutFromShipping(this);
+    } else if (page === "checkout-payment") {
+        checkoutFromPayment(this);
+    }
+});
+
+$(document).on("change", ".action-set-shipping-id", function () {
+    setShippingId($(this).val(), $(this).data("product-id"));
+});
 
 function updateNavCart(afterUpdate) {
     $.post(
@@ -1617,7 +1567,6 @@ function updateNavCart(afterUpdate) {
         },
         function (response) {
             $("#cart_items").html(response.data);
-            cartListQuantityUpdateInit();
             if (typeof afterUpdate === "function") {
                 afterUpdate();
             }
@@ -1767,166 +1716,53 @@ $(".add-to-cart-sticky-form input").on("input change", () => {
 
 
 
-function updateQuantity(key, element) {
-    $.post(
-        $("#route-cart-updateQuantity").data("url"),
-        {
-            _token: $('meta[name="_token"]').attr("content"),
-            key: key,
-            quantity: element.value,
-        },
-        function (data) {
-            updateNavCart();
-            $("#cart-summary").empty().html(data);
-            couponCode();
-        }
-    );
-}
+/* How many of a line are wanted is told to the server once, when the finger rests. */
+const wantedPieces = new Map();
 
 function updateCartQuantity(cart_id, product_id, action, event) {
-    let remove_url = $("#route-cart-remove").data("url");
-    let update_quantity_url = $("#route-cart-updateQuantity-guest").data("url");
-    let token = $('meta[name="_token"]').attr("content");
-    let product_qyt =
-        parseInt($(`.cartQuantity${cart_id}`).val()) + parseInt(action);
-    let cart_quantity_of = $(`.cartQuantity${cart_id}`);
-    let segment_array = window.location.pathname.split("/");
-    let segment = segment_array[segment_array.length - 1];
-
-    if (cart_quantity_of.val() > cart_quantity_of.data("current-stock")) {
-        cartItemRemoveFunction(remove_url, token, cart_id, segment);
-        return false;
+    const field = $(`#cart_items .cartQuantity${cart_id}`), least = Number(field.data("min")) || 1, shown = parseInt(field.val());
+    if (event === "minus" && (!field.length || shown <= least || shown > field.data("current-stock"))) {
+        return wantedPieces.has(cart_id) ? undefined : cartItemRemoveFunction(cart_id);
     }
-
-    if (cart_quantity_of.val() == 0) {
-        toastr.info($(".cannot_use_zero").data("text"), {
-            CloseButton: true,
-            ProgressBar: true,
-        });
-        cart_quantity_of.val(cart_quantity_of.data("min"));
-    } else if (
-        cart_quantity_of.val() == cart_quantity_of.data("min") &&
-        event == "minus"
-    ) {
-        cartItemRemoveFunction(remove_url, token, cart_id, segment);
-    } else {
-        if (cart_quantity_of.val() < cart_quantity_of.data("min")) {
-            let min_value = cart_quantity_of.data("min");
-            toastr.error(
-                $("#message-minimum-order-quantity-cannot-less-than").data(
-                    "text"
-                ) +
-                " " +
-                min_value
-            );
-            cart_quantity_of.val(min_value);
-            updateCartQuantity(cart_id, product_id, action, event);
-        } else {
-            $(`.cartQuantity${cart_id}`).html(product_qyt);
-            $.post(
-                update_quantity_url,
-                {
-                    _token: token,
-                    key: cart_id,
-                    product_id: product_id,
-                    quantity: product_qyt,
-                },
-                function (response) {
-                    if (response["status"] == 0) {
-                        toastr.error(response["message"]);
-                    } else {
-                        toastr.success(response["message"]);
-                    }
-                    $('.product-exist-in-cart-list[name="key"]').val(
-                        response.in_cart_key
-                    );
-                    response["qty"] <= 1
-                        ? $(`.quantity__minus${cart_id}`).html(
-                            '<i class="fi fi-rr-trash-outlined text-danger fs-10"></i>'
-                        )
-                        : $(`.quantity__minus${cart_id}`).html(
-                            '<i class="tio-remove fs-10"></i>'
-                        );
-
-                    $(`.cartQuantity${cart_id}`).val(response["qty"]);
-                    $(`.cartQuantity${cart_id}`).html(response["qty"]);
-                    $(`.cart_quantity_multiply${cart_id}`).html(
-                        response["qty"]
-                    );
-                    $(".cart_total_amount").html(response.total_price);
-                    $(".cart-total-price").html(response.total_price);
-                    $(`.discount_price_of_${cart_id}`).html(
-                        response["discount_price"]
-                    );
-                    Object.entries(response["price_of_each_line"] || {}).forEach(
-                        ([line, price]) => $(`.discount_price_of_${line}`).html(price)
-                    );
-                    $(`.quantity_price_of_${cart_id}`).html(
-                        response["quantity_price"]
-                    );
-                    $(`.total_discount`).html(response["total_discount_price"]);
-                    $(`.free_delivery_amount_need`).html(
-                        response.free_delivery_status.amount_need
-                    );
-                    if (response.free_delivery_status.amount_need <= 0) {
-                        $(".amount-fill-up").removeClass("d-none");
-                        $(".amount-need-to-fill-up").addClass("d-none");
-                    } else {
-                        $(".amount-fill-up").addClass("d-none");
-                        $(".amount-need-to-fill-up").removeClass("d-none");
-                    }
-                    $("#cart_items .progress-bar").css("width", response.free_delivery_status.percentage + "%");
-                    if (response["qty"] == cart_quantity_of.data("min")) {
-                        cart_quantity_of
-                            .parent()
-                            .find(".quantity__minus")
-                            .html(
-                                '<i class="fi fi-rr-trash-outlined text-danger fs-10"></i>'
-                            );
-                    } else {
-                        cart_quantity_of
-                            .parent()
-                            .find(".quantity__minus")
-                            .html('<i class="tio-remove fs-10"></i>');
-                    }
-                    if (
-                        segment === "shop-cart" ||
-                        segment === "checkout-payment" ||
-                        segment === "checkout-details"
-                    ) {
-                        location.reload();
-                    }
-                }
-            );
-        }
+    let wanted = (shown || 0) + parseInt(action);
+    if (wanted < least) {
+        wanted ? toastr.error($("#message-minimum-order-quantity-cannot-less-than").data("text") + " " + least) : toastr.info($(".cannot_use_zero").data("text"));
+        wanted = least;
     }
+    field.val(wanted);
+    clearTimeout(wantedPieces.get(cart_id));
+    wantedPieces.set(cart_id, setTimeout(() => sendThePieces(cart_id, product_id, wanted), 320));
 }
 
-function cartItemRemoveFunction(remove_url, token, cart_id, segment) {
-    $.post(
-        remove_url,
-        {
-            _token: token,
-            key: cart_id,
-        },
-        function (response) {
-            updateNavCart();
-            toastr.info(response.message, {
-                CloseButton: true,
-                ProgressBar: true,
-            });
-            getUpdateProductAddUpdateCartBtn(response);
-            if (
-                segment === "shop-cart" ||
-                segment === "checkout-payment" ||
-                segment === "checkout-details"
-            ) {
-                location.reload();
-            }
-        }
-    );
+function sendThePieces(cart_id, product_id, quantity) {
+    wantedPieces.delete(cart_id);
+    $.post($("#route-cart-updateQuantity-guest").data("url"), { _token: $('meta[name="_token"]').attr("content"), key: cart_id, product_id: product_id, quantity: quantity }, function (response) {
+        if (wantedPieces.has(cart_id)) return;
+        const drawer = $("#cart_items"), field = drawer.find(`.cartQuantity${cart_id}`), write = (selector, text) => drawer.find(selector).each((at, one) => window.lk ? window.lk.roll(one, text) : $(one).text(text));
+        field.val(response["qty"]);
+        field.closest(".lk-stepper").toggleClass("is-the-least", Number(response["qty"]) <= (Number(field.data("min")) || 1));
+        if (response["status"] == 0) return toastr.error(response["message"]);
+        $('.product-exist-in-cart-list[name="key"]').val(response.in_cart_key);
+        write(".cart_total_amount, .cart-total-price", response.total_price);
+        Object.entries(response["price_of_each_line"] || { [cart_id]: response["discount_price"] }).forEach(([line, price]) => write(`.discount_price_of_${line}`, price));
+        write(".total_discount", response["total_discount_price"]);
+        const way = drawer.find("[data-lk-freight]"), isFree = response.free_delivery_status.amount_need <= 0;
+        way.toggleClass("is-there", isFree).css("--way", isFree ? 100 : response.free_delivery_status.percentage);
+        write(".free_delivery_amount_need", response.free_delivery_status.amount_need_written);
+        drawTheBasketAgain();
+    });
 }
 
+function cartItemRemoveFunction(key) {
+    const line = document.querySelector(`#cart_items [data-lk-line="${key}"]`), quantity = $(`#cart_items .cartQuantity${key}`).val() || 1;
+    line?.classList.add("is-leaving");
+    $.post($("#route-cart-remove").data("url"), { _token: $('meta[name="_token"]').attr("content"), key: key }, function (response) {
+        updateNavCart();
+        sayItIsGone(line, quantity);
+        getUpdateProductAddUpdateCartBtn(response);
+        drawTheBasketAgain();
+    });
+}
 function getUpdateProductAddUpdateCartBtn(response) {
     try {
         let productInfo = $(".product-generated-variation-code");

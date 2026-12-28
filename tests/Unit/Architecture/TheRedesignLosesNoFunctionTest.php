@@ -380,7 +380,28 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
+    private const THE_COUPON_GOES_WITHOUT_A_NEW_PAGE = 'a coupon is taken out by a button (data-lk-uncoupon) that calls the same address and draws the sums anew, where a link loaded the whole page';
+
+    private const THE_BASKET_SAYS_IT_IN_THE_PAGE = 'why something cannot be ordered yet is written in the basket itself, where it stood in a small window over a sign';
+
+    private const THE_BASKET_IS_ONE_LIST = 'the basket was written twice, as a table and for a phone; one list serves both and asks each question once, with every part of it';
+
+    private const THE_VAN_IS_ONE_DRAWING = 'how far a basket is from free delivery is drawn by partials/_way-to-free-delivery for the drawer and the page, which asks the same of $status';
+
+    private const ASKED_TOGETHER_WITH_THE_COUPON = 'who is signed in is asked in one breath with whether a coupon was taken: the field stands for the one, the torn-in ticket for the other';
+
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/cart/_cart-details.blade.php :: when auth(\'customer\')->check()' => self::ASKED_TOGETHER_WITH_THE_COUPON,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: when auth(\'customer\')->check()' => self::ASKED_TOGETHER_WITH_THE_COUPON,
+        'resources/themes/default/web-views/cart/_cart-details.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
+        'resources/themes/default/web-views/checkout/shipping.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
+        'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-placement' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
+        'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-title' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
+        'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-toggle' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
+        'resources/themes/default/web-views/cart/_cart-details.blade.php :: when $cartItem?->product && $checkProductStatus' => self::THE_BASKET_IS_ONE_LIST,
+        'resources/themes/default/web-views/cart/_cart-details.blade.php :: when $shipping_type != \'order_wise\'' => self::THE_BASKET_IS_ONE_LIST,
+        'resources/themes/default/web-views/cart/_cart-details.blade.php :: when $free_delivery_status[\'amount_need\'] <= 0' => self::THE_VAN_IS_ONE_DRAWING,
         'resources/views/admin-views/monitoring/sections/live.blade.php :: data-mon-chart' => self::THE_PULSE_IS_DRAWN_BY_THE_PAGE,
         'resources/views/admin-views/monitoring/sections/apis.blade.php :: when $row[\'auth_required\'] === null' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
         'resources/views/admin-views/monitoring/sections/errors.blade.php :: when !empty($options[\'statuses\'])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,

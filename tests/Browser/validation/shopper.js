@@ -115,10 +115,10 @@ const NEXT = '.action-checkout-function:visible, .proceed_to_next_button:visible
 const toTheAddress = async (site, market, method = 1) => {
     await open(site, `${shopOf(market)}/shop-cart`);
     await ready(site);
-    const sending = site.locator('select.action-set-shipping-id:visible').first();
+    const sending = site.locator('.setShippingIdFunctionCartDetails:visible').nth(method - 1);
     if (await sending.count()) {
-        await Promise.all([site.waitForNavigation({ waitUntil: 'domcontentloaded' }), sending.selectOption({ index: method })]);
-        await ready(site);
+        await Promise.all([site.waitForResponse((answer) => answer.url().includes('set-shipping-method')), sending.click()]);
+        await site.waitForFunction(() => !document.querySelector('[data-lk-sums].is-counting'));
     }
     const basket = await site.locator('body').innerText();
     await after(site, /checkout-details/, () => site.locator(NEXT).first().click());

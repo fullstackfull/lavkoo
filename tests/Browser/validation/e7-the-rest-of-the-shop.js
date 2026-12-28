@@ -171,7 +171,6 @@ const groups = {
         await S.intoTheBasket(page, 'SA', goods.slug);
         await step('BT-e6829d848b,FL-dba50792b7', 'the way to deliver is chosen in the basket, and a word for the shop is written there', [true, 'Tick note'], async () => {
             await open(page, '/shop-cart');
-            await tap(at(page, 'BT-e6829d848b'));
             const ways = page.locator('.setShippingIdFunctionCartDetails:visible');
             const opened = await ways.first().waitFor({ timeout: 8000 }).then(() => true, () => false);
             const wanted = await ways.nth(1).getAttribute('data-id');
