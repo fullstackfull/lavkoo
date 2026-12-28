@@ -34,6 +34,9 @@
         bench.addEventListener('k-bench:shown', show);
         show();
     });
+
+    // A name on the picture unfolds what stands under that name further down.
+    onStart('[data-k-opens]', (link) => link.addEventListener('click', () => { document.getElementById(link.dataset.kOpens).open = true; }));
 })();
 
 // An address that has to be written somewhere else is taken along with one press.

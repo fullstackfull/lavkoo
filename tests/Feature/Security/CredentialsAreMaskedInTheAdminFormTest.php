@@ -50,6 +50,8 @@ class CredentialsAreMaskedInTheAdminFormTest extends TestCase
         'app/Http/Controllers/Admin/ThirdParty/MailController.php',
         'app/Http/Controllers/Admin/ThirdParty/GoogleMapAPIController.php',
         'app/Services/SocialLoginService.php',
+        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php',
+        'Modules/AI/app/Http/Controllers/Admin/AISettingController.php',
         'app/Http/Controllers/Admin/ThirdParty/MetaAppIntegrationController.php',
         'app/Http/Controllers/Admin/Notification/PushNotificationSettingsController.php',
     ];

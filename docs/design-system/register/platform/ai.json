@@ -11,8 +11,9 @@
             "admin.third-party.ai-setting.customers-usage-limits-update"
         ],
         "fields": 2,
-        "old look": 25,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same two glasses for the customers, without a count, because their use is not counted apart."
     },
     "Modules/AI/resources/views/admin-views/ai-setting/index.blade.php": {
         "name": "AI Configuration",
@@ -27,8 +28,9 @@
             "admin.third-party.ai-setting.store"
         ],
         "fields": 3,
-        "old look": 25,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A product page that writes itself while the AI is on and lies empty while it rests; beside it the switch and what each vendor may use, below the account at OpenAI."
     },
     "Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php": {
         "name": "Setup AI Usage Limit For Vendors",
@@ -42,7 +44,8 @@
             "admin.third-party.ai-setting.vendors-usage-limits-update"
         ],
         "fields": 2,
-        "old look": 25,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two glasses, words and pictures: the rim is the limit of one vendor, the filling is what the busiest account has used, and 0 is said to be closed for everybody."
     }
 }
