@@ -1,4 +1,5 @@
 @extends('layouts.admin.app')
+@use('App\Models\User')
 
 @section('title', translate('Customer_List'))
 
@@ -107,7 +108,7 @@
                 <tbody data-k-rows>
                 @foreach ($customers as $customer)
                     @php
-                        $isWalkIn = $customer['email'] == 'walking@customer.com';
+                        $isWalkIn = $customer['email'] == User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT;
                         $name = trim($customer['f_name'] . ' ' . $customer['l_name']);
                         $bought = WhatACustomerBought::of(orders: $customer->orders ?? []);
                     @endphp

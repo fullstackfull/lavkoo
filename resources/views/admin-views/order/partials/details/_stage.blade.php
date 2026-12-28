@@ -1,3 +1,4 @@
+@use('App\Models\User')
 {{-- Where the order is now, and the one thing to do next. Expects $order, $road (App\Services\Orders\FileOfAnOrder::road()), $shippingAddress, the neighbours and what may be edited. --}}
 @php
     use App\Services\Storefront\StorefrontChoice;
@@ -15,7 +16,7 @@
         'out_for_delivery' => ['truck', translate('hand_to_the_courier')], 'delivered' => ['check', translate('confirm_the_delivery')],
     ];
     $customer = $order->is_guest ? null : $order->customer;
-    $isKnown = $customer && $customer->email !== 'walking@customer.com';
+    $isKnown = $customer && $customer->email !== User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT;
 @endphp
 <section class="k-pane k-night k-stage k-order__stage" data-k-cut="top-end" aria-label="{{ translate('Order') }} {{ $order['id'] }}">
     @if ($road['next'])
@@ -52,7 +53,7 @@
             </a>
             <div>
                 <a class="k-order__who" href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}" target="_blank" dir="auto">{{ $order->customer['f_name'].' '.$order->customer['l_name']}}</a>
-                @if($order?->customer?->email !== 'walking@customer.com')
+                @if($order?->customer?->email !== User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT)
                     <span class="k-order__known">{{ translate('orders') }}: <b class="k-num">{{ $orderCount }}</b></span>
                 @endif
             </div>
