@@ -23715,7 +23715,7 @@ return [
 	'a_longer_time_changes_nothing_on_this_page' => 'That is the longest this page shows, even where you choose a longer time.',
 	'orders_on_this_sheet' => 'Orders on this sheet',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'This price is removed, and orders between these two markets are no longer priced by it.',
-	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'Some products are about to run out. The list of limited stock names them.',
+	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'Some products are running low. The list “Running low” names them.',
 	'the_first_rule_to_ring_was_:rule' => 'The first rule to ring: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Taken off their requests beyond what they asked for',
 	'the_last_counting_was_:time_ago' => 'The last counting was :time ago',
