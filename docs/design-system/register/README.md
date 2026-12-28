@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 849 | 493 | 55 | 301 | 461 | 925 | 333 | 3566 | 173 |
-| [The platform panel](#the-platform-panel) | 487 | 405 | 23 | 59 | 295 | 692 | 177 | 2497 | 120 |
-| [The vendor panel](#the-vendor-panel) | 108 | 14 | 0 | 94 | 70 | 119 | 78 | 477 | 22 |
-| [The website](#the-website) | 205 | 74 | 32 | 99 | 96 | 114 | 42 | 592 | 31 |
+| **All** | 849 | 494 | 55 | 300 | 459 | 924 | 312 | 3559 | 173 |
+| [The platform panel](#the-platform-panel) | 487 | 405 | 23 | 59 | 295 | 691 | 158 | 2492 | 120 |
+| [The vendor panel](#the-vendor-panel) | 108 | 15 | 0 | 93 | 68 | 120 | 76 | 477 | 22 |
+| [The website](#the-website) | 205 | 74 | 32 | 99 | 96 | 113 | 42 | 590 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
 
 ## The platform panel
@@ -50,7 +50,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [integrations](platform/integrations.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 29 | 0 |
 | [kohl](platform/kohl.json) | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 37 | 4 |
 | [marketplace](platform/marketplace.json) | 32 | 32 | 0 | 0 | 16 | 78 | 2 | 145 | 0 |
-| [monitoring](platform/monitoring.json) | 35 | 5 | 0 | 30 | 0 | 20 | 84 | 61 | 0 |
+| [monitoring](platform/monitoring.json) | 35 | 5 | 0 | 30 | 0 | 19 | 65 | 56 | 0 |
 | [notification](platform/notification.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 6 | 2 |
 | [notification-accounts](platform/notification-accounts.json) | 1 | 1 | 0 | 0 | 1 | 2 | 0 | 9 | 0 |
 | [operational-costs](platform/operational-costs.json) | 16 | 16 | 0 | 0 | 0 | 28 | 11 | 163 | 0 |
@@ -86,7 +86,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| [analytics](vendor/analytics.json) | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
+| [analytics](vendor/analytics.json) | 1 | 0 | 0 | 1 | 0 | 1 | 1 | 2 | 0 |
 | [chatting](vendor/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [coupon](vendor/coupon.json) | 4 | 0 | 0 | 4 | 2 | 5 | 2 | 32 | 0 |
 | [dashboard](vendor/dashboard.json) | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 4 | 0 |
@@ -101,8 +101,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [profile](vendor/profile.json) | 3 | 0 | 0 | 3 | 0 | 2 | 0 | 10 | 1 |
 | [promotion](vendor/promotion.json) | 3 | 0 | 0 | 3 | 3 | 12 | 4 | 26 | 1 |
 | [refund](vendor/refund.json) | 2 | 2 | 0 | 0 | 5 | 3 | 0 | 6 | 0 |
-| [report](vendor/report.json) | 3 | 0 | 0 | 3 | 0 | 3 | 3 | 8 | 0 |
-| [reviews](vendor/reviews.json) | 1 | 0 | 0 | 1 | 3 | 3 | 1 | 9 | 0 |
+| [report](vendor/report.json) | 3 | 0 | 0 | 3 | 0 | 3 | 2 | 8 | 0 |
+| [reviews](vendor/reviews.json) | 1 | 1 | 0 | 0 | 1 | 3 | 0 | 7 | 0 |
 | [seller-center](vendor/seller-center.json) | 19 | 0 | 0 | 19 | 0 | 5 | 4 | 3 | 0 |
 | [shipping-method](vendor/shipping-method.json) | 2 | 0 | 0 | 2 | 1 | 5 | 2 | 12 | 0 |
 | [shop](vendor/shop.json) | 5 | 0 | 0 | 5 | 4 | 10 | 2 | 30 | 3 |
@@ -128,7 +128,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [products](website/products.json) | 6 | 0 | 0 | 6 | 4 | 6 | 0 | 38 | 0 |
 | [seller-view](website/seller-view.json) | 3 | 0 | 0 | 3 | 2 | 4 | 0 | 35 | 4 |
 | [system-partials](website/system-partials.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [taxmodule](website/taxmodule.json) | 12 | 6 | 0 | 6 | 6 | 10 | 9 | 26 | 0 |
+| [taxmodule](website/taxmodule.json) | 12 | 6 | 0 | 6 | 6 | 9 | 9 | 24 | 0 |
 | [theme-sections](website/theme-sections.json) | 64 | 64 | 0 | 0 | 0 | 4 | 1 | 5 | 0 |
 | [users-profile](website/users-profile.json) | 22 | 0 | 0 | 22 | 35 | 28 | 8 | 135 | 15 |
 | [web-views](website/web-views.json) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |

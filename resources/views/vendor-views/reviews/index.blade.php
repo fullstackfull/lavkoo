@@ -1,282 +1,100 @@
+{{-- The visitors' book of the shop: on the left leaf how the stars spread and, on a ribbon, what waits for an answer; on the right leaf the words themselves with the shop's answer under them. Expects $reviews, $stars, $waiting, $hidden, $products, $product, $customers. --}}
 @extends('layouts.vendor.app')
 
-@section('title', translate('review_List'))
+@section('title', translate('what_your_customers_say'))
 
 @section('content')
+    @php
+        $vendorReviewReplyStatus = getWebConfig('vendor_review_reply_status') ?? 0;
+        $asked = array_filter(request()->only(['searchValue', 'product_id', 'customer_id', 'status', 'from', 'to', 'rating', 'answer']), static fn ($value, $name) => is_scalar($value) && (string) $value !== '' && !($name === 'customer_id' && $value === 'all'), ARRAY_FILTER_USE_BOTH);
+        $list = static fn (array $filters): string => route('vendor.reviews.index', $filters);
+        $without = static fn (string ...$names): array => array_diff_key($asked, array_flip($names));
+        $isAskedFor = static fn (string $name): bool => array_key_exists($name, $asked);
+        $day = static fn (string $date): string => $date !== '' && strtotime($date) ? dateForItsReaders(date: $date, format: 'j F Y') : '…';
+        $isWaiting = requestString('answer') === 'waiting';
+        $isHidden = $isAskedFor('status') && $asked['status'] == 0;
+        $applied = array_filter([
+            [translate('search'), requestString('searchValue'), ['searchValue']],
+            [translate('stars'), requestString('rating'), ['rating']],
+            [translate('date'), $isAskedFor('from') || $isAskedFor('to') ? $day(requestString('from')) . ' – ' . $day(requestString('to')) : '', ['from', 'to']],
+            [translate('product'), $product['name'] ?? '', ['product_id']],
+            [translate('customer'), $isAskedFor('customer_id') ? (collect($customers)->firstWhere('id', $asked['customer_id'])['text'] ?? '') : '', ['customer_id']],
+        ], static fn (array $filter): bool => (string) $filter[1] !== '');
+        $total = array_sum($stars);
+        $mean = $total > 0 ? array_sum(array_map(static fn (int $star, int $many): int => $star * $many, array_keys($stars), $stars)) / $total : 0;
+        $most = max(1, ...array_values($stars));
+        $asks = Session::get('direction') === 'rtl' ? '؟' : '?';
+    @endphp
+
+    <x-k.area name="shop-day" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize">
-                {{translate('product_reviews')}}
-                <span class="badge badge-soft-dark radius-50 fs-12">{{ $reviews->total() }}</span>
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('what_your_customers_say')" />
 
-        @php($vendorReviewReplyStatus = getWebConfig('vendor_review_reply_status') ?? 0)
-        @php($reviewFilterActive = request('product_id') || request('customer_id') || request('status') || request('from') || request('to'))
-        <x-k.data-view :title="translate('product_reviews')" :count="$reviews->total()"
-                       searchName="searchValue" :searchValue="$searchValue"
-                       :searchPlaceholder="translate('search_by_Id,_Product,_Reviewer,_Review')">
+        <div class="k-visitors">
+            <aside class="k-visitors__figures">
+                <p class="k-visitors__mean"><strong class="k-num">{{ $total > 0 ? sprintf('%.1f', $mean) : '–' }}</strong> <span>{{ translate('out_of_five_stars') }}</span></p>
+                <ol class="k-visitors__stars" aria-label="{{ translate('rating') }}">
+                    @foreach ($stars as $star => $many)
+                        <li>
+                            <a href="{{ $list(requestString('rating') === (string) $star ? $without('rating') : ['rating' => $star] + $asked) }}" aria-label="{{ translate('stars') }}: {{ $star }}, {{ translate('reviews') }}: {{ number_format($many) }}" @if (requestString('rating') === (string) $star) aria-current="true" @endif>
+                                <span class="k-stars" style="--k-part:{{ $star * 20 }}%"></span><i style="--k-part:{{ round($many / $most * 100, 1) }}%"></i><b class="k-num">{{ number_format($many) }}</b>
+                            </a>
+                        </li>
+                    @endforeach
+                </ol>
+                @if ($vendorReviewReplyStatus && ($waiting || $isWaiting))
+                    <a class="k-visitors__ribbon" href="{{ $list($isWaiting ? $without('answer') : ['answer' => 'waiting'] + $without('status')) }}" @if ($isWaiting) aria-current="true" @endif>
+                        <b class="k-num">{{ number_format($waiting) }}</b> <span>{{ translate('wait_for_your_answer') }}</span>
+                    </a>
+                @endif
+            </aside>
 
-            <x-slot:actions>
-                <a class="k-btn k-btn--secondary"
-                   href="{{ route('vendor.reviews.export', ['product_id' => $product_id, 'customer_id' => $customer_id, 'status' => $status, 'from' => $from, 'to' => $to, 'searchValue'=>$searchValue]) }}">
-                    <x-k.icon name="download" :size="15" /> {{ translate('export') }}
-                </a>
-                <button type="button" class="k-btn {{ $reviewFilterActive ? 'k-btn--primary' : 'k-btn--secondary' }}"
-                        data-toggle="offcanvas" data-target="#reviewFilterOffcanvas">
-                    <x-k.icon name="filter" :size="15" /> {{ translate('Filter') }}
-                </button>
-            </x-slot:actions>
+            <x-k.data-view class="k-visitors__leaf" searchName="searchValue" :searchValue="requestString('searchValue')"
+                           :searchPlaceholder="translate('search_by_Id,_Product,_Reviewer,_Review')">
+                <x-slot:quick>
+                    <a class="k-quick" href="{{ $list($without('status', 'answer')) }}" @if (!$isWaiting && !$isAskedFor('status')) aria-current="true" @endif>{{ translate('all') }}</a>
+                    <a class="k-quick" href="{{ $list(['status' => 1] + $without('answer')) }}" @if ($isAskedFor('status') && !$isHidden) aria-current="true" @endif>{{ translate('shown_in_the_shop') }}</a>
+                    <a class="k-quick" href="{{ $list(['status' => 0] + $without('answer')) }}" @if ($isHidden) aria-current="true" @endif>{{ translate('hidden') }}@if ($hidden) <span class="k-num">{{ number_format($hidden) }}</span>@endif</a>
+                </x-slot:quick>
+                <x-slot:actions>
+                    <button type="button" class="k-btn k-btn--secondary" data-toggle="offcanvas" data-target="#reviewFilterOffcanvas"><x-k.icon name="filter" :size="16" /> {{ translate('Filter') }}</button>
+                    <a class="k-btn k-btn--secondary" href="{{ route('vendor.reviews.export', $asked) }}"><x-k.icon name="download" :size="16" /> {{ translate('export') }}</a>
+                </x-slot:actions>
+                @if ($applied)
+                    <x-slot:filters>
+                        @foreach ($applied as [$label, $chosen, $names])
+                            <x-k.chip :key="$label" :without="$list($without(...$names))"><bdi>{{ $chosen }}</bdi></x-k.chip>
+                        @endforeach
+                        <a class="k-btn k-btn--ghost k-btn--sm" href="{{ $list([]) }}">{{ translate('clear_all') }}</a>
+                    </x-slot:filters>
+                @endif
 
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th>{{ translate('SL') }}</th>
-                    <th>{{ translate('Review_ID') }}</th>
-                    <th>{{ translate('product') }}</th>
-                    <th>{{ translate('Reviewer') }}</th>
-                    <th class="k-table__num">{{ translate('rating') }}</th>
-                    <th>{{ translate('review') }}</th>
-                    <th>{{ translate('Reply') }}</th>
-                    <th>{{ translate('date') }}</th>
-                    <th>{{ translate('status') }}</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($reviews as $key => $review)
+                @foreach ($reviews as $review)
                     @if ($review->product)
-                        <tr>
-                            <td><span class="k-num">{{ $reviews->firstItem()+$key }}</span></td>
-                            <td><span class="k-num">{{ $review->id }}</span></td>
-                            <td>
-                                <a class="k-row" href="{{ route('vendor.products.view', [$review['product_id']]) }}">
-                                    <img src="{{ getStorageImages(path: $review->product['thumbnail_full_url'], type: 'backend-product') }}"
-                                         alt="" width="40" height="40"
-                                         style="border-radius:8px;object-fit:cover;flex:0 0 auto;border:1px solid var(--k-border)">
-                                    <span class="k-truncate title-color" style="max-inline-size:200px" title="{{ $review->product['name'] }}">
-                                        {{ Str::limit($review->product['name'], 25) }}
-                                    </span>
-                                </a>
-                            </td>
-                            <td>
-                                @if ($review->customer)
-                                    <div class="k-row">
-                                        <img src="{{ getStorageImages(path:$review->customer->image_full_url,type: 'backend-profile') }}"
-                                             alt="" width="32" height="32"
-                                             style="border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid var(--k-border)">
-                                        <span class="title-color">
-                                            {{ $review->customer->f_name . ' ' . $review->customer->l_name }}
-                                        </span>
-                                    </div>
-                                @else
-                                    <x-k.badge tone="danger">{{ translate('customer_removed') }}</x-k.badge>
-                                @endif
-                            </td>
-                            <td class="k-table__num">
-                                <span class="k-num d-inline-flex align-items-center gap-1">
-                                    <i class="tio-star text-warning"></i>{{ $review->rating }}
-                                </span>
-                            </td>
-                            <td>
-                                <div
-                                    @if($review->comment && strlen($review->comment) > 35)
-                                        data-toggle="tooltip" data-placement="top" title="{{ $review->comment }}"
-                                    @endif>
-                                    @if($review->comment)
-                                        {{ Str::limit($review->comment, 35) }}
-                                    @else
-                                        <span class="k-text-subtle">{{ translate('no_comment_found') }}</span>
-                                    @endif
-                                </div>
-                                @if($review->attachment_full_url)
-                                    <div class="d-flex flex-wrap gap-1 mt-1">
-                                        @foreach ($review->attachment_full_url as $img)
-                                            <a href="{{getStorageImages(path:$img,type: 'backend-basic')}}"
-                                               data-lightbox="mygallery{{ $review['id'] }}">
-                                                <img width="36" height="36" class="rounded object-fit-cover border"
-                                                     src="{{ getStorageImages(path:$img,type: 'backend-basic')}}"
-                                                     alt="{{translate('image')}}">
-                                            </a>
-                                        @endforeach
-                                    </div>
-                                @endif
-                            </td>
-                            <td>
-                                @php($replyText = $review?->reply?->reply_text)
-                                <div class="k-truncate" style="max-inline-size:200px"
-                                     @if($replyText && strlen($replyText) > 35)
-                                         data-toggle="tooltip" data-placement="top" title="{{ $replyText }}"
-                                     @endif>
-                                    @if($replyText)
-                                        {{ Str::limit($replyText, 35) }}
-                                    @else
-                                        <span class="k-text-subtle">—</span>
-                                    @endif
-                                </div>
-                            </td>
-                            <td><span class="k-num">{{ date('d M Y', strtotime($review->created_at)) }}</span></td>
-                            <td>
-                                <form action="{{ route('vendor.reviews.update-status', [$review['id'], $review->status ? 0 : 1]) }}"
-                                      method="post" id="reviews-status{{$review['id']}}-form"
-                                      class="reviews_status_form">
-                                    @csrf
-                                    <label class="switcher mx-auto">
-                                        <input type="checkbox" class="switcher_input toggle-switch-message"
-                                               id="reviews-status{{$review['id']}}"
-                                               {{ $review->status ? 'checked' : '' }}
-                                               data-modal-id="toggle-status-modal"
-                                               data-toggle-id="reviews-status{{$review['id']}}"
-                                               data-on-image="customer-reviews-on.png"
-                                               data-off-image="customer-reviews-off.png"
-                                               data-on-title="{{translate('Want_to_Turn_ON_Customer_Reviews').'?'}}"
-                                               data-off-title="{{translate('Want_to_Turn_OFF_Customer_Reviews').'?'}}"
-                                               data-on-message="<p>{{translate('if_enabled_anyone_can_see_this_review_on_the_user_website_and_customer_app')}}</p>"
-                                               data-off-message="<p>{{translate('if_disabled_this_review_will_be_hidden_from_the_user_website_and_customer_app')}}</p>">
-                                        <span class="switcher_control"></span>
-                                    </label>
-                                </form>
-                            </td>
-                            <td>
-                                <div class="k-table__actions">
-                                    <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                            title="{{ translate('View') }}"
-                                            data-toggle="modal" data-target="#review-view-for-{{ $review['id'] }}">
-                                        <x-k.icon name="eye" :size="15" />
-                                    </button>
-                                    @if($vendorReviewReplyStatus)
-                                        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                                title="{{ $review?->reply ? translate('Edit') : translate('Review_Reply') }}"
-                                                data-toggle="modal" data-target="#review-update-for-{{ $review['id'] }}">
-                                            <x-k.icon name="{{ $review?->reply ? 'edit' : 'marketing' }}" :size="15" />
-                                        </button>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
+                        @include('vendor-views.reviews.partials._entry')
                     @endif
                 @endforeach
-                </tbody>
-            </table>
 
-            @if(count($reviews)==0)
-                <x-k.empty icon="sparkles" :title="translate('no_review_found')"
-                           :text="$searchValue ? translate('no_review_matches_your_search') : null" />
-            @endif
-
-            @if ($reviews->total() > 0)
-                <x-slot:pager>
-                    <span class="k-pager__info">
-                        {{ translate('showing') }}
-                        <span class="k-num">{{ $reviews->firstItem() }}–{{ $reviews->lastItem() }}</span>
-                        {{ translate('of') }} <span class="k-num">{{ $reviews->total() }}</span>
-                    </span>
-                    <div>{!! $reviews->appends(request()->except('page'))->links() !!}</div>
-                </x-slot:pager>
-            @endif
-        </x-k.data-view>
-
-        @foreach($reviews as $key => $review)
-            @if(isset($review->customer))
-                <div class="modal fade" id="review-update-for-{{ $review['id'] }}" tabindex="-1" aria-labelledby="exampleModalLabel"
-                     aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <button type="button" class="close text-BFBFBF" data-dismiss="modal" aria-label="{{ translate('Close') }}">
-                                    <i class="tio-clear-circle"></i>
-                                </button>
-                            </div>
-                            <form method="POST" action="{{ route('vendor.reviews.add-review-reply') }}">
-                                @csrf
-                                <div class="modal-body pt-0">
-                                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-                                        @if(isset($review->product))
-                                            <img src="{{ getStorageImages(path:$review?->product?->thumbnail_full_url, type: 'backend-product') }}" width="100" class="rounded aspect-1 border" alt="">
-                                            <div class="w-0 flex-grow-1 font-weight-semibold">
-                                                @if($review['order_id'])
-                                                    <div class="mb-2">
-                                                        {{ translate('Order_ID') }} # {{ $review['order_id'] }}
-                                                    </div>
-                                                @endif
-                                                <h4 class="line--limit-2">{{ $review->product['name'] }}</h4>
-                                            </div>
-                                        @else
-                                            <span class="title-color">
-                                                {{ translate('product_not_found') }}
-                                            </span>
-                                        @endif
-
-                                    </div>
-                                    <label class="input-label text--title font-weight-bold">
-                                        {{ translate('Review') }}
-                                    </label>
-                                    <div class="__bg-F3F5F9 p-3 rounded border mb-2">
-                                        {{ $review['comment'] }}
-                                    </div>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        @if(count($review->attachment_full_url)>0)
-                                            @foreach ($review->attachment_full_url as $img)
-                                                <a class="aspect-1 float-start overflow-hidden"
-                                                   href="{{ getStorageImages(path:$img,type: 'backend-basic') }}"
-                                                   data-lightbox="review-gallery-modal{{ $review['id'] }}" >
-                                                    <img width="45" class="rounded aspect-1 border"
-                                                         src="{{ getStorageImages(path:$img,type: 'backend-basic') }}"
-                                                         alt="{{translate('review_image')}}">
-                                                </a>
-                                            @endforeach
-                                        @endif
-                                    </div>
-                                    <label class="input-label text--title font-weight-bold pt-4">
-                                        {{ translate('Reply') }}
-                                    </label>
-                                    <input type="hidden" name="review_id" value="{{ $review['id'] }}">
-                                    <textarea class="form-control text-area-max-min" rows="3" name="reply_text"
-                                              placeholder="{{ translate('Write_the_reply_of_the_product_review') }}...">{{ $review?->reply?->reply_text ?? '' }}</textarea>
-                                    <div class="text-end mt-4">
-                                        <button type="submit" class="btn btn--primary">
-                                            @if($review?->reply?->reply_text)
-                                                {{ translate('Update') }}
-                                            @else
-                                                {{ translate('submit') }}
-                                            @endif
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            @endif
-            @include("vendor-views.reviews._review-modal", ['review' => $review])
-        @endforeach
-        @include("vendor-views.reviews.partials._filter-offcanvas")
+                @if ($reviews->isEmpty())
+                    @if ($asked)
+                        <x-k.empty scene="search_none" :title="translate('no_review_found')" :text="translate('no_customer_said_anything_that_fits')">
+                            <x-slot:action><x-k.button variant="secondary" :href="$list([])">{{ translate('clear_all') }}</x-k.button></x-slot:action>
+                        </x-k.empty>
+                    @else
+                        <x-k.empty scene="star" :title="translate('nobody_wrote_about_your_products_yet')" :text="translate('a_customer_can_write_once_the_order_is_delivered')" />
+                    @endif
+                @else
+                    <x-slot:pager>
+                        <span class="k-pager__info">{{ translate('showing') }} <span class="k-num">{{ $reviews->firstItem() }}–{{ $reviews->lastItem() }}</span> {{ translate('of') }} <span class="k-num">{{ number_format($reviews->total()) }}</span></span>
+                        <div>{!! $reviews->appends(request()->except('page'))->links() !!}</div>
+                    </x-slot:pager>
+                @endif
+            </x-k.data-view>
+        </div>
     </div>
+    @include('vendor-views.reviews.partials._filter-offcanvas')
 @endsection
+
 @push('script')
     <script src="{{dynamicAsset(path: 'public/assets/back-end/js/search-product.js')}}"></script>
-    <script>
-        $(document).ready(function () {
-
-            function toggleCustomDate(wrapper) {
-                let selectValue = wrapper.find('.date-type-select').val();
-
-                if (selectValue === 'custom') {
-                    wrapper.find('.custom-date-div').slideDown(200);
-                } else {
-                    wrapper.find('.custom-date-div').slideUp(200);
-                }
-            }
-
-            $(document).on('change', '.date-type-select', function () {
-                let wrapper = $(this).closest('.date-filter-wrapper');
-                toggleCustomDate(wrapper);
-            });
-
-            $('.date-filter-wrapper').each(function () {
-                toggleCustomDate($(this));
-            });
-
-        });
-    </script>
 @endpush

@@ -171,6 +171,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_SEARCH_CARRIES_WHAT_WAS_ASKED = 'the search of the list surface sends along everything the page is narrowed to, these three among it, as often as they were asked for';
 
+    private const THE_TWO_DAYS_STAND_OPEN = 'the two days of the filter stand open in the drawer, so no list has to be turned to "custom" before they are seen';
+
+    private const THE_REVIEW_IS_READ_AND_ANSWERED_WHERE_IT_STANDS = 'the page prints the whole of a review, its photographs, its order and the answer of the shop, and the answer is written in a fold under it that posts to the same address, so no window repeats them';
+
     private const THE_WORDS_STAND_THERE_WHOLE = 'the whole text is shown, or opened in the drawer or fold beside it, so no script has to cut it and give it back';
 
     private const ONLY_AN_OLD_LOOK = 'a class of the old look of the same tab or line; the tabs are the languages of the panel now and scroll by themselves';
@@ -1573,6 +1577,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/system-setup/language/index.blade.php :: form GET {{ route(\'admin.system-setup.language.delete\', [$language[\'code\']]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/coupon/index.blade.php :: form GET {{ route(\'vendor.coupon.update-status\',[$coupon[\'id\'],$coupon->status?0:1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/product/view.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/reviews/index.blade.php :: .js-form-search' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .offcanvasAddNewCustomer' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .search-bar-input' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-placeholder' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-maxlength' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .custom-date-div' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: .date-filter-wrapper' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: .date-type-select' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: opens #review-update-for-{{ $review[\'id\'] }}' => self::THE_REVIEW_IS_READ_AND_ANSWERED_WHERE_IT_STANDS,
+        'resources/views/vendor-views/reviews/index.blade.php :: opens #review-view-for-{{ $review[\'id\'] }}' => self::THE_REVIEW_IS_READ_AND_ANSWERED_WHERE_IT_STANDS,
         'resources/views/vendor-views/reviews/index.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.delete\', [$method[\'id\']]) }}' => self::ASKED_BY_POST,
         'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: form GET {{ route(\'admin.helpTopic.status\', [\'id\'=>$help[\'id\']])}}' => self::ONLY_ANSWERED_POST,
