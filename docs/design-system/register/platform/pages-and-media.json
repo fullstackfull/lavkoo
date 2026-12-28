@@ -12,24 +12,23 @@
         ],
         "fields": 3,
         "uploads": 1,
-        "old look": 11,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet of paper written as customers will read it: picture across the top, title, text in the editor; beside it stands whether customers see it."
     },
     "resources/views/admin-views/pages-and-media/company-reliability/index.blade.php": {
         "name": "Our Commitments",
         "kind": "page",
         "address": "/admin/pages-and-media/company-reliability",
         "seen by": "the head office",
-        "windows": [
-            "offcanvasSectionPreview"
-        ],
         "forms": [
             "admin.pages-and-media.company-reliability"
         ],
         "fields": 2,
         "uploads": 1,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The four promises on one wall as in the shop: sign, words and switch in place; one that is off is faded and hatched, letters are counted against the real limit of 40."
     },
     "resources/views/admin-views/pages-and-media/features-section/view.blade.php": {
         "name": "Features Section",
@@ -39,10 +38,11 @@
         "forms": [
             "admin.pages-and-media.features-section.submit"
         ],
-        "fields": 4,
+        "fields": 2,
         "uploads": 1,
-        "old look": 8,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The cards as cards; a new one is written in the row where it will stand. The page says that no page of the shop draws them at present."
     },
     "resources/views/admin-views/pages-and-media/help-topics/list.blade.php": {
         "name": "FAQ",
@@ -50,8 +50,7 @@
         "address": "/admin/helpTopic/index",
         "seen by": "the head office",
         "windows": [
-            "deleteModal{{$help['id']}}",
-            "offcanvasFaqEdit-{{ $help['id'] }}"
+            "'deleteModal' . $help['id']"
         ],
         "forms": [
             "admin.helpTopic.add-new",
@@ -60,10 +59,10 @@
             "admin.helpTopic.status",
             "admin.helpTopic.update"
         ],
-        "tables": 1,
-        "fields": 8,
-        "old look": 17,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Questions as customers ask them and the answers as bubbles of the shop, in the order customers read them; each is changed, hidden and deleted where it stands."
     },
     "resources/views/admin-views/pages-and-media/list.blade.php": {
         "name": "Page Setup",
@@ -71,19 +70,19 @@
         "address": "/admin/pages-and-media/list",
         "seen by": "the head office",
         "windows": [
+            "'cleanErrorLog' . $businessPage['id']",
             "'page-delete-' . $businessPage['id']",
-            "'page-switch-' . $businessPage['id']",
-            "cleanErrorLog{{ $businessPage['id'] }}"
+            "'page-switch-' . $businessPage['id']"
         ],
         "forms": [
             "admin.pages-and-media.delete",
             "admin.pages-and-media.list",
             "admin.pages-and-media.update-status"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 8,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The pages of the shop lie as sheets of paper on a night table: each shows its own first lines, a draft is an outline, and a new sheet is waiting at the end. Its switch, its link, its pencil and its delete window stand under each sheet."
     },
     "resources/views/admin-views/pages-and-media/page.blade.php": {
         "name": "Pages and media: page",
@@ -93,7 +92,8 @@
         ],
         "fields": 2,
         "old look": 1,
-        "state": "waits"
+        "state": "apart",
+        "why": "No controller returns this template: the pages of the shop are opened by update.blade.php."
     },
     "resources/views/admin-views/pages-and-media/social-media/index.blade.php": {
         "name": "Social media",
@@ -101,8 +101,7 @@
         "address": "/admin/pages-and-media/social-media",
         "seen by": "the head office",
         "windows": [
-            "deleteModal{{$socialMediaLink['id']}}",
-            "offcanvasSocialMediaEdit-{{ $socialMediaLink['id'] }}"
+            "'deleteModal' . $socialMediaLink['id']"
         ],
         "forms": [
             "admin.pages-and-media.social-media-delete",
@@ -110,10 +109,10 @@
             "admin.pages-and-media.social-media-store",
             "admin.pages-and-media.social-media-update"
         ],
-        "tables": 1,
-        "fields": 5,
-        "old look": 13,
-        "state": "waits"
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The foot of the shop at night with its marks lit or out; a network without a link is a dashed ring. A pressed mark opens its own form below."
     },
     "resources/views/admin-views/pages-and-media/update.blade.php": {
         "name": "Update",
@@ -129,7 +128,8 @@
         ],
         "fields": 4,
         "uploads": 1,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same sheet, with its address, when it was last changed, a word on what a new title does to old links, and what was typed comes back when the password was forgotten."
     }
 }

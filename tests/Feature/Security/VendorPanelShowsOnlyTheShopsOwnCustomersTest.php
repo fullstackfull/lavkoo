@@ -157,6 +157,7 @@ final class VendorPanelShowsOnlyTheShopsOwnCustomersTest extends VendorPanelTest
         // What the report and the order list read beside the orders themselves.
         Schema::table('orders', static function (Blueprint $table): void {
             $table->boolean('checked')->default(false);
+            $table->string('currency_code', 8)->nullable();
             $table->string('transaction_ref', 30)->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->string('shipping_address')->nullable();
@@ -185,7 +186,9 @@ final class VendorPanelShowsOnlyTheShopsOwnCustomersTest extends VendorPanelTest
             $table->id();
             $table->unsignedBigInteger('order_id');
             $table->decimal('order_due_amount', 40, 20)->default(0);
+            $table->string('order_due_payment_status')->nullable();
             $table->decimal('order_return_amount', 40, 20)->default(0);
+            $table->string('order_return_payment_status')->nullable();
             $table->timestamps();
         });
         Schema::create('shipping_methods', static function (Blueprint $table): void {

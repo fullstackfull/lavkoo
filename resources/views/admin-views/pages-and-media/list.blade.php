@@ -1,203 +1,116 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Page_Setup'))
+@section('title', translate('Business_Pages'))
 
 @section('content')
+    <x-k.area name="pages" script />
     <div class="content container-fluid">
-        <div class="mb-4 pb-2">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('Pages_&_Media_Setup') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('Business_Pages')" :subtitle="translate('what_the_shop_says_about_itself_and_its_terms')">
+            <x-slot:actions>
+                <form action="{{ route('admin.pages-and-media.list') }}" method="get" class="k-search" role="search">
+                    <x-k.icon name="search" :size="16" />
+                    <input type="search" name="search" class="k-input" value="{{ requestString('search') }}" placeholder="{{ translate('search_by_name') }}" aria-label="{{ translate('search_by_name') }}">
+                    <button type="submit" class="visually-hidden">{{ translate('search') }}</button>
+                </form>
+                <x-k.button variant="primary" icon="plus" :href="route('admin.pages-and-media.add')">{{ translate('Add_New_Page') }}</x-k.button>
+            </x-slot:actions>
+        </x-k.page-header>
 
         @include('admin-views.pages-and-media._pages-and-media-inline-menu')
 
-        <div class="d-flex flex-column gap-20 mb-20">
-            <div>
-                <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center">
-                    <i class="fi fi-sr-lightbulb-on text-info"></i>
-                    <span>
-                        {{ translate('in_this_page_you_can_add_edit_and_status_on_or_off_your_business_related_pages') }}
-                    </span>
-                </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-                    <h3 class="mb-0">
-                        {{ translate('business_page_list') }}
-                    </h3>
-
-                    <div class="d-flex gap-10 justify-content-sm-end">
-                        <form action="{{ route('admin.pages-and-media.list') }}" method="get">
-                            <div class="form-group">
-                                <div class="input-group">
-                                    <input type="search" class="form-control" name="search"
-                                           value="{{ requestString('search') }}"
-                                           placeholder="{{ translate('search_by_name') }}">
-                                    <div class="input-group-append search-submit">
-                                        <button type="submit">
-                                            <i class="fi fi-rr-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-
-                        <div>
-                            <a class="btn btn-primary btn-sm text-nowrap" href="{{ route('admin.pages-and-media.add') }}">
-                                <i class="fi fi-sr-add"></i>
-                                {{ translate('Add_New_Page') }}
+        <section class="k-pane k-night k-folios" aria-label="{{ translate('Business_Pages') }}">
+            @if(count($businessPages) === 0)
+                <x-k.empty scene="search_none" :title="translate('no_page_has_this_name')">
+                    <x-slot:action><x-k.button :href="route('admin.pages-and-media.list')">{{ translate('show_all_pages') }}</x-k.button></x-slot:action>
+                </x-k.empty>
+            @else
+                <ul>
+                    @foreach($businessPages as $key => $businessPage)
+                        <li @class(['k-folio', 'is-draft' => $businessPage['status'] != 1])>
+                            <a class="k-folio__paper" href="{{route('admin.pages-and-media.update', ['slug' => $businessPage['slug']]) }}" tabindex="-1" aria-hidden="true">
+                                <span class="k-folio__band">@if($businessPage?->banner_full_url['path'] ?? null)<img src="{{ getStorageImages(path: $businessPage->banner_full_url, type: 'business-page') }}" alt="" loading="lazy">@endif<b dir="auto">{{ $businessPage['title'] }}</b></span>
+                                <span class="k-folio__text" dir="auto">{{ Str::limit(trim(html_entity_decode(preg_replace('/<[^>]+>/', ' ', $businessPage['description'] ?? ''))), 420) ?: translate('nothing_is_written_on_it_yet') }}</span>
                             </a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="table-responsive pb-3">
-                    <table class="k-table">
-                        <thead>
-                        <tr>
-                            <th>{{ translate('SL')}}</th>
-                            <th>{{ translate('Page_Name') }}</th>
-                            <th class="text-center">{{ translate('Availability') }}</th>
-                            <th class="text-center">{{ translate('action') }}</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach($businessPages as $key => $businessPage)
-                            <tr>
-                                <td>{{ $key+1 }}</td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2 text-capitalize">
-                                        {{ $businessPage['title'] }}
-                                        @if($businessPage['default_status'])
-                                            <span class="badge text-bg-info badge-info badge-sm">
-                                                {{ translate('Default') }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td>
-                                    @if (in_array($businessPage['slug'], ['terms-and-conditions', 'about-us', 'privacy-policy']))
-                                        <label class="switcher mx-auto" id="default-language-status-alert"
-                                               data-bs-toggle="tooltip"
-                                               data-bs-title="{{ translate('this_status_button_is_not_updatable_because_this_page_was_created_by_default.') }}">
-                                            <input type="checkbox" class="switcher_input" checked disabled>
+                            <div class="k-folio__said">
+                                <h2 dir="auto">{{ $businessPage['title'] }}</h2>
+                                <p>
+                                    <x-k.badge :tone="$businessPage['status'] == 1 ? 'success' : 'neutral'">{{ $businessPage['status'] == 1 ? translate('customers_read_it') : translate('only_the_panel_sees_it') }}</x-k.badge>
+                                    @if($businessPage['default_status'])<span>{{ translate('it_came_with_the_shop') }}</span>@endif
+                                </p>
+                                @if($businessPage['updated_at'])<p>{{ translate('last_changed') }}: <time class="k-num" datetime="{{ $businessPage['updated_at']->toDateString() }}">{{ $businessPage['updated_at']->translatedFormat('j F Y') }}</time></p>@endif
+                            </div>
+                            <div class="k-folio__do">
+                                @if (in_array($businessPage['slug'], ['terms-and-conditions', 'about-us', 'privacy-policy']))
+                                    <label class="switcher" id="default-language-status-alert"
+                                           data-bs-toggle="tooltip"
+                                           data-bs-title="{{ translate('this_status_button_is_not_updatable_because_this_page_was_created_by_default.') }}">
+                                        <input type="checkbox" class="switcher_input" checked disabled aria-label="{{ translate('Status') }}: {{ $businessPage['title'] }}">
+                                        <span class="switcher_control"></span>
+                                    </label>
+                                @else
+                                    <form action="{{ route('admin.pages-and-media.update-status') }}"
+                                          method="post" id="language-id-{{ $businessPage['id'] }}-form" class="no-reload-form reload-true">
+                                        @csrf
+                                        <input type="hidden" name="id" value="{{ $businessPage['id'] }}" required>
+                                        <x-k.step-up :id="'page-switch-' . $businessPage['id']" action="legal_page" dialog />
+                                        <label class="switcher" for="language-id-{{$businessPage['id']}}">
+                                            <input
+                                                class="switcher_input custom-modal-plugin"
+                                                type="checkbox" value="1" name="status"
+                                                id="language-id-{{$businessPage['id']}}" aria-label="{{ translate('Status') }}: {{ $businessPage['title'] }}"
+                                                {{ $businessPage['status'] == 1 ? 'checked' : '' }}
+                                                data-modal-type="input-change-form"
+                                                data-modal-form="#language-id-{{ $businessPage['id'] }}-form"
+                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/self-registrations-on.png') }}"
+                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/self-registrations-off.png') }}"
+                                                data-on-title="{{ translate('show_this_page_to_customers') }}: {{ $businessPage['title'] }}"
+                                                data-off-title="{{ translate('take_this_page_away_from_customers') }}: {{ $businessPage['title'] }}"
+                                                data-on-message="<p>{{ translate('its_address_opens_and_it_stands_among_the_links_of_the_shop') }}</p>"
+                                                data-off-message="<p>{{ translate('its_address_leads_to_the_home_page_and_its_link_goes_what_is_written_stays') }}</p>"
+                                                data-on-button-text="{{ translate('turn_on') }}"
+                                                data-off-button-text="{{ translate('turn_off') }}">
                                             <span class="switcher_control"></span>
                                         </label>
-                                    @else
-                                        <form action="{{ route('admin.pages-and-media.update-status') }}"
-                                              method="post" id="language-id-{{ $businessPage['id'] }}-form" class="no-reload-form reload-true">
-                                            @csrf
-                                            <input type="hidden" name="id" value="{{ $businessPage['id'] }}" required>
-                                            <x-k.step-up :id="'page-switch-' . $businessPage['id']" action="legal_page" dialog />
-                                            <label class="switcher mx-auto" for="language-id-{{$businessPage['id']}}">
-                                                <input
-                                                    class="switcher_input custom-modal-plugin"
-                                                    type="checkbox" value="1" name="status"
-                                                    id="language-id-{{$businessPage['id']}}"
-                                                    {{ $businessPage['status'] == 1 ? 'checked' : '' }}
-                                                    data-modal-type="input-change-form"
-                                                    data-modal-form="#language-id-{{ $businessPage['id'] }}-form"
-                                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/self-registrations-on.png') }}"
-                                                    data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/self-registrations-off.png') }}"
-                                                    data-on-title="{{ translate('want_to_Turn_ON').' '. $businessPage['title'].' '.translate('Status').'?' }}"
-                                                    data-off-title="{{ translate('want_to_Turn_OFF').' '. $businessPage['title'].' '.translate('Status').'?' }}"
-                                                    data-on-message="<p>{{ translate('If enabled') }}, {{ translate('_this page will be available throughout the user section.') }}</p>"
-                                                    data-off-message="<p>{{ translate('If disabled') }}, {{ translate('_this page will be unavailable throughout the user section.') }}</p>"
-                                                    data-on-button-text="{{ translate('turn_on') }}"
-                                                    data-off-button-text="{{ translate('turn_off') }}">
-                                                <span class="switcher_control"></span>
-                                            </label>
-                                        </form>
+                                    </form>
+                                @endif
+                                <span class="k-folio__tools">
+                                    @if($businessPage['status'] == 1)
+                                        <a class="k-round k-round--small" target="_blank" rel="noopener" href="{{ route('business-page.view', ['slug' => $businessPage['slug']]) }}" aria-label="{{ translate('open_it_in_the_shop') }}" data-k-tip="{{ translate('open_it_in_the_shop') }}"><x-k.icon name="external" :size="17" /></a>
                                     @endif
-                                </td>
-                                <td class="text-center">
-                                    <div class="d-flex justify-content-center gap-3">
-                                   <span class="{{ $businessPage['status'] != 1 ? 'd-inline-block' : '' }}"
-                                         @if($businessPage['status'] != 1)
-                                            data-bs-toggle="tooltip"
-                                            data-bs-title="{{ translate('this_page_is_not_available_on_website_please_turn_on_the_status.') }}"
-                                          @endif
-                                   >
-                                        <a class="btn btn-outline-primary btn-outline-primary-dark icon-btn {{ $businessPage['status'] != 1 ? 'disabled' : '' }}"
-                                           target="_blank"
-                                           href="{{ $businessPage['status'] == 1 ? route('business-page.view', ['slug' => $businessPage['slug']]) : '#' }}">
-                                            <i class="fi fi-sr-eye"></i>
-                                        </a>
-                                    </span>
-                                        <a class="btn btn-outline-primary btn-outline-primary-dark icon-btn"
-                                           href="{{route('admin.pages-and-media.update', ['slug' => $businessPage['slug']]) }}">
-                                            <i class="fi fi-sr-pencil"></i>
-                                        </a>
-
-                                        @if (!$businessPage['default_status'])
-                                            <button data-bs-toggle="modal"
-                                                    data-bs-target="#cleanErrorLog{{ $businessPage['id'] }}"
-                                                    type="button"
-                                                    class="btn btn-outline-danger btn-outline-danger-dark icon-btn">
-                                                <i class="fi fi-rr-trash"></i>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
+                                    <a class="k-round k-round--small" href="{{route('admin.pages-and-media.update', ['slug' => $businessPage['slug']]) }}" aria-label="{{ translate('Edit') }}: {{ $businessPage['title'] }}" data-k-tip="{{ translate('Edit') }}"><x-k.icon name="edit" :size="17" /></a>
+                                    @if (!$businessPage['default_status'])
+                                        <button data-bs-toggle="modal" data-bs-target="#cleanErrorLog{{ $businessPage['id'] }}" type="button" class="k-round k-round--small" aria-label="{{ translate('Delete') }}: {{ $businessPage['title'] }}" data-k-tip="{{ translate('Delete') }}"><x-k.icon name="trash" :size="17" /></button>
+                                    @endif
+                                </span>
+                            </div>
+                        </li>
+                    @endforeach
+                    @if (requestString('search') === '')
+                        <li class="k-folio k-folio--new">
+                            <a class="k-folio__paper" href="{{ route('admin.pages-and-media.add') }}"><x-k.icon name="plus" :size="26" /><b>{{ translate('a_new_sheet') }}</b><span>{{ translate('a_page_of_your_own_such_as_a_gift_guide') }}</span></a>
+                        </li>
+                    @endif
+                </ul>
+            @endif
+        </section>
     </div>
 
     @foreach($businessPages as $key => $businessPage)
-    <div class="modal fade" id="cleanErrorLog{{ $businessPage['id'] }}" tabindex="-1"
-         aria-labelledby="cleanErrorLog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                    <button type="button"
-                            class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                            data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
-                    </button>
+        <x-k.dialog :id="'cleanErrorLog' . $businessPage['id']" :title="translate('want_to_delete_this_page') . '؟'" size="narrow"
+                    :lead="translate('the_page_its_text_and_its_address_are_gone_for_good_to_keep_the_text_turn_the_page_off_instead')">
+            <form action="{{ config('app.mode') != 'demo' ? route('admin.pages-and-media.delete') : 'javascript:'}}" method="post">
+                @csrf
+                <div class="modal-body">
+                <input type="hidden" name="slug" value="{{ $businessPage['slug'] }}">
+                <p class="k-folio__going" dir="auto">{{ $businessPage['title'] }}</p>
+                <x-k.step-up :id="'page-delete-' . $businessPage['id']" action="legal_page" />
                 </div>
-                <div class="modal-body px-20 py-0 mb-30">
-                    <form action="{{ config('app.mode') != 'demo' ? route('admin.pages-and-media.delete') : 'javascript:'}}"
-                          method="post">
-                        @csrf
-                        <input type="hidden" name="slug" value="{{ $businessPage['slug'] }}">
-                        <div class="d-flex flex-column align-items-center text-center mb-30">
-                            <img
-                                src="{{dynamicAsset(path: 'public/assets/new/back-end/img/modal/delete.png')}}"
-                                width="80" class="mb-20" id="" alt="">
-                            <h2 class="modal-title mb-3">
-                                {{ translate('want_to_delete_this_page').' ?' }}
-                            </h2>
-                            <div class="text-center">
-                                {{ translate('are_you_sure_want_to_the_page').' ?' }}
-                                {{ translate('it_will_be_permanently_deleted_from_your_database') }}
-                            </div>
-                        </div>
-                        <x-k.step-up :id="'page-delete-' . $businessPage['id']" action="legal_page" />
-                        <div class="d-flex justify-content-center gap-3">
-                            <button type="button" class="btn btn-secondary max-w-120 flex-grow-1"
-                                    data-bs-dismiss="modal">
-                                {{ translate('No') }}
-                            </button>
-                            <button type="{{ getDemoModeFormButton(type: 'button') }}"
-                                    class="btn btn-danger max-w-120 flex-grow-1 {{ getDemoModeFormButton(type: 'class') }}"
-                                    data-bs-dismiss="modal">
-                                {{ translate('Yes_Delete') }}
-                            </button>
-                        </div>
-                    </form>
+                <div class="modal-footer">
+                    <x-k.button data-bs-dismiss="modal">{{ translate('No') }}</x-k.button>
+                    <x-k.button variant="danger" type="{{ getDemoModeFormButton(type: 'button') }}" class="{{ getDemoModeFormButton(type: 'class') }}" data-bs-dismiss="modal">{{ translate('Yes_Delete') }}</x-k.button>
                 </div>
-            </div>
-        </div>
-    </div>
+            </form>
+        </x-k.dialog>
     @endforeach
 
     @include("layouts.admin.partials.offcanvas._page-setup")

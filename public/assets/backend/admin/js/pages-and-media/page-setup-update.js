@@ -5,6 +5,11 @@ $(document).ready(function () {
 
     $('form').on('reset', function () {
         setTimeout(() => {
+            if (!originalSrc) {
+                $('#description-page').val(originalDescription);
+                $('#description-page-editor').data('quill')?.clipboard.dangerouslyPasteHTML(originalDescription);
+                return;
+            }
             $img.attr('src', originalSrc).show();
             $img.closest('.upload-file').find('.overlay').addClass('show');
             $img.closest('.upload-file').find('.remove_btn').css('opacity', '1');

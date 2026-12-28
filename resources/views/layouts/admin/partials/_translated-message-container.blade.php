@@ -7,8 +7,5 @@ data-description="{{ translate('please_complete_all_required_fields_before_proce
       data-error="{{ translate("status_update_failed") }}">
 </span>
 
-<span class="message-for-our-commitments-features"
-data-click-to-upload="{{ translate('Click_to_upload') }}" data-drag-and-drop="{{ translate('or_drag_and_drop') }}"></span>
-
 <span class="message-select-field-type"
 data-select-field-type="{{'--'. translate('select_Field_Type') . '--'}}"></span>

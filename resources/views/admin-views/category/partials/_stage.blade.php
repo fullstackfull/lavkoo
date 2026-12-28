@@ -18,7 +18,7 @@
     <div class="k-its-place" data-k-its-place="{{ $height === 0 ? '' : 'parent_id' }}" @if ($height === 2 && $category) data-k-under="{{ $category['parent_id'] }}" @endif>
         <h3>{{ translate('its_place_among_the_others') }}</h3>
         <ol>
-            <li class="is-it" data-k-order="{{ $category['priority'] ?? '' }}"><i></i><span data-k-mirror="name" data-k-empty="{{ translate('its_name') }}" dir="auto"></span></li>
+            <li class="is-it" data-k-order="{{ $category['priority'] ?? '' }}"><i><img src="{{ $picture }}" alt="" data-k-mirror-picture="image" @if (!$picture) hidden @endif></i><span data-k-mirror="name" data-k-empty="{{ translate('its_name') }}" dir="auto"></span></li>
             @foreach ($neighbours as $neighbour)
                 @continue($category && $neighbour['id'] === $category['id'])
                 <li data-k-order="{{ $neighbour['priority'] }}" data-k-of="{{ $neighbour['parent_id'] }}" @if ($height > 0) hidden @endif><i>@if ($picture = category_icon_url($neighbour))<img src="{{ $picture }}" alt="" loading="lazy">@endif</i><span dir="auto">{{ $neighbour['defaultname'] }}</span></li>

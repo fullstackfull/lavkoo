@@ -105,7 +105,7 @@
                                 </p>
                                 <p>
                                     <span>{{ CostLabels::of('layer_source', $layer->source_type) }}</span>
-                                    @if ($layer->source_ref)<bdi>{{ $layer->source_ref }}</bdi>@endif
+                                    @if ($layer->source_ref)<bdi>{{ CostLabels::layerReference($layer->source_ref) }}</bdi>@endif
                                     @if ($layer->supplier_name)<bdi>{{ $layer->supplier_name }}</bdi>@endif
                                     @if ($layer->sku)<bdi>{{ $layer->sku }}</bdi>@endif
                                 </p>
@@ -117,7 +117,7 @@
                             <div class="k-batches__unit">
                                 @include('admin-views.operational-costs.partials._beside-price', ['beside' => $beside[$layer->id], 'currency' => $layer->currency])
                                 @if ($layer->original_currency)
-                                    <p>{{ translate('paid_in') }}: <span class="k-num">{{ CostFormat::amount($layer->original_unit_cost, $layer->original_currency) }}</span>, {{ translate('rate') }} {{ CostFormat::figure($layer->fx_rate) }}</p>
+                                    <p>{{ translate('paid_in') }}: <span class="k-num">{{ CostFormat::amount($layer->original_unit_cost, $layer->original_currency) }}</span>, {{ translate('rate') }}: <span class="k-num">{{ CostFormat::figure($layer->fx_rate) }}</span></p>
                                 @endif
                             </div>
                         </li>

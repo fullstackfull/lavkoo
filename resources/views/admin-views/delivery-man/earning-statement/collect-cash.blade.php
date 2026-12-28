@@ -6,7 +6,7 @@
     <x-k.area name="team" script />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('collect_Cash')" :back="route('admin.delivery-man.list')" :backLabel="translate('delivery_men')" />
+        @include('admin-views.delivery-man.partials._head')
 
         <div class="k-riders-file">
             @include('admin-views.delivery-man.partials._pass')
@@ -17,6 +17,7 @@
                     <div class="k-hands__said">
                         <h2>{{ translate('count_it_first_then_write_the_sum') }}</h2>
                         <p>{{ translate('what_you_write_is_taken_off_the_cash_they_have_on_them_and_they_are_told') }}</p>
+                        @include('admin-views.delivery-man.partials._satchel', ['isFull' => isset($riderAccount) ? $riderAccount->contains(static fn (array $line): bool => $line['cash_in_hand'] > 0) : (float) $deliveryMan->wallet?->cash_in_hand > 0])
                     </div>
                     @include('admin-views.delivery-man.partials._take-cash')
                 </section>

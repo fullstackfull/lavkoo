@@ -2,12 +2,12 @@
 @php
     $isOneCurrency = !$account;
     $counted = [
-        ['label' => translate('pending_Withdraw'), 'amount' => $walletMoney->written(amount: $dashboardData['pendingWithdraw'])],
-        ['label' => translate('already_Withdrawn'), 'amount' => $walletMoney->written(amount: $dashboardData['withdrawn'])],
-        ['label' => translate('total_Commission'), 'amount' => $walletMoney->written(amount: $dashboardData['adminCommission'])],
-        ['label' => translate('total_delivery_charge_earned'), 'amount' => $walletMoney->written(amount: $dashboardData['deliveryManChargeEarned'])],
-        ['label' => translate('total_tax'), 'amount' => $walletMoney->written(amount: $dashboardData['collectedTotalTax'])],
-        ['label' => translate('collected_cash'), 'amount' => $walletMoney->written(amount: $dashboardData['collectedCash'])],
+        ['label' => translate('pending_Withdraw'), 'of' => 'pendingWithdraw'],
+        ['label' => translate('already_Withdrawn'), 'of' => 'withdrawn'],
+        ['label' => translate('total_Commission'), 'of' => 'adminCommission'],
+        ['label' => translate('total_delivery_charge_earned'), 'of' => 'deliveryManChargeEarned'],
+        ['label' => translate('total_tax'), 'of' => 'collectedTotalTax'],
+        ['label' => translate('collected_cash'), 'of' => 'collectedCash'],
     ];
 @endphp
 <section class="k-pane k-purse">
@@ -35,7 +35,7 @@
         </div>
         <x-k.facts lines class="k-purse__counted">
             @foreach ($counted as $row)
-                <div><dt>{{ $row['label'] }}</dt> <dd class="k-num">{{ $row['amount'] }}</dd></div>
+                <div><dt>{{ $row['label'] }}</dt> <dd class="k-num">{{ $walletMoney->written(amount: $dashboardData[$row['of']]) }}</dd></div>
             @endforeach
         </x-k.facts>
     @endif
@@ -47,7 +47,7 @@
                 <p class="k-purse__lead"><b class="k-num">{{ $walletMoney->written(amount: $dashboardData['totalEarning']) }}</b> <span>{{ translate('withdrawable_balance') }}</span></p>
                 <x-k.facts lines>
                     @foreach ($counted as $row)
-                        <div><dt>{{ $row['label'] }}</dt> <dd class="k-num">{{ $row['amount'] }}</dd></div>
+                        <div><dt>{{ $row['label'] }}</dt> <dd class="k-num">{{ $walletMoney->written(amount: $dashboardData[$row['of']]) }}</dd></div>
                     @endforeach
                 </x-k.facts>
             </details>

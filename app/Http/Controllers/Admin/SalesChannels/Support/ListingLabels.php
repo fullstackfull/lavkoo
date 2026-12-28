@@ -109,7 +109,11 @@ final class ListingLabels
      */
     public function problem(string $code): string
     {
-        return in_array($code, self::PROBLEMS, true) ? translate($code) : $code;
+        return match (true) {
+            in_array($code, self::PROBLEMS, true) => translate($code),
+            $code === 'product_type' => translate('the_channels_product_type'),
+            default => $code,
+        };
     }
 
     /** @param list<string> $codes */

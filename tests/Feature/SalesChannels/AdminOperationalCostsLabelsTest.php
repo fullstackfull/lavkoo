@@ -60,9 +60,9 @@ class AdminOperationalCostsLabelsTest extends AdminPagesTestCase
     {
         $this->assertSame(translate('complete'), CostLabels::completeness(0, 0));
         $this->assertSame(translate('incomplete'), CostLabels::completeness(0, 0, hasGaps: true), 'An amount left out for want of an exchange rate, in a figure that counts no sales (a product).');
-        $this->assertSame(translate('incomplete') . ': 2 ' . translate('missing'), CostLabels::completeness(0, 2), 'A cost nobody determined, in a figure that counts no sales.');
-        $this->assertSame(translate('incomplete') . ': 3 ' . translate('sales') . ', 1 ' . translate('missing'), CostLabels::completeness(3, 1));
-        $this->assertSame(translate('incomplete') . ': 1 ' . translate('pending'), CostLabels::completeness(1, 0, pendingCosts: 1), 'One sale names its own gap.');
+        $this->assertSame(translate('incomplete') . ', ' . translate('missing') . ': 2', CostLabels::completeness(0, 2), 'A cost nobody determined, in a figure that counts no sales.');
+        $this->assertSame(translate('incomplete') . ', ' . translate('sales') . ': 3, ' . translate('missing') . ': 1', CostLabels::completeness(3, 1));
+        $this->assertSame(translate('incomplete') . ', ' . translate('pending') . ': 1', CostLabels::completeness(1, 0, pendingCosts: 1), 'One sale names its own gap.');
         $this->assertSame(translate('complete'), CostLabels::completeness(0, 0, pendingCosts: 0));
     }
 
@@ -92,10 +92,10 @@ class AdminOperationalCostsLabelsTest extends AdminPagesTestCase
     public function test_completeness_names_the_gap_and_never_calls_a_figure_with_a_gap_complete(): void
     {
         $this->assertSame(translate('complete'), CostLabels::completeness(0, 0));
-        $this->assertSame(translate('incomplete') . ': 3 ' . translate('sales'), CostLabels::completeness(3, 0));
-        $this->assertSame(translate('incomplete') . ': 3 ' . translate('sales') . ', 5 ' . translate('missing'), CostLabels::completeness(3, 5));
-        $this->assertSame(translate('incomplete') . ': 2 ' . translate('missing') . ', 1 ' . translate('pending'), CostLabels::completeness(1, 2, 1), 'For one sale the costs that are the gap are named.');
-        $this->assertSame(translate('incomplete') . ': 1 ' . translate('pending'), CostLabels::completeness(1, 0, 1));
+        $this->assertSame(translate('incomplete') . ', ' . translate('sales') . ': 3', CostLabels::completeness(3, 0));
+        $this->assertSame(translate('incomplete') . ', ' . translate('sales') . ': 3, ' . translate('missing') . ': 5', CostLabels::completeness(3, 5));
+        $this->assertSame(translate('incomplete') . ', ' . translate('missing') . ': 2, ' . translate('pending') . ': 1', CostLabels::completeness(1, 2, 1), 'For one sale the costs that are the gap are named.');
+        $this->assertSame(translate('incomplete') . ', ' . translate('pending') . ': 1', CostLabels::completeness(1, 0, 1));
         $this->assertSame(translate('incomplete'), CostLabels::completeness(1, 0, 0), 'Incomplete for another reason (its revenue is not certain).');
     }
 
@@ -104,7 +104,7 @@ class AdminOperationalCostsLabelsTest extends AdminPagesTestCase
         $sale = new ProfitLine(source: $this->row(), key: 'order:1', label: 'ORD-1', orders: 1, units: null, missing: 0, pending: 2, incompleteEstimated: 0, incompleteActual: 1);
 
         $this->assertSame(translate('complete'), CostLabels::lineCompleteness($sale, settled: false), 'Waiting for the real charge does not make an estimate incomplete.');
-        $this->assertSame(translate('incomplete') . ': 2 ' . translate('pending'), CostLabels::lineCompleteness($sale, settled: true));
+        $this->assertSame(translate('incomplete') . ', ' . translate('pending') . ': 2', CostLabels::lineCompleteness($sale, settled: true));
     }
 
     private function row(): ProfitRow
