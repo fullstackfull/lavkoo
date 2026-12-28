@@ -1160,7 +1160,7 @@ function addToCart(
             formActionUrl = $("#route-cart-updateQuantity-guest").data("url");
         }
 
-        $.post({
+        const putIn = () => $.post({
             url: formActionUrl,
             data: $(formSelector)
                 .serializeArray()
@@ -1257,6 +1257,9 @@ function addToCart(
                 pressed ? window.lk.waits(pressed, false) : $("#loading").hide();
             },
         });
+        if (!isTheBasketBusy()) return void putIn();
+        if (pressed) window.lk.waits(pressed);
+        whenTheBasketRests().then(putIn);
     } else {
         Swal.fire({
             type: "info",
@@ -1443,6 +1446,7 @@ $(document).on("change", ".action-change-update-cart-quantity-list", function ()
  * What is changed in the basket goes to the server one thing after the other, so the last word of the customer is the last one the server hears. A newer word about the same thing takes the
  * place of the one that still waits. The page is drawn anew only when nothing is on its way any more: until then it shows what was asked for, and after a failure what the server holds.
  */
+const PIECES = ".cart-qty-input, .qty_input";
 const theBasket = { words: new Map(), underWay: null, changes: 0, isStale: false, drawings: 0, isReloading: false, wentWell: true, whenItRests: [] };
 
 function isTheBasketBusy() {
@@ -1506,24 +1510,35 @@ function whenTheBasketRests() {
     return rested;
 }
 
+/** Somebody is writing a number that was not told yet: the field is not taken away under their hands. */
+function isANumberBeingWritten() {
+    const field = document.activeElement;
+    return !!field?.matches(PIECES) && field.value !== field.defaultValue;
+}
+
 /** Draws at once, or, where something else is on its way, once everything has been heard. */
 function drawWhenNothingWaits(draw, asOf = theBasket.changes) {
-    if (!isTheBasketBusy() && asOf === theBasket.changes) return draw();
+    if (!isTheBasketBusy() && !isANumberBeingWritten() && asOf === theBasket.changes) return draw();
     theBasket.isStale = true;
     readTheBasketAnew();
 }
 
 function readTheBasketAnew() {
-    if (!theBasket.isStale || isTheBasketBusy()) return;
+    if (!theBasket.isStale || isTheBasketBusy() || isANumberBeingWritten()) return;
     theBasket.isStale = false;
     updateNavCart();
     drawTheBasketAgain(true);
 }
 
-/** Who leaves the page before the last word was told: it is told all the same. */
+/**
+ * Who leaves the page before the last word was told: it is told all the same. The page that comes next may have been drawn before that was heard, so it says these words once more, which changes
+ * nothing where they were taken, and reads the basket after them.
+ */
+const UNTOLD = "lk-basket-untold";
+
 addEventListener("pagehide", () => {
-    const { underWay, words } = theBasket;
-    [...(underWay && !words.has(underWay.about) ? [underWay] : []), ...words.values()].forEach((word) => {
+    const { underWay, words } = theBasket, untold = [...(underWay && !words.has(underWay.about) ? [underWay] : []), ...words.values()];
+    untold.forEach((word) => {
         const said = $.param({ ...whoAsks(word), ...word.data }), headers = { "X-Requested-With": "XMLHttpRequest" };
         clearTimeout(word.timer);
         if (word.type === "GET") return fetch(`${word.url}?${said}`, { keepalive: true, headers }).catch(() => {});
@@ -1532,7 +1547,26 @@ addEventListener("pagehide", () => {
     words.clear();
     theBasket.underWay = null;
     theBasket.whenItRests = [];
+    if (untold.length) sessionStorage.setItem(UNTOLD, JSON.stringify({ at: Date.now(), words: untold.map(({ about, url, type, data }) => ({ about, url, type, data })) }));
 });
+
+function sayTheUntoldAgain() {
+    const { at = 0, words = [] } = JSON.parse(sessionStorage.getItem(UNTOLD) || "{}");
+    sessionStorage.removeItem(UNTOLD);
+    if (Date.now() - at > 60000) return;
+    words.forEach((word) => {
+        if (word.data.quantity) showPieces(word.data.key, word.data.quantity);
+        tellTheBasket({
+            ...word,
+            heard({ status }) {
+                if (status == 0) theBasket.wentWell = false;
+                theBasket.isStale = true;
+            },
+        });
+    });
+}
+
+$(sayTheUntoldAgain);
 
 /** A page out of the memory of the browser shows the basket of an earlier hour. */
 addEventListener("pageshow", ({ persisted }) => {
@@ -1540,20 +1574,22 @@ addEventListener("pageshow", ({ persisted }) => {
     theBasket.isStale = true;
     theBasket.isReloading = false;
     theBasket.changes++;
-    theBasketRests();
+    sayTheUntoldAgain();
+    tellTheNextWord();
 });
 
 /** A page that is opened while a number is still on its way would be drawn with the former one: it is opened when the basket rests, the checkout only when everything was taken. */
 addEventListener("click", (event) => {
     const link = event.target.closest?.("a[href]");
     if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !theBasket.words.size && !theBasket.underWay) return;
-    if ((link.target && link.target !== "_self") || link.hasAttribute("download") || link.origin !== location.origin || (link.hash && link.pathname === location.pathname && link.search === location.search)) return;
+    if ((link.target && link.target !== "_self") || link.hasAttribute("download") || link.origin !== location.origin || (link.href.includes("#") && link.pathname === location.pathname && link.search === location.search)) return;
     const address = link.href, isToOrder = /\/checkout-/.test(link.pathname);
     event.preventDefault();
     window.lk?.waits(link, true);
     Promise.race([whenTheBasketRests(), ...(isToOrder ? [] : [new Promise((goOn) => setTimeout(goOn, 2000, true))])]).then((wentWell) => {
-        if (wentWell || !isToOrder) return location.assign(address);
-        window.lk?.waits(link, false);
+        if (wentWell || !isToOrder) location.assign(address);
+        // A file that is kept leaves the page where it is.
+        setTimeout(() => window.lk?.waits(link, false), wentWell || !isToOrder ? 4000 : 0);
     });
 });
 
@@ -1584,22 +1620,29 @@ function isStillPressed(key) {
 function wantPieces(key, field, step, { url, data, draw, taken }) {
     const about = `line-${key}`, onItsWay = theBasket.words.get(about) || (theBasket.underWay?.about === about ? theBasket.underWay : null);
     const least = Number(field.data("min")) || 1, shown = parseInt(field.val());
-    if (Number.isNaN(shown)) return showPieces(key, onItsWay?.data.quantity ?? storedPieces(key));
+    if (Number.isNaN(shown)) {
+        showPieces(key, onItsWay?.data.quantity ?? storedPieces(key));
+        return readTheBasketAnew();
+    }
     let quantity = shown + Number(step);
     if (quantity < least) {
         toastr.error($("#message-minimum-order-quantity-cannot-less-than").data("text").trim() + " " + least);
         quantity = least;
     }
     showPieces(key, quantity);
-    if (quantity === Number(storedPieces(key)) && theBasket.underWay?.about !== about) return forgetTheWord(about);
+    if (quantity === Number(storedPieces(key)) && theBasket.underWay?.about !== about) {
+        forgetTheWord(about);
+        return readTheBasketAnew();
+    }
     tellTheBasket({
         about,
         url,
         data: { ...data, key, quantity },
         heard(response) {
             const isRefused = response.status == 0, isNewerWanted = theBasket.words.has(about);
-            const stored = isRefused ? response.qty : quantity;
-            if (isNewerWanted) $(`.cartQuantity${key}`).prop("defaultValue", stored).each((at, one) => { one.value = theBasket.words.get(about).data.quantity ?? stored; });
+            const stored = isRefused ? response.qty : quantity, at = document.activeElement;
+            if (!isNewerWanted && at?.matches(`.cartQuantity${key}`) && at.value !== String(quantity)) $(`.cartQuantity${key}`).prop("defaultValue", stored).not(at).val(stored);
+            else if (isNewerWanted) $(`.cartQuantity${key}`).prop("defaultValue", stored).each((at, one) => { one.value = theBasket.words.get(about).data.quantity ?? stored; });
             else showPieces(key, stored, true);
             if (isRefused) {
                 theBasket.wentWell = false;
@@ -1612,6 +1655,13 @@ function wantPieces(key, field, step, { url, data, draw, taken }) {
         failed: () => { if (!theBasket.words.has(about)) showPieces(key, storedPieces(key)); },
     }, Number(step) ? 320 : 0);
 }
+
+/** A number that was written and left without the browser telling of a change: it is told, or, where it is the stored one, the page is read that waited for it. */
+$(document).on("focusout", PIECES, function () {
+    const isTold = [theBasket.underWay, ...theBasket.words.values()].some((word) => word?.about === `line-${this.dataset.cartId}`);
+    if (this.value !== this.defaultValue && !isTold) return $(this).trigger("change");
+    setTimeout(readTheBasketAnew);
+});
 
 function takeOutOfTheBasket(key, line, draw) {
     const quantity = storedPieces(key) || 1;
@@ -1798,7 +1848,7 @@ $(document).on("change", ".action-set-shipping-id", function () {
 });
 
 function updateNavCart(afterUpdate) {
-    const asOf = theBasket.changes;
+    const asOf = ++theBasket.changes;     // what was read before is a former basket
     return $.post($("#route-cart-nav-cart").data("url"), { _token: $('meta[name="_token"]').attr("content") }, function (response) {
         drawWhenNothingWaits(() => {
             const drawer = document.getElementById("cart_items"), again = drawer?.contains(document.activeElement) ? howToFindAgain(document.activeElement) : null;
