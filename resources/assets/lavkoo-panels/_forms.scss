@@ -70,6 +70,7 @@ body.v2-active .k-search .k-input:focus { background-color: var(--p-lit); }
 // What a field is called, what it is for, and what is wrong with it.
 .k-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
 .k-field__label, .k-line__name, body.v2-active .v2-main .form-label { font-size: 14px; font-weight: 700; line-height: 1.45; color: var(--p-text); }
+.k-field__required { margin-inline-start: 4px; }
 .k-field__required, .k-line__must { color: var(--p-bad); font-weight: 700; }
 .k-field__hint, .k-line__hint { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--p-muted); max-width: 62ch; }
 .k-field__error, body.v2-active .v2-main :is(label.error, span.error, .invalid-feedback, .input-required-message) { font-size: 13px; font-weight: 600; color: var(--p-bad); }

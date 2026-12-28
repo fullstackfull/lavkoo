@@ -44,9 +44,9 @@
                                 </select>
                             </x-k.field>
                             <x-k.field :label="translate('gateway')" for="new-gateway-account-gateway" required>
-                                <select class="form-select text-capitalize" id="new-gateway-account-gateway" name="gateway" required>
+                                <select class="form-select" id="new-gateway-account-gateway" name="gateway" required>
                                     @foreach ($gateways as $gateway)
-                                        <option value="{{ $gateway }}" @selected(old('gateway') === $gateway)>{{ translateIfKnown(str_replace('_', ' ', $gateway)) }}</option>
+                                        <option value="{{ $gateway }}" @selected(old('gateway') === $gateway)>{{ \App\Services\Payments\NameOfAGateway::shown(key: $gateway) }}</option>
                                     @endforeach
                                 </select>
                             </x-k.field>

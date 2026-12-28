@@ -25,7 +25,7 @@
                 line.append(create('b', '', known[label] ?? (label || '…')), create('i', '', hints[place]));
                 return line;
             }));
-            slip.querySelectorAll('dt, dd, b, i').forEach((part) => part.setAttribute('dir', 'auto'));
+            slip.querySelectorAll('dt, dd, b, i').forEach((part) => /\p{L}|\d/u.test(part.textContent) && part.setAttribute('dir', 'auto'));
             slip.querySelectorAll('.k-slip__none').forEach((word) => word.remove());
             const lines = [told.children.length, asked.children.length];
             if (stood) [told, asked].forEach((list, place) => list.children.length > stood[place] && list.lastElementChild.classList.add('is-new'));
