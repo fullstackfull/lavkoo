@@ -26,6 +26,7 @@ use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\SellerVerificationService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Storefront\LegalEntityRegistry;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Cache\Events\CacheFlushed;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Schema\Blueprint;
@@ -378,12 +379,13 @@ class AShopIsPaidIntoTheAccountOfTheMarketItEarnedInTest extends TestCase
         View::getFinder()->prependLocation(base_path('tests/Support/panel-views'));
         $this->save('General', 'G-1');
         $this->paper('KW', 'K-1');
+        $offered = fn (string $country): string => '<option value="' . $country . '" >' . StorefrontChoice::nameOf(country: $country) . '</option>';
 
         foreach (['vendor/shop/payment-information', 'vendor/business-settings/seller-verification'] as $page) {
             $everyMarket = '<option value="">' . translate('every_market') . '</option>';
-            $this->panelPage($page)->assertOk()->assertSee($everyMarket, false)->assertSee('<option value="SA" >SA</option>', false);
+            $this->panelPage($page)->assertOk()->assertSee($everyMarket, false)->assertSee($offered('SA'), false);
             $this->grant('KW');
-            $this->panelPage($page)->assertOk()->assertDontSee($everyMarket, false)->assertDontSee('<option value="SA" >SA</option>', false)->assertSee('<option value="KW" >KW</option>', false);
+            $this->panelPage($page)->assertOk()->assertDontSee($everyMarket, false)->assertDontSee($offered('SA'), false)->assertSee($offered('KW'), false);
             DB::table(SellerMarketScope::TABLE)->delete();
 
             config([AccountsPerMarket::SWITCH => false]);

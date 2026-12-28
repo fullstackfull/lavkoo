@@ -7,7 +7,7 @@
         $hasPayoutCurrencies = isset($payoutCurrencies) && $payoutCurrencies->count() > 1;
         $choosesBalance = count($balances) > 1;
         $nothingToAskFor = $inCoolingPeriod || ($choosesBalance ? max(array_column($balances, 'withdrawable')) <= 0 : $withdrawable <= 0);
-        $road = ['requested' => translate('you_asked_for_it'), 'under_review' => translate('under_review'), 'approved' => translate('approved'), 'processing' => translate('is_being_sent'), 'paid' => translate('sent_to_you')];
+        $road = ['requested' => translate('you_asked_for_this_payout'), 'under_review' => translate('under_review'), 'approved' => translate('approved'), 'processing' => translate('is_being_sent'), 'paid' => translate('sent_to_you')];
     @endphp
     <x-k.area name="shop-day" />
     <x-k.area name="shop-self" script />
