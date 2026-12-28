@@ -25,7 +25,7 @@ class WhatTheProductReportsDrawIsCountedFromTheirOwnListTest extends ApiAddressT
 
         $this->buildReportScreenWorld();
         if (!Schema::hasColumn('products', 'category_id')) {
-            Schema::table('products', static fn (Blueprint $table) => $table->unsignedBigInteger('category_id')->nullable());
+            Schema::table('products', static fn (Blueprint $table) => $table->string('category_id')->nullable());
         }
         foreach ([61 => ['admin', 1, 0, 7], 62 => ['admin', 1, 3, 7], 63 => ['admin', 1, 40, 8], 64 => ['seller', self::FIRST_VENDOR, 2, 7]] as $id => [$by, $of, $stock, $category]) {
             $this->insertCatalogProduct(id: $id, name: 'Oil ' . $id, price: 3.5);

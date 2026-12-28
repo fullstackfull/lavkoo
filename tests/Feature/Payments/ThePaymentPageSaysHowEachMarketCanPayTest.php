@@ -31,8 +31,8 @@ class ThePaymentPageSaysHowEachMarketCanPayTest extends PaymentCurrencyTestCase
         Schema::create('offline_payment_methods', function ($table): void {
             $table->id();
             $table->string('method_name');
-            $table->text('method_fields')->nullable();
-            $table->text('method_informations')->nullable();
+            $table->text('method_fields');
+            $table->text('method_informations');
             $table->boolean('status')->default(1);
             $table->string('storefront_country', 2)->nullable();
             $table->timestamps();
@@ -83,8 +83,8 @@ class ThePaymentPageSaysHowEachMarketCanPayTest extends PaymentCurrencyTestCase
     public function test_a_transfer_works_in_the_market_of_its_account_and_only_while_the_account_is_on(): void
     {
         DB::table('offline_payment_methods')->insert([
-            ['method_name' => 'Test account of Kuwait', 'status' => 1, 'storefront_country' => 'KW'],
-            ['method_name' => 'Test account that is off', 'status' => 0, 'storefront_country' => null],
+            ['method_name' => 'Test account of Kuwait', 'method_fields' => '[]', 'method_informations' => '[]', 'status' => 1, 'storefront_country' => 'KW'],
+            ['method_name' => 'Test account that is off', 'method_fields' => '[]', 'method_informations' => '[]', 'status' => 0, 'storefront_country' => null],
         ]);
 
         $this->assertSame(['empty', 'works'], [$this->wayIn('SA', 'transfer'), $this->wayIn('KW', 'transfer')]);

@@ -65,7 +65,7 @@ class AProductPageIsServedWhereNoPageSizeIsConfiguredTest extends TestCase
         Schema::dropIfExists('orders');
         Schema::create('orders', static function (Blueprint $table): void {
             $table->id();
-            $table->string('order_status')->nullable();
+            $table->string('order_status')->default('pending');
             $table->timestamps();
         });
         $this->teachSqliteTheDateFunctionsOfMysql();
