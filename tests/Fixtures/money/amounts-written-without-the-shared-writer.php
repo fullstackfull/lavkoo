@@ -315,7 +315,7 @@ return [
                 'number_format((float) $h->new_rate, 6)',
                 'number_format((float) $h->old_rate, 6)',
             ],
-            'resources/views/admin-views/marketplace/payouts.blade.php' => [
+            'resources/views/admin-views/marketplace/partials/_payout-slip.blade.php' => [
                 'number_format($payout->exchange_rate, 6)',
             ],
             'resources/views/admin-views/marketplace/seller-scorecard.blade.php' => [

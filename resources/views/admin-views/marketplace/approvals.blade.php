@@ -34,18 +34,18 @@
         </x-k.page-header>
 
         @if (count($requests) === 0)
-            <x-k.empty scene="rings_link" :title="translate($asked === 'pending' ? 'the_tray_is_empty' : 'no_requests_in_this_view')" :text="translate('when_somebody_asks_for_a_second_person_the_request_lies_here')" />
+            <x-k.empty scene="rings_link" :title="$asked === 'pending' ? translate('the_tray_is_empty') : translate('no_requests_in_this_view')" :text="translate('when_somebody_asks_for_a_second_person_the_request_lies_here')" />
         @else
             <div class="k-tray {{ $asked === 'pending' ? '' : 'is-answered' }}" data-k-tray>
                 <aside class="k-tray__pile">
-                    <h2 class="k-title">{{ translate($asked === 'pending' ? 'the_papers_that_wait' : $asked) }} <span class="k-num">{{ method_exists($requests, 'total') ? $requests->total() : count($requests) }}</span></h2>
+                    <h2 class="k-title">{{ $asked === 'pending' ? translate('the_papers_that_wait') : translate($asked) }} <span class="k-num">{{ method_exists($requests, 'total') ? $requests->total() : count($requests) }}</span></h2>
                     @if ($asked === 'pending')<p class="k-note">{{ translate('the_oldest_lies_on_top') }}</p>@endif
                     <ol role="tablist" aria-orientation="vertical">
                         @foreach ($requests as $req)
                             <li role="presentation">
                                 <button type="button" role="tab" id="paper-of-{{ $req->id }}" aria-controls="paper-{{ $req->id }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}" @unless ($loop->first) tabindex="-1" @endunless>
                                     <b>{{ translate($req->workflow) }}</b>
-                                    <span class="k-num">{{ $req->amount === null ? '' : $inbox->amountOf($req) }}</span>
+                                    <span class="k-num">@if ($req->amount !== null){{ $inbox->amountOf($req) }}@endif</span>
                                     <small>{{ $askers[$req->id] ?? $inbox->subjectOf($req) }} <time>{{ $req->created_at ? dateForItsReaders($req->created_at, 'j M, H:i') : '' }}</time></small>
                                 </button>
                             </li>
