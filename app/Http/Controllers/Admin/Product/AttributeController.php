@@ -11,6 +11,8 @@ use App\Http\Resources\AttributeResource;
 use App\Traits\PaginatorTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
+use App\Services\Catalogue\AttributeOptionValues;
+use App\Services\Catalogue\AttributeUse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,7 +39,11 @@ class AttributeController extends BaseController
         $attributes = $this->attributeRepo->getListWhere(searchValue: requestString('searchValue') ?: null, dataLimit: PagedList::sizeOrTheShopsDefault());
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
-        return view('admin-views.attribute.view', compact('attributes', 'language', 'defaultLanguage'));
+        return view('admin-views.attribute.view', [
+            ...compact('attributes', 'language', 'defaultLanguage'),
+            'values' => app(AttributeOptionValues::class)->recordedFor(attributeIds: $attributes->pluck('id')->all()),
+            'used' => AttributeUse::products(),
+        ]);
     }
 
     public function getList(): JsonResponse
@@ -46,12 +52,23 @@ class AttributeController extends BaseController
         return response()->json(AttributeResource::collection($attributes));
     }
 
-    public function getUpdateView(string|int $id): View
+    public function getUpdateView(string|int $id): View|RedirectResponse
     {
         $attribute = $this->attributeRepo->getFirstWhere(params: ['id' => $id], relations: ['translations']);
+        if (!$attribute) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->route('admin.attribute.view');
+        }
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
-        return view('admin-views.attribute.edit', compact('attribute', 'language', 'defaultLanguage'));
+        $optionValues = app(AttributeOptionValues::class);
+        return view('admin-views.attribute.edit', [
+            ...compact('attribute', 'language', 'defaultLanguage'),
+            'asksForValues' => $optionValues->isEnabled(),
+            'values' => $optionValues->recordedFor(attributeIds: [$attribute['id']])->get($attribute['id'], collect()),
+            'used' => AttributeUse::products(),
+        ]);
     }
 
     public function getTranslationData(string|int $id):JsonResponse
