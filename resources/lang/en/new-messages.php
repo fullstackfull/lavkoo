@@ -22194,4 +22194,13 @@ return [
 	'what_is_it_for' => 'What is it for?',
 	'where_shall_we_bring_your_order' => 'Where should we deliver?',
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'Save your home or work address and it will be ready at checkout.',
+	'the_shop_does_not_have_this_product_any_more' => 'The shop no longer has this product.',
+	'what_you_love_stands_here' => 'What you love stays here',
+	'press_the_heart_on_a_product_and_it_waits_for_you_here' => 'Tap the heart on any product and find it here when you come back.',
+	'we_tell_you_as_soon_as_it_is_back' => 'We let you know as soon as they are back.',
+	'it_is_back' => 'Back in stock',
+	'look_at_it' => 'View product',
+	'do_not_wait_any_more' => 'Stop waiting',
+	'you_are_waiting_for_nothing' => 'You are not waiting for anything',
+	'is_something_sold_out_press_tell_me_on_its_page_and_it_stands_here_until_it_is_back' => 'If a product you want is sold out, ask for a restock on its page. It stays here until it is back.',
 ];

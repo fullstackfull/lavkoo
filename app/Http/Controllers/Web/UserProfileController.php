@@ -1118,7 +1118,7 @@ class UserProfileController extends Controller
             filters: ['customer_id' => auth('customer')->id()],
             relations: ['product.clearanceSale' => function ($query) {
                 return $query->active();
-            }],
+            }, 'restockProductCustomers' => fn ($query) => $query->where('customer_id', auth('customer')->id())],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
         $productIdsArray = $restockProducts->pluck('product_id')->toArray();

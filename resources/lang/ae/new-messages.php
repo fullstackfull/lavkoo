@@ -29073,4 +29073,13 @@ return [
 	'what_is_it_for' => 'لماذا تستخدمه؟',
 	'where_shall_we_bring_your_order' => 'إلى أين نوصل طلبك؟',
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'احفظ عنوان المنزل أو العمل هنا، وتجده جاهزًا عند إتمام الشراء.',
+	'the_shop_does_not_have_this_product_any_more' => 'لم يعد هذا المنتج في المتجر.',
+	'what_you_love_stands_here' => 'ما يعجبك يبقى هنا',
+	'press_the_heart_on_a_product_and_it_waits_for_you_here' => 'اضغط على القلب في أي منتج وستجده هنا عندما تعود.',
+	'we_tell_you_as_soon_as_it_is_back' => 'نخبرك فور عودتها إلى المتجر.',
+	'it_is_back' => 'عاد إلى المتجر',
+	'look_at_it' => 'عرض المنتج',
+	'do_not_wait_any_more' => 'إلغاء الانتظار',
+	'you_are_waiting_for_nothing' => 'لا تنتظر أي منتج الآن',
+	'is_something_sold_out_press_tell_me_on_its_page_and_it_stands_here_until_it_is_back' => 'إذا نفد منتج تريده، اطلب إعادة توفيره من صفحته، ويبقى هنا حتى يعود.',
 ];

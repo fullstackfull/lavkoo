@@ -100,6 +100,15 @@ body.lk .lk-address { display: grid; gap: 24px; &.lk-pane { padding: 26px 28px; 
   &__for { min-width: 0; margin: 0; padding: 0; border: 0; legend { width: auto; margin: 0 0 10px; padding: 0; font-size: calc(15px * var(--lk-scale, 1)); font-weight: 600; } } &__end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } }
 @media (max-width: 575.98px) { body.lk { .lk-labels { grid-template-columns: minmax(0, 1fr); gap: 16px; } .lk-kinds > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lk-address { &.lk-pane { padding: 20px 18px; } &__fields, .unified-address { grid-template-columns: minmax(0, 1fr); } &__end .is-main { flex: 1; } } } }
 
+// ---- what one keeps and what one waits for ---------------------------------------------------------------------------------------------------------------------------
+body.lk .lk-keepsakes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--lk-gap, 20px); > div { min-width: 0; transition: opacity .28s, transform .28s; &.is-leaving { opacity: 0; transform: translateY(14px) scale(.97); } } &__gone { display: grid; place-items: center; align-content: center; gap: 12px; padding: 24px; border: 1.5px dashed var(--lk-hair-strong); border-radius: var(--lk-r-card); text-align: center; p { margin: 0; color: var(--lk-second-ink); } } }
+body.lk .lk-queue { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; &__all { color: var(--lk-back) !important; } }
+body.lk .lk-queued { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 18px; align-items: start; padding: 18px; &__photo { display: block; height: 146px; border-radius: 99px 99px 18px 18px; background: var(--lk-fill); overflow: hidden; img { width: 100%; height: 100%; object-fit: cover; } } &:not(.is-back) img { filter: grayscale(.5); opacity: .8; }
+  &__said { display: grid; gap: 5px; min-width: 0; h2 { margin: 0; font-size: calc(16px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.5; a { color: inherit; } } small { color: var(--lk-second-ink); font-size: calc(14px * var(--lk-scale, 1)); } }
+  &__state { display: inline-flex; align-items: center; gap: 7px; color: var(--lk-sand-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; .lk-icon { width: 18px; height: 18px; } } &.is-back .lk-queued__state { color: var(--lk-good); }
+  &__do { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; .is-text { padding-inline: 0; } } }
+@media (max-width: 767.98px) { body.lk { .lk-keepsakes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .lk-queue { grid-template-columns: minmax(0, 1fr); gap: 14px; } .lk-queued { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 14px; &__photo { height: 122px; } } } }
+
 // Messages: one sheet with the people on one side and the conversation on the other. A phone shows one of the two at a time.
 body.lk .lk-chat {
   --lk-chat-height: clamp(460px, 100dvh - 230px, 720px);

@@ -1004,30 +1004,10 @@ function removeWishlist(productId, modalId) {
         success: function (data) {
             $(`#${modalId}`).modal("show");
             let countWishlistElement = $(".countWishlist");
-            let messageNoDataFound = $("#message-no-data-found").data("text");
             countWishlistElement.html(
                 parseInt(countWishlistElement.html()) - 1
             );
-            $("#row_id" + productId).hide();
             $(".tooltip").html("");
-            if (parseInt(countWishlistElement.html()) % 15 === 0) {
-                let wishlistPaginatedPage = $("#wishlist_paginated_page");
-                if (wishlistPaginatedPage.val() == 1) {
-                    $("#set-wish-list")
-                        .empty()
-                        .append(
-                            `<h6 class="text-muted text-center">` +
-                            messageNoDataFound +
-                            `</h6>`
-                        );
-                } else {
-                    let pageValue = wishlistPaginatedPage.val();
-                    window.location.href =
-                        $("#route-wishlists").data("url") +
-                        "?page=" +
-                        (pageValue - 1);
-                }
-            }
         },
         complete: function () {
             $("#loading").hide();

@@ -40,4 +40,27 @@
         });
         ask();
     });
+
+    // The shelf of what one keeps: a heart that goes out, or a product taken away, leaves the shelf; the last one leaves the way to fill it again.
+    var shelf = document.querySelector("[data-lk-shelf]");
+    if (shelf) {
+        var leaves = function (id) {
+            var one = shelf.querySelector("#row_id" + id);
+            if (!one) { return; }
+            one.classList.add("is-leaving");
+            setTimeout(function () {
+                one.remove();
+                all(".lk-page-head__text").forEach(function (said) { said.remove(); });
+                if (shelf.querySelector(".lk-keepsakes > div")) { return; }
+                if (shelf.querySelector(".lk-pager")) { location.href = shelf.dataset.all + "?page=" + Math.max(1, Number(shelf.dataset.page) - 1); return; }
+                shelf.querySelector("[data-lk-shelf-empty]").classList.remove("d-none");
+                all(".lk-page-head__end").forEach(function (said) { said.remove(); });
+            }, 280);
+        };
+        $(document).ajaxSuccess(function (event, request, settings, answer) {
+            var id = new URLSearchParams(settings.data || "");
+            if (settings.url === $("#route-store-wishlist").data("url") && answer.value === 2) { leaves(id.get("product_id")); }
+            if (settings.url === $("#route-delete-wishlist").data("url")) { leaves(id.get("id")); }
+        });
+    }
 })();

@@ -175,8 +175,9 @@
         "kind": "page",
         "address": "/user-restock-requests",
         "seen by": "a customer",
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each product one waits for says since when, or that it is back, and lets one stop waiting"
     },
     "resources/themes/default/web-views/users-profile/account-tickets.blade.php": {
         "name": "My Support Tickets",
@@ -201,8 +202,9 @@
         "kind": "page",
         "address": "/wishlists",
         "seen by": "a customer",
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What one keeps stands on a shelf of product cards that can be put into the basket, and a heart that goes out leaves the shelf"
     },
     "resources/themes/default/web-views/users-profile/coupons.blade.php": {
         "name": "Coupons",
