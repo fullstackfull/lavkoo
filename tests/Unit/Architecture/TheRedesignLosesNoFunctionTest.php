@@ -131,6 +131,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE = 'Google, Facebook and Apple are drawn by one file, social-login/_house, which posts to the same two addresses and opens the same windows by the name of the house';
 
+    private const THE_FIELD_STANDS_BESIDE_THE_SWITCH = 'one line for every house that counts visits: its number stands beside its switch, so nothing has to be unfolded first';
+
+    private const ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS = 'the eight equal forms are drawn by one file, analytics/_tool, which posts to the same address and opens the same window by the name of the house';
+
+    private const ONE_WORD_FOR_EVERY_WAY_TO_SIGN_IN = 'the two branches differed by a picture only; the words and the way out are the same for all';
+
+    private const THE_PHONE_IS_CHOSEN_BY_A_WAY = 'Android and iOS are two pages side by side; the form carries which one is open, and the only kind of app there was needs no list';
+
     private const THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY = 'components/k/gallery.blade.php shows the same pictures and films at full size, turned by its buttons, the arrow keys and a swipe, with the same way to keep each file';
 
     private const THE_ROAD_OF_A_RETURN = 'where the return stands, and when it came to each place, is read by App\\Services\\Refund\\RoadOfRefunds and drawn as the road at the head of the page';
@@ -677,6 +685,24 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/third-party/social-login/view.blade.php :: opens #{{ $appleLoginService[\'login_medium\'] }}-modal' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
         'resources/views/admin-views/third-party/social-login/view.blade.php :: opens #{{ $socialLoginService[\'login_medium\'] }}-modal' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
         'resources/views/admin-views/third-party/social-login/view.blade.php :: route home' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .instruction-carousel' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .swiper-slide' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/firebase-configuration/index.blade.php :: .instruction-carousel' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/firebase-configuration/index.blade.php :: .swiper-slide' => self::THE_STEPS_STAND_UNDER_EACH_OTHER,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .view-btn' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .view-details' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: .view-details-container' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForFacebookMeta' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForGoogleAnalytics' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForGoogleTagManager' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForLinkedInInsight' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForPinterestPixel' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForSnapchatPixel' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForTikTokPixel' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/analytics/index.blade.php :: opens #modalForTwitterPixel' => self::ONE_DRAWING_FOR_EVERY_HOUSE_THAT_COUNTS,
+        'resources/views/admin-views/third-party/firebase-configuration/config-validation.blade.php :: when $data[\'type\'] == \'firebase\'' => self::ONE_WORD_FOR_EVERY_WAY_TO_SIGN_IN,
+        'resources/views/admin-views/third-party/meta-app/index.blade.php :: #app_type' => self::THE_PHONE_IS_CHOSEN_BY_A_WAY,
+        'resources/views/admin-views/third-party/meta-app/index.blade.php :: #platform' => self::THE_PHONE_IS_CHOSEN_BY_A_WAY,
     ];
 
     /**
