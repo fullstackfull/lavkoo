@@ -12855,4 +12855,6 @@ return [
 	'confirm_the_purchase_and_the_shop_is_brought_up_to_date' => 'Confirma la compra y la tienda se pone al día.',
 	'update_the_shop' => 'Actualizar la tienda',
 	'let_the_server_write_this_file_then_look_again' => 'Permite que el servidor escriba en este archivo y vuelve a mirar.',
+	'a_day_is_written_in_the_language_of_the_reader' => 'Un día escrito en el idioma del lector; al pulsarlo se abre el calendario',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'Los capítulos de un formulario largo; cada cuenta se llena con lo escrito',
 ];

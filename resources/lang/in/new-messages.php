@@ -5540,4 +5540,6 @@ return [
 	'confirm_the_purchase_and_the_shop_is_brought_up_to_date' => 'खरीद की पुष्टि करें, दुकान अपडेट हो जाएगी।',
 	'update_the_shop' => 'दुकान अपडेट करें',
 	'let_the_server_write_this_file_then_look_again' => 'सर्वर को इस फ़ाइल में लिखने दें, फिर दोबारा देखें।',
+	'a_day_is_written_in_the_language_of_the_reader' => 'पाठक की भाषा में लिखा दिन; दबाने पर कैलेंडर खुलता है',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'लंबे फ़ॉर्म के अध्याय; जो लिखा जाता है उससे हर मनका भरता है',
 ];

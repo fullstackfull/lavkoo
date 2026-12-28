@@ -10,14 +10,14 @@
     <x-paper.answer :figures="$answers" :says="$severalMonies ? translate('total_Order_Amount') : null"/>
     <x-paper.facts :facts="[
         translate('duration') => translateIfKnown($duration),
-        translate('total_Order') => $data['total_orders'],
+        translate('total_Order') => number_format($data['total_orders']),
         translate('vendor_Info') => translateIfKnown($seller_info),
-        translate('in_House_Order') => $data['in_house_orders'],
+        translate('in_House_Order') => number_format($data['in_house_orders']),
         translate('customer_Info') => translateIfKnown($customer_info),
-        translate('vendor_Order') => $data['seller_orders'],
+        translate('vendor_Order') => number_format($data['seller_orders']),
         translate('status') => translateIfKnown($status),
-        translate('total_In-House_Products') => $data['total_in_house_products'],
-        translate('total_Stores') => $data['total_stores'],
+        translate('total_In-House_Products') => number_format($data['total_in_house_products']),
+        translate('total_Stores') => number_format($data['total_stores']),
     ]"/>
     @foreach ($moneyBlocks as $block)
         <x-paper.rows :currency="$currencyOf($block)" :rows="[

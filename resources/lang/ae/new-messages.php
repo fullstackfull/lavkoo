@@ -23346,4 +23346,6 @@ return [
 	'confirm_the_purchase_and_the_shop_is_brought_up_to_date' => 'أكّد بيانات الشراء لنحدّث المتجر.',
 	'update_the_shop' => 'حدّث المتجر',
 	'let_the_server_write_this_file_then_look_again' => 'اسمح للخادم بالكتابة في هذا الملف ثم راجع مرة أخرى.',
+	'a_day_is_written_in_the_language_of_the_reader' => 'يومٌ يُكتب بلغة القارئ، والضغط عليه يفتح التقويم',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'فصول نموذج طويل، تمتلئ كل خرزة بما كُتب في فصلها',
 ];

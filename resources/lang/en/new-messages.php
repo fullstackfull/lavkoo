@@ -16466,4 +16466,6 @@ return [
 	'confirm_the_purchase_and_the_shop_is_brought_up_to_date' => 'Confirm the purchase, and the shop is brought up to date.',
 	'update_the_shop' => 'Update the shop',
 	'let_the_server_write_this_file_then_look_again' => 'Let the server write this file, then look again.',
+	'a_day_is_written_in_the_language_of_the_reader' => 'A day written in the language of the reader; a press opens the calendar',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'The chapters of a long form; each bead fills with what is written',
 ];
