@@ -122,7 +122,7 @@
                     @endif
                 </x-k.empty>
             @else
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds k-gains__lines">
                         <thead><tr>
                             <th>{{ CostLabels::of('profit_dimension', $input->dimension) }}</th>

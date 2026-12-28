@@ -79,7 +79,7 @@ class CostEntryController extends Controller
                 ->where('cost_component', $record->cost_component)->where('slot_key', '!=', $record->slot_key)
                 ->orderBy('id')->limit(self::RELATED_LIMIT)->get(),
             'contract' => $record->contract_id === null ? null : OperationalCostContract::find($record->contract_id),
-            'products' => $this->productNames->lookup($record->allocations->pluck('product_id')),
+            'products' => $this->productNames->readBy(admin: auth('admin')->user(), productIds: $record->allocations->pluck('product_id')),
             'invoiceId' => $invoiceItem?->invoice_id,
             'approver' => $record->approved_by === null ? null : Admin::find($record->approved_by)?->name,
             'account' => $record->account_id === null ? null : SalesChannelAccount::find($record->account_id)?->name,
