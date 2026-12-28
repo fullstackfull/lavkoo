@@ -6,7 +6,7 @@
         "seen by": "a customer",
         "old look": 0,
         "state": "composed",
-        "composed": "The rings of the name close; the number of the order is a paper with its invoice, then who does what next, and one button follows the order. While the order is still being written an hourglass says so."
+        "composed": "The two rings close over the number of the order as a ticket, or over one paper with a line for every shop's order; three steps say what happens next, then follow the order or go on shopping"
     },
     "resources/themes/default/web-views/checkout/payment-failed.blade.php": {
         "name": "Payment failed",
@@ -15,7 +15,7 @@
         "seen by": "a visitor",
         "old look": 0,
         "state": "composed",
-        "composed": "The two rings stand apart: the payment did not go through, no order was placed, the things that are still in the basket, then again, another way or on with shopping."
+        "composed": "What failed and that nothing was ordered, the goods that still wait and two ways on; with an empty basket only the way back to the shop"
     },
     "resources/themes/default/web-views/checkout/payment.blade.php": {
         "name": "Choose Payment Method",
