@@ -4,144 +4,79 @@
 
 @push('css_or_js')
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/barcode.css') }}"/>
-    <style>
-        @media print {
-            body, html {
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                height: 100%;
-            }
-            .barcode-a4{
-                margin: 0;
-            }
-        }
-
-    </style>
 @endpush
 
 @section('content')
-    <div class="row m-2 show-div pt-3">
-        <div class="col-sm-12 col-lg-12 mb-3 mb-lg-2">
-            <div class="mb-3">
-                <h1 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
-                    {{ translate('generate_Barcode') }}@if (!empty($product?->name)) - {{ $product->name }}@endif
-                </h1>
-            </div>
+    @php
+        $labels = count($barcodes, COUNT_RECURSIVE) - count($barcodes);
+        $label = $product->barcode ? translate('barcode') : translate('code');
+        $shopName = Str::limit($product->seller?->shop?->name ?? getInHouseShopConfig(key: 'name'), 20);
+    @endphp
 
-            <div class="card">
-                <div class="py-4">
-                    <div class="table-responsive">
-                        <form action="{{ url()->current() }}" method="GET">
-                            <table class="table table-hover table-borderless table-thead-bordered table-nowrap table-align-middle card-table w-100 text-start">
-                                <thead class="thead-light thead-50 text-capitalize">
-                                <tr>
-                                    <th>{{ translate('code') }}</th>
-                                    <th>{{ translate('name') }}</th>
-                                    <th>{{ translate('quantity') }}</th>
-                                    <th class="text-center">{{ translate('action') }}</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr>
-                                    <th>
-                                        @if ($product->code)
-                                            <span>{{$product->code}}</span>
-                                        @else
-                                            <a class="title-color hover-c1"
-                                               href="{{ route('vendor.products.update', [$product['id']]) }}">
-                                                {{ translate('update_your_product_code') }}
-                                            </a>
-                                        @endif
-                                    </th>
-                                    <th>{{ Str::limit($product->name, 20) }}</th>
-                                    <th>
-                                        <input id="limit" class="form-control" type="number" name="limit" min="1" max="270"
-                                               value="{{ request('limit') ?? 4 }}">
-                                        <span class="text-danger mt-1 d-block">
-                                            {{ translate('maximum_quantity_270') }}
-                                        </span>
-                                    </th>
+    <x-k.area name="shelf" script />
+    <x-k.area name="shop-goods" script />
+    <div class="content container-fluid">
+        <x-k.page-header :title="translate('generate_Barcode')" :subtitle="$product->name" :back="route('vendor.products.view', ['id' => $product['id']])" :back-label="translate('product_details')" />
 
-                                    <th>
-                                        <div class="d-flex justify-content-center gap-2">
-                                            <button class="btn btn-outline-info" type="submit">
-                                                {{ translate('generate_barcode') }}
-                                            </button>
-                                            <a href="{{ route('vendor.products.barcode', [$product['id']]) }}"
-                                               class="btn btn-outline-danger">
-                                                {{ translate('reset') }}
-                                            </a>
-                                            <button type="button" id="print_bar" data-value="print-area"
-                                                    class="btn btn-outline--primary action-print-invoice">
-                                                {{ translate('print') }}
-                                            </button>
-                                        </div>
-                                    </th>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </form>
-                    </div>
+        {{-- The printer on the counter of the shop: how many is set on its face, and the sheet comes out of it as it will lie in the hand. --}}
+        <div class="k-printer" data-k-labels>
+            <form class="k-printer__face" action="{{ url()->current() }}" method="GET">
+                <div class="k-printer__window">
+                    <label for="limit">{{ translate('how_many_labels') }}</label>
+                    <input id="limit" class="k-num" type="number" name="limit" min="1" max="270" inputmode="numeric"
+                           value="{{ request('limit') ?? 4 }}" aria-describedby="printer-most">
+                    <small id="printer-most">{{ translate('maximum_quantity_270') }}</small>
+                </div>
+                <nav class="k-printer__sheets" aria-label="{{ translate('full_sheets') }}">
+                    @foreach ([1, 2, 4, 8, 12] as $sheets)
+                        <a href="{{ route('vendor.products.barcode', [$product['id'], 'limit' => $sheets * 21]) }}" data-k-many="{{ $sheets * 21 }}" @if ($labels === $sheets * 21) aria-current="true" @endif><i aria-hidden="true"></i><span class="k-num">{{ $sheets * 21 }}</span></a>
+                    @endforeach
+                    <small>{{ translate('21_labels_fit_on_one_sheet') }}</small>
+                </nav>
+                <div class="k-printer__do">
+                    <button type="button" id="print_bar" data-value="print-area" class="action-print-invoice"><x-k.icon name="print" :size="26" /> {{ translate('print') }}</button>
+                    <button class="k-btn k-btn--secondary k-btn--sm" type="submit" data-k-redraw>{{ translate('generate_barcode') }}</button>
+                    <a href="{{ route('vendor.products.barcode', [$product['id']]) }}">{{ translate('reset') }}</a>
+                </div>
+            </form>
+
+            <div class="k-printer__out">
+                <div id="print-area">
+                    @foreach($barcodes as $key => $array)
+                        <div class="barcode-a4">
+                            @for ($i = 0; $i < count($array); $i++)
+                                <div class="item style24">
+                                    <span class="barcode_site"><bdi>{{ $shopName }}</bdi></span>
+                                    <span class="barcode_name"><bdi>{{ Str::limit($product->name, 20) }}</bdi></span>
+                                    <div class="barcode_price">{{ productMoney(product: $product, amount: $product->unit_price) }}</div>
+                                    @if ($product->scan_code !== null)
+                                        <div class="barcode_image">{!! DNS1D::getBarcodeHTML($product->scan_code, 'C128') !!}</div>
+                                        <div class="barcode_code">{{ $label }}: <bdi dir="ltr">{{ $product->scan_code }}</bdi></div>
+                                    @else
+                                        <p class="barcode_none">{{ translate('please_update_product_code') }}</p>
+                                    @endif
+                                </div>
+                            @endfor
+                        </div>
+                    @endforeach
                 </div>
             </div>
-        </div>
-    </div>
 
-    {{-- Mobile / small-screen view (<831px): the desktop barcode print
-         preview (.show-div above) is hidden because the A4 grid won't
-         fit, so render the page title up top — same breadcrumb-style
-         header the desktop view shows — followed by the A4-only notice. --}}
-    <div class="row m-2 show-div2 pt-3">
-        <div class="col-12 mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
-                {{ translate('generate_Barcode') }}@if (!empty($product?->name)) - {{ $product->name }}@endif
-            </h1>
-        </div>
-    </div>
-
-    <div class="row">
-        <div class="col-12 mt-5 p-4">
-            <h1 class="style-one-br show-div2">
-                {{ translate("this_page_is_for_A4_size_page_printer_so_it_will_not_be_visible_in_smaller_devices.") }}
-            </h1>
-        </div>
-    </div>
-
-    <div id="print-area" class="show-div pb-5">
-        @foreach($barcodes as $key => $array)
-            <div class="barcode-a4">
-                @for ($i = 0; $i < count($array); $i++)
-                    <div class="item style24">
-                        <span class="barcode_site text-capitalize">
-                            @if($product->added_by == 'seller')
-                                {{ isset($product?->seller?->shop->name) ? Str::limit($product->seller->shop->name, 20) : getInHouseShopConfig(key: 'name') }}
-                            @elseif($product->added_by == 'admin')
-                                {{ getInHouseShopConfig(key: 'name') }}
-                            @endif
-                        </span>
-                        <span class="barcode_name text-capitalize">
-                            {{ Str::limit($product->name, 20) }}
-                        </span>
-                        <div class="barcode_price text-capitalize">
-                            {{ productMoney(product: $product, amount: $product->unit_price) }}
-                        </div>
-
-                        @if ($product->code !== null)
-                            <div class="barcode_image d-flex justify-content-center overflow-hidden">
-                                {!! DNS1D::getBarcodeHTML($product->code, 'C128') !!}
-                            </div>
-                            <div class="barcode_code text-capitalize">
-                                {{ translate('code') }} : {{ $product->code }}
-                            </div>
+            <aside class="k-printer__says">
+                <h2>{{ translate('what_stands_on_a_label') }}</h2>
+                <dl>
+                    <div><dt>{{ translate('shop_name') }}</dt><dd dir="auto">{{ $shopName }}</dd></div>
+                    <div><dt>{{ translate('name') }}</dt><dd dir="auto">{{ Str::limit($product->name, 20) }}</dd></div>
+                    <div><dt>{{ $label }}</dt><dd>
+                        @if ($product->scan_code)
+                            <bdi class="k-num" dir="ltr">{{ $product->scan_code }}</bdi>
                         @else
-                            <p class="text-danger">
-                                {{ translate('please_update_product_code') }}
-                            </p>
+                            <a class="k-link" href="{{ route('vendor.products.update', [$product['id']]) }}">{{ translate('update_your_product_code') }}</a>
                         @endif
-                    </div>
-                @endfor
-            </div>
-        @endforeach
+                    </dd></div>
+                </dl>
+                <a class="k-link" href="{{ route('vendor.products.update', [$product['id']]) }}">{{ translate('edit') }}</a>
+            </aside>
+        </div>
     </div>
 @endsection

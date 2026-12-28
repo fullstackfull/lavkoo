@@ -10,13 +10,18 @@ final class InWords
     /** How long ago, or null when it never was. */
     public static function ago(int|float|null $seconds): ?string
     {
-        return $seconds === null ? null : strtr(translate('it_was_:time_ago'), [':time' => self::lasting(seconds: $seconds)]);
+        return match (true) {
+            $seconds === null => null,
+            $seconds < 1 => translate('right_now'),
+            default => strtr(translate('it_was_:time_ago'), [':time' => self::lasting(seconds: $seconds)]),
+        };
     }
 
     /** A length of time in the largest unit that still says it: 40 seconds, 12 minutes, 9 hours, 3 days. */
     public static function lasting(int|float $seconds): string
     {
         return match (true) {
+            $seconds > 0 && $seconds < 1 => self::took(milliseconds: $seconds * 1000),
             $seconds < 90 => countOf(of: 'second', count: (int) round($seconds)),
             $seconds < 5400 => countOf(of: 'minute', count: (int) round($seconds / 60)),
             $seconds < 172800 => countOf(of: 'hour', count: (int) round($seconds / 3600)),

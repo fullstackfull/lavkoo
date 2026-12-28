@@ -4,7 +4,7 @@
 
 @section('content')
     @use('App\Services\Storefront\StorefrontChoice')
-    <x-k.area name="channels" />
+    <x-k.area name="channels" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('Channel_Taxonomy')" :subtitle="translate('channel_taxonomy_subtitle')" />
         @include('admin-views.sales-channels.partials._way', ['here' => 'taxonomy'])
@@ -31,6 +31,12 @@
                         @endforeach
                     </select>
                 </x-k.field>
+                <div class="k-seeker" data-k-ourname="{{ json_encode(array_map(static fn (array $names): array => array_map(null, array_keys($names), array_values($names)), $ourNames)) }}" data-k-none="{{ translate('nothing_by_this_name') }}" hidden>
+                    <x-k.field :label="translate('name_of_our_brand_or_category')" for="taxonomy-local-name">
+                        <input class="form-control" id="taxonomy-local-name" type="search" autocomplete="off" dir="auto">
+                    </x-k.field>
+                    <div class="k-seeker__found" aria-live="polite"></div>
+                </div>
                 <x-k.field :label="translate('our_id')" for="taxonomy-local-id" required :help="translate('the_number_of_our_brand_or_category')">
                     <input class="form-control" id="taxonomy-local-id" name="local_id" type="text" maxlength="64" value="{{ old('local_id') }}" required>
                 </x-k.field>

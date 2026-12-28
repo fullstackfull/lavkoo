@@ -141,6 +141,41 @@
         }));
     };
 
+    // ---- the first page of the blog, laid anew for every order that is chosen
+    const FIRST_PAGE = 7;
+    const inOrder = (part) => {
+        const said = part.querySelector('[data-k-order-as]');
+        const chosen = (form) => (form.elements.custom_sorting_status.checked ? form.querySelector('[name="sort_by"]:checked').value : 'house');
+        const forms = [...part.querySelectorAll('[data-k-order-form]')].map((form) => ({ form, list: part.querySelector(`[data-k-order-list="${form.dataset.kOrderForm}"]`), kept: chosen(form) }));
+        const lay = (list, order) => {
+            if (!list || list.dataset.kSays === order) return;
+            const lines = [...list.children].map((line) => [JSON.parse(line.dataset.kPlaces)[order], line]).sort(([one], [other]) => one - other);
+            window.lavkooPanels.rearrange(list, () => lines.forEach(([place, line]) => {
+                line.hidden = place > FIRST_PAGE;
+                const number = line.querySelector('[data-k-place]');
+                if (number) number.textContent = place;
+                list.append(line);
+            }));
+            list.dataset.kSays = order;
+        };
+        const follow = () => {
+            forms.forEach(({ form, list }) => lay(list, chosen(form)));
+            const isAsNow = forms.every(({ form, kept }) => chosen(form) === kept);
+            said.textContent = isAsNow ? said.dataset.kNow : said.dataset.kThen;
+            said.classList.toggle('is-then', !isAsNow);
+        };
+        part.addEventListener('change', () => setTimeout(follow));
+        follow();
+    };
+
+    // ---- the card of the app speaks the language whose words are being written
+    const speakAsWritten = (page) => page.addEventListener('click', (event) => {
+        const tab = event.target.closest('.form-system-language-tab');
+        if (tab) page.querySelectorAll('[data-k-in]').forEach((said) => { said.hidden = `${said.dataset.kIn}-link` !== tab.id; });
+    });
+
+    onStart('.k-invite', speakAsWritten);
     onStart('.k-mag__contents', contents);
+    onStart('[data-k-order]', inOrder);
     onStart('.k-manu', manuscript);
 })();

@@ -1,4 +1,4 @@
-<div class="modal fade" id="chatting_modal" tabindex="-1" role="dialog" aria-labelledby="chatting_modal_title" aria-hidden="true">
+<div class="modal fade lk-rises" id="chatting_modal" tabindex="-1" role="dialog" aria-labelledby="chatting_modal_title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <form action="{{route('messages')}}" method="post" id="seller-chat-form">

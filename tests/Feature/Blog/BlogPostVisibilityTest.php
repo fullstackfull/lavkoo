@@ -108,6 +108,18 @@ class BlogPostVisibilityTest extends TestCase
             ->assertSee('Live Title');
     }
 
+    /** The page of what is read most lists what readers can open, and nothing that is still being written. */
+    public function test_the_page_of_what_is_read_most_leaves_out_what_was_never_published(): void
+    {
+        $this->insertPost(slug: 'live-post', status: self::ACTIVE, isPublished: 1, liveTitle: 'Live Title');
+        $this->insertPost(slug: 'written-post', status: self::ACTIVE, isPublished: 0, liveTitle: 'Still Written');
+
+        $this->get('/popular-blog')
+            ->assertOk()
+            ->assertViewHas('popularBlogList', fn ($articles): bool => $articles->pluck('slug')->all() === ['live-post'])
+            ->assertDontSee('Still Written');
+    }
+
     /**
      * The two blog routes a visitor reaches with ?locale= in the address. `FrontendBlogService::getCheckLocale()` walks the `language`
      * business setting to find the code that was asked for, and this world has no `language` row -- a fresh or partially configured
@@ -239,6 +251,17 @@ class BlogPostVisibilityTest extends TestCase
         $this->get('/blog/unpublished-post')
             ->assertRedirect()
             ->assertDontSee('Unpublished Title');
+    }
+
+    public function test_a_post_never_published_is_named_neither_in_the_list_nor_beside_another_post(): void
+    {
+        $this->insertPost(slug: 'live-post', status: self::ACTIVE, isPublished: 1, liveTitle: 'Live Title');
+        $this->insertPost(slug: 'unpublished-post', status: self::ACTIVE, isPublished: 0, liveTitle: 'Unpublished Title');
+        $this->insertPost(slug: 'inactive-post', status: self::INACTIVE, isPublished: 1, liveTitle: 'Inactive Title');
+
+        foreach (['/blog', '/blog/live-post'] as $address) {
+            $this->get($address)->assertOk()->assertSee('Live Title')->assertDontSee('Unpublished Title')->assertDontSee('Inactive Title');
+        }
     }
 
     public function test_an_inactive_post_is_not_shown_to_a_guest(): void

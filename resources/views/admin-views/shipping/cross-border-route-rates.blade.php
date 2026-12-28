@@ -122,12 +122,15 @@
                                         <i aria-hidden="true" style="--k-start: {{ round(min(1, $rate->min_weight / $heaviest), 3) }}; --k-share: {{ round(max(.04, ($until - $rate->min_weight) / $heaviest), 3) }}"></i>
                                     </div>
                                     <p class="k-tariff__worth"><span>{{ translate('order_value') }}</span>
-                                        <b>{{ $range(amountWithoutCode(amount: $rate->min_order_value, currencyCode: $rate->currency), $rate->max_order_value === null ? null : amountWithoutCode(amount: $rate->max_order_value, currencyCode: $rate->currency)) }}</b></p>
+                                        <b>{{ (float) $rate->min_order_value === 0.0 && $rate->max_order_value === null ? translate('any_value') : $range(amountWithoutCode(amount: $rate->min_order_value, currencyCode: $rate->currency), $rate->max_order_value === null ? null : amountWithoutCode(amount: $rate->max_order_value, currencyCode: $rate->currency)) }}</b></p>
                                     <p class="k-tariff__pays">
                                         <b class="k-out__sign">{{ amountWithCode(amount: $rate->base_cost, currencyCode: $rate->currency) }}</b>
                                         <span>{{ translate('per_kg_cost') }}: {{ amountWithoutCode(amount: $rate->per_kg_cost, currencyCode: $rate->currency) }}</span>
                                         <span>{{ $rate->free_over === null ? translate('never_free') : translate('free_over') . ': ' . amountWithoutCode(amount: $rate->free_over, currencyCode: $rate->currency) }}</span>
                                     </p>
+                                    @if (($money[$rate->destination]['currency'] ?? $rate->currency) !== $rate->currency)
+                                        <p class="k-tariff__idle">{{ strtr(translate('this_price_is_never_charged_the_market_sells_in_another_money'), [':market' => $nameOf($rate->destination), ':money' => $money[$rate->destination]['currency']]) }}</p>
+                                    @endif
                                     <div class="k-tariff__do">
                                         <form action="{{ route('admin.shipping.route-rates.switch', $rate->id) }}" method="POST">
                                             @csrf
@@ -135,10 +138,10 @@
                                             <x-k.badge :tone="$rate->is_active ? 'success' : 'neutral'">{{ $rate->is_active ? translate('in_use') : translate('not_in_use') }}</x-k.badge>
                                             <x-k.button type="submit" size="sm">{{ $rate->is_active ? translate('stop_using_it') : translate('start_using_it') }}</x-k.button>
                                         </form>
-                                        <form action="{{ route('admin.shipping.route-rates.destroy', $rate->id) }}" method="POST">
+                                        <form action="{{ route('admin.shipping.route-rates.destroy', $rate->id) }}" method="POST" id="route-rate-away-{{ $rate->id }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="k-round k-round--small" aria-label="{{ translate('remove') }}" data-k-tip="{{ translate('remove') }}"><x-k.icon name="trash" :size="16" /></button>
+                                            <button type="button" class="k-round k-round--small delete-data" data-id="route-rate-away-{{ $rate->id }}" aria-label="{{ translate('remove') }}" data-k-tip="{{ translate('remove') }}"><x-k.icon name="trash" :size="16" /></button>
                                         </form>
                                     </div>
                                 </li>

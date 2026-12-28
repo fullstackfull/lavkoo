@@ -4,7 +4,8 @@
 
 @section('content')
     @php
-        $lines = \App\Services\Delivery\RidersOfAShop::linesOf(account: $riderAccount ?? null, rider: $deliveryMan, withdrawable: (float) $withdrawableBalance);
+        $lines = \App\Services\Delivery\RidersOfAShop::linesOf(account: $riderAccount ?? null, rider: $deliveryMan, withdrawable: (float) $withdrawableBalance)
+            ->map(static fn (array $line): array => $line + ['stays_until_cash' => max(0, $line['current_balance'] - $line['pending_withdraw'] - $line['withdrawable_balance'])]);
         $money = static fn (array $line, string $figure): string => riderMoney(currencyCode: $line['is_platform_money'] ? null : $line['currency_code'], amount: $line[$figure]);
         $names = ['pending' => translate('pending'), 'confirmed' => translate('confirmed'), 'processing' => translate('packaging'), 'out_for_delivery' => translate('out_for_delivery'), 'delivered' => translate('delivered'), 'failed' => translate('Failed_To_Deliver'), 'returned' => translate('returned'), 'canceled' => translate('canceled')];
     @endphp
@@ -22,6 +23,8 @@
                         <div class="is-lead"><dt>{{ translate('total_Earning') }}</dt><dd class="k-num">{{ $money($line, 'total_earn') }}</dd></div>
                         <div><dt>{{ translate('withdrawn') }}</dt><dd class="k-num">{{ $money($line, 'total_withdraw') }}</dd></div>
                         <div><dt>{{ translate('withdrawable_balance') }}</dt><dd class="k-num">{{ $money($line, 'withdrawable_balance') }}</dd></div>
+                        @if ($line['pending_withdraw'] > 0)<div><dt>{{ translate('pending_withdraw') }}</dt><dd class="k-num">{{ $money($line, 'pending_withdraw') }}</dd></div>@endif
+                        @if ($line['stays_until_cash'] > 0)<div><dt>{{ translate('waits_until_the_cash_is_handed_over') }}</dt><dd class="k-num">{{ $money($line, 'stays_until_cash') }}</dd></div>@endif
                     </dl>
                 @endforeach
                 <p>{{ translate('a_fee_is_theirs_once_the_order_is_delivered') }}</p>
@@ -35,7 +38,7 @@
                     </form>
                 </header>
                 @if (count($orders) > 0)
-                    <ol id="set-rows">
+                    <ol id="set-rows" data-k-rows>
                         @foreach($orders as $order)
                             <li @class(['is-theirs' => $order['order_status'] === 'delivered'])>
                                 <a class="k-num" href="{{route('vendor.orders.details',$order['id'])}}" aria-label="{{ translate('order_no') }} {{ $order['id'] }}">{{$order['id']}}</a>

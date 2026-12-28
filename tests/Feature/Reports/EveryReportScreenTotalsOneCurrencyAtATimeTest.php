@@ -21,8 +21,8 @@ use Tests\Support\BuildsReportScreenSales;
  *      stays here is every figure of it, and that nothing is read once per currency.
  *   2. With it ON, each figure is printed once per currency, in that currency, at its own decimals, with a caption naming it -- the recorded
  *      currencies first and the sales that record none last.
- *   3. The big figure in the ring keeps its abbreviation, 1.5K+, in both.
- *   4. The ring and the chart of the vendor's screens are drawn from the sum in both. The platform's screens are drawn in the currency that is open.
+ *   3. The big figure of what was paid keeps its abbreviation, 1.5K+, in both.
+ *   4. Every drawing of the nine is made in the currency that is open, so no figure of it is a sum of two.
  *   5. A period with nothing in it prints zeros, and a seller is never shown another seller's money.
  *
  * The sales are {@see aMarketSells()}: every amount is a multiple of one unit, so the totals can be worked out from that list by hand.
@@ -48,11 +48,6 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
     private const SCREENS_WITH_THE_PAYMENTS = [
         'the admin order report',
         'the admin order transactions',
-        ...self::SCREENS_WITH_A_RING,
-    ];
-
-    /** The two that draw it as a ring, by a script, from hidden elements. The platform's draw it as they print it, a part for each currency. */
-    private const SCREENS_WITH_A_RING = [
         'the vendor order report',
         'the vendor order transactions',
     ];
@@ -180,32 +175,6 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
         }
     }
 
-    /**
-     * The ring is drawn by a script from hidden elements, and by decision it goes on reading the period's sum in the panel's own currency. The copies
-     * beside them, abbreviated, are its labels.
-     */
-    public function test_the_ring_is_drawn_from_the_sum_of_the_period_either_way(): void
-    {
-        $this->aPeriodInTwoCurrencies();
-
-        foreach (['vendor'] as $panel) {
-            $this->openThePanel(of: $panel);
-
-            foreach (array_intersect_key($this->screensOf(panel: $panel), array_flip(self::SCREENS_WITH_A_RING)) as $screen => $url) {
-                foreach ([false, true] as $aBlockPerCurrency) {
-                    $this->printABlockPerCurrency(on: $aBlockPerCurrency);
-
-                    $this->assertEquals([
-                        'cash_payment' => '680.1', 'digital_payment' => '2720.4', 'wallet_payment' => '1564.23',
-                        'offline_payment' => '5440.8', 'return_amount' => '136.02',
-                        'cash_payment_format' => '680.10', 'digital_payment_format' => '2.7K+', 'wallet_payment_format' => '1.6K+',
-                        'offline_payment_format' => '5.4K+', 'return_amount_format' => '136.02',
-                    ], $this->ringOf($this->servedAt(url: $url)), $screen . ($aBlockPerCurrency ? ', with the decision on' : ''));
-                }
-            }
-        }
-    }
-
     public function test_a_period_with_nothing_in_it_prints_its_zeros_either_way(): void
     {
         foreach (['admin', 'vendor'] as $panel) {
@@ -216,7 +185,8 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
                 $figures = $this->printedAboveTheTable($asToday);
 
                 // A river without a sale has no arms to name and nobody leads: what the vendors earned and their four wallets stand at zero.
-                $printed = $screen === 'what the vendors earned' ? 5 : count($this->inRiyals()[$screen]);
+                // And where the platform bore no discount, no line says what it added for them.
+                $printed = ['what the vendors earned' => 5, 'the vendor order transactions' => 12][$screen] ?? count($this->inRiyals()[$screen]);
                 $this->assertCount($printed, $figures, "{$screen}: a card that disappears is a worse answer than a zero");
                 $this->assertSame([], array_diff($figures, ['0.00SAR', 'SAR0.00']), $screen);
 
@@ -234,12 +204,14 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
         $this->aMarketSells(from: 300, money: ['currency_code' => 'AED', 'currency_rate' => 1], unit: 10.0, vendor: self::SECOND_VENDOR);
         $this->printABlockPerCurrency();
 
-        $dirhams = ['AED1.5K+', '100.00AED', '400.00AED', '230.00AED', '800.00AED', '20.00AED'];
+        $dirhams = ['100.00AED', '400.00AED', '230.00AED', '800.00AED'];
         $figuresOf = [
             self::FIRST_VENDOR => array_map(static fn (array $figuresAndCaptions): array => $figuresAndCaptions[0], $this->aBlockForEachCurrency()),
             self::SECOND_VENDOR => [
-                'the vendor order report' => ['3,100.00AED', '1,600.00AED', '1,500.00AED', ...$dirhams],
-                'the vendor order transactions' => $dirhams,
+                'the vendor order report' => ['3,100.00AED', '1,600.00AED', '1,500.00AED', ...$dirhams, '1,510.00AED', '20.00AED'],
+                'the vendor order transactions' => [
+                    '3,100.00AED', '120.00AED', '0.00AED', '0.00AED', '0.00AED', '3,220.00AED', '0.00AED', 'AED1.5K+', ...$dirhams, '20.00AED',
+                ],
                 'the vendor expense list' => ['150.00AED', '60.00AED', '90.00AED'],
                 'the vendor product report' => ['20.00AED'],
             ],
@@ -338,8 +310,10 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
             'the admin product report' => ['60.00SAR'],
             // The river, the one vendor who leads, and the wallets, which hold nothing.
             'what the vendors earned' => [...$river, '5,220.00SAR', 'SAR0.00', '0.00SAR', '0.00SAR', '0.00SAR'],
-            'the vendor order report' => ['9,300.00SAR', '4,800.00SAR', '4,500.00SAR', ...$panel],
-            'the vendor order transactions' => $panel,
+            // On the till: what was paid stands beneath its four ways, written out.
+            'the vendor order report' => ['9,300.00SAR', '4,800.00SAR', '4,500.00SAR', ...array_slice($panel, 1, 4), '4,530.00SAR', '60.00SAR'],
+            // From what the customers paid, with the 7 and the 5 the platform bore itself, down to what stays, and the tax inside it; then the payments.
+            'the vendor order transactions' => ['9,300.00SAR', '360.00SAR', '0.00SAR', '0.00SAR', '0.00SAR', '9,660.00SAR', '0.00SAR', ...$panel],
             'the vendor expense list' => ['450.00SAR', '180.00SAR', '270.00SAR'],
             'the vendor product report' => ['60.00SAR'],
         ];
@@ -360,8 +334,8 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
             'what the vendors earned' => [
                 '11,833.74SAR', '12,105.78SAR', '748.11SAR', '0.00SAR', '0.00SAR', '1,020.15SAR', '0.00SAR', '0.00SAR', '1,763.664KD', '5,220.00SAR',
             ],
-            'the vendor order report' => ['21,083.10SAR', '10,881.60SAR', '10,201.50SAR', ...$panel],
-            'the vendor order transactions' => $panel,
+            'the vendor order report' => ['21,083.10SAR', '10,881.60SAR', '10,201.50SAR', ...array_slice($panel, 1, 4), '10,269.51SAR', '136.02SAR'],
+            'the vendor order transactions' => ['21,083.10SAR', '816.12SAR', '0.00SAR', '0.00SAR', '0.00SAR', '21,899.22SAR', '0.00SAR', ...$panel],
             'the vendor expense list' => ['1,020.15SAR', '408.06SAR', '612.09SAR'],
             'the vendor product report' => ['136.02SAR'],
         ];
@@ -406,13 +380,24 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
                 ['KWD', 'SAR'],
             ],
             'the vendor order report' => [
-                ['3,142.160KD', '1,621.760KD', '1,520.400KD', '9,300.00SAR', '4,800.00SAR', '4,500.00SAR', ...$panel],
-                ['KWD', 'SAR', 'KWD', 'SAR'],
+                [
+                    '3,142.160KD', '1,621.760KD', '1,520.400KD', '9,300.00SAR', '4,800.00SAR', '4,500.00SAR',
+                    '101.360KD', '405.440KD', '233.128KD', '810.880KD', '1,530.536KD', '20.272KD',
+                    '300.00SAR', '1,200.00SAR', '690.00SAR', '2,400.00SAR', '4,530.00SAR', '60.00SAR',
+                ],
+                ['KWD', 'SAR'],
             ],
-            'the vendor order transactions' => [$panel, ['KWD', 'SAR']],
+            'the vendor order transactions' => [
+                [
+                    '3,142.160KD', '121.632KD', '0.000KD', '0.000KD', '0.000KD', '3,263.792KD', '0.000KD',
+                    '9,300.00SAR', '360.00SAR', '0.00SAR', '0.00SAR', '0.00SAR', '9,660.00SAR', '0.00SAR',
+                    ...$panel,
+                ],
+                ['KWD', 'SAR'],
+            ],
             'the vendor expense list' => [
-                ['152.040KD', '450.00SAR', '60.816KD', '180.00SAR', '91.224KD', '270.00SAR'],
-                ['KWD', 'SAR', 'KWD', 'SAR', 'KWD', 'SAR'],
+                ['152.040KD', '60.816KD', '91.224KD', '450.00SAR', '180.00SAR', '270.00SAR'],
+                ['KWD', 'SAR'],
             ],
             'the vendor product report' => [['20.272KD', '60.00SAR'], ['KWD', 'SAR']],
         ];
@@ -455,18 +440,9 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
     /** @return list<string> the currencies the page names beside its totals, or the ones its reader opens one at a time */
     private function captionsIn(string $html): array
     {
-        preg_match_all('#<(?:div class="fs-12 text-muted"|button type="button" value="[^"]*" aria-pressed="(?:true|false)"|dt)>([A-Z]{3})</#', $html, $captions);
+        preg_match_all('#<(?:div class="fs-12 text-muted"|button type="button" value="[^"]*" aria-pressed="(?:true|false)"|dt(?: class="visually-hidden")?)>([A-Z]{3})</#', $html, $captions);
 
         return $captions[1];
-    }
-
-    /** @return array<string, string> what each hidden element the ring is drawn from holds */
-    private function ringOf(string $html): array
-    {
-        $named = '(?:cash|digital|wallet|offline)_payment|return_amount';
-        preg_match_all('/id="((?:' . $named . ')(?:_format)?)" data-text="([^"]*)"/', $html, $elements);
-
-        return array_combine($elements[1], $elements[2]);
     }
 
     /** @return array{int, int} how many statements of the page sum what orders were first paid, and how many of those are told apart by currency */

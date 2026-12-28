@@ -43,7 +43,9 @@ $over: "body.v2-active";
 @media (prefers-reduced-motion: reduce) { .k-turn[data-k-turn]::before, .k-turn[data-k-turn] .k-turn__lamp:is(::before, ::after) { animation-duration: 1ms; animation-delay: 0s; } }
 
 // ---- pictures at their full size, in the dark
-.k-gallery .modal-content.k-night { position: relative; border-radius: 0; background: #020a07 !important; color: var(--p-text); }
+.k-gallery.modal { --bs-modal-width: 100vw; }
+.k-gallery .modal-dialog { width: 100vw; max-width: none; height: 100%; margin: 0; }   // Bootstrap's fourth knows no window as large as the screen
+.k-gallery .modal-content.k-night { height: 100%; border: 0; position: relative; border-radius: 0; background: #020a07 !important; color: var(--p-text); }
 .k-gallery__head { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 18px 22px; background: linear-gradient(180deg, rgb(2 10 7 / .8), transparent); .k-btn { min-height: 44px; border-radius: 22px; } .k-round { width: 44px; height: 44px; } }
 .k-gallery__place { margin-inline-end: auto; font-size: 16px; font-weight: 500; color: var(--p-text-2); b { font-size: 26px; font-weight: 300; color: var(--p-text); } }
 .k-gallery__strip { display: flex; align-items: center; height: 100dvh; margin: 0; padding: 0; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; > li { flex: 0 0 100%; display: grid; place-items: center; height: 100%; margin: 0; padding: 84px max(20px, 7vw) 40px; scroll-snap-align: center; } :is(img, video) { max-width: 100%; max-height: calc(100dvh - 124px); border-radius: 14px; object-fit: contain; } &:focus-visible :is(img, video) { outline: 2px solid var(--p-focus); outline-offset: 5px; } }
@@ -85,19 +87,11 @@ $over: "body.v2-active";
 #{$over} .offcanvas-footer { padding: 12px 24px 20px; border: 0; background: none; box-shadow: none; }
 @media (max-width: 575px) { #{$over} .offcanvas.offcanvas-end, #{$over} .offcanvas.offcanvas-start { --bs-offcanvas-width: auto; inset: auto 0 0 !important; width: auto; max-height: 90dvh; margin: 0; border-radius: 28px 28px 0 0; &:not(.show) { transform: translateY(100%); } } }
 
-// The drawer of a shop's panel (Bootstrap 4, `.offcanvas-sidebar`) that asks what a list is narrowed to: the same floating sheet, for the drawers that wear `k-asks`.
-#{$over} .offcanvas-sidebar.k-asks { --bs-offcanvas-width: min(468px, calc(100vw - 24px)); .offcanvas-overlay { background: var(--p-veil); }
+// The drawer of a shop's panel (Bootstrap 4, `.offcanvas-sidebar`) that asks what a list is narrowed to (`k-asks`) or gives advice (`k-tells`): the same floating sheet.
+#{$over} .offcanvas-sidebar:is(.k-asks, .k-tells) { --bs-offcanvas-width: min(468px, calc(100vw - 24px)); .offcanvas-overlay { background: var(--p-veil); }
   .offcanvas-content { display: flex; flex-direction: column; inset-block: 12px; height: auto; overflow: hidden; border-radius: var(--p-r-stage); background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text-2); }
   &.active .offcanvas-content { inset-inline-end: 12px; } .offcanvas-header { display: flex; align-items: center; justify-content: space-between; } .offcanvas-body { flex: 1; min-height: 0; overflow-y: auto; } }
-@media (max-width: 575px) { #{$over} .offcanvas-sidebar.k-asks { .offcanvas-content { inset: auto 0 0; width: auto; max-height: 90dvh; border-radius: 28px 28px 0 0; transform: translateY(100%); transition: transform var(--p-slow) var(--p-ease), visibility var(--p-slow); } &.active .offcanvas-content { inset-inline-end: 0; transform: none; } } }
-
-// The guide of a page is a small book of questions: one line to a question, its answer unfolds under it.
-#{$over} .offcanvas .bg-section:has(> div > .btn-collapse) { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: none !important; & + & { border-top: 1px solid var(--p-line); } > .d-flex { overflow: visible !important; } }
-#{$over} .offcanvas .btn-collapse { flex-direction: row-reverse; justify-content: space-between; width: 100%; min-height: 56px; color: var(--p-text); font-size: 15px; &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 10px; } }
-#{$over} .offcanvas .btn-collapse .btn-collapse-icon { rotate: none; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0 !important; border-radius: 50%; background: var(--p-fill) !important; color: var(--p-text) !important; > i { display: none; } &::before { content: ""; width: 9px; height: 9px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; transition: rotate var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
-#{$over} .offcanvas .btn-collapse:not(.collapsed) .btn-collapse-icon { background: var(--p-lamp) !important; color: var(--p-lamp-ink) !important; &::before { margin-top: 4px; rotate: 225deg; } }
-#{$over} .offcanvas .collapse:has(> .card-body) { margin-top: 0 !important; }
-#{$over} .offcanvas .collapse > .card.card-body { padding: 0 0 20px; border: 0; border-radius: 0; background: none; box-shadow: none; :is(p, li) { margin-bottom: 8px; font-size: 14px !important; line-height: 1.75; color: var(--p-text-2); } strong { color: var(--p-text); } img { border-radius: 16px; } }
+@media (max-width: 575px) { #{$over} .offcanvas-sidebar:is(.k-asks, .k-tells) { .offcanvas-content { inset: auto 0 0; width: auto; max-height: 90dvh; border-radius: 28px 28px 0 0; transform: translateY(100%); transition: transform var(--p-slow) var(--p-ease), visibility var(--p-slow); } &.active .offcanvas-content { inset-inline-end: 0; transform: none; } } }
 
 // ---- where a picture is laid down: a niche with a shelf that lights up while something is held over it
 #{$over} .upload-file { max-width: 100%; }

@@ -1,197 +1,32 @@
 @extends('layouts.vendor.app')
 @section('title', translate('expense_Transactions'))
+
+@php
+    $money = \App\Services\Reports\MoneyOnThePage::of(blocks: $expense_blocks);
+    $sold = $spent;
+@endphp
+
 @section('content')
-    <div class="content container-fluid ">
-        <div class="mb-4">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('transaction_report')}}
-            </h1>
-        </div>
+    <x-k.area name="reports" script />
+    <x-k.area name="shop-books" />
+    <div class="content container-fluid k-report-page" data-k-report>
+        <x-k.page-header :title="translate('expense_Transactions')" :subtitle="\App\Http\Controllers\Admin\OperationalCosts\CostLabels::listed([translate('what_your_discounts_cost_you'), $period->inWords()])">
+            <x-slot:actions>@include('vendor-views.transaction.transaction-report-inline-menu')</x-slot:actions>
+        </x-k.page-header>
 
-        @include('vendor-views.transaction.transaction-report-inline-menu')
+        <form action="{{ url()->current() }}" id="form-data" method="GET" class="k-report-ask">
+            @include('admin-views.report.partials._period')
+            <a class="k-btn k-btn--ghost k-report-ask__back" href="{{ url()->current() }}" @if (!request()->query()) hidden @endif>{{ translate('reset') }}</a>
+            @include('admin-views.report.partials._money')
+        </form>
 
-        <div class="card k-report-filter">
-            <div class="card-body">
-                <form action="#" id="form-data" method="GET">
-                    <h4 class="mb-3">{{translate('filter_Data')}}</h4>
-                    <div class="row  gy-2 align-items-center text-{{Session::get('direction') === "rtl" ? 'right' : 'left'}}">
-                        <div class="col-sm-6 col-md-3">
-                            <select class="form-control __form-control" name="date_type" id="date_type">
-                                <option value="this_year" {{ $date_type == 'this_year'? 'selected' : '' }}>{{translate('this_year')}}</option>
-                                <option value="this_month" {{ $date_type == 'this_month'? 'selected' : '' }}>{{translate('this_month')}}</option>
-                                <option value="this_week" {{ $date_type == 'this_week'? 'selected' : '' }}>{{translate('this_week')}}</option>
-                                <option value="today" {{ $date_type == 'today'? 'selected' : '' }}>{{translate('today')}}</option>
-                                <option value="custom_date" {{ $date_type == 'custom_date'? 'selected' : '' }}>{{translate('custom_date')}}</option>
-                            </select>
-                        </div>
-                        <div class="col-sm-6 col-md-3" id="from_div">
-                            <div class="form-floating">
-                                <input type="date" name="from" value="{{$from}}" id="from_date"
-                                       class="form-control __form-control">
-                                <label>{{translate('Start_Date')}}</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-3" id="to_div">
-                            <div class="form-floating">
-                                <input type="date" value="{{$to}}" name="to" id="to_date"
-                                       class="form-control __form-control">
-                                <label>{{translate('End_Date')}}</label>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-3">
-                            <button type="submit" class="btn btn--primary px-4 w-100" id="formUrlChange"
-                                    data-action="{{ url()->current() }}">
-                                {{translate('filter')}}
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
+        @include('vendor-views.transaction.partials._strip')
 
-        <div class="k-report">
-            <div class="k-report__figures">
-                <div class="card card-body">
-                    <img src="{{dynamicAsset(path: 'public/assets/back-end/img/expense.svg')}}" alt="">
-                    <div class="info">
-                        @foreach($expense_blocks as $block)<h4 class="subtitle">{{ orderMoney(order: $block, amount: $block['totals']['total_expense']) }}</h4>@if(count($expense_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
+        <section class="k-over-time is-alone">
+            <header class="k-pane__head"><h2 class="k-title">{{ translate('expense_Statistics') }}</h2><span class="k-note">{{ $period->inWords() }}</span></header>
+            @include('admin-views.report.partials._sky', ['called' => translate('total_expense_amount'), 'nothing' => translate('your_discounts_cost_you_nothing_in_this_period')])
+        </section>
 
-                        @endforeach<h6 class="subtext">
-                            <span>{{translate('total_Expense')}}</span>
-                            <span class="ms-2" data-toggle="tooltip" data-placement="top"
-                                  title="{{translate('free_delivery')}}, {{translate('coupon_discount_will_be_shown_here')}}">
-                                <img class="info-img" src="{{dynamicAsset(path: 'public/assets/back-end/img/info-circle.svg')}}"
-                                     alt="img">
-                            </span>
-                        </h6>
-                    </div>
-                </div>
-                <div class="card card-body">
-                    <img src="{{dynamicAsset(path: 'public/assets/back-end/img/free-delivery.svg')}}" alt="">
-                    <div class="info">
-                        @foreach($expense_blocks as $block)<h4 class="subtitle">{{ orderMoney(order: $block, amount: $block['totals']['free_delivery']) }}</h4>@if(count($expense_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
-
-                        @endforeach<h6 class="subtext">{{translate('free_Delivery')}}</h6>
-                    </div>
-                </div>
-                <div class="card card-body">
-                    <img src="{{dynamicAsset(path: 'public/assets/back-end/img/coupon-discount.svg')}}" alt="">
-                    <div class="info">
-                        @foreach($expense_blocks as $block)<h4 class="subtitle">{{ orderMoney(order: $block, amount: $block['totals']['coupon_discount']) }}</h4>@if(count($expense_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
-
-                        @endforeach<h6 class="subtext">
-                            <span>{{translate('coupon_Discount')}}</span>
-                            <span class="ms-2" data-toggle="tooltip" data-placement="top"
-                                  title="{{translate('discount_on_purchase_and_first_order_coupon_amount_will_be_shown_here')}}">
-                                <img class="info-img" src="{{dynamicAsset(path: 'public/assets/back-end/img/info-circle.svg')}}"
-                                     alt="img">
-                            </span>
-                        </h6>
-                    </div>
-                </div>
-                @if(collect($expense_blocks)->contains(fn ($block) => $block['totals']['set_discount'] > 0))
-                    <div class="card card-body">
-                        <img src="{{dynamicAsset(path: 'public/assets/back-end/img/coupon-discount.svg')}}" alt="">
-                        <div class="info">
-                            @foreach($expense_blocks as $block)<h4 class="subtitle">{{ orderMoney(order: $block, amount: $block['totals']['set_discount']) }}</h4>@if(count($expense_blocks) > 1)<div class="fs-12 text-muted">{{ orderCurrencyCode(order: $block) }}</div>@endif
-
-                            @endforeach<h6 class="subtext">{{ translate('set_discount') }}</h6>
-                        </div>
-                    </div>
-                @endif
-            </div>
-            @foreach($expense_transaction_chart['discount_amount'] as $amount)
-                @php($chartVal[] = usdToDefaultCurrency(amount: $amount))
-            @endforeach
-            <div class="k-report__chart">
-                @include('layouts.vendor.partials._apexcharts',['title'=>'expense_Statistics','statisticsValue'=>$chartVal,'label'=> $chartDataExpenseTransactionLabel,'statisticsTitle'=>'total_expense_amount'])
-            </div>
-        </div>
-
-        <x-k.data-view :title="translate('total_Transactions')" :count="$expense_transactions_table->total()"
-                       searchName="search" :searchValue="$search"
-                       :searchPlaceholder="translate('search_by_Order_ID_or_Transaction_ID')">
-
-            <x-slot:actions>
-                <a class="k-btn k-btn--secondary"
-                   href="{{ route('vendor.transaction.expense-transaction-summary-pdf', ['search'=>request('search'),'date_type'=>request('date_type'), 'from'=>request('from'), 'to'=>request('to')]) }}">
-                    <x-k.icon name="download" :size="15" /> {{ translate('download_PDF') }}
-                </a>
-                <a class="k-btn k-btn--secondary"
-                   href="{{ route('vendor.transaction.expense-transaction-export-excel', ['date_type'=>request('date_type'), 'from'=>request('from'), 'to'=>request('to'), 'search'=>request('search')]) }}">
-                    <x-k.icon name="download" :size="15" /> {{ translate('export') }}
-                </a>
-            </x-slot:actions>
-
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th>{{translate('SL')}}</th>
-                    <th>{{translate('XID')}}</th>
-                    <th>{{translate('transaction_Date')}}</th>
-                    <th>{{translate('order_ID')}}</th>
-                    <th class="k-table__num">{{translate('expense_Amount')}}</th>
-                    <th>{{translate('expense_Type')}}</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody>
-                @php($whoBore = app(\App\Services\DiscountShares\WhoBoreTheDiscounts::class))
-                @foreach($expense_transactions_table as $key=>$transaction)
-                    @php($borne = $whoBore->asReported(order: $transaction))
-                    <tr>
-                        <td><span class="k-num">{{ $expense_transactions_table->firstItem()+$key }}</span></td>
-                        <td><span class="k-num">{{ $transaction->orderTransaction->transaction_id }}</span></td>
-                        <td><span class="k-num">{{ date_format($transaction->updated_at, 'd F Y, h:i:s a') }}</span></td>
-                        <td>
-                            <a class="title-color"
-                               href="{{route('vendor.orders.details',['id'=>$transaction->id])}}">
-                                {{$transaction->id}}
-                            </a>
-                        </td>
-                        <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $transaction, amount: $whoBore->borneBy(order: $transaction, party: 'shop') + ($transaction->free_delivery_bearer=='seller'?$transaction->extra_discount:0)) }}</span></td>
-                        <td>
-                            {{ $transaction->coupon_discount_bearer == 'seller' || $borne['coupon']['shop'] > 0 ? (isset($transaction->coupon->coupon_type) ? ($transaction->coupon->coupon_type == 'free_delivery' ? 'Free Delivery Promotion':ucwords(translateIfKnown(str_replace('_', ' ', $transaction->coupon->coupon_type)))) : ''):'' }}
-                            <br>
-                            @if($borne['set']['shop'] > 0)
-                                {{ translate('set_discount') }}
-                                <br>
-                            @endif
-                            {{ $transaction->free_delivery_bearer == 'seller' ? ucwords(translateIfKnown(str_replace('_', ' ', $transaction->extra_discount_type))):'' }}
-                        </td>
-                        <td>
-                            <div class="k-table__actions">
-                                <a href="{{ route('vendor.transaction.pdf-order-wise-expense-transaction', ['id'=>$transaction->id]) }}"
-                                   class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('download_PDF') }}">
-                                    <x-k.icon name="download" :size="15" />
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-
-            @if(count($expense_transactions_table)==0)
-                <x-k.empty icon="reports" :title="translate('no_data_found')" />
-            @endif
-
-            @if ($expense_transactions_table->total() > 0)
-                <x-slot:pager>
-                    <span class="k-pager__info">
-                        {{ translate('showing') }}
-                        <span class="k-num">{{ $expense_transactions_table->firstItem() }}–{{ $expense_transactions_table->lastItem() }}</span>
-                        {{ translate('of') }} <span class="k-num">{{ $expense_transactions_table->total() }}</span>
-                    </span>
-                    <div>{!! $expense_transactions_table->appends(request()->except('page'))->links() !!}</div>
-                </x-slot:pager>
-            @endif
-        </x-k.data-view>
-
+        @include('vendor-views.transaction.partials._stubs')
     </div>
 @endsection
-
-@push('script')
-    <script src="{{dynamicAsset(path: 'public/assets/back-end/js/apexcharts-data-show.js')}}"></script>
-    <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/admin/expense-report.js') }}"></script>
-@endpush

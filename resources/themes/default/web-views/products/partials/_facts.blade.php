@@ -9,7 +9,7 @@
 <ul class="lk-facts">
     <li @class(['is-there' => $isThere, 'is-gone' => !$isThere])><x-lk.icon :name="$isThere ? 'check-circle' : 'clock'" />{{ translate($isThere ? 'available_now' : 'out_of_stock') }}</li>
     @if ($product->minimum_order_qty > 1)
-        <li><x-lk.icon name="layers" />{{ translate('minimum_order_quantity') }}: <bdi>{{ $product->minimum_order_qty }}</bdi></li>
+        <li><x-lk.icon name="layers" /><span>{{ translate('minimum_order_quantity') }}: <bdi>{{ $product->minimum_order_qty }}</bdi></span></li>
     @endif
     @if ($payment)
         <li><x-lk.icon :name="$onDelivery ? 'cash' : 'card'" />{{ translate($payment) }}</li>
@@ -24,6 +24,6 @@
         <li><x-lk.icon name="shield-check" />{{ $__authenticity }}</li>
     @endif
     @if ($__offEnds)
-        <li><x-lk.icon name="hourglass" />{{ translate('limited_time_discount_do_not_miss_it') }}</li>
+        <li><x-lk.icon name="hourglass" />{{ translate('discount_for_a_limited_time') }}</li>
     @endif
 </ul>

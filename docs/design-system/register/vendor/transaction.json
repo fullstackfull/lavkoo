@@ -9,8 +9,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the shop's own discounts cost it, torn off a roll of coupons as wide as each kind cost, the lines below"
     },
     "resources/views/vendor-views/transaction/expense_transaction_summary_report_pdf.blade.php": {
         "name": "Transaction: expense transaction summary report pdf",
@@ -28,8 +29,9 @@
         ],
         "tables": 1,
         "fields": 5,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What customers paid runs down step by step to what stays with the shop, one stair for each currency; every settled order opens to its own figures"
     },
     "resources/views/vendor-views/transaction/order_transaction_summary_report_pdf.blade.php": {
         "name": "Transaction: order transaction summary report pdf",

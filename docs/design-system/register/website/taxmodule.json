@@ -50,7 +50,7 @@
         "forms": [
             "admin.report.get-tax-report"
         ],
-        "fields": 7,
+        "fields": 6,
         "old look": 0,
         "state": "composed",
         "composed": "A receipt for each money the platform earned in: what it earned, the tax owed lit, and both told for commissions and deliveries; the questions stand beside them."
@@ -129,12 +129,12 @@
             "vatDetailsOffcanvas-{{ $orderTransaction['id'] }}"
         ],
         "forms": [
-            "to its own address",
             "vendor.report.get-vat-report"
         ],
         "tables": 1,
-        "fields": 3,
-        "old look": 23,
-        "state": "waits"
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Of a hundred stones the lit ones are tax, one field for each currency, and each order carries its own tax slip"
     }
 }

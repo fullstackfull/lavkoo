@@ -366,6 +366,10 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('order_Report') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-order-report" aria-label="{{ translate('pin') }}"></button></div>
             </a>
+            <a class="v2-nav-item {{ Request::is('vendor/analytics') ? 'v2-is-active' : '' }}" data-item="v-analytics" href="{{ route('vendor.analytics.index') }}">
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('my_analytics') }}</span></span>
+                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-analytics" aria-label="{{ translate('pin') }}"></button></div>
+            </a>
 
             @if ($v2Tax)
                 @foreach ($v2TaxReportRoutes as $v2TaxRoute)

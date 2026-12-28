@@ -21,14 +21,22 @@
                         </p>
                     @endif
                 </div>
+                {{-- They come to the door one behind the other, the most machine first: whoever stands before the post is not let through. --}}
                 <div class="k-porter__way" aria-hidden="true">
-                    <span class="k-porter__machine">{{ translate('a_machine') }}</span>
-                    <div class="k-porter__road">
-                        <i class="k-porter__kept"></i>
+                    <div class="k-porter__line">
+                        @foreach (range(0, 10) as $place)
+                            @php($human = $place / 10)
+                            <svg class="k-porter__one" viewBox="0 0 40 58" data-k-score="{{ $human }}" style="--k-human: {{ $place * 10 }}%">
+                                @if ($human < .5)<path class="is-line" d="M20 9V3" /><circle cx="20" cy="3" r="2.4" />@endif
+                                <rect x="7" y="9" width="26" height="25" rx="{{ 3 + 10 * $human }}" />
+                                <path d="M4 58v-8a{{ 4 + 8 * $human }} {{ 4 + 8 * $human }} 0 0 1 {{ 4 + 8 * $human }}-{{ 4 + 8 * $human }}h{{ 24 - 16 * $human }}a{{ 4 + 8 * $human }} {{ 4 + 8 * $human }} 0 0 1 {{ 4 + 8 * $human }} {{ 4 + 8 * $human }}v8z" transform="translate(0 {{ 4 * $human }})" />
+                                <g class="is-face"><rect x="13" y="18" width="4" height="4" rx="{{ 2 * $human }}" /><rect x="23" y="18" width="4" height="4" rx="{{ 2 * $human }}" /><path class="is-line" d="M15 27q5 {{ 5 * $human }} 10 0" /></g>
+                            </svg>
+                        @endforeach
                         <span class="k-porter__post"><b class="k-num" data-k-mirror="recaptcha_minimum_score"></b></span>
-                        <x-k.scene name="lock" :height="84" class="k-porter__lock" />
                     </div>
-                    <span class="k-porter__human">{{ translate('a_human') }}</span>
+                    <x-k.scene name="door" :height="150" class="k-porter__door" />
+                    <p class="k-porter__ends"><span>{{ translate('a_machine') }}</span><span>{{ translate('a_human') }}</span></p>
                 </div>
             </section>
 

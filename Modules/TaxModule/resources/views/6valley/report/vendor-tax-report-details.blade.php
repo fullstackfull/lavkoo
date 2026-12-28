@@ -49,7 +49,7 @@
                             @if($orderTransaction?->order?->tax_model == 'include')
                                 {{ translate('Tax_Included') }}
                             @else
-                                {{ translate($orderTransaction?->orderTaxes?->first()?->tax_type ?? 'Order_Wise') }}
+                                {{ translate($orderTransaction?->orderTaxes?->first()?->tax_type ?? 'order_wise') }}
                             @endif
                         </td>
                         <td class="k-table__num k-taxes__sum">

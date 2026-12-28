@@ -1,362 +1,126 @@
 {{--
-    Live traffic: who is on the shop in the last few minutes, and what they are hitting.
-
-    The heading says "live" and the arithmetic cannot: every figure here is an average over a
-    window of minutes. So the window is stated at the top, in the operator's own timezone, and each
-    card names the recorder it came from — the inline per-request log is current to the second, the
-    folded buckets are a minute or more behind, and during an incident that difference is the whole
-    story rather than a footnote.
+    Live: is the shop alive this minute? The minutes of the window beat as a heart does, high when many asked, with a mark under a minute in which
+    something broke. A line that lies flat because nobody writes it down is broken, not calm: no traffic and no measurement are different facts.
 --}}
-
 @php
-    $window = $panel['window'] ?? [];
-    $collection = $panel['collection'] ?? [];
-    $rate = $panel['rate'] ?? [];
-    $traffic = $panel['traffic'] ?? [];
-    $visitors = $panel['visitors'] ?? [];
-    $statuses = $panel['statuses'] ?? [];
-    $routes = $panel['routes'] ?? [];
+    use App\Services\Monitoring\InWords;
+    use App\Services\Monitoring\ReadingNames;
+    use App\Services\Monitoring\Support\Clock;
 
-    $measured = static fn (array $part): bool => ($part['state'] ?? null) === 'ok';
+    ['window' => $window, 'collection' => $collection, 'rate' => $rate, 'traffic' => $traffic, 'visitors' => $visitors, 'statuses' => $statuses, 'routes' => $routes] = $panel;
+    $isOk = fn (array $part): bool => ($part['state'] ?? null) === 'ok';
+    $count = $isOk($traffic) ? $traffic : ($isOk($rate) ? $rate : null);
+    $isQuiet = $count === null && ($traffic['state'] ?? null) === 'no_data';
+    $points = array_values($panel['timeline']['points'] ?? []);
+    $most = max(1, (int) collect($points)->max('hits'));
 
-    // A reading that was not taken renders as its state, never as a number. The dash below is only
-    // ever reached by a value the panel deliberately left null.
-    $ms = static fn ($value) => $value === null ? '—' : number_format((float) $value, 1) . ' ms';
-
-    $stateTitle = static fn (?string $state) => match ($state) {
-        'failed' => translate('this_could_not_be_read'),
-        'not_configured' => translate('this_is_not_being_recorded'),
-        'stale' => translate('collection_has_fallen_behind'),
-        default => translate('nothing_was_recorded_in_this_window'),
-    };
-
-    // The neutral ramp for splits that carry no verdict. Status classes take the state palette
-    // instead, which is why they are not run through this.
-    $tone = ['a', 'b', 'c', 'd', 'e'];
+    // One beat to a minute, each in a place 60 wide.
+    $wide = max(1, count($points)) * 60;
+    $beats = '';
+    foreach ($points as $place => $point) {
+        $height = ($point['hits'] ?? 0) ? 12 + ($point['hits'] / $most) * 62 : 0;
+        $from = $place * 60;
+        $beats .= $height ? sprintf('L%d 90 q5 -7 10 0 L%d 96 L%d %.1f L%d %.1f L%d 90 q6 -9 12 0', $from + 6, $from + 21, $from + 27, 90 - $height, $from + 34, 90 + $height * .28, $from + 39) : '';
+    }
+    $answers = ['2xx' => [translate('answered_well'), 'well'], '3xx' => [translate('sent_on_to_another_address'), 'calm'], '4xx' => [translate('turned_away'), 'warn'], '5xx' => [translate('the_shop_broke_off'), 'bad']];
 @endphp
 
-{{-- Said before any number: on a five-minute window a stopped flush and a quiet shop produce the
-     same empty payload, and only one of them is an incident. --}}
-@if (($collection['state'] ?? 'ok') !== 'ok')
-    <div class="mon-attention">
-        <div class="mon-attention__item mon-attention__item--{{ ($collection['state'] ?? '') === 'stale' ? 'warning' : 'critical' }}">
-            <x-k.icon name="alert" :size="16" />
-            <span class="mon-attention__body">
-                <strong>
-                    {{ ($collection['state'] ?? '') === 'stale'
-                        ? translate('the_folded_buckets_are_behind_the_live_window')
-                        : translate('requests_are_not_being_folded_into_buckets') }}
-                </strong>
-                <small>{{ $collection['note'] }}</small>
-                @if (!empty($collection['remedy']))
-                    <code>{{ $collection['remedy'] }}</code>
-                @endif
-            </span>
-        </div>
-    </div>
-@endif
-
-{{-- The live row. Each card carries the recorder it came from, because two of these numbers count
-     the same requests and can legitimately disagree. --}}
-<div class="k-stats mon-stats">
-    <x-k.stat :label="translate('requests_per_second')"
-              :value="$measured($traffic) ? $traffic['per_second'] : translate('no_data')"
-              icon="trend-up" :caption="translate('per_request_log')" />
-    <x-k.stat :label="translate('requests_per_minute')"
-              :value="$measured($traffic) ? $traffic['per_minute'] : translate('no_data')"
-              icon="trend-up" :caption="translate('per_request_log')" />
-    <x-k.stat :label="translate('active_visitors')"
-              :value="$measured($visitors) ? number_format($visitors['active']) : translate('no_data')"
-              icon="customers" :caption="translate('web_sessions_only')" />
-    <x-k.stat :label="translate('signed_in')"
-              :value="$measured($visitors) ? number_format($visitors['authenticated']) : translate('no_data')"
-              icon="customers" :caption="translate('sessions')" />
-    <x-k.stat :label="translate('guests')"
-              :value="$measured($visitors) ? number_format($visitors['guests']) : translate('no_data')"
-              icon="customers" :caption="translate('sessions')" />
-    <x-k.stat :label="translate('error_rate')"
-              :value="$measured($traffic) ? $traffic['error_rate'] . '%' : translate('no_data')"
-              icon="alert" :caption="translate('per_request_log')" />
-    <x-k.stat :label="translate('response_time') . ' p95'"
-              :value="$measured($rate) ? $ms($rate['p95']) : translate('no_data')"
-              icon="clock" :caption="translate('folded_buckets')" />
-</div>
-
-{{-- The window, stated once and plainly. Without it every figure above reads as "right now". --}}
-<p class="mon-note">
-    {{ $window['note'] ?? '' }}
-    {{ translate('window') }}: {{ $window['since'] ?? '' }} → {{ $window['until'] ?? '' }} ({{ $window['timezone'] ?? '' }})
-</p>
-
-@if (!$measured($traffic) || !$measured($rate))
-    {{-- Why a card above says "no data" rather than zero. No traffic and no measurement are
-         different facts, and only one of them has anything an operator can do about it. --}}
-    <div class="mon-note {{ (($traffic['state'] ?? '') === 'failed' || ($rate['state'] ?? '') === 'failed') ? 'mon-note--critical' : '' }}">
-        @foreach ([$traffic, $rate] as $part)
-            @if (!$measured($part) && !empty($part['note']))
-                <span class="k-truncate" style="display:block">{{ $part['source'] ?? '' }}: {{ $part['note'] }}</span>
-                @if (!empty($part['remedy']))
-                    <details class="mon-metric__remedy">
-                        <summary>{{ translate('how_to_enable_this') }}</summary>
-                        <code>{{ $part['remedy'] }}</code>
-                    </details>
-                @endif
-            @endif
+<section class="k-live k-pane k-night k-stage {{ $count === null ? 'is-unfelt' : '' }}" aria-labelledby="k-live-title">
+    <header>
+        <h2 id="k-live-title">
+            @if ($count !== null)<b class="k-num">{{ InWords::figure(value: $count['per_minute']) }}</b><span>{{ translate('requests_in_one_minute') }}</span>
+            @else<span>{{ $isQuiet ? translate('nobody_asked_the_shop_for_anything') : translate('the_pulse_cannot_be_felt') }}</span>@endif
+        </h2>
+        <p>{{ strtr(translate('everything_here_is_the_mean_of_the_last_:time'), [':time' => countOf(of: 'minute', count: (int) $window['minutes'])]) }}</p>
+    </header>
+    <div class="k-live__line" dir="ltr" aria-hidden="true">
+        <svg viewBox="0 0 {{ $wide }} 124" preserveAspectRatio="none"><path d="M0 90 {{ $beats }} L{{ $wide }} 90" vector-effect="non-scaling-stroke" /></svg>
+        @foreach ($points as $place => $point)
+            <span style="--k-at: {{ round(($place + .5) / count($points) * 100, 2) }}%" class="{{ ($point['errors'] ?? 0) ? 'is-broken' : '' }}" data-k-tip="{{ dateForItsReaders(date: Clock::display($point['t'] ?? null), format: 'H:i') }}  {{ InWords::figure(value: $point['hits'] ?? 0) }}"></span>
         @endforeach
+        @if ($count !== null)<i></i>@endif
     </div>
-@endif
-
-<x-k.card :title="translate('requests_per_minute')">
-    @if (!empty($panel['timeline']['points']))
-        {{-- Inline SVG rather than a charting library: the series is already aggregated
-             server-side, so there is nothing for a library to do that costs less than loading it.
-             The shape is the point — a five-minute average hides the minute the spike was in. --}}
-        <div class="mon-chart"
-             data-mon-chart='@json(['points' => $panel['timeline']['points'], 'resolution' => $panel['timeline']['resolution'] ?? null])'></div>
-        <p class="mon-note">
-            {{ translate('one_point_per_minute_from') }} <code>monitoring_request_buckets</code> —
-            {{ translate('the_newest_minute_is_usually_still_in_the_buffer') }}
-        </p>
-    @else
-        <x-k.empty icon="trend-up" :title="$stateTitle($panel['timeline']['state'] ?? null)"
-                   :text="$panel['timeline']['note'] ?? ''" />
-        @if (!empty($panel['timeline']['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $panel['timeline']['remedy'] }}</code>
-            </details>
-        @endif
+    <dl>
+        <div><dt>{{ translate('people_on_the_pages') }}</dt><dd>{{ $isOk($visitors) ? InWords::figure(value: $visitors['active']) : InWords::missing(state: $visitors['state'] ?? 'no_data') }}</dd>@if ($isOk($visitors))<small>{{ strtr(translate('signed_in_:known_and_guests_:guests'), [':known' => InWords::figure(value: $visitors['authenticated']), ':guests' => InWords::figure(value: $visitors['guests'])]) }}</small>@endif</div>
+        <div @if (($count['errors'] ?? 0) > 0) data-tone="bad" @endif><dt>{{ translate('the_shop_broke_off') }}</dt><dd>{{ $count !== null ? InWords::share(percent: $count['error_rate']) : InWords::missing(state: $traffic['state'] ?? 'no_data') }}</dd>@if ($count !== null)<small>{{ strtr(translate(':some_of_:all'), [':some' => InWords::figure(value: $count['errors']), ':all' => InWords::figure(value: $count['hits'])]) }}</small>@endif</div>
+        <div><dt>{{ translate('one_in_20_takes_longer_than') }}</dt><dd>{{ $isOk($rate) ? InWords::took(milliseconds: $rate['p95']) : InWords::missing(state: $rate['state'] ?? 'no_data') }}</dd></div>
+    </dl>
+    @if (!$isOk($collection))
+        <x-mon.server-says :note="$collection['note'] ?? null" :remedy="$collection['remedy'] ?? null" :source="$rate['source'] ?? null" />
     @endif
-</x-k.card>
+</section>
 
-{{-- What the shop is answering most in this window. --}}
-<x-k.card :title="translate('busiest_routes_in_this_window')">
-    @if ($measured($routes))
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('route') }}</th>
-                    <th>{{ translate('method') }}</th>
-                    <th>{{ translate('channel') }}</th>
-                    <th class="k-table__num">{{ translate('count') }}</th>
-                    <th class="k-table__num">{{ translate('per_minute') }}</th>
-                    <th class="k-table__num">{{ translate('avg') }}</th>
-                    <th class="k-table__num">p95</th>
-                    <th class="k-table__num">{{ translate('errors') }}</th>
-                    <th class="k-table__num">{{ translate('error_rate') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($routes['rows'] as $row)
-                    <tr>
-                        <td>
-                            <span class="k-truncate" style="display:block;max-inline-size:280px"
-                                  title="{{ $row['channel'] }} {{ $row['method'] }} {{ $row['route'] }}">{{ $row['route'] }}</span>
-                        </td>
-                        <td>{{ $row['method'] }}</td>
-                        <td>{{ translate($row['channel']) }}</td>
-                        <td class="k-table__num k-num">{{ number_format($row['hits']) }}</td>
-                        <td class="k-table__num k-num">{{ $row['per_minute'] }}</td>
-                        <td class="k-table__num k-num">{{ $ms($row['avg']) }}</td>
-                        <td class="k-table__num k-num">{{ $ms($row['p95']) }}</td>
-                        <td class="k-table__num k-num">{{ number_format($row['errors']) }}</td>
-                        <td class="k-table__num k-num">
-                            @if (($row['severity'] ?? 'ok') === 'ok')
-                                {{ $row['error_rate'] }}%
-                            @else
-                                <span class="mon-pill mon-pill--{{ $row['severity'] }}">{{ $row['error_rate'] }}%</span>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-    @else
-        <x-k.empty icon="reports" :title="$stateTitle($routes['state'] ?? null)" :text="$routes['note'] ?? ''" />
-        @if (!empty($routes['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $routes['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-</x-k.card>
-
-{{-- What the shop actually answered with. One bar that adds up to the window, so the proportion is
-     read rather than worked out from four numbers. --}}
-<x-k.card :title="translate('what_the_shop_answered_with')">
-    @if ($measured($statuses))
-        <div class="mon-split" role="img" aria-label="{{ translate('share_of_responses_by_status_class') }}">
+@if ($isOk($statuses))
+    <section aria-labelledby="k-live-answers">
+        <h2 class="k-title" id="k-live-answers">{{ translate('what_the_shop_answered') }}</h2>
+        <ul class="k-mr-bars">
             @foreach ($statuses['classes'] as $class)
-                @if ($class['share_pct'] > 0)
-                    <span class="mon-split__part mon-split__part--{{ $class['class'] }}"
-                          style="inline-size: {{ $class['share_pct'] }}%"
-                          title="{{ $class['class'] }}: {{ number_format($class['hits']) }} ({{ $class['share_pct'] }}%)"></span>
-                @endif
-            @endforeach
-        </div>
-
-        <ul class="mon-split__legend">
-            @foreach ($statuses['classes'] as $class)
-                <li class="mon-split__key">
-                    <span class="mon-split__swatch mon-split__part--{{ $class['class'] }}" aria-hidden="true"></span>
-                    <span>{{ $class['class'] }}</span>
-                    <span class="k-num">{{ number_format($class['hits']) }}<i>{{ $class['share_pct'] }}%</i></span>
-                </li>
+                @continue(!$class['hits'])
+                <li data-tone="{{ $answers[$class['class']][1] }}"><span>{{ $answers[$class['class']][0] }}</span><i style="--k-share: {{ $class['share_pct'] }}%" aria-hidden="true"></i><b>{{ InWords::share(percent: $class['share_pct']) }}</b></li>
             @endforeach
         </ul>
+    </section>
+@endif
 
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('status') }}</th>
-                    <th class="k-table__num">{{ translate('count') }}</th>
-                    <th class="k-table__num">{{ translate('share') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($statuses['top'] as $status)
-                    <tr>
-                        <td>
-                            {{-- The pill reads the same colour the panel gave its class in the bar above. --}}
-                            <span class="mon-pill mon-pill--{{ $status['severity'] }}">{{ $status['status'] }}</span>
-                        </td>
-                        <td class="k-table__num k-num">{{ number_format($status['hits']) }}</td>
-                        <td class="k-table__num k-num">{{ $status['share_pct'] }}%</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-        <p class="mon-note">
-            {{ translate('counted_from_the_per_request_log_which_records_every_response_as_it_is_sent_rather_than_a_minute_later') }}:
-            <code>telemetry_requests</code>
-        </p>
-    @else
-        <x-k.empty icon="alert" :title="$stateTitle($statuses['state'] ?? null)" :text="$statuses['note'] ?? ''" />
-        @if (!empty($statuses['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $statuses['remedy'] }}</code>
-            </details>
+@if ($isOk($routes) && !empty($routes['rows']))
+    <section aria-labelledby="k-live-asked">
+        <h2 class="k-title" id="k-live-asked">{{ translate('what_people_ask_for_right_now') }}</h2>
+        <x-mon.table :columns="[translate('address'), translate('was_asked_for'), translate('requests_in_one_minute'), translate('usually_takes'), translate('one_in_20_takes_longer_than'), translate('that_failed')]"
+                     :rows="array_map(fn (array $row) => [
+                         ['text' => $row['route'], 'href' => str_starts_with($row['route'], '__') ? null : route('admin.developer.lookup', ['path' => $row['route'], 'method' => $row['method']]), 'small' => $row['method'] . ' ' . ReadingNames::channel(channel: $row['channel'])],
+                         ['text' => InWords::figure(value: $row['hits']), 'share' => $row['hits'] / max(1, max(array_column($routes['rows'], 'hits'))) * 100],
+                         InWords::figure(value: $row['per_minute']),
+                         InWords::took(milliseconds: $row['avg']),
+                         InWords::took(milliseconds: $row['p95']),
+                         ['text' => InWords::figure(value: $row['errors']), 'small' => $row['errors'] ? InWords::share(percent: $row['error_rate']) : null, 'tone' => ($row['severity'] ?? 'ok') === 'ok' ? null : 'bad'],
+                     ], $routes['rows'])" />
+    </section>
+@endif
+
+@php
+    $senders = array_filter(['platforms' => translate('with_what_people_come'), 'devices' => translate('on_which_device_the_visit_began')], fn (string $part) => $isOk($panel[$part] ?? []), ARRAY_FILTER_USE_KEY);
+@endphp
+@if ($senders || $isOk($visitors))
+    <div class="k-live__who">
+        @foreach ($senders as $part => $title)
+            <section>
+                <h2 class="k-title">{{ $title }}</h2>
+                <ul class="k-mr-bars">
+                    @foreach ($panel[$part]['rows'] as $row)
+                        <li><span>{{ ReadingNames::sender(name: $row['label']) }}@isset($row['avg_ms']) <small>{{ InWords::took(milliseconds: $row['avg_ms']) }}</small>@endisset</span><i style="--k-share: {{ $row['share_pct'] }}%" aria-hidden="true"></i><b>{{ InWords::share(percent: $row['share_pct']) }}</b></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endforeach
+        @if ($isOk($visitors) && $visitors['sessions'] > 0)
+            <section>
+                <h2 class="k-title">{{ translate('who_is_on_the_pages') }}</h2>
+                <ul class="k-mr-bars">
+                    @foreach ($visitors['by_type'] as $type)
+                        <li><span>{{ ReadingNames::sender(name: $type['type']) }}</span><i style="--k-share: {{ round($type['sessions'] / $visitors['sessions'] * 100, 1) }}%" aria-hidden="true"></i><b class="k-num">{{ InWords::figure(value: $type['visitors']) }}</b></li>
+                    @endforeach
+                </ul>
+                <p class="k-mr-lead">{{ translate('the_apps_are_not_counted_here_only_pages_of_the_website') }}</p>
+            </section>
         @endif
-    @endif
-</x-k.card>
-
-{{-- Who the traffic is: the client it declared, and the device the browser session was opened on.
-     Neither carries a verdict, so neither is coloured like one. --}}
-@foreach ([
-    ['key' => 'platforms', 'title' => 'traffic_by_platform', 'unit' => 'requests', 'why' => 'a_request_is_filed_under_the_platform_its_header_declares_or_the_one_its_user_agent_implies'],
-    ['key' => 'devices', 'title' => 'traffic_by_device', 'unit' => 'sessions', 'why' => 'classified_from_the_user_agent_at_the_moment_the_session_opened_so_bot_is_a_pattern_match_rather_than_a_verified_identity'],
-] as $split)
-    @php($part = $panel[$split['key']] ?? [])
-    <x-k.card :title="translate($split['title'])">
-        <p class="mon-note" style="margin-block-start:0">{{ translate($split['why']) }}</p>
-
-        @if ($measured($part))
-            <div class="mon-split" role="img" aria-label="{{ translate($split['title']) }}">
-                @foreach ($part['rows'] as $row)
-                    @if ($row['share_pct'] > 0)
-                        <span class="mon-split__part mon-split__part--{{ $tone[$loop->index % count($tone)] }}"
-                              style="inline-size: {{ $row['share_pct'] }}%"
-                              title="{{ $row['label'] }}: {{ number_format($row['hits']) }} ({{ $row['share_pct'] }}%)"></span>
-                    @endif
-                @endforeach
-            </div>
-
-            <ul class="mon-split__legend">
-                @foreach ($part['rows'] as $row)
-                    <li class="mon-split__key">
-                        <span class="mon-split__swatch mon-split__part--{{ $tone[$loop->index % count($tone)] }}" aria-hidden="true"></span>
-                        <span>
-                            {{ translate($row['label']) }}
-                            @isset($row['avg_ms'])
-                                <i>{{ $ms($row['avg_ms']) }}</i>
-                            @endisset
-                        </span>
-                        <span class="k-num">{{ number_format($row['hits']) }}<i>{{ $row['share_pct'] }}%</i></span>
-                    </li>
-                @endforeach
-            </ul>
-            <p class="mon-note">
-                {{ translate($split['unit']) }}: {{ number_format($part['total']) }} —
-                <code>{{ $part['source'] }}</code>
-            </p>
-        @else
-            <x-k.empty icon="reports" :title="$stateTitle($part['state'] ?? null)" :text="$part['note'] ?? ''" />
-            @if (!empty($part['remedy']))
-                <details class="mon-metric__remedy">
-                    <summary>{{ translate('how_to_enable_this') }}</summary>
-                    <code>{{ $part['remedy'] }}</code>
-                </details>
-            @endif
-        @endif
-    </x-k.card>
-@endforeach
-
-{{-- Who is on the site, broken down by whether the shop knows their name. --}}
-<x-k.card :title="translate('visitors_in_this_window')">
-    @if ($measured($visitors) && $visitors['sessions'] > 0)
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ translate('visitor_type') }}</th>
-                    <th class="k-table__num">{{ translate('sessions') }}</th>
-                    <th class="k-table__num">{{ translate('visitors') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($visitors['by_type'] as $type)
-                    <tr>
-                        <td>{{ translate($type['type']) }}</td>
-                        <td class="k-table__num k-num">{{ number_format($type['sessions']) }}</td>
-                        <td class="k-table__num k-num">{{ number_format($type['visitors']) }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-        <p class="mon-note">
-            {{ translate('a_session_advances_only_on_a_real_page_view_on_the_storefront_so_app_and_api_users_are_not_counted_here') }}
-            — {{ translate('last_activity') }}: {{ $visitors['last_activity_at'] ?? '' }} ({{ $window['timezone'] ?? '' }})
-        </p>
-    @else
-        <x-k.empty icon="customers" :title="$stateTitle($visitors['state'] ?? null)"
-                   :text="$visitors['note'] ?? translate('nobody_loaded_a_page_in_this_window')" />
-        @if (!empty($visitors['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $visitors['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-</x-k.card>
-
-{{-- The two things this deployment cannot tell you about a visitor. Rendered as readings rather
-     than left off the page: a missing row reads as "nobody is abroad", which is a claim, and the
-     honest answer is that nothing was ever recorded to answer it with. --}}
-<x-k.card :title="translate('what_this_section_cannot_tell_you')">
-    <div class="mon-grid">
-        @include('admin-views.monitoring.partials._metric', [
-            'metric' => $panel['country'],
-            'label' => translate('visitor_country'),
-            'hint' => translate('where_this_number_came_from'),
-        ])
-        @include('admin-views.monitoring.partials._metric', [
-            'metric' => $panel['browsers'],
-            'label' => translate('browser'),
-            'hint' => translate('where_this_number_came_from'),
-        ])
     </div>
-</x-k.card>
+@endif
 
-<p class="mon-note">
-    {{ translate('this_page_reads_two_recorders_of_the_same_traffic') }}.
-    <code>telemetry_requests</code> — {{ translate('written_as_each_response_is_sent') }}.
-    <code>monitoring_request_buckets</code> — {{ translate('folded_per_minute_by_the_scheduled_flush') }}.
-    {{ translate('the_two_totals_can_differ_and_the_gap_between_them_is_itself_a_reading') }}
-</p>
+<div class="k-mr-folds">
+    @if ($isOk($statuses))
+        <x-mon.fold :title="translate('every_answer_by_its_number')" :said="count($statuses['top'])">
+            <x-mon.table :columns="[translate('answer'), translate('how_often'), translate('share')]" :rows="array_map(fn (array $status) => [['text' => $status['status'], 'small' => $answers[$status['class']][0] ?? null], InWords::figure(value: $status['hits']), ['text' => InWords::share(percent: $status['share_pct']), 'share' => $status['share_pct']]], $statuses['top'])" />
+        </x-mon.fold>
+    @endif
+    @php
+        $unread = array_filter([
+            [translate('requests_in_one_minute'), $traffic], [translate('people_on_the_pages'), $visitors], [translate('what_people_ask_for_right_now'), $routes], [translate('with_what_people_come'), $panel['platforms']],
+            [translate('on_which_device_the_visit_began'), $panel['devices']], [translate('from_which_country_people_come'), (array) $panel['country']], [translate('with_which_browser_people_come'), (array) $panel['browsers']],
+        ], fn (array $row) => ($row[1]['state'] ?? 'ok') !== 'ok');
+    @endphp
+    @if ($unread)
+        <x-mon.fold :title="translate('what_is_not_measured_here')" :said="count($unread)" :open="$count === null">
+            <div class="k-live__unread">@foreach ($unread as [$name, $part])<x-mon.missing :state="$part['state']" :title="$name" :note="$part['note'] ?? null" :remedy="$part['remedy'] ?? null" :source="$part['source'] ?? null" />@endforeach</div>
+        </x-mon.fold>
+    @endif
+</div>

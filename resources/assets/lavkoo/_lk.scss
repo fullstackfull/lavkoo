@@ -51,7 +51,7 @@ body.lk .lk-btn.is-done::after { content: ""; width: 1.2em; height: 1.2em; backg
 // ---- what one fills in ------------------------------------------------------------------------------------------------------------------------------------------
 body.lk .lk-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; margin: 0;
   &__label { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--lk-text); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 700; } &__need { color: var(--lk-error); } &__free { color: var(--lk-muted-text); font-weight: 400; font-size: .93em; }
-  &__box { position: relative; display: flex; align-items: center; > .lk-icon { position: absolute; inset-inline-start: 16px; width: 20px; height: 20px; color: var(--lk-muted-text); pointer-events: none; } > .lk-icon ~ :is(input, select) { padding-inline-start: 46px; } > button { position: absolute; inset-inline-end: 4px; } }
+  &__box { position: relative; display: flex; align-items: center; > .lk-icon { position: absolute; inset-inline-start: 16px; width: 20px; height: 20px; color: var(--lk-muted-text); pointer-events: none; }  > button { position: absolute; inset-inline-end: 4px; } }
   &__hint { color: var(--lk-muted-text); font-size: calc(13px * var(--lk-scale, 1)); line-height: 1.6; }
   &__wrong { display: flex; gap: 6px; color: var(--lk-error); font-size: calc(13px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.6; }
 }
@@ -63,6 +63,8 @@ body.lk .lk-field :is(input:not([type="checkbox"], [type="radio"], [type="file"]
   &:disabled, &[readonly] { background: var(--lk-fill); color: var(--lk-muted-text); }
   &:is([aria-invalid="true"], .is-invalid, .error) { border-color: var(--lk-back); }
 }
+body.lk .lk-field .lk-field__box > .lk-icon ~ :is(input, select) { padding-inline-start: 46px; }
+html[dir="rtl"] body.lk .lk-field .lk-field__box > .lk-icon ~ input[dir="ltr"] { padding-inline: 16px 46px; text-align: right; }
 body.lk .lk-field textarea { min-height: 116px; resize: vertical; }
 body.lk .lk-field select { padding-inline-end: 44px; }
 body.lk .lk-select { position: relative; display: block; width: 100%; &::after { content: ""; position: absolute; top: 50%; inset-inline-end: 18px; width: 9px; height: 9px; margin-top: -7px; border: solid var(--lk-muted-text); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); pointer-events: none; }
@@ -123,7 +125,7 @@ body.lk .lk-trail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 
 body.lk .lk-window { --from: translateY(26px) scale(.985); position: fixed; inset: 0; margin: auto; width: min(var(--lk-window, 520px), calc(100vw - 32px)); max-width: none; height: fit-content; max-height: min(88dvh, 860px); padding: 0; border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: var(--lk-r-glass); background: var(--lk-pane-over); color: var(--lk-text); box-shadow: 0 40px 90px -30px rgb(3 17 11 / .6); overflow: hidden;
   &[open] { display: flex; flex-direction: column; } &::backdrop { background: rgb(3 17 11 / .52); }
   &__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 8px; } &__title { margin: 0; font-size: calc(21px * var(--lk-scale, 1)); } &__text { margin: 4px 0 0; color: var(--lk-muted-text); }
-  &__shut { @include round-glass(44px); margin: -6px; @include press; } &__body { flex: 1 1 auto; min-height: 0; padding: 12px 24px 24px; overflow-y: auto; overscroll-behavior: contain; } &__foot { display: flex; gap: 10px; padding: 14px 24px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--lk-hair); > * { flex: 1 1 0; } }
+  &__shut { @include round-glass(44px); margin: -6px; @include press; } &__body { flex: 1 1 auto; min-height: 0; padding: 12px 24px 24px; overflow-y: auto; overscroll-behavior: contain; } &__foot { display: flex; gap: 10px; padding: 14px 24px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--lk-hair); > * { flex: 1 1 0; } > .is-text { flex: 0 0 auto; white-space: nowrap; } }
   &.is-drawer { --from: translateX(calc(40px * var(--lk-dir, 1))); inset: 12px 12px 12px auto; inset-inline: auto 12px; margin: 0; height: calc(100dvh - 24px); max-height: none; width: min(var(--lk-window, 440px), calc(100vw - 24px)); }
   &.is-near { --from: translateY(-8px); top: var(--lk-y, 90px); left: var(--lk-x, 50%); right: auto; bottom: auto; margin: 0; width: min(var(--lk-window, 380px), calc(100vw - 32px)); max-height: calc(100dvh - var(--lk-y, 90px) - 20px); &::backdrop { background: rgb(3 17 11 / .18); } }
   &:not(.is-near) .lk-window__grip { display: none; }

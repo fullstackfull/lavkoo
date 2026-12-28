@@ -152,7 +152,7 @@ class ProductGalleryCountryTest extends TestCase
     {
         return [
             'the admin copy form' => ['admin-views/product/making/_price-and-stock.blade.php'],
-            'the seller copy form' => ['vendor-views/product/update/_general-setup.blade.php'],
+            'the seller copy form' => ['vendor-views/product/making/_details.blade.php'],
         ];
     }
 

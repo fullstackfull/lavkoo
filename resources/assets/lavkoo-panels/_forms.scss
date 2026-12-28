@@ -32,14 +32,15 @@ body.v2-active :is(input, textarea)[class]::placeholder { color: var(--p-muted);
 body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) {
   -webkit-appearance: none;
   appearance: none;
-  padding-inline-end: 40px;
+  padding-inline-end: 40px !important;
   background-image: var(--p-chevron);
-  background-size: 12px;
   background-repeat: no-repeat;
-  background-position: calc(100% - 15px) 50%;
+  // the old sheet of a shop's panel says both for every list of answers, with !important
+  background-size: 12px !important;
+  background-position: calc(100% - 15px) 50% !important;
   option { background: var(--p-pane-over); color: var(--p-text); }
 }
-[dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple], [dir="ltr"]) { background-position: 15px 50%; }
+[dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple], [dir="ltr"]) { background-position: 15px 50% !important; }
 // the old frame round a choice drew an arrow of its own beside the field: the field has one
 body.v2-active .select-wrapper { &::after { content: none; } > .form-select { margin-inline-end: 0; } }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0; padding-inline-end: 22px; line-height: 26px; color: var(--p-text); }
@@ -133,6 +134,9 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 // One answer out of a few, each with its picture and what it means. The whole plate is pressed.
 .k-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-choice, 210px)), 1fr)); gap: 10px; }
 .k-choice { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px 12px; min-width: 0; padding: 14px 16px; border-radius: 18px; background: var(--p-fill); color: var(--p-text-2); cursor: pointer; transition: background-color var(--p-fast), box-shadow var(--p-base); }
+// the older library of the shop's panel hangs the mark outside of its tile
+.k-choice > .form-check-input { margin: .2em 0 0; }
+.k-choice:where(:not(.k-choice--pictured)) > .form-check-input { position: relative; }
 .k-choice:hover { background: var(--p-fill-2); }
 .k-choice:has(> :is(input, .form-check) input:checked), .k-choice:has(> input:checked) { background: var(--p-lit); box-shadow: inset 0 0 0 2px var(--p-lamp-flat), 0 16px 32px -24px var(--p-lamp-flat); color: var(--p-text); }
 .k-choice:has(input:focus-visible) { outline: 2px solid var(--p-focus); outline-offset: 2px; }
@@ -215,7 +219,7 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-asks__part { min-width: 0; margin: 0; padding: 18px 0; border: 0; + .k-asks__part { border-top: 1px solid var(--p-line); } &:first-of-type { padding-top: 4px; } > legend { float: inline-start; width: 100%; margin: 0 0 10px; padding: 0; font-size: 15px; font-weight: 700; line-height: 1.5; color: var(--p-text); } > legend + * { clear: both; } }
 .k-answers { display: flex; flex-wrap: wrap; gap: 8px; + div:last-child { margin-top: 10px; } }
 .k-answer { position: relative; display: inline-flex; margin: 0; cursor: pointer; > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } > span { display: inline-flex; align-items: center; min-height: 38px; padding: 4px 16px; border-radius: 19px; background: var(--p-fill); color: var(--p-text-2); font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; transition: background-color var(--p-fast), color var(--p-fast); } &:hover > span { background: var(--p-fill-2); } > input:checked + span { background: var(--p-text); color: var(--p-canvas); } > input:focus-visible + span { outline: 2px solid var(--p-focus); outline-offset: 2px; } }
-.k-asks .k-tree__row { min-height: 44px; > input { appearance: none; flex: none; position: relative; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--p-shade-lo); border-radius: 7px; background: none; cursor: pointer; &::after { content: ""; position: absolute; left: 3.5px; top: 3.5px; width: 10px; height: 6px; border: solid var(--p-canvas); border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; } &:checked { background: var(--p-text); border-color: var(--p-text); &::after { opacity: 1; } } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; } } > label { flex: 1; margin: 0; cursor: pointer; } > .arrow-icon { flex: none; display: grid; transition: transform var(--p-base) var(--p-ease); } }
+.k-asks .k-tree__row { min-height: 44px; > input { appearance: none; flex: none; position: relative; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--p-muted); border-radius: 7px; background: none; cursor: pointer; &::after { content: ""; position: absolute; left: 3.5px; top: 3.5px; width: 10px; height: 6px; border: solid var(--p-canvas); border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; } &:checked { background: var(--p-text); border-color: var(--p-text); &::after { opacity: 1; } } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; } } > label { flex: 1; margin: 0; cursor: pointer; } > .arrow-icon { flex: none; display: grid; transition: transform var(--p-base) var(--p-ease); } }
 [dir="rtl"] .k-asks .category-header.active .arrow-icon { transform: rotate(-90deg); }
 .k-asks .k-tree ul { padding-top: 0; li { margin-bottom: 0; } }
 .k-asks__foot { display: flex; gap: 10px; border-top: 1px solid var(--p-line); .k-btn { flex: 1; justify-content: center; min-height: 46px; border-radius: 23px; } }

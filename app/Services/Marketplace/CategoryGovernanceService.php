@@ -62,6 +62,16 @@ class CategoryGovernanceService
         return (bool) CategoryGovernance::where('category_id', $categoryId)->value('requires_moderation');
     }
 
+    /** @return list<int> the categories in which every product is looked at before it can be bought */
+    public function moderatedCategories(): array
+    {
+        if (!Schema::hasTable('category_governance')) {
+            return [];
+        }
+
+        return CategoryGovernance::where('requires_moderation', true)->pluck('category_id')->map(intval(...))->all();
+    }
+
     /** Attribute keys a product in this category must fill. Empty when none are configured. */
     public function requiredAttributes(int|string|null $categoryId): array
     {

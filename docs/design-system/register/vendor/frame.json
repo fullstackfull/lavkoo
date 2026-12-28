@@ -31,7 +31,7 @@
         "name": "Side bar",
         "kind": "frame",
         "fields": 1,
-        "old look": 91,
+        "old look": 92,
         "state": "waits"
     },
     "resources/views/layouts/vendor/partials/offcanvas/_add-new-product.blade.php": {
@@ -40,7 +40,7 @@
         "windows": [
             "offcanvasSetupGuide"
         ],
-        "old look": 6,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/layouts/vendor/partials/offcanvas/_shop-info-other-setup.blade.php": {
@@ -49,7 +49,7 @@
         "windows": [
             "offcanvasSetupGuide"
         ],
-        "old look": 10,
+        "old look": 0,
         "state": "waits"
     }
 }

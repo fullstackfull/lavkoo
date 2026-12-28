@@ -62,6 +62,8 @@
         const show = (field) => {
             const pane = field.closest('.tab-pane:not(.active)');
             if (pane) page.querySelector(`[href="#${pane.id}"]`)?.click();
+            const folded = field.closest('.form-system-language-form.d-none'); // the tabs of a shop's own bench
+            if (folded) document.getElementById([...folded.classList].find((name) => /^(?!form-).+-form$/.test(name)).replace(/form$/, 'link'))?.click();
             const fold = field.closest('details:not([open])');
             if (fold) fold.open = true;
         };
@@ -178,7 +180,7 @@
             askThePrice();
             const isThing = valueOf('product_type', room) !== 'digital';
 
-            const chosen = isThing && document.getElementById('product-color-switcher').checked ? [...document.getElementById('colors-selector-input').selectedOptions] : [];
+            const chosen = isThing && document.getElementById('product-color-switcher').checked ? [...document.querySelector('[name="colors[]"]').selectedOptions] : [];
             colours.replaceChildren(...chosen.slice(0, 7).map((option) => { const dot = create('i'); dot.style.setProperty('--k-colour', option.value); return dot; }), ...(chosen.length > 7 ? [create('b', '', `+${chosen.length - 7}`)] : []));
             const kinds = [...form.querySelectorAll(isThing ? '[name^="choice_options_"]' : '[name^="extensions_options_"]')].flatMap((field) => field.value.split(',')).map((value) => value.trim()).filter(Boolean);
             sizes.replaceChildren(...kinds.slice(0, 6).map((value) => create('i', '', value)));
@@ -258,7 +260,7 @@
 
     // ---- the kinds of a product, a line to each
     onStart('[data-k-matrix]', (matrix) => {
-        const colours = new Map([...(document.getElementById('colors-selector-input')?.options ?? [])].map((option) => [option.textContent.trim().replace(/\s+/g, ''), option.value]));
+        const colours = new Map([...(document.querySelector('[name="colors[]"]')?.options ?? [])].map((option) => [option.textContent.trim().replace(/\s+/g, ''), option.value]));
         const said = new Map([...document.querySelectorAll('[name^="choice_options_"]')].flatMap((field) => field.value.split(',')).map((value) => [value.trim().replace(/\s+/g, ''), value.trim()]));
         matrix.querySelectorAll('[data-k-kind]').forEach((name) => {
             // The code of a kind is written without its spaces; it is said as the form says it.
@@ -268,7 +270,7 @@
             if (colour) {
                 const dot = create('i');
                 dot.style.setProperty('--k-colour', colour);
-                parts[0] = [...document.getElementById('colors-selector-input').options].find((option) => option.value === colour).textContent.trim();
+                parts[0] = [...document.querySelector('[name="colors[]"]').options].find((option) => option.value === colour).textContent.trim();
                 name.replaceChildren(dot);
             } else name.replaceChildren();
             const words = create('bdi', '', parts.join(isRtl() ? '، ' : ', '));

@@ -1,150 +1,63 @@
 @extends('layouts.front-end.app')
 
-@section('title', translate('order_Details'))
+@section('title', translate('reviews') . ' #' . $order->id)
 
 @section('content')
     <x-lk.area name="orders" />
-
-    <div class="container pb-5 mb-2 mb-md-4 mt-3 rtl __inline-47 text-start">
-        <div class="row g-3">
+    <div class="container py-2 py-md-4 lk-orders-page">
+        <div class="row">
             @include('web-views.partials._profile-aside')
             <section class="col-lg-9">
-
                 @include('web-views.users-profile.account-details.partial')
-
-                <div class="bg-sm-white mt-3">
-                    <div class="p-sm-3 d-flex flex-column gap-3 pb-md-5">
-                        @php($review_count = 0)
-                        @foreach ($order->details as $order_details)
-                            @isset($order_details->reviewData)
-                                @php($review_count++)
-                                <div class="border rounded bg-white p-3">
-                                    <div class="media gap-3">
-                                        <div class="position-relative">
-                                            <img class="d-block review-item-img get-view-by-onclick border rounded"
-                                                 data-link="{{ $order_details?->product?->slug ? route('product', $order_details?->product?->slug) : 'javascript:' }}"
-                                                 src="{{ getStorageImages(path:$order_details?->productAllStatus?->thumbnail_full_url, type: 'product') }}"
-                                                 alt="{{ translate('product') }}" width="100">
-
-                                            @if($order_details?->product?->discount > 0)
-                                                <span class="price-discount badge badge-primary position-absolute top-1 left-1">
-                                                    @if ($order_details?->product?->discount_type == 'percent')
-                                                        {{round($order_details?->product->discount)}}%
-                                                    @elseif($order_details?->product?->discount_type =='flat')
-                                                        {{ webCurrencyConverter(amount: $order_details?->product?->discount) }}
-                                                    @endif
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <div class="media-body">
-                                            <div>
-                                                <a href="{{ $order_details?->product?->slug ? route('product', $order_details?->product?->slug) : 'javascript:' }}">
-                                                    <h6 class="mb-1 review-item-title text-capitalize">
-                                                        {{ $order_details?->product?->name ? Str::limit($order_details?->product?->name, 40) : translate('Product_not_found') }}
-                                                    </h6>
-                                                </a>
-                                            </div>
-                                            @if($order_details->variant)
-                                                <div>
-                                                    <small class="text-muted">
-                                                        {{translate('variant')}} : {{$order_details->variant}}
-                                                    </small>
-                                                </div>
-                                            @endif
-
-                                            <div class="d-flex justify-content-end justify-content-sm-start mt-2">
-                                                <button type="button" class="btn btn-sm rounded btn-warning"
-                                                        data-toggle="modal"
-                                                        data-target="#submitReviewModal{{$order_details->id}}">
-                                                    <i class="tio-star-half"></i>
-                                                    {{translate('update_review')}}
+                @php($review_count = 0)
+                @foreach ($order->details as $order_details)
+                    @isset($order_details->reviewData)
+                        @php($review_count++)
+                        <article class="lk-pane lk-mine">
+                            <div class="lk-mine__what">
+                                @include('web-views.users-profile.orders._piece', ['detail' => $order_details])
+                                <x-lk.button small icon="edit" data-toggle="modal" data-target="#submitReviewModal{{$order_details->id}}">{{translate('update_review')}}</x-lk.button>
+                            </div>
+                            <div class="lk-mine__head">
+                                <h2 class="lk-unseen">{{translate('my_review')}}</h2>
+                                <x-lk.stars :value="number_format((float) $order_details->reviewData->rating, 1)" />
+                                @php($written = $order_details->reviewData->created_at ?? $order_details->reviewData->updated_at)
+                                @if ($written)<time datetime="{{ $written }}">{{ dateForItsReaders(date: $written, format: 'j F Y') }}</time>@endif
+                            </div>
+                            @if ($order_details->reviewData?->comment)<blockquote dir="auto">{{ $order_details->reviewData?->comment ?? ''}}</blockquote>@endif
+                            @if ($order_details->reviewData && isset($order_details->reviewData->attachment) && $order_details->reviewData->attachment != [])
+                                <div class="lk-return__shown">
+                                    @foreach ($order_details->reviewData->attachment_full_url as $key => $photo)
+                                        <a data-lightbox="mygallery" href="{{ getStorageImages(path: $photo, type: 'product') }}" aria-label="{{ translate('photo') }} {{ $loop->iteration }}">
+                                            <img src="{{ getStorageImages(path: $photo, type: 'product') }}" alt="" width="84" height="100" loading="lazy">
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @endif
+                            @if($order_details->reviewData && $order_details->reviewData->reply)
+                                <div class="lk-mine__reply">
+                                    <p><b>{{ translate('Reply_by_Seller') }}</b> @isset($order_details->reviewData->reply->created_at)<time datetime="{{ $order_details->reviewData->reply->created_at }}">{{ dateForItsReaders(date: $order_details->reviewData->reply->created_at, format: 'j F Y') }}</time>@endisset</p>
+                                    <p dir="auto">{{ trim(html_entity_decode(strip_tags((string) $order_details->reviewData->reply->reply_text))) }}</p>
+                                    @if (isset($order_details->reviewData->reply->attachment) && !empty(json_decode($order_details->reviewData->reply->attachment)))
+                                        <div class="lk-return__shown">
+                                            @foreach ($order_details->reviewData->reply->attachment_full_url as $key => $photo)
+                                                <button type="button" class="show-instant-image" data-link="{{ getStorageImages(path: $photo, type: 'product')}}" aria-label="{{ translate('photo') }} {{ $loop->iteration }}">
+                                                    <img src="{{ getStorageImages(path: $photo, type: 'product') }}" alt="" width="84" height="100" loading="lazy">
                                                 </button>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    @include('layouts.front-end.partials.modal._review',['id'=>$order_details->id,'order_details'=>$order_details])
-
-                                    <div class="mt-4">
-                                        <div class="d-flex justify-content-between gap-2 mb-3">
-                                            <h6 class="d-flex gap-2 mb-0 review-item-title text-capitalize">
-                                                    <span>
-                                                        <i class="tio-star-half text-warning"></i>
-                                                    </span>
-                                                {{translate('my_review')}}
-                                            </h6>
-                                            <div  class="text-muted fs-12">{{ $order_details->reviewData->created_at ? $order_details->reviewData->created_at->format("d M Y h:i:s A") : ($order_details->reviewData->updated_at->format("d M Y h:i:s A")) }}</div>
-                                        </div>
-                                        <p class="fs-12">{{ $order_details->reviewData?->comment ?? ''}}</p>
-                                        @if ($order_details->reviewData && isset($order_details->reviewData->attachment) && $order_details->reviewData->attachment != [])
-                                            @if(($order_details->reviewData->attachment) != [])
-                                                <div class="mt-3">
-                                                    <div class="d-flex gap-2 flex-wrap">
-                                                        @foreach ($order_details->reviewData->attachment_full_url as $key => $photo)
-                                                            <a data-lightbox="mygallery" class="aspect-1"
-                                                               href="{{ getStorageImages(path: $photo, type: 'product') }}">
-                                                                <img class="border rounded border-primary-light object-cover aspect-1"
-                                                                     src="{{ getStorageImages(path: $photo, type: 'product') }}"
-                                                                     alt="{{ translate('product') }}" width="50">
-                                                            </a>
-                                                        @endforeach
-                                                    </div>
-                                                </div>
-                                            @endif
-                                        @endif
-                                    </div>
-
-                                    @if($order_details->reviewData && $order_details->reviewData->reply)
-                                        <div class="pl-md-4 mt-3">
-                                            <div class="review-reply rounded bg-E9F3FF80 p-3 ml-md-4 before-border-left">
-                                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <img src="{{theme_asset('public/assets/front-end/img/seller-reply-icon.png')}}" alt="">
-                                                        <h6 class="font-bold fs-14 m-0">
-                                                            {{ translate('Reply_by_Seller') }}
-                                                        </h6>
-                                                    </div>
-                                                    <span class="opacity-50 fs-12">
-                                                        <bdi dir="ltr">{{ isset($order_details->reviewData->reply->created_at) ? $order_details->reviewData->reply->created_at->format('M-d-Y') : '' }}</bdi>
-                                                    </span>
-                                                </div>
-                                                <p class="fs-14">
-                                                    {!! $order_details->reviewData->reply->reply_text !!}
-                                                </p>
-
-                                                <div class="d-flex flex-wrap gap-2 mt-3">
-                                                    @if (isset($order_details->reviewData->reply->attachment) && !empty(json_decode($order_details->reviewData->reply->attachment)))
-                                                        @foreach ($productReview->reply->attachment_full_url as $key => $photo)
-                                                            <img data-link="{{ getStorageImages(path: $photo, type: 'product')}}"
-                                                                 class="cz-image-zoom __img-70 rounded border show-instant-image"
-                                                                 src="{{ getStorageImages(path: $photo, type: 'product') }}"
-                                                                 alt="{{ translate('product') }}">
-                                                        @endforeach
-                                                    @endif
-                                                </div>
-                                            </div>
+                                            @endforeach
                                         </div>
                                     @endif
-
                                 </div>
-                            @endisset
-                        @endforeach
-                        @if ($review_count == 0)
-                            <div class="text-center pt-5 text-capitalize">
-                                <img class="mb-3" src="{{dynamicAsset(path: 'public/assets/front-end/img/icons/empty-review.svg')}}"
-                                     alt="">
-                                <p class="opacity-60 mt-3 text-capitalize">{{translate('no_review_found')}}!</p>
-                            </div>
-                        @endif
-                    </div>
-                </div>
+                            @endif
+                        </article>
+                    @endisset
+                @endforeach
+                @if ($review_count == 0)
+                    <x-lk.empty scene="star" :title="translate('you_have_not_said_anything_of_this_order_yet')" :text="$order->order_status === 'delivered' ? translate('say_how_it_was_beside_each_piece_of_the_order') : translate('you_can_rate_the_pieces_once_they_have_arrived')">
+                        <x-lk.button :href="route('account-order-details', ['id' => $order->id])">{{ translate('order_summary') }}</x-lk.button>
+                    </x-lk.empty>
+                @endif
             </section>
         </div>
     </div>
 @endsection
-
-@push('script')
-    <script src="{{theme_asset(path: 'public/assets/front-end/js/spartan-multi-image-picker.js') }}"></script>
-
-@endpush
-

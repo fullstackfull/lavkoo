@@ -407,7 +407,7 @@ return [
     'database/seeders/TestWorld/TestWorldBuilder.php' => ['STOREFRONT' => ['market' => 1]],
     'resources/views/admin-views/product/making/_known-values.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/product/making/_sizes-and-colours.blade.php' => ['STOREFRONT' => ['-' => 1]],
-    'resources/views/vendor-views/product/partials/_choices.blade.php' => ['STOREFRONT' => ['-' => 1]],
+    'resources/views/vendor-views/product/making/_sizes-and-colours.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/coupon/add-new.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/coupon/partials/_storefront-country.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/customer/subscriber-list.blade.php' => ['STOREFRONT' => ['-' => 1]],

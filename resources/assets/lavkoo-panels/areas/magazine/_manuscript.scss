@@ -118,7 +118,18 @@ body.v2-active .k-topics__search > .form-control[class] { padding-inline-start: 
   .k-manu__beside { grid-template-columns: minmax(0, 1fr); gap: 14px; } .k-manu__outline:not(:has(button)) { display: none; } .k-manu__slip dl { margin-top: 10px; }
   .k-manu__byline { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 2px 0; } .k-manu__of { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; min-height: 50px; > label { align-self: center; } & + .k-manu__of { border-top: 1px solid var(--p-line); &::before { content: none; } } }
   .k-manu__paper { margin-inline: -6px; padding-bottom: 24px; } body.v2-active .v2-main .k-manu .ql-toolbar.ql-snow { top: 64px; } body.v2-active .v2-main .k-manu .ql-editor { min-height: 300px; font-size: 16.5px; }
+  .k-manu__ways { width: 100%; > button { flex: 1; padding-inline: 8px; > svg { display: none; } } }
+  .k-page-head__actions:has(> .k-manu__ways) { gap: 8px; > .k-btn.k-btn { flex: 1 1 auto; padding-inline: 10px; gap: 6px; font-size: 13.5px; } }
+  .k-manu__outline { min-width: 0; > h2 { display: none; } ol { display: flex; gap: 8px; margin: 0 -6px; overflow-x: auto; scrollbar-width: none; } button { min-height: 44px; padding: 6px 14px; border: 0; border-radius: 22px; background: var(--p-fill); white-space: nowrap; } }
+  .k-manu__slip { dl { gap: 18px; > div { flex-direction: row-reverse; align-items: baseline; gap: 6px; } } dd { font-size: 19px; font-weight: 700; } }
   .k-manu__found { margin-inline: -6px; } .k-helper__ways[style*="block"] { grid-template-columns: 1fr; > button { min-height: 0; } }
 }
 @media (prefers-reduced-motion: reduce) { .k-asread.k-asread.k-asread, .k-topics__card.k-topics__card, .k-manu .is-found-here, .k-helper__runs { animation: none; } }
 :root[data-k-motion="reduced"] :is(.k-asread.k-asread.k-asread, .k-topics__card.k-topics__card, .is-found-here) { animation: none; }
+body.v2-active .v2-main .k-manu .ql-toolbar.ql-snow .ql-header .ql-picker-label { white-space: nowrap; }
+.k-manu .k-save { margin-inline: 0; }
+// on paper the bar ends where the sheet ends, wherever the sheet lies
+@media (min-width: 1200px) { .k-manu[data-k-manuscript="paper"] .k-save { --k-over: max(0px, (100% - 290px - 920px) / 2); margin-inline: var(--k-over) calc(290px + var(--k-over)); } }
+.k-writes { white-space: nowrap; }
+.k-manu__of .k-dayface { > span { inset-inline: 0 30px; font-size: 15.5px; font-weight: 700; } &::after { inset-inline-end: 2px; } }
+.k-manu__text > .k-writes { margin-inline-start: -12px; }

@@ -610,16 +610,34 @@ $(document).on("click", ".click-to-copy-data-value", function () {
 });
 
 
+// A form may say itself what the shop answered, beside the fields it is about (lavkoo/areas/doors.js): it takes the event "lk:answer" and nothing flies over the page.
+function isSaidAtTheForm(form, answer) {
+    return !form.dispatchEvent(new CustomEvent("lk:answer", { bubbles: true, cancelable: true, detail: answer || {} }));
+}
+
+function sayRefusal(form, xhr) {
+    const said = xhr.responseJSON || {}, words = $("#text-validate-translate").data() || {};
+    const errors = Array.isArray(said.errors) ? said.errors : Object.entries(said.errors || {}).map(([field, messages]) => ({ error_code: field, message: [].concat(messages)[0] }));
+    const answer = errors.length ? { errors: errors } : { error: (xhr.status < 500 && xhr.status !== 429 && said.message) || (xhr.status ? words.serverError : words.networkError) };
+    if (!isSaidAtTheForm(form, { ...answer, http: xhr.status })) {
+        (answer.errors || [{ message: answer.error }]).forEach(({ message }) => toastr.error(message));
+    }
+}
+
 $("#customer-register-form").on("submit", function (e) {
     e.preventDefault();
+    const form = this;
     $.ajax({
         type: "POST",
-        url: $(this).data("action"),
+        url: $(this).attr("action"),
         data: $(this).serialize(),
         beforeSend: function () {
             $("#loading").addClass("d-grid");
         },
         success: function (response) {
+            if (isSaidAtTheForm(form, response)) {
+                return;
+            }
             if (response.errors) {
                 for (let index = 0; index < response.errors.length; index++) {
                     toastr.error(response.errors[index].message);
@@ -634,8 +652,8 @@ $("#customer-register-form").on("submit", function (e) {
                 window.location.href = response.redirect_url;
             }
         },
-        error: function () {
-
+        error: function (xhr) {
+            sayRefusal(form, xhr);
         },
         complete: function () {
             $("#loading").removeClass("d-grid");
@@ -1625,6 +1643,14 @@ function updateNavCart(afterUpdate) {
     );
 }
 
+/* Said beside the button where the page keeps a place for it, in a window where it does not. */
+function refuseTheQuantity(container, words) {
+    const beside = container.find("[data-lk-refused]");
+    beside.length
+        ? beside.text(words).prop("hidden", false)
+        : Swal.fire({ icon: "error", title: $("#message-cart").data("text"), text: words });
+}
+
 function cartQuantityInitialize() {
     // off/on with a namespace: this runs again on every quick-view open, and
     // the plain .click() bindings used to stack — N opens meant a single tap
@@ -1667,13 +1693,7 @@ function cartQuantityInitialize() {
                         .val(currentVal + 1)
                         .change();
                 } else {
-                    Swal.fire({
-                        icon: "error",
-                        title: $("#message-cart").data("text"),
-                        text: $("#message-sorry-stock-limit-exceeded").data(
-                            "text"
-                        ),
-                    });
+                    refuseTheQuantity(productContainer, $("#message-sorry-stock-limit-exceeded").data("text"));
                     productContainer
                         .find(".btn-number")
                         .val(productContainer.find(".btn-number").attr("max"));
@@ -1706,27 +1726,20 @@ function cartQuantityInitialize() {
         let productContainer = $(this).closest(
             ".product-cart-option-container"
         );
+        productContainer.find("[data-lk-refused]").prop("hidden", true);
         if (valueCurrent >= minValue) {
             $(
                 ".btn-number[data-type='minus'][data-field='" + name + "']"
             ).removeAttr("disabled");
         } else {
-            Swal.fire({
-                icon: "error",
-                title: $("#message-cart").data("text"),
-                text: $("#message-minimum-order-quantity-cannot-less-than").data("text")+ " "+ minValue,
-            });
+            refuseTheQuantity(productContainer, $("#message-minimum-order-quantity-cannot-less-than").data("text").trim() + " " + minValue);
             $(".input-number").val($(".input-number").attr("min"));
         }
         if (productType === "digital" || valueCurrent <= maxValue) {
             $(".btn-number[data-type='plus'][data-field='" + name + "']"
             ).removeAttr("disabled");
         } else {
-            Swal.fire({
-                icon: "error",
-                title: $("#message-cart").data("text"),
-                text: $("#message-sorry-stock-limit-exceeded").data("text"),
-            });
+            refuseTheQuantity(productContainer, $("#message-sorry-stock-limit-exceeded").data("text"));
             productContainer
                 .find(".input-number")
                 .val(productContainer.find(".input-number").attr("max"));
@@ -2133,6 +2146,7 @@ $(document).on("change", ".lk-kind input[type=radio]", () => setTimeout(tellWhat
 
 /* A price as the server wrote it, put where the old one stands: its figures roll to it where the look has figures that do. */
 function putPrice(places, amount) {
+    if (!window.lk && document.readyState !== "complete") return void $(window).one("load", () => putPrice(places, amount));
     places.each((index, place) => window.lk && place.classList.contains("lk-price__now")
         ? window.lk.roll(place, amount ?? "")
         : $(place).html(amount ?? ""));
@@ -2142,6 +2156,14 @@ function putPrice(places, amount) {
 function putWord(buttons, word) {
     if (word === undefined) return;
     buttons.each((index, button) => $(button.querySelector("[data-lk-word]") || button).html(word));
+}
+
+/* What is chosen, in the words of the page: the answer of the server tells it as the code the stock is kept under. */
+function chosenInWords(formSelector, response) {
+    const picked = [...formsAnsweredBy(formSelector).first().find(".lk-kind input[type=radio]:checked")]
+        .map((option) => (option.labels[0]?.dataset.title || option.labels[0]?.querySelector("bdi")?.textContent || "").trim())
+        .filter(Boolean);
+    return picked.length ? picked.join(document.documentElement.lang === "ar" ? "\u060c " : ", ") : response?.variation_code;
 }
 
 /* The page of a product and the window over it hold forms of one name: what is chosen in the one is not written into the other. */
@@ -2161,7 +2183,7 @@ function updateProductDetailsBottomSection(formSelector, response) {
     productDetailsStickySection.find(".product-details-sticky-color-name").html(response?.color_name ? `(${response?.color_name})` : "");
 
     productDetailsStickySection.find(".product-generated-variation-code").val(response?.variation_code);
-    productDetailsStickySection.find(".product-generated-variation-text").text(response?.variation_code);
+    productDetailsStickySection.find(".product-generated-variation-text").text(chosenInWords(formSelector, response));
 
     if (response?.discount_amount > 0) {
         productDetailsStickySection.find(".discounted_badge").html(`- ${response?.discount}`);
@@ -2184,12 +2206,12 @@ function updateProductDetailsBottomSection(formSelector, response) {
             ".product-restock-request-button"
         );
         if (response?.quantity <= 0) {
-            $(formSelector).find(".product-restock-request-section").show();
+            $(formSelector).find(".product-restock-request-section").prop("hidden", false);
             productRestockRequestButton.removeAttr("disabled");
-            $(formSelector).find(".product-add-and-buy-section").hide().removeClass("d-flex");
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", true);
         } else {
-            $(formSelector).find(".product-restock-request-section").hide();
-            $(formSelector).find(".product-add-and-buy-section").show().addClass("d-flex");
+            $(formSelector).find(".product-restock-request-section").prop("hidden", true);
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", false);
         }
         if (response?.restock_request_status) {
             putWord(productRestockRequestButton, productRestockRequestButton.data("requested"));
@@ -2210,12 +2232,12 @@ function updateProductDetailsTopSection(formSelector, response) {
     if (response?.product_type?.toString() === "physical") {
         let productRestockRequestButton = $(formSelector).find(".product-restock-request-button");
         if (response?.quantity <= 0) {
-            $(formSelector).find(".product-restock-request-section").show();
+            $(formSelector).find(".product-restock-request-section").prop("hidden", false);
             productRestockRequestButton.removeAttr("disabled");
-            $(formSelector).find(".product-add-and-buy-section").hide().removeClass("d-flex");
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", true);
         } else {
-            $(formSelector).find(".product-restock-request-section").hide();
-            $(formSelector).find(".product-add-and-buy-section").show().addClass("d-flex");
+            $(formSelector).find(".product-restock-request-section").prop("hidden", true);
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", false);
         }
         if (response?.restock_request_status) {
             putWord(productRestockRequestButton, productRestockRequestButton.data("requested"));
@@ -2227,7 +2249,7 @@ function updateProductDetailsTopSection(formSelector, response) {
 
     showTheQuantityOfTheAnswer(formSelector, response);
     $(formSelector).find(".product-generated-variation-code").val(response?.variation_code);
-    $(formSelector).find(".product-generated-variation-text").text(response?.variation_code);
+    $(formSelector).find(".product-generated-variation-text").text(chosenInWords(formSelector, response));
 
     putPrice($(formSelector).find(".discounted-unit-price"), response?.discounted_unit_price);
     $(formSelector).find(".product-total-unit-price").html(response?.discount_amount > 0 ? response?.total_unit_price : "");
@@ -2768,6 +2790,7 @@ $(".manual-login-btn").on("click", function () {
 
 $(".customer-centralize-login-form").on("submit", async function (event) {
     event.preventDefault();
+    const form = this;
 
     $.ajax({
         url: $(this).attr("action"),
@@ -2777,7 +2800,12 @@ $(".customer-centralize-login-form").on("submit", async function (event) {
             $("#loading").show();
         },
         success: function (response) {
-            responseManager(response);
+            if (!isSaidAtTheForm(form, response)) {
+                responseManager(response);
+            }
+        },
+        error: function (xhr) {
+            sayRefusal(form, xhr);
         },
         complete: function () {
             $("#loading").hide();

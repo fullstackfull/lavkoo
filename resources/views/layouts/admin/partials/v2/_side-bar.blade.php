@@ -474,7 +474,7 @@
                     <div class="v2-ctx-group-head"><span>{{ translate('content') }}</span></div>
                     <div class="v2-nav-item v2-has-children {{ Request::is('admin/blog*') ? 'v2-is-active' : '' }}" data-item="blog">
                         <a class="v2-nav-btn" href="{{ route('admin.blog.view') }}">
-                            <span class="v2-nav-label">{{ translate('blog_setup') }}</span>
+                            <span class="v2-nav-label">{{ translate('Blog') }}</span>
                         </a>
                         <div class="v2-nav-right">
                             <button class="v2-pin-btn" type="button" data-pin="blog" aria-label="{{ translate('pin') }}"></button>
@@ -487,11 +487,11 @@
                     <div class="v2-nav-children v2-is-collapsed" data-children-for="blog">
                         <a class="v2-nav-child {{ Request::is('admin/blog/add') ? 'v2-is-on' : '' }}" href="{{ route('admin.blog.add') }}">
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
-                            <span class="v2-nav-child-label">{{ translate('add_new') }}</span>
+                            <span class="v2-nav-child-label">{{ translate('write_an_article') }}</span>
                         </a>
                         <a class="v2-nav-child {{ (Request::is('admin/blog/view') || Request::is('admin/blog/app-download-setup') || Request::is('admin/blog/priority-setup')) ? 'v2-is-on' : '' }}" href="{{ route('admin.blog.view') }}">
                             <span class="v2-nav-child-dot" data-tone="primary"></span>
-                            <span class="v2-nav-child-label">{{ translate('blog_list') }}</span>
+                            <span class="v2-nav-child-label">{{ translate('the_articles') }}</span>
                         </a>
                     </div>
                 </div>

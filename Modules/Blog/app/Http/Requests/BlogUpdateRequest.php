@@ -25,6 +25,10 @@ class BlogUpdateRequest extends FormRequest
 
     public function rules(): array
     {
+        if ($this->throwsTheDraftAway()) {
+            return [];
+        }
+
         $rules = [
             'title' => 'required|array',
             'description' => 'required|array',
@@ -69,6 +73,10 @@ class BlogUpdateRequest extends FormRequest
     public function after(): array {
         return [
             function (Validator $validator) {
+                if ($this->throwsTheDraftAway()) {
+                    return;
+                }
+
                 $description = $this->input('description');
 
                 if (is_array($description)) {
@@ -90,6 +98,12 @@ class BlogUpdateRequest extends FormRequest
                 }
             }
         ];
+    }
+
+    /** A draft that is thrown away need not be complete: nothing of what lies on the sheet is kept. */
+    private function throwsTheDraftAway(): bool
+    {
+        return $this->input('clear_draft') == 1;
     }
 
     /**

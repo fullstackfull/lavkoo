@@ -1,0 +1,40 @@
+// ---- the first page of the blog in the middle, and at each side the question that moves something on it: its lines, or the marks at its edge.
+.k-order { container: k-order / inline-size; display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr) minmax(0, 250px); gap: 30px 34px; align-items: start; margin-top: 30px; }
+.k-order__page { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: start; min-width: 0; }
+.k-order__paper { @include ink; --p-accent-text: #764506; position: relative; z-index: 1; min-height: 560px; padding: 34px clamp(18px, 3cqw, 38px) 30px; border-radius: 4px; background: #fffdf7; color: var(--p-text);
+  box-shadow: 0 1px 0 #e9e0cc, 0 3px 0 #f8f3e6, 0 4px 0 #ddd2ba, 0 6px 0 #f8f3e6, 0 7px 0 #d6cab0, 0 34px 50px -30px rgb(6 41 27 / .46), 0 4px 14px rgb(6 41 27 / .06);
+  > header { padding-bottom: 18px; border-bottom: 2px solid var(--p-text); h2 { margin: 0; font-size: clamp(26px, 3cqw, 36px); font-weight: 800; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; color: var(--p-text); } p { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--p-muted); transition: color var(--p-base); &.is-then { color: var(--p-accent-text); } } } }
+.k-order__lines { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: 34px minmax(0, auto) minmax(14px, 1fr) auto; align-items: baseline; gap: 0 10px; margin: 0; padding: 13px 0; &[hidden] { display: none; } > b { font-size: 25px; font-weight: 300; line-height: 1; color: var(--p-muted); text-align: start; } > i { height: 1px; background: var(--p-line-strong); translate: 0 -4px; }
+  &:first-child { padding-top: 22px; > b { font-size: 42px; color: var(--p-accent-text); } .k-order__called bdi { font-size: 20px; font-weight: 800; line-height: 1.4; } } } }
+.k-order__called { min-width: 0; bdi { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; } small { font-size: 13px; color: var(--p-muted); } }
+[dir="rtl"] .k-order__called > * { text-align: right; }
+[dir="ltr"] .k-order__called > * { text-align: left; }
+.k-order__figure { font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--p-text-2); }
+// the figure an order goes by stands at the end of its lines; the letters are read in the names themselves
+.k-order [data-k-says="house"] [data-k-figure]:not([data-k-figure="house"]), .k-order [data-k-says="most_clicked"] [data-k-figure]:not([data-k-figure="most_clicked"]), .k-order :is([data-k-says="a_to_z"], [data-k-says="z_to_a"]) :is([data-k-figure], li > i) { display: none; }
+.k-order .k-order__marks[data-k-says="house"] [data-k-figure="most_clicked"][data-k-figure] { display: block; }
+.k-order :is([data-k-says="a_to_z"], [data-k-says="z_to_a"]) .k-order__called bdi::first-letter { color: var(--p-accent-text); }
+.k-order__behind { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--p-line); font-size: 14px; color: var(--p-muted); b { color: var(--p-text-2); } }
+.k-order__bare { display: grid; justify-items: start; gap: 14px; padding-top: 30px; p { max-width: 34ch; margin: 0; font-size: 16px; line-height: 1.8; color: var(--p-text-2); } }
+
+// the categories are the marks that stick out of the edge of the page, one under the other
+.k-order__marks { display: grid; gap: 6px; margin: 0; padding: 96px 0 0; list-style: none;
+  > li { --k-tone: 0%; display: grid; min-height: 54px; align-content: center; margin: 0; margin-inline-start: -8px; padding-block: 8px; padding-inline: 18px 10px; border-start-end-radius: 12px; border-end-end-radius: 12px; background: color-mix(in srgb, #0b5a3d, #c9a77e var(--k-tone)); box-shadow: 0 8px 16px -10px rgb(6 41 27 / .6); color: #f7f4ea; &[hidden] { display: none; }
+    bdi { font-size: 13.5px; font-weight: 700; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; } small { font-size: 12.5px; opacity: .86; } }
+  > li:first-child { margin-inline-end: -10px; background: var(--p-lamp); color: var(--p-lamp-ink); } }
+
+// a question: two answers that shut each other out, and under the second its three ways
+.k-order__ask { min-width: 0; margin: 0; > h2 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.45; color: var(--p-text); } > p { margin: 4px 0 14px; font-size: 14px; line-height: 1.7; color: var(--p-muted); } > .btn { width: 100%; min-height: 44px; margin-top: 18px; } .d--none { display: none; } }
+.k-order__way { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; align-items: start; min-height: 52px; margin: 0; padding: 13px 0; border-top: 1px solid var(--p-line); cursor: pointer; b { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.45; color: var(--p-text-2); } small { display: block; font-size: 13.5px; line-height: 1.6; color: var(--p-muted); }
+  .switcher_input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } &:has(input:checked) b { font-weight: 800; color: var(--p-text); } &:has(input:focus-visible) { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 8px; } }
+.k-order__bead { width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--p-shelf); transition: box-shadow var(--p-base) var(--p-spring); .k-order__way:has(input:checked) > & { box-shadow: inset 0 0 0 6px var(--p-em); } }
+.k-order__own { padding-inline-start: 34px; > div { display: flex; align-items: center; gap: 10px; min-height: 44px; > input { flex: none; margin: 0; } label { flex: 1; margin: 0; padding: 9px 0; font-size: 14.5px; line-height: 1.5; color: var(--p-text-2); cursor: pointer; } &:has(input:checked) label { font-weight: 700; color: var(--p-text); } } }
+
+@media (max-width: 1299px) { .k-order { grid-template-columns: repeat(2, minmax(0, 1fr)); > .k-order__page { grid-column: 1 / -1; grid-row: 1; } } }
+@media (max-width: 767px) {
+  .k-order { grid-template-columns: minmax(0, 1fr); margin-top: 18px; > .k-order__page { grid-column: auto; } }
+  // on a phone the marks stick out at the top, in the one line the shop shows them in
+  .k-order__page { grid-template-columns: minmax(0, 1fr); } .k-order__marks { order: -1; display: flex; gap: 4px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; > li, > li:first-child { flex: none; max-width: 150px; min-height: 48px; margin: 0; padding: 7px 14px 10px; border-radius: 12px 12px 0 0; } }
+  .k-order__paper { min-height: 0; padding: 22px 18px 20px; } .k-order__lines > li { grid-template-columns: 26px minmax(0, 1fr) auto; > i { display: none; } > b { font-size: 21px; } }
+  .k-order__figure { white-space: normal; text-align: end; }
+}
