@@ -4696,7 +4696,7 @@ return [
 	'want_to_delete_this_reason' => 'Want to delete this reason',
 	'do_you_want_to_delete_this_reason' => 'Do you want to delete this reason',
 	'you_will_not_be_able_to_revert_this_once_it_is_deleted.' => 'You will not be able to revert this once it is deleted.',
-	'Yes,_Delete' => 'Yes, Delete',
+	'Yes,_Delete' => 'Sí, eliminar',
 	'why_sell_with_us' => 'Why sell with us',
 	'why_sell_with_us_setup' => 'Why sell with us setup',
 	'this_section_highlights_the_benefits_of_vendors_joining_the_system.' => 'This section highlights the benefits of vendors joining the system.',
