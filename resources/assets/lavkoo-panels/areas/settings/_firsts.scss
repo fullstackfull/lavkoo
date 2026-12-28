@@ -10,7 +10,7 @@
 .k-wherein--shop { grid-template-rows: 13px 1fr 1fr; i:first-child { width: 13px; border-radius: 50%; background: var(--p-line-strong); } i:nth-child(2) { align-self: center; height: 4px; margin-inline-start: -6px; background: var(--p-line-strong); } }
 .k-wherein--seek { grid-template-rows: 9px 1fr 1fr; i:first-child { grid-column: 1 / -1; border-radius: 9px; background: none; box-shadow: inset 0 0 0 1.5px var(--p-line-strong); } i:last-child { display: none; } }
 .k-firsts__inside { padding: 0 24px 26px; }
-.k-firsts__what { max-width: 74ch; margin: -4px 0 18px; font-size: 14px; line-height: 1.7; color: var(--p-text-2); }
+.k-firsts__what.k-firsts__what { max-width: 74ch; margin: -4px 0 18px; font-size: 14px; line-height: 1.7; color: var(--p-text-2); }
 .k-firsts__choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 22px 40px; margin-top: 24px; }
 .k-firsts__ask { min-width: 0; margin: 0; padding: 0; border: 0; legend, > label { float: none; margin: 0; padding: 0 0 10px; font-size: 14.5px; font-weight: 700; color: var(--p-text); } }
 .k-firsts__time { display: grid; grid-template-columns: 100px 130px; gap: 10px; }

@@ -46,17 +46,17 @@
                     <span class="switcher_control"></span>
                 </label>
             </div>
-            <div class="k-ruling__pair form-group" data-k-name="{{ translate('Discount_Amount') }}">
+            <div class="k-ruling__pair form-group">
                 <label for="discount_amount">{{ translate('Discount_Amount') }}</label>
-                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="discount_amount" id="discount_amount" min="0" value="{{ $referralEarningDiscountData['discount_amount'] ?? '' }}" class="form-control" placeholder="{{ translate('Ex: 10') }}">
+                <input data-k-name="{{ translate('Discount_Amount') }}" type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="discount_amount" id="discount_amount" min="0" value="{{ $referralEarningDiscountData['discount_amount'] ?? '' }}" class="form-control" placeholder="{{ translate('Ex: 10') }}">
                 <select name="discount_type" class="form-select" aria-label="{{ translate('discount_type') }}">
                     <option value="percentage" {{ isset($referralEarningDiscountData['discount_type']) && $referralEarningDiscountData['discount_type'] == 'percentage' ? 'selected' : '' }}>%</option>
                     <option value="flat"{{ isset($referralEarningDiscountData['discount_type']) && $referralEarningDiscountData['discount_type'] == 'flat' ? 'selected' : '' }}>$</option>
                 </select>
             </div>
-            <div class="k-ruling__pair form-group" data-k-name="{{ translate('Validity') }}">
+            <div class="k-ruling__pair form-group">
                 <label for="validity">{{ translate('good_for_after_he_signs_up') }}</label>
-                <input type="number" name="validity" id="validity" value="{{ $referralEarningDiscountData['validity'] ?? '' }}" class="form-control" placeholder="{{ translate('Ex: 10') }}" min="1">
+                <input data-k-name="{{ translate('Validity') }}" type="number" name="validity" id="validity" value="{{ $referralEarningDiscountData['validity'] ?? '' }}" class="form-control" placeholder="{{ translate('Ex: 10') }}" min="1">
                 <select class="form-select" name="validity_type" aria-label="{{ translate('select_Type') }}">
                     <option disabled value="">{{ translate('select_Type') }}</option>
                     @foreach (['day', 'week', 'month'] as $type)

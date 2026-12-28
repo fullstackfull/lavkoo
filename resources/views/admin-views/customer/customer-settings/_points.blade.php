@@ -23,14 +23,14 @@
     <div class="k-ruling__say" data-k-wakes="customer_loyalty_point">
         <div class="k-ruling__sentence">
             <label for="loyalty_point_exchange_rate">{{ translate('points_that_make') }} <bdi class="k-num">{{ $onePieceOfMoney }}</bdi></label>
-            <span class="form-group" data-k-name="{{ translate('Equivalent_Points_Needed_to_Redeem') }}">
-                <input type="text" inputmode="decimal" class="form-control" name="loyalty_point_exchange_rate" {{ $loyaltyPointStatus == 0 ? '' : 'required' }} id="loyalty_point_exchange_rate" placeholder="{{ translate('ex') . ': ' . '10' }}" value="{{ $loyaltyPointExchangeRate ?? 0 }}" required>
+            <span class="form-group">
+                <input data-k-name="{{ translate('Equivalent_Points_Needed_to_Redeem') }}" type="text" inputmode="decimal" class="form-control" name="loyalty_point_exchange_rate" {{ $loyaltyPointStatus == 0 ? '' : 'required' }} id="loyalty_point_exchange_rate" placeholder="{{ translate('ex') . ': ' . '10' }}" value="{{ $loyaltyPointExchangeRate ?? 0 }}" required>
             </span>
-            <label for="minimum_transfer_point">{{ translate('and_he_can_change_them_from') }}</label>
-            <span class="form-group" data-k-name="{{ translate('minimum_Point_Required_To_Convert') }}">
-                <input type="text" inputmode="decimal" class="form-control" name="minimum_transfer_point" id="minimum_transfer_point" placeholder="{{ translate('ex') . ': ' . '2' }}" {{ $loyaltyPointStatus == 0 ? '' : 'required' }} value="{{ $loyaltyPointMinimumPoint ?? 0 }}">
+            <label for="minimum_transfer_point">{{ lcfirst(translate('and_he_can_change_them_from')) }}</label>
+            <span class="form-group">
+                <input data-k-name="{{ translate('minimum_Point_Required_To_Convert') }}" type="text" inputmode="decimal" class="form-control" name="minimum_transfer_point" id="minimum_transfer_point" placeholder="{{ translate('ex') . ': ' . '2' }}" {{ $loyaltyPointStatus == 0 ? '' : 'required' }} value="{{ $loyaltyPointMinimumPoint ?? 0 }}">
             </span>
-            <span>{{ translate('points_onwards') }}</span>
+            <span>{{ lcfirst(translate('points_onwards')) }}</span>
         </div>
         <div class="k-ruling__also">
             <span>{{ translate('every_order_brings_points') }}</span>
@@ -48,8 +48,8 @@
         </div>
         <div class="k-ruling__sentence">
             <label for="item_purchase_point">{{ translate('the_points_he_gets_are') }}</label>
-            <span class="form-group" data-k-name="{{ translate('Earning_Percentage') }}">
-                <input type="number" class="form-control" name="item_purchase_point" id="item_purchase_point" placeholder="{{ translate('ex') . ': ' . '2' }}" value="{{ $loyaltyPointItemPurchasePoint ?? 1 }}" min="0" step="any" {{ $loyaltyPointStatus == 1 ? 'required' : '' }}>
+            <span class="form-group">
+                <input data-k-name="{{ translate('Earning_Percentage') }}" type="number" class="form-control" name="item_purchase_point" id="item_purchase_point" placeholder="{{ translate('ex') . ': ' . '2' }}" value="{{ $loyaltyPointItemPurchasePoint ?? 1 }}" min="0" step="any" {{ $loyaltyPointStatus == 1 ? 'required' : '' }}>
             </span>
             <span>{{ translate('percent_of_the_amount_of_the_order') }}</span>
         </div>

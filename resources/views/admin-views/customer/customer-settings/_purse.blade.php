@@ -37,13 +37,13 @@
         @php($maximumAddFundAmount = getWebConfig(name: 'maximum_add_fund_amount'))
         <div class="k-ruling__sentence">
             <label for="minimum_add_fund_amount">{{ translate('each_time_from') }}</label>
-            <span class="k-unit form-group" data-k-name="{{ translate('minimum_Add_Amount') }}">
-                <input type="text" inputmode="decimal" class="form-control" name="minimum_add_fund_amount" id="minimum_add_fund_amount" placeholder="{{ translate('ex') . ': ' . '10' }}" value="{{ Convert::default($minimumAddFundAmount) ?? 0 }}" {{ $walletStatus == 0 ? 'disabled' : '' }}>
+            <span class="k-unit form-group">
+                <input data-k-name="{{ translate('minimum_Add_Amount') }}" type="text" inputmode="decimal" class="form-control" name="minimum_add_fund_amount" id="minimum_add_fund_amount" placeholder="{{ translate('ex') . ': ' . '10' }}" value="{{ Convert::default($minimumAddFundAmount) ?? 0 }}" {{ $walletStatus == 0 ? 'disabled' : '' }}>
                 <span class="k-unit__of">{{ $moneyOfTheShop }}</span>
             </span>
-            <label for="maximum_add_fund_amount">{{ translate('up_to') }}</label>
-            <span class="k-unit form-group" data-k-name="{{ translate('maximum_Add_Amount') }}">
-                <input type="text" inputmode="decimal" class="form-control" name="maximum_add_fund_amount" id="maximum_add_fund_amount" placeholder="{{ translate('ex') . ': ' . '10' }}" value="{{ Convert::default($maximumAddFundAmount) ?? 0 }}" {{ $walletStatus == 0 ? 'disabled' : '' }}>
+            <label for="maximum_add_fund_amount">{{ lcfirst(translate('up_to')) }}</label>
+            <span class="k-unit form-group">
+                <input data-k-name="{{ translate('maximum_Add_Amount') }}" type="text" inputmode="decimal" class="form-control" name="maximum_add_fund_amount" id="maximum_add_fund_amount" placeholder="{{ translate('ex') . ': ' . '10' }}" value="{{ Convert::default($maximumAddFundAmount) ?? 0 }}" {{ $walletStatus == 0 ? 'disabled' : '' }}>
                 <span class="k-unit__of">{{ $moneyOfTheShop }}</span>
             </span>
         </div>

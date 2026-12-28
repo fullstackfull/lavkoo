@@ -1,8 +1,11 @@
 {{-- Whether customers are ASKED for a postcode at all, and beneath it the postcodes that are served: two different questions. --}}
 @php($isOnlyInAreas = isset($zipCodeAreaRestrictionStatus) && $zipCodeAreaRestrictionStatus->value == 1)
-<section @class(['k-where', 'k-where--areas', 'is-open' => !$isOnlyInAreas]) aria-labelledby="where-to-areas">
+<section class="k-where" data-k-bench aria-labelledby="where-to-areas">
     <header class="k-where__head">
-        <h2 id="where-to-areas">{{ $isOnlyInAreas ? translate('and_only_to_these_postcodes') : translate('and_to_every_postcode') }}</h2>
+        <h2 id="where-to-areas">
+            <span data-k-when="delivery-available-zip-code-status" @if (!$isOnlyInAreas) hidden @endif>{{ translate('and_only_to_these_postcodes') }}</span>
+            <span data-k-when="!delivery-available-zip-code-status" @if ($isOnlyInAreas) hidden @endif>{{ translate('and_to_every_postcode') }}</span>
+        </h2>
         <form action="{{ route('admin.business-settings.delivery-zone.zipcode-restriction-status-change') }}" method="post" id="delivery-available-zip-code-status-form" class="no-reload-form">
             @csrf
             <label class="k-where__switch" for="delivery-available-zip-code-status">
@@ -23,7 +26,8 @@
                 </span>
             </label>
         </form>
-        <p>{{ $isOnlyInAreas ? translate('an_address_with_another_postcode_is_not_served') : translate('the_postcodes_below_wait_until_you_switch_this_on') }}</p>
+        <p data-k-when="delivery-available-zip-code-status" @if (!$isOnlyInAreas) hidden @endif>{{ translate('an_address_with_another_postcode_is_not_served') }}</p>
+        <p data-k-when="!delivery-available-zip-code-status" @if ($isOnlyInAreas) hidden @endif>{{ translate('the_postcodes_below_wait_until_you_switch_this_on') }}</p>
         <form action="{{ route('admin.business-settings.delivery-zone.zipcode-field-status-change') }}" method="post" id="zip-code-field-status-form" class="no-reload-form k-where__ask">
             @csrf
             <label class="k-where__switch" for="zip-code-field-status">
@@ -45,7 +49,7 @@
         </form>
     </header>
 
-    <div class="k-where__sheet">
+    <div class="k-where__sheet" data-k-follows="delivery-available-zip-code-status">
         <div class="k-where__bar">
             <h3>{{ translate('Zip_Code_List') }}: <span class="k-num">{{ $storedZip->total() }}</span></h3>
             <form action="{{ route('admin.business-settings.delivery-zone.index') }}" method="get" class="k-where__seek" role="search">

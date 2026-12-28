@@ -135,4 +135,9 @@
         whenChanged(page, tell);
         page.closest('.modal').addEventListener('show.bs.modal', () => { page.dispatchEvent(new Event('change')); });
     });
+
+    // ---- a switch that asks first is put back by the window when the answer is no, and turned when the answer is kept, and nobody hears of either: whoever follows it looks again
+    const lookAgain = () => setTimeout(() => document.querySelectorAll('[data-k-bench]').forEach((bench) => bench.dispatchEvent(new Event('change'))), 60);
+    document.addEventListener('hidden.bs.modal', lookAgain);
+    window.jQuery?.(document).on('ajaxComplete', lookAgain);
 })();
