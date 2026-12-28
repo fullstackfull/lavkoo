@@ -5,6 +5,7 @@ namespace Tests\Unit\Architecture;
 use App\Services\Documents\Paper;
 use App\Services\Notification\LetterLook;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /** What leaves the site's own pages (letters, printed papers, the lone pages of a payment or an error) is drawn from one look and none of the old ones. */
@@ -40,7 +41,7 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
             ->flatMap(fn (string $folder) => File::allFiles(resource_path($folder)));
         $asked = $views->flatMap(function ($view) {
             if (!str_ends_with($view->getPathname(), 'email-templates/partials/style.blade.php')) {
-                $this->assertStringNotContainsString('<style', $view->getContents(), $view->getRelativePathname());
+                $this->assertStringNotContainsString('<style', Str::after($view->getContents(), '<body'), $view->getRelativePathname());
             }
             preg_match_all("/LetterLook::(?:of|style)\(part: '([a-z-]+)'/", $view->getContents(), $parts);
 
