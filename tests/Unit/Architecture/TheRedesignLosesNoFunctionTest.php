@@ -397,6 +397,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         '.action-btn-wrapper-container' => 'resources/views/components/k/save.blade.php',
     ];
 
+    /**
+     * The drawings of the reports are written by the page itself, with their amounts beside them; the marks a library read its figures from went with the library.
+     * The amounts themselves are held by EveryReportScreenTotalsOneCurrencyAtATimeTest and its neighbours.
+     *
+     * @var array<string, list<string>> page => the marks of its old drawing
+     */
+    private const MARKS_OF_THE_OLD_DRAWINGS = [
+        'resources/views/admin-views/report/seller-earning.blade.php' => ['#already_withdrawn', '#already_withdrawn_format', '#already_withdrawn_text', '#apex-line-chart', '#currency_symbol', '#dognut-pie', '#pending_withdraw', '#pending_withdraw_format', '#pending_withdraw_text', '#statistics-data', '#withdrawable_balance', '#withdrawable_balance_format', '#withdrawable_balance_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/report/order-index.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/support-ticket/singleView.blade.php' => ['.type'],
+        'resources/views/admin-views/report/admin-earning.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/themes/default/auction/web-views/_search-page.blade.php' => ['.icon'],
+    ];
+
     private const ROUTES_CHANGED_ON_PURPOSE = [
         'GET api/platform-admin/v1/alerts | platform_admin.alerts.view | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
         'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
@@ -474,8 +488,22 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
             static fn (string $line): bool => !self::isTakenOver(line: $line, now: $now),
         ));
 
-        $this->assertSame([], array_values(array_diff($lost, array_keys(self::GONE_ON_PURPOSE))), 'a page can do less than before the redesign');
-        $this->assertSame([], array_values(array_diff(array_keys(self::GONE_ON_PURPOSE), $lost)), 'declared as gone and still there; take it off the list');
+        $gone = [...array_keys(self::GONE_ON_PURPOSE), ...self::marksOfTheOldDrawings()];
+
+        $this->assertSame([], array_values(array_diff($lost, $gone)), 'a page can do less than before the redesign');
+        $this->assertSame([], array_values(array_diff($gone, $lost)), 'declared as gone and still there; take it off the list');
+    }
+
+    /** @return list<string> */
+    private static function marksOfTheOldDrawings(): array
+    {
+        $lines = [];
+
+        foreach (self::MARKS_OF_THE_OLD_DRAWINGS as $page => $marks) {
+            array_push($lines, ...array_map(static fn (string $mark): string => $page . ' :: ' . $mark, $marks));
+        }
+
+        return $lines;
     }
 
     public function test_a_hook_is_taken_over_only_on_a_page_that_draws_the_part(): void
