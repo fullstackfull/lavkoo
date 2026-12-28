@@ -492,7 +492,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/admin-views/customer/customer-view.blade.php' => 'what a customer holds in a country is printed in the money of its own shop',
         'resources/views/admin-views/customer/subscriber-list.blade.php' => 'a subscriber subscribed to one shop\'s letter',
         'resources/views/admin-views/fulfillment/partials/_storefront-country-field.blade.php' => 'the field that says whose catalogue a connection looks in',
-        'resources/views/admin-views/marketplace/audit-log.blade.php' => 'the trail names the shop a change was made for',
+        'resources/views/admin-views/marketplace/partials/_deed.blade.php' => 'the trail names the shop a change was made for',
         'resources/views/admin-views/notification-accounts/index.blade.php' => 'a shop sends from its own account',
         'resources/views/admin-views/order/_fulfillments-card.blade.php' => 'an employee works on the shipments of the shop an order was placed in',
         'resources/views/admin-views/order/partials/_glance.blade.php' => 'an order is shown with the shop it was placed in',

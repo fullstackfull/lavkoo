@@ -57,7 +57,7 @@
         "fields": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "Seals in wax: a shop's word about a brand, what it showed for it and how many listings a seal would touch; asked for is a dotted place, given is wax, refused is broken."
+        "composed": "Seals in wax: a shop's word about a brand, what it showed for it and how many listings a seal would touch; asked for is a dotted place, given is wax, refused is broken. Claims for brands that no longer exist lie folded away."
     },
     "resources/views/admin-views/marketplace/category-governance.blade.php": {
         "name": "Category governance",
@@ -89,7 +89,7 @@
         "fields": 16,
         "old look": 0,
         "state": "composed",
-        "composed": "A ladder of sentences, the rule that is asked first on the top rung; a sale tried beside it is worked out by the server and lights the rung that took it. A new rule is written in a drawer."
+        "composed": "A ladder of sentences, the rule that is asked first on the top rung; a sale tried beside it is worked out by the server and lights the rung that took it. A new rule is written in a drawer, which opens again with what was written when something in it was wrong."
     },
     "resources/views/admin-views/marketplace/exchange-rates.blade.php": {
         "name": "Exchange rates",
@@ -359,7 +359,7 @@
         "fields": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "A folder for each shop, who waits longest on top: its papers lie side by side, a paper never sent is a dotted place, and the gate at the head says what every shop must show and whether payouts wait for it."
+        "composed": "A folder for each shop, who waits longest on top: its papers lie side by side, a paper never sent is a dotted line, and the gate at the head says what every shop must show and whether payouts wait for it; the papers are chosen by their names."
     },
     "resources/views/admin-views/marketplace/settlements/index.blade.php": {
         "name": "Vendor settlements",

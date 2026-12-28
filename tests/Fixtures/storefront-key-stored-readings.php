@@ -402,7 +402,7 @@ return [
     'resources/views/admin-views/customer/customer-view.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/customer/subscriber-list.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/fulfillment/partials/_storefront-country-field.blade.php' => ['STOREFRONT' => ['-' => 2]],
-    'resources/views/admin-views/marketplace/audit-log.blade.php' => ['STOREFRONT' => ['-' => 1]],
+    'resources/views/admin-views/marketplace/partials/_deed.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'resources/views/admin-views/notification-accounts/index.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/order/_fulfillments-card.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/order/partials/_glance.blade.php' => ['STOREFRONT' => ['-' => 2]],
