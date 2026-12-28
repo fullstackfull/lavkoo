@@ -19392,4 +19392,8 @@ return [
 	'reading_stored_inventory_history' => 'Cómo estaba el stock antes',
 	'what_paytabs_answered_could_not_be_read' => 'No se pudo leer lo que respondió PayTabs',
 	'source' => 'Origen',
+	'for_each_shop' => 'por cada tienda',
+	'once_you_choose_how_it_is_sent' => 'Cuando elija cómo se envía',
+	'name_of_who_receives_it' => 'Nombre del destinatario',
+	'every_shop_sends_its_own_order_so_each_has_its_number' => 'Cada tienda prepara y envía su propio pedido, por eso cada pedido tiene su número.',
 ];

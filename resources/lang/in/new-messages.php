@@ -12075,4 +12075,8 @@ return [
 	'reading_stored_inventory_history' => 'पहले स्टॉक कैसा था',
 	'what_paytabs_answered_could_not_be_read' => 'PayTabs का जवाब नहीं पढ़ा जा सका',
 	'source' => 'स्रोत',
+	'for_each_shop' => 'प्रत्येक दुकान के लिए',
+	'once_you_choose_how_it_is_sent' => 'भेजने का तरीका चुनने के बाद',
+	'name_of_who_receives_it' => 'प्राप्तकर्ता का नाम',
+	'every_shop_sends_its_own_order_so_each_has_its_number' => 'हर दुकान अपना ऑर्डर ख़ुद तैयार करके भेजती है, इसलिए हर ऑर्डर का अपना नंबर है।',
 ];

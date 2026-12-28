@@ -22959,4 +22959,8 @@ return [
 	'reading_variant_stock_index' => 'A quick way to the stock of the kinds',
 	'reading_stored_inventory_history' => 'How the stock was before',
 	'what_paytabs_answered_could_not_be_read' => 'What PayTabs answered could not be read',
+	'for_each_shop' => 'for each shop',
+	'once_you_choose_how_it_is_sent' => 'Once you choose how it is sent',
+	'name_of_who_receives_it' => 'Name of the recipient',
+	'every_shop_sends_its_own_order_so_each_has_its_number' => 'Every shop gets its own order ready and sends it by itself, so each order has its number.',
 ];

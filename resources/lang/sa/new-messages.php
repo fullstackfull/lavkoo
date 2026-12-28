@@ -20434,4 +20434,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'reading_variant_stock_index' => 'بحث سريع في مخزون الأنواع',
 	'reading_stored_inventory_history' => 'كيف كان المخزون سابقًا',
 	'what_paytabs_answered_could_not_be_read' => 'تعذرت قراءة ما ردّت به PayTabs',
+	'for_each_shop' => 'لكل متجر',
+	'once_you_choose_how_it_is_sent' => 'بعد اختيار طريقة الشحن',
+	'name_of_who_receives_it' => 'اسم المستلم',
+	'every_shop_sends_its_own_order_so_each_has_its_number' => 'كل متجر يجهّز طلبه ويرسله وحده، ولكل طلب رقمه.',
 ];
