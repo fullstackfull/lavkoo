@@ -2417,7 +2417,7 @@ return [
 	"addon_Menus" => "ऐडऑन मेनू",
 	"address" => "पता",
 	"address_added_successfully!" => "पता सफलतापूर्वक जोड़ा गया!",
-	"address_type" => "पता प्रकार",
+	"address_type" => 'पते का प्रकार',
 	"address_updated_successfully!" => "पता सफलतापूर्वक अपडेट किया गया!",
 	"admin" => "व्यवस्थापक",
 	"admin_Commission" => "प्रशासन आयोग",

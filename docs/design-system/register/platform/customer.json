@@ -23,14 +23,14 @@
         ],
         "forms": [
             "admin.customer.profile-update",
-            "admin.customer.view",
-            "to its own address"
+            "admin.customer.view"
         ],
         "tables": 1,
-        "fields": 15,
+        "fields": 7,
         "uploads": 1,
-        "old look": 40,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A portrait beside a line of time: a circle for every order as large as its sum; two vessels of the wallet and the points, the addresses as parcel labels, what the customer told the shop, and the orders with quick view, filters and export."
     },
     "resources/views/admin-views/customer/list.blade.php": {
         "name": "Customer List",

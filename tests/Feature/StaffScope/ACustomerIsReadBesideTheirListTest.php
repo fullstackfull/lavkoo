@@ -3,11 +3,10 @@
 namespace Tests\Feature\StaffScope;
 
 use App\Services\Customer\CustomersByTheirOrders;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffReportWorld;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 use Tests\Support\RendersNoViews;
 use Tests\TestCase;
 
@@ -18,6 +17,7 @@ use Tests\TestCase;
 class ACustomerIsReadBesideTheirListTest extends TestCase
 {
     use BuildsStaffReportWorld;
+    use BuildsWhatACustomerSaidAndHolds;
     use RendersNoViews;
 
     protected function setUp(): void
@@ -28,14 +28,7 @@ class ACustomerIsReadBesideTheirListTest extends TestCase
         $this->buildStaffReportTables();
         $this->insertStaffProduct(id: 1, country: 'SA');
         $this->insertStaffProduct(id: 2, country: 'KW');
-        Schema::create('support_tickets', static function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('customer_id');
-            $table->string('subject')->nullable();
-            $table->string('status')->default('open');
-            $table->string('storefront_country')->nullable();
-            $table->timestamps();
-        });
+        $this->buildWhatACustomerSaidAndHolds();
         DB::table('users')->delete();
         foreach ([1 => 'Never', 2 => 'Once', 3 => 'Again', 4 => 'Quiet'] as $id => $name) {
             $this->insertCustomer(id: $id, name: $name);

@@ -3,11 +3,15 @@
 namespace App\Services\Customer;
 
 use App\Enums\Wallet\MarketBalanceKind;
+use App\Models\LoyaltyPointTransaction;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontChoice;
 use App\Services\Wallet\MarketBalanceReader;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The wallet and the points of one customer as a screen of the panel tells them: the balance every country shares, and one for each country that keeps its own. An employee
@@ -19,7 +23,11 @@ final readonly class WhatACustomerHolds
     {
     }
 
-    /** @return array{wallet: list<array{where: ?string, says: string, isEmpty: bool}>, points: list<array{where: ?string, says: string, isEmpty: bool}>}|null null for whoever may not be told */
+    /**
+     * `left` is how much of all that ever came in is still there, from 0 to 1, and null while nothing came in.
+     *
+     * @return array{wallet: list<array{where: ?string, says: string, isBelowZero: bool, left: ?float}>, points: list<array{where: ?string, says: string, isBelowZero: bool, left: ?float}>}|null null for whoever may not be told
+     */
     public function of(User $customer): ?array
     {
         if ($this->scope->restricts()) {
@@ -28,29 +36,41 @@ final readonly class WhatACustomerHolds
 
         return [
             'wallet' => $this->told(
-                held: $this->balances->ofEachMarket(kind: MarketBalanceKind::Wallet, customer: $customer),
+                kind: MarketBalanceKind::Wallet,
+                customer: $customer,
+                cameIn: static fn (Builder $rows): float => (float) $rows->sum(DB::raw('credit + COALESCE(admin_bonus, 0)')),
                 write: static fn (string $market, float|int|null $amount): string => $market === ''
                     ? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $amount))
                     : cartMoney(cart: [StorefrontCatalog::COLUMN => $market], amount: $amount),
             ),
             'points' => $this->told(
-                held: $this->balances->ofEachMarket(kind: MarketBalanceKind::Loyalty, customer: $customer),
+                kind: MarketBalanceKind::Loyalty,
+                customer: $customer,
+                cameIn: static fn (Builder $rows): float => (float) $rows->sum('credit'),
                 write: static fn (string $market, float|int|null $points): string => number_format((float) $points),
             ),
         ];
     }
 
     /**
-     * @param array<string, float|int|null> $held
+     * @param callable(Builder): float $cameIn
      * @param callable(string, float|int|null): string $write
-     * @return list<array{where: ?string, says: string, isEmpty: bool}>
+     * @return list<array{where: ?string, says: string, isBelowZero: bool, left: ?float}>
      */
-    private function told(array $held, callable $write): array
+    private function told(MarketBalanceKind $kind, User $customer, callable $cameIn, callable $write): array
     {
-        return array_map(static fn (string $market, float|int|null $amount): array => [
-            'where' => $market === '' ? null : StorefrontChoice::nameOf(country: $market),
-            'says' => $write($market, $amount),
-            'isEmpty' => (float) $amount <= 0,
-        ], array_keys($held), $held);
+        $held = $this->balances->ofEachMarket(kind: $kind, customer: $customer);
+        $ledger = $kind === MarketBalanceKind::Wallet ? WalletTransaction::query() : LoyaltyPointTransaction::query();
+
+        return array_map(function (string $market, float|int|null $amount) use ($kind, $customer, $cameIn, $write, $ledger): array {
+            $came = $cameIn($this->balances->onlyTheMarketsRows(rows: $ledger->clone()->where('user_id', $customer['id']), kind: $kind, market: $market));
+
+            return [
+                'where' => $market === '' ? null : StorefrontChoice::nameOf(country: $market),
+                'says' => $write($market, $amount),
+                'isBelowZero' => $amount < 0,
+                'left' => $came > 0 ? max(0.0, min(1.0, (float) $amount / $came)) : null,
+            ];
+        }, array_keys($held), $held);
     }
 }
