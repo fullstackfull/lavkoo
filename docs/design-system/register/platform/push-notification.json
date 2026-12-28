@@ -11,9 +11,11 @@
             "admin.push-notification.index",
             "admin.push-notification.update"
         ],
-        "fields": 9,
-        "old look": 6,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The texts stand along the road of the order: every stop has its message and its switch, one stands open with the parcel lying at it, and the phone beside it shows that message with the names filled in; what is not written, or not in this language, or put in braces nobody fills, is said at its stop.",
+        "keeps": "every message, language, market, switch with its question, the guide and the list of what can be filled in"
     },
     "resources/views/admin-views/push-notification/partials/instructions.blade.php": {
         "name": "Instructions",
@@ -21,7 +23,8 @@
         "windows": [
             "getInformationModal"
         ],
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The three steps to the file of the phones stand beside each other in one window. No page of the product opens this window today."
     }
 }

@@ -8,12 +8,13 @@ use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Exports\CustomerTransactionsExport;
 use App\Http\Controllers\BaseController;
+use App\Services\Customer\DaysOfALedger;
+use App\Services\Customer\PointsOnStrings;
 use App\Services\Loyalty\CustomersWhosePointsAreBelowZero;
 use App\Models\LoyaltyPointTransaction;
 use App\Services\Staff\PickerChoices;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Traits\PaginatorTrait;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -29,6 +30,7 @@ class CustomerLoyaltyController extends BaseController
         private readonly LoyaltyPointTransactionRepositoryInterface     $loyaltyPointTransactionRepo,
         private readonly CustomersWhosePointsAreBelowZero               $customersWhosePointsAreBelowZero,
         private readonly StaffCustomerPickers                           $customerPickers,
+        private readonly PointsOnStrings                                $pointsOnStrings,
     )
     {
         // A restricted employee reads this customer's ledger narrowed to their own markets, and is refused an action with no rule
@@ -44,29 +46,14 @@ class CustomerLoyaltyController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $from = null;
-        $to = null;
-
-        // `?date[]=x` hands the request an ARRAY, which explode() rejects outright, and a half-typed
-        // range leaves the second end undefined at Carbon — either one takes the whole report down.
-        // A range that cannot be read is simply not applied.
-        $range = $request->query('date');
-        $dates = is_string($range) ? explode(' - ', $range) : [];
-        $isReadableRange = count($dates) === 2
-            && Carbon::canBeCreatedFromFormat(date: $dates[0], format: 'd M Y')
-            && Carbon::canBeCreatedFromFormat(date: $dates[1], format: 'd M Y');
-
-        if ($isReadableRange) {
-            $from = Carbon::createFromFormat('d M Y', $dates[0])->startOfDay();
-            $to = Carbon::createFromFormat('d M Y', $dates[1])->endOfDay();
-        }
+        $range = DaysOfALedger::askedIn(request: $request);
         $filters = [
-            'from' => $from,
-            'to' => $to,
+            'from' => $range['from'] ?? null,
+            'to' => $range['to'] ?? null,
             'transaction_type' => $request->transaction_type,
             'customer_id' => $request->customer_id,
         ];
-        $data = $this->loyaltyPointTransactionRepo->getListWhereSelect(filters: $filters, dataLimit: 'all');
+        $points = $this->pointsOnStrings->of(filters: $filters);
         $transactions = $this->loyaltyPointTransactionRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
@@ -79,19 +66,20 @@ class CustomerLoyaltyController extends BaseController
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
         }
         $customers = $this->pickerChoices->customers(request: $request, list: LoyaltyPointTransaction::class, chosen: $request['customer_id'], everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
-        // The range the report was actually drawn for, so the picker echoes what was applied
-        // rather than re-reading the raw query — which is where the array reached htmlspecialchars().
-        $dateRange = $isReadableRange ? $range : '';
+        // The range the report was actually drawn for, so the picker echoes what was applied.
+        $dateRange = $range['asked'] ?? '';
         $customersBelowZero = $this->customersWhosePointsAreBelowZero->report();
 
-        return view('admin-views.customer.loyalty.report', compact('data', 'transactions', 'customer','customers','dateRange', 'customersBelowZero'));
+        return view('admin-views.customer.loyalty.report', compact('points', 'transactions', 'customer','customers','dateRange', 'customersBelowZero'));
     }
 
     public function exportList(Request $request): BinaryFileResponse
     {
+        // The report names its days in one field, `date`; an address kept from before names them in two.
+        $range = DaysOfALedger::askedIn(request: $request) ?? ['from' => $request['from'], 'to' => $request['to']];
         $filters = [
-            'to' => $request['to'],
-            'from' => $request['from'],
+            'to' => $range['to'],
+            'from' => $range['from'],
             'transaction_type' => $request['transaction_type'],
             'customer_id' => $request['customer_id'],
         ];
@@ -104,8 +92,8 @@ class CustomerLoyaltyController extends BaseController
             'debit' => $summary[0]->total_debit,
             'balance' => $summary[0]->total_credit - $summary[0]->total_debit,
             'transaction_type' =>$request['transaction_type'],
-            'to' => $request['to'],
-            'from' => $request['from'],
+            'to' => $range['to'],
+            'from' => $range['from'],
             'customer' => $request['customer_id']
                 ? $this->customerPickers->keepOneOf(
                     request: $request,

@@ -50,4 +50,32 @@
         button.classList.add('is-taken');
         setTimeout(() => button.classList.remove('is-taken'), 1600);
     }));
+
+    // The catalogue of sections: by family and by what is written.
+    onStart('[data-k-catalogue]', (page) => {
+        const search = page.querySelector(page.dataset.search), families = [...page.querySelectorAll(page.dataset.families)], cards = [...page.querySelectorAll(page.dataset.cards)], none = page.querySelector('[data-k-catalogue-none]');
+        const sift = () => {
+            const family = families.find((one) => one.getAttribute('aria-pressed') === 'true').dataset.family, term = search.value.trim().toLowerCase();
+            cards.forEach((card) => { card.hidden = !((!family || card.dataset.family === family) && (card.dataset.search + ' ' + card.textContent).toLowerCase().includes(term)); });
+            page.querySelectorAll('[data-k-family]').forEach((group) => { group.hidden = !cards.some((card) => !card.hidden && group.contains(card)); });
+            none.hidden = cards.some((card) => !card.hidden);
+        };
+        search.addEventListener('input', sift);
+        families.forEach((one) => one.addEventListener('click', () => { families.forEach((other) => other.setAttribute('aria-pressed', String(other === one))); sift(); }));
+    });
+
+    // The sign over the door: the logo written in the fields hangs in the small app beside them.
+    onStart('[data-k-sign]', (form) => {
+        const shown = form.querySelector('[data-k-sign-shown]'), fields = [...form.querySelectorAll('[data-k-sign-from]')], of = (name) => fields.find((field) => field.dataset.kSignFrom === name).value.trim();
+        const opens = (address) => new Promise((done) => { const picture = new Image(); picture.onload = () => done(true); picture.onerror = () => done(false); picture.src = address; });
+        const hang = async () => {
+            form.querySelectorAll('.js-pick-theme-asset').forEach((one) => one.setAttribute('aria-pressed', String(document.getElementById(one.dataset.target).value === one.dataset.url)));
+            for (const field of fields) field.closest('.k-sign__field').querySelector('[data-k-sign-broken]').hidden = !field.value.trim() || await opens(field.value.trim());
+            const wanted = of('mobile_logo') || of('logo'), next = wanted && await opens(wanted) ? wanted : shown.dataset.kSignOurs;
+            if (shown.getAttribute('src') === next) return;
+            shown.src = next; shown.classList.remove('is-new'); requestAnimationFrame(() => shown.classList.add('is-new'));
+        };
+        form.addEventListener('change', hang);
+        hang();
+    });
 })();

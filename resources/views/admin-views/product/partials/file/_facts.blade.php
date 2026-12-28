@@ -10,7 +10,7 @@
         @if (isset($product->category) && !empty($product->category->default_name))
             <div><dt>{{ translate('category') }}</dt><dd><bdi>{{ $product->category->default_name }}</bdi></dd></div>
         @endif
-        <div><dt>{{ translate('product_type') }}</dt><dd>{{ translate($product->product_type) }}</dd></div>
+        <div><dt>{{ translate('product_type') }}</dt><dd>{{ $product->product_type === 'digital' ? translate('digital') : translate('physical') }}</dd></div>
         @if ($product->product_type == 'physical')
             <div><dt>{{ translate('product_unit') }}</dt><dd>{{ $product['unit'] }}</dd></div>
             <div>

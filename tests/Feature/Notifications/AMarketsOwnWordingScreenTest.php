@@ -349,6 +349,27 @@ class AMarketsOwnWordingScreenTest extends TestCase
         self::assertSame(0, NotificationMessage::query()->whereNotNull(MarketNotificationText::COLUMN)->count(), 'the platform save wrote a market row');
     }
 
+    /** What nobody wrote in a language is said to be missing, and a text that is emptied goes: until now it was filled with the English one, and stayed. */
+    public function test_a_text_that_is_emptied_goes_and_its_field_stays_empty(): void
+    {
+        $this->openTheScreen()->assertOk();
+        $row = $this->platformRows()->get(self::A_KEY);
+        $save = fn (?string $arabic) => $this->post(route('admin.push-notification.update'), [
+            'type' => 'customer',
+            'lang' . $row->id => ['en', 'sa'],
+            'message' . $row->id => ['Your order is here', $arabic],
+            'status' . $row->id => 1,
+        ])->assertRedirect(route('admin.push-notification.index', ['type' => 'customer']));
+        $kept = static fn (): array => Translation::query()->where('translationable_type', NotificationMessage::class)->where('locale', 'sa')->pluck('value')->all();
+
+        $save('وصل طلبك');
+        self::assertSame(['وصل طلبك'], $kept());
+
+        $save(null);
+        self::assertSame([], $kept());
+        self::assertSame(1, substr_count($this->openTheScreen()->getContent(), '>Your order is here</textarea>'), 'the English text was offered as the Arabic one');
+    }
+
     // ---- the world ---------------------------------------------------------------------------------------------------------------------
 
     private function openTheScreen(?string $market = null, string $tab = 'customer'): \Illuminate\Testing\TestResponse

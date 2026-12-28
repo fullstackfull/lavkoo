@@ -4,6 +4,8 @@ How the screens of LAVKOO are drawn, and with what. It covers the two panels of 
 
 Read it before you draw a screen. Every part named here is on show at `/admin/design-system`, the playground: each with its variants and the line that uses it, ready to copy, and with switches for the light, the direction and less motion.
 
+Why it is so: [what stood before](what-stood-before.md) keeps the review of the old design with its pictures and says which part answers each weak point ([in Arabic](what-stood-before.ar.md)), and [three directions](three-directions.md) shows the two that were not chosen.
+
 ## 1. The look: the garden at night
 
 LAVKOO is forest green, ivory and sand. The panels are its garden: by day the pages lie in mist, by night the figures are the light. In both, the subject of a page stands on **one dark stage**, lit by a lamp, and everything else is quiet around it.

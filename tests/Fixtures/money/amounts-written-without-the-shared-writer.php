@@ -57,9 +57,6 @@ return [
                 '$spend[\'budget\']',
                 '$spend[\'spent\']',
             ],
-            'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php' => [
-                '$item->bonus_type == \'percentage\' ? $item->bonus_amount.\'%\' : $printed($item->bonus_amount)',
-            ],
             'resources/views/components/k/ledger.blade.php' => [
                 '$leadAmount',
                 '$row[\'amount\']',
@@ -70,6 +67,11 @@ return [
             ],
         ],
         'loyalty points' => [
+            'resources/views/admin-views/customer/loyalty/report.blade.php' => [
+                'PointsOnStrings::says($transaction[\'balance\'])',
+                'PointsOnStrings::says($transaction[\'credit\'])',
+                'PointsOnStrings::says($transaction[\'debit\'])',
+            ],
             'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
                 '$item[\'debit\'] != 0 ? \' - \'.$item[\'debit\'] : \' + \'.$item[\'credit\']',
             ],
@@ -407,7 +409,7 @@ return [
             'resources/views/admin-views/delivery-man/view.blade.php' => [
                 'number_format($dm->rating[0]->average, 2, \'.\', \' \')',
             ],
-            'resources/views/admin-views/marketplace/seller-scorecard.blade.php' => [
+            'resources/views/admin-views/marketplace/partials/_report-of-a-shop.blade.php' => [
                 'number_format($c[\'avg_rating\'], 2)',
             ],
             'resources/views/admin-views/report/partials/_goods-lines.blade.php' => [

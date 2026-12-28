@@ -6,7 +6,6 @@
         "seen by": "the head office",
         "windows": [
             "'review-view-for-' . $review['id']",
-            "review-update-for-{{ $review['id'] }}",
             "reviewFilterOffcanvas"
         ],
         "forms": [
@@ -14,9 +13,9 @@
             "admin.reviews.status",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 10,
-        "old look": 23,
-        "state": "waits"
+        "fields": 9,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What people say of the goods: the spread of the stars as five bars that filter, a speech card that opens what still waits for an answer, then the words themselves largest with product, photographs, answer in place and the switch that hides them; the filter is a drawer in which a shop stands with its stars"
     }
 }
