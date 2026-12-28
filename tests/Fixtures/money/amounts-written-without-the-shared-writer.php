@@ -65,6 +65,10 @@ return [
                 'translate(\'total_Credit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'credit\']',
                 'translate(\'total_Debit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'debit\']',
             ],
+            'resources/views/vendor-views/partials/_dashboard-wallet-status.blade.php' => [
+                '$row[\'amount\']',
+                '$row[\'amount\']',
+            ],
         ],
         'loyalty points' => [
             'resources/views/admin-views/customer/loyalty/report.blade.php' => [
