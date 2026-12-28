@@ -238,14 +238,20 @@ final class StorefrontMarketRows
     }
 
     /**
-     * The market each of these rows names, asked once for all of them: null for one that names none, and nothing for an id that names no row.
+     * The stored market of many rows at once, by the id of the row; a row that names none, and an id that names no row, are not in it.
      *
-     * @param list<int|string> $ids
-     * @return array<int|string, string|null>
+     * @param list<int> $ids
+     * @return array<int, string>
      */
-    public function marketsNamedBy(string $table, array $ids): array
+    public function marketsOf(string $table, array $ids): array
     {
-        return $ids === [] || !$this->tableCarriesAMarket($table) ? [] : DB::table($table)->whereIn('id', $ids)->pluck(self::COLUMN, 'id')->all();
+        if ($ids === [] || !$this->tableCarriesAMarket($table)) {
+            return [];
+        }
+
+        return DB::table($table)->whereIn('id', $ids)->pluck(self::COLUMN, 'id')
+            ->filter(static fn (mixed $market): bool => is_string($market) && $market !== '')
+            ->all();
     }
 
     public function forget(): void

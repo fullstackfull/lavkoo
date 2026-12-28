@@ -9,7 +9,7 @@
             @if ($order->order_type == 'POS')<x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>@endif
             @if($order->edited_status == 1)<x-k.badge tone="info">{{ translate('Edited') }}</x-k.badge>@endif
         </span>
-        <time class="k-table__under" datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'j M Y g:i A') }}</time>
+        <time class="k-table__under" datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'j M Y, g:i A') }}</time>
     </td>
     <td class="k-cell--grows">
         @if($order->is_guest)

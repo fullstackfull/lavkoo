@@ -48,7 +48,7 @@
                                     {{ translate('nothing_is_published_yet') }}
                                 @endunless
                             </dd></div>
-                            @if ($row['listing']->last_published_at)<div><dt>{{ translate('last_published') }}</dt><dd>{{ $row['listing']->last_published_at->translatedFormat('j F Y, H:i') }}</dd></div>@endif
+                            @if ($row['listing']->last_published_at)<div><dt>{{ translate('last_published') }}</dt><dd>{{ $row['listing']->last_published_at->translatedFormat('j F Y, g:i A') }}</dd></div>@endif
                         </dl>
                     @endif
                 </li>

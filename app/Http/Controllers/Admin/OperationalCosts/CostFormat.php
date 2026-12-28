@@ -40,6 +40,12 @@ final class CostFormat
         return $percent === null || $percent === '' ? self::DASH : Money::of($percent)->toDisplay() . '%';
     }
 
+    /** What is left of a sale, named: the sign stays after its figure inside an Arabic sentence. */
+    public static function margin(Money|string|null $percent): string
+    {
+        return translate('margin') . ': ' . "\u{2066}" . self::percent(percent: $percent) . "\u{2069}";
+    }
+
     /** A figure typed into a rule (a weight, a limit, a percentage) without the padding zeros of storage: 2.500000 is shown as 2.5. */
     public static function figure(Money|string|null $value): string
     {

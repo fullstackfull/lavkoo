@@ -59,6 +59,6 @@ final class NichesOfTheDay
     public function readTheMarketsOf(iterable $deals): void
     {
         $unread = collect($deals)->pluck('product_id')->filter()->unique()->reject(fn (int $productId): bool => isset($this->marketOfEach[$productId]))->values()->all();
-        $this->marketOfEach += $this->productMarket->marketOfEachProduct(productIds: $unread);
+        $this->marketOfEach += $this->productMarket->marketsOfProducts(productIds: $unread);
     }
 }

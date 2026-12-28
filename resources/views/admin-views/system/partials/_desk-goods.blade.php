@@ -12,7 +12,7 @@
         <header class="k-pane__head">
             <h2 class="k-title" id="k-shelf-title">{{ translate('stock') }}</h2>
             <span class="k-note" data-k-say="bottle"></span>
-            <a class="k-round k-pane__more" href="{{ route('admin.products.stock-limit-list', ['in_house']) }}" aria-label="{{ translate('Limited_stock') }}"><x-k.icon name="arrow-out" :size="17" :directional="true" /></a>
+            <a class="k-round k-pane__more" href="{{ route('admin.products.stock-limit-list', ['in_house']) }}" aria-label="{{ translate('Limited_Stock') }}"><x-k.icon name="arrow-out" :size="17" :directional="true" /></a>
         </header>
         <div id="k-desk-shelf"></div>
     </section>

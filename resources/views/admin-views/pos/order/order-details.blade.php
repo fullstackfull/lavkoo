@@ -39,7 +39,7 @@
         <div>
             <h1>{{ translate('sale_at_the_till') }} <span class="k-num" dir="ltr">{{ $order['id'] }}</span></h1>
             <p>
-                <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</time>
+                <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</time>
                 @if ($order['storefront_country'])<span class="k-sale__market"><x-k.flag :market="$order['storefront_country']" size="18" /> {{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</span>@endif
             </p>
         </div>

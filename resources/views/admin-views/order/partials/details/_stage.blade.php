@@ -39,7 +39,7 @@
             </nav>
         </div>
         <p class="k-order__when">
-            <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</time>
+            <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</time>
             @if ($order['storefront_country'])<x-k.badge :dot="false">{{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</x-k.badge>@endif
             @if ($order?->edited_status == 1)<x-k.badge tone="accent" :dot="false">{{ translate('Edited') }}</x-k.badge>@endif
         </p>
@@ -118,7 +118,7 @@
                     <li class="k-road__exit" data-after="{{ $exit['after'] }}" style="--k-after:{{ $exit['after'] }}">
                         <i class="k-road__mark" aria-hidden="true"></i>
                         @if ($exit['isAt'])
-                            <strong aria-current="step">{{ $names[$exit['key']] }} @if ($exit['when'])<time datetime="{{ $exit['when'] }}">{{ dateForItsReaders($exit['when'], 'j M g:i A') }}</time>@endif</strong>
+                            <strong aria-current="step">{{ $names[$exit['key']] }} @if ($exit['when'])<time datetime="{{ $exit['when'] }}">{{ dateForItsReaders($exit['when'], 'j M, g:i A') }}</time>@endif</strong>
                         @else
                             <button type="button" data-k-status="{{ $exit['key'] }}">{{ $names[$exit['key']] }}</button>
                         @endif

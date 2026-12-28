@@ -8,6 +8,8 @@ use App\Services\OperationalCosts\Exceptions\InvalidContractChange;
 use App\Services\OperationalCosts\Profit\ProfitRow;
 use App\Services\OperationalCosts\Reports\ProfitLine;
 use App\Services\OperationalCosts\Returns\InvalidReturnDecision;
+use App\Services\OperationalCosts\Returns\ReturnDecisionService;
+use App\Services\OperationalCosts\Sales\SaleCostService;
 use App\Services\OperationalCosts\Support\Money;
 use RuntimeException;
 
@@ -124,5 +126,16 @@ class AdminOperationalCostsLabelsTest extends AdminPagesTestCase
         $this->assertStringContainsString(' 3: ', RefusalInWords::of(new InvalidContractChange('Line 3: the amount must be a number.')));
         $this->assertStringEndsWith(': #12', RefusalInWords::of(new InvalidContractChange('The dates overlap contract #12 of the same company: end it, or make this a new version of it.')));
         $this->assertSame('Something new.', RefusalInWords::of(new RuntimeException('Something new.')));
+    }
+
+    public function test_a_note_the_ledger_wrote_itself_is_told_in_the_readers_words_and_a_persons_own_stays(): void
+    {
+        $this->assertSame('The units went back to stock, Claim C-7', CostLabels::noteSaid(SaleCostService::NOTE_RESTOCKED . ReturnDecisionService::CLAIM_PREFIX . 'C-7'));
+        $this->assertSame('The units went back to stock', CostLabels::noteSaid(SaleCostService::NOTE_RESTOCKED . ReturnDecisionService::MANUAL_PREFIX . '2'));
+        $this->assertSame(
+            'The units went back to stock, then the sale was cancelled, Claim C-7',
+            CostLabels::noteSaid(SaleCostService::NOTE_RESTOCK_CANCELLED . ReturnDecisionService::CLAIM_PREFIX . 'C-7'),
+        );
+        $this->assertSame('We never asked for this', CostLabels::noteSaid('We never asked for this'));
     }
 }

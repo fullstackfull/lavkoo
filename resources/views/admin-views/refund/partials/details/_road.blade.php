@@ -19,7 +19,7 @@
             <ul class="k-road__exits">
                 <li class="k-road__exit" data-after="{{ $road['at'] }}" style="--k-after:{{ $road['at'] }}">
                     <i class="k-road__mark" aria-hidden="true"></i>
-                    <strong aria-current="step">{{ translate('rejected') }} @if ($road['refusedWhen'])<time datetime="{{ $road['refusedWhen'] }}">{{ dateForItsReaders($road['refusedWhen'], 'j F g:i A') }}</time>@endif</strong>
+                    <strong aria-current="step">{{ translate('rejected') }} @if ($road['refusedWhen'])<time datetime="{{ $road['refusedWhen'] }}">{{ dateForItsReaders($road['refusedWhen'], 'j F, g:i A') }}</time>@endif</strong>
                 </li>
             </ul>
         @endif

@@ -132,16 +132,16 @@ final class InventoryLocationMarket
     }
 
     /**
-     * {@see marketOfProduct()} for every product of a list, asked once.
+     * The same for many products with one question.
      *
      * @param list<int> $productIds
-     * @return array<int, string> by product
+     * @return array<int, string> by product id
      */
-    public function marketOfEachProduct(array $productIds): array
+    public function marketsOfProducts(array $productIds): array
     {
-        $named = $this->rows->marketsNamedBy(self::PRODUCTS, $productIds);
+        $stored = $this->rows->marketsOf(table: self::PRODUCTS, ids: $productIds);
 
-        return array_combine($productIds, array_map(fn (int $productId): string => $this->marketNamed($named[$productId] ?? null), $productIds));
+        return array_combine($productIds, array_map(fn (int $productId): string => $this->marketNamed($stored[$productId] ?? null), $productIds));
     }
 
     /**

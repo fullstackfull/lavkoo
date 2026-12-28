@@ -25,7 +25,7 @@
                     </a>
                 </td>
                 <td><span class="k-line-mark"><i class="k-key" style="--p-key: {{ $colour }}"></i>{{ $words }}</span></td>
-                <td><time class="k-quiet">{{ $data['updated_at'] ? $data['updated_at']->translatedFormat('j F Y H:i') : '—' }}</time></td>
+                <td><time class="k-quiet">{{ $data['updated_at'] ? dateForItsReaders($data['updated_at'], 'j F Y, g:i A') : '—' }}</time></td>
                 <td class="k-table__num k-cell--sum"><span @class(['k-is-out' => $data['current_stock'] <= 0])>{{ number_format($data['current_stock']) }}</span></td>
             </tr>
         @endforeach

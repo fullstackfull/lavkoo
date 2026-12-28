@@ -30597,7 +30597,10 @@ return [
 	'orders_on_this_sheet' => 'الطلبات في هذه الورقة',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'يُحذف هذا السعر، ولا يُحتسب بعد ذلك على الطلبات بين هذين السوقين.',
 	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'بعض المنتجات يوشك على النفاد، وتجدها في قائمة «يوشك على النفاد».',
+	'the_units_went_back_to_stock' => 'عادت الوحدات إلى المخزون',
+	'the_units_went_back_to_stock_and_then_the_sale_was_cancelled' => 'عادت الوحدات إلى المخزون ثم أُلغيت عملية البيع',
 	'the_first_rule_to_ring_was_:rule' => 'أول تنبيه رن: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'خُصم من طلبات السحب أكثر مما طُلب',
 	'the_last_counting_was_:time_ago' => 'آخر تجميع كان قبل :time',
+	'the_provider_did_not_answer_try_again_in_a_moment' => 'لم يردّ المزوّد. حاول مرة أخرى بعد قليل.',
 ];

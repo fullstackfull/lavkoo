@@ -144,7 +144,7 @@
                             @include('admin-views.customer.partials._beats')
                             <span class="k-table__under">
                                 @if ($bought->last)
-                                    <time datetime="{{ $bought->last->toIso8601String() }}" title="{{ dateForItsReaders($bought->last, 'l j F Y g:i A') }}">{{ translate('last_order_placed') }} {{ dateForItsReaders($bought->last, $bought->last->isCurrentYear() ? 'j F' : 'j F Y') }}</time>
+                                    <time datetime="{{ $bought->last->toIso8601String() }}" title="{{ dateForItsReaders($bought->last, 'l j F Y, g:i A') }}">{{ translate('last_order_placed') }} {{ dateForItsReaders($bought->last, $bought->last->isCurrentYear() ? 'j F' : 'j F Y') }}</time>
                                 @else
                                     {{ translate('joined') }} {{ dateForItsReaders($customer['created_at'], 'j F Y') }}
                                 @endif

@@ -161,9 +161,9 @@ class SaleDocumentReader
     {
         foreach ($mappings->lazyById(self::TOGETHER)->chunk($this->readTogether) as $together) {
             $vendorProducts = $this->vendorProductsOnTheInternalOrders($together->collect());
-            $this->stockLocations->readTheMarketsOf(productIds: $together->flatMap(static fn (ExternalOrderMapping $mapping): Collection => $mapping->lines)
-                ->filter(static fn (ExternalOrderLine $line): bool => $line->inventory_location_id === null && $line->provider === null && $line->product_id !== null)
-                ->map(static fn (ExternalOrderLine $line): int => (int) $line->product_id)->unique()->values()->all());
+            $this->stockLocations->expect($together->flatMap(static fn (ExternalOrderMapping $mapping): Collection => $mapping->lines)
+                ->filter(static fn (ExternalOrderLine $line): bool => $line->inventory_location_id === null && $line->provider === null)
+                ->pluck('product_id'));
             foreach ($together as $mapping) {
                 yield $this->fromChannelOrder(mapping: $mapping, vendorProducts: $vendorProducts);
             }
@@ -184,8 +184,7 @@ class SaleDocumentReader
             ? DB::table('provider_fulfillment_items')->whereIn('order_id', $orderIds)->orderBy('id')->get()
             : collect();
         $shippedByAProvider = $providerItems->pluck('provider', 'order_detail_id')->filter();
-        $this->stockLocations->readTheMarketsOf(productIds: $details->reject(static fn (object $detail): bool => $shippedByAProvider->has($detail->id))
-            ->pluck('product_id')->filter()->map(static fn (mixed $productId): int => (int) $productId)->unique()->values()->all());
+        $this->stockLocations->expect($details->reject(static fn (object $detail): bool => $shippedByAProvider->has($detail->id))->pluck('product_id'));
 
         return [
             'details' => $details->groupBy('order_id'),

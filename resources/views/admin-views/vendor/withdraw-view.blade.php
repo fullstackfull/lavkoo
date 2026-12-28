@@ -32,7 +32,7 @@
                 @else
                     <p class="k-counterfoil__told"><x-k.icon :name="$withdrawRequest?->approved == 1 ? 'check' : 'close'" :size="18" />{{translate($withdrawRequest?->approved == 1 ? 'approved' : 'denied')}}</p>
                     <dl class="k-counterfoil__said">
-                        <div><dt>{{ translate('answered_on') }}</dt> <dd><time datetime="{{ $withdrawRequest->updated_at }}">{{ dateForItsReaders($withdrawRequest->updated_at, 'j M Y g:i A') }}</time></dd></div>
+                        <div><dt>{{ translate('answered_on') }}</dt> <dd><time datetime="{{ $withdrawRequest->updated_at }}">{{ dateForItsReaders($withdrawRequest->updated_at, 'j M Y, g:i A') }}</time></dd></div>
                         <div><dt>{{ translate('note') }}</dt> <dd><bdi>{{ $withdrawRequest->transaction_note ?: translate('no_note_was_written') }}</bdi></dd></div>
                     </dl>
                 @endif
@@ -60,7 +60,7 @@
                 <h2 class="k-title" id="k-payee-who">{{ translate('who_asks') }}</h2>
                 @if ($seller)
                     <dl>
-                        <div><dt>{{ translate('request_time') }}</dt> <dd><time datetime="{{ $withdrawRequest->created_at }}">{{ dateForItsReaders($withdrawRequest->created_at, 'j M Y g:i A') }}</time></dd></div>
+                        <div><dt>{{ translate('request_time') }}</dt> <dd><time datetime="{{ $withdrawRequest->created_at }}">{{ dateForItsReaders($withdrawRequest->created_at, 'j M Y, g:i A') }}</time></dd></div>
                         <div><dt>{{ translate('name') }}</dt> <dd><a dir="auto" href="{{ route('admin.vendors.view', $seller['id']) }}">{{ $seller->f_name . ' ' . $seller->l_name }}</a></dd></div>
                         <div><dt>{{ translate('phone') }}</dt> <dd><a dir="ltr" href="tel:{{ $seller->phone }}">{{ $seller->phone }}</a></dd></div>
                         <div><dt>{{ translate('email') }}</dt> <dd><a dir="ltr" href="mailto:{{ $seller->email }}">{{ $seller->email }}</a></dd></div>

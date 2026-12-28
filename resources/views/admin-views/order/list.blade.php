@@ -217,7 +217,7 @@
                                 @endif
                                 @if ($status != 'all')<span data-k-state></span>@endif
                             </span>
-                            <time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}" title="{{ dateForItsReaders($placedOn, 'l j F Y g:i A') }}">{{ dateForItsReaders($placedOn, $placedOn->isToday() ? 'g:i A' : ($placedOn->isCurrentYear() ? 'j M g:i A' : 'j M Y')) }}</time>
+                            <time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}" title="{{ dateForItsReaders($placedOn, 'l j F Y, g:i A') }}">{{ dateForItsReaders($placedOn, $placedOn->isToday() ? 'g:i A' : ($placedOn->isCurrentYear() ? 'j M, g:i A' : 'j M Y')) }}</time>
                         </td>
 
                         <td class="k-cell--goods">

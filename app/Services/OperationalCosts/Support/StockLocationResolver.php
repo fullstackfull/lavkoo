@@ -31,23 +31,20 @@ class StockLocationResolver
     {
     }
 
+    /** Learns the markets of the products that will be asked about, with one question for all of them. @param iterable<int|string|null> $productIds */
+    public function expect(iterable $productIds): void
+    {
+        if (!$this->market->sortsProducts()) {
+            return;
+        }
+        $unknown = collect($productIds)->filter()->map(static fn (int|string $id): int => (int) $id)->unique()->reject(fn (int $id): bool => isset($this->marketOfProduct[$id]));
+        $this->marketOfProduct += $this->market->marketsOfProducts($unknown->values()->all());
+    }
+
     /** The location a sale line is read from: the provider that ships it, or the own warehouse of the product's market when none does. */
     public function forProvider(?string $provider, ?int $productId): ?int
     {
         return $this->locations()[$provider ?? self::OWN . $this->shelfOf($productId)] ?? null;
-    }
-
-    /**
-     * Reads the markets of the products of many lines at once, so that {@see forProvider()} asks for none of them again.
-     *
-     * @param list<int> $productIds
-     */
-    public function readTheMarketsOf(array $productIds): void
-    {
-        $unread = array_values(array_diff(array_unique($productIds), array_keys($this->marketOfProduct)));
-        if ($unread !== [] && $this->market->sortsProducts()) {
-            $this->marketOfProduct += $this->market->marketOfEachProduct($unread);
-        }
     }
 
     /** The fulfilment centre of one Amazon account. */

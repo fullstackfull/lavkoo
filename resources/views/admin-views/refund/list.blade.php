@@ -105,7 +105,7 @@
 
                         <div class="k-claim__when">
                             <a class="k-num" href="{{route('admin.refund-section.refund.details', ['id' => $refund['id']]) }}" aria-label="{{ translate('refund_request') }} {{ $refund->id }}">{{ $refund->id}}</a>
-                            <time datetime="{{ $refund['created_at'] }}" title="{{ dateForItsReaders($refund['created_at'], 'l j F Y g:i A') }}">{{ dateForItsReaders($refund['created_at'], 'j M Y') }}</time>
+                            <time datetime="{{ $refund['created_at'] }}" title="{{ dateForItsReaders($refund['created_at'], 'l j F Y, g:i A') }}">{{ dateForItsReaders($refund['created_at'], 'j M Y') }}</time>
                             <small>{{ translate('order') }} <a class="k-num" href="{{route('admin.orders.details',['id'=>$refund->order_id]) }}">{{ $refund->order_id }}</a></small>
                         </div>
 

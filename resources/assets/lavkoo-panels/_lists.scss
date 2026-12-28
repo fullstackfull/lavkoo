@@ -110,6 +110,9 @@
 // The name of a column puts the list in order. The arrow stands at the column that does it now, and comes to the others under the hand; pressed again it turns over.
 .k-sorts[aria-sort]:not([aria-sort="none"]) { color: var(--p-text); font-weight: 700; }
 .k-sort { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-inline: -10px; padding-inline: 10px 7px; border-radius: 16px; color: inherit; text-decoration: none; transition: background-color var(--p-fast), color var(--p-fast); &:hover { background: var(--p-fill); color: var(--p-text); } }
+// The words of such a head stand on the line of the other heads, and over the figures of their own column.
+thead .k-sort { margin-block: -6px; }
+.k-table__num > .k-sort { flex-direction: row-reverse; padding-inline: 7px 10px; }
 .k-sort__way { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; opacity: 0; transition: opacity var(--p-fast); > svg { rotate: 90deg; } }
 // Over a column of figures the arrow stands before the word, so the word ends where the figures end.
 .k-table__num > .k-sort { flex-direction: row-reverse; padding-inline: 7px 10px; }
@@ -117,7 +120,7 @@
 [aria-sort="ascending"] > .k-sort .k-sort__way > svg { rotate: -90deg; }
 [aria-sort]:not([aria-sort="none"]) > .k-sort .k-sort__way { opacity: 1; background: var(--p-sand); color: var(--p-canvas); > svg { animation: k-way-turns 420ms cubic-bezier(.22, 1, .36, 1) backwards; } }
 @keyframes k-way-turns { from { transform: rotate(180deg); } }
-@media (pointer: coarse) { .k-sort { min-height: 44px; } .k-sort__way { opacity: .4; } }
+@media (pointer: coarse) { .k-sort { min-height: 44px; } thead .k-sort { margin-block: -12px; } .k-sort__way { opacity: .4; } }
 
 .k-sort-by { position: relative; display: inline-flex; align-items: center; min-height: 38px; margin: 0; border: 1px solid var(--p-line-strong); border-radius: 19px; color: var(--p-text-2); cursor: pointer;
   > svg { position: absolute; inset-inline-start: 13px; pointer-events: none; }
