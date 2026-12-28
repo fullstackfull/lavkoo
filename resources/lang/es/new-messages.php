@@ -12897,4 +12897,10 @@ return [
 	'title_in_the_search_results' => 'Título en los resultados de búsqueda',
 	'the_sentence_under_it' => 'La frase que va debajo',
 	'the_picture_when_it_is_shared' => 'La imagen al compartirla',
+	'they_stand_in_the_deal' => 'En la oferta',
+	'they_can_come_in' => 'Se pueden añadir',
+	'choose_products_beside_and_they_come_over_here' => 'Elige productos en la lista de al lado y pasarán aquí.',
+	'take_it_out_of_the_deal' => 'Sacarlo de la oferta',
+	'touch_a_product_and_it_waits_here' => 'Toca un producto y esperará aquí hasta que lo añadas.',
+	'put_them_in_the_deal' => 'Ponerlos en la oferta',
 ];

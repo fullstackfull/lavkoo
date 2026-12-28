@@ -5731,4 +5731,10 @@ return [
 	'title_in_the_search_results' => 'অনুসন্ধানের ফলে শিরোনাম',
 	'the_sentence_under_it' => 'তার নিচের বাক্য',
 	'the_picture_when_it_is_shared' => 'শেয়ার করলে যে ছবি দেখায়',
+	'they_stand_in_the_deal' => 'ডিলে আছে',
+	'they_can_come_in' => 'যোগ করা যায়',
+	'choose_products_beside_and_they_come_over_here' => 'পাশের তালিকা থেকে পণ্য বাছুন, সেগুলো এখানে চলে আসবে।',
+	'take_it_out_of_the_deal' => 'ডিল থেকে বের করুন',
+	'touch_a_product_and_it_waits_here' => 'একটি পণ্যে স্পর্শ করুন, যোগ না করা পর্যন্ত এটি এখানে থাকবে।',
+	'put_them_in_the_deal' => 'ডিলে যোগ করুন',
 ];

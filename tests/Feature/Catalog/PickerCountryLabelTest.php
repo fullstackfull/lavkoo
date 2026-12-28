@@ -62,7 +62,7 @@ class PickerCountryLabelTest extends TestCase
     {
         return [
             'the promotion and reviews picker rows' => ['admin-views.partials._search-product', 'products', '<h5 class="text-capitalize mb-1 product-name">Serum</h5>'],
-            'the chips of the promotion pickers' => ['admin-views.partials._select-product', 'selectedProducts', '<h5 class="mb-1 product-name">Serum</h5>'],
+            'the chips of the promotion pickers' => ['admin-views.partials._select-product', 'selectedProducts', '<b class="product-name" dir="auto">Serum</b>'],
             'the clearance sale picker rows' => ['admin-views.deal.clearance-sale.partials._search-product', 'products', "<h4 class=\"mb-1 product-name line-1 text-start\">\n                                Serum\n                            </h4>"],
             'the chips of the clearance sale picker' => ['admin-views.deal.clearance-sale.partials._select-product', 'selectedProducts', "<h4 class=\"mb-1 product-name line-1\">\n                                Serum\n\n                            </h4>"],
             'the order-edit picker rows' => ['admin-views.order.partials._search-product', 'products', '<b class="product-name" dir="auto">Serum</b>'],

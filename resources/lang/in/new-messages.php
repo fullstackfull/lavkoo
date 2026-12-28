@@ -5582,4 +5582,10 @@ return [
 	'title_in_the_search_results' => 'खोज परिणामों में शीर्षक',
 	'the_sentence_under_it' => 'उसके नीचे का वाक्य',
 	'the_picture_when_it_is_shared' => 'साझा करने पर दिखने वाली तस्वीर',
+	'they_stand_in_the_deal' => 'डील में हैं',
+	'they_can_come_in' => 'जोड़े जा सकते हैं',
+	'choose_products_beside_and_they_come_over_here' => 'साथ की सूची से उत्पाद चुनें, वे यहाँ आ जाएँगे।',
+	'take_it_out_of_the_deal' => 'इसे डील से निकालें',
+	'touch_a_product_and_it_waits_here' => 'किसी उत्पाद को छुएँ, जोड़ने तक वह यहाँ रहेगा।',
+	'put_them_in_the_deal' => 'इन्हें डील में डालें',
 ];

@@ -12896,4 +12896,10 @@ return [
 	'title_in_the_search_results' => 'العنوان في نتائج البحث',
 	'the_sentence_under_it' => 'الجملة التي تحته',
 	'the_picture_when_it_is_shared' => 'الصورة عند المشاركة',
+	'they_stand_in_the_deal' => 'داخل العرض',
+	'they_can_come_in' => 'يمكن إضافتها',
+	'choose_products_beside_and_they_come_over_here' => 'اختر منتجات من القائمة المجاورة لتنتقل إلى هنا.',
+	'take_it_out_of_the_deal' => 'أخرجه من العرض',
+	'touch_a_product_and_it_waits_here' => 'المس منتجًا لينتظر هنا حتى تضيفه.',
+	'put_them_in_the_deal' => 'أضفها إلى العرض',
 ];

@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart, valueOf, whenChanged } = window.lavkooPanels;
+    const { isStill, onStart, valueOf, whenChanged } = window.lavkooPanels;
     const two = (figure) => String(Math.floor(figure)).padStart(2, '0');
 
     // ---- a clock runs from the seconds the server counted, not from the clock of the reader's computer
@@ -38,7 +38,46 @@
         });
     };
 
+    // ---- two shelves: what is touched on the one flies to the tray and is ticked where it stood, and an emptied search shows what was there at first
+    const idOf = (row) => row.querySelector('.product-id')?.textContent.trim();
+    const fly = (picture, tray) => {
+        if (!picture || isStill()) return;
+        const [from, to] = [picture.getBoundingClientRect(), tray.getBoundingClientRect()];
+        const flying = picture.cloneNode();
+        flying.className = 'k-flying';
+        Object.assign(flying.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+        document.body.append(flying);
+        const way = `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top + 26 - from.top}px)`;
+        flying.animate([{ transform: 'none' }, { transform: `${way} scale(.7)`, opacity: .9, offset: .85 }, { transform: `${way} scale(.6)`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.5,0,.2,1)' }).finished.finally(() => flying.remove());
+    };
+    const counter = (page) => {
+        const [offered, chosen, tray, said, search] = ['.k-offered', '#selected-products', '[data-k-tray]', '[data-k-chosen]', '.search-all-type-product'].map((part) => page.querySelector(part));
+        const atFirst = offered.innerHTML;
+        const mark = () => {
+            const ids = new Set([...chosen.querySelectorAll('input[name="product_id[]"]')].map((field) => field.value));
+            offered.querySelectorAll('.select-product-item').forEach((row) => {
+                row.classList.toggle('is-chosen', ids.has(idOf(row)));
+                if (idOf(row)) Object.assign(row, { tabIndex: 0 }).setAttribute('role', 'button');
+            });
+            tray.classList.toggle('is-empty', ids.size === 0);
+            said.textContent = ids.size || '';
+        };
+        offered.addEventListener('click', (touch) => {
+            const row = touch.target.closest('.select-product-item');
+            if (row && idOf(row) && !row.classList.contains('is-chosen')) fly(row.querySelector('img'), tray);
+        });
+        offered.addEventListener('keydown', (press) => {
+            if (!['Enter', ' '].includes(press.key) || !press.target.matches('.select-product-item')) return;
+            press.preventDefault();
+            press.target.click();
+        });
+        search.addEventListener('input', () => { if (!search.value) setTimeout(() => { offered.innerHTML = atFirst; }); });
+        [offered, chosen].forEach((part) => new MutationObserver(mark).observe(part, { childList: true }));
+        mark();
+    };
+
     onStart('[data-k-left]', run);
+    onStart('[data-k-counter]', counter);
     onStart('[data-k-span]', spans);
     onStart('[data-k-posters]', posters);
 })();

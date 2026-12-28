@@ -16508,4 +16508,10 @@ return [
 	'title_in_the_search_results' => 'Title in the search results',
 	'the_sentence_under_it' => 'The sentence under it',
 	'the_picture_when_it_is_shared' => 'The picture when it is shared',
+	'they_stand_in_the_deal' => 'In the deal',
+	'they_can_come_in' => 'Can be added',
+	'choose_products_beside_and_they_come_over_here' => 'Choose products from the list beside and they come over here.',
+	'take_it_out_of_the_deal' => 'Take it out of the deal',
+	'touch_a_product_and_it_waits_here' => 'Touch a product and it waits here until you add it.',
+	'put_them_in_the_deal' => 'Put them in the deal',
 ];
