@@ -20,6 +20,6 @@ final class RulesInWords
 
         return $pair === null
             ? translate('rule_' . str_replace('.', '_', $path))
-            : translate('limit_' . $pair['measured']) . translate('list_comma') . translate($pair['limit'] === 'warning' ? 'warns_from' : 'in_danger_from');
+            : translate('limit_' . $pair['measured']) . ' (' . lcfirst(translate($pair['limit'] === 'warning' ? 'warns_from' : 'in_danger_from')) . ')';
     }
 }

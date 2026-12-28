@@ -280,9 +280,7 @@ class DeploymentsPanel implements Panel
      *
      * The read takes one row more than it draws, and that extra row is not discarded: it is the
      * predecessor of the oldest listed release, which is exactly what the oldest migration
-     * difference needs. When the window itself holds no earlier row, one row before the window is
-     * read as the baseline instead — a release does not stop having a predecessor because somebody
-     * chose a one-hour range.
+     * difference needs.
      *
      * @return array<string, mixed>
      */
