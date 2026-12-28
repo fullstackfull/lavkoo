@@ -139,7 +139,30 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_ADDRESS_WAS_A_PICTURE_BEHIND_THE_WORDS = 'the address of a picture that was written into a style stands in an image of its own now, asked for when it is near; the ways to the products are where they were';
 
+    private const THE_HOME_ASKS_IT_IN_OTHER_WORDS = 'the condition stands there still, written once in a variable or in the query beside it: the add-on of auctions, the state of a seller, the points of the shop, one banner or several, the recommended product';
+
+    private const THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME = 'the home of a shop without a theme draws its products with theme-sections/partials/product-card, which links by itself, says the discount and what is sold out, and writes money with the decimals of its market';
+
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/home.blade.php :: .get-view-by-onclick' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: .title' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: data-bg-img' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: data-link' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: setting decimal_point_settings' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when $product->product_type == \'digital\'' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when $product->product_type == \'physical\' && $product->current_stock <= 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when $recommendedProduct->discount_type == \'percent\'' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when $recommendedProduct->discount_type ==\'flat\'' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when $value[\'status\'] == 1 && !empty($value[\'title\'])' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when checkVendorAbility(type: \'vendor\', status: \'temporary_close\', vendor: $vendorData)' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when checkVendorAbility(type: \'vendor\', status: \'vacation_status\', vendor: $vendorData)' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when count($bannerTypeFooterBanner) > 0 && count($bannerTypeFooterBanner) == 1' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when count($bannerTypeFooterBanner) > 1' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when function_exists(\'getCheckAddonPublishedStatus\') && getCheckAddonPublishedStatus(moduleName: \'Auction\') && getWebConfig(name: \'auction_featu…' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when getProductPriceByType(product: $bestSellItem, type: \'discount\', result: \'value\') > 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when getProductPriceByType(product: $dealOfTheDay?->product, type: \'discount\', result: \'value\') > 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when getProductPriceByType(product: $product, type: \'discount\', result: \'value\') > 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when isset($recommendedProduct->discount_type)' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .easyzoom' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
