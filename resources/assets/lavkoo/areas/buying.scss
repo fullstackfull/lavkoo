@@ -113,3 +113,16 @@ body.lk .lk-way .lk-by-hand__do { display: none; }
 body.lk .lk-way__kinds + #payment_method_field:not(:empty) { margin-top: 14px; } body.lk .lk-way__kinds:has(> :only-child) + #payment_method_field { margin-top: 0; }
 body.lk .lk-buys.has-no-way :is(.action-checkout-function, .lk-sums__terms, .lk-thumb) { display: none; }
 body.lk .lk-choice.is-missing .lk-choice__mark { border-color: var(--lk-error); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lk-error) 25%, transparent); }
+
+// The end of the way: the order is placed, or the payment did not go through. In a window and as a page of its own.
+body.lk .lk-buys-end { display: grid; justify-items: center; padding-block: clamp(28px, 6vw, 72px); }
+body.lk .lk-placed { display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 520px; text-align: center;
+  &__title { margin: 4px 0 0; font-size: calc(clamp(24px, 4vw, 32px) * var(--lk-scale, 1)); line-height: 1.4; } &__text { max-width: 44ch; margin: 0; color: var(--lk-second-ink); line-height: 1.8; }
+  &__orders { display: grid; gap: 10px; width: 100%; margin: 8px 0 0; padding: 0; list-style: none; text-align: start; }
+  &__number { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: calc(24px * var(--lk-scale, 1)); font-weight: 700; svg { opacity: .7; } }
+  &__next { text-wrap: balance; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; margin: 12px 0 4px; padding: 0; list-style: none; color: var(--lk-second-ink); font-size: calc(13.5px * var(--lk-scale, 1)); line-height: 1.6;
+    li { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; } li + li::before { content: ""; position: absolute; top: 22px; inset-inline-start: calc(-50% + 26px); width: calc(100% - 44px); border-top: 2px dotted var(--lk-hair-strong); }
+    span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--lk-fill-strong); } .is-now { color: var(--lk-text); font-weight: 600; span { background: var(--lk-primary); color: var(--lk-on-primary, #fff); } } }
+  &__waiting { li { width: 72px; } display: flex; justify-content: center; align-items: center; gap: 10px; margin: 8px 0; padding: 0; list-style: none; .is-more { min-width: 44px; font-weight: 600; } }
+  &__do { display: grid; justify-items: center; gap: 8px; width: 100%; max-width: 360px; margin-top: 10px; } }
+body.lk .lk-placed-window { justify-items: center; padding: 34px 26px 24px; .lk-placed { margin-inline: auto; } &__shut { position: absolute; top: 18px; inset-inline-end: 18px; z-index: 2; } }

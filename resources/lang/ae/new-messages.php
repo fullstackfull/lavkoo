@@ -29047,4 +29047,13 @@ return [
 	'where_this_comes_from' => 'من أين يأتي هذا',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'تعذرت معرفة الإصدار الذي يعمل، فلا يمكن مقارنته.',
 	'the_source_code' => 'شيفرة المتجر',
+	'we_have_sent_the_details_to_your_email_too' => 'وأرسلنا التفاصيل إلى بريدك الإلكتروني.',
+	'what_happens_next' => 'ماذا يحدث الآن؟',
+	'the_shop_gets_it_ready' => 'المتجر يجهّز طلبك',
+	'the_courier_sets_out_with_it' => 'ينطلق به المندوب',
+	'it_is_at_your_door' => 'يصل إلى بابك',
+	'follow_the_order' => 'تابع الطلب',
+	'there_is_no_order_to_show_here' => 'لا يوجد طلب لعرضه هنا',
+	'look_for_it_with_its_number_and_your_telephone' => 'ابحث عنه برقم الطلب ورقم هاتفك.',
+	'the_payment_did_not_go_through' => 'لم ينجح الدفع',
 ];

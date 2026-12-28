@@ -11279,4 +11279,13 @@ return [
 	'where_this_comes_from' => 'यह कहाँ से आता है',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'कौन-सा संस्करण चल रहा है पढ़ा नहीं जा सका, इसलिए तुलना नहीं हो सकती।',
 	'the_source_code' => 'कोड',
+	'we_have_sent_the_details_to_your_email_too' => 'हमने विवरण आपके ईमेल पर भी भेज दिया है।',
+	'what_happens_next' => 'आगे क्या होगा',
+	'the_shop_gets_it_ready' => 'दुकान इसे तैयार करती है',
+	'the_courier_sets_out_with_it' => 'कूरियर इसे लेकर निकलता है',
+	'it_is_at_your_door' => 'यह आपके दरवाज़े पर है',
+	'follow_the_order' => 'ऑर्डर पर नज़र रखें',
+	'there_is_no_order_to_show_here' => 'यहाँ दिखाने के लिए कोई ऑर्डर नहीं है',
+	'look_for_it_with_its_number_and_your_telephone' => 'उसके नंबर और अपने फ़ोन नंबर से खोजें।',
+	'the_payment_did_not_go_through' => 'भुगतान पूरा नहीं हुआ',
 ];

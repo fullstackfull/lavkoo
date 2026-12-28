@@ -204,25 +204,6 @@
                     new bootstrap.Modal(modalEl, {backdrop: 'static', keyboard: false}).show();
                 }
 
-
-                document.querySelectorAll('.copy-order-id').forEach(function(copyBtn) {
-                    copyBtn.addEventListener('click', function() {
-                        let orderTextEl = null;
-                        orderTextEl = this.closest('tr')?.querySelector('.order-id-text');
-                        if (!orderTextEl) {
-                            orderTextEl = this.parentElement.querySelector('.order-id-text');
-                        }
-                        const orderText = orderTextEl?.textContent.trim();
-                        if (orderText) {
-                            navigator.clipboard.writeText(orderText).then(() => {
-                                toastr.success(inTheirWords('Order ID copied successfully!'));
-                            }).catch(err => {
-                                console.warn('Clipboard error:', err);
-                                toastr.warning(inTheirWords('Unable to copy. Clipboard requires HTTPS or localhost.'));
-                            });
-                        }
-                    });
-                });
             });
         </script>
     @endif

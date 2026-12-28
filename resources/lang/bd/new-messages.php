@@ -11428,4 +11428,13 @@ return [
 	'where_this_comes_from' => 'এটি কোথা থেকে আসে',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'কোন সংস্করণ চলছে পড়া যায়নি, তাই তুলনা করা যায় না।',
 	'the_source_code' => 'কোড',
+	'we_have_sent_the_details_to_your_email_too' => 'বিস্তারিত আপনার ইমেইলেও পাঠিয়েছি।',
+	'what_happens_next' => 'এরপর কী হবে',
+	'the_shop_gets_it_ready' => 'দোকান এটি প্রস্তুত করছে',
+	'the_courier_sets_out_with_it' => 'কুরিয়ার এটি নিয়ে রওনা হয়',
+	'it_is_at_your_door' => 'এটি আপনার দরজায়',
+	'follow_the_order' => 'অর্ডার অনুসরণ করুন',
+	'there_is_no_order_to_show_here' => 'এখানে দেখানোর মতো কোনো অর্ডার নেই',
+	'look_for_it_with_its_number_and_your_telephone' => 'অর্ডার নম্বর ও আপনার ফোন নম্বর দিয়ে খুঁজুন।',
+	'the_payment_did_not_go_through' => 'অর্থপ্রদান সম্পন্ন হয়নি',
 ];

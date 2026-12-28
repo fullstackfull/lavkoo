@@ -4,16 +4,18 @@
         "kind": "page",
         "address": "/order-placed-success",
         "seen by": "a customer",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rings of the name close; the number of the order is a paper with its invoice, then who does what next, and one button follows the order. While the order is still being written an hourglass says so."
     },
     "resources/themes/default/web-views/checkout/payment-failed.blade.php": {
         "name": "Payment failed",
         "kind": "page",
         "address": "/payment-fail",
         "seen by": "a visitor",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The two rings stand apart: the payment did not go through, no order was placed, the things that are still in the basket, then again, another way or on with shopping."
     },
     "resources/themes/default/web-views/checkout/payment.blade.php": {
         "name": "Choose Payment Method",

@@ -406,6 +406,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT = 'the wallet and the payment by hand are forms under their own plate and are sent by the button of the page, where each opened a window over it';
 
+    private const THE_ORDER_IS_PLACED_IN_ONE_FILE = 'the number of a placed order is copied by the shop\'s one copy button, and the window that says it closes by data-dismiss like every other; the same file says it to a guest, to a customer and as a page';
+
     private const EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF = 'each way to pay asks for itself whether it is offered, with the same question; what asked for several at once only drew a heading or a frame around them';
 
     private const ASKED_TOGETHER_WITH_THE_COUPON = 'who is signed in is asked in one breath with whether a coupon was taken: the field stands for the one, the torn-in ticket for the other';
@@ -485,6 +487,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/checkout/payment.blade.php :: data-dismiss' => self::WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT,
         'resources/themes/default/web-views/checkout/payment.blade.php :: data-target' => self::WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT,
         'resources/themes/default/web-views/checkout/payment.blade.php :: opens #wallet_submit_button' => self::WHAT_A_WAY_TO_PAY_NEEDS_UNFOLDS_UNDER_IT,
+        'resources/themes/default/web-views/checkout/payment.blade.php :: when !$activeMinimumMethods' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
         'resources/themes/default/web-views/checkout/payment.blade.php :: when $payment_gateway->additional_data && json_decode($payment_gateway->additional_data)->gateway_title != null' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
         'resources/themes/default/web-views/checkout/payment.blade.php :: when ($cashOnDeliveryBtnShow && $cash_on_delivery[\'status\']) || $digital_payment[\'status\'] == 1 || (auth(\'customer\')->check() && $wallet_status …' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
         'resources/themes/default/web-views/checkout/payment.blade.php :: when ($cashOnDeliveryBtnShow && $cash_on_delivery[\'status\']) || (auth(\'customer\')->check() && $wallet_status == 1)' => self::EVERY_WAY_TO_PAY_ASKS_FOR_ITSELF,
@@ -494,6 +497,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/checkout/shipping.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,
         'resources/themes/default/web-views/checkout/shipping.blade.php :: #is_check_create_account' => self::SHIPPING_JS_HOLDS_THE_ACCOUNT,
         'resources/themes/default/web-views/checkout/shipping.blade.php :: .is_check_create_account_password_group' => self::SHIPPING_JS_HOLDS_THE_ACCOUNT,
+        'resources/themes/default/web-views/home.blade.php :: .close-quick-view-modal' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
+        'resources/themes/default/web-views/home.blade.php :: .copy-order-id' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
+        'resources/themes/default/web-views/home.blade.php :: .order-id-text' => self::THE_ORDER_IS_PLACED_IN_ONE_FILE,
         'resources/themes/default/web-views/checkout/shipping.blade.php :: data-toggle' => self::THE_LABELS_STAND_OPEN,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-placement' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: data-title' => self::THE_BASKET_SAYS_IT_IN_THE_PAGE,

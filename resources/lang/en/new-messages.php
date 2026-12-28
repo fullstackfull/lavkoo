@@ -22168,4 +22168,13 @@ return [
 	'where_this_comes_from' => 'Where this comes from',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'Which version runs could not be read, so it cannot be compared.',
 	'the_source_code' => 'The code',
+	'we_have_sent_the_details_to_your_email_too' => 'We have sent the details to your email too.',
+	'what_happens_next' => 'What happens next',
+	'the_shop_gets_it_ready' => 'The shop gets it ready',
+	'the_courier_sets_out_with_it' => 'The courier sets out with it',
+	'it_is_at_your_door' => 'It is at your door',
+	'follow_the_order' => 'Follow the order',
+	'there_is_no_order_to_show_here' => 'There is no order to show here',
+	'look_for_it_with_its_number_and_your_telephone' => 'Look for it with its number and your phone number.',
+	'the_payment_did_not_go_through' => 'The payment did not go through',
 ];

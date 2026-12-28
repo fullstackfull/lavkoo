@@ -18596,4 +18596,13 @@ return [
 	'where_this_comes_from' => 'De dónde sale esto',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'No se pudo leer qué versión funciona, así que no puede compararse.',
 	'the_source_code' => 'El código',
+	'we_have_sent_the_details_to_your_email_too' => 'También te hemos enviado los detalles por correo.',
+	'what_happens_next' => 'Qué pasa ahora',
+	'the_shop_gets_it_ready' => 'La tienda lo prepara',
+	'the_courier_sets_out_with_it' => 'El repartidor sale con él',
+	'it_is_at_your_door' => 'Está en tu puerta',
+	'follow_the_order' => 'Seguir el pedido',
+	'there_is_no_order_to_show_here' => 'Aquí no hay ningún pedido que mostrar',
+	'look_for_it_with_its_number_and_your_telephone' => 'Búscalo con su número y tu teléfono.',
+	'the_payment_did_not_go_through' => 'El pago no se ha completado',
 ];
