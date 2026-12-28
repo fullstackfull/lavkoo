@@ -155,7 +155,7 @@ class ProductCodeLookupGuardTest extends TestCase
         'C3' => [
             'resources/views/admin-views/pos/partials/_single-product.blade.php' => 'countryTag(',
             'resources/views/admin-views/product/product-gallery.blade.php' => 'countryTag(',
-            'resources/views/admin-views/product/partials/offcanvas/_product-gallery-details-offcanvas.blade.php' => 'countryTag(',
+            'resources/views/admin-views/product/partials/offcanvas/_product-gallery-details-offcanvas.blade.php' => '$marketOf($product)',
             'resources/views/file-exports/product-list.blade.php' => 'countryColumn',
             'app/Http/Controllers/Admin/Product/ProductController.php' => 'countryColumn',
         ],
