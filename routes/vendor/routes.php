@@ -170,6 +170,7 @@ Route::group(['middleware' => ['maintenance_mode', 'actch:admin_panel']], functi
                     Route::post('status-update', 'updateStatus')->name('status-update');
                     Route::get('export-excel/{type}', 'exportList')->name('export-excel');
                     Route::get('view/{id}', 'getView')->name('view');
+                    Route::get('quick-view/{id}', 'getQuickView')->name('quick-view');
                     Route::get('barcode/{id}', 'getBarcodeView')->name('barcode');
                     Route::delete('delete/{id}', 'delete')->name('delete');
                     Route::get('stock-limit-list', 'getStockLimitListView')->name('stock-limit-list');

@@ -121,7 +121,7 @@
 
 .k-sort-by { position: relative; display: inline-flex; align-items: center; min-height: 38px; margin: 0; border: 1px solid var(--p-line-strong); border-radius: 19px; color: var(--p-text-2); cursor: pointer;
   > svg { position: absolute; inset-inline-start: 13px; pointer-events: none; }
-  > select { appearance: none; max-width: 100%; height: 36px; padding-inline: 36px 16px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; > option { background: var(--p-canvas); color: var(--p-text); } }
+  > select { appearance: none; max-width: 100%; height: 36px; padding-inline: 36px 16px !important; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; text-overflow: ellipsis; cursor: pointer; > option { background: var(--p-canvas); color: var(--p-text); } }
   &:hover { background: var(--p-fill-2); color: var(--p-text); }
   &.is-asked { border-color: transparent; background: var(--p-accent-soft); color: var(--p-text); > svg { color: var(--p-accent); } }
   &:focus-within { outline: 2px solid var(--p-focus, var(--p-accent)); outline-offset: 2px; > select { outline: 0; } }
