@@ -168,8 +168,8 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'Added by the commit that closed the admin half of this row, so both sides now refuse a method they cannot reach and the words differ for the reason the ROLES entry below gives: `Admin/Shipping/ShippingMethodController::getUpdateView` refuses a method that is not THERE, the vendor one that is not THEIRS. The key is the one `RestAPI/v1/ShippingMethodController` and `Customer/SystemController` already answer for a method that cannot be served.',
         "Shipping/ShippingMethodController.php::delete\tright only: Shipping_method_deleted_successfully" =>
             'One side is silent, which the census cannot tell from one side being different: `Vendor/Shipping/ShippingMethodController::delete` says the method was deleted, and `Admin/Shipping/ShippingMethodController::delete` returns `redirect()->back()` with no message of any kind.',
-        "DashboardController.php::getRealTimeActivities\tleft only: products_have_restock_request" =>
-            'Two spellings of the activity feed\'s plural line: `Admin/DashboardController::getRealTimeActivities` builds it from `products_have_restock_request`, the vendor\'s from `more_products_have_restock_request`.',
+        "DashboardController.php::getRealTimeActivities\tleft only: you_have_:messages_to_read" =>
+            'The operator\'s feed also counts the letters of customers that nobody opened, `Admin/DashboardController::getRealTimeActivities`; the feed of a shop has no such line. The two sentences about awaited products are the same on both sides now.',
         "ProfileController.php::getUpdateView\tleft only: access_Denied" =>
             'Both panels ask the same question -- `auth()->id() != $id`, a profile that is not the signed-in one -- and refuse. `Admin/ProfileController::getUpdateView` says `access_Denied` as an error and redirects to the dashboard.',
         "ProfileController.php::getUpdateView\tright only: you_can_not_change_others_profile" =>
