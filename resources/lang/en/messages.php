@@ -325,7 +325,7 @@ return [
     "Setup_Guide" => "Setup Guide",
     "Setup_and_Start_your_Selling" => "Setup and Start your Selling",
     "Setup_and_start_managing_your_business_seamlessly" => "Setup and start managing your business seamlessly",
-    "Lets_Start" => "Lets Start",
+    "Lets_Start" => 'Let\'s begin',
     "logo" => "logo",
     "Not_Now" => "Not Now",
     "Yes_on" => "Yes on",

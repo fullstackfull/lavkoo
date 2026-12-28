@@ -51,7 +51,9 @@
         const draw = () => {
             ruler.style.setProperty('--k-warns', placeOf(warning));
             ruler.style.setProperty('--k-fails', placeOf(critical));
-            ruler.querySelector('p').hidden = valueOf(warning) <= valueOf(critical);
+            const mistake = ruler.querySelector('p');
+            mistake.hidden = valueOf(warning) <= valueOf(critical);
+            warning.setCustomValidity(mistake.hidden ? '' : mistake.textContent);
         };
         ruler.addEventListener('input', draw);
         ruler.closest('form').addEventListener('reset', () => setTimeout(draw));

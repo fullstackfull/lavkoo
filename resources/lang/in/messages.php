@@ -932,7 +932,7 @@ return [
 	"Leave_a_comment" => "एक टिप्पणी छोड़ें",
 	"Left_to_Right" => "बाएं से दाएं",
 	"Less_Than_1MB" => "1एमबी से कम",
-	"Lets_Start" => "आइए शुरू करें",
+	"Lets_Start" => 'शुरू करें',
 	"Let’s_Setup" => "आइए सेटअप करें",
 	"Lifestyle_Theme" => "जीवन शैली थीम",
 	"Light_Mode" => "लाइट मोड",

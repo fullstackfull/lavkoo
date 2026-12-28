@@ -932,7 +932,7 @@ return [
 	"Leave_a_comment" => "একটি মন্তব্য করুন",
 	"Left_to_Right" => "বাম থেকে ডানে",
 	"Less_Than_1MB" => "1MB এর কম",
-	"Lets_Start" => "শুরু করা যাক",
+	"Lets_Start" => 'শুরু করি',
 	"Let’s_Setup" => "সেটআপ করা যাক",
 	"Lifestyle_Theme" => "লাইফস্টাইল থিম",
 	"Light_Mode" => "হালকা মোড",
