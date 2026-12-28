@@ -6,7 +6,9 @@
     "measured_against": "245102a375cf45263d647e2d7f0c51648883ce9a",
     "closed_unmerged_pull_requests": 144,
     "pull_requests_that_added_a_file": 125,
-    "absent": {},
+    "absent": {
+        "resources/views/partials/invoice/_issuer.blade.php": "Pull request #90. The premium redesign gave the platform, its shops and their customers one invoice (resources/views/components/paper/invoice.blade.php); the block of the issuing company is its part resources/views/components/paper/issuer.blade.php, which prints the same lines from the same OrderInvoiceIssuer."
+    },
     "files": {
         ".github/scripts/saudi-baseline-guard.sh": [
             104
@@ -2605,9 +2607,6 @@
             107,
             148,
             150
-        ],
-        "resources/views/partials/invoice/_issuer.blade.php": [
-            90
         ],
         "routes/admin/storefronts.php": [
             115

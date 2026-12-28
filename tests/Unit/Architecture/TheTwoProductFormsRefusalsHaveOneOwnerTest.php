@@ -48,7 +48,7 @@ final class TheTwoProductFormsRefusalsHaveOneOwnerTest extends TestCase
         'refuseADigitalVariationWithNoSku' => "translate('Digital_SKU_are_required')",
         'refuseAReadyFileTheInstallationWillNotTake' => "translate('The_uploaded_file_type_is_not_supported')",
         'refuseAPreviewFileTheInstallationWillNotTake' => 'theExtensionsNoUploadMayCarry()',
-        'refuseAVideoLinkThatIsNotAYoutubeEmbed' => "'youtube.com/embed/'",
+        'refuseAVideoLinkThatIsNotAYoutubeEmbed' => "FilmOfAProduct::addressOf(\$this['video_url']) === null",
         'refuseADigitalVariationPriceItsOwnDiscountWouldSwallow' => "translate('Digital_variation_price_are_required')",
     ];
 
