@@ -25,7 +25,7 @@
                     $tax = count($taxes) > 0 ? $taxes->sum('tax_amount') : $orderTransaction->order?->total_tax_amount;
                 @endphp
                 <tr style="--k-share: {{ $orderTransaction['order_amount'] > 0 ? round(min(1, max(0, $tax / $orderTransaction['order_amount'])) * 100, 1) : 0 }}">
-                    <td class="k-cell--place"><a class="k-num" target="_blank" href="{{ route('vendor.orders.details', ['id' => $orderTransaction['order_id']]) }}">{{ '#' . $orderTransaction['order_id'] }}</a><small class="k-line-by">{{ $orderTransaction->order?->created_at ? dateForItsReaders($orderTransaction->order->created_at, 'j F Y') : '' }}</small></td>
+                    <td class="k-cell--place"><a class="k-num" target="_blank" href="{{ route('vendor.orders.details', ['id' => $orderTransaction['order_id']]) }}">{{ $orderTransaction['order_id'] }}</a><small class="k-line-by">{{ $orderTransaction->order?->created_at ? dateForItsReaders($orderTransaction->order->created_at, 'j F Y') : '' }}</small></td>
                     <td>{{ $orderTransaction->order?->tax_model == 'include' ? translate('Tax_Included') : translate($taxes->first()?->tax_type ?? 'Order_Wise') }}</td>
                     <td class="k-table__num">{{ orderMoney(order: $record, amount: $orderTransaction['order_amount']) }}</td>
                     <td class="k-table__num k-cell--total k-tax-lines__tax">{{ orderMoney(order: $record, amount: $tax) }}

@@ -42,7 +42,7 @@
                                             </ul>
                                         @endif
                                     </div>
-                                    <time datetime="{{ $entry['at']->toIso8601String() }}">@if ($entry['times'] > 1 && $entry['since']->format('H:i') !== $entry['at']->format('H:i')){{ $entry['since']->format('H:i') }} – @endif {{ $entry['at']->format('H:i') }}</time>
+                                    <time datetime="{{ $entry['at']->toIso8601String() }}">@if ($entry['times'] > 1 && $entry['since']->format('H:i') !== $entry['at']->format('H:i')){{ dateForItsReaders($entry['since'], 'g:i A') }} – @endif {{ dateForItsReaders($entry['at'], 'g:i A') }}</time>
                                 </li>
                             @endforeach
                         </ul>

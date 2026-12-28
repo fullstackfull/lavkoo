@@ -17,20 +17,20 @@
             <li class="k-stages__stage is-done">
                 <i class="k-mark k-mark--{{ $marks[$key] }}" aria-hidden="true"></i>
                 <span>{{ $label }}</span>
-                <time>{{ dateForItsReaders($moments[$key], 'j M g:i A') }}</time>
+                <time>{{ dateForItsReaders($moments[$key], 'j M, g:i A') }}</time>
             </li>
         @endforeach
         <li class="k-stages__stage is-left" aria-current="step">
             <i class="k-mark k-mark--gone" aria-hidden="true"></i>
             <span>{{ $status === 'failed' ? translate('failed_to_Deliver') : translate($status) }}</span>
-            @isset($moments[$status])<time>{{ dateForItsReaders($moments[$status], 'j M g:i A') }}</time>@endisset
+            @isset($moments[$status])<time>{{ dateForItsReaders($moments[$status], 'j M, g:i A') }}</time>@endisset
         </li>
     @else
         @foreach ($stages as $key => $label)
             <li class="k-stages__stage{{ $loop->index < $reached ? ' is-done' : ($loop->index === $reached ? ' is-now' : '') }}" @if ($loop->index === $reached) aria-current="step" @endif>
                 <i class="k-mark {{ $loop->index > $reached ? '' : 'k-mark--' . $marks[$key] }}" aria-hidden="true"></i>
                 <span>{{ $label }}</span>
-                @isset($moments[$key])<time>{{ dateForItsReaders($moments[$key], 'j M g:i A') }}</time>@endisset
+                @isset($moments[$key])<time>{{ dateForItsReaders($moments[$key], 'j M, g:i A') }}</time>@endisset
             </li>
         @endforeach
     @endif
