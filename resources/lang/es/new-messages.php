@@ -15458,4 +15458,12 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'No se puede enviar ningún archivo hasta que el servidor permita ambos. Los ajusta quien administra el servidor',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'El servidor aún no acepta un archivo tan grande',
 	'who_shows_this_key' => 'Lo usa',
+	'added_last' => 'Lo último añadido',
+	'made_by_the_shop_when_the_address_changed' => 'Hecho por la tienda al cambiar la dirección',
+	'delete_the_redirect' => 'Eliminar la redirección',
+	'whoever_opens_the_old_address_no_longer_finds_a_page' => 'Quien abra la dirección antigua ya no encontrará una página',
+	'delete_these_words' => 'Eliminar estos textos',
+	'the_words_of_the_shop_itself_take_their_place' => 'La página vuelve a su título y descripción de la tienda',
+	'delete_the_pattern' => 'Eliminar el patrón',
+	'what_is_written_in_it_cannot_be_brought_back' => 'Lo que está escrito en él no se puede recuperar',
 ];

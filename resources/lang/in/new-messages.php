@@ -8143,4 +8143,12 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'जब तक सर्वर दोनों की अनुमति न दे, फ़ाइल नहीं भेजी जा सकती। इन्हें सर्वर चलाने वाला तय करता है',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'सर्वर अभी इतनी बड़ी फ़ाइल नहीं लेता',
 	'who_shows_this_key' => 'कौन इस्तेमाल करता है',
+	'added_last' => 'सबसे हाल में जोड़ा गया',
+	'made_by_the_shop_when_the_address_changed' => 'पता बदलने पर दुकान ने बनाया',
+	'delete_the_redirect' => 'रीडायरेक्ट हटाएँ',
+	'whoever_opens_the_old_address_no_longer_finds_a_page' => 'जो पुराना पता खोलेगा उसे अब कोई पेज नहीं मिलेगा',
+	'delete_these_words' => 'ये शब्द हटाएँ',
+	'the_words_of_the_shop_itself_take_their_place' => 'पेज दुकान में अपने शीर्षक और विवरण पर लौट आता है',
+	'delete_the_pattern' => 'साँचा हटाएँ',
+	'what_is_written_in_it_cannot_be_brought_back' => 'इसमें जो लिखा है उसे वापस नहीं लाया जा सकता',
 ];

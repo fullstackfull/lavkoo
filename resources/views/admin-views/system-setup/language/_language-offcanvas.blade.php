@@ -23,7 +23,7 @@
                         $languageCode = $countryCodeArr[0];
                     ?>
                     @foreach(File::files(base_path('public/assets/front-end/img/flags')) as $path)
-                        @if(pathinfo($path)['filename'] != 'en' && pathinfo($path)['filename'] == $languageCode)
+                        @if(pathinfo($path)['filename'] == $languageCode)
                             <option value="{{ pathinfo($path)['filename'] }}" selected
                                 data-image-url="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/'.pathinfo($path)['filename'].'.png') }}"
                                 >

@@ -8292,4 +8292,12 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'সার্ভার দুটোই অনুমতি না দিলে ফাইল পাঠানো যায় না। যিনি সার্ভার চালান তিনি এগুলো ঠিক করেন',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'সার্ভার এখনও এত বড় ফাইল নেয় না',
 	'who_shows_this_key' => 'কে ব্যবহার করে',
+	'added_last' => 'সর্বশেষ যোগ করা',
+	'made_by_the_shop_when_the_address_changed' => 'ঠিকানা বদলালে দোকান নিজেই বানিয়েছে',
+	'delete_the_redirect' => 'রিডাইরেক্ট মুছুন',
+	'whoever_opens_the_old_address_no_longer_finds_a_page' => 'যে পুরোনো ঠিকানা খুলবে সে আর কোনো পাতা পাবে না',
+	'delete_these_words' => 'এই লেখাগুলো মুছুন',
+	'the_words_of_the_shop_itself_take_their_place' => 'পাতাটি দোকানে তার নিজের শিরোনাম ও বিবরণে ফিরে যায়',
+	'delete_the_pattern' => 'ছাঁচটি মুছুন',
+	'what_is_written_in_it_cannot_be_brought_back' => 'এতে যা লেখা আছে তা আর ফেরানো যাবে না',
 ];
