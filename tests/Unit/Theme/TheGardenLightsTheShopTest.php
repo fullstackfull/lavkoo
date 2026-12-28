@@ -110,6 +110,29 @@ class TheGardenLightsTheShopTest extends TestCase
         $this->assertSame('#0A3527', $this->garden(own: [])->evening()['evening'], 'the shop as it comes keeps its green');
     }
 
+    /** The depth of the shadows is a setting of the look: none at nought, the garden's own as it comes, and deeper above it. */
+    public function test_the_shade_is_as_deep_as_the_look_asks(): void
+    {
+        $shades = [];
+        foreach ([0, ExperienceContract::defaults()['shape']['shadow'], 100] as $depth) {
+            preg_match('/--lk-shade:([^;}]+)/', ExperienceStyles::css((new ExperienceResolver())->resolve(own: ['shape' => ['shadow' => $depth]])), $shade);
+            $shades[] = $shade[1];
+        }
+
+        $this->assertSame(['rgba(18,70,48,0)', 'rgba(18,70,48,.42)', 'rgba(18,70,48,1)'], $shades);
+    }
+
+    /** What an offer is marked with is a colour of the look; as long as nobody chooses it, it is the light of the shop. */
+    public function test_an_offer_is_marked_in_the_colour_the_look_gives_the_offers(): void
+    {
+        $asItComes = ExperienceStyles::css((new ExperienceResolver())->resolve(own: []));
+        $chosen = ExperienceStyles::css((new ExperienceResolver())->resolve(own: ['light' => ['highlight' => '#A32638']]));
+
+        $this->assertStringContainsString('--lk-offer:var(--lk-lamp)', $asItComes);
+        $this->assertStringContainsString('--lk-offer:#A32638', $chosen);
+        $this->assertMatchesRegularExpression('/--lk-offer-ink:#(FFFFFF|FFFDF7|F[0-9A-F]{5})/i', $chosen);
+    }
+
     /** A page may turn from day to night, and a part of it may be night in both: whatever one light names, the other has to name as well. */
     public function test_every_light_names_the_same_things(): void
     {

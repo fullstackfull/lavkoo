@@ -112,7 +112,7 @@ const compare = async ([picture, words, scale]) => {
             for (let tries = 0; tries < 2 && !(await isIn(one)); tries++) {
                 await one.goto(`${BASE}/customer/auth/login`, { waitUntil: 'load' });
                 await one.fill('input[name=user_identity]:visible', process.env.STUDIO_CUSTOMER || 'customer@example.test');
-                await one.fill('input[name=password]:visible', process.env.STUDIO_CUSTOMER_PASSWORD || '12345678');
+                await one.fill('input[name=password]:visible', process.env.STUDIO_CUSTOMER_PASSWORD || '');
                 await one.locator('form:has(input[name=user_identity]) button[type=submit]').first().click(); await one.waitForTimeout(4000);
             }
             customer = true;

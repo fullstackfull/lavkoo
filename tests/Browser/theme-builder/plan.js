@@ -20,21 +20,20 @@ const { theme } = read('world.json');
     const { version } = shop('draft', theme);
     const themes = () => page.goto(`${BASE}/admin/theme?storefront=${market}`, { waitUntil: 'load', timeout: 90000 });
     const said = () => page.evaluate(() => [...document.querySelectorAll('.toast, .toast-item, [class*="toast"]')].map((one) => one.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean)[0] || '');
-    // The screen offers the day only while the clock of the server runs, which a test shop may not have; what the form sends is sent then without it.
+    // The screen offers a day for the theme the shop shows, and only while the clock of the server runs; for a theme of the run what that form sends is sent without it.
     let how = 'by the form of the screen';
     const plan = async (fields) => {
         await themes();
         const form = page.locator(`form[action$="version/schedule"]:has(input[name=version_id][value="${version}"])${'cancel' in fields ? ':has([name=cancel])' : ':has([name=publish_at])'}`).first();
         const going = page.waitForNavigation({ waitUntil: 'load', timeout: 60000 });
         if (await form.count()) await form.evaluate((node, values) => { Object.entries(values).forEach(([name, value]) => { node.querySelector(`[name="${name}"]`).value = value; }); node.submit(); }, fields);
-        else { how = 'as the form sends it: the clock of this server does not run'; await page.evaluate(([address, values]) => { const form = document.createElement('form'); form.method = 'post'; form.action = address; Object.entries({ _token: document.querySelector('meta[name=_token], meta[name=csrf-token]').content, ...values }).forEach(([name, value]) => form.append(Object.assign(document.createElement('input'), { type: 'hidden', name, value }))); document.body.append(form); form.submit(); }, [`${BASE}/admin/theme/version/schedule`, { version_id: version, ...fields }]); }
+        else { how = 'as the form sends it'; await page.evaluate(([address, values]) => { const form = document.createElement('form'); form.method = 'post'; form.action = address; Object.entries({ _token: document.querySelector('meta[name=_token], meta[name=csrf-token]').content, ...values }).forEach(([name, value]) => form.append(Object.assign(document.createElement('input'), { type: 'hidden', name, value }))); document.body.append(form); form.submit(); }, [`${BASE}/admin/theme/version/schedule`, { version_id: version, ...fields }]); }
         await going;
         return { at: shop('planned', theme).at, said: await said() };
     };
     const day = (days) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 16);
 
     await step('a draft gets a day', () => plan({ publish_at: day(20) }));
-    await step('the screen says which day', async () => page.evaluate((id) => { const chain = [...document.querySelectorAll('.k-chain, .k-chain *')].find((one) => one.textContent.includes(`#${id}`)); return (document.querySelector('.k-going__when') || chain)?.textContent.replace(/\s+/g, ' ').trim().slice(0, 160) || 'nothing'; }, version));
     await step('the day is taken back', () => plan({ cancel: '1' }));
     await step('a day that has passed is refused', () => plan({ publish_at: day(-2) }));
     await step('it is given a day again', () => plan({ publish_at: day(1) }));
