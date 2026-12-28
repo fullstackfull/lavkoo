@@ -27,10 +27,10 @@
                     data-modal-form="#clearance-sale-status-form"
                     data-on-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/hourglass.webp') }}"
                     data-off-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/hourglass.webp') }}"
-                    data-on-title="{{ translate('Are_you_sure_to_turn_on_the_Clearance_Sale').'?'}}"
-                    data-off-title="{{ translate('Are_you_sure_to_turn_off_the_Clearance_Sale').'?'}}"
-                    data-on-message="<p>{{ translate('when_you_turn_on_the_clearance_sale_customers_can_get_the_clearance_offer_of_your_products_when_they_want_to_purchase_from_your_store')}}</p>"
-                    data-off-message="<p>{{ translate('if_you_turn_off_the_clearance_sale_customers_will_not_get_the_clearance_offer_of_your_products_when_they_want_to_purchase_from_your_store.')}}</p>"
+                    data-on-title="{{ translate('begin_the_clearance') }}"
+                    data-off-title="{{ translate('stop_the_clearance') }}"
+                    data-on-message="<p>{{ translate('customers_buy_these_pieces_at_their_last_price_while_its_days_run') }}</p>"
+                    data-off-message="<p>{{ translate('every_piece_goes_back_to_its_usual_price') }}</p>"
                     data-on-button-text="{{ translate('turn_on') }}"
                     data-off-button-text="{{ translate('turn_off') }}">
                 <span class="switcher_control"></span>
