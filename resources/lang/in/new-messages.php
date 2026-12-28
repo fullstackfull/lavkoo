@@ -4629,4 +4629,5 @@ return [
 	'look_at_the_picture' => 'तस्वीर देखें',
 	'change_the_picture' => 'तस्वीर बदलें',
 	'remove_the_picture' => 'तस्वीर हटाएँ',
+	'languages' => 'भाषाएँ',
 ];

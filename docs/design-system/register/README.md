@@ -27,7 +27,6 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [app-builder](platform/app-builder.json) | 5 | 0 | 0 | 5 | 0 | 8 | 1 | 8 | 2 |
 | [app-carousel](platform/app-carousel.json) | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 5 | 1 |
 | [attribute](platform/attribute.json) | 3 | 0 | 0 | 3 | 0 | 5 | 2 | 6 | 0 |
-| [auth](platform/auth.json) | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 4 | 0 |
 | [banner](platform/banner.json) | 4 | 0 | 0 | 4 | 0 | 4 | 1 | 23 | 4 |
 | [blog](platform/blog.json) | 7 | 0 | 0 | 7 | 9 | 22 | 4 | 85 | 16 |
 | [brand](platform/brand.json) | 3 | 0 | 0 | 3 | 5 | 6 | 2 | 24 | 13 |
@@ -41,6 +40,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [customer](platform/customer.json) | 8 | 0 | 0 | 8 | 6 | 16 | 7 | 77 | 1 |
 | [deal](platform/deal.json) | 13 | 0 | 0 | 13 | 5 | 25 | 7 | 113 | 7 |
 | [delivery-man](platform/delivery-man.json) | 15 | 0 | 0 | 15 | 6 | 15 | 8 | 48 | 2 |
+| [doors](platform/doors.json) | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 4 | 0 |
 | [employee](platform/employee.json) | 4 | 0 | 0 | 4 | 3 | 4 | 1 | 18 | 2 |
 | [file-manager](platform/file-manager.json) | 1 | 0 | 0 | 1 | 2 | 2 | 1 | 7 | 2 |
 | [frame](platform/frame.json) | 15 | 0 | 0 | 15 | 7 | 1 | 1 | 6 | 0 |
@@ -87,11 +87,11 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [analytics](vendor/analytics.json) | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
-| [auth](vendor/auth.json) | 5 | 0 | 0 | 5 | 0 | 5 | 0 | 10 | 0 |
 | [chatting](vendor/chatting.json) | 1 | 0 | 0 | 1 | 1 | 2 | 0 | 2 | 2 |
 | [coupon](vendor/coupon.json) | 4 | 0 | 0 | 4 | 2 | 5 | 2 | 32 | 0 |
 | [dashboard](vendor/dashboard.json) | 1 | 0 | 0 | 1 | 1 | 1 | 1 | 7 | 0 |
 | [delivery-man](vendor/delivery-man.json) | 13 | 0 | 0 | 13 | 3 | 11 | 7 | 38 | 2 |
+| [doors](vendor/doors.json) | 5 | 0 | 0 | 5 | 0 | 5 | 0 | 10 | 0 |
 | [frame](vendor/frame.json) | 7 | 0 | 0 | 7 | 2 | 1 | 0 | 1 | 0 |
 | [marketplace](vendor/marketplace.json) | 5 | 0 | 0 | 5 | 0 | 7 | 4 | 16 | 1 |
 | [order](vendor/order.json) | 4 | 0 | 0 | 4 | 15 | 9 | 23 | 59 | 1 |

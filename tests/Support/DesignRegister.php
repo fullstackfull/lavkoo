@@ -60,7 +60,8 @@ final class DesignRegister
     public static function placeOf(string $page): array
     {
         $within = static fn (string $folder): string => strtolower(strtok(substr($page, strlen($folder)), '/')) ?: 'pages';
-        $family = static fn (string $name): string => str_ends_with($name, '.blade.php') ? 'pages' : $name;
+        // A file called auth.json is kept out of the repository by .gitignore, as the one Composer keeps its passwords in.
+        $family = static fn (string $name): string => match (true) { str_ends_with($name, '.blade.php') => 'pages', $name === 'auth' => 'doors', default => $name };
 
         return match (true) {
             (bool) preg_match('#^Modules/(\w+)/resources/views/admin-views/#', $page, $module) => ['platform', strtolower($module[1])],

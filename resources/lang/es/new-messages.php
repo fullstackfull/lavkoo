@@ -11936,4 +11936,5 @@ return [
 	'look_at_the_picture' => 'Ver la imagen',
 	'change_the_picture' => 'Cambiar la imagen',
 	'remove_the_picture' => 'Quitar la imagen',
+	'languages' => 'Idiomas',
 ];

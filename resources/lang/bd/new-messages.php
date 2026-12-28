@@ -4779,4 +4779,5 @@ return [
 	'look_at_the_picture' => 'ছবিটি দেখুন',
 	'change_the_picture' => 'ছবিটি বদলান',
 	'remove_the_picture' => 'ছবিটি সরান',
+	'languages' => 'ভাষাসমূহ',
 ];
