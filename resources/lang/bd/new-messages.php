@@ -10744,4 +10744,10 @@ return [
 	'it_changed_every_product_it_found' => 'যত পণ্য পেয়েছে সব বদলেছে',
 	'trigger_settings' => 'এর সীমা',
 	'action_settings' => 'এর মান',
+	'publish_this_article' => 'এই নিবন্ধটি প্রকাশ করবেন?',
+	'readers_find_it_in_the_blog_at_once' => 'পাঠকরা সঙ্গে সঙ্গে ব্লগে এটি পাবেন।',
+	'show_the_blog_in_the_shop' => 'দোকানে ব্লগটি দেখাবেন?',
+	'take_the_blog_out_of_the_shop' => 'দোকান থেকে ব্লগটি সরাবেন?',
+	'delete_this_article' => 'এই নিবন্ধটি মুছবেন?',
+	'cannot_be_brought_back_once_it_is_deleted' => 'মুছে ফেলার পর আর ফেরানো যাবে না।',
 ];
