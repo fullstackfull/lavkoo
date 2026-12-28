@@ -10107,4 +10107,5 @@ return [
 	'no_promised_hour_shown_on_the_day_it_was_seen' => 'নির্ধারিত সময় নেই, প্রথম দেখা দিনে দেখানো',
 	'a_week_ago' => 'এক সপ্তাহ আগে',
 	'show_all_of_them' => 'সবগুলো দেখান',
+	'a_product_that_was_deleted' => 'মুছে ফেলা পণ্য',
 ];

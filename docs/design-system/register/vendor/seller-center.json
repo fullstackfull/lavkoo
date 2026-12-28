@@ -113,7 +113,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "Bottles filled to what is left, held and gone; every article with its own bottle and the day it runs out."
+        "composed": "Four bottles say what the shop holds; every product stands beside its own bottle, full with a month of sales"
     },
     "resources/views/seller-views/inventory/movements.blade.php": {
         "name": "Nav movements",
@@ -192,7 +192,7 @@
         "tables": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "Where the parcel is, a till receipt with the earnings on its tear-off, the parcel's contents, whom it goes to and its story."
+        "composed": "The promised hour and the whole road of the order stand on one night stage over the receipt and the parcel"
     },
     "resources/views/seller-views/permission-denied.blade.php": {
         "name": "Access Denied",

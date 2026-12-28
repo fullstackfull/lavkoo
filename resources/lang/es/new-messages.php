@@ -17273,4 +17273,5 @@ return [
 	'no_promised_hour_shown_on_the_day_it_was_seen' => 'Sin hora prometida; aparece en el día en que se vio',
 	'a_week_ago' => 'Hace una semana',
 	'show_all_of_them' => 'Mostrar todos',
+	'a_product_that_was_deleted' => 'Producto eliminado',
 ];

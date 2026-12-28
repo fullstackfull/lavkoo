@@ -30,7 +30,7 @@ return [
 	'acknowledged' => 'تم الاطلاع',
 	'across' => 'عبر',
 	'across_all_measured_signals' => 'عبر كل المؤشرات المقاسة',
-	'across_n_skus' => 'عبر :count رمز منتج',
+	'across_n_skus' => 'رموز المنتجات: :count',
 	'action' => 'الإجراء',
 	'actions_appear_here_as_they_happen_there_is_nothing_to_switch_on' => 'تظهر الإجراءات هنا فور حدوثها؛ لا شيء بحاجة إلى تفعيل.',
 	'activate' => 'تفعيل',
@@ -153,7 +153,7 @@ return [
 	'at_most_n_per_run' => ':count كحدّ أقصى في التشغيلة',
 	'at_or_below' => 'عند أو أقل من',
 	'at_or_under' => 'عند أو دون',
-	'at_or_under_n_units' => 'عند أو دون :count وحدة',
+	'at_or_under_n_units' => 'ما بقي منه :count أو أقل',
 	'at_risk' => 'في خطر',
 	'Auction_product_name_is_required_to_generate_description' => 'اسم منتج المزاد مطلوب لتوليد الوصف',
 	'Auction_product_name_is_required_to_generate_general_setup' => 'اسم منتج المزاد مطلوب لتوليد الإعداد العام',
@@ -17331,4 +17331,5 @@ return [
 	'has_a_promised_hour' => 'له موعد',
 	'no_promised_hour_shown_on_the_day_it_was_seen' => 'بلا موعد، ويقف عند يوم ملاحظته',
 	'a_week_ago' => 'قبل أسبوع',
+	'a_product_that_was_deleted' => 'منتج محذوف',
 ];

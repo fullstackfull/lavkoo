@@ -9959,4 +9959,5 @@ return [
 	'no_promised_hour_shown_on_the_day_it_was_seen' => 'तय समय नहीं, पहली बार दिखे दिन पर',
 	'a_week_ago' => 'एक सप्ताह पहले',
 	'show_all_of_them' => 'सभी दिखाएँ',
+	'a_product_that_was_deleted' => 'हटाया गया उत्पाद',
 ];

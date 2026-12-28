@@ -20893,4 +20893,5 @@ return [
 	'has_a_promised_hour' => 'Has a promised hour',
 	'no_promised_hour_shown_on_the_day_it_was_seen' => 'No promised hour, shown on the day it was first seen',
 	'a_week_ago' => 'A week ago',
+	'a_product_that_was_deleted' => 'Deleted product',
 ];
