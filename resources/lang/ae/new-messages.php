@@ -22799,4 +22799,5 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'اضغط ثانيةً لتغييره على كل المتاجر',
 	'press_again_to_revoke' => 'اضغط ثانيةً للإبطال',
 	'a_brand_that_is_no_longer_there' => 'علامة لم تعد موجودة',
+	'coupons_and_set_discounts' => 'خصومات الكوبونات والأطقم',
 ];

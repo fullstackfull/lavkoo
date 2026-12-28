@@ -15917,4 +15917,5 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'Press again to change it for every shop',
 	'press_again_to_revoke' => 'Press again to revoke',
 	'a_brand_that_is_no_longer_there' => 'a brand that is no longer there',
+	'coupons_and_set_discounts' => 'Coupons and set discounts',
 ];

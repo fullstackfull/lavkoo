@@ -5160,4 +5160,5 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'সব দোকানের জন্য বদলাতে আবার চাপুন',
 	'press_again_to_revoke' => 'বাতিল করতে আবার চাপুন',
 	'a_brand_that_is_no_longer_there' => 'যে ব্র্যান্ড আর নেই',
+	'coupons_and_set_discounts' => 'কুপন ও সেটের ছাড়',
 ];

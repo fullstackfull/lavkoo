@@ -154,6 +154,7 @@
 .k-covers__one { display: grid; gap: 9px; p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 14px; font-weight: 500; color: var(--p-text-2); > b { font-size: 23px; font-weight: 400; letter-spacing: -.03em; line-height: 1.2; color: var(--p-text); } }
   ul { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--p-muted); } li { margin: 0; b { font-weight: 600; color: var(--p-text); } } }
 .k-covers__bar { display: flex; gap: 3px; height: 8px; > i { flex: var(--k-part) 1 0; min-width: 5px; border-radius: 4px; background: var(--p-em); & + i { background: var(--p-sand); } } }
+@media (max-width: 767px) { .k-over-time:not(.is-alone) .k-report-sky > [data-k-sky-field] { margin-inline: 8px; } }
 .k-over-time { min-width: 0; .k-report-sky > [data-k-sky-field] { height: 260px; } &.is-alone .k-report-sky > [data-k-sky-field] { margin-inline: 0; } &.is-alone { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 34px; } }
 
 // ---- what the platform took upon itself: ribbons on the rail
@@ -266,6 +267,7 @@
 @keyframes k-where-up { from { transform: scaleY(0); } }
 .k-where__row > .is-on-the-road { --k-colour: var(--p-sand); }
 .k-where__row > .is-gone { --k-colour: var(--p-fall); }
+.k-period-lines { padding: 18px 20px; ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 14px 0 0; padding: 0; list-style: none; } li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; } b, .k-spark { grid-column: 1 / -1; } .k-spark { height: 72px; } small { color: var(--p-text-2); } }
 @media (max-width: 575px) { .k-where__row { gap: 0 12px; overflow: clip; > li { grid-template-rows: 130px auto auto; align-content: start; } > li > span { flex-wrap: wrap; gap: 2px 6px; font-size: 13px; } } }
 @media (min-width: 1100px) and (max-width: 1599px) { .k-where__row > li > span { flex-wrap: wrap; gap: 2px 6px; } }
 @media (prefers-reduced-motion: reduce) { .k-where__share::before { animation: none; } }
