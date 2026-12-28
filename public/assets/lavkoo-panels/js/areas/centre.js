@@ -185,14 +185,6 @@
         window.addEventListener('focus', tick);
     });
 
-    // ---- a value that is written is as wide as its words, so a rule stays a sentence
-    onStart('[data-k-word]', (field) => {
-        const grow = () => { const words = field.tagName === 'SELECT' ? field.selectedOptions[0]?.textContent.trim() || '' : field.value || field.placeholder; field.style.setProperty('--k-wide', Math.max(words.length, 2)); };
-        field.addEventListener('input', grow);
-        field.addEventListener('change', grow);
-        grow();
-    });
-
     // ---- what was sold, day by day, before the same days of the time before it: one currency at a time
     onStart('[data-k-course]', (part) => {
         const { words, period, labels, marks, long, beforeLabels, beforeMarks, beforeLong, each } = JSON.parse(part.dataset.kCourse);
@@ -271,12 +263,9 @@
             try {
                 const page = await (await fetch(address, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })).text();
                 const next = new DOMParser().parseFromString(page, 'text/html').querySelector('[data-k-rule-part]');
-                const written = answers('action_settings');
+                const written = [...part.querySelectorAll('.k-blank')].map((field) => [field.name, field.value]);
                 part.replaceWith(document.importNode(next, true));
-                Object.entries(written).forEach(([key, value]) => {
-                    const field = form.elements[`action_settings[${key}]`];
-                    if (field?.tagName === 'INPUT') field.value = value;
-                });
+                written.forEach(([name, value]) => { if (form.elements[name]) form.elements[name].value = value; });
                 history.replaceState(null, '', address);
                 panels.start?.(form);
                 form.querySelector('.k-blank')?.focus({ preventScroll: true });

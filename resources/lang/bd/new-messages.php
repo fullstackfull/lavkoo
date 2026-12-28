@@ -9934,7 +9934,7 @@ return [
 	'one_of_the_minutes' => ':count মিনিট',
 	'two_of_the_minutes' => ':count মিনিট',
 	'a_few_minutes' => ':count মিনিট',
-	'one_time_and_another' => ':first :second',
+	'one_time_and_another' => ':first ও :second',
 	'touches' => 'যতগুলো জড়িত',
 	'promised_for' => 'সময়সীমা',
 	'late_by_time' => ':time দেরি',
@@ -10100,4 +10100,6 @@ return [
 	'refresh' => 'রিফ্রেশ',
 	'if_you_wish' => 'ঐচ্ছিক',
 	'it_changed_every_product_it_found' => 'যত পণ্য পেয়েছে সব বদলেছে',
+	'trigger_settings' => 'এর সীমা',
+	'action_settings' => 'এর মান',
 ];

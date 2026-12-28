@@ -17325,4 +17325,6 @@ return [
 	'did_fulfilment_canceled' => 'أُلغي تجهيز طلب',
 	'if_you_wish' => 'اختياري',
 	'it_changed_every_product_it_found' => 'غيّرت كل ما وجدته من منتجات',
+	'trigger_settings' => 'حدّه',
+	'action_settings' => 'قيمته',
 ];

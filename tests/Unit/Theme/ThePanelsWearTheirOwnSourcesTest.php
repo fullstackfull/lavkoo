@@ -13,9 +13,9 @@ class ThePanelsWearTheirOwnSourcesTest extends TestCase
 {
     private const HOW = 'run: scripts/build-panels.sh';
 
-    public function test_the_scripts_and_the_seller_centre_are_copies_of_their_sources(): void
+    public function test_the_scripts_are_copies_of_their_sources(): void
     {
-        foreach (['lavkoo-panels/panels.js' => 'lavkoo-panels/js/panels.js', 'lavkoo-panels/motion.js' => 'lavkoo-panels/js/motion.js', 'lavkoo-panels/charts.js' => 'lavkoo-panels/js/charts.js', 'lavkoo-panels/forms.js' => 'lavkoo-panels/js/forms.js', 'lavkoo-panels/side.js' => 'lavkoo-panels/js/side.js', 'lavkoo-panels/dashboard.js' => 'lavkoo-panels/js/dashboard.js', 'lavkoo-panels/media-guide.js' => 'lavkoo-panels/js/media-guide.js', 'lavkoo-panels/media-guide.css' => 'lavkoo-panels/css/media-guide.css', 'seller-center/css/sc.css' => 'seller-center/css/sc.css', 'seller-center/js/sc.js' => 'seller-center/js/sc.js'] as $source => $built) {
+        foreach (['lavkoo-panels/panels.js' => 'lavkoo-panels/js/panels.js', 'lavkoo-panels/motion.js' => 'lavkoo-panels/js/motion.js', 'lavkoo-panels/charts.js' => 'lavkoo-panels/js/charts.js', 'lavkoo-panels/forms.js' => 'lavkoo-panels/js/forms.js', 'lavkoo-panels/side.js' => 'lavkoo-panels/js/side.js', 'lavkoo-panels/dashboard.js' => 'lavkoo-panels/js/dashboard.js', 'lavkoo-panels/media-guide.js' => 'lavkoo-panels/js/media-guide.js', 'lavkoo-panels/media-guide.css' => 'lavkoo-panels/css/media-guide.css'] as $source => $built) {
             $this->assertFileEquals(resource_path("assets/{$source}"), public_path("assets/{$built}"), self::HOW . " ({$built})");
         }
     }

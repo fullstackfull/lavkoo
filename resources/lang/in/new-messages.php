@@ -9786,7 +9786,7 @@ return [
 	'one_of_the_minutes' => ':count मिनट',
 	'two_of_the_minutes' => ':count मिनट',
 	'a_few_minutes' => ':count मिनट',
-	'one_time_and_another' => ':first :second',
+	'one_time_and_another' => ':first और :second',
 	'touches' => 'इतने प्रभावित',
 	'promised_for' => 'समय-सीमा',
 	'late_by_time' => ':time की देरी',
@@ -9952,4 +9952,6 @@ return [
 	'refresh' => 'ताज़ा करें',
 	'if_you_wish' => 'वैकल्पिक',
 	'it_changed_every_product_it_found' => 'जितने उत्पाद मिले, सब बदले',
+	'trigger_settings' => 'इसकी सीमा',
+	'action_settings' => 'इसका मान',
 ];

@@ -62,7 +62,7 @@ class TheFramesOfThePanelsTest extends TestCase
         $this->assertSame(['http://localhost/vendor/orders?status=pending&page=1', 'http://localhost/vendor/orders?status=pending&page=3'], $this->linksOf($middle));
         $this->assertSame(['status' => 'pending'], $this->hiddenOf($middle));
         $this->assertSame('25', $middle->query('//select[@name="size"]/option[@selected]')->item(0)->getAttribute('value'));
-        $this->assertStringContainsString('60', $middle->query('//span[contains(@class,"sc-num")]')->item(0)->textContent);
+        $this->assertStringContainsString('60', $middle->query('//span[contains(@class,"k-foot__which")]')->item(0)->textContent);
 
         $this->assertSame('#', $this->linksOf($numbers(1))[0]);
         $this->assertSame('#', $this->linksOf($numbers(3))[1]);

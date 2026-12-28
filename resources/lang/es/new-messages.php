@@ -17100,7 +17100,7 @@ return [
 	'one_of_the_minutes' => ':count min',
 	'two_of_the_minutes' => ':count min',
 	'a_few_minutes' => ':count min',
-	'one_time_and_another' => ':first :second',
+	'one_time_and_another' => ':first y :second',
 	'touches' => 'Afecta a',
 	'promised_for' => 'Plazo',
 	'late_by_time' => 'Con :time de retraso',
@@ -17266,4 +17266,6 @@ return [
 	'refresh' => 'Actualizar',
 	'if_you_wish' => 'si quieres',
 	'it_changed_every_product_it_found' => 'Cambió todos los productos que encontró',
+	'trigger_settings' => 'Su límite',
+	'action_settings' => 'Su valor',
 ];

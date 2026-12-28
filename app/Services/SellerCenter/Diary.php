@@ -22,6 +22,12 @@ class Diary
         'entries_into_the_account' => 'auth.',
     ];
 
+    /** What the shop calls a thing whose name in the record is longer or a code. */
+    private const SHORTER = [
+        'seller_automation_rule' => 'rule', 'hide_listing' => 'automation_action_hide_listing', 'publish_listing' => 'automation_action_publish_listing',
+        'set_discount' => 'automation_action_set_discount', 'brand_ids' => 'brands', 'category_ids' => 'categories', 'product_ids' => 'products',
+    ];
+
     private const ICONS = [
         'auth' => 'key', 'product' => 'catalog', 'inventory' => 'layers', 'order' => 'orders', 'returns' => 'undo', 'payout' => 'bank', 'settlement' => 'bank',
         'fulfilment' => 'package', 'shipping' => 'truck', 'procurement' => 'cart', 'sales_channel' => 'plug', 'catalog' => 'barcode', 'marketplace' => 'shield',
@@ -30,7 +36,7 @@ class Diary
 
     /**
      * @param  array<int, array<string, mixed>>  $entries  newest first, as the trail gives them
-     * @return array<string, list<array{what: string, code: ?string, icon: string, who: string, as: string, times: int, at: Carbon, since: Carbon, about: ?string, changes: list<array{field: string, was: string, is: string}>}>>
+     * @return array<string, list<array{what: string, code: ?string, icon: string, who: string, as: string, times: int, at: Carbon, since: Carbon, about: ?string, changes: list<array{field: string, was: string, is: ?string}>}>>
      */
     public function days(array $entries): array
     {
@@ -96,17 +102,20 @@ class Diary
 
     /**
      * @param  array<string, mixed>  $entry
-     * @return list<array{field: string, was: string, is: string}>
+     * @return list<array{field: string, was: string, is: ?string}> what it is now is null where the whole thing is gone
      */
     private function changesOf(array $entry): array
     {
         $before = is_array($entry['before'] ?? null) ? $entry['before'] : [];
         $after = is_array($entry['after'] ?? null) ? $entry['after'] : [];
         $changes = [];
+        $isGone = $after === [] && $before !== [];
+        $fields = $isGone ? array_intersect(array_keys($before), ['name', 'title', 'reference', 'code', 'status']) : array_keys($before + $after);
 
-        foreach (array_keys($before + $after) as $field) {
-            if (($before[$field] ?? null) !== ($after[$field] ?? null)) {
-                $changes[] = ['field' => $this->nameOf((string) $field), 'was' => $this->valueOf($before[$field] ?? null), 'is' => $this->valueOf($after[$field] ?? null)];
+        foreach ($fields as $field) {
+            [$was, $is] = [$this->valueOf($before[$field] ?? null), $this->valueOf($after[$field] ?? null)];
+            if ($was !== $is) {
+                $changes[] = ['field' => $this->nameOf((string) $field), 'was' => $was, 'is' => $isGone ? null : $is];
             }
         }
 
@@ -116,6 +125,7 @@ class Diary
     private function nameOf(string $name): string
     {
         $name = Str::snake(class_basename($name));
+        $name = self::SHORTER[$name] ?? $name;
         $known = translateIfKnown($name);
 
         return $known === $name ? str_replace('_', ' ', $name) : $known;
@@ -126,9 +136,23 @@ class Diary
         return match (true) {
             $value === null || $value === '' || $value === [] => '',
             is_bool($value) => translate($value ? 'yes' : 'no'),
-            is_array($value) => Str::limit((string) json_encode($value, JSON_UNESCAPED_UNICODE), 80),
-            is_string($value) && preg_match('/^[a-z][a-z_]+$/', $value) === 1 => translateIfKnown($value),
+            is_array($value) => Str::limit($this->listOf($value), 120),
+            is_string($value) && preg_match('/^[a-z][a-z_]+$/', $value) === 1 => $this->nameOf($value),
             default => Str::limit((string) $value, 80),
         };
+    }
+
+    /** @param array<int|string, mixed> $values */
+    private function listOf(array $values): string
+    {
+        $told = [];
+        foreach ($values as $name => $value) {
+            $said = $this->valueOf($value);
+            if ($said !== '') {
+                $told[] = is_int($name) ? $said : $this->nameOf($name) . ': ' . $said;
+            }
+        }
+
+        return implode(translate('list_comma'), $told);
     }
 }

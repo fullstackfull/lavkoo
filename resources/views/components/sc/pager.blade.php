@@ -3,7 +3,7 @@
 @use('App\Services\SellerCenter\Copy')
 @if ($paginator && $paginator->total() > 0)
     <div {{ $attributes->merge(['class' => 'k-foot']) }}>
-        <span class="sc-num k-foot__which">{{ Copy::line('showing_range', ['from' => $paginator->firstItem(), 'to' => $paginator->lastItem(), 'total' => $paginator->total()]) }}</span>
+        <span class="k-num k-foot__which">{{ Copy::line('showing_range', ['from' => $paginator->firstItem(), 'to' => $paginator->lastItem(), 'total' => $paginator->total()]) }}</span>
         <form method="GET" class="k-foot__size">
             @foreach (request()->except(['size', 'page']) as $name => $value)
                 @if (!is_array($value))<input type="hidden" name="{{ $name }}" value="{{ $value }}">@endif

@@ -35,7 +35,9 @@
                                         @if ($entry['changes'] !== [])
                                             <ul class="k-diary__changes">
                                                 @foreach ($entry['changes'] as $change)
-                                                    <li><span>{{ $change['field'] }}</span>@if ($change['was'] !== '')<del dir="auto">{{ $change['was'] }}</del>@endif <b dir="auto">{{ $change['is'] === '' ? translate('nothing_any_more') : $change['is'] }}</b></li>
+                                                    <li><span>{{ $change['field'] }}</span>@if ($change['was'] !== '')<del dir="auto">{{ $change['was'] }}</del>@endif
+                                                        @if ($change['is'] !== null)<b dir="auto">{{ $change['is'] === '' ? translate('nothing_any_more') : $change['is'] }}</b>@endif
+                                                    </li>
                                                 @endforeach
                                             </ul>
                                         @endif

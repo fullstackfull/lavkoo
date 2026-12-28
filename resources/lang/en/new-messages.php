@@ -20887,4 +20887,6 @@ return [
 	'did_fulfilment_canceled' => 'Packing was called off',
 	'if_you_wish' => 'if you wish',
 	'it_changed_every_product_it_found' => 'It changed every product it found',
+	'trigger_settings' => 'Its limit',
+	'action_settings' => 'Its value',
 ];

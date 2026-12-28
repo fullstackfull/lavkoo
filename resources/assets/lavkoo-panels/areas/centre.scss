@@ -146,7 +146,7 @@
 @container k-rows (max-width: 599px) { .k-leaves .k-table.k-table--folds.k-table--card tbody { tr { grid-template: "pick hour num" auto "pick key pay" auto "pick who state" auto "pick goods goods" auto / 34px minmax(0, 1fr) auto; gap: 6px 10px; } .k-cell--hour { grid-area: hour; width: auto; } } }
 
 // ---- the goods as they are offered: each stands in its niche, its line says how much of it is told, and what is wrong is said in words under it
-.k-offers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; > .k-page-head { margin-bottom: 0; } .k-view__quick .k-num { margin-inline-start: 6px; } }
+.k-offers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; > .k-page-head { margin-bottom: 0; } }
 .k-offers__list { display: grid; margin: 0; padding: 0; list-style: none; }
 .k-offer { display: grid; grid-template-columns: 76px minmax(0, 1.5fr) minmax(0, 1.25fr) 136px 118px 112px; grid-template-areas: "face said told price stock state" "face wrong wrong wrong wrong wrong"; align-items: center; gap: 0 22px; margin: 0; padding: 16px 6px; border-top: 1px solid var(--p-line); cursor: pointer; transition: background-color var(--p-fast); &:first-child { border-top: 0; } &:hover { background: var(--p-lit, var(--p-fill)); } > * { min-width: 0; } }
 .k-offer__face { grid-area: face; align-self: start; width: 76px; height: 92px; object-fit: cover; border-radius: 38px 38px 12px 12px; background: var(--p-fill-2); filter: brightness(var(--p-photo)); }
@@ -187,7 +187,7 @@
 .k-does { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }
 
 // ---- what needs a hand: a pile of letters, the seal says how much it presses
-.k-post { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; > .k-page-head { margin-bottom: 0; } .k-view__quick .k-num { margin-inline-start: 6px; } }
+.k-post { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; > .k-page-head { margin-bottom: 0; } }
 .k-post__list { margin: 0; padding: 0; list-style: none; }
 .k-post__one { display: grid; grid-template-columns: 46px minmax(0, 1fr) 116px 132px; align-items: start; gap: 0 18px; margin: 0; padding: 18px 6px; border-top: 1px solid var(--p-line); cursor: pointer; transition: background-color var(--p-fast); &:first-child { border-top: 0; } &:hover { background: var(--p-lit, var(--p-fill)); } > time { padding-top: 4px; font-size: 13.5px; color: var(--p-muted); white-space: nowrap; } > .k-btn { align-self: center; justify-self: end; } }
 .k-post__seal { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--p-fill); color: var(--p-text-2); .is-critical > & { background: var(--p-sand-solid, var(--p-accent-soft)); color: var(--p-accent-text); box-shadow: 0 0 0 5px var(--p-accent-soft); } .is-high > & { background: var(--p-accent-soft); color: var(--p-accent-text); } }
@@ -219,7 +219,7 @@
 .k-rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; > .k-page-head { margin-bottom: 0; } }
 .k-rules__list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .k-rule-card { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; align-items: center; gap: 0 26px; margin: 0; padding: 24px 28px; > .k-scene { justify-self: center; } &:not(.is-on) > .k-scene { opacity: .55; filter: grayscale(.6); } }
-.k-rule-card__said { min-width: 0; h2 { max-width: 62ch; margin: 5px 0 9px; font-size: 18px; font-weight: 500; line-height: 1.85; > a { color: var(--p-text); } } p { margin: 0; } }
+.k-rule-card__said { min-width: 0; h2 { max-width: 62ch; margin: 5px 0 9px; font-size: 18px; font-weight: 500; line-height: 1.85; } p { margin: 0; } }
 .k-rule-card__name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 14.5px; color: var(--p-text-2); b { font-weight: 700; } }
 .k-rule-card__lamp { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--p-line-strong); } .is-on & { color: var(--p-em-ink, var(--p-ok)); &::before { background: var(--p-em); box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-em) 18%, transparent); } } }
 .k-rule-card__about { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 13.5px; line-height: 1.7; color: var(--p-text-2); b { color: var(--p-text); } }
@@ -280,7 +280,12 @@
 @media (max-width: 599px) { .k-aid__first { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 24px 20px; > .k-scene { justify-self: start; } } .k-aid__keys > div { grid-template-columns: 150px minmax(0, 1fr); } }
 .k-shut { display: grid; align-content: center; justify-items: center; gap: 8px; min-height: 62vh; }
 .k-shut__asks { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; margin: 0; font-size: 14px; color: var(--p-text-2); b { color: var(--p-text); } code { padding: 3px 10px; border-radius: 9px; background: var(--p-fill); font-size: 13px; color: var(--p-text-2); } }
-.k-sheet-of-parts { display: grid; gap: 34px; h2 { margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--p-text); } }
+.k-sheet-of-parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px; h2 { margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--p-text); } }
 .k-sheet-of-parts__row { display: flex; flex-wrap: wrap; align-items: end; gap: 22px 40px; }
 .k-sheet-of-parts__one { display: grid; justify-items: center; gap: 10px; font-size: 14px; color: var(--p-text-2); }
-.k-quick .k-num { margin-inline-start: 6px; }
+.k-quick:has(> .k-num) { gap: 7px; }
+
+// the lists that are no tables measure themselves as the tables do
+.k-offers, .k-moved__list, .k-post__list { container: k-rows / inline-size; }
+body.v2-active .v2-main .k-rule-card__said h2 > a { color: var(--p-text); &:hover { color: var(--p-em-ink, var(--p-ok)); } }
+@media (max-width: 599px) { .k-writes__step .k-choices.k-choices { grid-template-columns: minmax(0, 1fr); } .k-aid__keys > div { grid-template-columns: 176px minmax(0, 1fr); gap: 12px; } }
