@@ -431,11 +431,11 @@ return [
             'resources/views/theme-sections/types/vendor_showcase.blade.php' => [
                 'number_format($shop->average_rating, 1)',
             ],
-            'resources/views/vendor-views/delivery-man/list.blade.php' => [
-                'number_format($deliveryMan->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/vendor-views/delivery-man/partials/_lane.blade.php' => [
+                'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRatting, 2, \'.\', \' \')',
+                'number_format((float) $averageRatting, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
                 'number_format($card[\'avg_rating\'], 2)',

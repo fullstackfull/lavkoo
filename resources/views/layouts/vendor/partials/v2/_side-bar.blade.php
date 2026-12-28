@@ -422,7 +422,7 @@
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-shipping" aria-label="{{ translate('pin') }}"></button></div>
             </a>
             <a class="v2-nav-item {{ Request::is('vendor/business-settings/withdraw*') ? 'v2-is-active' : '' }}" data-item="v-withdraws" href="{{ route('vendor.business-settings.withdraw.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('withdraws') }}</span></span>
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('requests_to_be_paid') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-withdraws" aria-label="{{ translate('pin') }}"></button></div>
             </a>
             <a class="v2-nav-item {{ (Request::is('vendor/profile/' . Profile::INDEX[URI]) || Request::is('vendor/profile/' . Profile::BANK_INFO_UPDATE[URI])) ? 'v2-is-active' : '' }}" data-item="v-bank" href="{{ route('vendor.profile.index') }}">
@@ -488,12 +488,12 @@
                 <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('add_new') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dm-add" aria-label="{{ translate('pin') }}"></button></div>
             </a>
-            <a class="v2-nav-item {{ (Request::is('vendor/delivery-man/list') || Request::is('vendor/delivery-man/update') || Request::is('vendor/delivery-man/rating/*') || Request::is('vendor/delivery-man/wallet*')) ? 'v2-is-active' : '' }}" data-item="v-delivery-man" href="{{ route('vendor.delivery-man.list') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('delivery-Man') }}</span></span>
+            <a class="v2-nav-item {{ (Request::is('vendor/delivery-man/list') || Request::is('vendor/delivery-man/update/*') || Request::is('vendor/delivery-man/rating/*') || Request::is('vendor/delivery-man/wallet*')) ? 'v2-is-active' : '' }}" data-item="v-delivery-man" href="{{ route('vendor.delivery-man.list') }}">
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('delivery_men') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-delivery-man" aria-label="{{ translate('pin') }}"></button></div>
             </a>
             <a class="v2-nav-item {{ Request::is('vendor/delivery-man/withdraw/*') ? 'v2-is-active' : '' }}" data-item="v-dm-withdraw" href="{{ route('vendor.delivery-man.withdraw.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('withdraws') }}</span></span>
+                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('requests_to_be_paid') }}</span></span>
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dm-withdraw" aria-label="{{ translate('pin') }}"></button></div>
             </a>
             <a class="v2-nav-item {{ Request::is('vendor/delivery-man/emergency-contact/*') ? 'v2-is-active' : '' }}" data-item="v-dm-emergency" href="{{ route('vendor.delivery-man.emergency-contact.index') }}">
