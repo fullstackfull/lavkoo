@@ -19,7 +19,7 @@
     @php($__word = is_string(request('search')) ? trim(request('search')) : '')
     <div class="container lk-find">
         @include('web-views.products.partials._doors-head', [
-            'title' => translate('brands'), 'count' => $brands->total(), 'address' => route('brands'), 'field' => 'search', 'word' => $__word, 'asks' => translate('Search_Brands'),
+            'title' => translate('brands'), 'count' => $brands->total(), 'address' => route('brands'), 'field' => 'search', 'word' => $__word, 'asks' => translate('Search_Brands'), 'kept' => ['letter' => $letter],
             'order' => is_string(request('order_by')) ? request('order_by') : '', 'orders' => ['' => translate('Default'), 'asc' => translate('name_from_a_to_z'), 'desc' => translate('name_from_z_to_a')],
         ])
 

@@ -10,7 +10,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "The brands as a wall of porcelain plates laid like bricks, each with its mark and its name, searched and ordered by the name as it is read."
+        "composed": "The brands as a wall of porcelain plates laid like bricks, each with its mark and its name, in the order of the alphabet with a rail of the letters that hold one, searched and ordered by the name as it is read."
     },
     "resources/themes/default/web-views/products/categories.blade.php": {
         "name": "All Categories",
