@@ -36,9 +36,9 @@
 
                         <div class="k-shift__do">
                             <button type="button" class="k-btn k-btn--secondary update-status" data-id="{{ $product['id'] }}"
-                                    data-message="{{ translate('want_to_deny_this_update_request').'?' }}" data-status="2">{{ translate('deny') }}</button>
+                                    data-message="{{ translate('want_to_deny_this_update_request') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}" data-status="2">{{ translate('deny') }}</button>
                             <button type="button" class="k-btn k-btn--primary update-status" data-id="{{ $product['id'] }}"
-                                    data-message="{{ translate('want_to_approve_this_update_request').'?' }}" data-status="1">{{ translate('Approve') }}</button>
+                                    data-message="{{ translate('want_to_approve_this_update_request') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}" data-status="1">{{ translate('Approve') }}</button>
                         </div>
                     </li>
                 @endforeach

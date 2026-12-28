@@ -9,7 +9,7 @@
         </div>
         <div class="offcanvas-body">
             <section class="date-filter-wrapper k-asks__days">
-                <label for="review-days">{{ translate('Show_Data') }}</label>
+                <label for="review-days">{{ translate('period') }}</label>
                 <select id="review-days" class="k-select date-type-select">
                     <option value="">{{ translate('All_Time') }}</option>
                     <option value="custom" @selected(requestString('from') !== '' || requestString('to') !== '')>{{ translate('Custom_date') }}</option>

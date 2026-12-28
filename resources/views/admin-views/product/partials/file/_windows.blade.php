@@ -43,7 +43,7 @@
             <button type="button" class="k-btn k-btn--danger form-submit"
                     data-message="{{ translate('want_to_reject_this_product_request') }}"
                     data-redirect-route="{{ route('admin.products.list', ['vendor', 'request_status' => $product['request_status']]) }}"
-                    data-form-id="product-status-denied">{{ translate('submit') }}</button>
+                    data-form-id="product-status-denied">{{ translate('reject') }}</button>
         </div>
     </form>
 </x-k.dialog>

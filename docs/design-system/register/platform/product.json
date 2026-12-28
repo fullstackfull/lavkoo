@@ -41,7 +41,7 @@
         "fields": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "The sheet of labels as it leaves the printer, and at its side one large number: the sheets follow while it is typed, with the words that stand on a label."
+        "composed": "The sheet of labels as it leaves the printer, and at its side one large number with the words that stand on a label; the sheets follow while it is typed."
     },
     "resources/views/admin-views/product/bulk-import.blade.php": {
         "name": "Product Bulk Import",
@@ -87,7 +87,7 @@
         "fields": 19,
         "old look": 0,
         "state": "composed",
-        "composed": "One shelf over the list: goods that stand well, run low (by the shop's own limit), are sold out or hidden, each filled as it is and pressed to show its rows; every row a photograph in its niche with price, the bottle at its level, star and switch, the goods of shops in three piles, the quick view beside it"
+        "composed": "One shelf over the list: goods that stand well, run low (by the shop's own limit), are sold out or hidden, each filled as it is and pressed to show its rows; every row a photograph in its niche, the market by its flag and name, and the rarer facts read beside the list."
     },
     "resources/views/admin-views/product/partials/_digital-variation-combination-update.blade.php": {
         "name": "Digital variation combination update",
@@ -112,7 +112,7 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "A product read beside its list: the photograph in its niche, the level of its stock in a bottle, its prices and what it sold."
+        "composed": "A product read beside its list: the photograph in its niche, the market by its flag and name, the level of its stock in a bottle, its prices and what it sold."
     },
     "resources/views/admin-views/product/partials/_sku-combinations.blade.php": {
         "name": "Sku combinations",
@@ -147,7 +147,7 @@
         "fields": 16,
         "old look": 0,
         "state": "composed",
-        "composed": "A wall of the photographs themselves, large and small in turn, with the categories as a strip above; a photograph opens the pattern a new product is made from."
+        "composed": "A wall of the photographs themselves, large and small in turn without a gap, each named on a small plate with the flag of its market; the categories as a strip above, and a photograph opens the pattern a new product is cut from."
     },
     "resources/views/admin-views/product/request-restock-list.blade.php": {
         "name": "Restock product List",
@@ -225,7 +225,7 @@
         "fields": 15,
         "old look": 0,
         "state": "composed",
-        "composed": "Each change of delivery cost as before and after with its difference between them, answered with yes or no in the same line."
+        "composed": "Each change of delivery cost a shop asks for, as before and after with the difference between them, answered with yes or no in the same line."
     },
     "resources/views/admin-views/product/view.blade.php": {
         "name": "Product Preview",
