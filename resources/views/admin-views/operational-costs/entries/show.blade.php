@@ -42,35 +42,35 @@
                 <div class="k-voucher__sum">
                     @include('admin-views.operational-costs.partials._entry-amount', ['entry' => $entry])
                     @if ($entry->quantity !== null)<small>{{ translate('quantity') }}: <span class="k-num">{{ CostFormat::figure($entry->quantity) }}</span>@if ($entry->unit_amount !== null) × <span class="k-num">{{ CostFormat::amount($entry->unit_amount, $entry->currency) }}</span>@endif</small>@endif
-                    <small>{{ translate('base_amount') }}: <span class="k-num">{{ CostFormat::amount($entry->base_amount, $entry->base_currency) }}</span>@if ($entry->fx_rate) <span>{{ translate('rate') }}: <span class="k-num">{{ CostFormat::figure($entry->fx_rate) }}</span></span>@endif</small>
+                    @if ($entry->base_amount !== null)<small>{{ translate('base_amount') }}: <span class="k-num">{{ CostFormat::amount($entry->base_amount, $entry->base_currency) }}</span>@if ($entry->fx_rate) <span>{{ translate('rate') }}: <span class="k-num">{{ CostFormat::figure($entry->fx_rate) }}</span></span>@endif</small>@endif
                 </div>
                 <div class="k-voucher__facts">
                     <dl>
                         <div><dt>{{ translate('subject') }}</dt><dd>{{ CostLabels::of('entry_subject', $entry->subject_type) }} #{{ $entry->subject_id }}</dd></div>
-                        <div><dt>{{ translate('reference') }}</dt><dd><bdi>{{ $entry->external_reference ?? '—' }}</bdi></dd></div>
-                        <div><dt>{{ translate('sales_channel') }}</dt><dd>{{ CostLabels::channel($entry->sales_channel) }}@if ($account)<small><bdi>{{ $account }}</bdi></small>@endif</dd></div>
+                        @if ($entry->external_reference)<div><dt>{{ translate('reference') }}</dt><dd><bdi>{{ $entry->external_reference }}</bdi></dd></div>@endif
+                        @if ($entry->sales_channel)<div><dt>{{ translate('sales_channel') }}</dt><dd>{{ CostLabels::channel($entry->sales_channel) }}@if ($account)<small><bdi>{{ $account }}</bdi></small>@endif</dd></div>@endif
                         <div><dt>{{ translate('books_of') }}</dt><dd>@include('admin-views.operational-costs.partials._seller', ['seller' => $entry->seller_id])</dd></div>
-                        <div><dt>{{ translate('occurred') }}</dt><dd>{{ $moment($entry->occurred_at) }}</dd></div>
+                        @if ($entry->occurred_at)<div><dt>{{ translate('occurred') }}</dt><dd>{{ $moment($entry->occurred_at) }}</dd></div>@endif
                         <div><dt>{{ translate('recorded') }}</dt><dd>{{ $moment($entry->created_at) }}</dd></div>
-                        <div><dt>{{ translate('approved') }}</dt><dd>{{ $moment($entry->approved_at) }}@if ($entry->approved_at)<small><bdi>{{ $approver ?? '#' . $entry->approved_by }}</bdi></small>@endif</dd></div>
+                        <div><dt>{{ translate('approved') }}</dt><dd>{{ $entry->approved_at ? $moment($entry->approved_at) : translate('not_yet') }}@if ($entry->approved_at)<small><bdi>{{ $approver ?? '#' . $entry->approved_by }}</bdi></small>@endif</dd></div>
                         <div><dt>{{ translate('allocation') }}</dt><dd>{{ CostLabels::of('allocation_status', $entry->allocation_status) }}</dd></div>
                         @if ($entry->missing_reason)<div><dt>{{ translate('missing_reason') }}</dt><dd>{{ CostLabels::of('missing_reason', $entry->missing_reason) }}</dd></div>@endif
                         @if ($entry->note)<div class="is-wide"><dt>{{ translate('note') }}</dt><dd><bdi>{{ $entry->note }}</bdi></dd></div>@endif
                     </dl>
                 </div>
-                <details class="k-voucher__identity"><summary>{{ translate('identity') }}</summary><code dir="ltr">{{ $entry->dedupe_key }}</code></details>
+                <details class="k-voucher__identity"><summary>{{ translate('identity') }}<x-k.icon name="chevron-down" :size="15" /></summary><code dir="ltr">{{ $entry->dedupe_key }}</code></details>
             </section>
 
             <div class="k-voucher-side">
                 <x-k.pane class="k-sheeted k-came" :title="translate('cost_came_from')">
                     <ol>
-                        <li><x-k.icon name="truck" :size="17" /><div><small>{{ translate('provider') }}</small><b>{{ CostLabels::provider($entry->provider) }}</b></div></li>
+                        <li @class(['is-none' => ! $entry->provider])><x-k.icon name="truck" :size="17" /><div><small>{{ translate('provider') }}</small><b>{{ $entry->provider ? CostLabels::provider($entry->provider) : translate('no_company_is_named') }}</b></div></li>
                         <li @class(['is-none' => ! $contract])><x-k.icon name="file-text" :size="17" /><div><small>{{ translate('contract') }}</small>
                             @if ($contract)
                                 <a href="{{ route('admin.operational-costs.contracts.show', $contract->id) }}"><bdi>{{ $contract->party_name }} v{{ $entry->contract_version }}</bdi></a>
                                 @if ($entry->rule_id)<span>{{ translate('rule') }} #{{ $entry->rule_id }}</span>@endif
                             @else
-                                <b>—</b>
+                                <b>{{ translate('not_from_a_contract') }}</b>
                             @endif
                         </div></li>
                         @if ($invoiceId)
@@ -138,7 +138,7 @@
         </div>
 
         <div class="k-entry-below">
-            <section class="k-squared" aria-label="{{ translate('how_it_was_calculated') }}">
+            <section @class(['k-squared', 'is-blank' => empty($entry->calc_inputs)]) aria-label="{{ translate('how_it_was_calculated') }}">
                 <h2>{{ translate('how_it_was_calculated') }}</h2>
                 @if (!empty($entry->calc_inputs))
                     @include('admin-views.operational-costs.partials._working', ['lines' => CostWorking::of($entry->calc_inputs, $entry->currency)])
@@ -164,7 +164,7 @@
         @if ($entry->allocations->isNotEmpty())
             <x-k.pane class="k-sheeted k-split" :title="translate('allocations')">
                 <div class="k-split__bar" aria-hidden="true">@foreach ($entry->allocations as $allocation)<i style="--k-wide:{{ Money::of($allocation->share)->times(100)->toDisplay() }}"></i>@endforeach</div>
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds">
                         <thead><tr><th>{{ translate('target') }}</th><th>{{ translate('product') }}</th><th>{{ translate('basis') }}</th><th class="k-table__num">{{ translate('share_of_the_cost') }}</th><th class="k-table__num">{{ translate('amount') }}</th></tr></thead>
                         <tbody>
@@ -185,7 +185,7 @@
 
         @if ($related->isNotEmpty())
             <x-k.pane class="k-sheeted" :title="translate('other_entries_for_the_same_subject_and_component')">
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds">
                         <thead><tr><th>#</th><th>{{ translate('state') }}</th><th class="k-table__num">{{ translate('amount') }}</th><th>{{ translate('source') }}</th><th>{{ translate('note') }}</th></tr></thead>
                         <tbody>

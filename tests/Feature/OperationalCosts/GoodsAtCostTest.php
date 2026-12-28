@@ -47,7 +47,7 @@ class GoodsAtCostTest extends AdminPagesTestCase
         $beside = $this->beside($this->layer(product: 50, cost: '15', landed: '3'));
 
         $this->assertSame('12.00', $beside->between()->toScale(2));
-        $this->assertSame(['cost' => '50.00', 'landed' => '10.00', 'price' => '100.00'], $beside->shares());
+        $this->assertSame(['paid' => '50.00', 'way_in' => '10.00', 'asked' => '100.00'], $beside->shares());
         $this->assertFalse($beside->isUnderItsCost());
     }
 
@@ -59,7 +59,7 @@ class GoodsAtCostTest extends AdminPagesTestCase
 
         $this->assertTrue($beside->isUnderItsCost());
         $this->assertSame('-3.00', $beside->between()->toScale(2));
-        $this->assertSame('75.00', $beside->shares()['price']);
+        $this->assertSame('75.00', $beside->shares()['asked']);
     }
 
     public function test_a_variant_is_set_beside_its_own_price_and_without_one_beside_none(): void

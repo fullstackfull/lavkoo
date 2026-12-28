@@ -17,7 +17,7 @@
                 @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
             </div>
             @if (!empty($s['button_text']))
-                <a href="{{ $s['link'] ?: route('contacts') }}" class="ml-btn">{{ $s['button_text'] }}<x-lk.icon name="arrow-end" directional /></a>
+                <a href="{{ $s['link'] ?: route('contacts') }}" class="ml-btn">{{ $s['button_text'] }}</a>
             @endif
         </aside>
         @if ($isFound)

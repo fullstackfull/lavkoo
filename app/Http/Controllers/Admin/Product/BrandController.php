@@ -52,7 +52,8 @@ class BrandController extends BaseController
         );
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
-        return view('admin-views.brand.list', compact('brands', 'language', 'defaultLanguage'));
+        $places = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], relations: ['storage'], dataLimit: 'all');
+        return view('admin-views.brand.list', compact('brands', 'places', 'language', 'defaultLanguage'));
     }
 
 
@@ -66,6 +67,11 @@ class BrandController extends BaseController
     public function getUpdateView(string|int $id): View|RedirectResponse
     {
         $brand = $this->brandRepo->getFirstWhere(params: ['id' => $id], relations: ['translations', 'storage', 'seo']);
+        if (!$brand) {
+            ToastMagic::error(translate('no_data_found'));
+
+            return redirect()->route('admin.brand.list');
+        }
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
         return view('admin-views.brand.edit', compact('brand', 'language', 'defaultLanguage'));

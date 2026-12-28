@@ -32,7 +32,7 @@
     <h4>{{ translate('who_asks') }}</h4>
     <dl>
         <div><dt>{{translate('email')}}</dt> <dd><a dir="ltr" href="mailto:{{ $rider?->email }}">{{ $rider?->email }}</a></dd></div>
-        <div><dt>{{translate('phone')}}</dt> <dd><a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a></dd></div>
+        <div><dt>{{translate('phone')}}</dt> <dd>@if ($phone)<a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a>@else{{ translate('no_data_found') }}@endif</dd></div>
     </dl>
 
     @if($details['transaction_note'])

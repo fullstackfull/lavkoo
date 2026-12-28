@@ -39,6 +39,11 @@
                 dot.className = place < count(kept) ? 'is-kept' : place < count(kept) + count(gone) ? 'is-gone' : '';
                 return dot;
             })));
+            // What each way does to the money, where the cost of one unit is known to the reader.
+            [['kept', kept], ['gone', gone]].forEach(([way, field]) => {
+                const said = form.querySelector(`[data-k-goes="${way}"]`);
+                if (said) { said.textContent = `${form.dataset.kMoney}\u00a0${(Number(form.dataset.kEach) * count(field)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })}`; }
+            });
         };
         const balance = (written, other) => { if (of && count(written) <= of) other.value = of - count(written); draw(); };
         kept.addEventListener('input', () => balance(kept, gone));
@@ -70,6 +75,10 @@
         spare(form.querySelector('[data-repeat="items"]'), 3);
         pane.hidden = false;
         form.addEventListener('input', compare);
+        const kind = form.elements.kind, ofGoods = form.querySelector('[data-k-of-goods]');
+        const suits = () => { ofGoods.hidden = kind.value !== 'purchase'; };
+        kind.addEventListener('change', suits);
+        suits();
         compare();
     });
 

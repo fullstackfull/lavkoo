@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title',translate('gallery'))
+@section('title', translate('file_manager'))
 
 @section('content')
     @php $isAtTheTop = !request('targetFolder') || base64_decode(request('targetFolder')) == '/' || base64_decode(request('targetFolder')) == 'public'; @endphp

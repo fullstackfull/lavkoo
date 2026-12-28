@@ -26,7 +26,7 @@
                     @if (!empty($card['title']))<h2>{{ $card['title'] }}</h2>@endif
                     @if (!empty($card['subtitle']))<p>{{ $card['subtitle'] }}</p>@endif
                     @if (!empty($card['link']))
-                        <a href="{{ $card['link'] }}" class="ml-btn">{{ ($card['button_text'] ?? null) ?: translate('discover') }}<x-lk.icon name="arrow-end" directional /></a>
+                        <a href="{{ $card['link'] }}" class="ml-btn">{{ ($card['button_text'] ?? null) ?: translate('discover') }}</a>
                     @endif
                 </div>
 

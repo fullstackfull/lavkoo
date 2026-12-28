@@ -15,8 +15,8 @@
         @endforeach
     </dl>
 </section>
-<div class="k-manual__pair">
-    <section class="k-pane k-page">
+<div class="k-pane k-page k-page--chapters">
+    <section>
         <h2>{{ translate('how_you_know_it_was_the_shop') }}</h2>
         <p>{{ translate('every_message_is_signed_check_it_before_you_believe_it') }}</p>
         <x-k.facts lines>
@@ -24,10 +24,10 @@
             <div><dt>{{ translate('it_is_made_with') }}</dt><dd><code dir="ltr">{{ $signature['algorithm'] ?? '' }}</code></dd></div>
             <div><dt>{{ translate('it_is_made_of') }}</dt><dd>{{ translate($signature['signed_over'] ?? '') }}</dd></div>
             <div><dt>{{ translate('the_secret') }}</dt><dd>{{ translate($signature['secret_shown'] ?? '') }}</dd></div>
-            <div><dt>{{ translate('also_sent_along') }}</dt><dd>@foreach ($signature['other_headers'] ?? [] as $other)<code dir="ltr">{{ $other }}</code> @endforeach</dd></div>
+            <div><dt>{{ translate('also_sent_along') }}</dt><dd class="k-apart">@foreach ($signature['other_headers'] ?? [] as $other)<code dir="ltr">{{ $other }}</code> @endforeach</dd></div>
         </x-k.facts>
     </section>
-    <section class="k-pane k-page">
+    <section>
         <h2>{{ translate('check_it_like_this') }}</h2>
         @include('admin-views.telemetry.developer._code', ['language' => 'php', 'code' => "\$body = file_get_contents('php://input');\n\$made = hash_hmac('sha256', \$body, \$secret);\n\nif (!hash_equals(\$made, \$_SERVER['{$header}'] ?? '')) {\n    http_response_code(401);\n    exit;\n}"])
     </section>
@@ -47,7 +47,7 @@
         <div><dt>{{ translate('switched_off_after_this_many_failures_in_a_row') }}</dt><dd class="k-num">{{ $contract['auto_disable']['after_consecutive_failures'] ?? '—' }}</dd></div>
         <div><dt>{{ translate('switched_on_again_by') }}</dt><dd>{{ translate($contract['auto_disable']['cleared_by'] ?? '') }}</dd></div>
         <div><dt>{{ translate('where_the_shop_does_not_send') }}</dt><dd>{{ translate($contract['destination_rules']['refused'] ?? '') }}</dd></div>
-        <div><dt>{{ translate('the_address_has_to_begin_with') }}</dt><dd><code dir="ltr">https://</code> {{ translate('redirects_are_not_followed') }}</dd></div>
+        <div><dt>{{ translate('the_address_has_to_begin_with') }}</dt><dd class="k-apart"><code dir="ltr">https://</code><span>{{ translate('redirects_are_not_followed') }}</span></dd></div>
     </x-k.facts>
 </section>
 @if (($health['state'] ?? '') === 'ok')

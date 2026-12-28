@@ -34,7 +34,7 @@
                     @if (!empty($story['title']) || !empty($story['link']))
                         <figcaption>
                             @if (!empty($story['title']))<b>{{ $story['title'] }}</b>@endif
-                            @if (!empty($story['link']))<a class="ml-btn" href="{{ $story['link'] }}">{{ ($story['button_text'] ?? '') ?: translate('shop_now') }}<x-lk.icon name="arrow-end" directional /></a>@endif
+                            @if (!empty($story['link']))<a class="ml-btn" href="{{ $story['link'] }}">{{ ($story['button_text'] ?? '') ?: translate('shop_now') }}</a>@endif
                         </figcaption>
                     @endif
                 </figure>

@@ -3,161 +3,65 @@
 @section('title', translate('Our_Commitments'))
 
 @section('content')
+    <x-k.area name="pages" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('pages') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('Our_Commitments')" :subtitle="translate('four_short_promises_that_stand_on_the_home_page_beside_every_product_and_in_the_basket')" />
 
         @include('admin-views.pages-and-media._pages-and-media-inline-menu')
 
-        <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3">
-            <i class="fi fi-sr-lightbulb-on text-info"></i>
-            <span>
-            {{ translate('by_this_section_you_can_grab_the_customer_trust_that_will_increase_you_revenue.') }}
-        </span>
-        </div>
-
-        <div class="card mb-3">
-            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
-                <div>
-                    <h2>
-                        {{ translate('Our_Commitments') }}
-                    </h2>
-                    <p class="mb-0 fs-12">
-                        {{ translate('this_page_you_can_setup_you_website_company_reliability_section.') }}
-                    </p>
-                </div>
-                <div>
-                    <button class="btn btn-outline-primary" data-bs-toggle="offcanvas"
-                            data-bs-target="#offcanvasSectionPreview">
-                        <i class="fi fi-sr-eye"></i>
-                        {{ translate('Section_Preview') }}
-                    </button>
-                </div>
-            </div>
-        </div>
-
+        @php
+            $signs = ['delivery_info' => 'shipping', 'safe_payment' => 'secure', 'return_policy' => 'returns', 'authentic_product' => 'authentic'];
+        @endphp
         <form action="{{ route('admin.pages-and-media.company-reliability') }}" method="POST"
               enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation non-ajax-form-validate">
             @csrf
-
-            <div class="row g-3 mb-4">
+            <div class="k-pane k-vows">
                 @foreach (settingRowList($companyReliabilityData) as $key => $value)
-                    <input type="hidden" name="item_{{ $key + 1 }}" value="{{ $value['item'] }}">
-                    <div class="col-lg-6">
-                        <div class="card">
-                            <div class="card-body">
-                                <div
-                                    class="d-flex gap-3 flex-wrap justify-content-between align-items-center mb-3 mb-sm-20">
-                                    <h3 class="mb-0">{{ translate($value['item']) }}</h3>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <label class="text-dark" for="">{{ translate('show_this_card') }}</label>
-                                        <input class="form-check-input checkbox--input checkbox--input_lg"
-                                               type="checkbox" name="status_{{ $key + 1 }}" id="" value="1" {{ $value['status'] == 1 ? 'checked' : '' }}>
-                                    </div>
-                                </div>
-                                <div class="bg-section rounded p-12 p-sm-20 d-flex flex-column gap-sm-20 gap-3">
-                                    <div class="d-flex flex-column gap-20 bg-white p-3">
-                                        <div>
-                                            <label for="" class="form-label fw-semibold mb-1">
-                                                {{ translate('Upload_Icon') }}
-                                                <span class="text-danger">*</span>
-                                            </label>
-                                        </div>
-                                        <div class="upload-file">
-                                            <input type="file" data-picture="promise_icon" name="image_{{ $key + 1 }}"
-                                                   class="upload-file__input single_file_input"
-                                                   data-max-size="{{ getFileUploadMaxSize() }}"
-                                                   data-required-msg="{{ translate($value['item'] . '_image_field_name_is_required') }}"
-                                                   accept="{{ getFileUploadFormats(skip: '.svg') }}" value="">
-                                            <div
-                                                class="upload-file__wrapper bg-section">
-                                                <div class="upload-file-textbox text-center">
-                                                    <img width="34" height="34" class="svg"
-                                                         src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg')}}"
-                                                         alt="{{ translate('image') }}">
-                                                    <h6 class="mt-1 fw-medium lh-base text-center">
-                                                        <span class="text-info">
-                                                            {{ translate('Click_to_upload') }}
-                                                        </span>
-                                                        <br>
-                                                        {{ translate('or drag and drop') }}
-                                                    </h6>
-                                                </div>
-                                                @php
-                                                    $imageArray = [
-                                                        'image_name' => is_array($value['image'] ?? null) ? ($value['image']['image_name'] ?? '') : ($value['image'] ?? ''),
-                                                        'storage' => is_array($value['image'] ?? null) ? ($value['image']['storage'] ?? 'public') : 'public',
-                                                    ];
-                                                    $imagePath = storageLink('company-reliability',$imageArray['image_name'],$imageArray['storage']);
-                                                @endphp
-                                                <img class="upload-file-img" loading="lazy" src="{{$imagePath['path']}}" data-default-src="{{$imagePath['path']}}"  alt="">
-                                            </div>
-                                            <div class="overlay">
-                                                <div
-                                                    class="d-flex gap-10 justify-content-center align-items-center h-100">
-                                                    <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                                                        <i class="fi fi-sr-eye"></i>
-                                                    </button>
-                                                    <button type="button"
-                                                            class="btn btn-outline-info icon-btn edit_btn">
-                                                        <i class="fi fi-rr-camera"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <x-media-guide for="promise_icon" />
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="form-label" for="">
-                                            {{ translate('Title') }}
-                                            <span class="text-danger">*</span>
-                                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                  aria-label="{{ translate('enter_card_' . $key + 1 . 'title') }}" data-bs-title="{{ translate('enter_card_' . $key + 1 . 'title') }}">
-                                            <i class="fi fi-sr-info"></i>
-                                        </span>
-                                        </label>
-                                        <input type="text" class="form-control" name="title_{{ $key + 1 }}" value="{{$value['title']}}"
-                                               placeholder="{{ translate('type_your_title_text') }}"
-                                               data-required-msg="{{ translate('title_field_name_is_required') }}"
-                                               data-maxlength="40">
-                                        <div class="d-flex justify-content-end">
-                                            <span class="text-body-light">0/100</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    @php
+                        $imageArray = [
+                            'image_name' => is_array($value['image'] ?? null) ? ($value['image']['image_name'] ?? '') : ($value['image'] ?? ''),
+                            'storage' => is_array($value['image'] ?? null) ? ($value['image']['storage'] ?? 'public') : 'public',
+                        ];
+                        $imagePath = storageLink('company-reliability',$imageArray['image_name'],$imageArray['storage']);
+                    @endphp
+                    <section class="k-vow" aria-labelledby="vow-{{ $key + 1 }}">
+                        <input type="hidden" name="item_{{ $key + 1 }}" value="{{ $value['item'] }}">
+                        <header>
+                            <h2 id="vow-{{ $key + 1 }}">{{ translate($value['item']) }}</h2>
+                            <label class="switcher" for="vow-status-{{ $key + 1 }}">
+                                <input class="switcher_input" type="checkbox" name="status_{{ $key + 1 }}" id="vow-status-{{ $key + 1 }}" value="1" data-k-name="{{ translate($value['item']) }}" aria-label="{{ translate('show_this_card') }}: {{ translate($value['item']) }}" {{ $value['status'] == 1 ? 'checked' : '' }}>
+                                <span class="switcher_control"></span>
+                            </label>
+                        </header>
+                        <div class="k-vow__sign">
+                            <x-k.drop round fit="contain" :src="$imagePath['path'] ?? ''" :for="'vow-image-' . ($key + 1)">
+                                <input type="file" id="vow-image-{{ $key + 1 }}" data-k-name="{{ translate($value['item']) }}" data-picture="promise_icon" name="image_{{ $key + 1 }}" aria-label="{{ translate('Upload_Icon') }}: {{ translate($value['item']) }}"
+                                       class="upload-file__input single_file_input"
+                                       data-max-size="{{ getFileUploadMaxSize() }}"
+                                       data-required-msg="{{ translate($value['item'] . '_image_field_name_is_required') }}"
+                                       accept="{{ getFileUploadFormats(skip: '.svg') }}" value="">
+                            </x-k.drop>
+                            <span class="k-vow__own" aria-hidden="true">@include('theme-sections.partials.usp-icon', ['icon' => $signs[$value['item']] ?? 'shipping'])</span>
                         </div>
-                    </div>
+                        <x-k.field :error="$errors->first('title_' . ($key + 1))">
+                            <textarea class="form-control k-vow__words" name="title_{{ $key + 1 }}" dir="auto" rows="2" maxlength="40" required data-k-name="{{ translate($value['item']) }}"
+                                      aria-label="{{ translate('Title') }}: {{ translate($value['item']) }}"
+                                      placeholder="{{ translate('type_your_title_text') }}"
+                                      data-required-msg="{{ translate('title_field_name_is_required') }}"
+                                      data-k-letters>{{ old('title_' . ($key + 1), $saidOf($value['title'] ?? '')) }}</textarea>
+                            <small class="k-vow__letters k-num" data-k-letters-left></small>
+                        </x-k.field>
+                        <x-media-guide for="promise_icon" />
+                    </section>
                 @endforeach
             </div>
+            <x-k.word class="k-vows__word">{{ translate('a_promise_you_have_not_reworded_is_shown_to_every_customer_in_his_own_language_your_own_words_are_shown_as_you_write_them') }}</x-k.word>
 
-            <div class="d-flex justify-content-end trans3 mt-4 action-btn-wrapper-container">
-                <div
-                    class="d-flex justify-content-sm-end justify-content-center gap-3 flex-grow-1 flex-grow-sm-0 bg-white action-btn-wrapper trans3">
-                    <button type="reset" class="btn btn-secondary px-3 px-sm-4 w-120">
-                        {{ translate('reset') }}
-                    </button>
-                    <button type="submit" class="btn btn-primary px-3 px-sm-4">
-                        <i class="fi fi-sr-disk"></i>
-                        {{ translate('save_information') }}
-                    </button>
-                </div>
-            </div>
+            <x-k.save>
+                <button type="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
+                <button type="submit" class="btn btn-primary">{{ translate('save_information') }}</button>
+            </x-k.save>
         </form>
-
-        <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasSectionPreview"
-             aria-labelledby="offcanvasSectionPreview">
-            <div class="offcanvas-header bg-body">
-                <h2 class="mb-0">{{ translate('Section_Preview') }}</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
-            </div>
-            <div class="offcanvas-body">
-                <img class="w-100 h-auto" src="{{dynamicAsset(path: 'public/assets/new/back-end/img/demo-ss.jpg')}}" alt="">
-            </div>
-        </div>
     </div>
 
     @include("layouts.admin.partials.offcanvas._company-reliability-setup")

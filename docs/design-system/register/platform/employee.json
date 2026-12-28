@@ -12,8 +12,9 @@
         ],
         "fields": 8,
         "uploads": 1,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A sheet beside the door plate that is being engraved: the chosen role lights the doors it opens, the papers lie on the desk, the key is cut with the password."
     },
     "resources/views/admin-views/employee/edit.blade.php": {
         "name": "Employee Edit",
@@ -28,8 +29,9 @@
         ],
         "fields": 8,
         "uploads": 1,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same sheet and door plate, filled with the person; what the role opens is seen before it is saved, and where they work is said."
     },
     "resources/views/admin-views/employee/list.blade.php": {
         "name": "Employee list",
@@ -43,17 +45,18 @@
             "admin.employee.status",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The house at night: a front of windows for every market with one lit for each person who works there, then everybody on a name plate with role, market, phone and switch; roles and markets are links."
     },
     "resources/views/admin-views/employee/view.blade.php": {
         "name": "Employee details",
         "kind": "page",
         "address": "/admin/employee/view/3",
         "seen by": "the head office",
-        "old look": 11,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What this person can do, told in sentences: the doors that open with what is behind them, what was given by name, and the doors that stay shut."
     }
 }

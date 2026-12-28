@@ -205,7 +205,8 @@
         ],
         "fields": 22,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Four questions, each beside a drawn sheet of the file that answers it (profit, all costs, unknown costs, invoices) with its days, choices and download."
     },
     "resources/views/admin-views/operational-costs/returns/index.blade.php": {
         "name": "Returns awaiting a decision",
@@ -217,6 +218,7 @@
         ],
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The return counter: every returned article lies there with its picture and what its units had cost, two ways lead on (back to the shelf, written off) and each says at once what it comes to; empty, the opened parcel says nothing waits."
     }
 }

@@ -103,7 +103,7 @@
 
         <section class="k-pane k-book" aria-label="{{ translate('cost_entries') }}">
             @if ($summary !== [])
-                <ul class="k-book__ribbons" aria-label="{{ translate('totals_of_the_entries_listed') }}">
+                <ul class="k-book__ribbons" style="--k-ribbons:{{ count($summary) }}" aria-label="{{ translate('totals_of_the_entries_listed') }}">
                     @foreach ($summary as $line)
                         <li class="is-{{ $line['state']->value }}">
                             @include('admin-views.operational-costs.partials._cost-state', ['state' => $line['state']])
@@ -133,7 +133,7 @@
             @if ($entries->isEmpty())
                 <x-k.empty scene="search_none" :title="translate('no_cost_entries_here')" :text="translate('no_cost_entries_here_help')" />
             @else
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds k-book__lines">
                         <thead><tr>
                             <th>{{ translate('component') }}</th><th>{{ translate('subject') }}</th><th>{{ translate('cost_came_from') }}</th>

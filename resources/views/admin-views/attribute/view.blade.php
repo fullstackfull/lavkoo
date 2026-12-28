@@ -1,152 +1,78 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Attribute'))
+@section('title', translate('product_Attribute_Setup'))
 
 @section('content')
-    <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex gap-2 align-items-center">
-                {{ translate('Attribute_Setup') }}
-            </h1>
-        </div>
+    @php
+        use App\Services\Catalogue\AttributeOptionValues;
+        $asksForValues = app(AttributeOptionValues::class)->isEnabled();
+        $shown = 12;
+        [$written, $bare] = $attributes->getCollection()->partition(fn ($attribute) => $values->has($attribute['id']));
+    @endphp
+    <x-k.area name="catalogue" script />
+    <div class="content container-fluid product-attribute-management">
+        <x-k.page-header :title="translate('product_Attribute_Setup')" />
 
-        <div class="k-desk product-attribute-management">
-            <div class="k-desk__make">
-                <div class="card">
-                    <div class="card-body">
-                        <form id="attribute-form" action="{{ route('admin.attribute.store') }}" method="post" class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
-                            @csrf
-                            <input type="hidden" name="attribute_id" id="attribute-id">
-                            <span id="default-language" data-lang="{{ $defaultLanguage }}" style="display: none;"></span>
-                            <div class="bg-section rounded-10 p-12 p-sm-20">
-                                <div class="table-responsive w-auto overflow-y-hidden mb-3">
-                                    <div class="position-relative nav--tab-wrapper">
-                                        <ul class="nav nav-underline nav--tab text-capitalize p-0" id="pills-tab"
-                                            role="tablist">
-                                            @foreach($language as $lang)
-                                                <li class="nav-item px-0">
-                                                    <a data-bs-toggle="pill" data-bs-target="#{{ $lang }}-form" role="tab"
-                                                       class="nav-link px-2 {{ $lang == $defaultLanguage ? 'active' : '' }}"
-                                                       id="{{ $lang }}-link">
-                                                        {{ getLanguageName($lang).'('.strtoupper($lang).')' }}
-                                                    </a>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                        <div class="nav--tab__prev">
-                                            <button class="btn btn-circle border-0 bg-white text-primary">
-                                                <i class="fi fi-sr-angle-left"></i>
-                                            </button>
-                                        </div>
-                                        <div class="nav--tab__next">
-                                            <button class="btn btn-circle border-0 bg-white text-primary">
-                                                <i class="fi fi-sr-angle-right"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tab-content" id="pills-tabContent">
-                                    @foreach($language as $lang)
-                                        <div class="tab-pane fade {{ $lang == $defaultLanguage ? 'show active' : '' }}"
-                                             id="{{ $lang }}-form" aria-labelledby="{{ $lang }}-link" role="tabpanel">
-                                            <label class="form-label" for="name-{{ $lang }}">
-                                                {{ translate('attribute_Name') }}
-                                                @if($lang == $defaultLanguage)<span class="text-danger">*</span>@endif
-                                                ({{ strtoupper($lang) }})
-                                            </label>
-                                            <input type="text" name="name[]" class="form-control attribute-name-input"
-                                                   id="name-{{ $lang }}" data-lang="{{ $lang }}"
-                                                   data-required-msg="{{ translate('Attribute_name_is_required') }}"
-                                                   placeholder="{{ translate('enter_Attribute_Name') }}"
-                                                {{$lang == $defaultLanguage? 'required':''}}>
-                                        </div>
-                                        <input type="hidden" name="lang[]" value="{{$lang }}">
-                                    @endforeach
-                                </div>
-                            </div>
-                            <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
-                                <button type="button" id="cancel-edit-btn" class="btn btn-secondary min-w-120" style="display: none;">
-                                    {{ translate('cancel') }}
-                                </button>
-                                <button type="reset" id="reset-btn" class="btn btn-secondary min-w-120">{{ translate('reset') }}</button>
-                                <button type="submit" id="submit-btn" class="btn btn-primary min-w-120">{{ translate('submit') }}</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+        <form id="attribute-form" action="{{ route('admin.attribute.store') }}" method="post" class="k-pane k-new-trait form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" data-k-asks-first data-k-trait-form>
+            @csrf
+            <input type="hidden" name="attribute_id" id="attribute-id" value="">
+            <h2 data-k-new="{{ translate('a_new_attribute') }}" data-k-changed="{{ translate('change_the_attribute') }}">{{ translate('a_new_attribute') }}</h2>
+            <p>{{ translate('what_a_customer_chooses_by_before_buying') }}</p>
+            @include('admin-views.attribute.partials._names', ['attribute' => null])
+            <div class="k-new-trait__end">
+                <button type="submit" id="submit-btn" class="btn btn-primary" data-k-new="{{ translate('add') }}" data-k-changed="{{ translate('save_Changes') }}">{{ translate('add') }}</button>
+                <button type="button" id="cancel-edit-btn" class="btn btn-secondary" hidden>{{ translate('cancel') }}</button>
+                <button type="reset" id="reset-btn" class="btn btn-secondary">{{ translate('reset') }}</button>
             </div>
+        </form>
 
-            <div class="k-desk__list">
-                <x-k.data-view :title="translate('Attribute_List')" :count="$attributes->total()"
-                               searchName="searchValue" :searchValue="requestString('searchValue')"
-                               :searchPlaceholder="translate('search_by_Attribute_Name')">
+        <section class="k-pane k-traits">
+            <header class="k-traits__head">
+                <p>{{ translate('the_attributes') }}: <b class="k-num">{{ number_format($attributes->total()) }}</b></p>
+                <form action="{{ url()->current() }}" method="GET" role="search" class="k-search">
+                    <x-k.icon name="search" :size="15" />
+                    <input type="search" name="searchValue" class="k-input" value="{{ requestString('searchValue') }}" placeholder="{{ translate('search_in_the_attributes') }}" aria-label="{{ translate('search_in_the_attributes') }}">
+                </form>
+            </header>
 
-                    <table class="k-table">
-                        <thead>
-                        <tr>
-                            <th>{{ translate('SL') }}</th>
-                            <th>{{ translate('attribute_Name') }} </th>
-                            <th></th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach($attributes as $key => $attribute)
-                            <tr>
-                                <td><span class="k-num">{{ $attributes->firstItem() + $key }}</span></td>
-                                <td>{{ $attribute['name'] }}</td>
-                                <td>
-                                    <div class="k-table__actions">
-                                        <button type="button"
-                                                class="k-btn k-btn--ghost k-btn--sm k-btn--icon attribute-edit-btn"
-                                                title="{{ translate('edit') }}"
-                                                data-id="{{ $attribute['id'] }}"
-                                                data-name="{{ $attribute['name'] }}"
-                                                data-action="{{route('admin.attribute.translation-data', ['id' => $attribute['id']] )}}">
-                                            <x-k.icon name="edit" :size="15" />
-                                        </button>
-                                        {{-- The option values this attribute is offered with (B-18). The link is drawn only while the
-                                             store records them; off, this row is exactly the row it has always been. --}}
-                                        @if(app(App\Services\Catalogue\AttributeOptionValues::class)->isEnabled())
-                                            <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                               title="{{ translate('option_values') }}"
-                                               href="{{ route('admin.attribute.option-values.index', ['attribute' => $attribute['id']]) }}">
-                                                <x-k.icon name="catalog" :size="15" />
-                                            </a>
-                                        @endif
-                                        <span class="k-btn k-btn--ghost k-btn--sm k-btn--icon attribute-delete-button" role="button"
-                                              title="{{ translate('delete') }}"
-                                              id="{{ $attribute['id'] }}">
-                                            <x-k.icon name="trash" :size="15" />
-                                        </span>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-
-                    @if(count($attributes) == 0)
-                        <x-k.empty icon="catalog" :title="translate('no_attribute_found')" />
-                    @endif
-
-                    @if ($attributes->total() > 0)
-                        <x-slot:pager>
-                            <span class="k-pager__info">
-                                {{ translate('showing') }}
-                                <span class="k-num">{{ $attributes->firstItem() }}–{{ $attributes->lastItem() }}</span>
-                                {{ translate('of') }} <span class="k-num">{{ $attributes->total() }}</span>
-                            </span>
-                            <div>{!! $attributes->appends(request()->except('page'))->links() !!}</div>
-                        </x-slot:pager>
-                    @endif
-                </x-k.data-view>
-            </div>
-        </div>
+            @if ($attributes->isNotEmpty())
+                @if ($written->isNotEmpty())
+                    <ul>
+                        @foreach ($written as $attribute)@include('admin-views.attribute.partials._trait') @endforeach
+                    </ul>
+                @endif
+                @if ($bare->isNotEmpty())
+                    @if ($written->isNotEmpty())<h2 class="k-traits__bare-name">{{ translate('attributes_without_values_yet') }}: <b class="k-num">{{ $bare->count() }}</b></h2>@endif
+                    <ul class="k-traits__bare">
+                        @foreach ($bare as $attribute)@include('admin-views.attribute.partials._trait') @endforeach
+                    </ul>
+                @endif
+            @elseif (requestString('searchValue') !== '')
+                <x-k.empty scene="search_none" :title="translate('no_attribute_is_called_so')" :text="translate('nothing_is_called') . ' «' . requestString('searchValue') . '»'">
+                    <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('admin.attribute.view') }}">{{ translate('show_all_attributes') }}</a></x-slot:action>
+                </x-k.empty>
+            @else
+                <x-k.empty scene="bottle_empty" :title="translate('no_attribute_yet')" :text="translate('write_the_first_one_above_such_as_size_or_colour')" />
+            @endif
+        </section>
+        @include('admin-views.category.partials._pages', ['categories' => $attributes])
     </div>
 
-    <span id="route-admin-attribute-delete" data-url="{{ route('admin.attribute.delete') }}"></span>
+    <x-k.dialog id="k-leaving" :title="translate('delete_the_attribute')">
+        <form action="{{ route('admin.attribute.delete') }}" method="post" class="k-leaving" data-k-leaving="1">
+            @csrf
+            <input type="hidden" name="id" value="">
+            <p class="k-leaving__name" dir="auto" data-k-leaves="name"></p>
+            <ul class="k-leaving__says">
+                <li data-k-if="products">{{ translate('products_that_are_chosen_by_it') }}: <b class="k-num" data-k-leaves="products"></b></li>
+                <li data-k-if="products">{{ translate('what_is_already_written_on_a_product_stays_but_the_attribute_can_no_longer_be_chosen') }}</li>
+                <li data-k-if="!products">{{ translate('no_product_is_chosen_by_it') }}</li>
+                <li class="is-hard">{{ translate('a_deleted_attribute_cannot_be_brought_back') }}</li>
+            </ul>
+            <footer class="k-leaving__end">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ translate('cancel') }}</button>
+                <button type="submit" class="btn btn-danger" data-k-plain="{{ translate('delete_the_attribute') }}">{{ translate('delete_the_attribute') }}</button>
+            </footer>
+        </form>
+    </x-k.dialog>
 @endsection
-
-@push('script')
-    <script src="{{ dynamicAsset(path: 'public/assets/backend/admin/js/products/products-management.js') }}"></script>
-@endpush

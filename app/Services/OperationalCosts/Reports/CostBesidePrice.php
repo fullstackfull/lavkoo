@@ -27,15 +27,15 @@ final readonly class CostBesidePrice
         return $this->between()?->isNegative() ?? false;
     }
 
-    /** @return array{cost: string, landed: string, price: string} each in percent of the line */
+    /** @return array{paid: string, way_in: string, asked: string} each in percent of the line */
     public function shares(): array
     {
         $line = $this->price?->max($this->whole()) ?? $this->whole();
 
         return [
-            'cost' => CostStep::share(part: $this->cost, whole: $line),
-            'landed' => CostStep::share(part: $this->landed, whole: $line),
-            'price' => CostStep::share(part: $this->price ?? Money::zero(), whole: $line),
+            'paid' => CostStep::share(part: $this->cost, whole: $line),
+            'way_in' => CostStep::share(part: $this->landed, whole: $line),
+            'asked' => CostStep::share(part: $this->price ?? Money::zero(), whole: $line),
         ];
     }
 }

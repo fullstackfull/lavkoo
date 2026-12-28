@@ -8,8 +8,9 @@
             "admin.attribute.update"
         ],
         "fields": 1,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The attribute as a buyer meets it: a bottle in the night light, its name following every key and its values as answers to touch, beside the sheet with the names and the values as paper test strips"
     },
     "resources/views/admin-views/attribute/option-values.blade.php": {
         "name": "Option values",
@@ -21,22 +22,27 @@
             "admin.attribute.option-values.status",
             "admin.attribute.option-values.store"
         ],
-        "tables": 1,
-        "fields": 4,
-        "old look": 3,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The values as paper strips standing in a wooden holder for each market, each saying its place, and the new strip beside the form filling while it is written"
     },
     "resources/views/admin-views/attribute/view.blade.php": {
         "name": "Attribute",
         "kind": "page",
         "address": "/admin/attribute/view",
         "seen by": "the head office",
-        "forms": [
-            "admin.attribute.store"
+        "windows": [
+            "k-leaving"
         ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 9,
-        "state": "waits"
+        "forms": [
+            "admin.attribute.delete",
+            "admin.attribute.store",
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Attributes with their values as paper test strips behind the name; those without values stand two and two beneath, and the line above names a new one or changes one in place"
     }
 }

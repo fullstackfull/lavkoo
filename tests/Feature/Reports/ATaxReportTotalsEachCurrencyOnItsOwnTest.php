@@ -138,12 +138,10 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
         $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
 
         $this->assertSame([
-            'the platform' => '7.111KD + 137.54SR | 1.422KD + 27.50SR'
-                . ' | 4.665KD + 88.00SR | 0.933KD + 17.60SR | 0.699KD + 13.20SR | 0.233KD + 4.40SR'
-                . ' | 2.445KD + 49.53SR | 0.489KD + 9.90SR | 0.366KD + 7.43SR | 0.122KD + 2.47SR',
-            'the platform, rates for each income' => '7.111KD + 137.54SR | 1.055KD + 20.07SR'
-                . ' | 4.665KD + 88.00SR | 0.933KD + 17.60SR | 0.699KD + 13.20SR | 0.233KD + 4.40SR'
-                . ' | 2.445KD + 49.53SR | 0.122KD + 2.47SR | 0.122KD + 2.47SR',
+            'the platform' => '7.111KD | 1.422KD | 4.665KD | 0.933KD | 0.699KD | 0.233KD | 2.445KD | 0.489KD | 0.366KD | 0.122KD'
+                . ' | 137.54SR | 27.50SR | 88.00SR | 17.60SR | 13.20SR | 4.40SR | 49.53SR | 9.90SR | 7.43SR | 2.47SR',
+            'the platform, rates for each income' => '7.111KD | 1.055KD | 4.665KD | 0.933KD | 0.699KD | 0.233KD | 2.445KD | 0.122KD | 0.122KD'
+                . ' | 137.54SR | 20.07SR | 88.00SR | 17.60SR | 13.20SR | 4.40SR | 49.53SR | 2.47SR | 2.47SR',
             'the orders behind its commissions' => '52.952KD + 987.12SR | 4.665KD + 88.00SR | 0.933KD + 17.60SR',
             'the orders behind its delivery charges' => '52.952KD + 1,112.58SR | 2.445KD + 49.53SR | 0.122KD + 2.47SR',
             'every vendor' => '52.952KD + 1,188.00SR | 6.906KD + 156.34SR'
@@ -175,18 +173,30 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
         }
 
         $this->sellInRiyals();
-        $this->assertSame(['7.111KD + 137.54SR', '0.699KD + 13.20SR', '4.665KD + 88.00SR', '0.699KD + 13.20SR', '0.699KD + 13.20SR',
-            '2.445KD + 49.53SR', '0.000KD + 0.00SR'], $this->amountsOn($this->asTheAdmin('get-tax-report?' . $commissionsOnly)));
+        $this->assertSame(['7.111KD', '0.699KD', '4.665KD', '0.699KD', '0.699KD', '2.445KD', '0.000KD',
+            '137.54SR', '13.20SR', '88.00SR', '13.20SR', '13.20SR', '49.53SR', '0.00SR'], $this->amountsOn($this->asTheAdmin('get-tax-report?' . $commissionsOnly)));
     }
 
-    /** An income no order brought in is a zero in its own row, and adds no line to the totals of the income that did come in. */
+    /** "All" among the rates is every rate there is, and not a tax of nothing. */
+    public function test_all_rates_are_every_rate(): void
+    {
+        $this->buildTaxReportWorld();
+        $this->sellInRiyals();
+        $period = 'get-tax-report?date_range_type=this_fiscal_year&calculate_tax_on=all_source&';
+        $each = implode('&', array_map(static fn (int $id): string => "tax_rate[]=$id", DB::table('taxes')->pluck('id')->all()));
+
+        $this->assertSame($this->amountsOn($this->asTheAdmin($period . $each)), $this->amountsOn($this->asTheAdmin($period . 'tax_rate[]=all')));
+        $this->assertNotSame('0.00SR', $this->amountsOn($this->asTheAdmin($period . 'tax_rate[]=all'))[1]);
+    }
+
+    /** An income no order brought in is a zero in the money the report was earned in, and adds no line to the totals of the income that did come in. */
     #[DataProvider('moneyOfOneSale')]
     public function test_an_income_nobody_paid_adds_no_currency_to_the_totals(string $soldIn, array $totals): void
     {
         $this->buildTaxReportWorld();
         $this->sell(order: 203, shop: self::IN_HOUSE_SHOP, money: [9.8765, 0, 2.4455, 1.2882], in: $soldIn);
         $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
-        $printed = [...$totals, '0.00SR', '0.00SR', '0.00SR', '0.00SR'];
+        $printed = [...$totals, ...array_fill(0, 4, $soldIn === 'KWD' ? '0.000KD' : '0.00SR')];
 
         foreach (['multi_currency', 'single_currency'] as $model) {
             $this->set(['currency_model' => $model]);
@@ -297,7 +307,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
     {
         $this->buildTaxReportWorld();
         $this->sellInRiyals();
-        $this->asTheAdmin('get-tax-report')->assertOk();
+        $this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE)->assertOk();
 
         $this->assertSame(self::READ_BEFORE, $this->whatEachScreenReads());
     }
@@ -309,7 +319,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
         $this->buildTaxReportWorld();
         $this->sellInRiyals();
         $this->sellInDinars();
-        $this->asTheAdmin('get-tax-report')->assertOk();
+        $this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE)->assertOk();
         $first = 'the orders behind its commissions';
 
         $this->assertSame([...self::READ_BEFORE, $first => self::READ_BEFORE[$first] . ' currencies'], $this->whatEachScreenReads());

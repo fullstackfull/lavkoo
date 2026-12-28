@@ -216,7 +216,39 @@ document.addEventListener("DOMContentLoaded", () => {
         const list = wrapper.querySelector(".custom_dropdown_list");
         const empty = wrapper.querySelector(".custom_dropdown_empty");
         const selectedText = wrapper.querySelector(".selected_text");
-        const items = list.querySelectorAll(".custom_dropdown_item");
+        let items = list.querySelectorAll(".custom_dropdown_item");
+        const written = [...items];
+
+        // A list too long to be written into the page: the page itself is asked for the names that match what is typed.
+        const askThePage = async (query) => {
+            const asked = new URLSearchParams({ choices: list.dataset.choices, choices_search: query });
+            const { results } = await (await fetch(`${window.location.pathname}?${asked}`, { headers: { Accept: "application/json" } })).json();
+            if (searchInput.value.toLowerCase().trim() !== query) {
+                return;
+            }
+            showOnly(results.map(({ id, text }) => {
+                const item = written[0].cloneNode(false);
+                item.dataset.id = id;
+                writeChoice(item, text);
+                return item;
+            }));
+        };
+
+        // "Name (+966...)": the number is read from left to right, also inside Arabic.
+        const writeChoice = (item, text) => {
+            const [, name, phone] = text.match(/^(.*) \((\+?[\d\s-]+)\)$/u) || [null, text];
+            const island = (words, direction) => Object.assign(document.createElement("bdi"), { textContent: words, dir: direction });
+            item.replaceChildren(island(name, "auto"), ...(phone ? [" (", island(phone, "ltr"), ")"] : []));
+        };
+
+        const showOnly = (found) => {
+            list.replaceChildren(...found);
+            items = found;
+            items.forEach(item => item.style.display = "block");
+            list.style.display = found.length ? "block" : "none";
+            empty.style.display = found.length ? "none" : "block";
+            highlightSelected();
+        };
 
         const highlightSelected = () => {
             items.forEach(item => {
@@ -265,6 +297,11 @@ document.addEventListener("DOMContentLoaded", () => {
             const query = e.target.value.toLowerCase().trim();
             let hasMatch = false;
 
+            if (list.dataset.choices) {
+                query ? askThePage(query) : showOnly(written);
+                return;
+            }
+
             if (!query) {
                 list.style.display = "block";
                 empty.style.display = "none";
@@ -293,12 +330,13 @@ document.addEventListener("DOMContentLoaded", () => {
             highlightSelected();
         }, 300));
 
-        items.forEach(item => {
-            item.addEventListener("click", () => {
+        list.addEventListener("click", ({ target }) => {
+            const item = target.closest(".custom_dropdown_item");
+            if (item) {
                 selectedText.textContent = item.textContent;
                 menu.style.display = "none";
                 highlightSelected();
-            });
+            }
         });
 
         document.addEventListener("click", (e) => {

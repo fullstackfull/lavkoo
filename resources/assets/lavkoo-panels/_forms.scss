@@ -40,6 +40,8 @@ body.v2-active :is(select.form-select, select.k-select, select.form-control, sel
   option { background: var(--p-pane-over); color: var(--p-text); }
 }
 [dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) { background-position: 15px 50%; }
+// the old frame round a choice drew an arrow of its own beside the field: the field has one
+body.v2-active .select-wrapper { &::after { content: none; } > .form-select { margin-inline-end: 0; } }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0; padding-inline-end: 22px; line-height: 26px; color: var(--p-text); }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow, body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow { top: 0; height: 44px; width: 38px; b { border: 0; width: 7px; height: 7px; margin: -5px 0 0 -4px; border-inline-end: 1.8px solid var(--p-text-2); border-bottom: 1.8px solid var(--p-text-2); transform: rotate(45deg); transition: transform var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
 [dir="rtl"] body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow b, [dir="rtl"] body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow b { transform: rotate(-45deg); }
@@ -167,7 +169,7 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-field.form-group.k-field { margin: 0; }
 .k-line__answer { min-width: 0; > .form-group { margin: 0; } }
 .k-line--whole { grid-template-columns: minmax(0, 1fr); gap: 10px; .k-line__ask { padding-top: 0; } }
-.k-line--switch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; .k-line__ask { padding-top: 0; } }
+.k-line--switch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; .k-line__ask { padding-top: 0; } .k-line__answer > .switcher { vertical-align: top; } }
 .k-line--middle { align-items: center; .k-line__ask { padding-top: 0; } }
 .k-line.has-changed .k-line__name::after, .k-field.has-changed > .k-field__label::after { content: ""; align-self: center; display: inline-block; width: 7px; height: 7px; margin-inline-start: 6px; border-radius: 50%; background: var(--p-sand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sand) 26%, transparent); }
 @container (max-width: 620px) { .k-line:not(.k-line--switch) { grid-template-columns: minmax(0, 1fr); gap: 8px; .k-line__ask { padding-top: 0; } } .k-part__beside .k-scene { display: none; } }

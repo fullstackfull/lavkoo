@@ -2,7 +2,7 @@
 @use('App\Utils\Helpers')
 @extends('layouts.admin.app')
 
-@section('title', translate('SEO_Health'))
+@section('title', translate('how_the_shop_is_found'))
 
 @php
     $onThisPage = $products->count();
@@ -47,7 +47,7 @@
 
         @if (count($rows))
             <section class="k-pane k-search-sheet">
-                <p class="k-search-sheet__asked" aria-hidden="true"><x-k.icon name="search" :size="18" /><span>{{ getWebConfig(name: 'company_name') }}</span></p>
+                <p class="k-search-sheet__asked"><x-k.icon name="search" :size="18" /><span>{{ translate('somebody_searches_for') }} <b dir="auto">{{ getWebConfig(name: 'company_name') }}</b></span></p>
                 <ol class="k-search-sheet__list">
                     @foreach ($rows as $row)
                         <li>

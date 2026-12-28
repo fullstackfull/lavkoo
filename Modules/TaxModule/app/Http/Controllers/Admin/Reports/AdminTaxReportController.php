@@ -121,6 +121,7 @@ class AdminTaxReportController extends Controller
             'startDate' => $startDate,
             'endDate' => $endDate,
             'reportList' => $reportList,
+            'receipts' => $reportList ? $this->reportMoney->receiptsOf(income: $totalBase, tax: $totalTax, incomes: $reportList) : [],
             'totalBase' => $totalBase,
             'totalTax' => $totalTax,
             'selectedTax' => $selectedTax,

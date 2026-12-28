@@ -1,11 +1,11 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Robots.txt'))
+@section('title', translate('rules_for_the_robots'))
 
 @section('content')
     <x-k.area name="system" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('what_robots_may_read')" :subtitle="translate('search_engines_read_this_file_first_and_keep_to_it')">
+        <x-k.page-header :title="translate('rules_for_the_robots')" :subtitle="translate('search_engines_read_this_file_first_and_keep_to_it')">
             <x-slot:actions>
                 @if(file_exists(base_path('robots.txt')))
                     <a class="k-btn k-btn--ghost" href="{{ url('/robots.txt') }}" target="_blank"><x-k.icon name="external" :size="16" /> {{ translate('see_the_file_as_it_is_served') }}</a>

@@ -110,6 +110,7 @@
         const goes = Object.fromEntries([...form.querySelectorAll('[data-k-goes]')].map((part) => [part.dataset.kGoes, part]));
         const show = (part, address) => { if (!part) return; part.hidden = !address; if (address) part.src = address; };
         const goTo = (name, picture) => {
+            if (!goes.name) return;
             goes.name.textContent = name || goes.name.dataset.kNothing;
             show(goes.picture, picture);
         };
@@ -132,7 +133,7 @@
             form.querySelectorAll('[data-k-place]').forEach((place) => { place.hidden = place.dataset.kPlace === left.kLeave; });
             send.textContent = asksWhere && has('products') ? send.dataset.kReady : send.dataset.kPlain;
             send.disabled = false;
-            if (!asksWhere) goTo(left.above, '');
+            if (!asksWhere) goTo(left.above, left.abovePicture);
             else if (has('products')) choose();
         });
         form.addEventListener('change', choose);
@@ -154,6 +155,44 @@
     onStart('[data-k-its-place]', itsPlace);
     onStart('[data-k-branches]', branches);
     onStart('.load-more-parent-categories', moreOfThem);
+    // ---- what is kept about a brand, read beside the wall
+    const about = (side) => side.addEventListener('show.bs.offcanvas', ({ relatedTarget }) => {
+        const kept = document.querySelector(`template[data-k-about="${relatedTarget.dataset.kReads}"]`);
+        side.querySelector('.offcanvas-body').replaceChildren(kept.content.cloneNode(true));
+    });
+
+    // ---- the line that names a new attribute also changes the name of one that is there
+    const trait = (form) => {
+        const again = form.querySelector('#cancel-edit-btn');
+        const say = (state) => form.querySelectorAll('[data-k-new]').forEach((part) => { part.textContent = part.dataset[state]; });
+        const isChanging = (row) => {
+            document.querySelectorAll('.k-trait').forEach((one) => one.classList.toggle('is-open', one === row));
+            say(row ? 'kChanged' : 'kNew');
+            again.hidden = !row;
+            form.querySelector('#reset-btn').hidden = Boolean(row);
+        };
+        const leave = () => { form.reset(); form.elements.attribute_id.value = ''; isChanging(null); };
+        again.addEventListener('click', leave);
+        document.querySelectorAll('.attribute-edit-btn').forEach((button) => button.addEventListener('click', async () => {
+            try {
+                const { id, name, translations } = await ask(button.dataset.action, { method: 'GET' });
+                form.elements.attribute_id.value = id;
+                form.querySelectorAll('.attribute-name-input').forEach((field) => {
+                    field.value = translations.find((one) => one.locale === field.dataset.lang && one.key === 'name')?.value ?? (field.required ? name : '');
+                    field.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+                isChanging(button.closest('.k-trait'));
+                form.scrollIntoView({ block: 'center', behavior: isStill() ? 'auto' : 'smooth' });
+                form.querySelector('.attribute-name-input').focus({ preventScroll: true });
+            } catch (error) {
+                window.toastMagic?.error(error.message);
+            }
+        }));
+    };
+
+    onStart('.k-brand-about', about);
+    onStart('[data-k-trait-form]', trait);
+    onStart('[data-k-sends]', (box) => box.addEventListener('change', () => box.form.requestSubmit()));
     onStart('[data-k-asks-first]', asksFirst);
     onStart('[data-k-leaving]', leaving);
 })();

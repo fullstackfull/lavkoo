@@ -82,13 +82,21 @@ final readonly class CostFalls
      *
      * `cutAt` is the part of the revenue that is left out of the drawing at its beginning (null when nothing is), so that costs that are small beside what was sold are still seen.
      *
-     * @return array{cutAt: ?Money, steps: list<array{step: CostStep, from: string, wide: string}>, staysFrom: string, stays: string, isLoss: bool}
+     * A step may also rise: a cost that was given back is more than was paid. The drawing is as wide as the highest point then, and `sold` says how far what was sold reaches in it.
+     *
+     * @return array{cutAt: ?Money, sold: string, steps: list<array{step: CostStep, from: string, wide: string}>, staysFrom: string, stays: string, isLoss: bool}
      */
     public function drawnAgainst(Money $revenue): array
     {
         $left = $revenue->minus($this->estimated);
+        $reached = $revenue;
         $top = $revenue->max(Money::zero());
-        $floor = $left->min(Money::zero());
+        $floor = Money::zero();
+        foreach ($this->steps as $step) {
+            $reached = $reached->minus($step->estimated);
+            $top = $top->max($reached);
+            $floor = $floor->min($reached);
+        }
         $cutAt = null;
         if ($left->isPositive() && $this->estimated->isPositive() && $this->estimated->times(100)->compareTo($revenue->times(self::SEEN_FROM_PERCENT)) < 0) {
             $cutAt = $floor = $left->minus($this->estimated->times('0.5'))->max(Money::zero());
@@ -107,6 +115,7 @@ final readonly class CostFalls
 
         return [
             'cutAt' => $cutAt !== null && $cutAt->isPositive() ? $cutAt : null,
+            'sold' => $at($revenue),
             'steps' => $drawn,
             'staysFrom' => $at($cutAt ?? $left->min(Money::zero())),
             'stays' => $between($left, $cutAt ?? Money::zero()),

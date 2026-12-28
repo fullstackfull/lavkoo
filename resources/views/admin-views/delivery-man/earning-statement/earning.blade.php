@@ -13,7 +13,7 @@
     <x-k.area name="team" script />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('their_file')" :back="route('admin.delivery-man.list')" :backLabel="translate('delivery_men')" />
+        @include('admin-views.delivery-man.partials._head')
 
         <div class="k-riders-file">
             @include('admin-views.delivery-man.partials._pass')
@@ -43,7 +43,7 @@
 
                 <section class="k-card k-view">
                     <div class="k-view__toolbar">
-                        <h3 class="k-card__title">{{ translate('order_by_order') }} <span class="k-tab__count k-num" id="row-count">{{ $orders->total() }}</span></h3>
+                        <h3 class="k-card__title">{{ translate('every_order_and_what_it_brought_them') }} <span class="k-tab__count k-num" id="row-count">{{ $orders->total() }}</span></h3>
                         <form action="" method="GET" class="k-view__toolbar-grow" role="search">
                             <div class="k-search">
                                 <x-k.icon name="search" :size="15" />
@@ -51,8 +51,10 @@
                                        aria-label="{{ translate('search_by_order_no') }}" value="{{ requestString('searchValue') }}">
                             </div>
                         </form>
-                        <a class="k-btn k-btn--ghost earning-file-export-btn" data-base="{{ route('admin.delivery-man.order-history-log-export', ['id' => $deliveryMan->id, 'type' => 'earn', 'searchValue' => request('searchValue')]) }}"
-                           href="{{ route('admin.delivery-man.order-history-log-export', ['id' => $deliveryMan->id, 'type' => 'earn', 'searchValue' => request('searchValue')]) }}"><x-k.icon name="download" :size="16" /> {{ translate('export') }}</a>
+                        <div class="k-row">
+                            <a class="k-btn k-btn--ghost earning-file-export-btn" data-base="{{ route('admin.delivery-man.order-history-log-export', ['id' => $deliveryMan->id, 'type' => 'earn', 'searchValue' => request('searchValue')]) }}"
+                               href="{{ route('admin.delivery-man.order-history-log-export', ['id' => $deliveryMan->id, 'type' => 'earn', 'searchValue' => request('searchValue')]) }}"><x-k.icon name="download" :size="16" /> {{ translate('export') }}</a>
+                        </div>
                     </div>
                     <div class="k-asked-of earning-order-history">
                         <fieldset id="status">

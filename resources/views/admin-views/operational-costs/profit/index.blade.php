@@ -122,7 +122,7 @@
                     @endif
                 </x-k.empty>
             @else
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds k-gains__lines">
                         <thead><tr>
                             <th>{{ CostLabels::of('profit_dimension', $input->dimension) }}</th>
@@ -135,6 +135,7 @@
                         </tr></thead>
                         <tbody>
                         @foreach ($lines as $line)
+                            @php $isUncosted = $isProduct && $line->missing === 0 && $line->estimatedCost()?->isZero() && $line->actualCost()?->isZero(); @endphp
                             <tr>
                                 <td class="k-cell--key">
                                     @if ($isOrder)
@@ -151,8 +152,10 @@
                                     @else
                                         {{ CostLabels::provider($line->key) }}
                                     @endif
-                                    @if ($line->estimatedCost() !== null && $line->revenue()?->isPositive())
+                                    @if (! $isUncosted && $line->estimatedCost() !== null && $line->revenue()?->isPositive())
                                         <i class="k-keeps" aria-hidden="true" style="--k-wide:{{ CostStep::share(part: $line->estimatedCost(), whole: $line->revenue()) }};--k-sure:{{ CostStep::share(part: $line->actualCost(), whole: $line->estimatedCost()) }}"><i></i></i>
+                                    @elseif ($isUncosted)
+                                        <span class="k-table__under k-gains__none">{{ translate('no_cost_is_recorded_for_it') }}</span>
                                     @endif
                                 </td>
                                 <td class="k-table__num k-num">{{ $isProduct ? $line->units : $line->orders }}</td>
@@ -160,8 +163,8 @@
                                 <td class="k-table__num k-num">{{ $figure($line->estimatedCost()) }}</td>
                                 <td class="k-table__num k-num">{{ $figure($line->actualCost()) }}</td>
                                 @if ($isProduct)
-                                    <td class="k-table__num">@include('admin-views.operational-costs.partials._profit-figure', ['profit' => $line->estimatedProfit(), 'margin' => $line->estimatedMarginPercent(), 'completeness' => $line->missing > 0 ? translate('incomplete') . ': ' . $line->missing . ' ' . translate('missing') : null, 'complete' => $line->missing === 0, 'gaps' => $line->gaps()])</td>
-                                    <td class="k-table__num">@include('admin-views.operational-costs.partials._profit-figure', ['profit' => $line->actualProfit(), 'margin' => $line->actualMarginPercent(), 'completeness' => $line->missing > 0 ? translate('incomplete') . ': ' . $line->missing . ' ' . translate('missing') : null, 'complete' => $line->missing === 0, 'gaps' => $line->gaps()])</td>
+                                    <td class="k-table__num">@include('admin-views.operational-costs.partials._profit-figure', ['profit' => $line->estimatedProfit(), 'margin' => $isUncosted ? null : $line->estimatedMarginPercent(), 'completeness' => $line->missing > 0 ? CostLabels::completeness(0, $line->missing) : null, 'complete' => $line->missing === 0, 'gaps' => $line->gaps()])</td>
+                                    <td class="k-table__num">@include('admin-views.operational-costs.partials._profit-figure', ['profit' => $line->actualProfit(), 'margin' => $isUncosted ? null : $line->actualMarginPercent(), 'completeness' => $line->missing > 0 ? CostLabels::completeness(0, $line->missing) : null, 'complete' => $line->missing === 0, 'gaps' => $line->gaps()])</td>
                                 @else
                                     <td class="k-table__num">@include('admin-views.operational-costs.partials._profit-figure', ['profit' => $line->estimatedProfit(), 'margin' => $line->estimatedMarginPercent(), 'completeness' => $line->costed ? CostLabels::lineCompleteness($line, settled: false) : translate('nothing_recorded'), 'complete' => $line->complete(settled: false), 'gaps' => $line->gaps()])</td>
                                     <td class="k-table__num">@include('admin-views.operational-costs.partials._profit-figure', ['profit' => $line->actualProfit(), 'margin' => $line->actualMarginPercent(), 'completeness' => $line->costed ? CostLabels::lineCompleteness($line, settled: true) : translate('nothing_recorded'), 'complete' => $line->complete(settled: true), 'gaps' => $line->gaps()])</td>

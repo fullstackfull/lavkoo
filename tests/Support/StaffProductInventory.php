@@ -11,14 +11,14 @@ use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
 use App\Http\Controllers\Admin\Marketplace\CommissionRuleController;
 use App\Http\Controllers\Admin\Marketplace\InventoryAdjustmentController;
 use App\Http\Controllers\Admin\Marketplace\ProductModerationController;
-use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
-use App\Http\Controllers\Admin\OperationalCosts\InvoiceController;
-use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
 use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
 use App\Http\Controllers\Admin\Marketplace\WarehouseController;
+use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
+use App\Http\Controllers\Admin\OperationalCosts\InvoiceController as OperationalCostsInvoiceController;
 use App\Http\Controllers\Admin\OperationalCosts\ProductCostController;
+use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
 use App\Http\Controllers\Admin\OperationalCosts\ReturnController as OperationalCostsReturnController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
@@ -100,11 +100,11 @@ final class StaffProductInventory
         ],
         BrandController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'Reads the products of a brand only to refuse deleting a brand that is in use. The answer must count every country\'s products, or a brand a product of another country uses could be deleted.',
+            'reason' => 'Reads the products of a brand to count them: beside its name in the list, and before it is deleted. It names no product. The count must take in every country, or a brand a product of another country uses would look as if nothing stood on it.',
         ],
         CategoryController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'As the brands: the products of a category are read only to refuse deleting or moving a category that is in use, and that count must include every country.',
+            'reason' => 'As the brands: the products of a category are counted beside its name and before it is deleted or moved, none is named, and that count must include every country.',
         ],
         BusinessSettingsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
@@ -290,17 +290,21 @@ final class StaffProductInventory
             'class' => self::SCOPED, 'slice' => 'slice 6',
             'reason' => 'The page of one sale prints the names of the products of its lines and is judged by the sale it names; the list and its export are refused to a restricted employee. Every action has a rule in StaffCostRoutes.',
         ],
-        CostEntryController::class => [
-            'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'Prints the names of the products a cost entry was shared out over, beside their amounts, and reads nothing else of a product (ProductNames). The entry itself carries no market.',
-        ],
-        InvoiceController::class => [
-            'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'Prints the names of the products the lines of a company\'s invoice are about, for the same reason. The invoice itself carries no market.',
-        ],
         OperationalCostsReturnController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
             'reason' => 'A return decision is about a line of a channel order, so it follows that order\'s account (StaffCountryChannelAccountScope through external_order_mappings). Every action has a rule in StaffCostRoutes.',
+        ],
+        ProfitabilityController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The profit page of ONE sale is judged by the sale it names and prints the names of its goods, those of the employee\'s countries only (ProductNames::readBy). The list and its export are refused together. Every action has a rule in StaffCostRoutes.',
+        ],
+        CostEntryController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Prints beside the number of a product its name, and only of the products of the employee\'s countries (ProductNames::readBy asks the scope itself); the others keep their number. The entry carries no market and is not narrowed.',
+        ],
+        OperationalCostsInvoiceController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'As the cost entries: a line of a supplier\'s invoice prints the name of a product of the employee\'s countries and the number of any other. The invoice carries no market and is not narrowed.',
         ],
     ];
 

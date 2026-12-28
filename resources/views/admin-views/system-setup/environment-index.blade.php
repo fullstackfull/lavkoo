@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('environment_settings'))
+@section('title', translate('how_the_shop_runs'))
 
 @section('content')
     @php $isDemo = config('app.mode') == 'demo'; @endphp

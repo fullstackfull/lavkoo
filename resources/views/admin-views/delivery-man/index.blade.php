@@ -5,7 +5,7 @@
 @section('content')
     <x-k.area name="team" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('take_on_a_new_rider')" :back="route('admin.delivery-man.list')" :backLabel="translate('delivery_men')" />
+        <x-k.page-header :title="translate('add_new_delivery_man')" :back="route('admin.delivery-man.list')" :backLabel="translate('delivery_men')" />
         <x-k.bench class="k-joining">
             <form action="{{route('admin.delivery-man.add') }}" method="post" id="add-delivery-man-form" enctype="multipart/form-data"
                   class="k-pane k-sheet form-advance-validation form-advance-file-validation" novalidate="novalidate" data-k-first-what-is-wrong>

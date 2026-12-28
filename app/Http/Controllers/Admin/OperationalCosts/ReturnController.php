@@ -7,9 +7,11 @@ use App\Http\Middleware\ScopeIntegrationsToStaffCountries;
 use App\Models\ExternalOrderLine;
 use App\Models\InventoryLocation;
 use App\Services\Fulfillment\Support\SafeToast;
+use App\Services\OperationalCosts\Reports\GoodsAtCost;
 use App\Services\OperationalCosts\Reports\ProductNames;
 use App\Services\OperationalCosts\Returns\InvalidReturnDecision;
 use App\Services\OperationalCosts\Returns\ReturnDecisionService;
+use App\Services\OperationalCosts\Returns\WhatTheUnitsCost;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +28,8 @@ class ReturnController extends Controller
     public function __construct(
         private readonly ReturnDecisionService $decisions,
         private readonly ProductNames $productNames,
+        private readonly GoodsAtCost $goods,
+        private readonly WhatTheUnitsCost $unitCosts,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a cost layer is what one product cost us and a return decision is about a line
         // of a channel order, so each follows the thing that has a market; the rollups, which have no market dimension at all, are refused
@@ -40,7 +44,9 @@ class ReturnController extends Controller
         return view('admin-views.operational-costs.returns.index', [
             'lines' => $lines,
             'standing' => $lines->getCollection()->mapWithKeys(fn (ExternalOrderLine $line): array => [$line->id => $this->decisions->standing($line)]),
-            'products' => $this->productNames->lookup($lines->getCollection()->pluck('product_id')),
+            'products' => $this->goods->of($lines->getCollection()),
+            'costs' => $this->unitCosts->of($lines->getCollection()),
+            'productNames' => $this->productNames->lookup($lines->getCollection()->pluck('product_id')),
             'locations' => InventoryLocation::query()->active()->orderBy('name')->get(['id', 'name', 'seller_id']),
         ]);
     }

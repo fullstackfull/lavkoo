@@ -1114,7 +1114,7 @@
                         <li class="nav-item px-3 py-2 fw-semibold text-dark bg-section2 aside-mini-show-element">{{ translate('pages_&_Media') }}</li>
                         <li class="nav-item">
                             <a class="nav-link {{(
-                            Request::is('admin/pages-and-media/list') ||
+                            Request::is('admin/pages-and-media/list', 'admin/pages-and-media/add', 'admin/pages-and-media/update') ||
                             Request::is('admin/pages-and-media/page*') ||
                             Request::is('admin/pages-and-media/privacy-policy') ||
                             Request::is('admin/pages-and-media/about-us') ||
@@ -1200,20 +1200,20 @@
                 <li>
                     <a class="nav-link {{ Request::is('admin/system-setup/email-templates/*') ? 'active' : '' }}"
                        href="{{ route('admin.system-setup.email-templates.view', ['admin', EmailTemplateKey::ADMIN_EMAIL_LIST[0]]) }}"
-                       title="{{ translate('Email_Template') }}">
+                       title="{{ translate('letters_of_the_shop') }}">
                         <i class="fi fi-sr-template"></i>
                         <span class="aside-mini-hidden-element text-truncate flex-grow-1">
-                            {{ translate('Email_Template') }}
+                            {{ translate('letters_of_the_shop') }}
                         </span>
                     </a>
                 </li>
 
                 <li>
                     <a class="nav-link {{ Request::is('admin/system-setup/file-manager*') ? 'active' : '' }}"
-                       href="{{ route('admin.system-setup.file-manager.index') }}" title="{{ translate('Gallery') }}">
+                       href="{{ route('admin.system-setup.file-manager.index') }}" title="{{ translate('file_manager') }}">
                         <i class="fi fi-sr-copy-image"></i>
                         <span class="aside-mini-hidden-element text-truncate flex-grow-1">
-                            {{ translate('Gallery') }}
+                            {{ translate('file_manager') }}
                         </span>
                     </a>
                 </li>

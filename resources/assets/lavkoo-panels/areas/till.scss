@@ -95,7 +95,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 }
 
 // a message of the till covers neither the receipt nor its customer
-@media (min-width: 768px) { body:has(.k-till--counter) > .toast-container { inset: auto auto 84px auto; inset-inline-end: calc(clamp(332px, 27vw, 404px) + 34px); } }
+@media (min-width: 768px) { body:has(.k-till--counter) > .toast-container { inset: auto auto 84px auto; inset-inline-end: calc(clamp(332px, 27vw, 404px) + 34px); } body:has(.k-till--counter):has(#print-invoice.show) > .toast-container { inset-inline-end: 500px; } }
 
 // what lies under the paper: how it leaves, how it is paid, and the lamp
 .k-cash { flex: none; display: grid; gap: 10px; margin-top: auto; padding-top: 14px; .d-none { display: none !important; } }
@@ -213,7 +213,7 @@ body.v2-active .offcanvas.k-done.k-done { background: radial-gradient(70% 30% at
   p { padding: 0 8px; b { white-space: nowrap; color: var(--p-text); } } > a > .k-ledge__name { color: var(--p-text); } .k-btn { max-width: calc(100% - 8px); height: auto; min-height: 36px; margin-top: 8px; white-space: normal; }
   &.is-gone { .k-ledge__arch img { filter: grayscale(.85); opacity: .5; } small { font-size: 13px; font-weight: 600; color: var(--p-bad); } }
 }
-.k-sale__board { height: 9px; margin-bottom: 12px; border-radius: 2px; background: linear-gradient(180deg, var(--p-shelf), color-mix(in srgb, var(--p-shelf) 72%, #06281b)); box-shadow: 0 9px 12px -6px rgb(6 40 26 / .34); }
+.k-sale__board { height: 9px; margin-bottom: 12px; background: linear-gradient(180deg, var(--p-shelf), color-mix(in srgb, var(--p-shelf) 72%, #06281b)); box-shadow: 0 9px 12px -6px rgb(6 40 26 / .34); }
 
 .k-sale__stands { padding: 22px 26px 24px; border-radius: 26px; background: var(--p-surface); box-shadow: var(--p-lift);
   > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
