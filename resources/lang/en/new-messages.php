@@ -18019,4 +18019,5 @@ return [
 	'change_the_pages' => 'Change the pages',
 	'change_the_links' => 'Change the links',
 	'no_link_to_social_media_yet' => 'No link to social media yet',
+	'days_since_the_addition' => 'days since it was added',
 ];

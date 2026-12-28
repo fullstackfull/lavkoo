@@ -14445,4 +14445,5 @@ return [
 	'change_the_pages' => 'Cambiar las páginas',
 	'change_the_links' => 'Cambiar los enlaces',
 	'no_link_to_social_media_yet' => 'Aún no hay enlaces a redes',
+	'days_since_the_addition' => 'días desde que se añadió',
 ];

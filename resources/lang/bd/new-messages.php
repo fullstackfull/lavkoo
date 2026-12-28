@@ -7279,4 +7279,5 @@ return [
 	'change_the_pages' => 'পাতা বদলান',
 	'change_the_links' => 'লিংক বদলান',
 	'no_link_to_social_media_yet' => 'এখনও কোনো সোশ্যাল লিংক নেই',
+	'days_since_the_addition' => 'যোগ করার পর কত দিন',
 ];

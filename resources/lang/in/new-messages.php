@@ -7130,4 +7130,5 @@ return [
 	'change_the_pages' => 'पन्ने बदलें',
 	'change_the_links' => 'लिंक बदलें',
 	'no_link_to_social_media_yet' => 'अभी कोई सोशल लिंक नहीं',
+	'days_since_the_addition' => 'जोड़े जाने के बाद दिन',
 ];

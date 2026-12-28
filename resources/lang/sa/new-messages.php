@@ -15467,4 +15467,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'change_the_pages' => 'تعديل الصفحات',
 	'change_the_links' => 'تعديل الروابط',
 	'no_link_to_social_media_yet' => 'لا روابط تواصل بعد',
+	'days_since_the_addition' => 'عدد الأيام منذ الإضافة',
 ];
