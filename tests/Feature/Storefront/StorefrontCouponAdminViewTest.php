@@ -14,6 +14,8 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Coupon;
+use App\Services\Coupon\CouponsByTheirDays;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Storefront\CouponCountry;
 use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Database\Eloquent\Collection;
@@ -66,7 +68,7 @@ class StorefrontCouponAdminViewTest extends TestCase
 
     private function collapsed(string $html): string
     {
-        return trim((string) preg_replace('/\s+/', ' ', $html));
+        return trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', $html));
     }
 
     private function coupon(string $code, ?string $country, array $attributes = []): Coupon
@@ -136,7 +138,11 @@ class StorefrontCouponAdminViewTest extends TestCase
     {
         $coupons = new LengthAwarePaginator(new Collection(), 0, 25, 1, ['path' => '/admin/coupon/add']);
 
-        return view('admin-views.coupon.add-new', ['coupons' => $coupons, 'customers' => new Collection()])->render();
+        return view('admin-views.coupon.add-new', [
+            'coupons' => $coupons, 'customers' => new Collection(),
+            'howMany' => CouponsByTheirDays::count(coupons: Coupon::query()), 'endingFirst' => CouponsByTheirDays::endingFirst(coupons: Coupon::query()),
+            'sorting' => OrderOfAList::asked(request: request(), columns: []),
+        ])->render();
     }
 
     public function test_the_add_page_has_the_select_and_three_marks_that_it_changes(): void
@@ -194,9 +200,9 @@ class StorefrontCouponAdminViewTest extends TestCase
         $saudiView = $this->getJson(route('admin.coupon.quick-view-details', ['id' => $saudi->id]))->assertOk()->json('view');
         $kuwaitiView = $this->getJson(route('admin.coupon.quick-view-details', ['id' => $kuwaiti->id]))->assertOk()->json('view');
 
-        $this->assertStringContainsString('15.00SAR', $this->collapsed($saudiView), 'the stored 4 is 15.00 riyals at 3.75');
-        $this->assertStringContainsString('10.505KD', $this->collapsed($kuwaitiView));
-        $this->assertStringContainsString('1.505KD', $this->collapsed($kuwaitiView));
+        $this->assertStringContainsString('15.00 SAR', $this->collapsed($saudiView), 'the stored 4 is 15.00 riyals at 3.75');
+        $this->assertStringContainsString('10.505 KD', $this->collapsed($kuwaitiView));
+        $this->assertStringContainsString('1.505 KD', $this->collapsed($kuwaitiView));
         $this->assertSame('multi_currency', getWebConfig('currency_model'), 'the money of the coupon is not left in force');
     }
 
