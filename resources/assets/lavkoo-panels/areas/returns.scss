@@ -70,7 +70,6 @@
 
 // ---- the list: every request with what it shows, what it says and what it asks for
 @include asks;
-@media (max-width: 599px) { #PendingRefundRequestFilter .k-asks__period { grid-template-columns: minmax(0, 1fr); } }
 #PendingRefundRequestFilter .k-day { min-height: 46px; svg { margin-inline-start: auto; } }
 .k-returns { container: k-returns / inline-size; }
 .k-returns__way { margin-bottom: 22px; .k-road__stop:last-child b { font-size: 29px; font-weight: 300; } .k-road__stop [aria-current] { .k-road__name { font-weight: 800; color: var(--p-text); } b { color: var(--p-text); } } }

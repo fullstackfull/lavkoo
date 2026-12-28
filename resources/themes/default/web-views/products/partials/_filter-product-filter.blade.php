@@ -1,19 +1,6 @@
-<div>
-    <h6 class="font-semibold fs-13 mb-2">{{ translate('filter') }}</h6>
-    <label class="w-100 opacity-75 text-nowrap for-sorting d-block mb-0 ps-0" for="sorting">
-        <select class="form-control product-list-filter-input" name="data_from">
-            <option value="default" {{ $data['data_from'] == '' ? 'selected':'' }}>
-                {{ translate('Default') }}
-            </option>
-            <option value="best-selling" {{ $data['data_from']=='best-selling'?'selected':'' }}>
-                {{ translate('Best_Selling') }}
-            </option>
-            <option value="top-rated" {{ $data['data_from']=='top-rated'?'selected':'' }}>
-                {{ translate('Top_Rated') }}
-            </option>
-            <option value="most-favorite" {{ $data['data_from']=='most-favorite'?'selected':''}}>
-                {{ translate('Most_Favorite') }}
-            </option>
-        </select>
-    </label>
+{{-- Which of the shop's products: all, or the ones people bought, praised and loved most. It stands only over a list whose page has not already said so. --}}
+<div class="lk-list-which" data-lk-pill role="radiogroup" aria-label="{{ translate('filter') }}">
+    @foreach (['default' => translate('all'), 'best-selling' => translate('Best_Selling'), 'top-rated' => translate('Top_Rated'), 'most-favorite' => translate('Most_Favorite')] as $__which => $__says)
+        <label class="lk-list-which__one @if (($data['data_from'] ?: 'default') === $__which) is-active @endif"><input type="radio" class="product-list-filter-input" name="data_from" value="{{ $__which }}" @checked(($data['data_from'] ?: 'default') === $__which)>{{ $__says }}</label>
+    @endforeach
 </div>

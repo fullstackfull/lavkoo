@@ -193,6 +193,7 @@ final class AGuestsOrderNamesNoRegisteredCustomerToASellerTest extends TestCase
         'app/Http/Controllers/Vendor/Order/OrderController.php::index' => [1, self::THE_PAGE_ASKS_FIRST],
         'app/Http/Controllers/Vendor/Order/OrderController.php::updateAmountDate' => [1, self::ANSWERS_A_MESSAGE],
         'app/Http/Controllers/Vendor/Order/OrderController.php::updateStatus' => [1, self::ANSWERS_A_MESSAGE],
+        'app/Http/Controllers/Vendor/Product/ProductController.php::getView' => [1, self::A_REVIEW],
         'app/Http/Controllers/Vendor/RefundController.php::getList' => [1, self::A_REFUND],
         'app/Http/Controllers/Vendor/ReviewController.php::exportList' => [1, self::A_REVIEW],
         'app/Http/Controllers/Vendor/ReviewController.php::index' => [1, self::A_REVIEW],

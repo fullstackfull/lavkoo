@@ -305,7 +305,7 @@
     "use strict";
 
 
-    @if ($errors->any())
+    @if ($errors->any() && trim($__env->yieldPushContent('says_mistakes_itself')) === '')
     @foreach($errors->all() as $error)
     toastr.error(@js(e($error)), null, {
         CloseButton: true,

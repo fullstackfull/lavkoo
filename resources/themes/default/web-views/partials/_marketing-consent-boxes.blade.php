@@ -7,12 +7,12 @@
 @endphp
 
 @foreach ($marketingConsentChannels as $marketingConsentChannel)
-    <div class="col-12">
-        <label class="lk-choice is-many is-plain">
+    <x-lk.choice many plain class="col-12">
+        <x-slot:input>
             <input type="hidden" name="{{ $marketingConsent->fieldFor($marketingConsentChannel) }}" value="0">
             <input type="checkbox" name="{{ $marketingConsent->fieldFor($marketingConsentChannel) }}" value="1"
                    @checked($marketingConsentCustomerId && $marketingConsent->holdsAGrant(customerId: (int) $marketingConsentCustomerId, channel: $marketingConsentChannel))>
-            <span class="lk-choice__mark" aria-hidden="true"></span><span class="lk-choice__said">{{ $marketingConsent->sentenceFor(channel: $marketingConsentChannel) }}</span>
-        </label>
-    </div>
+        </x-slot:input>
+        {{ $marketingConsent->sentenceFor(channel: $marketingConsentChannel) }}
+    </x-lk.choice>
 @endforeach

@@ -219,7 +219,7 @@ const groups = {
             message = await received(way === 'phone' ? 'sms' : 'mail', to, since);
             check(`a new account that proves its ${way}: a second code comes when it is asked for`, [['POST', '/customer/auth/resend-otp']], true, Boolean(codeIn(message)));
             await typeCode(page, codeIn(message) || '000000');
-            await after(page, () => page.locator('.submitVerifyForm').click());
+            await after(page, () => page.locator('.otp-form button[type=submit]').click());
             const [proved] = rows(`select is_phone_verified p, is_email_verified e from users where email = '${email}'`);
             check(`a new account that proves its ${way}: the code proves it`, [['POST', '/customer/auth/verify']], '1', way === 'phone' ? proved?.p : proved?.e, { note: page.url() });
             await page.context().close();

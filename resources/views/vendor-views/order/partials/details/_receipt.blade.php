@@ -62,7 +62,7 @@
         @if($sums['referAndEarnDiscount'] > 0)
             <tr><td>{{ translate('referral_discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['referAndEarnDiscount']) }}</bdi></td></tr>
         @endif
-        <tr><td>{{ translate('vat') }}/{{ translate('tax') }}</td><td>{{ orderMoney(order: $order, amount: $sums['totalTaxAmount']) }}</td></tr>
+        <tr><td>{{ translate('tax') }}</td><td>{{ orderMoney(order: $order, amount: $sums['totalTaxAmount']) }}</td></tr>
         @include('partials.order._kept-tax-row', ['order' => $order])
         <tr>
             <td>{{ translate('shipping_fee') }}

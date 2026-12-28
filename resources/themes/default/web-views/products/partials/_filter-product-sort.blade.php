@@ -1,26 +1,18 @@
-<div class="d-lg-none">
-    <h6 class="font-semibold fs-13 mb-2">{{ translate('Sort_By') }}</h6>
-    <select class="form-control product-list-filter-input" name="sort_by" aria-label="{{ translate('sort_by') }}">
-        <option value="latest" {{ request('sort_by') == 'latest' ? 'selected':'' }}>
-            {{ translate('Default') }}
-        </option>
-        <option value="low-high" {{ request('sort_by') == 'low-high' ? 'selected':'' }}>
-            {{ translate('Price') }} ({{ translate('Low_to_High') }})
-        </option>
-        <option value="high-low" {{ request('sort_by') == 'high-low' ? 'selected':'' }}>
-            {{ translate('Price') }} ({{ translate('High_to_Low') }})
-        </option>
-        <option value="rating-low-high" {{ request('sort_by') == 'rating-low-high' ? 'selected':'' }}>
-            {{ translate('Rating') }} ({{ translate('Low_to_High') }})
-        </option>
-        <option value="rating-high-low" {{ request('sort_by') == 'rating-high-low' ? 'selected':'' }}>
-            {{ translate('Rating') }} ({{ translate('High_to_Low') }})
-        </option>
-        <option value="a-z" {{ request('sort_by') == 'a-z' ? 'selected':'' }}>
-            {{ translate('Alphabetical') }} ({{ 'A '.translate('to').' Z' }})
-        </option>
-        <option value="z-a" {{ request('sort_by') == 'z-a' ? 'selected':'' }}>
-            {{ translate('Alphabetical') }} ({{ 'Z '.translate('to').' A' }})
-        </option>
+{{-- In what order a list stands. --}}
+<label class="lk-sort">
+    <x-lk.icon name="sort" />
+    <span>{{ translate('sort_by') }}</span>
+    <select class="product-list-filter-input" name="sort_by" aria-label="{{ translate('sort_by') }}">
+        @foreach ([
+            'latest' => translate('Default'),
+            'low-high' => translate('price_from_the_lowest'),
+            'high-low' => translate('price_from_the_highest'),
+            'rating-high-low' => translate('rating_from_the_highest'),
+            'rating-low-high' => translate('rating_from_the_lowest'),
+            'a-z' => translate('name_from_a_to_z'),
+            'z-a' => translate('name_from_z_to_a'),
+        ] as $__order => $__says)
+            <option value="{{ $__order }}" @selected((request('sort_by') ?: 'latest') === $__order)>{{ $__says }}</option>
+        @endforeach
     </select>
-</div>
+</label>

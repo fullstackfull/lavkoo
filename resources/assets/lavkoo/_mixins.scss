@@ -54,3 +54,23 @@
 
 // The niche of the house: round above, small corners below.
 @mixin arch { border-radius: 999px 999px calc(var(--lk-r-card) * .8) calc(var(--lk-r-card) * .8); }
+
+// What people read from the first word to the last: a page of the shop, an article. A measure, air before a heading, and pictures and tables that stay inside it.
+@mixin prose {
+  max-width: 68ch; font-size: calc(17.5px * var(--lk-scale, 1)); line-height: 2; overflow-wrap: anywhere;
+  > :first-child { margin-top: 0; } p, ul, ol, blockquote, table, figure, pre { margin: 0 0 1.35em; }
+  :is(h2, h3, h4) { margin: 2em 0 .6em; color: var(--lk-text); line-height: 1.45; text-wrap: balance; scroll-margin-top: calc(var(--lk-top, 120px) + 24px); } h2 { font-size: clamp(1.4rem, 1.15rem + 1vw, 1.95rem); } h3 { font-size: clamp(1.2rem, 1.1rem + .5vw, 1.45rem); } h4 { font-size: 1.1rem; }
+  :is(ul, ol) { padding-inline-start: 1.6em; li { margin-bottom: .5em; padding-inline-start: .3em; &::marker { color: var(--lk-sand-text); font-weight: 700; } } }
+  a { color: var(--lk-text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--lk-sand); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+  img, video, iframe { max-width: 100%; height: auto; border-radius: var(--lk-r-card); } iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+  blockquote { padding: 4px 0; padding-inline-start: 26px; border-inline-start: 3px solid var(--lk-sand); font-size: 1.15em; }
+  table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; :is(td, th) { padding: 12px 16px; border-bottom: 1px solid var(--lk-hair-strong); text-align: start; } }
+  hr { height: 1px; margin: 2.4em 0; border: 0; background: var(--lk-hair-strong); }
+}
+
+// The drawing that stands where nobody uploaded a picture (x-lk.drawn), for the areas that show one.
+@mixin drawn {
+  .lk-drawn { --ground: color-mix(in srgb, var(--lk-sage) 62%, var(--lk-surface)); --far: color-mix(in srgb, var(--lk-primary) 14%, var(--ground)); --near: color-mix(in srgb, var(--lk-primary) 30%, var(--ground)); display: block; stroke: var(--lk-primary);
+    &.is-sand { --ground: color-mix(in srgb, var(--lk-sand) 20%, var(--lk-surface)); } &.is-night { --ground: var(--lk-surface); --near: color-mix(in srgb, black 30%, var(--lk-surface)); stroke: var(--lk-sand-bright); .is-light { fill: var(--lk-sand-bright); } }
+    .is-ground { fill: var(--ground); stroke: none; } .is-far { fill: var(--far); stroke: none; } .is-near { fill: var(--near); stroke: none; } .is-light { fill: color-mix(in srgb, var(--lk-sand) 44%, var(--lk-surface)); stroke: none; } }
+}

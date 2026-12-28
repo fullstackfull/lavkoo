@@ -69,7 +69,7 @@
         <h2 class="k-title" id="k-kept-title">{{ translate('how_long_the_monitoring_remembers') }}</h2>
         <ol class="k-mr-bars">
             @foreach ($kept->sortByDesc('value') as $name => $reading)
-                <li style="--k-share: {{ max(1, $reading->value / $longest * 100) }}%"><span>{{ ReadingNames::of(name: $name) }}</span><i aria-hidden="true"></i><b>{{ countOf(of: 'day', count: (int) $reading->value) }}</b></li>
+                <li style="--k-share: {{ max(1, $reading->value / $longest * 100) }}%"><span>{{ ReadingNames::of(name: $name) }}</span><i aria-hidden="true"></i><b>{{ InWords::counted(of: 'day', count: (int) $reading->value) }}</b></li>
             @endforeach
         </ol>
     </section>

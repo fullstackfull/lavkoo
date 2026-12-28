@@ -64,7 +64,7 @@ class StorefrontLegalLinksTest extends TestCase
         $links = [];
         foreach ($templates as $name => [$template, $position]) {
             $source = (string) file_get_contents(resource_path("themes/default/{$template}"));
-            preg_match_all('~<label[^>]*>(?:(?!</label>).)*terms-and-conditions.*?</label>~s', $source, $agreements);
+            preg_match_all('~<(label|x-lk\.choice)\b[^>]*>(?:(?!</\1>).)*terms-and-conditions.*?</\1>~s', $source, $agreements);
             $rendered = Blade::render($agreements[0][$position], ['web_config' => ['business_pages' => $this->businessPagesOfTheStorefront()]]);
             preg_match_all('~href="([^"]+)"~', $rendered, $hrefs);
             $links[$name] = $hrefs[1];

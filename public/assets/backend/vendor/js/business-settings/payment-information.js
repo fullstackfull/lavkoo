@@ -56,7 +56,7 @@ $('.edit-payment-info-form').on('submit', function (event) {
 
 $('.payment_method').on('change', function () {
     let id = $(this).val().trim();
-    let isEdit = $(this).closest('.edit-payment-offcanvas').length > 0;
+    let form = $(this).closest('form');
     $.ajax({
         type: 'GET',
         url: $('#route-shop-payment-information-methods').data('route'),
@@ -65,11 +65,7 @@ $('.payment_method').on('change', function () {
             _token: $('meta[name="_token"]').attr("content")
         },
         success: function (response) {
-            if (isEdit) {
-                $('.dynamic_fields_wrapper-edit').empty().html(response.htmlView);
-            } else {
-                $('.dynamic_fields_wrapper').empty().html(response.htmlView);
-            }
+            form.find('.dynamic_fields_wrapper-edit, .dynamic_fields_wrapper').html(response.htmlView);
             // try {
             //     initializeIntlTelInput()
             // } catch (e){}
