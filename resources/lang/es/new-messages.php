@@ -5825,7 +5825,7 @@ return [
 	'open' => 'Open',
 	'Complaint' => 'Complaint',
 	'add_New_Ticket' => 'Add New Ticket',
-	'Support_Ticket' => 'Support Ticket',
+	'Support_Ticket' => 'Ticket de soporte',
 	'start_date_field_is_required' => 'Start date field is required',
 	'Variant:' => 'Variant:',
 	'product_restock_removed_successfully' => 'Product restock removed successfully',

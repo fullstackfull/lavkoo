@@ -344,6 +344,12 @@ class SaudiRouteSurfaceTest extends TestCase
         'GET admin/transaction/wallet-bonus-export-excel | admin.transaction.wallet-bonus-export-excel',
         'GET admin/transaction/wallet-bonus-pdf | admin.transaction.wallet-bonus-pdf',
 
+        // The gallery of the parts the shop is drawn with, beside the one of the panels.
+        'GET admin/design-system/shop | admin.design-system.shop',
+
+        // A product is chosen by its name in the forms of the warehouses, which asked for its number.
+        'GET admin/marketplace/goods/find | admin.marketplace.goods.find',
+
         // Export and Print labels of the Seller Center, whose buttons led nowhere.
         'GET vendor/inventory/movements/export | seller.inventory.movements.export',
         'GET vendor/orders/export | seller.orders.export',

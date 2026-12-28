@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Address\ApiAddressTestCase;
 use Tests\Support\BuildsReportScreenSales;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 
 /**
  * The screens of the two panels where one row, or one page, is one sale: a settlement, an expense, a claim, a refund, a delivery, an order of a
@@ -21,6 +22,7 @@ use Tests\Support\BuildsReportScreenSales;
 class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
 {
     use BuildsReportScreenSales;
+    use BuildsWhatACustomerSaidAndHolds;
 
     /** The sale that records no currency, and the claim made on it. */
     private const PLATFORMS = 101;
@@ -59,6 +61,7 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
         parent::setUp();
 
         $this->buildReportScreenWorld();
+        $this->buildWhatACustomerSaidAndHolds();
         $this->givenTheCourierWalletTable();
         DB::table('delivery_men')->insert(['id' => self::COURIER, 'seller_id' => self::FIRST_VENDOR, 'f_name' => 'Courier', 'is_active' => 1]);
 
