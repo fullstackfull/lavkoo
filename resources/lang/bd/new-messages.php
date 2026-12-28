@@ -12575,4 +12575,6 @@ return [
 	'we_have_answered' => 'আমরা উত্তর দিয়েছি',
 	'said_in_a_few_words' => 'সংক্ষেপে',
 	'source' => 'উৎস',
+	'the_website_has_a_new_look' => 'ওয়েবসাইটের চেহারা বদলেছে',
+	'open_your_shop_and_see_whether_its_pictures_still_fit_a_picture_that_does_not_can_be_cut_and_uploaded_again' => 'আপনার দোকান খুলে দেখুন ছবিগুলো এখনও ঠিকমতো মানায় কি না। যেটি মানায় না, সেটি কেটে আবার আপলোড করতে পারেন।',
 ];

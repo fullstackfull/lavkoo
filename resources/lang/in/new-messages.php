@@ -12426,4 +12426,6 @@ return [
 	'we_have_answered' => 'हमने जवाब दिया',
 	'said_in_a_few_words' => 'कुछ शब्दों में',
 	'source' => 'स्रोत',
+	'the_website_has_a_new_look' => 'वेबसाइट का रूप बदल गया है',
+	'open_your_shop_and_see_whether_its_pictures_still_fit_a_picture_that_does_not_can_be_cut_and_uploaded_again' => 'अपनी दुकान खोलकर देखें कि उसकी तस्वीरें अब भी ठीक बैठती हैं या नहीं। जो न बैठे, उसे काटकर दोबारा अपलोड कर सकते हैं।',
 ];

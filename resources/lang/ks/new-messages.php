@@ -19744,4 +19744,6 @@ return [
 	'your_letter_is_with_us_we_answer_here' => 'وصلتنا رسالتك. سيظهر الرد هنا.',
 	'we_have_answered' => 'وصلك ردنا',
 	'said_in_a_few_words' => 'باختصار',
+	'the_website_has_a_new_look' => 'تغيّر شكل الموقع',
+	'open_your_shop_and_see_whether_its_pictures_still_fit_a_picture_that_does_not_can_be_cut_and_uploaded_again' => 'افتح متجرك وتأكد أن صوره ما زالت مناسبة. الصورة غير المناسبة يمكنك قصّها ورفعها من جديد.',
 ];

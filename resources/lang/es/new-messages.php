@@ -19744,4 +19744,6 @@ return [
 	'said_in_a_few_words' => 'En pocas palabras',
 	'source' => 'Origen',
 	'files' => 'Archivos',
+	'the_website_has_a_new_look' => 'La web tiene un aspecto nuevo',
+	'open_your_shop_and_see_whether_its_pictures_still_fit_a_picture_that_does_not_can_be_cut_and_uploaded_again' => 'Abre tu tienda y comprueba si sus imágenes siguen encajando. La que no encaje puedes recortarla y subirla otra vez.',
 ];

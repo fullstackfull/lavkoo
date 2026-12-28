@@ -23306,4 +23306,6 @@ return [
 	'your_letter_is_with_us_we_answer_here' => 'We have your message. The reply will appear here.',
 	'we_have_answered' => 'We replied',
 	'said_in_a_few_words' => 'In a few words',
+	'the_website_has_a_new_look' => 'The website has a new look',
+	'open_your_shop_and_see_whether_its_pictures_still_fit_a_picture_that_does_not_can_be_cut_and_uploaded_again' => 'Open your shop and see whether its pictures still fit. One that does not can be cut and uploaded again.',
 ];
