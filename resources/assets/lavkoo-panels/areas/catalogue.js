@@ -67,13 +67,19 @@
     const branches = (select) => {
         const under = document.getElementById('parent_id');
         const [asks] = under.options;
+        let turn = 0;
         select.addEventListener('change', async () => {
+            const mine = ++turn;
             under.disabled = true;
             const body = new FormData();
             body.append('id', select.value);
             try {
-                under.innerHTML = (await ask(select.dataset.kBranches, { body })).html;
+                const { html } = await ask(select.dataset.kBranches, { body });
+                // The answer for a category that is no longer the chosen one comes too late.
+                if (mine !== turn) return;
+                under.innerHTML = html;
             } catch (error) {
+                if (mine !== turn) return;
                 under.replaceChildren(asks);
                 window.toastMagic?.error(error.message);
             }
