@@ -52,7 +52,7 @@
         "fields": 3,
         "old look": 0,
         "state": "composed",
-        "composed": "What was said between us and the carriers, told by day in words, the technical answer behind each line."
+        "composed": "A conversation: what we asked stands on one side and what the carrier answered on the other, day by day; a call that failed says why in words, and the technical part opens only when it is asked for"
     },
     "resources/views/admin-views/fulfillment/m5azn-products.blade.php": {
         "name": "M5azn products",

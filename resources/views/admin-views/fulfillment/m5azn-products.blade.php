@@ -65,7 +65,7 @@
                             <dl>
                                 <div><dt>{{ translate('supplier_cost') }}</dt><dd class="k-num">{{ $row['cost'] !== null ? besideItsCode(written: number_format($row['cost'], $decimals), currencyCode: $currency) : '—' }}</dd></div>
                                 <div><dt>{{ translate('margin') }}</dt><dd class="k-num">@if ($row['marginPercent'] !== null)
-                                    <x-k.badge :tone="$row['margin'] <= 0 || ($config->get('min_margin_percent') && $row['marginPercent'] < (float) $config->get('min_margin_percent')) ? 'danger' : 'success'">{{ besideItsCode(written: number_format($row['margin'], $decimals), currencyCode: $currency) }} ({{ $row['marginPercent'] }}%)</x-k.badge>
+                                    <x-k.badge :tone="$row['margin'] <= 0 || ($config->get('min_margin_percent') && $row['marginPercent'] < (float) $config->get('min_margin_percent')) ? 'danger' : 'success'">{{ number_format($row['margin'], $decimals) }} ({{ $row['marginPercent'] }}%)</x-k.badge>
                                 @else — @endif</dd></div>
                                 <div><dt>{{ translate('selling_price') }}</dt><dd class="k-num">{{ $row['sellingPrice'] !== null ? besideItsCode(written: number_format($row['sellingPrice'], $decimals), currencyCode: $currency) : '—' }}</dd></div>
                             </dl>
