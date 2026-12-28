@@ -165,7 +165,7 @@ class ChannelOrderController extends Controller
             return back();
         }
 
-        $what = $this->labels->routingAction($decision->action) . ' · ' . $this->labels->orderReason($decision->reason_code);
+        $what = $this->labels->routingAction($decision->action) . ': ' . $this->labels->orderReason($decision->reason_code);
         $decision->wasRecentlyCreated
             ? SafeToast::success(translate('routing_decision_recorded'), $what)
             : SafeToast::info(translate('routing_decision_unchanged'), $what);
