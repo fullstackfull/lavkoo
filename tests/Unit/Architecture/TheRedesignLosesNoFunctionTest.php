@@ -52,6 +52,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF = 'the field still stands where it stood; the script of the moved addresses asks the form for it by its name (areas/system.js), so nothing looks the id or the mark up any more';
 
+    private const THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA = 'the field or the box still stands in the page under this id; the script that shows only the fields its way needs and sends the trial is in resources/assets/lavkoo-panels/areas/campaigns.js now and finds it there by the same id';
+
     private const THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM = 'the field is there under its name; the counting script finds it by the form it stands in (areas/system.js), not by an id';
 
     private const THE_SCRIPT_OF_THE_MANUAL_STANDS_IN_ITS_AREA = 'the script that stood in the page is in resources/assets/lavkoo-panels/areas/system.js now: it reads the fields of the console by their names, opens the languages of a sample (data-k-tongues) and copies with the copy button of the kit';
@@ -379,6 +381,15 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field bing_webmaster_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field google_search_console_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field yandex_webmaster_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #device-settings' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #gateway-settings' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #sms-settings' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #sms_mode' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #whatsapp-settings' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #zender-test-alert' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #zender_test_button' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #zender_test_phone' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
+        'resources/views/admin-views/integrations/otpsettings.blade.php :: #zender_type' => self::THE_SCRIPT_OF_THE_CODES_STANDS_IN_ITS_AREA,
         'resources/views/admin-views/commerce/campaigns.blade.php :: #cp-add-override' => self::THE_FOUR_PLACES_STAND_OPEN,
         'resources/views/admin-views/commerce/campaigns.blade.php :: when $campaign->status === \'scheduled\'' => self::THE_NEXT_STEP_OF_A_CAMPAIGN,
         'resources/views/admin-views/pos/index.blade.php :: #product_form' => self::THE_WINDOW_NOBODY_OPENED,

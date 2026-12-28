@@ -159,7 +159,7 @@ final class NotificationTypeScanner
     /** @return list<string> */
     public function eventsOfTheTemplateAutomation(string $code): array
     {
-        preg_match_all("/'([a-z_]+)'\s*=>\s*'[^']*'/", $this->between($code, 'function events()', 'function recipientFields()'), $events);
+        preg_match_all("/'([a-z_]+)'\s*=>/", $this->between($code, 'function events()', 'function recipientFields()'), $events);
 
         return $events[1];
     }
