@@ -223,6 +223,20 @@ class VendorOrderHandlerOwnershipTest extends VendorPanelTestCase
         $this->assertMatchesRegularExpression('/^drivers:' . $drivers . '$/m', (string)$response->getContent());
     }
 
+    // ---- the look at an order beside the list ----
+
+    /** @return array<string, array{int}> */
+    public static function ordersThatAreNotTheSellers(): array
+    {
+        return ['another seller order' => [self::OTHER_SELLERS_ORDER], 'the in-house order sharing the seller id' => [self::IN_HOUSE_ORDER], 'an order that does not exist' => [999999]];
+    }
+
+    #[DataProvider('ordersThatAreNotTheSellers')]
+    public function test_the_look_beside_the_list_opens_no_order_of_somebody_else(int $orderId): void
+    {
+        $this->signInAs(self::SELLER)->getJson('/vendor/orders/quick-view/' . $orderId)->assertNotFound();
+    }
+
     // ---- the amount and the date of an order ----
 
     /** @return array<string, array{int, array<string, mixed>}> an order that is not the seller's and each of the two fields the page edits */
