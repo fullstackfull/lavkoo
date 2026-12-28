@@ -90,6 +90,7 @@ class DeliveryManWalletController extends BaseController
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['seller_id' => auth('seller')->id(), 'id' => $id], relations: ['wallet']);
         abort_if(boolean: !$deliveryMan, code: 404);
         $orders = $this->orderRepo->getDeliveryManOrderListWhere(addedBy: 'seller', searchValue: $searchValue, filters: ['delivery_man_id' => $id], dataLimit: PagedList::sizeOrTheShopsDefault());
+        $orders->load('orderStatusHistory');
         return view(DeliveryManWallet::ORDER_HISTORY[VIEW], compact('deliveryMan', 'orders', 'searchValue'));
     }
 
@@ -101,7 +102,7 @@ class DeliveryManWalletController extends BaseController
     {
         $ownOrder = $this->orderRepo->getFirstWhere(params: ['id' => $order, 'seller_id' => auth('seller')->id(), 'seller_is' => 'seller']);
         abort_if(boolean: !$ownOrder, code: 404);
-        $histories = $this->orderStatusHistoryRepo->getListWhere(filters: ['order_id' => $ownOrder['id']]);
+        $histories = $this->orderStatusHistoryRepo->getListWhere(filters: ['order_id' => $ownOrder['id']])->sortBy('id')->values();
         return view(DeliveryManWallet::ORDER_STATUS_HISTORY[VIEW], compact('histories'));
     }
 

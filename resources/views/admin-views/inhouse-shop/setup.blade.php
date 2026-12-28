@@ -3,6 +3,7 @@
 @section('title', translate('what_a_basket_of_our_shop_needs'))
 
 @section('content')
+    @php($money = getCurrencySymbol(currencyCode: getCurrencyCode()))
     <x-k.area name="delivery" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('what_a_basket_of_our_shop_needs')" :subtitle="translate('two_amounts_a_basket_passes_on_its_way_to_the_till')" />
@@ -12,18 +13,19 @@
             <form action="{{ route('admin.business-settings.inhouse-shop-setup') }}" method="POST"
                   enctype="multipart/form-data" class="k-fill form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate" data-k-fill>
                 @csrf
-                <div class="k-pane k-night k-stage k-fill__picture" aria-hidden="true">
-                    <div class="k-fill__line">
+                <div class="k-pane k-night k-stage k-fill__picture">
+                    <div class="k-fill__line" aria-hidden="true">
                         <i class="k-fill__part is-below"></i><i class="k-fill__part is-paid"></i><i class="k-fill__part is-free"></i>
                         <span class="k-fill__basket"><x-k.scene name="bag_full" :height="96" /></span>
                     </div>
-                    <ul>
+                    <ul class="k-fill__said">
                         @if ($minimumOrderAmountStatus)
-                            <li class="is-below">{{ translate('too_small_to_be_ordered') }}</li>
+                            <li class="is-below" hidden>{{ translate('too_small_to_be_ordered') }}<span>{{ translate('below_an_amount') }} <b class="k-num"></b> {{ $money }}</span></li>
                         @endif
+                        <li class="is-any" hidden>{{ translate('every_basket_is_taken_and_the_customer_pays_its_delivery') }}</li>
                         <li class="is-paid">{{ translate('it_is_ordered_and_the_customer_pays_the_delivery') }}</li>
                         @if ($freeDeliveryStatus)
-                            <li class="is-free">{{ translate('the_delivery_is_free') }}</li>
+                            <li class="is-free" hidden>{{ translate('the_delivery_is_free') }}<span>{{ translate('from_an_amount_on') }} <b class="k-num"></b> {{ $money }}</span></li>
                         @endif
                     </ul>
                 </div>
@@ -36,7 +38,7 @@
                                         <input type="number" min="0" class="form-control" step="any"
                                                name="minimum_order_amount" id="minimum_order_amount"
                                                value="{{ usdToDefaultCurrency(amount: $minimumOrderAmount['value'] ?? 0) }}">
-                                        <span class="k-unit__of">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>
+                                        <span class="k-unit__of">{{ $money }}</span>
                                     </div>
                                 </x-k.field>
                             @endif
@@ -47,7 +49,7 @@
                                                name="free_delivery_over_amount"
                                                id="free_delivery_over_amount"
                                                value="{{ usdToDefaultCurrency(amount: $freeDeliveryOverAmount['value'] ?? 0) }}">
-                                        <span class="k-unit__of">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>
+                                        <span class="k-unit__of">{{ $money }}</span>
                                     </div>
                                 </x-k.field>
                             @endif

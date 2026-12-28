@@ -38,14 +38,7 @@
                     </x-k.choose>
                 </x-k.field>
                 <div class="{{ $date_range_type == 'custom' ? '' : 'd-none' }}" id="date_range">
-                    <x-k.field :label="translate('Date_Range')" for="date_range_inputs">
-                        @if(!empty(request('dates')))
-                            <input type="text" id="date_range_inputs" class="js-daterangepicker_till_current form-control" name="dates" dir="ltr" autocomplete="off"
-                                   value="{{ $startDate?->format('m/d/Y') }} - {{ $endDate?->format('m/d/Y') }}">
-                        @else
-                            <input type="text" id="date_range_inputs" class="js-daterangepicker_till_current form-control" name="dates" dir="ltr" autocomplete="off">
-                        @endif
-                    </x-k.field>
+                    @include('taxmodule::6valley.report.partials._days')
                 </div>
                 <x-k.field :label="translate('select_how_to_calculate_tax')" for="calculate_tax_on">
                     <select class="form-select" id="calculate_tax_on"

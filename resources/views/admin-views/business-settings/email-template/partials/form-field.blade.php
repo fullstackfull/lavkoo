@@ -1,7 +1,7 @@
 @use('App\Utils\Helpers')
 @use('App\Services\Notification\WhatALetterIsFor')
 @php
-    $languages = json_decode($language->value ?? '[]') ?: ['en'];
+    $languages = settingRowList(row: $language) ?: ['en'];
     $defaultLang = getDefaultLanguage();
     $toldIn = [];
     foreach ($template['translations'] as $translation) {

@@ -217,7 +217,7 @@ final class MarketSetup
     {
         $names = array_column((array) getWebConfig(name: 'language'), 'name', 'code');
 
-        return array_combine(LocalisedSettings::activeLocales(), array_map(static fn (string $code): string => (string) ($names[$code] ?? $code), LocalisedSettings::activeLocales()));
+        return array_combine(LocalisedSettings::activeLocales(), array_map(static fn (string $code): string => languageNameForItsReaders(code: $code, name: ucfirst((string) ($names[$code] ?? $code))), LocalisedSettings::activeLocales()));
     }
 
     /** The first code of a second shop nobody has taken, or null when all of them are. */

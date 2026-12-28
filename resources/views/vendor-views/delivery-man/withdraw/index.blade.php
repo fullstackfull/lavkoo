@@ -1,69 +1,45 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate('withdraw_Request'))
+@section('title', translate('requests_to_be_paid'))
+
+@push('css_or_js')
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+@endpush
 
 @section('content')
+    @php
+        $states = ['all' => translate('all'), 'pending' => translate('wait_for_you'), 'approved' => translate('you_paid'), 'denied' => translate('you_refused')];
+        $asked = array_key_exists(requestString('status'), $states) ? requestString('status') : 'all';
+        $search = requestString('searchValue');
+    @endphp
+    <x-k.area name="team" />
+    <x-k.area name="shop-riders" />
+
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('withdraw_Request')}}
-            </h1>
+        <x-k.page-header :title="translate('requests_to_be_paid')" :subtitle="translate('your_riders_ask_for_the_fees_they_earned_and_you_answer')">
+            <x-slot:actions>
+                <a class="k-btn k-btn--secondary withdraw-export-btn" href="{{ route('vendor.delivery-man.withdraw.export', ['searchValue'=> request('searchValue') ?? '', 'status' => $asked]) }}"
+                   data-base-url="{{ route('vendor.delivery-man.withdraw.export', ['searchValue'=> request('searchValue') ?? '']) }}"><x-k.icon name="download" :size="16" /> {{ translate('export') }}</a>
+            </x-slot:actions>
+        </x-k.page-header>
+
+        <div class="k-talk__ask">
+            <nav class="k-segments" data-k-segments aria-label="{{ translate('status') }}">
+                @foreach ($states as $state => $stateName)
+                    <a href="{{ route('vendor.delivery-man.withdraw.index', array_filter(['status' => $state === 'all' ? null : $state, 'searchValue' => $search])) }}" @if ($asked === $state) aria-current="page" @endif>{{ $stateName }}</a>
+                @endforeach
+            </nav>
+            <form action="{{ url()->current() }}" method="GET" class="k-search" role="search">
+                @if ($asked !== 'all')<input type="hidden" name="status" value="{{ $asked }}">@endif
+                <x-k.icon name="search" :size="15" />
+                <input type="search" name="searchValue" class="k-input" placeholder="{{translate('search_by_name')}}" aria-label="{{translate('search_by_name')}}" value="{{ requestString('searchValue') }}">
+            </form>
         </div>
-        <div class="row">
-            <div class="col-md-12">
-                <div class="card">
-                    <div class="px-3 py-4">
-                        <div class="row align-items-center">
-                            <div class="col-lg-4">
-                                <h5>
-                                    {{ translate('withdraw_Request_Table')}}
-                                    <span class="badge badge-soft-dark radius-50 fs-12 ms-1" id="withdraw-requests-count">{{ $withdrawRequests->total() }}</span>
-                                </h5>
-                            </div>
-                            <div class="col-lg-8 mt-3 mt-lg-0 d-flex gap-3 justify-content-lg-end flex-xl-nowrap flex-wrap">
-                                <div class="">
-                                    <form action="{{ url()->current() }}" method="GET">
-                                        <div class="input-group input-group-merge input-group-custom">
-                                            <div class="input-group-prepend">
-                                                <div class="input-group-text">
-                                                    <i class="tio-search"></i>
-                                                </div>
-                                            </div>
-                                            <input type="search" name="searchValue" class="form-control"
-                                                   placeholder="{{translate('search_by_name')}}"
-                                                   value="{{ requestString('searchValue') }}">
-                                            <button type="submit" class="btn btn--primary">{{translate('search')}}</button>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="dropdown">
-                                    <a type="button" class="btn btn-outline--primary text-nowrap withdraw-export-btn"
-                                       href="{{ route('vendor.delivery-man.withdraw.export', ['searchValue'=> request('searchValue') ?? '']) }}"
-                                       data-base-url="{{ route('vendor.delivery-man.withdraw.export', ['searchValue'=> request('searchValue') ?? '']) }}"
-                                    >
-                                        <img width="14" src="{{dynamicAsset(path: 'public/assets/back-end/img/excel.png')}}" class="excel" alt="">
-                                        <span class="ps-2">{{ translate('export') }}</span>
-                                    </a>
-                                </div>
-                                <div class="min-w-200">
-                                    <select name="delivery_withdraw_status_filter" class="custom-select min-w-120 max-w-200 status-filter">
-                                        <option value="all">{{translate('all')}}</option>
-                                        <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>{{translate('approved')}}</option>
-                                        <option value="denied" {{ request('status') == 'denied' ? 'selected' : '' }}>{{translate('denied')}}</option>
-                                        <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>{{translate('pending')}}</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="status-wise-view">
-                        @include('vendor-views.delivery-man.withdraw._table')
-                    </div>
-                </div>
-            </div>
+
+        <div id="status-wise-view">
+            @include('vendor-views.delivery-man.withdraw._table')
         </div>
     </div>
-    <span id="get-status-filter-route" data-action="{{ route('vendor.delivery-man.withdraw.index', ['searchValue'=> request('searchValue')]) }}"></span>
     <div class="withdraw-info-sidebar-wrap withdraw-details-view"></div>
 @endsection
 

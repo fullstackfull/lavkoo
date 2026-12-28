@@ -517,7 +517,7 @@ final class VendorPanelShowsOnlyTheShopsOwnCustomersTest extends VendorPanelTest
     /** The page of one order keeps the customer's name and picture for its map, out of sight; the page here is a stub, so its source is read. */
     public function test_the_page_of_a_guests_order_keeps_no_registered_customers_name_for_its_map(): void
     {
-        $page = (string) file_get_contents(resource_path('views/vendor-views/order/order-details.blade.php'));
+        $page = (string) file_get_contents(resource_path('views/vendor-views/order/partials/details/_texts.blade.php'));
         preg_match_all('~<span id="customer-(?:name|image)".*?</span>~s', $page, $spans);
         $this->assertCount(2, $spans[0]);
         $customer = User::query()->findOrFail(self::THEIRS);

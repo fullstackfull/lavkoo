@@ -53,7 +53,7 @@
         @unless ($itemsAddUp)
             <div class="k-cost-word is-warning" role="alert"><x-k.icon name="alert" :size="17" /><div>
                 <strong>{{ translate('the_lines_do_not_add_up_to_the_invoice') }}</strong>
-                <p>{{ CostLabels::listed([translate('lines_add_up_to') . ' ' . CostFormat::amount($itemsTotal, $invoice->currency), translate('the_invoice_says') . ' ' . CostFormat::amount($invoice->subtotal ?? $invoice->total, $invoice->currency)]) }}</p></div>
+                <p>{{ CostLabels::listed([translate('lines_add_up_to') . ': ' . CostFormat::amount($itemsTotal, $invoice->currency), ($invoice->subtotal === null ? translate('invoice_total') : translate('subtotal')) . ': ' . CostFormat::amount($invoice->subtotal ?? $invoice->total, $invoice->currency)]) }}</p></div>
             </div>
         @endunless
 
@@ -130,7 +130,7 @@
                                 </li>
                             @endforeach
                         </ol>
-                        <p class="k-beside__sum">{{ translate('lines_add_up_to') }} <strong class="k-num">{{ CostFormat::amount($itemsTotal, $invoice->currency) }}</strong></p>
+                        <p class="k-beside__sum">{{ translate('lines_add_up_to') }}: <strong class="k-num">{{ CostFormat::amount($itemsTotal, $invoice->currency) }}</strong></p>
                     @endif
                 </section>
 

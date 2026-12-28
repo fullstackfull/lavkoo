@@ -403,7 +403,7 @@
         "forms": [
             "cart.add"
         ],
-        "fields": 2,
+        "fields": 1,
         "old look": 0,
         "state": "waits"
     },

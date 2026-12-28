@@ -20,7 +20,7 @@
                         <x-k.field :label="translate('Contact')" for="shop-contact" required>
                             <input type="tel" id="shop-contact" value="{{getInHouseShopConfig('contact')}}" class="form-control" name="contact" required data-required-msg="{{ translate('contact_field_is_required')}}" placeholder="{{ translate('Enter contact number') }}">
                         </x-k.field>
-                        <x-k.field :label="translate('Address')" for="shop-address" required>
+                        <x-k.field :label="translate('Address')" for="shop-address" required class="is-whole">
                             <textarea name="address" id="shop-address" rows="2" class="form-control" dir="auto" placeholder="{{ translate('Enter address') }}" required data-required-msg="{{ translate('address_field_is_required')}}">{{getInHouseShopConfig('address')}}</textarea>
                         </x-k.field>
                     </div>

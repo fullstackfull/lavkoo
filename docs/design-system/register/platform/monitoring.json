@@ -5,7 +5,8 @@
         "address": "/admin/monitoring",
         "seen by": "the head office",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A house: the verdict with its ring, a door for every room with a light behind it, the room that is open under it"
     },
     "resources/views/admin-views/monitoring/sections/alerts.blade.php": {
         "name": "Alerts",
@@ -39,8 +40,7 @@
     "resources/views/admin-views/monitoring/sections/application.blade.php": {
         "name": "Application",
         "kind": "answer",
-        "tables": 2,
-        "old look": 8,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/backups.blade.php": {
@@ -58,8 +58,7 @@
     "resources/views/admin-views/monitoring/sections/database.blade.php": {
         "name": "Database",
         "kind": "answer",
-        "tables": 4,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/deployments.blade.php": {
@@ -153,8 +152,9 @@
     "resources/views/admin-views/monitoring/sections/network.blade.php": {
         "name": "Network",
         "kind": "answer",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Pipes as thick as what passes through them, what got lost, who is connected"
     },
     "resources/views/admin-views/monitoring/sections/orders.blade.php": {
         "name": "Orders",
@@ -170,9 +170,9 @@
     "resources/views/admin-views/monitoring/sections/overview.blade.php": {
         "name": "Overview",
         "kind": "answer",
-        "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The pulse on the night stage, what comes first as sentences with the way there, the whole house, the road of one request"
     },
     "resources/views/admin-views/monitoring/sections/payments.blade.php": {
         "name": "Payments",
@@ -194,15 +194,13 @@
     "resources/views/admin-views/monitoring/sections/redis.blade.php": {
         "name": "Redis",
         "kind": "answer",
-        "tables": 6,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/requests.blade.php": {
         "name": "Requests",
         "kind": "answer",
-        "tables": 2,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/scheduler.blade.php": {
@@ -232,9 +230,9 @@
     "resources/views/admin-views/monitoring/sections/server.blade.php": {
         "name": "Server",
         "kind": "answer",
-        "tables": 1,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three vessels with their limits, the cores as counters with a line before them, water lines over time"
     },
     "resources/views/admin-views/monitoring/sections/settings.blade.php": {
         "name": "Settings",
@@ -257,9 +255,9 @@
     "resources/views/admin-views/monitoring/sections/storage.blade.php": {
         "name": "Storage",
         "kind": "answer",
-        "tables": 1,
-        "old look": 11,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A shelf of twenty bottles for each disk, what the shop keeps, the folders it may write into"
     },
     "resources/views/admin-views/monitoring/sections/synthetics.blade.php": {
         "name": "Synthetics",
@@ -306,8 +304,7 @@
     "resources/views/admin-views/monitoring/sections/webserver.blade.php": {
         "name": "Webserver",
         "kind": "answer",
-        "tables": 1,
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     }
 }

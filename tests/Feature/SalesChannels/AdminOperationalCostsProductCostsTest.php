@@ -157,7 +157,7 @@ class AdminOperationalCostsProductCostsTest extends AdminPagesTestCase
         $this->post(route('admin.operational-costs.product-costs.store'), $this->purchase(['currency' => 'EUR']));
 
         $this->assertSame(0, InventoryCostLayer::count());
-        $this->assertContains('No exchange rate between EUR and SAR: set it before recording these goods.', $this->flashedToasts());
+        $this->assertSame([translate('refused_no_exchange_rate') . ': EUR'], session('errors')?->get('refused'));
     }
 
     public function test_goods_paid_for_in_another_currency_keep_what_was_paid_and_the_rate_used(): void
@@ -173,7 +173,7 @@ class AdminOperationalCostsProductCostsTest extends AdminPagesTestCase
         $html = $this->get(route('admin.operational-costs.product-costs.index'))->assertOk()->getContent();
         $this->assertStringContainsString('2.00 USD', $html);
         $this->assertStringContainsString('7.50 SAR', $html);
-        $this->assertStringContainsString(e(translate('rate')) . ' 3.75', $html);
+        $this->assertStringContainsString(e(translate('rate')) . ': <span class="k-num">3.75</span>', $html);
     }
 
     public function test_a_layer_takes_its_books_from_the_location_it_arrived_at(): void

@@ -125,7 +125,7 @@
                                     <b><bdi>{{ $row->remote_label ?? $row->remote_id }}</bdi></b>
                                     @if ($row->remote_label)<small>{{ translate('their_id') }}: <bdi>{{ $row->remote_id }}</bdi></small>@endif
                                 </div>
-                                <form method="POST" action="{{ route('admin.sales-channels.taxonomy.forget', $row->id) }}">@csrf<x-k.button type="submit" variant="ghost" size="sm" icon="unlink">{{ translate('forget') }}</x-k.button></form>
+                                <form method="POST" action="{{ route('admin.sales-channels.taxonomy.forget', $row->id) }}" data-k-asks="{{ translate('forget_this_match_confirm') }}">@csrf<x-k.button type="submit" variant="ghost" size="sm" icon="unlink">{{ translate('forget') }}</x-k.button></form>
                             </li>
                         @endforeach
                     </ul>

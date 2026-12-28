@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * Where the riders of the platform stand, for the head of their list: on the road with orders, free, off their shift, or stopped. The orders are read through their model, so
- * an employee who works with some countries is told what is on the road there. The money is the riders' own books, a line for every currency and never a sum of two.
+ * Where the riders stand, for the head of their list: on the road with orders, free, off their shift, or stopped. The platform's own riders, or those of the one shop that
+ * is named. The orders are read through their model, so an employee who works with some countries is told what is on the road there. The money is the riders' own books, a line for every currency and never a sum of two.
  */
 final class RidersOnTheRoad
 {
@@ -60,9 +60,9 @@ final class RidersOnTheRoad
     }
 
     /** @return array{all: int, road: int, free: int, resting: int, stopped: int} */
-    public function count(): array
+    public function count(int $ofShop = 0): array
     {
-        $riders = self::ofThePlatform();
+        $riders = self::ridersOf(shop: $ofShop);
 
         return ['all' => $riders->count(), ...collect(self::ALL)->mapWithKeys(static fn (string $stand): array => [$stand => self::narrow(riders: $riders->clone(), stand: $stand)->count()])->all()];
     }
@@ -70,7 +70,7 @@ final class RidersOnTheRoad
     /** @return Collection<int, DeliveryMan> those on the road, each with `underway_count`, whoever carries the most first */
     public function onTheirWay(int $most): Collection
     {
-        return self::narrow(riders: self::ofThePlatform(), stand: self::ROAD)
+        return self::narrow(riders: self::ridersOf(shop: 0), stand: self::ROAD)
             ->withCount(['orders as underway_count' => static fn (Builder $orders): Builder => $orders->where('order_status', 'out_for_delivery')])
             ->orderByDesc('underway_count')
             ->orderBy('id')
@@ -96,6 +96,15 @@ final class RidersOnTheRoad
     public function parcelsOf(int|string $riderId): Collection
     {
         return $this->underway(riderIds: collect([$riderId]))->sortBy('left_at')->groupBy('stretch');
+    }
+
+    /**
+     * @param Collection<int, int|string> $riderIds
+     * @return Collection<int, Collection<int, object>> by the id of the rider: what they have on them, the order that left first in front
+     */
+    public function parcelsOfEach(Collection $riderIds): Collection
+    {
+        return $this->underway(riderIds: $riderIds)->sortBy('left_at')->groupBy('delivery_man_id');
     }
 
     /**
@@ -139,10 +148,10 @@ final class RidersOnTheRoad
         ]]);
     }
 
-    /** @return Collection<int, array{written: string, holders: int}> what all riders of the platform have on them, a line for every money */
-    public function cashInAllHands(): Collection
+    /** @return Collection<int, array{written: string, holders: int}> what all riders have on them, a line for every money */
+    public function cashInAllHands(int $ofShop = 0): Collection
     {
-        return $this->booksWithCash(ridersOnly: self::ofThePlatform()->pluck('id'))
+        return $this->booksWithCash(ridersOnly: self::ridersOf(shop: $ofShop)->pluck('id'))
             ->groupBy(static fn (object $book): string => (string) $book->currency_code)
             ->map(static fn (Collection $books, string $code): array => [
                 'written' => riderMoney(currencyCode: $code === '' ? null : $code, amount: $books->reduce(static fn (string $sum, object $book): string => bcadd($sum, (string) $book->cash_in_hand, 6), '0')),
@@ -164,8 +173,8 @@ final class RidersOnTheRoad
         );
     }
 
-    private static function ofThePlatform(): Builder
+    private static function ridersOf(int $shop): Builder
     {
-        return DeliveryMan::query()->where('seller_id', 0);
+        return DeliveryMan::query()->where('seller_id', $shop);
     }
 }

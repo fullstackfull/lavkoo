@@ -41,7 +41,6 @@ return [
         'written by the class or the closure that fills it' => [
             'resources/themes/default/web-views/products/_product-details-sticky.blade.php' => [
                 '$initialProductConfig[\'price\']',
-                '$initialProductConfig[\'price\']',
             ],
             'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
                 '$__price',
@@ -160,6 +159,9 @@ return [
             'app/Services/Monitoring/Alerting/AlertNotifier.php' => [
                 'number_format($value, 2, \'.\', \'\')',
             ],
+            'app/Services/Monitoring/InWords.php' => [
+                'number_format($value, 2)',
+            ],
             'app/Services/Monitoring/Panels/AlertsPanel.php' => [
                 'number_format((float) $value, 3, \'.\', \'\')',
             ],
@@ -172,9 +174,6 @@ return [
             ],
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
-            ],
-            'resources/views/admin-views/monitoring/partials/_metric.blade.php' => [
-                'number_format($metric->value, 2, \'.\', \',\')',
             ],
             'resources/views/admin-views/monitoring/sections/alerts.blade.php' => [
                 'number_format($value, 3, \'.\', \',\')',
@@ -224,11 +223,6 @@ return [
             ],
             'resources/views/admin-views/monitoring/sections/search.blade.php' => [
                 'number_format($task[\'age_hours\'], 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/server.blade.php' => [
-                'number_format($core[\'usage_pct\'], 1)',
-                'number_format($cores[\'average_pct\'], 1)',
-                'number_format($cores[\'busiest_pct\'], 1)',
             ],
             'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
                 'number_format($seconds / 3600, 1)',
@@ -434,11 +428,11 @@ return [
             'resources/views/theme-sections/types/vendor_showcase.blade.php' => [
                 'number_format($shop->average_rating, 1)',
             ],
-            'resources/views/vendor-views/delivery-man/list.blade.php' => [
-                'number_format($deliveryMan->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/vendor-views/delivery-man/partials/_lane.blade.php' => [
+                'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRatting, 2, \'.\', \' \')',
+                'number_format((float) $averageRatting, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
                 'number_format($card[\'avg_rating\'], 2)',

@@ -50,7 +50,7 @@
             "to its own address"
         ],
         "fields": 4,
-        "old look": 5,
+        "old look": 2,
         "state": "waits"
     },
     "resources/themes/default/web-views/partials/_robotsMetaContentData.blade.php": {

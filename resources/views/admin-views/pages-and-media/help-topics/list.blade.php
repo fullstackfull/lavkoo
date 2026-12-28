@@ -49,7 +49,7 @@
             @else
                 <ol class="k-qas__list">
                     @foreach($helps as $key => $help)
-                        @include("admin-views.pages-and-media.help-topics.partials._question", ['help' => $help])
+                        @include("admin-views.pages-and-media.help-topics.partials._question", ['help' => $help, 'place' => $helps->firstItem() + $loop->index, 'open' => $loop->first])
                     @endforeach
                 </ol>
                 <div class="k-pager">{{ $helps->links() }}</div>

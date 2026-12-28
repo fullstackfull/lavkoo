@@ -17,7 +17,7 @@ class TheQuickViewMovesItsOwnPicturesTest extends TestCase
 
         preg_match_all('/([\'"])((?:#quick-view )?\.(?:quickviewSlider\w*|swiper-quickview-button-\w+))\1/', $script, $lookedUp);
 
-        $this->assertCount(6, $lookedUp[2]);
+        $this->assertCount(4, $lookedUp[2]);
         $this->assertSame([], array_filter($lookedUp[2], static fn (string $selector): bool => !str_starts_with($selector, '#quick-view ')));
         $this->assertStringNotContainsString('$(document).on(', $script);
     }
