@@ -54,7 +54,7 @@ body.k-entry { margin: 0; min-height: 100vh; background: var(--p-canvas); color:
 :root[data-k-theme="dark"] .k-entry__remember input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%230a2a1e' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.6' d='m4.5 10.5 3.6 3.6 7.4-8'/%3E%3C/svg%3E"); }
 .k-entry__button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px; background: var(--p-primary); color: var(--p-on-primary); font: 600 15px var(--p-font); text-decoration: none; cursor: pointer; transition: background .2s;
   &:hover { background: var(--p-primary-hover); color: var(--p-on-primary); text-decoration: none; }
-  &:disabled { background: var(--p-surface-3); color: var(--p-muted); cursor: not-allowed; }
+  &:disabled { border-color: var(--p-line); background: var(--p-surface-3); color: var(--p-text-2); cursor: not-allowed; }
   &--quiet, &--quiet:hover { background: transparent; border-color: var(--p-line-strong); color: var(--p-text); }
   &--quiet:hover { background: var(--p-surface); }
 }

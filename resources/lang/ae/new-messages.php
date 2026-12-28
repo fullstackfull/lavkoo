@@ -5230,7 +5230,7 @@ return [
 	'password_reset' => 'إعادة تعيين كلمة المرور',
 	'reset_password' => 'إعادة تعيين كلمة المرور',
 	'enter_your_confirm_password' => 'أدخل تأكيد كلمة المرور الخاصة بك',
-	'invalid_URL' => 'عنوان URL غير صالح',
+	'invalid_URL' => 'انتهت صلاحية هذا الرابط أو أنه غير صحيح. اطلب رابطًا جديدًا.',
 	'Proceed_to_next' => 'انتقل إلى التالي',
 	'JPG,_JPEG_or_PNG._image:_2000_x_377_px' => 'JPG أو JPEG أو PNG. الصورة: 2000 × 377 بكسل',
 	'Drag_and_Drop_here' => 'قم بالسحب والإفلات هنا',

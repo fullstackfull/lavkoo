@@ -4285,7 +4285,7 @@ return [
 	"interested_vendors_can_sign_up_and_start_listing_their_products_on_your_platform." => "আগ্রহী বিক্রেতারা সাইন আপ করতে পারেন এবং আপনার প্ল্যাটফর্মে তাদের পণ্য তালিকাভুক্ত করা শুরু করতে পারেন।",
 	"into_currency" => "মুদ্রায়",
 	"invalid_Order_Id_or_phone_Number" => "অবৈধ অর্ডার আইডি বা ফোন নম্বর",
-	"invalid_URL" => "অবৈধ URL",
+	"invalid_URL" => 'এই লিংকের মেয়াদ শেষ বা এটি সঠিক নয়। নতুন একটি চেয়ে নিন।',
 	"invalid_coupon" => "অবৈধ কুপন",
 	"invalid_credential" => "অবৈধ শংসাপত্র",
 	"invalid_customer_data" => "অবৈধ গ্রাহক ডেটা",

@@ -5242,7 +5242,7 @@ return [
 	'password_reset' => 'Password reset',
 	'reset_password' => 'Reset password',
 	'enter_your_confirm_password' => 'Enter your confirm password',
-	'invalid_URL' => 'Invalid URL',
+	'invalid_URL' => 'Este enlace ha caducado o no es correcto. Pide uno nuevo.',
 	'Proceed_to_next' => 'Proceed to next',
 	'JPG,_JPEG_or_PNG._image:_2000_x_377_px' => 'JPG, JPEG or PNG. image: 2000 x 377 px',
 	'Drag_and_Drop_here' => 'Drag and Drop here',
