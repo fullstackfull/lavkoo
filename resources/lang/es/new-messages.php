@@ -15822,4 +15822,8 @@ return [
 	'more_questions' => 'Más filtros',
 	'any_day' => 'Cualquier día',
 	'not_handled_yet' => 'Gestión aún sin decidir',
+	'all_accounts' => 'Todas las cuentas',
+	'in_our_draft' => 'En nuestro borrador',
+	'the_channel_holds_nothing_of_it_yet' => 'El canal aún no tiene nada de este producto.',
+	'the_channels_product_types' => 'Tipos de producto del canal',
 ];

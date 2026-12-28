@@ -8656,4 +8656,8 @@ return [
 	'more_questions' => 'আরও ফিল্টার',
 	'any_day' => 'যেকোনো দিন',
 	'not_handled_yet' => 'ব্যবস্থা এখনও ঠিক হয়নি',
+	'all_accounts' => 'সব অ্যাকাউন্ট',
+	'in_our_draft' => 'আমাদের খসড়ায়',
+	'the_channel_holds_nothing_of_it_yet' => 'চ্যানেলে এখনও এই পণ্যের কিছু নেই।',
+	'the_channels_product_types' => 'চ্যানেলের পণ্যের ধরন',
 ];

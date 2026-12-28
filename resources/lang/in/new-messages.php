@@ -8508,4 +8508,8 @@ return [
 	'more_questions' => 'और फ़िल्टर',
 	'any_day' => 'कोई भी दिन',
 	'not_handled_yet' => 'संभालने का तरीका अभी तय नहीं',
+	'all_accounts' => 'सभी खाते',
+	'in_our_draft' => 'हमारे मसौदे में',
+	'the_channel_holds_nothing_of_it_yet' => 'चैनल के पास अभी इस उत्पाद का कुछ नहीं है।',
+	'the_channels_product_types' => 'चैनल के उत्पाद प्रकार',
 ];
