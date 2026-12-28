@@ -345,6 +345,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Orders/Reconciliation/OrderMoneyReader.php' => 'reads the shop an order, a payment and a refund record',
         'app/Services/Orders/Reconciliation/PaymentJudge.php' => 'a payment of no order is counted by the shop it was made in',
         'app/Services/Orders/Reconciliation/RefundJudge.php' => 'a refund is counted by the shop its order was placed in',
+        'app/Services/Panel/MarketsOfTheReader.php' => 'a list is put in order by an amount only while the shops it stands for trade in one money',
         'app/Services/Payments/Bnpl/BnplAccountCard.php' => 'reads the money a country\'s own shop trades in',
         'app/Services/Payments/Bnpl/BnplEligibility.php' => 'reads the money a country\'s own shop trades in',
         'app/Services/Payments/Bnpl/BnplPaymentStart.php' => 'an attempt records the shop it was made in',
