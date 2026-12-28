@@ -34,10 +34,14 @@ const results = { screens: {}, keyboard: {} };
     const inside = (where) => page.evaluate((selector) => Boolean(document.activeElement.closest(selector)), where);
 
     for (const language of ['sa', 'en']) {
-        await page.goto(`${BASE}/admin/theme`, { waitUntil: 'load' });
-        const change = await page.evaluate(async (code) => { const token = document.querySelector('meta[name="csrf-token"], meta[name="_token"]')?.content; const answer = await fetch(`${location.origin}/change-language`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify({ language_code: code }) }); return answer.status; }, language);
-        if (change >= 400) console.log('language answered', change);
-        await page.goto(`${BASE}/admin/theme`, { waitUntil: 'load' });
+        // Two answers of the panel at the same moment write one session, and the later one may put the language back: it is asked for until it is worn.
+        for (let times = 0; times < 4; times++) {
+            await page.goto(`${BASE}/admin/theme`, { waitUntil: 'load' });
+            const change = await page.evaluate(async (code) => { const token = document.querySelector('meta[name="csrf-token"], meta[name="_token"]')?.content; const answer = await fetch(`${location.origin}/change-language`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify({ language_code: code }) }); return answer.status; }, language);
+            if (change >= 400) console.log('language answered', change);
+            await page.goto(`${BASE}/admin/theme`, { waitUntil: 'networkidle' });
+            if ((await page.evaluate(() => document.documentElement.lang)) === (language === 'sa' ? 'ar' : language)) break;
+        }
         const name = await page.evaluate(() => document.documentElement.lang + ' ' + document.documentElement.dir);
         await examine(`themes (${name})`);
         await editor();
