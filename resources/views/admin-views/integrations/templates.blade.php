@@ -10,7 +10,9 @@
         @include('admin-views.integrations.partials._said')
 
         @if ($templates->isEmpty())
-            <x-k.empty scene="chat" :title="translate('No_WhatsApp_templates_found')" :text="translate('Make_sure_the_Chatwoot_WhatsApp_inbox_is_connected_and_contains_approved_templates.')" />
+            <x-k.empty scene="chat" :title="translate('No_WhatsApp_templates_found')" :text="translate('Make_sure_the_Chatwoot_WhatsApp_inbox_is_connected_and_contains_approved_templates.')">
+                <x-slot:action><x-k.button variant="secondary" :href="route('admin.notification-accounts.index')">{{ translate('accounts_of_the_markets') }}</x-k.button></x-slot:action>
+            </x-k.empty>
         @endif
 
         <div class="k-sendoffs">
