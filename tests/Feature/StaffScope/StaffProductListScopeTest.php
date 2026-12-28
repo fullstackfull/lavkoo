@@ -50,6 +50,7 @@ class StaffProductListScopeTest extends TestCase
 
         $this->buildStaffAdminTables();
         $this->buildStaffProductTables();
+        $this->buildWhatTheShelfReads();
         $this->runStaffScopeMigration();
         $this->primeTaxSystemCache();
 

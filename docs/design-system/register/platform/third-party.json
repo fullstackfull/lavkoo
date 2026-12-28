@@ -136,15 +136,16 @@
         "address": "/admin/third-party/offline-payment-method/add",
         "seen by": "the head office",
         "windows": [
-            "getInformationModal",
-            "transfer-account-new"
+            "$method ? 'transfer-account' : 'transfer-account-new'",
+            "getInformationModal"
         ],
         "forms": [
             "admin.third-party.offline-payment-method.add"
         ],
         "fields": 8,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The form is written as the slip is read, name, what we tell, what the customer tells us, and the slip beside it is written with every key."
     },
     "resources/views/admin-views/third-party/offline-payment-method/index.blade.php": {
         "name": "Offline Payment",
@@ -160,10 +161,10 @@
             "admin.third-party.offline-payment-method.index",
             "admin.third-party.offline-payment-method.update-status"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each transfer account is the slip the customer meets, torn in two: what we tell, what is written back; above it the markets that have an account and those that have none."
     },
     "resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php": {
         "name": "Edit Offline Payment Method",
@@ -171,14 +172,15 @@
         "address": "/admin/third-party/offline-payment-method/update/1",
         "seen by": "the head office",
         "windows": [
-            "transfer-account"
+            "$method ? 'transfer-account' : 'transfer-account-new'"
         ],
         "forms": [
             "admin.third-party.offline-payment-method.update"
         ],
         "fields": 8,
-        "old look": 11,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same slip beside the same three questions, filled with the account and saying whether customers see it now."
     },
     "resources/views/admin-views/third-party/payment-method/company-accounts.blade.php": {
         "name": "Gateway accounts of the companies",
@@ -186,10 +188,11 @@
         "address": "/admin/third-party/payment-method/accounts",
         "seen by": "the head office",
         "windows": [
+            "$agreementId",
+            "$agreementId . '-' . $currency",
             "$formId",
-            "$formId . '-' . $currency",
-            "'gateway-account-' . $account['id']",
             "'gateway-account-status-' . $account['id']",
+            "gateway-account-file-{{ $account['id'] }}",
             "new-gateway-account"
         ],
         "forms": [
@@ -198,9 +201,10 @@
             "admin.third-party.payment-method.accounts.store",
             "admin.third-party.payment-method.accounts.update"
         ],
-        "fields": 14,
-        "old look": 3,
-        "state": "waits"
+        "fields": 16,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A cabinet of keys with a hook for each country, those with an account first: the accounts of its own company hang there as tags, an empty hook says that the platform's account is used; a tag opens the file of the account with its switch, keys, web hook and what the provider confirmed; also the state in which these accounts are switched off."
     },
     "resources/views/admin-views/third-party/payment-method/index.blade.php": {
         "name": "Digital payment",
@@ -226,8 +230,9 @@
         ],
         "fields": 15,
         "uploads": 1,
-        "old look": 27,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Asks what customers pay with today: four doors that say in how many markets each really works, or that it only stands in test mode, a purse for every open market with exactly the ways that work there, then the gateways as plates and a drawer that draws the checkout while you type."
     },
     "resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php": {
         "name": "MyFatoorah Saudi Arabia",
@@ -235,7 +240,9 @@
         "address": "/admin/third-party/payment-method/myfatoorah",
         "seen by": "the head office",
         "windows": [
+            "'apply-' . $attempt->id",
             "'refund-' . $attempt->id",
+            "'release-' . $attempt->id",
             "myfatoorah-settings"
         ],
         "forms": [
@@ -250,10 +257,11 @@
             "admin.third-party.payment-method.myfatoorah.settings",
             "admin.third-party.payment-method.myfatoorah.test-connection"
         ],
-        "tables": 5,
-        "fields": 14,
-        "old look": 22,
-        "state": "waits"
+        "tables": 1,
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The connection drawn as two cords between the shop and MyFatoorah, each plugged or not, with the four steps still to do; payments that need a person above the list, and why one failed told in the reader's words; both accounts side by side with what is saved and when it was tested; refund, release and apply in windows; the address of the web hook with its last deliveries."
     },
     "resources/views/admin-views/third-party/payment-method/payment-option.blade.php": {
         "name": "Payment options",
@@ -267,7 +275,8 @@
         ],
         "fields": 3,
         "old look": 6,
-        "state": "waits"
+        "state": "apart",
+        "why": "Nobody can reach it: no controller returns it and nothing includes it, and the route its form names (admin.business-settings.payment-method.payment-option) does not exist. The ways to pay are switched in business-setup/payment-option and in the digital payment page."
     },
     "resources/views/admin-views/third-party/sms-index.blade.php": {
         "name": "SMS configuration",

@@ -3,7 +3,8 @@
         "name": "Admin earning duration wise pdf",
         "kind": "paper",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One period's earning alone on the night green band, then what made it and what it gave away, each with its thread of gold"
     },
     "resources/views/admin-views/report/admin-earning.blade.php": {
         "name": "Admin Earning",
@@ -16,8 +17,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "سؤال واحد «كم ربحت المنصة؟» يجيبه مبلغ كبير على المسرح الليلي، وتحته شلال: كل جزء يبدأ حيث انتهى ما قبله، وما يُخصم معلّق مخطط، والعمود الأخير ما يبقى؛ ثم الأشهر أعمدة، والدفع شريط واحد، والسطور بعملة واحدة تختارها"
     },
     "resources/views/admin-views/report/all-product.blade.php": {
         "name": "Product Report",
@@ -29,8 +31,9 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The heaviest sellers stand on a shelf, each on a plinth as high as its delivered pieces; new products over the period, the discount in each currency, and every product with its picture and a bar of what it sold."
     },
     "resources/views/admin-views/report/inhouse-product-sale.blade.php": {
         "name": "Inhouse product sale Report",
@@ -42,8 +45,9 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A palette of make-up: a pan for each category, as large as its part of the pieces that arrived; a pan opens its category in the list beneath"
     },
     "resources/views/admin-views/report/order-index.blade.php": {
         "name": "Order Report",
@@ -55,22 +59,9 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 10,
-        "state": "waits"
-    },
-    "resources/views/admin-views/report/partials/products-stock-table.blade.php": {
-        "name": "Products stock table",
-        "kind": "answer",
-        "tables": 1,
-        "old look": 2,
-        "state": "waits"
-    },
-    "resources/views/admin-views/report/partials/products-table.blade.php": {
-        "name": "Products table",
-        "kind": "answer",
-        "tables": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the orders came to on the night stage over the skyline of the period and the one before, three columns for where they stand, the ribbon of payment and the orders with all eleven amounts."
     },
     "resources/views/admin-views/report/product-in-wishlist.blade.php": {
         "name": "Wish listed products",
@@ -82,8 +73,9 @@
         ],
         "tables": 1,
         "fields": 2,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Lockets that hang from a rail: the goods wished for most, each picture in a heart as large as it is wished for"
     },
     "resources/views/admin-views/report/product-stock.blade.php": {
         "name": "Product stock",
@@ -95,8 +87,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shelves counted in stock, running low and gone, and the seven bottles that run dry next, each filled as far as its stock goes"
     },
     "resources/views/admin-views/report/seller-earning.blade.php": {
         "name": "Vendor earning",
@@ -108,8 +101,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A river of the vendors' money: orders, shipping and tax flow in, commission, discount, refunds and the courier branch off, what stays flows on; then who earned the most, their wallets, goods and every line."
     },
     "resources/views/admin-views/report/seller-product-sale.blade.php": {
         "name": "Vendor product sale Report",
@@ -121,7 +115,8 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The street of the vendors at night: seven houses, each as high as its sales in the currency that is open, over the skyline of the period, where the orders stand and every vendor with a bar"
     }
 }

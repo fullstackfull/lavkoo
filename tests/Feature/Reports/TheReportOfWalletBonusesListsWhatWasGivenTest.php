@@ -200,7 +200,7 @@ final class TheReportOfWalletBonusesListsWhatWasGivenTest extends TestCase
         ])->render();
 
         $this->assertStringContainsString('Sara Amer', $paper);
-        $this->assertSame(2, substr_count($paper, 'SAR10.00'), 'the row and the total');
+        $this->assertSame(3, substr_count($paper, 'SAR10.00'), 'the answer at the head, the row and the total');
     }
 
     /** @return list<string> the transactions of the page, in its order */

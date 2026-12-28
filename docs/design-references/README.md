@@ -23,12 +23,22 @@ They belong to the designers who made them. They are kept small, as a reminder f
 
 ### Libraries that are in the product
 
+This says what is really in the repository, not what was once planned.
+
 | Library | Terms | Taken |
 |---|---|---|
-| [Apache ECharts](https://echarts.apache.org/examples/en/index.html) 6.1.0, and its [bar race](https://echarts.apache.org/handbook/en/how-to/chart-types/bar/bar-race/) | Apache License 2.0; its `LICENSE` and `NOTICE` are shipped beside the file | The drawing engine of the charts in the panels, with LAVKOO's own theme, shapes and movement. From the bar race: a list that puts itself in order while its values grow |
-| [Motion](https://motion.dev/) 15 | "The MIT License (MIT) Copyright (c) 2024 Motion B.V." | Springs and shared movements in the panels |
-| [Lucide](https://lucide.dev/) 1.96 | "ISC License Copyright (c) 2026 Lucide Icons and Contributors"; the icons that come from Feather are "The MIT License (MIT) Copyright (c) 2013-present Cole Bemis" | The line icons of the panels and the management app, in one file made by a script |
-| Tajawal and Montserrat | SIL Open Font License 1.1 | The official type, now with their light and heavy weights |
+| [Lucide](https://lucide.dev/) | "ISC License Copyright (c) 2026 Lucide Icons and Contributors"; the icons that come from Feather are "The MIT License (MIT) Copyright (c) 2013-present Cole Bemis". Both texts are shipped in `public/assets/lavkoo/LICENSE-Lucide.txt` | The line icons of the shop (`resources/assets/lavkoo/_icons.scss`), not those of the panels |
+| Tajawal and Montserrat | SIL Open Font License 1.1, shipped beside the files in `public/assets/lavkoo/fonts` | The official type. Montserrat in one file with every weight from 100 to 900, for figures and Latin words; Tajawal in 400, 500, 700 and, for Arabic, 800. There is no light Tajawal |
+
+### Looked at for this work and not in the product
+
+| Library | Read | Terms | Instead |
+|---|---|---|---|
+| [Apache ECharts](https://echarts.apache.org/examples/en/index.html), and its [bar race](https://echarts.apache.org/handbook/en/how-to/chart-types/bar/bar-race/) | yes | Apache License 2.0 | Every drawing of the panels is LAVKOO's own SVG, made by `resources/assets/lavkoo-panels/charts.js`: they mirror themselves for Arabic, take their colours from the tokens and are read by a screen reader, in a small part of the size. From the bar race came the idea of a list that puts itself in order while its values grow (`rearrange`) |
+| [Motion](https://motion.dev/) | yes | "The MIT License (MIT) Copyright (c) 2024 Motion B.V." | Springs and shared movements are `resources/assets/lavkoo-panels/motion.js`, written for the panels |
+| ApexCharts | it was in the panels before | MIT | Taken out of both panels, their charts are drawn by `charts.js`. One copy is left in `public/assets/front-end/auction`, for the pages of the add-on Auction, whose code is not in this repository |
+
+The line icons of the panels are drawn for LAVKOO in one hand and stand in `resources/views/components/k/icon.blade.php`.
 
 ### References whose idea was used and whose code was not
 
@@ -40,7 +50,7 @@ They belong to the designers who made them. They are kept small, as a reminder f
 | [Motion: smooth tabs](https://motion.dev/examples/react-smooth-tabs) | the page; its code is sold ("Motion+") and was not opened | paid | A marker that slides to the chosen tab |
 | [Motion: shared layout animation](https://motion.dev/examples/react-shared-layout-animation), [examples](https://motion.dev/examples) | yes | free example | The same thing travels from the list to the detail |
 | [shadcn/ui](https://ui.shadcn.com/) | yes | MIT | How the states of a control are named; the parts themselves are for React |
-| [Recharts](https://recharts.github.io/) | yes | MIT | Compared with ECharts and not chosen: it needs React |
+| [Recharts](https://recharts.github.io/) | yes | MIT | Not chosen: it needs React |
 | [Rive](https://rive.app/), its [marketplace](https://rive.app/marketplace/), [animated icons](https://rive.app/marketplace/1298-2487-animated-icon-set-1-color/), [delivery options](https://rive.app/marketplace/23165-43980-target-express-option-animations/) | yes | both files "CC BY"; the second one is drawn for another shop's brand | Icons with a resting and a chosen state, a delivery that is told by a small scene. The scenes here are LAVKOO's own |
 | [LottieFiles](https://lottiefiles.com/), its [order success](https://lottiefiles.com/free-animation/order-success-7JeJZcsVDY) and [shopping cart](https://lottiefiles.com/free-animation/shopping-cart-myGCH8jV7T) | yes | "Lottie Simple License (FL 9.13.21)": free for commercial use, and what is changed must keep the same licence | A clear moment when the order is done. LAVKOO's moment is two rings that close into each other |
 | [Mobbin](https://mobbin.com/) | the first page; the screens need an account | paid | nothing |

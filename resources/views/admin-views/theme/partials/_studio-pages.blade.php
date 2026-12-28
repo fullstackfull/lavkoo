@@ -21,7 +21,7 @@
                     <input type="hidden" name="page_id" value="{{ $availablePage['id'] }}">
                     <input type="hidden" name="enabled" value="{{ $availablePage['enabled'] ? 0 : 1 }}">
                     <button type="submit" class="tb-item__eye" title="{{ translate($availablePage['enabled'] ? 'turn_this_page_off' : 'turn_this_page_on') }}"
-                            aria-label="{{ translate($availablePage['enabled'] ? 'turn_this_page_off' : 'turn_this_page_on') }}"><i class="fi {{ $availablePage['enabled'] ? 'fi-rr-eye' : 'fi-rr-eye-crossed' }}"></i></button>
+                            aria-label="{{ translate($availablePage['enabled'] ? 'turn_this_page_off' : 'turn_this_page_on') }}"><x-k.icon :name="$availablePage['enabled'] ? 'eye' : 'eye-off'" :size="16" /></button>
                 </form>
             @endif
         </li>

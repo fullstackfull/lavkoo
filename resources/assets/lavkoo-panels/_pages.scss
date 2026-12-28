@@ -92,7 +92,7 @@
 .k-leader__who { min-width: 0; display: grid; }
 .k-leader__name { font-weight: 600; color: var(--p-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .k-leader__sub { font-size: 13px; color: var(--p-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.k-leader__value { font-weight: 700; color: var(--p-text); white-space: nowrap; small { font-weight: 500; color: var(--p-muted); } }
+.k-leader__value { font-weight: 700; color: var(--p-text); white-space: nowrap; text-align: center; small { display: block; font-size: 12.5px; font-weight: 500; color: var(--p-muted); } }
 .k-leader__star { color: #b07f2c; }
 .k-leader__heart { color: var(--p-bad); }
 @media (max-width: 575px) { .k-stat { padding: 14px; .k-stat__value { font-size: clamp(17px, 5.2vw, 24px); overflow-wrap: anywhere; } } }
@@ -164,8 +164,6 @@
 }
 .k-report__shares .earning-statistics-content img { width: 44px; }
 [data-k-theme="dark"] .v2-main img[src*="info-circle"] { filter: invert(1) opacity(.7); }
-// The old stylesheet of the vendor panel paints the first three parts itself.
-@for $n from 1 through 6 { .apexcharts-pie-area.apexcharts-donut-slice-#{$n - 1} { fill: var(--p-chart-#{$n}) !important; } }
 
 // The questions put to a list stand in one line above it.
 .k-strip { margin-block-end: 16px; }

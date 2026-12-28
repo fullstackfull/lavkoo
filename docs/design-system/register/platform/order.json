@@ -20,9 +20,10 @@
             "admin.orders.list"
         ],
         "tables": 1,
-        "fields": 26,
-        "old look": 21,
-        "state": "waits"
+        "fields": 16,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The road of the orders over the list: every state is a halt with its number, what went back leaves the road below it, and a halt filters the list; a row opens its order beside the table."
     },
     "resources/views/admin-views/order/order-details.blade.php": {
         "name": "Order Details",
@@ -30,10 +31,10 @@
         "address": "/admin/orders/details/100321",
         "seen by": "the head office",
         "windows": [
-            "billingAddressUpdateModal",
-            "changeOrderStatusModal",
             "confirm-edit-order-modal",
             "delivery_syria_dispatch_modal",
+            "fileUploadModal-{{ $detail->id }}",
+            "k-riders",
             "locationModal",
             "markAsPaidModal-{{ $order['id'] }}",
             "offcanvasEditProducts",
@@ -43,13 +44,11 @@
             "pay-later-capture",
             "pay-later-refund",
             "paymentNoteModal",
-            "paymentNoteModal-{{ $orderDuePaymentInfoKey }}",
+            "paymentNoteModal-payment_note",
             "quick-view",
             "returnDueAmountModal-{{ $order['id'] }}",
-            "shippingAddressUpdateModal",
             "switchToCODModal",
-            "third_party_delivery_service_modal",
-            "without a name"
+            "third_party_delivery_service_modal"
         ],
         "forms": [
             "admin.orders.address-update",
@@ -64,11 +63,12 @@
             "admin.orders.pay-later.refund",
             "admin.orders.update-deliver-info"
         ],
-        "tables": 5,
-        "fields": 43,
+        "tables": 2,
+        "fields": 34,
         "uploads": 1,
-        "old look": 65,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A file and not a dashboard: the night stage holds the number, the customer and the order's own road from the shop to the door, with the moment and the hand of every stop, the ways out as branches and the next step in the lamp of the corner; the goods lie on a table, the money is a torn receipt with its stamp, the address a parcel label, whoever carries it two linked rings, and what happened a story; every window has a shape of its own"
     },
     "resources/views/admin-views/order/partials/_glance.blade.php": {
         "name": "Glance",
@@ -84,14 +84,9 @@
             "admin.orders.edit-order-product-add"
         ],
         "fields": 4,
-        "old look": 13,
-        "state": "waits"
-    },
-    "resources/views/admin-views/order/partials/_state.blade.php": {
-        "name": "State",
-        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One product taken in the hand: its picture stands in the niche, its choices are words and colours to press, the number, the sum and the one button share one line"
     },
     "resources/views/admin-views/order/pay-later-promises.blade.php": {
         "name": "Pay later payments that need a person",
@@ -105,9 +100,9 @@
             "admin.orders.pay-later-promises.cancel",
             "admin.orders.pay-later-promises.refund"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An open list without a stage: what was asked for stands large, the reason in words beside it, a rail shows how much of it arrived; asking the provider is the one button, giving back and cancelling wait behind a fold"
     }
 }

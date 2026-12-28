@@ -491,7 +491,8 @@ const groups = {
             await go(page, '/admin/app-carousel');
             const held = () => JSON.parse(one('SELECT images FROM app_carousel_settings LIMIT 1') || '[]').length;
             const was = held();
-            await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), button('BT-327ab76106').first().click()]);
+            await button('BT-327ab76106').first().click();
+            await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), page.locator('.swal2-confirm').click()]);
 
             return { was, now: held() };
         });
@@ -551,7 +552,7 @@ const groups = {
         await step(['SC-04b9e6e108', 'FL-1aa370dcd6'], 'the health of the shopfront says what is wrong with the server, and answers for another moment and another kind of shopper', { checks: true, moment: true, sections: true }, async () => {
             if (!many('SELECT COUNT(*) FROM customer_segments WHERE status=1')) rows("INSERT INTO customer_segments (name,`key`,status,rules,created_at,updated_at) VALUES ('Regulars','regulars',1,'[]',NOW(),NOW())");
             await go(page, '/admin/app-builder/health');
-            const checks = await page.locator('.fi-sr-check-circle, .fi-sr-cross-circle').count() > 0;
+            const checks = await page.locator('[data-check]').count() > 0;
             const forms = button('FL-1aa370dcd6');
             await forms.first().locator('[name=at]').fill('2027-03-01T12:00');
             await Promise.all([page.waitForURL(/at=2027-03-01/), forms.first().locator('button').click()]);
@@ -562,7 +563,7 @@ const groups = {
             await Promise.all([page.waitForURL(/as_segment=/), segment.locator('button').click()]);
             const live = many("SELECT COUNT(*) FROM theme_sections WHERE page='home' AND theme_version_id=(SELECT MAX(v.id) FROM theme_versions v JOIN themes t ON t.id=v.theme_id WHERE t.is_active=1 AND t.storefront_country IS NULL AND v.status='published')");
 
-            return { checks, moment, sections: await page.locator('code', { hasText: ' · #' }).count() === live };
+            return { checks, moment, sections: await page.locator('.k-shownto > li').count() === live };
         });
         await step(['RT-1ee34b0a10', 'RT-45263dd3f8'], 'a draft is looked at on the shopfront by the one who works on it, by nobody else, and the look ends when it is ended', { mine: true, others: true, ended: true }, async () => {
             const word = 'Looked at by i1';

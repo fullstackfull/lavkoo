@@ -1,0 +1,1 @@
+{{ match (strtolower((string) $address['address_type'])) { 'home' => translate('the_home'), 'office' => translate('office'), 'permanent' => translate('permanent'), 'others', 'other' => translate('another_place'), default => ucwords((string) $address['address_type']) } }}

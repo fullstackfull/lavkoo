@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Seller;
 use App\Services\Marketplace\SellerScorecardService;
+use App\Services\Marketplace\ShopsByName;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -48,6 +49,9 @@ class SellerScorecardController extends BaseController
             'paginator' => $paginator,
             'sellers' => $sellers,
             'cards' => $cards,
+            'crossed' => array_map(fn (array $card): array => $this->scorecards->crossed(m: $card), $cards),
+            'lines' => $this->scorecards->lines(),
+            'shops' => ShopsByName::of(sellerIds: $sellers->pluck('id')),
         ]);
     }
 }

@@ -111,6 +111,8 @@ class CiStrictModeSplitRunsEveryDirectoryTest extends TestCase
      * @var list<string>
      */
     private const ADDED_SINCE_THE_SPLIT = [
+        'tests/Feature/Banner',
+        'tests/Unit/Catalog',
         'tests/Unit/Loyalty',
         'tests/Feature/Shipping',
         'tests/Unit/Theme',

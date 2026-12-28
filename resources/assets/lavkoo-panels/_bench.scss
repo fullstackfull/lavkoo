@@ -41,6 +41,11 @@
 .k-paper::after { content: ""; position: absolute; top: 0; inset-inline-end: 0; width: 22px; height: 22px; background: linear-gradient(45deg, #d9cbb0 50%, transparent 50.5%); border-end-start-radius: 5px; }
 [dir="rtl"] .k-paper::after { background: linear-gradient(-45deg, #d9cbb0 50%, transparent 50.5%); }
 
+// ---- which markets it is for, touched one by one: data-k-markets around a list of several answers
+.k-markets .form-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.k-markets__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.k-markets__chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--p-fill); color: var(--p-text-2); font: 600 14px/1 var(--p-font); cursor: pointer; transition: background-color var(--p-base), color var(--p-base); &:hover { background: var(--p-fill-2); } &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--p-shelf); } &[aria-pressed="true"] { background: var(--p-lamp); color: var(--p-lamp-ink); &::before { background: var(--p-lamp-button); box-shadow: none; } } }
+
 // ---- what makes a new one: folded at the head of its list, and unfolded where it is
 .k-maker { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--p-slow) var(--p-ease), margin var(--p-slow) var(--p-ease), visibility 0s var(--p-slow); &.is-open { grid-template-rows: 1fr; visibility: visible; margin-bottom: 26px; transition-delay: 0s; } &.is-settled { > .k-maker__inside { overflow: visible; } } }
 .k-maker__inside { min-width: 0; min-height: 0; overflow: hidden; }

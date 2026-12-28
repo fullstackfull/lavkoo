@@ -3,6 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\Product;
+use App\Services\Catalog\ProductShelf;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -79,6 +80,7 @@ class AdminProductCountryViewTest extends TestCase
         return view('admin-views.product.list', [
             'products' => $products, 'sellers' => collect(), 'brands' => collect(), 'categories' => collect(),
             'subCategories' => collect(), 'subSubCategories' => collect(), 'filters' => [], 'type' => $type, 'productWiseTax' => false,
+            'shelf' => array_fill_keys(ProductShelf::ALL, 0), 'requests' => [],
         ])->render();
     }
 
@@ -108,7 +110,7 @@ class AdminProductCountryViewTest extends TestCase
         $html = $this->renderCountryField();
 
         $this->assertStringContainsString('name="storefront_country"', $html);
-        foreach (['SA · SAR', 'AE · AED', 'KW · KWD', 'QA · QAR', 'BH · BHD', 'OM · OMR'] as $label) {
+        foreach (['Saudi Arabia (SAR)', 'United Arab Emirates (AED)', 'Kuwait (KWD)', 'Qatar (QAR)', 'Bahrain (BHD)', 'Oman (OMR)'] as $label) {
             $this->assertStringContainsString($label, $html);
         }
         $this->assertMatchesRegularExpression('/<option value="SA"\s+selected>/', $html);
@@ -136,7 +138,7 @@ class AdminProductCountryViewTest extends TestCase
 
         $html = $this->renderCountryField(['product' => Product::withoutGlobalScopes()->findOrFail(2)]);
 
-        $this->assertStringContainsString('KW · KWD', $html);
+        $this->assertStringContainsString('Kuwait (KWD)', $html);
         $this->assertStringContainsString('disabled', $html);
         $this->assertStringNotContainsString('<select', $html);
         $this->assertStringNotContainsString('name="storefront_country"', $html);
@@ -215,7 +217,7 @@ class AdminProductCountryViewTest extends TestCase
         $tracked = view('admin-views.product.update._general-setup', $this->productFormData(['product' => $product]))->render();
 
         $this->assertStringNotContainsString('storefront-country', $untracked);
-        $this->assertStringContainsString('KW · KWD', $tracked);
+        $this->assertStringContainsString('Kuwait (KWD)', $tracked);
         $this->assertStringNotContainsString('name="storefront_country"', $tracked, 'an existing product cannot be sent to another country');
     }
 
@@ -265,7 +267,11 @@ class AdminProductCountryViewTest extends TestCase
         $this->seedProducts();
         request()->merge(['filter_storefront_countries' => ['KW']]);
 
-        $this->assertStringNotContainsString('filter_storefront_countries', $this->renderList());
+        $list = $this->renderList();
+
+        $this->assertStringNotContainsString('name="filter_storefront_countries[]"', $list, 'no box to tick');
+        $this->assertStringNotContainsString('id="storefrontCountry', $list);
+        $this->assertStringNotContainsString('Kuwait (KWD)', $list, 'and no word that the list is narrowed by it');
     }
 
     public function test_the_words_the_admin_reads_are_in_the_language_files(): void

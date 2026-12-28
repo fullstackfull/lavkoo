@@ -17,15 +17,15 @@
     "resources/views/admin-views/system/partials/earning-statistics.blade.php": {
         "name": "Partials: earning statistics",
         "kind": "answer",
-        "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Three lines without an amount: no page asks for this answer any more, the home page draws the earnings one currency at a time"
     },
     "resources/views/admin-views/system/partials/order-statistics.blade.php": {
         "name": "Partials: order statistics",
         "kind": "answer",
-        "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Two lines without an amount: no page asks for this answer any more, the home page's stage tells the sales one currency at a time"
     }
 }

@@ -8,6 +8,7 @@ use App\Models\PaymentRoutingRule;
 use App\Rules\NoFinerThanItsCurrency;
 use App\Services\Marketplace\PaymentRoutingService;
 use App\Services\Marketplace\RoutingLimitCurrency;
+use App\Services\Marketplace\ThreadsOfPayment;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\AuditLogger;
@@ -31,6 +32,7 @@ class PaymentRoutingController extends BaseController
         private readonly AuditLogger $audit,
         private readonly StaffCountryScope $scope,
         private readonly RoutingLimitCurrency $limitCurrency,
+        private readonly ThreadsOfPayment $threads,
     ) {
         // Which SHOP a routing rule governs is a column of the rule's own, so a restricted employee is judged by that market and not
         // through any product (GCC-14c; D2-06). Registered here rather than on the route group, as the other eleven screens of this slice
@@ -57,6 +59,7 @@ class PaymentRoutingController extends BaseController
             'limitCurrencies' => $rules->mapWithKeys(fn (PaymentRoutingRule $rule): array => [$rule->id => $this->limitCurrency->of(rule: $rule)]),
             'gateways' => $gateways,
             'preview' => $preview,
+            'markets' => $this->threads->seenBy(admin: auth('admin')->user(), gateways: $gateways, rules: $rules),
             // The markets a rule may be bound to, from the platform's own list rather than typed: the
             // destination is free text because it comes from an address book, the storefront is not.
             // Empty while the storefront column has not been added, which hides the field entirely.

@@ -87,6 +87,8 @@ class SettingsController extends Controller
         return view('admin-views.third-party.payment-method.myfatoorah', [
             // Display shape only: no key, no secret, only whether each is present.
             'config' => $config->toDisplayArray(),
+            // The two accounts beside each other: which of the two holds a key, and what its last connection test answered.
+            'files' => array_map(fn (string $mode): array => $this->configRepo->forMode(mode: $mode)->toDisplayArray(), ['test' => 'test', 'live' => 'live']),
             'availability' => $availability,
             'environmentEnabled' => $this->availability->environmentEnabled(),
             'webhookUrl' => route('myfatoorah.webhook'),

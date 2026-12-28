@@ -120,6 +120,29 @@
         group.dispatchEvent(new Event('change', { bubbles: true }));
     };
 
+    // ---- a list of which several may be chosen, touched one by one. The list of the form keeps the answer.
+    const chips = (part) => {
+        const select = part.querySelector('select[multiple]');
+        const row = create('div', 'k-markets__chips');
+        const buttons = [...select.options].map((option) => {
+            const chip = create('button', 'k-markets__chip', option.dataset.kSays || option.textContent.trim());
+            chip.type = 'button';
+            chip.addEventListener('click', () => {
+                option.selected = !option.selected;
+                ['input', 'change'].forEach((name) => select.dispatchEvent(new Event(name, { bubbles: true })));
+            });
+            return [chip, option];
+        });
+        row.append(...buttons.map(([chip]) => chip));
+        select.before(row);
+        select.classList.add('k-is-spoken-for');
+        select.setAttribute('aria-hidden', 'true');
+        select.tabIndex = -1;
+        const show = () => buttons.forEach(([chip, option]) => chip.setAttribute('aria-pressed', String(option.selected)));
+        whenChanged(select, show);
+        select.form?.addEventListener('reset', () => setTimeout(show, 90));
+    };
+
     // ---- what makes a new one, folded at the head of the list
     const maker = (host) => {
         const doors = [...document.querySelectorAll('[data-k-make]')];
@@ -323,6 +346,7 @@
     Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
 
     onStart('[data-k-choose]', choose);
+    onStart('[data-k-markets]', chips);
     onStart('[data-k-bench]', mirror);
     onStart('[data-k-save]', save);
     onStart('.k-look__fold', fold);
