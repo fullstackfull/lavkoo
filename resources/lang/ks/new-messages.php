@@ -19814,4 +19814,5 @@ return [
 	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'تخرج كل المنتجات منها وتعود إلى أسعارها المعتادة.',
 	'do_you_take_it_out_of_the_window' => 'أتُخرج هذا المنتج من الواجهة؟',
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'يعود إلى سعره المعتاد، ويمكنك إضافته من جديد متى شئت.',
+	'the_sale_is_back_on_the_receipt' => 'عاد البيع إلى الفاتورة',
 ];

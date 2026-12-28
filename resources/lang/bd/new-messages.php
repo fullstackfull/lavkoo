@@ -12644,4 +12644,5 @@ return [
 	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'সব পণ্য এখান থেকে বের হয়ে স্বাভাবিক দামে ফিরে যাবে।',
 	'do_you_take_it_out_of_the_window' => 'এই পণ্যটি প্রদর্শনী জানালা থেকে বের করবেন?',
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'এটি স্বাভাবিক দামে ফিরে যাবে, এবং আপনি যেকোনো সময় আবার রাখতে পারবেন।',
+	'the_sale_is_back_on_the_receipt' => 'বিক্রয়টি আবার রসিদে ফিরে এসেছে',
 ];

@@ -23376,4 +23376,5 @@ return [
 	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'All goods leave it and go back to their usual price.',
 	'do_you_take_it_out_of_the_window' => 'Take this product out of the window?',
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'It goes back to its usual price, and you can put it in again at any time.',
+	'the_sale_is_back_on_the_receipt' => 'The sale is back on the receipt',
 ];

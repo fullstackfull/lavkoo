@@ -23,7 +23,7 @@
                         <input type="checkbox" class="switcher_input toggle-switch-message" id="coupon_status{{ $coupon['id'] }}" name="status" value="1" {{ $coupon->status == 1 ? 'checked' : '' }}
                                aria-label="{{ translate('status') }} {{ $coupon['code'] }}"
                                data-modal-id="toggle-status-modal" data-toggle-id="coupon_status{{ $coupon['id'] }}"
-                               data-on-title="{{ translate('want_to_Turn_ON_Coupon_Status') . '?' }}" data-off-title="{{ translate('want_to_Turn_OFF_Coupon_Status') . '?' }}"
+                               data-on-title="{{ translate('want_to_Turn_ON_Coupon_Status') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}" data-off-title="{{ translate('want_to_Turn_OFF_Coupon_Status') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
                                data-on-message="<p>{{ translate('if_enabled_this_coupon_will_be_available_on_the_website_and_customer_app') }}</p>"
                                data-off-message="<p>{{ translate('if_disabled_this_coupon_will_be_hidden_from_the_website_and_customer_app') }}</p>">
                         <span class="switcher_control"></span>

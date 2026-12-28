@@ -63,7 +63,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 .k-bill__who { @include ink; position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: 10px; margin: -6px 12px 0; padding: 18px 14px 10px; background: linear-gradient(180deg, rgb(4 30 20 / .42), transparent 12px), #fffefa; > :is(.admin-pos-customer-info, .vendor-pos-customer-info) { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; } }
 // the counter of a shop: its picture and its name head the paper, as they head the receipt its customer takes home
 .k-till .k-bill__house { @include ink; position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 9px; margin: -6px 12px 0; padding: 14px 14px 5px; background: linear-gradient(180deg, rgb(4 30 20 / .42), transparent 12px), #fffefa; line-height: 1.4; img { flex: none; width: 26px; height: 30px; border-radius: 13px 13px 4px 4px; object-fit: cover; background: var(--p-well-2); } b { overflow: hidden; font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; color: var(--p-text); } & + .k-bill__who { margin-top: 0; padding-top: 8px; background: #fffefa; border-top: 1px dashed var(--p-line-strong); } }
-.k-till .k-till__today { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; max-width: 262px; font-size: 13px; line-height: 1.45; color: var(--p-text-2); b { font-weight: 700; white-space: nowrap; color: var(--p-text); } }
+.k-till .k-till__today { display: grid; max-width: 262px; font-size: 13px; line-height: 1.45; color: var(--p-text-2); > span + span { display: flex; flex-wrap: wrap; gap: 0 14px; } b { font-weight: 700; white-space: nowrap; color: var(--p-text); } }
 .k-served { display: grid; min-width: 0; line-height: 1.5; b { font-size: 15.5px; font-weight: 800; overflow-wrap: anywhere; } :is(a, span) { justify-self: start; font-size: 13.5px; color: var(--p-text-2); text-decoration: none; } a:hover { text-decoration: underline; } a + span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 .k-served__mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--p-fill); }
 .k-whom { position: static; flex: none; }
@@ -95,6 +95,14 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
   .k-bill .k-bill__sums { position: sticky; z-index: 1; bottom: -22px; margin: 0 -14px -22px; padding: 6px 14px 24px; background: #fcf9f0; box-shadow: 0 -10px 12px -10px rgb(10 50 33 / .3); > div { min-height: 28px; } > .k-bill__lets { min-height: 32px; } > .k-bill__total { margin-top: 2px; padding-top: 6px; } }
   .k-bill__line { scroll-margin-bottom: 200px; padding: 6px 0; }
   .k-bill__fold { min-height: 34px; }
+}
+
+// On the screen of an ordinary laptop what stands above and below the goods draws in, so that two of them are seen at once.
+@media (min-width: 768px) and (min-height: 860px) and (max-height: 959px) {
+  .k-till .k-bill__house { padding-block: 10px 2px; }
+  .k-bill__who { padding-block: 13px 6px; }
+  .k-bill .k-bill__sums { > div { min-height: 25px; } > .k-bill__lets { min-height: 32px; } }
+  .k-cash { gap: 7px; padding-top: 10px; }
 }
 
 // a message of the till covers neither the receipt nor its customer
@@ -189,7 +197,7 @@ body.v2-active :is(.offcanvas.k-done.k-done, .offcanvas-sidebar.k-done.k-asks .o
 .k-newcomer .offcanvas-body > section:last-child { display: grid; gap: 14px; margin-top: 26px; }
 
 @media (prefers-reduced-motion: reduce) { .k-done:is(.show, .active) .k-done__paper > .k-receipt { animation: none; } :is(.k-hang, .k-arches__one > i, .k-ledge__price, .k-ledge__arch img) { transition: none; } }
-@media (max-width: 767px) { .k-inhand { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px !important; } .k-inhand__niche { width: 62%; margin-inline: auto; } }
+@media (max-width: 767px) { .k-inhand { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px !important; } .k-inhand__niche { width: min(62%, 21vh); margin-inline: auto; } .k-inhand__others { .swiper-slide { width: 48px; height: 48px; border-radius: 13px; } } }
 .k-done.k-done .k-asks__foot { .k-btn--primary { background: $sand-lamp; box-shadow: none; color: #0a2a1e; } .k-btn--secondary { background: rgb(247 244 234 / .14); box-shadow: none; color: #f7f4ea; } }
 
 // ---- a sale that is over: its receipt lies on the counter, and beside it stands what can still be done

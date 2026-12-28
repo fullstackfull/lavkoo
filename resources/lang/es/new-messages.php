@@ -19812,4 +19812,5 @@ return [
 	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'Todos los productos salen de él y vuelven a su precio habitual.',
 	'do_you_take_it_out_of_the_window' => '¿Sacar este producto del escaparate?',
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'Vuelve a su precio habitual y puedes ponerlo de nuevo cuando quieras.',
+	'the_sale_is_back_on_the_receipt' => 'La venta vuelve a estar en el recibo',
 ];

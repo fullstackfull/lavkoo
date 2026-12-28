@@ -12495,4 +12495,5 @@ return [
 	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'सभी उत्पाद इससे निकल जाएँगे और अपनी सामान्य कीमत पर लौट आएँगे।',
 	'do_you_take_it_out_of_the_window' => 'क्या यह उत्पाद खिड़की से निकालें?',
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'यह अपनी सामान्य कीमत पर लौट आएगा, और आप इसे कभी भी फिर रख सकते हैं।',
+	'the_sale_is_back_on_the_receipt' => 'बिक्री फिर से रसीद पर आ गई है',
 ];
