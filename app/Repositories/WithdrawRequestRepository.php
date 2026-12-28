@@ -108,7 +108,8 @@ class WithdrawRequestRepository implements WithdrawRequestRepositoryInterface
     public function getListWhereNull(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $nullFilters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
         $query = $this->withdrawRequest->with($relations)
-            ->when(!empty($relations), function ($query) use ($searchValue, $relations) {
+            ->when($nullFilters, fn ($query) => $query->whereNull($nullFilters))
+            ->when(!empty($relations) && $searchValue, function ($query) use ($searchValue) {
                 $query->where(function ($query) use ($searchValue) {
                     $query->whereHas('seller', function ($query) use ($searchValue) {
                         $query->where('f_name', 'like', "%{$searchValue}%")
@@ -133,10 +134,14 @@ class WithdrawRequestRepository implements WithdrawRequestRepositoryInterface
             ->when(isset($filters) && $filters['approved'] == 'pending', function ($query) {
                 return $query->where('approved', 0);
             })->when(!empty($orderBy), function ($query) use ($orderBy) {
+                if (isset($orderBy['whoever_waits_longest'])) {
+                    $query->orderByRaw('CASE WHEN approved = 0 THEN 0 ELSE 1 END, CASE WHEN approved = 0 THEN created_at END, CASE WHEN approved = 0 THEN id END')->orderByDesc('id');
+                    return;
+                }
                 $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
 
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends(array_filter($filters + ['searchValue' => $searchValue], filled(...)));
     }
 
     public function update(string $id, array $data): bool

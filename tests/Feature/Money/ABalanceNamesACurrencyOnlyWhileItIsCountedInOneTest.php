@@ -86,7 +86,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->assertStringContainsString('Total Commission 2.250KD', $dashboard);
 
         $shop = $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]);
-        $this->assertStringContainsString('27.755KD Withdrawable balance', $shop);
+        $this->assertStringContainsString('The shop may ask for this now 27.755KD', $shop);
         $this->assertStringContainsString('Total Commission given 2.250KD', $shop);
 
         $platform = $this->adminPage('admin.dashboard.index');
@@ -118,8 +118,10 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->assertStringContainsString($balance . ' Withdrawable balance', $this->vendorPage('vendor.dashboard.index'));
 
         $shop = $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]);
-        $this->assertStringContainsString($balance . ' Withdrawable balance', $shop);
-        $this->assertStringContainsString('Total Commission given ' . $commission, $shop);
+        $this->assertStringContainsString(
+            'The shop may ask for this now ' . number_format((float) $wallet->total_earning, 3) . ' ' . trim(self::ADDS_SEVERAL, '()'), $shop, 'said once, over all the figures of the wallet',
+        );
+        $this->assertStringContainsString('Total Commission given ' . number_format((float) $wallet->commission_given, 3) . ' ', $shop);
 
         $platform = $this->adminPage('admin.dashboard.index');
         $this->assertStringContainsString('Commission earned ' . $commission, $platform);
@@ -162,15 +164,15 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->aSaleIsSettled(orderId: 501, currency: null);
         $this->theWalletHolds(total: 1234.567, pending: 50.5);
         $this->insertRequest(id: 71, sellerId: self::TILL_SELLER, amount: 50.5, approved: 0);
-        $asEver = static fn (float $amount): string => setCurrencySymbol(
+        $asEver = static fn (float $amount): string => str_replace("\u{00A0}", '', setCurrencySymbol(
             amount: usdToDefaultCurrency(amount: $amount), currencyCode: getCurrencyCode(type: 'default'),
-        );
+        ));
 
         $withdrawals = $this->vendorPage('vendor.business-settings.withdraw.index');
         $this->assertStringContainsString($asEver(1234.567) . ' Current Balance', $withdrawals);
         $this->assertStringContainsString('Requested Balance ' . $asEver(50.5), $withdrawals);
         $this->assertStringContainsString($asEver(1234.567) . ' Withdrawable balance', $this->vendorPage('vendor.dashboard.index'));
-        $this->assertStringContainsString($asEver(1234.567) . ' Withdrawable balance', $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]));
+        $this->assertStringContainsString('The shop may ask for this now ' . $asEver(1234.567), $this->adminPage('admin.vendors.view', ['id' => self::TILL_SELLER]));
         $this->assertStringContainsString($asEver(50.5), $this->adminPage('admin.vendors.withdraw_list'));
     }
 
@@ -409,7 +411,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->insertRequest(id: 71, sellerId: self::TILL_SELLER, amount: 500, approved: 0);
         DB::table('withdraw_requests')->update(['created_at' => now()->subMonths(2), 'updated_at' => now()->subMonths(2)]);
         $this->aSaleIsSettled(orderId: 502, currency: 'KWD', on: now()->subDay());
-        $asAsked = setCurrencySymbol(amount: usdToDefaultCurrency(amount: 500), currencyCode: getCurrencyCode(type: 'default'));
+        $asAsked = str_replace("\u{00A0}", '', setCurrencySymbol(amount: usdToDefaultCurrency(amount: 500), currencyCode: getCurrencyCode(type: 'default')));
 
         foreach (['before the decision', 'after it'] as $when) {
             foreach ([
@@ -611,6 +613,6 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
     private function textOf(string $html): string
     {
-        return trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html))));
+        return trim((string) preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", '', html_entity_decode(strip_tags($html)))));
     }
 }

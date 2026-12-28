@@ -24,31 +24,10 @@
             "admin.vendors.destroy"
         ],
         "tables": 1,
-        "fields": 2,
-        "old look": 9,
-        "state": "waits"
-    },
-    "resources/views/admin-views/vendor/partials/offcanvas/_filter-product-offcanvas.blade.php": {
-        "name": "Filter product offcanvas",
-        "kind": "window",
-        "windows": [
-            "offcanvasVendorOrderFilter"
-        ],
-        "forms": [
-            "to its own address"
-        ],
-        "fields": 18,
-        "old look": 14,
-        "state": "waits"
-    },
-    "resources/views/admin-views/vendor/partials/offcanvas/_withdraw-request-preview.blade.php": {
-        "name": "Withdraw request preview",
-        "kind": "window",
-        "windows": [
-            "withdrawInfoViewOffcanvas{{ $withdrawRequest['id'] }}"
-        ],
-        "old look": 4,
-        "state": "waits"
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shops stand as a street: each front with its sign, awning, window and door shows how its door stands, those waiting for approval first; the same shops one under the other to compare them."
     },
     "resources/views/admin-views/vendor/view.blade.php": {
         "name": "Vendor: view",
@@ -58,26 +37,22 @@
         "forms": [
             "admin.vendors.updateStatus"
         ],
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The file of a shop: its front built as a facade with its door state and the two decisions, what it earned and is owed as one road, its papers and bank beside it."
     },
     "resources/views/admin-views/vendor/view/clearance_sale.blade.php": {
         "name": "View: clearance sale",
         "kind": "page",
         "address": "/admin/vendors/view/1/clearance_sale",
         "seen by": "the head office",
-        "windows": [
-            "discount-update-modal"
-        ],
         "forms": [
-            "admin.vendors.updateStatus",
-            "to its own address",
-            "vendor.clearance-sale.update-discount"
+            "admin.vendors.updateStatus"
         ],
-        "tables": 2,
-        "fields": 4,
-        "old look": 24,
-        "state": "waits"
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The clearance on its ribbon between its first and its last day, the reduced products with the price before, what is taken off and the price now."
     },
     "resources/views/admin-views/vendor/view/order.blade.php": {
         "name": "View: order",
@@ -85,18 +60,17 @@
         "address": "/admin/vendors/view/1/order",
         "seen by": "the head office",
         "windows": [
-            "offcanvasVendorOrderFilter",
             "returnDueAmountModal-{{ $order['id'] }}"
         ],
         "forms": [
             "admin.orders.customer-return-amount",
-            "admin.vendors.updateStatus",
-            "to its own address"
+            "admin.vendors.updateStatus"
         ],
         "tables": 1,
-        "fields": 21,
-        "old look": 34,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The orders of a shop on their road from waiting to delivered, each stop a filter; the list folds on the phone and the export takes the chosen stop."
     },
     "resources/views/admin-views/vendor/view/product.blade.php": {
         "name": "View: product",
@@ -108,10 +82,10 @@
             "admin.products.status-update",
             "admin.vendors.updateStatus"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The products stand in niches on the shelves of the shop, each with its star, its switch, price and stock."
     },
     "resources/views/admin-views/vendor/view/review.blade.php": {
         "name": "View: review",
@@ -119,19 +93,17 @@
         "address": "/admin/vendors/view/1/review",
         "seen by": "the head office",
         "windows": [
-            "'review-view-for-' . $review['id']",
-            "review-update-for-{{ $review['id'] }}"
+            "'review-view-for-' . $review['id']"
         ],
         "forms": [
             "admin.reviews.add-review-reply",
             "admin.reviews.status",
-            "admin.vendors.updateStatus",
-            "to its own address"
+            "admin.vendors.updateStatus"
         ],
-        "tables": 1,
-        "fields": 3,
-        "old look": 22,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What customers say in their own words, beside how the stars are divided."
     },
     "resources/views/admin-views/vendor/view/setting.blade.php": {
         "name": "View: setting",
@@ -143,8 +115,9 @@
             "admin.vendors.updateStatus"
         ],
         "fields": 5,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rules of the shop as three sentences that are filled in: the platform's share cut out of a coin, the number on a bill, the till."
     },
     "resources/views/admin-views/vendor/view/transaction.blade.php": {
         "name": "View: transaction",
@@ -157,8 +130,9 @@
         ],
         "tables": 1,
         "fields": 5,
-        "old look": 8,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The open account book: one spread per currency with a mark on its edge, under it every sale and what of it went where."
     },
     "resources/views/admin-views/vendor/withdraw-methods-create.blade.php": {
         "name": "Withdrawal Methods",
@@ -169,8 +143,9 @@
             "admin.third-party.withdraw-method.add"
         ],
         "fields": 10,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The paper form is laid down line by line, and the paper itself grows beside it as the shop will see it."
     },
     "resources/views/admin-views/vendor/withdraw-methods-edit.blade.php": {
         "name": "Withdrawal Methods",
@@ -180,9 +155,10 @@
         "forms": [
             "admin.third-party.withdraw-method.update"
         ],
-        "fields": 14,
-        "old look": 11,
-        "state": "waits"
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same bench with the paper as it stands; the form that is shown first keeps its place when it is saved."
     },
     "resources/views/admin-views/vendor/withdraw-methods-list.blade.php": {
         "name": "Withdraw method list",
@@ -192,36 +168,39 @@
         "forms": [
             "admin.third-party.withdraw-method.default-status",
             "admin.third-party.withdraw-method.delete",
-            "admin.third-party.withdraw-method.status-update"
+            "admin.third-party.withdraw-method.status-update",
+            "to its own address"
         ],
-        "tables": 1,
-        "fields": 2,
+        "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every way of being paid is the paper form a shop fills in; the place for each answer has the shape of the answer, and the paper that is shown first wears a star."
     },
     "resources/views/admin-views/vendor/withdraw-view.blade.php": {
         "name": "Withdraw information View",
         "kind": "page",
         "address": "/admin/vendors/withdraw-view/2/2",
         "seen by": "the head office",
-        "windows": [
-            "exampleModal"
-        ],
         "forms": [
             "admin.vendors.withdraw_status"
         ],
-        "fields": 2,
-        "old look": 12,
-        "state": "waits"
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "One payout is a cheque: from, to, sum and account, with its counterfoil on which the platform answers; below it the account in full and who asks."
     },
     "resources/views/admin-views/vendor/withdraw.blade.php": {
         "name": "Withdraw Request",
         "kind": "page",
         "address": "/admin/vendors/withdraw-list",
         "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
         "tables": 1,
         "fields": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What waits to be paid lies in stacks of cheques, one per currency; under them every request as a cheque, the one that waits longest first, and what is already decided as a quiet list."
     }
 }

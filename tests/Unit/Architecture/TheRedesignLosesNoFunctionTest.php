@@ -52,6 +52,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_BENCH_READS_IT = 'the part is still there under this name; what hides it and what writes in it is said on the part itself, for forms.js, and no script looks for the name any more';
 
+    private const THE_STATES_ARE_LINKS = 'the four states stand beside each other as links to the same address with ?approved=, which a script sent from a select before; the search stays with them';
+
+    private const THE_ANSWER_STANDS_ON_THE_CHEQUE = 'the same form with the same two fields stands on the page itself, beside the cheque, where a window had to be opened for it';
+
+    private const WHO_IT_IS_FOR_IS_SAID_ONCE = 'the two answers (vendor, customer while auctions are offered) are gathered at the head of each paper and written as one line; with neither, the paper says it is offered to nobody';
+
+    private const WORDS_OF_A_HANDLER_NOT_BOUND_HERE = 'the default is switched by the shared form (no-reload-form), which says the words the server answers; the handler that read these had no control of its class on the page';
+
+    private const LAID_DOWN_FROM_A_TEMPLATE = 'a new line is a copy of the same partial, kept in a <template> of the page; the words and the numbers a script once needed to write it are not asked for any more, and shops.js counts is_required[] anew';
+
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
@@ -153,6 +163,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
+    private const THE_DOOR_OF_A_SHOP = 'ShopsByTheirDoor says whether a shop closed itself or is on its holiday, for the list and for its file, and knows a holiday without an end';
+
+    private const NO_SCRIPT_DRAWS_THIS_PAPER = 'the tax paper is taken home by its link as before; the marks and the reader of PDF files were loaded for a part the page never had';
+
+    private const A_WINDOW_NOBODY_COULD_OPEN = 'a window of the panel of the vendor, copied here with an invented product; no button opened it, and it posted to an address an operator is turned away from';
+
+    private const THE_FORM_OF_THE_BOOK = 'the form names its own address and is sent by its button, without a script that writes the address together';
+
+    private const THE_OTHER_HALF_OF_THE_SAME_CLEARANCE = 'the page asks once whether there is a clearance and what kind it is; every figure carries its own percent or its own currency beside it';
+
+    private const A_FILTER_NOTHING_OPENED = 'a drawer of the list of products lay in the page of the orders; no button opened it, and nothing it asked for was read by a controller';
+
     private const THE_GUIDE_UNFOLDS_BY_ITSELF = 'the parts of the guide are native details with the same ids: the summary unfolds what the button opened';
 
     private const THE_LIST_STANDS_OPEN = 'the products that can come in stand open on the page, with their search over them, so no button has to open a list first';
@@ -172,6 +194,125 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/vendor/partials/offcanvas/_filter-product-offcanvas.blade.php :: the whole page' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/partials/offcanvas/_withdraw-request-preview.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
+        'resources/views/admin-views/vendor/withdraw-view.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-view.blade.php :: opens #exampleModal' => self::THE_ANSWER_STANDS_ON_THE_CHEQUE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: #free-delivery-responsibility' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: #get-add-filed-text' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: .page-title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-confirm' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-date' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-default' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-email' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-field-name' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-input-filed' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-number' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-password' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-phone' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-placeholder-text' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-reached-maximum' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-remove' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-required' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-string' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: field is_required[0]' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: #free-delivery-responsibility' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: #get-add-filed-text' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: .page-title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-confirm' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-date' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-default' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-email' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-field-name' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-input-filed' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-key' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-number' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-password' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-phone' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-placeholder-text' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-reached-maximum' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-remove' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-required' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-string' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: field is_required[0]' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: field is_required[{{$key}}]' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: #get-withdrawal-method-default-text' => self::WORDS_OF_A_HANDLER_NOT_BOUND_HERE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: data-error' => self::WORDS_OF_A_HANDLER_NOT_BOUND_HERE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: data-success' => self::WORDS_OF_A_HANDLER_NOT_BOUND_HERE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: form GET the page itself' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when !$withdrawalMethod[\'vendor_status\'] && (!$withdrawalMethod[\'customer_status\'] || !getWebConfig(name: \'auction_feature_status\'))' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'customer_status\'] && getWebConfig(name: \'auction_feature_status\')' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'vendor_status\']' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'vendor_status\'] && $withdrawalMethod[\'customer_status\']' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: .withdraw-status-filter' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: data-action' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: field withdraw_status_filter' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: field {{ $key }}' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: field {{ $searchName }}' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/withdraw.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: #discount-symbol' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: #discount-update-modal' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: #discount_type' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: .discount-amount-submit' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: .discount-amount-update' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: .js-select2-custom' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: field discount_amount' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: field discount_type' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: field product_id' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: form POST {{route(\'vendor.clearance-sale.update-discount\')}}' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: route vendor.clearance-sale.update-discount' => self::A_WINDOW_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: .key' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: when $clearanceConfig' => self::THE_OTHER_HALF_OF_THE_SAME_CLEARANCE,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: when $clearanceProduct?->discount_type == \'flat\'' => self::THE_OTHER_HALF_OF_THE_SAME_CLEARANCE,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: when count($stockClearanceProduct) < 1 && $clearanceConfig' => self::THE_OTHER_HALF_OF_THE_SAME_CLEARANCE,
+        'resources/views/admin-views/vendor/view/clearance_sale.blade.php :: when isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == \'product_wise\'' => self::THE_OTHER_HALF_OF_THE_SAME_CLEARANCE,
+        'resources/views/admin-views/vendor/view/order.blade.php :: #end-date-time' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: #max_price' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: #min_price' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: #price_range_slider' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: #start-date-time' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: #thumb_max' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: #thumb_min' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: .custom-date-div' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: .date-filter-wrapper' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: .date-type-select' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: .slider-range' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: data-max-value' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: data-min-value' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field choose_first' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field customer_joining_date' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field filter_active_status[]' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field filter_feature_status[]' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field filter_product_status[]' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field filter_product_type[]' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field from' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field is_active' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field max_price' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field min_price' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field order_date' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field sort_by' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field to' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: form GET ' => self::A_FILTER_NOTHING_OPENED,
+        'resources/views/admin-views/vendor/view/order.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/view/order.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/view/product.blade.php :: when $product->request_status == 1' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
+        'resources/views/admin-views/vendor/view/review.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/view/review.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/view/transaction.blade.php :: #formUrlChange' => self::THE_FORM_OF_THE_BOOK,
+        'resources/views/admin-views/vendor/view/transaction.blade.php :: data-action' => self::THE_FORM_OF_THE_BOOK,
+        'resources/views/admin-views/vendor/view.blade.php :: #file-assets' => self::NO_SCRIPT_DRAWS_THIS_PAPER,
+        'resources/views/admin-views/vendor/view.blade.php :: .key' => self::NO_SCRIPT_DRAWS_THIS_PAPER,
+        'resources/views/admin-views/vendor/view.blade.php :: data-blank-thumbnail' => self::NO_SCRIPT_DRAWS_THIS_PAPER,
+        'resources/views/admin-views/vendor/view.blade.php :: data-document-icon' => self::NO_SCRIPT_DRAWS_THIS_PAPER,
+        'resources/views/admin-views/vendor/view.blade.php :: data-picture-icon' => self::NO_SCRIPT_DRAWS_THIS_PAPER,
+        'resources/views/admin-views/vendor/view.blade.php :: when $seller->shop?->vacation_status && $current_date >= date(\'Y-m-d\', strtotime($seller->shop?->vacation_start_date)) && $current_date <= date(…' => self::THE_DOOR_OF_A_SHOP,
+        'resources/views/admin-views/vendor/view.blade.php :: when $seller?->shop?->temporary_close || ($seller?->shop?->vacation_status && $current_date >= date(\'Y-m-d\', strtotime($seller?->shop->vacation_…' => self::THE_DOOR_OF_A_SHOP,
         'resources/views/admin-views/contacts/list.blade.php :: #get-filter-route' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
         'resources/views/admin-views/contacts/list.blade.php :: #row-count' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
         'resources/views/admin-views/contacts/list.blade.php :: #status-wise-view' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
