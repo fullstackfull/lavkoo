@@ -496,6 +496,9 @@ return [
             'public/assets/lavkoo/js/media.js' => [
                 '.toFixed(1)',
             ],
+            'public/assets/lavkoo-panels/js/areas/delivery.js' => [
+                '.toFixed(4)',
+            ],
             'public/assets/lavkoo/js/areas/story.js' => [
                 '.toFixed(2)',
             ],
