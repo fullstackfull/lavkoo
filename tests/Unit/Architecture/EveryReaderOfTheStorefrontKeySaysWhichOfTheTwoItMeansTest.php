@@ -525,6 +525,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/views/admin-views/product/partials/_glance.blade.php' => 'a product is shown with the shop that sells it',
         'resources/views/admin-views/product/partials/_storefront-country.blade.php' => 'the field that chooses the shop of a new product',
         'resources/views/admin-views/product/partials/file/_thing.blade.php' => 'the file of a product names the shop that sells it',
+        'resources/views/admin-views/product/partials/list/_paper.blade.php' => 'a product that waits is shown with the shop that wants to sell it',
         'resources/views/admin-views/product/partials/list/_row.blade.php' => 'a product is listed with the shop that sells it',
         'resources/views/admin-views/product/partials/offcanvas/_filter-offcanvas.blade.php' => 'products are filtered by the shop that sells them',
         'resources/views/admin-views/refund/details.blade.php' => 'a refund is shown with the shop its order was placed in',

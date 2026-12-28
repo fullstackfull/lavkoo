@@ -31,7 +31,7 @@
                         <button type="button" class="k-key-tag {{ $tone }}" data-bs-toggle="offcanvas" data-bs-target="#gateway-account-file-{{ $account['id'] }}" aria-controls="gateway-account-file-{{ $account['id'] }}">
                             <span class="k-key-tag__name">{{ NameOfAGateway::shown(key: $account['gateway']) }}</span>
                             @if ($account['label'])<span class="k-key-tag__label" dir="auto">{{ $account['label'] }}</span>@endif
-                            <span class="k-key-tag__state">{{ $word }} · {{ $account['environment'] === 'live' ? translate('live') : translate('test') }}</span>
+                            <span class="k-key-tag__state">{{ sideBySide([$word, $account['environment'] === 'live' ? translate('live') : translate('test')]) }}</span>
                         </button>
                     @empty
                         <p class="k-hook__none">{{ translate('uses_the_account_of_the_platform') }}</p>

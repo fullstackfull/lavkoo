@@ -171,7 +171,7 @@ class SettlementCurrencyTest extends TestCase
         $this->useDefaultCurrency(code: 'SAR');
         $currency = $this->currency(onePerSettlement: true);
 
-        $this->assertSame('6.505 KWD · 30.00SAR-symbol', $currency->formatEach(amounts: ['KWD' => 6.505, 'SAR' => 30.0]));
+        $this->assertSame('6.505 KWD, 30.00SAR-symbol', $currency->formatEach(amounts: ['KWD' => 6.505, 'SAR' => 30.0]));
         $this->assertSame('0.00SAR-symbol', $currency->formatEach(amounts: [SettlementCurrency::NOT_TOLD_APART => 0.0]));
         $this->assertSame('35.50SAR-symbol', $this->currency(onePerSettlement: false)->formatEach(amounts: [SettlementCurrency::NOT_TOLD_APART => 35.5]));
     }

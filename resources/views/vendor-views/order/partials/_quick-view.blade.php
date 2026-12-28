@@ -43,7 +43,7 @@
                 @if (!empty($selectedAuthorNames))<div><dt>{{ translate('Author') }}</dt><dd dir="auto">{{ $selectedAuthorNames }}</dd></div>@endif
                 @if (!empty($selectedPublisherNames))<div><dt>{{ translate('Publisher') }}</dt><dd dir="auto">{{ $selectedPublisherNames }}</dd></div>@endif
             @endif
-            @if (count($product->tags) > 0)<div><dt>{{ translate('tag') }}</dt><dd dir="auto">{{ $product->tags->pluck('tag')->implode(', ') }}</dd></div>@endif
+            @if (count($product->tags) > 0)<div><dt>{{ translate('tag') }}</dt><dd dir="auto">{{ sideBySide($product->tags->pluck('tag')->all()) }}</dd></div>@endif
         </x-k.facts>
     </div>
 </div>

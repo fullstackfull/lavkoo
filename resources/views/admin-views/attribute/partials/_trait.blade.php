@@ -11,7 +11,7 @@
     <div class="k-strips">
         @if ($asksForValues)
             @foreach ($itsValues->take($shown) as $value)@include('admin-views.attribute.partials._strip') @endforeach
-            <a class="k-strip k-strip--more" href="{{ route('admin.attribute.option-values.index', ['attribute' => $attribute['id']]) }}">@if ($itsValues->count() > $shown)<b class="k-num">+{{ $itsValues->count() - $shown }}</b> {{ translate('more_values') }}@elseif ($itsValues->isEmpty()){{ translate('write_its_values') }}@else{{ translate('change_its_values') }}@endif</a>
+            <a class="k-strip k-strip--more" href="{{ route('admin.attribute.option-values.index', ['attribute' => $attribute['id']]) }}">@if ($itsValues->count() > $shown){{ strtr(translate('and_:values_more'), [':values' => countOf(of: 'value', count: $itsValues->count() - $shown)]) }}@elseif ($itsValues->isEmpty()){{ translate('write_its_values') }}@else{{ translate('change_its_values') }}@endif</a>
         @endif
     </div>
     <div class="k-twig__ways">

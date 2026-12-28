@@ -41,7 +41,8 @@
                     <b>{{ $currency }}</b>
                     <div>
                         @if ($agreed['minimum'] !== null)<span class="k-num" dir="ltr">({{ $agreed['minimum'] }} – {{ $agreed['maximum'] }})</span>@endif
-                        <span>{{ translate('confirmed_by') }}: <bdi>{{ $agreed['confirmed_by'] }}</bdi> · <time dir="ltr">{{ $agreed['confirmed_on'] }}</time></span>
+                        <span>{{ translate('confirmed_by') }}: <bdi>{{ $agreed['confirmed_by'] }}</bdi></span>
+                        <time dir="ltr">{{ $agreed['confirmed_on'] }}</time>
                         @if ($agreed['reference'] !== null)<span>{{ translate('reference') }}: <bdi>{{ $agreed['reference'] }}</bdi></span>@endif
                     </div>
                     <form action="{{ route('admin.third-party.payment-method.accounts.agreement', ['account' => $account['id']]) }}" method="post">

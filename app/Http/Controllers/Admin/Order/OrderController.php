@@ -975,7 +975,7 @@ class OrderController extends BaseController
         if (count($ids) > self::BULK_LIMIT) {
             return response()->json([
                 'status' => 0,
-                'message' => translate('select_no_more_than') . ' ' . self::BULK_LIMIT . ' ' . translate('orders'),
+                'message' => translate('select_no_more_than') . ' ' . countOf(of: 'order', count: self::BULK_LIMIT),
             ], 422);
         }
 
@@ -1009,7 +1009,7 @@ class OrderController extends BaseController
             'updated' => $updated,
             'skipped' => $skipped,
             'message' => $updated > 0
-                ? $updated . ' ' . translate('orders_updated')
+                ? strtr(translate('updated_:things'), [':things' => countOf(of: 'order', count: $updated)])
                 : translate('no_orders_could_be_updated'),
         ]));
     }

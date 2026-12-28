@@ -24,5 +24,5 @@
 @endif
 <a class="lk-contact" href="{{ auth('customer')->check() ? route('account-tickets') : route('customer.auth.login') }}">
     <x-lk.icon name="help" />
-    <span>{{ translate('support_ticket') }}</span>
+    <span>{{ translate('support_requests') }}</span>
 </a>

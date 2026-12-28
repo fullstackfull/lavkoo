@@ -11,7 +11,7 @@
         <span>{{ translate('you_can_publish_now_and_it_is_better_to_put_your_own_pictures_first') }}</span>
         <ul>
             @foreach ($byPage as $slug => $places)
-                <li title="{{ $places->groupBy('label')->map(static fn ($alike, string $label): string => translate($label) . ' (' . $alike->sum('pictures') . ')')->implode('، ') }}">
+                <li title="{{ sideBySide($places->groupBy('label')->map(static fn ($alike, string $label): string => translate($label) . ' (' . $alike->sum('pictures') . ')')->all()) }}">
                     <span dir="auto">{{ $systemPages[$slug] ?? (ShopScreens::has(slug: $slug) ? translate(ShopScreens::titleOf(slug: $slug)) : ($places[0]['page_title'] ?? $slug)) }}</span>
                     <b class="k-num">{{ $places->sum('pictures') }}</b>
                 </li>

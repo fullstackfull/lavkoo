@@ -13,7 +13,8 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', '6vally'),
+    // The installer and every update write the name with the time behind it, which gives the cookies and the cache a new name. Readers see the name alone.
+    'name' => preg_replace(['/\d{10}$/', '/^6vall?ey$|^6vally$/i'], ['', 'LAVKOO'], (string) env('APP_NAME', 'LAVKOO')),
 
     /*
     |--------------------------------------------------------------------------

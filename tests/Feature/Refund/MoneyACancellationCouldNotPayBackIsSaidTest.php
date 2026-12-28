@@ -138,7 +138,7 @@ class MoneyACancellationCouldNotPayBackIsSaidTest extends ApiAddressTestCase
             'status' => 1,
             'updated' => 2,
             'skipped' => [],
-            'message' => '2 ' . translate('orders_updated') . '. ' . self::SENTENCE . ': #' . $second,
+            'message' => strtr(translate('updated_:things'), [':things' => countOf(of: 'order', count: 2)]) . '. ' . self::SENTENCE . ': #' . $second,
             CancellationRefundOutcome::OWED_FLAG => true,
         ]);
     }
@@ -149,7 +149,7 @@ class MoneyACancellationCouldNotPayBackIsSaidTest extends ApiAddressTestCase
         $this->moveAsTheAdministrator($orders[0], 'processing')->assertOk();
 
         $this->postJson('/admin/orders/bulk-status', ['ids' => $orders, 'order_status' => 'canceled'])->assertOk()->assertExactJson([
-            'status' => 1, 'updated' => 2, 'skipped' => [], 'message' => '2 ' . translate('orders_updated'),
+            'status' => 1, 'updated' => 2, 'skipped' => [], 'message' => strtr(translate('updated_:things'), [':things' => countOf(of: 'order', count: 2)]),
         ]);
         $this->assertSame(self::OPENING, WalletTables::walletBalance($customer->id), 'both halves of the one debit are back');
     }

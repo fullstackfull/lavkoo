@@ -189,7 +189,7 @@ class IntegrationCenterController extends Controller
     {
         $counts = array_filter($result['stats'] ?? ['total' => $result['count'] ?? 0], 'is_numeric');
 
-        return implode(' · ', array_map(static fn (string $name, int|float|string $count): string => translate('sync_count_' . $name) . ': ' . $count, array_keys($counts), $counts));
+        return sideBySide(array_map(static fn (string $name, int|float|string $count): string => translate('sync_count_' . $name) . ': ' . $count, array_keys($counts), $counts));
     }
 
     private function whyItDidNotRun(string $error): string

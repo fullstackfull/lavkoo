@@ -429,6 +429,7 @@ return [
     'resources/views/admin-views/product/partials/_glance.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/product/partials/_storefront-country.blade.php' => ['STOREFRONT' => ['-' => 5]],
     'resources/views/admin-views/product/partials/file/_thing.blade.php' => ['STOREFRONT' => ['-' => 4]],
+    'resources/views/admin-views/product/partials/list/_paper.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/product/partials/list/_row.blade.php' => ['STOREFRONT' => ['-' => 6]],
     'resources/views/admin-views/product/partials/offcanvas/_filter-offcanvas.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/refund/details.blade.php' => ['STOREFRONT' => ['-' => 4]],
