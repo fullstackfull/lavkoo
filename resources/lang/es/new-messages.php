@@ -702,7 +702,7 @@ return [
 	'select_Category' => 'select Category',
 	'please_update_their_brand_from_the_below_list_before_deleting_this_one' => 'please update their brand from the below list before deleting this one',
 	'size' => 'size',
-	'attribute_updated_successfully' => 'attribute updated successfully',
+	'attribute_updated_successfully' => 'Atributo actualizado correctamente',
 	'attribute' => 'attribute',
 	'update_attribute' => 'update attribute',
 	'attribute_Name' => 'attribute Name',
@@ -15770,4 +15770,6 @@ return [
 	'not_known_yet' => 'Aún no se sabe',
 	'the_new_market' => 'El nuevo mercado',
 	'cart_total' => 'Total del carrito',
+	'values_of_a_name' => 'Valores de :name',
+	'attributes_without_values_yet' => 'Atributos aún sin valores',
 ];

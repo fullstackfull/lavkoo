@@ -699,7 +699,7 @@ return [
 	'select_Category' => 'اختر القسم',
 	'please_update_their_brand_from_the_below_list_before_deleting_this_one' => 'يرجى تغيير علامتها التجارية من القائمة أدناه قبل حذف هذه العلامة',
 	'size' => 'الحجم',
-	'attribute_updated_successfully' => 'تم تحديث السمة بنجاح',
+	'attribute_updated_successfully' => 'حُدّثت الخاصية',
 	'attribute' => 'سمة',
 	'update_attribute' => 'تحديث السمة',
 	'attribute_Name' => 'اسم السمة',
@@ -26292,4 +26292,6 @@ return [
 	'no_end_is_known_yet' => 'لا يُعرف موعد انتهائه بعد',
 	'not_known_yet' => 'غير معروف بعد',
 	'the_new_market' => 'السوق الجديد',
+	'values_of_a_name' => 'قيم :name',
+	'attributes_without_values_yet' => 'خصائص بلا قيم بعد',
 ];

@@ -8456,4 +8456,6 @@ return [
 	'not_known_yet' => 'अभी पता नहीं',
 	'the_new_market' => 'नया बाज़ार',
 	'cart_total' => 'कार्ट का कुल',
+	'values_of_a_name' => ':name के मान',
+	'attributes_without_values_yet' => 'बिना मान वाली विशेषताएँ',
 ];

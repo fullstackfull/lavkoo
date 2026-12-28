@@ -19413,4 +19413,6 @@ return [
 	'no_end_is_known_yet' => 'No end is known yet',
 	'not_known_yet' => 'Not known yet',
 	'the_new_market' => 'The new market',
+	'values_of_a_name' => 'Values of :name',
+	'attributes_without_values_yet' => 'Attributes without values yet',
 ];

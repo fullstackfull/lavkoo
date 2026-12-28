@@ -49,22 +49,18 @@
             </x-k.field>
         @elseif ($height === 2 && !$category)
             <x-k.field :label="translate('main_Category')" for="main-category" required>
-                <div class="select-wrapper">
-                    <select class="form-select" id="main-category" data-k-branches="{{ route('admin.sub-sub-category.getSubCategory') }}" data-required-msg="{{ translate('main_category_is_required') }}" required>
-                        <option value="" disabled {{ ($under ?? null) ? '' : 'selected' }}>{{ translate('Select_Main_Category') }}</option>
-                        @foreach ($parentCategories as $parentCategory)
-                            <option value="{{ $parentCategory['id'] }}" {{ $parentCategory['id'] === ($under['parent_id'] ?? null) ? 'selected' : '' }}>{{ $parentCategory['defaultname'] }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                <select class="form-select" id="main-category" data-k-branches="{{ route('admin.sub-sub-category.getSubCategory') }}" data-required-msg="{{ translate('main_category_is_required') }}" required>
+                    <option value="" disabled {{ ($under ?? null) ? '' : 'selected' }}>{{ translate('Select_Main_Category') }}</option>
+                    @foreach ($parentCategories as $parentCategory)
+                        <option value="{{ $parentCategory['id'] }}" {{ $parentCategory['id'] === ($under['parent_id'] ?? null) ? 'selected' : '' }}>{{ $parentCategory['defaultname'] }}</option>
+                    @endforeach
+                </select>
             </x-k.field>
             <x-k.field :label="translate('the_sub_category_above_it')" for="parent_id" required>
-                <div class="select-wrapper">
-                    <select name="parent_id" id="parent_id" class="form-select" data-required-msg="{{ translate('choose_the_sub_category_it_belongs_to') }}" required>
-                        <option value="" disabled {{ ($under ?? null) ? '' : 'selected' }}>{{ translate('Select_Sub_Category_First') }}</option>
-                        @if ($under ?? null)<option value="{{ $under['id'] }}" selected>{{ $under['defaultname'] }}</option>@endif
-                    </select>
-                </div>
+                <select name="parent_id" id="parent_id" class="form-select" data-required-msg="{{ translate('choose_the_sub_category_it_belongs_to') }}" required>
+                    <option value="" disabled {{ ($under ?? null) ? '' : 'selected' }}>{{ translate('Select_Sub_Category_First') }}</option>
+                    @if ($under ?? null)<option value="{{ $under['id'] }}" selected>{{ $under['defaultname'] }}</option>@endif
+                </select>
             </x-k.field>
         @elseif ($height === 2)
             <input type="hidden" name="parent_id" value="{{ $category['parent_id'] }}">
@@ -126,6 +122,6 @@
     <summary><span>{{ translate('its_own_page_and_the_search_engines') }}</span><small class="k-optional">{{ translate('optional') }}</small><x-k.icon name="chevron-down" :size="18" /></summary>
     <div class="k-tree-fields">
         <div class="k-tree-fields__wide">@include('admin-views.partials._page-banner-field', ['currentBanner' => $category ? app(\App\Services\EntityPageBannerService::class)->ofTheForm('category', (int) $category['id']) : null])</div>
-        @include('admin-views.category.partials._found', ['address' => 'category', 'about' => 'category', 'seo' => $seo])
+        @include('admin-views.category.partials._found', ['address' => 'category', 'about' => 'category', 'seo' => $seo, 'is' => $category])
     </div>
 </details>

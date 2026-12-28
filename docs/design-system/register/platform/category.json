@@ -30,7 +30,7 @@
         "uploads": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "Each main category is an arch at the side and its sub categories hang on twigs that grow out of it, with number, third levels, products and their three actions; the filter asks in plain words."
+        "composed": "The main category stands as an arch at the side and its sub categories grow from it on one unbroken stem, each with its picture, its figures and its ways"
     },
     "resources/views/admin-views/category/sub-sub-category-view.blade.php": {
         "name": "Sub Sub Category",

@@ -100,11 +100,11 @@ final class StaffProductInventory
         ],
         BrandController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'Reads the products of a brand only to refuse deleting a brand that is in use. The answer must count every country\'s products, or a brand a product of another country uses could be deleted.',
+            'reason' => 'Reads the products of a brand to count them: beside its name in the list, and before it is deleted. It names no product. The count must take in every country, or a brand a product of another country uses would look as if nothing stood on it.',
         ],
         CategoryController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,
-            'reason' => 'As the brands: the products of a category are read only to refuse deleting or moving a category that is in use, and that count must include every country.',
+            'reason' => 'As the brands: the products of a category are counted beside its name and before it is deleted or moved, none is named, and that count must include every country.',
         ],
         BusinessSettingsController::class => [
             'class' => self::NOT_NEEDED, 'slice' => null,

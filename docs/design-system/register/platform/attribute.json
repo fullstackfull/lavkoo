@@ -10,7 +10,7 @@
         "fields": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "The name in every language side by side, with the products it is chosen on and its test strips beside it."
+        "composed": "The attribute as a buyer meets it: a bottle in the night light, its name following every key and its values as answers to touch, beside the sheet with the names and the values as paper test strips"
     },
     "resources/views/admin-views/attribute/option-values.blade.php": {
         "name": "Option values",
@@ -25,7 +25,7 @@
         "fields": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "The values stand as test strips in one holder for each market; a new strip is drawn while its value, label and place are typed."
+        "composed": "The values as paper strips standing in a wooden holder for each market, each saying its place, and the new strip beside the form filling while it is written"
     },
     "resources/views/admin-views/attribute/view.blade.php": {
         "name": "Attribute",
@@ -43,6 +43,6 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "One line at the head names a new attribute or changes one in place; below it each attribute stands with its values as paper test strips."
+        "composed": "Attributes with their values as paper test strips behind the name; those without values stand two and two beneath, and the line above names a new one or changes one in place"
     }
 }

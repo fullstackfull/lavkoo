@@ -2634,7 +2634,7 @@ return [
 	"attribute_Setup" => "বৈশিষ্ট্য সেটআপ",
 	"attribute_Variation" => "বৈশিষ্ট্য বৈচিত্র্য",
 	"attribute_list" => "বৈশিষ্ট্য তালিকা",
-	"attribute_updated_successfully" => "অ্যাট্রিবিউট সফলভাবে আপডেট করা হয়েছে",
+	"attribute_updated_successfully" => 'বৈশিষ্ট্য সফলভাবে আপডেট হয়েছে',
 	"attributes" => "গুণাবলী",
 	"audio" => "অডিও",
 	"auth_key" => "auth কী",

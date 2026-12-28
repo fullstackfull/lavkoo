@@ -3789,7 +3789,7 @@ return [
 	"attribute_Setup" => "إعداد السمة",
 	"attribute_Variation" => "تباين السمة",
 	"attribute_list" => "قائمة السمات",
-	"attribute_updated_successfully" => "تم تحديث السمة بنجاح",
+	"attribute_updated_successfully" => 'حُدّثت الخاصية',
 	"attributes" => "سمات",
 	"auction" => "مزاد",
 	"auction_ID" => "معرف المزاد",

@@ -112,7 +112,7 @@ class SubSubCategoryController extends BaseController
 
     public function getExportList(Request $request): BinaryFileResponse
     {
-        $subSubCategories = $this->categoryRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: ['position' => 2], dataLimit: 'all');
+        $subSubCategories = $this->categoryRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: requestString('searchValue') ?: null, filters: ['position' => CategoryTree::THIRD, ...($request->filled('under') ? ['parent_id' => $request->integer('under')] : [])], dataLimit: 'all');
         $active = $subSubCategories->where('home_status', 1)->count();
         $inactive = $subSubCategories->where('home_status', 0)->count();
         return Excel::download(new CategoryListExport([

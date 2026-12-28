@@ -15,13 +15,10 @@
                 <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status" id="brand-status{{ $brand['id'] }}" {{ $brand['status'] == 1 ? 'checked' : '' }}
                        aria-label="{{ translate('seen_in_the_shop') }}: {{ $brand['defaultname'] }}"
                        data-modal-type="input-change-form" data-reload="true" data-modal-form="#brand-status{{ $brand['id'] }}-form"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/brand-status-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/brand-status-off.png') }}"
                        data-on-title="{{ translate('show_the_brand') }}: {{ $brand['defaultname'] }}"
                        data-off-title="{{ translate('hide_the_brand') }}: {{ $brand['defaultname'] }}"
                        data-on-message="<p>{{ translate('if_enabled_this_brand_will_be_available_on_the_website_and_customer_app') }}</p>"
-                       data-off-message="<p>{{ translate('if_disabled_this_brand_will_be_hidden_from_the_website_and_customer_app') }}</p>"
-                       data-on-button-text="{{ translate('turn_on') }}" data-off-button-text="{{ translate('turn_off') }}">
+                       data-off-message="<p>{{ translate('if_disabled_this_brand_will_be_hidden_from_the_website_and_customer_app') }}</p>">
                 <span class="switcher_control"></span>
             </label>
         </form>

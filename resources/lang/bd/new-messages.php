@@ -8604,4 +8604,6 @@ return [
 	'not_known_yet' => 'এখনও জানা নেই',
 	'the_new_market' => 'নতুন বাজার',
 	'cart_total' => 'কার্টের মোট',
+	'values_of_a_name' => ':name এর মানসমূহ',
+	'attributes_without_values_yet' => 'এখনও মান নেই এমন বৈশিষ্ট্য',
 ];

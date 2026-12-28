@@ -699,7 +699,7 @@ return [
     "select_Category" => "select Category",
     "please_update_their_brand_from_the_below_list_before_deleting_this_one" => "please update their brand from the below list before deleting this one",
     "size" => "size",
-    "attribute_updated_successfully" => "attribute updated successfully",
+    "attribute_updated_successfully" => 'Attribute updated successfully',
     "attribute" => "attribute",
     "update_attribute" => "update attribute",
     "attribute_Name" => "attribute Name",

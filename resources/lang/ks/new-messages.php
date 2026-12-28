@@ -15850,4 +15850,6 @@ return [
 	'no_end_is_known_yet' => 'لا يُعرف موعد انتهائه بعد',
 	'not_known_yet' => 'غير معروف بعد',
 	'the_new_market' => 'السوق الجديد',
+	'values_of_a_name' => 'قيم :name',
+	'attributes_without_values_yet' => 'خصائص بلا قيم بعد',
 ];
