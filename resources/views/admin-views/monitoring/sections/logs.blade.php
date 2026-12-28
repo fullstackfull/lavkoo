@@ -54,7 +54,7 @@
     @if ($filters['file_rejected'])<p class="k-mr-warns" data-tone="warn">{{ translate('this_diary_is_not_here_so_the_newest_one_is_read') }}</p>@endif
 
     @if ($entries['state'] === 'ok' && $lines)
-        <article class="k-diary">
+        <article class="k-diary k-pane">
             @foreach ($days as $day => $ofDay)
                 <section>
                     <h2>{{ $day ? dateForItsReaders(date: $day, format: 'l j F') : translate('without_a_date') }}</h2>
