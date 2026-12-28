@@ -27,9 +27,9 @@
 
 // ---- which days, and whose books
 .k-cost-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
-.k-cost-ask__whose { display: inline-flex; align-items: center; gap: 9px; margin: 0; font-size: 14px; color: var(--p-muted); }
+.k-cost-ask__whose { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; margin: 0; font-size: 14px; color: var(--p-muted); }
 .k-cost-ask.is-as-asked > [data-k-cost-send] { display: none; }
-@media (max-width: 599px) { .k-cost-ask { > .k-segments { width: 100%; > a { flex: 1; } } > .k-day { flex: 1 1 calc(50% - 5px); min-width: 0; padding-inline: 12px; svg { display: none; } } .k-cost-ask__whose { flex: 1; > .k-pick { flex: 1; } } } }
+@media (max-width: 599px) { .k-cost-ask { > .k-segments { width: 100%; > a { flex: 1; } } > .k-day { flex: 1 1 auto; gap: 5px; min-width: 0; padding-inline: 11px; font-size: 13.5px; svg { display: none; } } .k-cost-ask__whose { flex: 1; > .k-pick { flex: 1; } } } }
 
 // ---- what the fills say
 .k-cost-fills { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--p-muted); li { display: inline-flex; align-items: center; gap: 7px; } i { width: 18px; height: 12px; border-radius: 4px; } }
