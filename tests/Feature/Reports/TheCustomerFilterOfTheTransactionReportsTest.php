@@ -143,9 +143,10 @@ class TheCustomerFilterOfTheTransactionReportsTest extends TestCase
             'the cash slice of the payment pie chart' => (float) $report
                 ->order_transaction_piechart_query($request, Order::whereIn('payment_method', ['cash', 'cash_on_delivery']))
                 ->sum('init_order_amount'),
-            'the rows the date-grouped chart figures are summed from' => $report
-                ->order_transaction_date_common_query($request, now()->startOfYear(), now()->endOfYear())
-                ->count(),
+            // The shop's page draws its days from its settlements, asked without the words of the search box.
+            'the rows the date-grouped chart figures are summed from' => $report instanceof VendorTransactionReport
+                ? $report->order_transaction_table_data_filter([...$request, 'search' => null])->count()
+                : $report->order_transaction_date_common_query($request, now()->startOfYear(), now()->endOfYear())->count(),
             'the transaction table, a query of order_transactions' => $report->order_transaction_table_data_filter($request)->count(),
         ];
     }

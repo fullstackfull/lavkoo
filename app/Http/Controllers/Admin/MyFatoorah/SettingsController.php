@@ -18,6 +18,7 @@ use App\Services\MyFatoorah\PaymentVerificationService;
 use App\Services\MyFatoorah\ReconciliationService;
 use App\Services\MyFatoorah\RefundMoney;
 use App\Services\MyFatoorah\RefundService;
+use App\Services\MyFatoorah\SaidByMyFatoorah;
 use App\Services\Refund\GatewayRefundLink;
 use App\Services\Payments\GatewayAccountDirectory;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -178,8 +179,8 @@ class SettingsController extends Controller
         $result = $this->tester->test($mode);
 
         $result['ok']
-            ? ToastMagic::success($result['message'])
-            : ToastMagic::error($result['message']);
+            ? ToastMagic::success(SaidByMyFatoorah::of($result['message']))
+            : ToastMagic::error(SaidByMyFatoorah::of($result['message']));
 
         return back();
     }
@@ -191,7 +192,7 @@ class SettingsController extends Controller
 
         $result['ok']
             ? ToastMagic::success(translate('payment_methods_refreshed') . ' (' . count($result['methods']) . ')')
-            : ToastMagic::error((string) ($result['error'] ?? translate('could_not_refresh_payment_methods')));
+            : ToastMagic::error(SaidByMyFatoorah::of($result['error'] ?? null) ?: translate('could_not_refresh_payment_methods'));
 
         return back();
     }
@@ -209,7 +210,7 @@ class SettingsController extends Controller
             $this->settlement->settle($verification['attempt']);
         }
 
-        ToastMagic::success($verification['message']);
+        ToastMagic::success(SaidByMyFatoorah::of($verification['message']));
 
         return back();
     }
@@ -272,7 +273,7 @@ class SettingsController extends Controller
         );
 
         if (!$result['ok']) {
-            ToastMagic::error((string) ($result['error'] ?? translate('the_refund_could_not_be_requested')));
+            ToastMagic::error(SaidByMyFatoorah::of($result['error'] ?? null) ?: translate('the_refund_could_not_be_requested'));
 
             return back();
         }
@@ -354,7 +355,7 @@ class SettingsController extends Controller
 
         $outcome['ran']
             ? ToastMagic::success(translate('the_payment_was_applied'))
-            : ToastMagic::error($outcome['reason']);
+            : ToastMagic::error(SaidByMyFatoorah::of($outcome['reason']));
 
         return back();
     }

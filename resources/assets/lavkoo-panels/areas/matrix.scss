@@ -1,0 +1,19 @@
+// Every kind of a product on one line, where a product is made and where its stock is counted anew.
+.k-matrix { container-type: inline-size; }
+.k-matrix__all { display: grid; grid-template-columns: minmax(0, 1fr) 150px 104px auto; align-items: center; gap: 8px; margin-bottom: 8px; padding: 10px 10px 10px 16px; border-radius: 20px; background: var(--p-fill); > span { font-size: 14px; font-weight: 700; color: var(--p-text); } }
+[dir="rtl"] .k-matrix__all { padding: 10px 16px 10px 10px; }
+.k-matrix .k-table { width: 100%; table-layout: fixed; th, td { padding-inline: 6px; } th { text-align: start; } th:first-child { width: 31%; } th:nth-child(2) { width: 25%; } th:nth-child(4) { width: 17%; } td { vertical-align: middle; } .form-control { min-width: 0; padding-inline: 12px; } .k-unit > input[class] { padding-inline-end: 50px; } }
+.k-matrix__name { display: flex; align-items: center; gap: 9px; width: 100%; padding: 0; border: 0; background: none; color: var(--p-text); font-size: 14.5px; font-weight: 700; line-height: 1.4; text-align: start; cursor: default; overflow-wrap: anywhere; > i { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--k-colour); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-text) 20%, transparent); } > small { display: none; } }
+@container (max-width: 520px) {
+  .k-matrix__all { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); > span, > button { grid-column: 1 / -1; } }
+  .k-matrix .k-table { &, tbody { display: block; } thead { display: none; } tr { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0 10px; padding-block: 4px; border-bottom: 1px solid var(--p-line); } td { display: block; width: auto; height: auto; text-align: start; padding: 0 0 12px; border: 0; &::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--p-muted); } } td:nth-child(3) { grid-column: 1 / -1; order: 1; } tr:last-child { border-bottom: 0; } tr:not(.is-open) td:not(.k-matrix__kind) { display: none; } }
+  .k-matrix .k-table td.k-matrix__kind { grid-column: 1 / -1; padding: 0; &::before { display: none; } }
+  .k-matrix__name { min-height: 48px; cursor: pointer; > small { display: flex; gap: 12px; margin-inline-start: auto; font-size: 13.5px; font-weight: 600; color: var(--p-muted); white-space: nowrap; } &::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 6px 0; border: solid var(--p-muted); border-width: 0 1.8px 1.8px 0; rotate: 45deg; transition: rotate var(--p-base) var(--p-ease); } }
+  .is-open .k-matrix__name::after { rotate: 225deg; }
+}
+.k-matrix small { i { font-style: normal; } b { font-weight: 700; } }
+
+// In the window that counts the stock nothing is folded: counting is what the window is for.
+.k-counting .k-matrix .k-table { > tbody > tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; padding-block: 14px 4px; > td:not(.k-matrix__kind) { display: block; } } .k-matrix__name { min-height: 0; margin-bottom: 8px; font-size: 16px; cursor: default; pointer-events: none; &::after, > small { display: none; } } td:last-child input { height: auto; font-size: 17px; font-weight: 700; } }
+.k-counting .k-matrix__all { margin-top: 10px; }
+.k-counting .sku_combination { max-height: none; overflow: visible; }

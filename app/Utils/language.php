@@ -1,6 +1,7 @@
 <?php
 
 use App\Utils\RequestArea;
+use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
@@ -69,8 +70,8 @@ if (!function_exists('translate')) {
             report($exception);
             $message = ucfirst(str_replace('_', ' ', removeSpecialCharacters(str_replace("\'", "'", $key))));
         }
-        // A name that begins small on purpose (iPhone, cURL) stays as it is written.
-        return $local == 'en' && !preg_match('/^[a-z][A-Z]/', (string) $message) ? ucfirst($message) : $message;
+        // A name that begins small on purpose (iPhone, cURL) stays as it is written, and so does the word that only ever stands between two figures.
+        return $local == 'en' && !preg_match('/^(?:[a-z][A-Z]|of$)/', (string) $message) ? ucfirst($message) : $message;
     }
 }
 
@@ -512,6 +513,11 @@ if (!function_exists('getLanguageCode')) {
 if (!function_exists('getLanguageCode')) {
     function getLanguageCode(string $country_code): string
     {
+        // The Arabic of Kuwait is kept under `ks`, which is the code of no country: without this its dates and refusals are written in English.
+        if (strtolower($country_code) === 'ks') {
+            return 'ar';
+        }
+
         $scripts = [];
         if (Str::contains($country_code, '-')) {
             $countryCodeArr = explode('-', $country_code);
@@ -556,6 +562,14 @@ if (!function_exists('dateForItsReaders')) {
         $written = Carbon::parse($date)->locale($locale)->translatedFormat($format);
 
         return $locale === 'ar' ? str_replace(',', '،', $written) : $written;
+    }
+}
+
+if (!function_exists('waitingTime')) {
+    /** How long somebody still has to wait, as the reader says it: "دقيقتين 5 ثواني". The shop's Arabic is called `sa`, which is Sanskrit to the library that writes the times. */
+    function waitingTime(int|float $seconds): string
+    {
+        return CarbonInterval::seconds($seconds)->cascade()->locale(getLanguageCode(country_code: getDefaultLanguage()))->forHumans();
     }
 }
 
@@ -648,6 +662,7 @@ if (!function_exists('formsOfACountedWord')) {
             'order' => translate('counted_orders'),
             'product' => translate('counted_products'),
             'customer' => translate('counted_customers'),
+            'person' => translate('counted_people'),
             'time' => translate('counted_times'),
             'file' => translate('counted_files'),
             'article' => translate('counted_articles'),

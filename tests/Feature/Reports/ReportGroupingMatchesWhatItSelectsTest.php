@@ -55,7 +55,8 @@ class ReportGroupingMatchesWhatItSelectsTest extends TestCase
         'app/Http/Controllers/Admin/ProductReportController.php' => 1,
         'app/Http/Controllers/Admin/VendorProductSaleReportController.php' => 1,
         'app/Http/Controllers/Admin/TransactionReportController.php' => 1,
-        'app/Http/Controllers/Vendor/TransactionReportController.php' => 2,
+        // The shop's page draws its days from its settlements now and groups nothing by month or year.
+        'app/Http/Controllers/Vendor/TransactionReportController.php' => 0,
     ];
 
     protected function setUp(): void

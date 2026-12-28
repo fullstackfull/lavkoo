@@ -1622,7 +1622,6 @@ function productStockLimitStatus() {
                         .attr("src", response.thumbnail);
                     $(".product-limited-stock-alert .image").attr("width", 50);
                     $(".product-limited-stock-alert .title")
-                        .empty()
                         .text(response.product.name);
                     $(".product-limited-stock-alert .message")
                         .empty()

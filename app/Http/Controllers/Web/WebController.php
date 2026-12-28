@@ -70,7 +70,6 @@ use App\Utils\ProductManager;
 use App\Utils\SMSModule;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
-use Carbon\CarbonInterval;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
@@ -408,34 +407,8 @@ class WebController extends Controller
 
         EloquentCollection::make($products)->loadMissing('brand');
 
-        $sellers = Shop::where(function ($query) use ($request) {
-            $query->orWhere('name', 'like', "%{$request['name']}%");
-        })->whereHas('seller', function ($query) {
-            return $query->where(['status' => 'approved']);
-        })->sellsInCurrentStorefront()->with('products', function ($query) {
-            return $query->active()->where('added_by', 'seller');
-        })->get();
-
-        $product_ids = [];
-        foreach ($sellers as $seller) {
-            if (isset($seller->product) && $seller->product->count() > 0) {
-                $ids = $seller->product->pluck('id');
-                array_push($product_ids, ...$ids);
-            }
-        }
-
-        $companyName = getInHouseShopConfig(key: 'name');
-        if (strpos($request['name'], $companyName) !== false) {
-            $ids = Product::active()->Where('added_by', 'admin')->pluck('id');
-            array_push($product_ids, ...$ids);
-        }
-
-        $seller_products = Product::active()->withCount('reviews')->whereIn('id', $product_ids)
-            ->orderByRaw('LOCATE(?, name), name', [$request['name']])->get();
-
         return response()->json([
-            'result' => view(VIEW_FILE_NAMES['product_search_result'], compact('products', 'seller_products', 'unmatchedTerms'))->render(),
-            'seller_products' => $seller_products->count(),
+            'result' => view(VIEW_FILE_NAMES['product_search_result'], compact('products', 'unmatchedTerms'))->render(),
             'unmatched_terms' => $unmatchedTerms,
         ]);
     }
@@ -1651,8 +1624,8 @@ class WebController extends Controller
 
             return response()->json([
                 'status' => 0,
-                'time_count' => CarbonInterval::seconds($timeCount)->cascade()->forHumans(),
-                'message' => translate('please_try_again_after') . ' ' . CarbonInterval::seconds($timeCount)->cascade()->forHumans()
+                'time_count' => waitingTime(seconds: $timeCount),
+                'message' => translate('please_try_again_after') . ' ' . waitingTime(seconds: $timeCount)
             ]);
         } else {
             $guestEmail = '';

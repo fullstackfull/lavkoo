@@ -9,7 +9,6 @@ use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Utils\Helpers;
 use App\Utils\RequestText;
 use App\Utils\SMSModule;
-use Carbon\CarbonInterval;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -89,7 +88,7 @@ class ForgotPasswordController extends Controller
 
         if (isset($OTPVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($OTPVerificationData->created_at)) {
             $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($OTPVerificationData->created_at);
-            Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+            Toastr::error(translate('please_try_again_after_') . waitingTime(seconds: $time));
             return back();
         } else {
             $token = $this->customerAuthService->getCustomerVerificationToken();
@@ -194,7 +193,7 @@ class ForgotPasswordController extends Controller
 
             if (isset($tokenInfo) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($tokenInfo->updated_at)) {
                 $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($tokenInfo->updated_at);
-                Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                Toastr::error(translate('please_try_again_after_') . waitingTime(seconds: $time));
                 return redirect()->back();
             } else {
                 $firebaseOTPVerification = getWebConfig(name: 'firebase_otp_verification') ?? [];
@@ -297,7 +296,7 @@ class ForgotPasswordController extends Controller
             if (isset($password_reset_token->temp_block_time) && Carbon::parse($password_reset_token->temp_block_time)->diffInSeconds() <= $temp_block_time) {
                 $time = $temp_block_time - Carbon::parse($password_reset_token->temp_block_time)->diffInSeconds();
 
-                Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                Toastr::error(translate('please_try_again_after_') . waitingTime(seconds: $time));
                 return redirect()->back();
             }
 
@@ -312,7 +311,7 @@ class ForgotPasswordController extends Controller
                 if (isset($password_reset->temp_block_time) && Carbon::parse($password_reset->temp_block_time)->diffInSeconds() <= $temp_block_time) {
                     $time = $temp_block_time - Carbon::parse($password_reset->temp_block_time)->diffInSeconds();
 
-                    Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                    Toastr::error(translate('please_try_again_after_') . waitingTime(seconds: $time));
                 } elseif ($password_reset->is_temp_blocked == 1 && Carbon::parse($password_reset->created_at)->diffInSeconds() >= $temp_block_time) {
                     $password_reset->otp_hit_count = 1;
                     $password_reset->is_temp_blocked = 0;
@@ -329,7 +328,7 @@ class ForgotPasswordController extends Controller
 
                     $time = $temp_block_time - Carbon::parse($password_reset->temp_block_time)->diffInSeconds();
 
-                    Toastr::error(translate('Too_many_attempts. please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                    Toastr::error(translate('Too_many_attempts. please_try_again_after_') . waitingTime(seconds: $time));
                 } else {
                     $password_reset->otp_hit_count += 1;
                     $password_reset->save();
@@ -419,7 +418,7 @@ class ForgotPasswordController extends Controller
             if (isset($verificationData->temp_block_time) && Carbon::parse($verificationData->temp_block_time)->DiffInSeconds() <= $tempBlockTime) {
                 $time = $tempBlockTime - Carbon::parse($verificationData->temp_block_time)->DiffInSeconds();
                 $validateBlock = 1;
-                $errorMsg = translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $errorMsg = translate('please_try_again_after_') . waitingTime(seconds: $time);
             } else if ($verificationData['is_temp_blocked'] == 1 && Carbon::parse($verificationData['updated_at'])->DiffInSeconds() >= $tempBlockTime) {
                 $this->phoneOrEmailVerificationRepo->updateOrCreate(params: ['phone_or_email' => $identity], value: [
                     'otp_hit_count' => 0,
@@ -436,7 +435,7 @@ class ForgotPasswordController extends Controller
 
                 $validateBlock = 1;
                 $time = $tempBlockTime - Carbon::parse($verificationData['temp_block_time'])->DiffInSeconds();
-                $errorMsg = translate('Too_many_attempts.') . ' ' . translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $errorMsg = translate('Too_many_attempts.') . ' ' . translate('please_try_again_after_') . waitingTime(seconds: $time);
             }
             $verificationData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity]);
             $this->phoneOrEmailVerificationRepo->updateOrCreate(params: ['phone_or_email' => $identity], value: [
@@ -482,7 +481,7 @@ class ForgotPasswordController extends Controller
         if ($tokenVerifyStatus) {
             if (isset($verificationData->temp_block_time) && \Illuminate\Support\Carbon::parse($verificationData->temp_block_time)->DiffInSeconds() <= $tempBlockTime) {
                 $time = $tempBlockTime - Carbon::parse($verificationData->temp_block_time)->DiffInSeconds();
-                $errorMsg = translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $errorMsg = translate('please_try_again_after_') . waitingTime(seconds: $time);
                 if (request()->ajax()) {
                     return response()->json([
                         'status' => 0,

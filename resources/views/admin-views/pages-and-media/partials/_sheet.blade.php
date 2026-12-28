@@ -2,12 +2,12 @@
 <div class="k-pane k-folio-sheet">
     <div class="k-folio-sheet__band">
         <x-k.drop shape="7/1" :src="$businessPage?->banner_full_url['path'] ?? ''" :canBeRemoved="!$businessPage" for="page-banner">
-            <input type="file" id="page-banner" data-picture="{{ $businessPage ? 'page_banner' : 'new_page_banner' }}" name="banner" class="upload-file__input single_file_input" aria-label="{{ translate('Title_Background_Image') }}"
+            <input type="file" id="page-banner" data-picture="page_banner" name="banner" class="upload-file__input single_file_input" aria-label="{{ translate('Title_Background_Image') }}"
                    data-max-size="{{ getFileUploadMaxSize() }}"
                    accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}" value="">
         </x-k.drop>
         <div class="k-folio-sheet__guide">
-            <x-media-guide :for="$businessPage ? 'page_banner' : 'new_page_banner'" />
+            <x-media-guide for="page_banner" />
             @if($businessPage?->banner_full_url['path'] ?? null)
                 <x-k.button icon="trash" size="sm" class="delete-page-setup-image" :data-id="$businessPage['id']">{{ translate('delete_the_picture') }}</x-k.button>
             @endif

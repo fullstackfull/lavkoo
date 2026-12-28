@@ -45,12 +45,17 @@
     @endif
     <footer class="k-purse__end">
         @if (app(\App\Services\Marketplace\OpenDoors::class)->may('payouts.request'))
-            @if ($whyClosed === null)
-                <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#balance-modal">{{ translate('draw_your_balance') }}</button>
-            @else
-                {{-- An account of several balances is asked balance by balance on the page of the payouts; the window here would only be refused. --}}
-                <a class="k-btn k-btn--{{ collect($account)->contains(static fn (array $held): bool => $held['withdrawable'] > 0) ? 'primary' : 'secondary' }}" href="{{ route('vendor.business-settings.payouts.index') }}">{{ translate('payouts') }}</a>
-            @endif
+            <div class="k-purse__ask">
+                @if ($whyClosed !== null)
+                    <p class="k-note">{{ $whyClosed }}</p>
+                    @php($hasSomething = collect($account)->contains(static fn (array $held): bool => $held['withdrawable'] > 0))
+                    <a class="k-btn k-btn--{{ $hasSomething ? 'primary' : 'secondary' }}" href="{{ route('vendor.business-settings.payouts.index') }}">{{ translate($hasSomething ? 'ask_for_your_money' : 'payouts') }}</a>
+                @elseif ($dashboardData['totalEarning'] <= 0)
+                    <span data-k-tip="{{ translate('due_to_no_balance_this_button_is_disable') }}"><button type="button" class="k-btn k-btn--primary" disabled>{{ translate('draw_your_balance') }}</button></span>
+                @else
+                    <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#balance-modal">{{ translate('draw_your_balance') }}</button>
+                @endif
+            </div>
         @endif
         @unless ($isOneCurrency)
             <details class="k-purse__old">

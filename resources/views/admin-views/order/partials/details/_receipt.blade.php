@@ -28,16 +28,20 @@
     <table class="k-order__sums">
         <tbody>
         <tr><td>{{ translate('item_price') }}</td><td>{{ orderMoney(order: $order, amount: $sums['itemPrice']) }}</td></tr>
-        <tr><td>{{ translate('item_discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['itemDiscount']) }}</bdi></td></tr>
+        @if ($sums['itemDiscount'] > 0)
+            <tr><td>{{ translate('item_discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['itemDiscount']) }}</bdi></td></tr>
+        @endif
         <tr><td>{{ translate('sub_total') }}</td><td>{{ orderMoney(order: $order, amount: $sums['subTotal']) }}</td></tr>
-        <tr>
-            <td>{{ translate('coupon_Discount') }}
-                @if (!in_array($order['coupon_code'], [0, NULL]))
-                    <small>{{ trim(translate('expense_bearer_')) }}: {{ translate(['inhouse' => 'the_platform', 'seller' => 'vendor', 'shared' => 'shared_by_the_platform_and_the_vendor'][$order['coupon_discount_bearer']] ?? $order['coupon_discount_bearer']) }}</small>
-                @endif
-            </td>
-            <td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['couponDiscount']) }}</bdi></td>
-        </tr>
+        @if ($sums['couponDiscount'] > 0 || !in_array($order['coupon_code'], [0, NULL]))
+            <tr>
+                <td>{{ translate('coupon_Discount') }}
+                    @if (!in_array($order['coupon_code'], [0, NULL]))
+                        <small>{{ trim(translate('expense_bearer_')) }}: {{ translate(['inhouse' => 'the_platform', 'seller' => 'vendor', 'shared' => 'shared_by_the_platform_and_the_vendor'][$order['coupon_discount_bearer']] ?? $order['coupon_discount_bearer']) }}</small>
+                    @endif
+                </td>
+                <td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['couponDiscount']) }}</bdi></td>
+            </tr>
+        @endif
         @include('partials.order._who-paid-for-the-discounts')
         @if($sums['referAndEarnDiscount'] > 0)
             <tr><td>{{ translate('referral_discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['referAndEarnDiscount']) }}</bdi></td></tr>

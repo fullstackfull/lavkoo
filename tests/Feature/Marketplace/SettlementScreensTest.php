@@ -183,7 +183,7 @@ class SettlementScreensTest extends TestCase
         $this->post(route('admin.marketplace.settlements.calculate'))->assertRedirect();
 
         $this->assertSame([7 => 112.75, 8 => 30.0], VendorSettlement::query()->orderBy('seller_id')->pluck('net_amount', 'seller_id')->all());
-        $this->assertSame(['2 Settlement(s) calculated and awaiting approval'], $this->toasts());
+        $this->assertSame(["Calculated 2\u{00A0}settlements. Nothing is paid before you approve"], $this->toasts());
         $this->assertSame([], $this->unclaimedEntries());
     }
 
@@ -196,7 +196,7 @@ class SettlementScreensTest extends TestCase
         $this->post(route('admin.marketplace.settlements.calculate'), ['seller_id' => 7])->assertRedirect();
 
         $this->assertSame([7 => 112.75], VendorSettlement::query()->pluck('net_amount', 'seller_id')->all());
-        $this->assertSame(['1 Settlement(s) calculated and awaiting approval'], $this->toasts());
+        $this->assertSame(["Calculated 1\u{00A0}settlement. Nothing is paid before you approve"], $this->toasts());
         $this->assertSame([8], VendorLedgerEntry::query()->whereNull('settlement_id')->pluck('seller_id')->all());
     }
 
@@ -334,7 +334,7 @@ class SettlementScreensTest extends TestCase
             ['7 KWD' => 12.345, '7 SAR' => 100.5, '8 SAR' => 30.0],
             VendorSettlement::query()->get()->mapWithKeys(static fn (VendorSettlement $settlement): array => [$settlement->seller_id . ' ' . $settlement->currency => $settlement->net_amount])->sortKeys()->all(),
         );
-        $this->assertSame(['3 Settlement(s) calculated and awaiting approval'], $this->toasts());
+        $this->assertSame(["Calculated 3\u{00A0}settlements. Nothing is paid before you approve"], $this->toasts());
         $this->assertSame([], $this->unclaimedEntries());
     }
 
@@ -348,7 +348,7 @@ class SettlementScreensTest extends TestCase
         $this->post(route('admin.marketplace.settlements.calculate'), ['seller_id' => 7])->assertRedirect();
 
         $this->assertSame(['KWD' => 12.345, 'SAR' => 100.5], VendorSettlement::query()->orderBy('currency')->pluck('net_amount', 'currency')->all());
-        $this->assertSame(['2 Settlement(s) calculated and awaiting approval'], $this->toasts());
+        $this->assertSame(["Calculated 2\u{00A0}settlements. Nothing is paid before you approve"], $this->toasts());
         $this->assertSame([8], VendorLedgerEntry::query()->whereNull('settlement_id')->pluck('seller_id')->all());
     }
 }

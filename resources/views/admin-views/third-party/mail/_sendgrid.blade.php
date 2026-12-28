@@ -19,7 +19,7 @@
                            data-modal-form="#sendgrid-mail-config-form"
                            data-on-title="{{asked(translate('want_to_Turn_ON_the_sendgrid_mail_config_option'))}}"
                            data-off-title="{{asked(translate('want_to_Turn_OFF_the_sendgrid_mail_config_option'))}}"
-                           data-on-message="<p>{{translate('enabling_mail_configuration_services_will_allow_the_system_to_send_emails').'.'.translate('please_ensure_that_you_have_correctly_configured_the_sendgrid_settings_to_avoid_potential_issues_with_email_delivery')}}</p>"
+                           data-on-message="<p>{{translate('enabling_mail_configuration_services_will_allow_the_system_to_send_emails') . '. ' . translate('please_ensure_that_you_have_correctly_configured_the_sendgrid_settings_to_avoid_potential_issues_with_email_delivery')}}</p>"
                            data-off-message="<p>{{translate('disabling_sendgrid_mail_configuration_services_stops_email_sending')}}</p>">
                     <span class="switcher_control"></span>
                 </label>

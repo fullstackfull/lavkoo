@@ -9,6 +9,7 @@
 
 @section('content')
     <x-k.area name="making" script />
+    <x-k.area name="matrix" script />
     <x-k.area name="shop-goods" script />
     @php
         use App\Services\Catalog\WhyItCameBack;

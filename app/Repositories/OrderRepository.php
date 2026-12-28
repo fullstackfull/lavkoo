@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Enums\PagedList;
 use App\Services\Analytics\Analytics;
 use App\Services\Storefront\StorefrontCurrency;
 use App\Contracts\Repositories\OrderRepositoryInterface;
@@ -347,6 +348,7 @@ class OrderRepository implements OrderRepositoryInterface
             return $query->get();
         }
 
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
         $currentPage = $offset ?? (LengthAwarePaginator::resolveCurrentPage() ?? 1);
         $currentPageItems = (clone $query)->forPage(page: $currentPage, perPage: $dataLimit)->get();
 

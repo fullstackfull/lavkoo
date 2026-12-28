@@ -23,7 +23,7 @@ class ManualWhatsAppMessageService
 
         if (!$integration) {
             throw new RuntimeException(
-                translate('lynomia_chat_is_not_switched_on')
+                'Lynomia Chat is not switched on.'
             );
         }
 

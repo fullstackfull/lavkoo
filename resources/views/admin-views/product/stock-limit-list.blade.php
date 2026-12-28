@@ -11,6 +11,7 @@
     @endphp
 
     <x-k.area name="shelf" script />
+    <x-k.area name="matrix" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('limited_Stocked_Products_List')" :subtitle="translate('the_products_are_shown_in_this_list,_which_quantity_is_below') . ' ' . $stockLimit" />
 
@@ -53,7 +54,7 @@
                         <span class="k-ware">
                             <img class="k-ware__niche" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy">
                             <span class="k-ware__said">
-                                <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</a>
+                                <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product->nameForItsReader() }}">{{ $product->nameForItsReader() }}</a>
                                 <span class="k-table__under"><span class="k-num">{{ productMoney(product: $product, amount: $product['unit_price']) }}</span> <span>{{ translate('orders') }}: <span class="k-num">{{ $product['order_details_count'] }}</span></span></span>
                             </span>
                         </span>
@@ -70,7 +71,7 @@
                                     <input type="hidden" name="product_id" value="{{ $product['id'] }}">
                                     <span class="k-tally__box">
                                         <button type="button" data-k-less aria-label="{{ translate('decrease') }}">−</button>
-                                        <input class="k-num" type="number" name="current_stock" value="{{ $left }}" min="0" step="1" required inputmode="numeric" aria-label="{{ translate('quantity') }}: {{ $product['name'] }}">
+                                        <input class="k-num" type="number" name="current_stock" value="{{ $left }}" min="0" step="1" required inputmode="numeric" aria-label="{{ translate('quantity') }}: {{ $product->nameForItsReader() }}">
                                         <button type="button" data-k-more aria-label="{{ translate('increase') }}">+</button>
                                     </span>
                                     <button type="submit" class="k-btn k-btn--primary k-btn--sm">{{ translate('save') }}</button>
@@ -85,12 +86,12 @@
                                     <input type="hidden" name="id" value="{{ $product['id'] }}">
                                     <label class="switcher" for="product-status{{ $product['id'] }}">
                                         <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status"
-                                               id="product-status{{ $product['id'] }}" aria-label="{{ translate('status') }}: {{ $product['name'] }}"
+                                               id="product-status{{ $product['id'] }}" aria-label="{{ translate('status') }}: {{ $product->nameForItsReader() }}"
                                                {{ $product['status'] == 1 ? 'checked' : '' }}
                                                data-modal-type="input-change-form"
                                                data-modal-form="#product-status{{ $product['id'] }}-form"
-                                               data-on-title="{{ asked(translate('Want_to_Turn_ON').' '.$product['name']) }}"
-                                               data-off-title="{{ asked(translate('Want_to_Turn_OFF').' '.$product['name']) }}"
+                                               data-on-title="{{ asked(translate('Want_to_Turn_ON').' '.$product->nameForItsReader()) }}"
+                                               data-off-title="{{ asked(translate('Want_to_Turn_OFF').' '.$product->nameForItsReader()) }}"
                                                data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                                                data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>"
                                                data-on-button-text="{{ translate('turn_on') }}"

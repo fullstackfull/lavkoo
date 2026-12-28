@@ -12,7 +12,7 @@
         @endif
         <div><dt>{{ translate('product_type') }}</dt><dd>{{ $product->product_type === 'digital' ? translate('digital') : translate('physical') }}</dd></div>
         @if ($product->product_type == 'physical')
-            <div><dt>{{ translate('product_unit') }}</dt><dd>{{ $product['unit'] }}</dd></div>
+            <div><dt>{{ translate('product_unit') }}</dt><dd>{{ translateIfKnown($product['unit']) }}</dd></div>
             <div>
                 <dt>{{ translate('shipping_cost') }}</dt>
                 <dd><span class="k-num">{{ productMoney(product: $product, amount: $product->shipping_cost) }}</span>@if ($product->multiply_qty == 1) <small>{{ translate('multiply_with_quantity') }}</small>@endif</dd>

@@ -41,7 +41,7 @@ class LoginController extends Controller
 
         $vendor = $this->vendorRepo->getFirstWhere(['email' => $request['email']]);
         if (!$vendor) {
-            ToastMagic::error(translate('credentials_doesnt_match') . '!');
+            ToastMagic::error(translate('credentials_doesnt_match'));
             return back()->withInput($request->only('email'));
         }
         $passwordCheck = Hash::check($request['password'], $vendor['password']);
@@ -56,7 +56,7 @@ class LoginController extends Controller
             ToastMagic::info(translate('welcome_to_your_dashboard') . '.');
             return redirect()->route('vendor.dashboard.index');
         } else {
-            ToastMagic::error(translate('credentials_doesnt_match') . '!');
+            ToastMagic::error(translate('credentials_doesnt_match'));
             return back()->withInput($request->only('email'));
         }
     }

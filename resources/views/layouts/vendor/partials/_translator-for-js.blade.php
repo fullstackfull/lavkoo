@@ -42,8 +42,8 @@
 <span id="get-example-text" data-example="{{translate('ex')}}"></span>
 <span id="download-path-not-found-message" data-message="{{translate('file_not_found').'!!!'}}"></span>
 <span id="get-product-stock-message"
-      data-out-of-stock="{{translate('out_of_stock').'.'.translate('please_check_your_inventory_and_update')}}"
-      data-limited-stock="{{ translate('There_is_not_enough_quantity_on_stock').'.'.translate('please_check_your_inventory')}}">
+      data-out-of-stock="{{translate('out_of_stock') . '. ' . translate('please_check_your_inventory_and_update')}}"
+      data-limited-stock="{{ translate('There_is_not_enough_quantity_on_stock') . '. ' . translate('please_check_your_inventory')}}">
 </span>
 
 <span id="get-sweet-alert-messages"

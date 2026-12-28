@@ -166,7 +166,6 @@ body.v2-active .fixed-bottom:has(> .action-btn-wrapper), body.v2-active .action-
 body.v2-active .action-btn-wrapper.fixed { padding: 8px; border-radius: 999px; border: 1px solid var(--p-glass-edge); background: var(--p-glass) !important; -webkit-backdrop-filter: blur(var(--p-blur)); backdrop-filter: blur(var(--p-blur)); box-shadow: var(--p-float); }
 @media (max-width: 767px) { body.v2-active .fixed-bottom:has(> .action-btn-wrapper), body.v2-active .action-btn-wrapper-container.fixed { inset-inline: 12px; bottom: 12px; width: auto; } }
 
-
 @media (max-width: 767px) {
   body.v2-active { --p-touch: 44px; }
   #{$page} { .card-body { padding: 16px; } .card-header { padding: 14px 16px; } .page-link { min-width: 44px; min-height: 44px; } }
@@ -231,19 +230,21 @@ body.v2-active .v2-main .badge-secondary { background-color: var(--p-surface-2);
 body.v2-active .v2-main :is(.bg-FFF9F0, .bg-F0FFF3) { background-color: var(--p-surface-2) !important; }
 body.v2-active .v2-main :is(.bg-FFF9F0, .bg-F0FFF3) h2 { color: var(--p-text) !important; }
 
-// The way to a page: the page itself keeps its whole name, and where there is little room only the place above it is named.
+// The way to a page: the page itself keeps its whole name, and where there is little room only the place above it is named, and on a small desk the page alone: half a word of the place says nothing.
 .app-v2 > .v2-header .v2-crumbs > :not(.v2-crumb-current, .v2-crumb-sep) { flex-shrink: 9999; }
 @media (max-width: 1599px) {
   .app-v2 > .v2-header .v2-crumbs > :is(:has(~ .v2-crumb-sep ~ .v2-crumb-sep), .v2-crumb-sep:has(~ .v2-crumb-sep)) { display: none; }
 }
-
-.k-aside-title { margin: 0 0 8px; font-size: 14px !important; font-weight: 600; }
-.k-sums { margin: 0;
-  > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
-  > div + div { border-top: 1px solid var(--p-line); }
-  dt { font-weight: 500; color: var(--p-muted) !important; }
-  dd { margin: 0; font-weight: 600; }
+@media (max-width: 1399px) {
+  .app-v2 > .v2-header .v2-crumbs > :not(.v2-crumb-current) { display: none; }
+  .app-v2 > .v2-header .v2-crumbs { flex: 1 0 auto; max-width: 190px; }
+  .app-v2 > .v2-header :is(.v2-header-right, .v2-search-btn) { min-width: 0; }
+  .app-v2 > .v2-header .v2-header-right > * { flex-shrink: 0; }
+  .app-v2 > .v2-header .v2-search-btn { flex-shrink: 1; }
+  .app-v2 > .v2-header .v2-search-btn > svg { flex: none; }
 }
+@media (min-width: 992px) and (max-width: 1199px) { .app-v2 > .v2-header .v2-crumbs { flex: 1 1 0; visibility: hidden; } .app-v2 > .v2-header .v2-search-btn { min-width: 44px; overflow: hidden; justify-content: flex-start; .v2-kbd-group { display: none; } > svg { flex: none; } } }
+
 body.v2-active .v2-main code:not([class*="hl"]) { color: var(--p-accent-ink, var(--p-text)); }
 body .mon-status__score { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 4px; small { grid-column: 1 / -1; } }
 body.v2-active .ab-nav { background: var(--p-surface); border-color: var(--p-line); border-radius: var(--p-r);
@@ -293,7 +294,6 @@ body.v2-active .v2-main .ql-toolbar .ql-picker:not(.ql-color-picker, .ql-icon-pi
 }
 body.v2-active .v2-main .card > .card-body.dynamic_dropdown_parent { border-radius: inherit; }
 [data-k-theme="dark"] body.v2-active .v2-main .change-profile-image-icon img { filter: invert(1); }
-body.v2-active #loading #loader { border-top-color: var(--p-primary); &::before { border-top-color: var(--p-champagne, #c9a77e); } &::after { border-top-color: #c7d3c2; } }
 @media (max-width: 767px) { .k-view__toolbar > :not(.k-view__toolbar-grow, .k-view__quick) { flex-wrap: wrap; min-width: 0; } }
 .v2-main .review-details-popup { border-color: var(--p-line-strong); background: var(--p-surface); color: var(--p-text); }
 @media (max-width: 575px) { .v2-main .review-details-popup { inset-inline: auto 0; left: auto; transform: none; } .v2-main .review-hover:not(:hover) .review-details-popup { display: none; transform: none; } }

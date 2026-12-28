@@ -796,6 +796,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/product/add/_digital-ready-product-file.blade.php :: the whole page' => self::ONE_BENCH_OF_THE_SHOP,
         'resources/views/vendor-views/product/update/_digital-ready-product-file.blade.php :: the whole page' => self::ONE_BENCH_OF_THE_SHOP,
         'resources/views/vendor-views/product/partials/_sku-combinations.blade.php :: the whole page' => self::ONE_BENCH_OF_THE_SHOP,
+        'resources/views/layouts/admin/component.blade.php :: form POST http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/status' => 'a switch in a sample table: its form sent to the computer of whoever once built the kit, and now goes nowhere',
         'resources/views/layouts/admin/component.blade.php :: #deleteModal' => 'the window stands on the page of examples as it stood; the script of the blog categories no longer closes one of that name',
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: data-placement' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Enums\PagedList;
 use App\Enums\GlobalConstant;
 use App\Services\Marketplace\InsightsInTheGrant;
 use Illuminate\Support\Facades\Event;
@@ -425,6 +426,7 @@ class AppServiceProvider extends ServiceProvider
 
         Collection::macro('paginate', function ($perPage, $total = null, $page = null, $pageName = 'page') {
             $page = $page ?: LengthAwarePaginator::resolveCurrentPage($pageName);
+            $perPage = PagedList::sizeOrTheShopsDefault(asked: $perPage);
 
             return new LengthAwarePaginator(
                 $this->forPage($page, $perPage),

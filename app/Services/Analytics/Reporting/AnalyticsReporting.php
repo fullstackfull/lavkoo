@@ -117,7 +117,7 @@ class AnalyticsReporting
             return [
                 'state' => 'rollup_stale',
                 'message_key' => 'the_rollup_has_not_run_recently_so_the_most_recent_days_may_be_incomplete',
-                'detail' => $rollupAgeHours . 'h',
+                'detail' => countOf(of: 'hour', count: $rollupAgeHours),
                 'message' => "The rollup last ran {$rollupAgeHours} hours ago, so recent days may be incomplete. Check that the scheduler is running.",
                 'last_event_at' => $lastEvent,
                 'last_rollup_at' => $lastRollup,

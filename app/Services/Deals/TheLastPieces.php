@@ -101,9 +101,10 @@ final class TheLastPieces
     public static function priceOf(StockClearanceProduct $piece, ?StockClearanceSetup $sale): float
     {
         $price = (float) $piece->product?->unit_price;
+        $takenOff = (float) $piece->discount_amount;
         $isShare = $sale?->discount_type === 'flat' || $piece->discount_type === 'percentage';
 
-        return $price - ($isShare ? $price * $piece->discount_amount / 100 : (float) $piece->discount_amount);
+        return $price - ($isShare ? $price * $takenOff / 100 : $takenOff);
     }
 
     private static function isAwake(StockClearanceSetup $sale): bool

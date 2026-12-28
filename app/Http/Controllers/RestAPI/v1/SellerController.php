@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\RestAPI\v1;
 
+use App\Enums\PagedList;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderDetail;
@@ -188,9 +189,10 @@ class SellerController extends Controller
 
         $currentPage = $request['offset'] ?? Paginator::resolveCurrentPage('page');
         $totalSize = $sellers->count();
-        $sellers = $sellers->forPage($currentPage, $request->get('limit', DEFAULT_DATA_LIMIT));
+        $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $request->get('limit', DEFAULT_DATA_LIMIT));
+        $sellers = $sellers->forPage($currentPage, $dataLimit);
 
-        $sellers = new LengthAwarePaginator($sellers, $totalSize, $request->get('limit', DEFAULT_DATA_LIMIT), $currentPage, [
+        $sellers = new LengthAwarePaginator($sellers, $totalSize, $dataLimit, $currentPage, [
             'path' => Paginator::resolveCurrentPath(),
             'appends' => $request->all(),
         ]);

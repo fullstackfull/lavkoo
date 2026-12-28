@@ -1033,10 +1033,6 @@ body *::-webkit-scrollbar-thumb {
     font-size: 10px;
 }
 
-.loader-container {
-    z-index: 9999;
-}
-
 .badge-soft--primary {
     color: var(--bs-primary);
     background-color: rgba(0, 144, 205, 0.1);

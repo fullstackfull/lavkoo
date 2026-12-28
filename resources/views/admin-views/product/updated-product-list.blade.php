@@ -23,7 +23,7 @@
                         <span class="k-ware">
                             <img class="k-ware__niche" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="56" height="68" loading="lazy">
                             <span class="k-ware__said">
-                                <a class="k-table__key" dir="auto" href="{{ route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]) }}">{{ $product['name'] }}</a>
+                                <a class="k-table__key" dir="auto" href="{{ route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]) }}">{{ $product->nameForItsReader() }}</a>
                                 @if ($product->seller?->shop)<span class="k-table__under"><bdi>{{ $product->seller->shop->name }}</bdi></span>@endif
                             </span>
                         </span>

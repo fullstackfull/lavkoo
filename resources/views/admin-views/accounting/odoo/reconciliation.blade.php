@@ -40,8 +40,8 @@
                 <details class="k-build__period">
                     <summary><small>{{ translate('period') }}</small><b>{{ dateForItsReaders($from, 'j M Y') }} – {{ dateForItsReaders($to, 'j M Y') }}</b><x-k.icon name="chevron-down" :size="18" /></summary>
                     <div class="k-fields">
-                        <x-k.field :label="translate('from')" for="from" required><input class="form-control k-pick" type="date" id="from" name="from" required value="{{ $from->toDateString() }}"></x-k.field>
-                        <x-k.field :label="translate('to')" for="to" required><input class="form-control k-pick" type="date" id="to" name="to" required value="{{ $to->toDateString() }}"></x-k.field>
+                        <x-k.field :label="translate('from')" for="from" required><input class="form-control" type="date" id="from" name="from" required value="{{ $from->toDateString() }}"></x-k.field>
+                        <x-k.field :label="translate('to')" for="to" required><input class="form-control" type="date" id="to" name="to" required value="{{ $to->toDateString() }}"></x-k.field>
                     </div>
                 </details>
                 <x-k.field :label="translate('Currency')" for="currency" required><input class="form-control" type="text" dir="ltr" id="currency" name="currency" maxlength="3" required value="{{ $currency }}"></x-k.field>

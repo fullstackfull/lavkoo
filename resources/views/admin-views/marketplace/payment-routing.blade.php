@@ -3,9 +3,10 @@
 @section('title', translate('payment_routing'))
 
 @php
+    use App\Services\Payments\NameOfAGateway;
     use App\Services\Storefront\StorefrontChoice;
 
-    $companyOf = static fn (string $code): string => ucwords(translateIfKnown(str_replace('_', ' ', $code)));
+    $companyOf = static fn (string $code): string => NameOfAGateway::shown(key: $code);
 @endphp
 
 @section('content')

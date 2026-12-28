@@ -3,7 +3,7 @@
 <a class="k-ware k-counting__what" href="{{ route('admin.products.view', ['addedBy' => ($product['added_by']=='seller'?'vendor' : 'in-house'), 'id' => $product['id']]) }}">
     <img class="k-ware__niche" src="{{ getStorageImages(path: $product->thumbnail_full_url, type:'backend-product') }}" alt="" width="66" height="80">
     <span class="k-ware__said">
-        <b dir="auto">{{ $product['name'] }}</b>
+        <b dir="auto">{{ $product->nameForItsReader() }}</b>
         <span>{{ translate('Price') }}: <span class="k-num">{{ productMoney(product: $product, amount: $product['unit_price']) }}</span></span>
     </span>
 </a>

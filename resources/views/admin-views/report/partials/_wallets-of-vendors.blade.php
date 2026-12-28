@@ -1,6 +1,6 @@
 {{-- The wallets of all vendors as they stand today, whatever the period: what they may take out, what waits for the answer, and what they have. --}}
 @php
-    $ways = ['withdrawable_balance' => ['withdrawble_Balance', 1], 'pending_withdraw' => ['pending_Withdraws', 2], 'already_withdrawn' => ['already_Withdrawn', 3]];
+    $ways = ['withdrawable_balance' => ['withdrawble_Balance', 1], 'pending_withdraw' => ['pending_Withdraws', 2], 'already_withdrawn' => ['already_Withdrawn', 4]];
     $inAll = array_sum(array_map(static fn (string $way): float => max(0.0, (float) ($payment_data[$way] ?? 0)), array_keys($ways)));
 @endphp
 <x-k.pane :class="$walletMoney->addsSeveralCurrencies() ? 'k-paid k-paid--wordy' : 'k-paid'" :title="translate('vendor_Wallet_Status')">

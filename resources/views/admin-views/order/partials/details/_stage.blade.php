@@ -118,7 +118,7 @@
                     <li class="k-road__exit" data-after="{{ $exit['after'] }}" style="--k-after:{{ $exit['after'] }}">
                         <i class="k-road__mark" aria-hidden="true"></i>
                         @if ($exit['isAt'])
-                            <strong aria-current="step">{{ $names[$exit['key']] }} @if ($exit['when'])<time datetime="{{ $exit['when'] }}">{{ dateForItsReaders($exit['when'], 'j F g:i A') }}</time>@endif</strong>
+                            <strong aria-current="step">{{ $names[$exit['key']] }} @if ($exit['when'])<time datetime="{{ $exit['when'] }}">{{ dateForItsReaders($exit['when'], 'j M g:i A') }}</time>@endif</strong>
                         @else
                             <button type="button" data-k-status="{{ $exit['key'] }}">{{ $names[$exit['key']] }}</button>
                         @endif

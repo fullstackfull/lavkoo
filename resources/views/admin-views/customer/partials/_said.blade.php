@@ -18,7 +18,7 @@
                     @if ($kind === 'review')
                         <p class="k-said__what">@include('admin-views.reviews.partials._stars', ['rating' => $row['rating']])</p>
                         @if ($row['comment'])<blockquote><bdi>{{ $row['comment'] }}</bdi></blockquote>@endif
-                        @if ($row->product)<p class="k-said__on"><a href="{{ route('admin.products.view', ['addedBy' => $row->product['added_by'] === 'seller' ? 'vendor' : 'in-house', 'id' => $row->product['id']]) }}"><bdi>{{ $row->product['name'] }}</bdi></a></p>@endif
+                        @if ($row->product)<p class="k-said__on"><a href="{{ route('admin.products.view', ['addedBy' => $row->product['added_by'] === 'seller' ? 'vendor' : 'in-house', 'id' => $row->product['id']]) }}"><bdi>{{ $row->product->nameForItsReader() }}</bdi></a></p>@endif
                     @elseif ($kind === 'ticket')
                         <p class="k-said__what">{{ translate('opened_a_ticket') }} @if (filled($row['status']))<x-k.badge :tone="$row['status'] === 'open' ? 'warning' : 'neutral'" :dot="false">{{ translate($row['status'] === 'open' ? 'still_open' : $row['status']) }}</x-k.badge>@endif</p>
                         <blockquote><a href="{{ route('admin.support-ticket.singleTicket', $row['id']) }}"><bdi>{{ $row['subject'] }}</bdi></a></blockquote>
