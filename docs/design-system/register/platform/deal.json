@@ -69,10 +69,10 @@
             "admin.deal.clearance-sale.update-vendor-status",
             "admin.deal.clearance-sale.vendor-delete"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A street of market stalls: every shop has one under a striped awning with its last pieces, its last day and its rating; the awning rolls up when the stall or the whole street is closed on the home page, and the free place at the end takes the next shop in."
     },
     "resources/views/admin-views/deal/day-index.blade.php": {
         "name": "Deal Of The Day",
