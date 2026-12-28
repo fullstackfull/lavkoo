@@ -175,16 +175,6 @@ return [
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
             ],
-            'resources/views/admin-views/monitoring/sections/backups.blade.php' => [
-                'number_format($percent, 1)',
-                'number_format($value / 1024, 1)',
-                'number_format($value / 1048576, 1)',
-                'number_format($value / 1073741824, 2)',
-                'number_format($value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
-                'number_format($value / 60, 1)',
-            ],
             'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
                 'number_format($seconds / 3600, 1)',
                 'number_format($seconds / 60, 1)',
@@ -198,9 +188,6 @@ return [
             'resources/views/admin-views/monitoring/sections/synthetics.blade.php' => [
                 'number_format((float) $value, 1)',
                 'number_format((float) $value, 2, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/timeline.blade.php' => [
-                'number_format((int) $value / 60, 1)',
             ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [

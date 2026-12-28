@@ -1,8 +1,9 @@
-<x-letter :title="translate('Verify_your_email')">
-    <div class="lk-mail-body">
-        <x-letter.opening icon="code">{{ translate('Verify_your_email') }}</x-letter.opening>
-        <div class="lk-mail-code" dir="ltr">{{ $token }}</div>
-        <p>{{ translate('Thanks_&_Regards') }} <br> {{ getWebConfig(name: 'company_name') }}</p>
-    </div>
+{{-- Two rings that are not joined yet: the code joins the address to its account. --}}
+<x-letter :title="translate('Verify_your_email')" :glimpse="translate('letter_code_is_for_you_alone')">
+    <x-letter.opening scene="rings_apart" ground="round">{{ translate('Verify_your_email') }}</x-letter.opening>
+    <x-letter.body>
+        <x-letter.code>{{ $token }}</x-letter.code>
+        <x-letter.note/>
+    </x-letter.body>
     <x-letter.closing/>
 </x-letter>
