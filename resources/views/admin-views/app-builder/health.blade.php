@@ -38,7 +38,6 @@
         <section class="k-looking" aria-labelledby="ab-dressing">
             <div class="k-looking__said">
                 <h2 class="k-title" id="ab-dressing">{{ translate('what_is_dressing_the_home_page') }}</h2>
-                @if ($at)<p class="k-looking__at"><x-k.icon name="clock" :size="16" /> <span dir="ltr" class="k-num">{{ $at->format('Y-m-d H:i') }}</span></p>@endif
 
                 {{-- Time-travel (§61): evaluate the same windows as of another moment. --}}
                 <form method="get" class="k-looking__ask">

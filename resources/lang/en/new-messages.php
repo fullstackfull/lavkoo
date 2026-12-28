@@ -2259,7 +2259,7 @@ return [
 	'everything_here_is_redacted_before_it_is_drawn_a_stack_trace_is_a_reliable_place_to_find_a_token' => 'Everything here is redacted before it is drawn — a stack trace is a reliable place to find a token',
 	'everything_is_stored_in_utc_and_converted_once_for_this_page' => 'Everything is stored in utc and converted once for this page',
 	'everything_matched' => 'Everything matched',
-	'everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything' => 'Everything on this page is an evaluation of the live configuration nothing here changes anything',
+	'everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything' => 'This page only looks. Nothing your customers see is changed here.',
 	'everything_requiring_immediate_attention_is_currently_under_control' => 'Everything requiring immediate attention is currently under control.',
 	'everything_you_your_staff_and_your_api_keys_did_and_everything_the_platform_recorded_about_your_shop' => 'Everything you, your staff and your API keys did — and everything the platform recorded about your shop',
 	'every_5xx_is_traced' => 'Every 5xx is traced',
@@ -16480,4 +16480,5 @@ return [
 	'searching_everywhere_in_the_panel' => 'Searching the whole panel',
 	'the_search_did_not_answer_try_again' => 'The search did not finish. Try again',
 	'how_heavy_it_makes_the_page' => 'Weight on the page',
+	'list_all' => 'List all',
 ];

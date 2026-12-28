@@ -12868,4 +12868,5 @@ return [
 	'searching_everywhere_in_the_panel' => 'نبحث الآن في كل اللوحة',
 	'the_search_did_not_answer_try_again' => 'لم يكتمل البحث، حاول مرة أخرى',
 	'how_heavy_it_makes_the_page' => 'ثقله على الصفحة',
+	'list_all' => 'عرض الكل',
 ];

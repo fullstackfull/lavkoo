@@ -224,7 +224,9 @@
       const matches = Array.from(sec.querySelectorAll('.v2-nav-btn[href], a.v2-nav-item[href], a.v2-nav-child[href]'))
         .map(a => a.getAttribute('href'))
         .filter(Boolean)
-        .some(href => url.startsWith(href.replace(/^https?:\/\/[^/]+/, '')));
+        .map(href => href.replace(/^https?:\/\/[^/]+/, ''))
+        // "Home" repeats places of the other sections, so it answers for its own pages only and not for what lies beneath them.
+        .some(href => id === 'home' ? url === href.split('?')[0] : url.startsWith(href));
       if (matches) best = id;
     });
     return best;
@@ -238,7 +240,9 @@
       const parts = normalizePath(link.getAttribute('href')).split('/');
       let shared = 0;
       while (shared < parts.length && parts[shared] === here[shared]) shared++;
-      if (shared > most) { most = shared; nearest = link; }
+      // The section "home" repeats places of the others, so it speaks only where no other section does.
+      const betterPlace = shared === most && nearest?.closest('[data-section="home"]') && !link.closest('[data-section="home"]');
+      if (shared > most || betterPlace) { most = shared; nearest = link; }
     });
     return nearest;
   }
@@ -246,7 +250,7 @@
   function hydrateActive() {
     let section = pickActiveSectionFromURL();
     if (!section) {
-      const activeItem = $root('.v2-ctx-section .v2-nav-item.v2-is-active, .v2-ctx-section .v2-nav-child.v2-is-on');
+      const activeItem = $root('.v2-ctx-section:not([data-section="home"]) :is(.v2-nav-item.v2-is-active, .v2-nav-child.v2-is-on)');
       if (activeItem) section = activeItem.closest('.v2-ctx-section')?.dataset.section;
     }
     if (!section) {

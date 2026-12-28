@@ -39,7 +39,7 @@ body.v2-active .k-studio__market { min-width: 170px; min-height: 40px; padding-b
 // ---- what stands between the draft and the customers
 .k-going { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 30px 44px; align-items: start; }
 .k-going__title { margin: 0 0 12px; font-size: 22px; font-weight: 700; line-height: 1.4; color: var(--p-text); }
-.k-going__app { display: flex; width: fit-content; align-items: center; gap: 8px; margin-bottom: 14px; padding: 3px 13px; border-radius: 14px; background: var(--p-ok-soft); color: var(--p-ok); font-size: 13px; font-weight: 700; &.is-short { background: var(--p-warn-soft); color: var(--p-warn); } }
+.k-going__app { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 12px 0 16px; padding: 3px 13px; border-radius: 14px; background: var(--p-ok-soft); color: var(--p-ok); font-size: 13px; font-weight: 700; &.is-short { background: var(--p-warn-soft); color: var(--p-warn); } }
 .k-going__list { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; color: var(--p-text-2); > li { position: relative; padding-inline-start: 20px; &::before { content: ""; position: absolute; top: .72em; inset-inline-start: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--p-shelf); } > strong { color: var(--p-text); } } &--stop > li::before { background: var(--p-fall); } }
 .k-going__more { margin: 0 0 18px; > summary { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--p-accent-text); cursor: pointer; } > ul { margin-top: 8px; } }
 .k-going__safe { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--p-muted); > svg { flex: none; margin-top: 4px; } }
@@ -178,7 +178,6 @@ body.v2-active .k-studio__market { min-width: 170px; min-height: 40px; padding-b
 // ---- the home page through the glass
 .k-looking { display: grid; grid-template-columns: minmax(230px, 1fr) 236px minmax(230px, 1fr); gap: 34px 48px; align-items: start; h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--p-text); } }
 .k-looking__said { display: grid; gap: 22px; > h2 { margin: 0; font-size: 22px; line-height: 1.45; text-wrap: balance; } }
-.k-looking__at { display: flex; align-items: center; gap: 8px; margin: -12px 0 0; font-size: 15px; font-weight: 700; color: var(--p-warn); }
 .k-looking__ask { display: grid; gap: 8px; justify-items: start; margin: 0; > label { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--p-text); } > .k-joined { width: 100%; > :is(.k-day, select) { flex: 1; min-width: 0; } > .k-day { min-height: 44px; border-radius: 22px; } > button { flex: none; } } > small { font-size: 13.5px; line-height: 1.7; color: var(--p-muted); } }
 .k-looking__glass { .k-phone__screen { max-height: 480px; } .k-pagephone__drawn { gap: 11px; padding: 34px 13px 16px; > span { position: relative; border-radius: 8px; } > .is-away { opacity: .2; } > .is-campaign { box-shadow: 0 0 0 3px #f7f4ea, 0 0 0 5px #d9a35c; } } }
 .k-looking__found > :is(ul, ol, .k-dressing__none, .k-weights) { margin-bottom: 28px; }

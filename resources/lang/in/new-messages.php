@@ -936,7 +936,7 @@ return [
 	'shown' => 'Shown',
 	'because_' => 'because ',
 	'pick_a_segment_to_see_exactly_which_home_sections_that_shopper_gets_and_why' => 'Choose a group to see which home sections it gets and why.',
-	'everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything' => 'This page only checks what is live. Nothing here changes anything.',
+	'everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything' => 'यह पेज केवल जाँच करता है। ग्राहक जो देखते हैं, उसमें यहाँ कुछ नहीं बदलता।',
 	'this_section_could_not_be_added_the_version_may_be_published' => 'This section could not be added. The version may be published.',
 	'published_versions_cannot_be_edited_duplicate_it_to_a_draft_first' => 'A published version cannot be edited. Duplicate it to a draft first.',
 	'unknown_section_type' => 'Unknown section type',
@@ -5554,4 +5554,5 @@ return [
 	'searching_everywhere_in_the_panel' => 'पूरे पैनल में खोज जारी है',
 	'the_search_did_not_answer_try_again' => 'खोज पूरी नहीं हुई, फिर से कोशिश करें',
 	'how_heavy_it_makes_the_page' => 'पेज पर भार',
+	'list_all' => 'सभी देखें',
 ];
