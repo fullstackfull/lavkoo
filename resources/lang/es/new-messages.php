@@ -18627,4 +18627,12 @@ return [
 	'where_this_comes_from' => 'De dónde sale esto',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'No se pudo leer qué versión funciona, así que no puede compararse.',
 	'the_source_code' => 'El código',
+	'the_account_your_money_is_sent_to' => 'La cuenta a la que llega tu dinero',
+	'is_this_still_your_account' => '¿Sigue siendo esta tu cuenta?',
+	'write_where_your_money_goes' => 'Escribe adónde va tu dinero',
+	'change_the_account' => 'Cambiar la cuenta',
+	'write_the_account' => 'Escribir la cuenta',
+	'after_a_change_your_payouts_rest_a_while_so_that_nobody_else_can_draw_them' => 'Tras un cambio, tus pagos descansan un tiempo para que nadie más pueda retirarlos.',
+	'write_your_name' => 'Escribe tu nombre',
+	'write_your_phone_number' => 'Escribe tu número de teléfono',
 ];

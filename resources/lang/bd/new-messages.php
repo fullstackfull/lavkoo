@@ -11459,4 +11459,12 @@ return [
 	'where_this_comes_from' => 'এটি কোথা থেকে আসে',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'কোন সংস্করণ চলছে পড়া যায়নি, তাই তুলনা করা যায় না।',
 	'the_source_code' => 'কোড',
+	'the_account_your_money_is_sent_to' => 'যে অ্যাকাউন্টে আপনার টাকা যায়',
+	'is_this_still_your_account' => 'এটি কি এখনও আপনার অ্যাকাউন্ট?',
+	'write_where_your_money_goes' => 'আপনার টাকা কোথায় যাবে লিখুন',
+	'change_the_account' => 'অ্যাকাউন্ট বদলান',
+	'write_the_account' => 'অ্যাকাউন্ট লিখুন',
+	'after_a_change_your_payouts_rest_a_while_so_that_nobody_else_can_draw_them' => 'বদলের পর কিছু সময় পেমেন্ট বন্ধ থাকে, যাতে অন্য কেউ তা তুলতে না পারে।',
+	'write_your_name' => 'আপনার নাম লিখুন',
+	'write_your_phone_number' => 'আপনার ফোন নম্বর লিখুন',
 ];

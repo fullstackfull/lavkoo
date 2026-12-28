@@ -19673,4 +19673,12 @@ ____________________________________________________on_search_engines_and_see_th
 	'where_this_comes_from' => 'من أين يأتي هذا',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'تعذرت معرفة الإصدار الذي يعمل، فلا يمكن مقارنته.',
 	'the_source_code' => 'شيفرة المتجر',
+	'the_account_your_money_is_sent_to' => 'الحساب الذي تصل إليه أموالك',
+	'is_this_still_your_account' => 'هل ما زال هذا حسابك؟',
+	'write_where_your_money_goes' => 'اكتب أين تصل أموالك',
+	'change_the_account' => 'تغيير الحساب',
+	'write_the_account' => 'كتابة الحساب',
+	'after_a_change_your_payouts_rest_a_while_so_that_nobody_else_can_draw_them' => 'بعد التغيير تتوقف المدفوعات مدة قصيرة، حتى لا يسحبها غيرك.',
+	'write_your_name' => 'اكتب اسمك',
+	'write_your_phone_number' => 'اكتب رقم هاتفك',
 ];

@@ -414,7 +414,24 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_REQUESTS_SAY_NO_FIGURE_OF_ONE_PAGE = 'the figure beside the chosen state counted the rows of the page that was open and not the requests of that state; the hints are drawn by the panel\'s own data-k-tip';
 
+    private const THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD = 'What the bubble beside the title said stands under the card, the way to change it is a button with words, and the label of the bank and of the branch each name their own field (both were called name).';
+
+    private const MY_CARD_FOLLOWS_WHAT_IS_WRITTEN = 'The picture is laid down in the shared field, which shows it on the card at once; what the bubbles said stands under the fields; the rules of the password are the teeth of its key, which says itself what is missing.';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/profile/update-view.blade.php :: #general-div' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: #viewer' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: .confirm-password-error' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: .image-input' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: .password-error' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: data-image-id' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: data-placement' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/update-view.blade.php :: data-toggle' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
+        'resources/views/vendor-views/profile/index.blade.php :: .edit-btn' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
+        'resources/views/vendor-views/profile/index.blade.php :: data-placement' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
+        'resources/views/vendor-views/profile/index.blade.php :: data-title' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
+        'resources/views/vendor-views/profile/index.blade.php :: data-toggle' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
+        'resources/views/vendor-views/profile/bank-info-update-view.blade.php :: #name' => self::THE_CARD_OF_THE_BANK_SAYS_IT_ALOUD,
         'resources/views/admin-views/monitoring/sections/deployments.blade.php :: when $release[\'status_known\']' => self::A_RING_SAYS_WHAT_IS_KEPT,
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: field range' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: field type' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,

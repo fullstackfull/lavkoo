@@ -22199,4 +22199,12 @@ return [
 	'where_this_comes_from' => 'Where this comes from',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'Which version runs could not be read, so it cannot be compared.',
 	'the_source_code' => 'The code',
+	'the_account_your_money_is_sent_to' => 'The account your money is sent to',
+	'is_this_still_your_account' => 'Is this still your account?',
+	'write_where_your_money_goes' => 'Write where your money goes',
+	'change_the_account' => 'Change the account',
+	'write_the_account' => 'Write the account',
+	'after_a_change_your_payouts_rest_a_while_so_that_nobody_else_can_draw_them' => 'After a change your payouts rest a while, so that nobody else can draw them.',
+	'write_your_name' => 'Write your name',
+	'write_your_phone_number' => 'Write your phone number',
 ];

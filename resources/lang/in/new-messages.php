@@ -11310,4 +11310,12 @@ return [
 	'where_this_comes_from' => 'यह कहाँ से आता है',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'कौन-सा संस्करण चल रहा है पढ़ा नहीं जा सका, इसलिए तुलना नहीं हो सकती।',
 	'the_source_code' => 'कोड',
+	'the_account_your_money_is_sent_to' => 'वह खाता जिसमें आपका पैसा जाता है',
+	'is_this_still_your_account' => 'क्या यह अब भी आपका खाता है?',
+	'write_where_your_money_goes' => 'लिखें आपका पैसा कहाँ जाए',
+	'change_the_account' => 'खाता बदलें',
+	'write_the_account' => 'खाता लिखें',
+	'after_a_change_your_payouts_rest_a_while_so_that_nobody_else_can_draw_them' => 'बदलाव के बाद भुगतान कुछ समय रुकते हैं ताकि कोई और उन्हें न निकाल सके।',
+	'write_your_name' => 'अपना नाम लिखें',
+	'write_your_phone_number' => 'अपना फ़ोन नंबर लिखें',
 ];
