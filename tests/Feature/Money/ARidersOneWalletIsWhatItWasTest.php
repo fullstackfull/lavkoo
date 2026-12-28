@@ -30,6 +30,7 @@ use Tests\TestCase;
  *
  * The seven screens were written once more on 2026-12-28, when the pages of the riders were composed anew: beside the old ones no amount is gone, only the old headings,
  * the empty window of the overview and the numbers of the rows, and the filter asks for the state an order really has, `canceled`.
+ * After a second look the same day two headings read otherwise and a rider without a bank has no dashes for one; no amount, row, answer, file or push moved.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

@@ -8,6 +8,24 @@ class VendorRegistrationSettingService
 {
     use FileManagerTrait;
 
+    /**
+     * The five parts of the page that invites shops, in the order they stand there, and whether a visitor sees each.
+     *
+     * @return array<string, bool>
+     */
+    public function partsOnThePage(): array
+    {
+        $isOn = static fn (string $setting): bool => (int) (((array) getWebConfig(name: $setting))['status'] ?? 0) === 1;
+
+        return [
+            'index' => true,
+            'with-us' => $isOn('vendor_registration_sell_with_us'),
+            'business-process' => $isOn('business_process_main_section'),
+            'download-app' => $isOn('download_vendor_app'),
+            'faq' => (int) getWebConfig(name: 'vendor_registration_faq_status') === 1,
+        ];
+    }
+
     public function getHeaderAndSellWithUsUpdateData(object $request, $image): array
     {
         return [
@@ -41,7 +59,8 @@ class VendorRegistrationSettingService
         return $array;
     }
 
-    protected function getImageDataProcess($request, $image, $requestImageName): array
+    /** Null while there is no picture: the page that invites shops draws an empty frame for anything else. */
+    protected function getImageDataProcess($request, $image, $requestImageName): ?array
     {
         $storage = config('filesystems.disks.default') ?? 'public';
 
@@ -60,7 +79,7 @@ class VendorRegistrationSettingService
         } else {
             $imageName = $request->file($requestImageName) ? $this->upload(dir: 'vendor-registration-setting/', format: 'webp', image: $request->file($requestImageName)) : null;
         }
-        return [
+        return empty($imageName) ? null : [
             'image_name' => $imageName,
             'storage' => $storage
         ];
@@ -93,7 +112,7 @@ class VendorRegistrationSettingService
             $result['status'] = $request['status'] ?? 0;
         }
 
-        if (isset($request['download_google_app']) || isset($request['download_apple_app'])) {
+        if ($request['section_type'] === 'link_section' || isset($request['download_google_app']) || isset($request['download_apple_app'])) {
             $result['download_google_app'] = $request['download_google_app'] ?? '';
             $result['download_google_app_status'] = $request['download_google_app_status'] ?? 0;
             $result['download_apple_app'] = $request['download_apple_app'] ?? '';

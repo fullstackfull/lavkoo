@@ -70,6 +70,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_CLASS_OF_THE_OLD_LOOK = 'a class of the old look that no script of the page reads';
 
+    private const THE_WINDOW_DRAWS_THE_SWITCH_ITSELF = 'the window that asks before a switch is turned draws the switch, so no script reads the address of a picture, and the word on its button is the one it says by itself';
+
     private const THE_PLACE_OF_A_PICTURE = 'components/k/drop.blade.php carries the class the script of the pictures looks for';
 
     private const ONE_FILTER_OF_BOTH_BOOKS = 'partials/offcanvas/_ledger-filter.blade.php is the same form for the wallets and the points, and is told the address it asks';
@@ -182,6 +184,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const A_DRAWING_WITHOUT_ITS_LIBRARY = 'the frame of the bought drawing library: every report draws its own lines now, so no page includes it';
 
     private const NO_SCRIPT_LOOKS_FOR_THIS_TABLE = 'only the script of a part nobody included looked for a table by this name; the list is searched, sorted and exported by its own page';
+
+    private const THE_QUESTION_OF_A_SWITCH_DRAWS_ITSELF = 'the window draws the lamp that goes on or out and says on or off on its button by itself (components/k/turn-question.blade.php), so the page does not name the two words; the title and the message of the question stand where they stood';
 
     private const THE_NAME_THE_CONFIRM_WINDOW_READS = 'the word on the button of the window that asks once more: it now stands in data-on-confirm-text and data-off-confirm-text, the only names custom-modal-plugin.js reads, and before the button said OK whatever the page had written';
 
@@ -315,11 +319,34 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_PAGE_NOT_SHOWN_SAYS_SO = 'a page customers do not see says so in words and has no link to look at it, where a grey eye led to "#"';
 
+    private const THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE = 'vendor-registration-setting/partial/_words.blade.php writes the heading and the lines of every part of the page that invites shops, under the same names; ThePagesOfTheShopKeepWhatWasWrittenTest reads the names on it';
+
+    private const BOTH_STORES_ARE_ONE_LINE = 'Google Play and the App Store are drawn by one line of the page, which puts the name of the house into download_…_app and download_…_app_status';
+
+    private const THE_PAGE_IN_SMALL = 'the five parts are links of the page drawn in small (partial/inline-menu.blade.php) and are all seen, so there is no row of tabs to be pushed';
+
     private const NO_SCRIPT_READ_THESE_COUNTS = 'no script of the panel read these words and counts, and one of them was how many customers the whole platform has, which is nobody\'s business in a shop';
 
     private const THE_EARNINGS_ARE_ONE_DRAWING = 'areas/shop-day.js draws one currency at a time from data-k-earned, which carries the same income and commission, their words and the names of the days in the reader\'s language';
 
+    private const A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY = 'a lorry said of nearly every product that it is a thing one can hold; a digital product is named in words under the buttons and among its kinds';
+
+    private const ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR = 'the page, the bar at its foot and the window over a list draw their kinds and buttons with the same parts (_kinds, _take), which ask this of the product they are given';
+
+    /** The question is asked once for all rows, before the reasons are read in one query: App\Services\Catalog\WhyItCameBack. */
+    private const THE_REASONS_ARE_READ_TOGETHER = 'the reasons of a list are read together by WhyItCameBack, which asks for the table itself';
+
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: data-placement' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when ($product->added_by == \'admin\' && (checkVendorAbility(type: \'inhouse\', status: \'temporary_close\') || checkVendorAbility(type: \'inhouse\', st…' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
+        'resources/themes/default/web-views/products/details.blade.php :: data-placement' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/products/details.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
+        'resources/themes/default/web-views/products/details.blade.php :: when $productDetails[\'product_type\'] == \'digital\' && $productDetails[\'digital_product_file_types\'] && count($productDetails[\'digital_product_fil…' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
+        'resources/themes/default/web-views/products/details.blade.php :: when ($productDetails[\'product_type\'] == \'physical\')' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,
+        'resources/views/vendor-views/product/list.blade.php :: when $product->request_status == 2 && \Illuminate\Support\Facades\Schema::hasTable(\'product_moderation_events\')' => self::THE_REASONS_ARE_READ_TOGETHER,
+        'resources/views/vendor-views/order/list.blade.php :: data-placement' => 'the sentence of a hint beside the title; it stands with the figure it belongs to',
+        'resources/views/vendor-views/order/list.blade.php :: data-title' => 'the same hint',
         'resources/views/vendor-views/dashboard/index.blade.php :: #brand-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
         'resources/views/vendor-views/dashboard/index.blade.php :: #brands-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
         'resources/views/vendor-views/dashboard/index.blade.php :: #business-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
@@ -537,6 +564,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/address/city-form.blade.php :: .key' => 'a class of the old lines of facts, which are a list of terms now',
         'resources/views/admin-views/address/index.blade.php :: .key' => 'a class of the old lines of facts, which are a list of terms now',
         'resources/views/admin-views/storefronts/legal-texts.blade.php :: when $text->status === StorefrontLegalDocument::STATUS_APPROVED' => 'the same question is asked where the hint of the field is given: _legal-version.blade.php warns that editing an approved text voids its approval',
+        'resources/views/admin-views/sales-channels/taxonomy.blade.php :: when $typeChoices === []' => 'it only drew the star of a field that has to be filled; the shared field draws it from the same question (:required) and the field itself still asks it (@required)',
         'resources/views/admin-views/fulfillment/index.blade.php :: .key' => 'a class of the old lines of facts, which are a list of terms now',
         'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #city-results' => self::A_CITY_IS_FOUND_AND_CHOSEN,
         'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #city-search' => self::A_CITY_IS_FOUND_AND_CHOSEN,
@@ -999,6 +1027,53 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'processing\') || ($order[\'order_status\']==\'processed\') || ($order[\'order_status\']==\'out_for_delivery\') || ($order[…' => self::THE_ROAD_OF_THE_ORDER,
         'resources/views/admin-views/order/order-details.blade.php :: when \\App\\Utils\\order_status_history(order: $order, status: $order[\'order_status\'])' => self::THE_ROAD_OF_THE_ORDER,
         'resources/views/admin-views/order/order-details.blade.php :: when in_array($order[\'order_status\'], [\'returned\', \'canceled\'])' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: #address' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #billing-pac-input' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #billing_address' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #billing_latitude' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #billing_longitude' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #latitude' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #location_map_canvas_billing' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #location_map_canvas_shipping' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #longitude' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: #name' => 'two forms had the same id for their first field; each has its own now',
+        'resources/views/vendor-views/order/order-details.blade.php :: #pac-input' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: .js-select2-custom' => self::CHOSEN_FROM_WHAT_IS_SEEN,
+        'resources/views/vendor-views/order/order-details.blade.php :: .product-id' => 'the number of the product is read from data-product-id by order-edit.js; search-product.js, which read it here, is not loaded by this page',
+        'resources/views/vendor-views/order/order-details.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/order/order-details.blade.php :: opens #billingAddressUpdateModal' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: opens #shippingAddressUpdateModal' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\'] !== \'delivered\'' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\'] == \'delivered\' || $order[\'order_status\'] == \'confirmed\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\'] == \'failed\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\'] == \'pending\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\'] == \'processing\' || $order[\'order_status\'] == \'out_for_delivery\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\']!=\'returned\' && $order[\'order_status\']!=\'failed\' && $order[\'order_status\']!=\'canceled\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\']==\'confirmed\' && \\App\\Utils\\order_status_history(order: $order, status: \'confirmed\')' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\']==\'delivered\' || $order[\'order_status\']==\'confirmed\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\']==\'failed\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\']==\'pending\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when $order[\'order_status\']==\'processing\' || $order[\'order_status\']==\'out_for_delivery\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'confirmed\') && $digitalProductProcessComplete && \\App\\Utils\\order_status_history(order: $order, status: \'confirme…' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'confirmed\') || ($order[\'order_status\']==\'processing\') || ($order[\'order_status\']==\'processed\') || ($order[\'order_…' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'delivered\') && \\App\\Utils\\order_status_history(order: $order, status: \'delivered\')' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'out_for_delivery\') || ($order[\'order_status\']==\'delivered\') && \\App\\Utils\\order_status_history(order: $order, sta…' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'processing\') || ($order[\'order_status\']==\'processed\') || ($order[\'order_status\']==\'out_for_delivery\') || ($order[…' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when \\App\\Utils\\order_status_history(order: $order, status: $order[\'order_status\'])' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when in_array($order[\'order_status\'], [\'returned\', \'canceled\'])' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/vendor-views/order/order-details.blade.php :: when isset($order[\'transaction_ref\']) && $order->payment_method != \'cash_on_delivery\' && $order->payment_method != \'pay_by_wallet\' && !isset($or…' => 'the reference of the payment stood on the page twice; it stands once, on the receipt',
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: .alert--message' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: .close-alert-message' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: .current-stock-qty' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: .default-quantity-system' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: .input-number' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: .pos-alert-message' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: .product-stock-message' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: .stock-status-in-quick-view' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: data-toggle' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/order/partials/_quick-view.blade.php :: when $product->product_type === \'physical\'' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/vendor-views/order/order-details.blade.php :: when isset($productDetails->digital_product_type) && $productDetails->digital_product_type == \'ready_after_sell\'' => 'the same question was asked in two spellings; the window of the file and its button ask it in one',
         'resources/views/admin-views/order/partials/_quick-view.blade.php :: .alert--message' => self::A_HOOK_OF_THE_TILL,
         'resources/views/admin-views/order/partials/_quick-view.blade.php :: .close-alert-message' => self::A_HOOK_OF_THE_TILL,
         'resources/views/admin-views/order/partials/_quick-view.blade.php :: .default-quantity-system' => self::A_HOOK_OF_THE_TILL,
@@ -1167,6 +1242,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/employee/edit.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
         'resources/views/admin-views/employee/edit.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
         'resources/views/admin-views/employee/edit.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/delivery-man/list.blade.php :: data-off-button-text' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/delivery-man/list.blade.php :: data-on-button-text' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
@@ -1659,6 +1736,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/brand/list.blade.php :: opens #{{ $lang }}offcanvas-form' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
         'resources/views/admin-views/brand/list.blade.php :: route admin.banner.update' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
         'resources/views/admin-views/brand/list.blade.php :: when !$currentBanner->published' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
+        'resources/views/admin-views/brand/list.blade.php :: data-off-button-text' => self::THE_QUESTION_OF_A_SWITCH_DRAWS_ITSELF,
+        'resources/views/admin-views/brand/list.blade.php :: data-on-button-text' => self::THE_QUESTION_OF_A_SWITCH_DRAWS_ITSELF,
+        'resources/views/admin-views/category/view.blade.php :: data-off-button-text' => self::THE_QUESTION_OF_A_SWITCH_DRAWS_ITSELF,
+        'resources/views/admin-views/category/view.blade.php :: data-on-button-text' => self::THE_QUESTION_OF_A_SWITCH_DRAWS_ITSELF,
         'resources/views/layouts/admin/component.blade.php :: data-product-count' => 'a page of samples: nothing there was ever counted, and the script that read the count from the list of the brands is gone',
         'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: opens #collapseFirebaseConfig_07' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
         'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: opens #collapseFirebaseConfig_08' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
@@ -1731,6 +1812,70 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pages-and-media/social-media/index.blade.php :: opens #offcanvasSocialMediaEdit-{{ $socialMediaLink[\'id\'] }}' => self::A_MARK_OPENS_ITS_OWN_FORM,
         'resources/views/admin-views/pages-and-media/list.blade.php :: when $businessPage[\'status\'] != 1' => self::A_PAGE_NOT_SHOWN_SAYS_SO,
         'resources/views/admin-views/pages-and-media/update.blade.php :: data-id' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: opens #collapseVendorRegBusinessProcess_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: opens #collapseVendorRegDownloadApp_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #collapseVendorRegFaq_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #collapseVendorRegFaq_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: opens #collapseVendorRegHeader_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #collapseVendorRegWithUs_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #collapseVendorRegWithUs_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_apple_app' => self::BOTH_STORES_ARE_ONE_LINE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_apple_app_status' => self::BOTH_STORES_ARE_ONE_LINE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_google_app' => self::BOTH_STORES_ARE_ONE_LINE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_google_app_status' => self::BOTH_STORES_ARE_ONE_LINE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: field section_{{$index}}_description' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: field section_{{$index}}_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: field sub_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: field title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field sub_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: field sub_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: field title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: field sub_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: #answer-field' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: #question-filed' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: #ranking-field' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: .edit' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: data-id' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: form GET ' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #deleteModal{{$help[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #offcanvasFaqEdit{{$help[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: #update-form-submit' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: data-id' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #deleteModal{{$reason[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #offcanvasReasonEdit-{{ $reason[\'id\'] }}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .js-daterangepicker-with-range' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-id' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-type' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-off-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-on-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-url-prefix' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: field publish_date' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_sub_title' => 'BlogController reads the same setting and hands it to the page',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_title' => 'BlogController reads the same setting and hands it to the page',
     ];
 
     /**
@@ -1766,9 +1911,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/report/admin-earning.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
         'resources/themes/default/auction/web-views/_search-page.blade.php' => ['.icon'],
     ];
-
-    // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
-    private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
 
     private const ROUTES_CHANGED_ON_PURPOSE = [
         'GET api/platform-admin/v1/alerts | platform_admin.alerts.view | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
@@ -1838,6 +1980,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'PUT admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
         'PUT admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
     ];
+
+    // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
+    private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
 
     public function test_no_page_loses_a_control(): void
     {

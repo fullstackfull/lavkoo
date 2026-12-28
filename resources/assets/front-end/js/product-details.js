@@ -76,6 +76,8 @@ function handleIntersect(entries) {
         if (entry.isIntersecting) {
             $('.product-details-sticky').removeClass('active');
             $('.floating-btn-grp').removeClass('has-product-details-sticky');
+            $('.product-details-sticky-top').stop(true, true).hide();
+            $('.product-details-sticky-collapse-btn').removeClass('rotate-180').attr('aria-expanded', false);
             $('body').css('padding-bottom', "0px");
         } else {
             $('.product-details-sticky').addClass('active');
@@ -119,15 +121,18 @@ function loadReviewOnDetailsPage() {
             product_id: $("#products-details-page-data").data("id"),
             offset: loadReviewCount,
         },
+        beforeSend: () => window.lk && window.lk.waits(document.querySelector(".view_more_button")),
+        complete: () => window.lk && window.lk.waits(document.querySelector(".view_more_button"), false),
         success: function (data) {
+            const alreadyThere = $(".show-instant-image").length;
             $("#product-review-list").append(data.productReview);
-            if (data.checkReviews == 0) {
+            if (data.checkReviews == 0 || $("#product-review-list .lk-voice").length >= Number($(".view_more_button").data("all") || Infinity)) {
                 $(".view_more_button").removeClass("d-none").addClass("d-none");
             } else {
                 $(".view_more_button").addClass("d-none").removeClass("d-none");
             }
 
-            $(".show-instant-image").on("click", function () {
+            $(".show-instant-image").off("click.more").slice(alreadyThere).on("click.more", function () {
                 let link = $(this).data("link");
                 showInstantImage(link);
             });
@@ -167,28 +172,20 @@ function renderFocusPreviewImageByColor() {
 }
 renderFocusPreviewImageByColor();
 document.addEventListener("DOMContentLoaded", function () {
-    function activateTab(tabId) {
-        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active', 'show'));
-
-        const navLink = document.querySelector(`.nav-link[href="${tabId}"]`);
-        if (navLink) {
-            navLink.classList.add('active');
-        }
-        const tabPane = document.querySelector(tabId);
-        if (tabPane) {
-            tabPane.classList.add('active', 'show');
-        }
+    /* Every way to what is written about the product opens the page of it that is meant, and goes there. */
+    function openWords(tabId) {
+        const link = document.querySelector(`.tab_link[href="${tabId}"]`);
+        if (!link) return;
+        $(link).tab("show");
+        link.closest(".nav").scrollIntoView({ behavior: window.lk && window.lk.still() ? "auto" : "smooth", block: "start" });
     }
-    document.querySelectorAll('a[href="#reviews"]').forEach(link => {
-        link.addEventListener('click', function (e) {
+    document.querySelectorAll('a[href="#reviews"]:not(.tab_link), a[href="#overview"]:not(.tab_link)').forEach(link => {
+        link.addEventListener("click", function (e) {
             e.preventDefault();
-            activateTab('#reviews');
-            document.querySelector('#reviews').scrollIntoView({ behavior: 'smooth' });
+            openWords(link.getAttribute("href"));
         });
     });
-
-    if (window.location.hash === '#reviews') {
-        activateTab('#reviews');
+    if (window.location.hash === "#reviews") {
+        openWords("#reviews");
     }
 });

@@ -8,8 +8,6 @@ $('input[name=deliveryman_charge]').mousewheel(function(event) {
     event.preventDefault();
 });
 $(document).ready(function () {
-    $('#dataTable').DataTable();
-
     let delivery_type = $("#delivery-type").data('type');
     if (delivery_type === 'self_delivery') {
         $('.choose_delivery_man').show();
@@ -505,9 +503,11 @@ async function locationShowingMap() {
 /*End Show location on map*/
 
 async function mapCallBackFunction() {
-    shippingAddressMap();
-    billingAddressMap();
-    locationShowingMap();
+    // A window that is not on the page has no map: an order that was delivered keeps its address.
+    const isHere = (canvas) => document.getElementById(canvas) !== null;
+    if (isHere("location_map_canvas_shipping")) shippingAddressMap();
+    if (isHere("location_map_canvas_billing")) billingAddressMap();
+    if (isHere("location_map_canvas")) locationShowingMap();
 }
 
 

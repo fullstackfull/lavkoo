@@ -2634,7 +2634,7 @@ return [
 	"attribute_Setup" => "विशेषता सेटअप",
 	"attribute_Variation" => "विशेषता भिन्नता",
 	"attribute_list" => "विशेषता सूची",
-	"attribute_updated_successfully" => "विशेषता सफलतापूर्वक अद्यतन की गई",
+	"attribute_updated_successfully" => 'विशेषता सफलतापूर्वक अपडेट हुई',
 	"attributes" => "विशेषताएँ",
 	"audio" => "ऑडियो",
 	"auth_key" => "प्रामाणिक कुंजी",

@@ -523,7 +523,6 @@ class SellerCustomerLookupsStayWithTheShopTest extends TestCase
         'app/Http/Controllers/Vendor/ChattingController.php::getMessageByUser' => [1, self::ASKS_THE_RULE],
         'app/Http/Controllers/Vendor/Coupon/CouponController.php::customersOfTheForm' => [1, 'whom the coupon names already, under a masked name'],
         'app/Http/Controllers/Vendor/CustomerController.php::add' => [1, 'the customer this request has just added'],
-        'app/Http/Controllers/Vendor/DashboardController.php::index' => [1, 'a count, and no customer'],
         'app/Http/Controllers/Vendor/Order/OrderController.php::orderReturnAmountToCustomer' => [1, self::OF_THE_SHOPS_OWN_ORDER],
         'app/Http/Controllers/Vendor/Order/OrderController.php::updateStatus' => [2, self::OF_THE_SHOPS_OWN_ORDER],
         'app/Http/Controllers/Vendor/RefundController.php::updateStatus' => [1, "whoever this shop's own refund is paid to"],

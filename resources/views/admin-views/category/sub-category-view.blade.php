@@ -59,7 +59,7 @@
                                 <div class="k-twig__ways">
                                     <a class="k-round k-round--small" href="{{ route('admin.sub-sub-category.view', ['under' => $category['id']]) }}#new" aria-label="{{ translate('add_a_third_level') }}: {{ $category['defaultname'] }}" data-k-tip="{{ translate('add_a_third_level') }}"><x-k.icon name="plus" :size="16" /></a>
                                     <a class="k-round k-round--small" href="{{ route('admin.category.update', ['id' => $category['id']]) }}" data-k-edit aria-label="{{ translate('Edit') }}: {{ $category['defaultname'] }}" data-k-tip="{{ translate('Edit') }}"><x-k.icon name="edit" :size="16" /></a>
-                                    @include('admin-views.category.partials._leave', ['products' => $category['sub_category_product_count'], 'thirds' => $category['childes_count'], 'picture' => category_icon_url($category), 'above' => $above['defaultname'] ?? ''])
+                                    @include('admin-views.category.partials._leave', ['products' => $category['sub_category_product_count'], 'thirds' => $category['childes_count'], 'picture' => category_icon_url($category), 'above' => $above])
                                 </div>
                             </li>
                         @endforeach

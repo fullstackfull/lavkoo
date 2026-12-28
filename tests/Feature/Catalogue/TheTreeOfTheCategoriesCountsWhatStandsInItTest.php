@@ -3,12 +3,16 @@
 namespace Tests\Feature\Catalogue;
 
 use App\Contracts\Repositories\CategoryRepositoryInterface;
+use App\Exports\CategoryListExport;
 use App\Http\Controllers\Admin\Product\BrandController;
+use App\Http\Controllers\Admin\Product\SubSubCategoryController;
 use App\Services\BrandService;
 use App\Services\Catalogue\CategoryTree;
 use App\Services\CategoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Tests\Support\BuildsProductCatalog;
 use Tests\TestCase;
 
@@ -97,5 +101,33 @@ class TheTreeOfTheCategoriesCountsWhatStandsInItTest extends TestCase
         $moved = DB::table('products')->where('id', $product)->first();
         $this->assertSame([$staying, 7, 8], [(int) $moved->brand_id, (int) $moved->sub_category_id, (int) $moved->sub_sub_category_id]);
         $this->assertFalse(DB::table('brands')->where('id', $leaving)->exists());
+    }
+
+    /** The list of the third level can be narrowed to one sub category; its export held all of them all the same. */
+    public function test_the_export_of_the_third_level_holds_what_the_list_was_narrowed_to(): void
+    {
+        $skin = $this->category(name: 'skin', under: 0, height: CategoryTree::MAIN);
+        $serum = $this->category(name: 'serum', under: $skin, height: CategoryTree::SUB);
+        $cream = $this->category(name: 'cream', under: $skin, height: CategoryTree::SUB);
+        $day = $this->category(name: 'day', under: $serum, height: CategoryTree::THIRD);
+        $rich = $this->category(name: 'rich', under: $cream, height: CategoryTree::THIRD);
+
+        $this->assertSame([$day], $this->exported(asked: ['under' => $serum]));
+        $this->assertSame([$rich, $day], $this->exported(asked: []));
+    }
+
+    /** @return list<int> the ids of the categories in the file, in its order */
+    private function exported(array $asked): array
+    {
+        $kept = null;
+        Excel::shouldReceive('download')->once()->andReturnUsing(function (CategoryListExport $export) use (&$kept): BinaryFileResponse {
+            $kept = $export->view()->getData()['data']['categories'];
+            return new BinaryFileResponse(__FILE__);
+        });
+        $request = new Request($asked);
+        $this->app->instance('request', $request);
+        app(SubSubCategoryController::class)->getExportList($request);
+
+        return $kept->pluck('id')->all();
     }
 }

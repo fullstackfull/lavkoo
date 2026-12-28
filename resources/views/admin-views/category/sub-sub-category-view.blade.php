@@ -8,7 +8,7 @@
     <div class="content container-fluid k-garden">
         <x-k.page-header :title="translate('sub_Sub_Categories')">
             <x-slot:actions>
-                <a class="k-btn k-btn--secondary" href="{{ route('admin.sub-sub-category.export', ['searchValue' => request('searchValue')]) }}"><x-k.icon name="download" /> {{ translate('export') }}</a>
+                <a class="k-btn k-btn--secondary" href="{{ route('admin.sub-sub-category.export', array_filter(['searchValue' => requestString('searchValue'), 'under' => $under['id'] ?? null])) }}"><x-k.icon name="download" /> {{ translate('export') }}</a>
                 <x-k.button variant="primary" icon="plus" data-k-make>{{ translate('Add_Sub_Sub_Category') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
@@ -48,7 +48,7 @@
                                             </div>
                                             <div class="k-twig__ways">
                                                 <a class="k-round k-round--small" href="{{ route('admin.category.update', ['id' => $category['id']]) }}" data-k-edit aria-label="{{ translate('Edit') }}: {{ $category['defaultname'] }}" data-k-tip="{{ translate('Edit') }}"><x-k.icon name="edit" :size="16" /></a>
-                                                @include('admin-views.category.partials._leave', ['products' => $category['sub_sub_category_product_count'], 'picture' => category_icon_url($category), 'above' => $sub['defaultname'] ?? ''])
+                                                @include('admin-views.category.partials._leave', ['products' => $category['sub_sub_category_product_count'], 'picture' => category_icon_url($category), 'above' => $sub])
                                             </div>
                                         </li>
                                     @endforeach

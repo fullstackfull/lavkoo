@@ -1,10 +1,10 @@
 {{-- The product and what goes with it, one total and one button. Each is put in the basket by the request its own page sends, one after the other. --}}
 <section class="lk-pair" aria-labelledby="lk-pair-title" data-lk-pair>
-    <h3 class="lk-pair__title" id="lk-pair-title">{{ translate('frequently_bought_together') }}</h3>
+    <h2 class="lk-said-over" id="lk-pair-title">{{ translate('frequently_bought_together') }}</h2>
 
     <ul class="lk-pair__pictures" aria-hidden="true">
         @foreach ($pair as $item)
-            <li><img src="{{ getStorageImages(path: $item['product']->thumbnail_full_url, type: 'product') }}" alt="" loading="lazy" width="96" height="96"></li>
+            <li><span class="lk-arch"><img src="{{ getStorageImages(path: $item['product']->thumbnail_full_url, type: 'product') }}" alt="" loading="lazy" width="180" height="225"></span></li>
         @endforeach
     </ul>
 
@@ -19,9 +19,9 @@
                 @endif
                 <div class="lk-pair__words">
                     @if ($loop->first)
-                        <b class="lk-pair__name">{{ $item['product']->name }}</b>
+                        <b class="lk-pair__name" dir="auto">{{ $item['product']->name }}</b>
                     @else
-                        <label class="lk-pair__name" for="{{ $__id }}">{{ $item['product']->name }}</label>
+                        <label class="lk-pair__name" dir="auto" for="{{ $__id }}">{{ $item['product']->name }}</label>
                     @endif
                     @if ($item['shades'] !== [] || $item['options'] !== [])
                         <div class="lk-pair__choices">
@@ -50,7 +50,7 @@
 
     <footer class="lk-pair__foot">
         <span class="lk-pair__total" aria-live="polite">{{ translate('total') }} <b data-lk-pair-total></b></span>
-        <button type="button" class="btn btn--primary" data-lk-pair-add>{{ translate('add_them_to_the_cart') }}</button>
+        <button type="button" class="lk-btn is-main" data-lk-pair-add><x-lk.icon name="cart" />{{ translate('add_them_to_the_cart') }}</button>
     </footer>
     <p class="lk-pair__said" role="status" data-lk-pair-said data-failed="{{ translate('this_was_not_added') }}" data-retry="{{ translate('the_connection_was_lost_please_try_again') }}"></p>
 </section>

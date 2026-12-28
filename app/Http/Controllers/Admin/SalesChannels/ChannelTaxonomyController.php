@@ -15,6 +15,8 @@ use App\Services\Storefront\StorefrontResolver;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -58,12 +60,14 @@ class ChannelTaxonomyController extends Controller
         $kind = $request->string('kind')->toString();
 
         $typeLists = $this->typeLists();
+        $rows = $this->mappings->recorded(
+            channel: in_array($channel, $this->channelValues(), true) ? $channel : null,
+            kind: in_array($kind, ChannelTaxonomyMap::KINDS, true) ? $kind : null,
+        );
 
         return view('admin-views.sales-channels.taxonomy', [
-            'rows' => $this->mappings->recorded(
-                channel: in_array($channel, $this->channelValues(), true) ? $channel : null,
-                kind: in_array($kind, ChannelTaxonomyMap::KINDS, true) ? $kind : null,
-            ),
+            'rows' => $rows,
+            'ourNames' => $this->ourNames(rows: $rows),
             'filters' => ['channel' => $channel, 'kind' => $kind],
             'channels' => SalesChannel::connectable(),
             'kinds' => ChannelTaxonomyMap::KINDS,
@@ -150,6 +154,22 @@ class ChannelTaxonomyController extends Controller
         ToastMagic::success(translate('channel_taxonomy_mapping_forgotten'));
 
         return redirect()->route('admin.sales-channels.taxonomy.index');
+    }
+
+    /**
+     * What our side of each recorded thread is called: a brand's name for a brand, a category's for a product type.
+     *
+     * @param Collection<int, object{kind: string, local_id: string}> $rows
+     * @return array<string, array<int|string, string>>
+     */
+    private function ourNames(Collection $rows): array
+    {
+        $idsOf = static fn (string $kind): Collection => $rows->where('kind', $kind)->pluck('local_id')->unique()->values();
+
+        return [
+            ChannelTaxonomyMap::BRAND => DB::table('brands')->whereIn('id', $idsOf(ChannelTaxonomyMap::BRAND))->pluck('name', 'id')->all(),
+            ChannelTaxonomyMap::PRODUCT_TYPE => DB::table('categories')->whereIn('id', $idsOf(ChannelTaxonomyMap::PRODUCT_TYPE))->pluck('name', 'id')->all(),
+        ];
     }
 
     /**

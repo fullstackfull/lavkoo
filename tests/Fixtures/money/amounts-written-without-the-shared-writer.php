@@ -41,7 +41,6 @@ return [
         'written by the class or the closure that fills it' => [
             'resources/themes/default/web-views/products/_product-details-sticky.blade.php' => [
                 '$initialProductConfig[\'price\']',
-                '$initialProductConfig[\'price\']',
             ],
             'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
                 '$__price',
@@ -64,10 +63,6 @@ return [
             'resources/views/file-exports/customer-transactions.blade.php' => [
                 'translate(\'total_Credit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'credit\']',
                 'translate(\'total_Debit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'debit\']',
-            ],
-            'resources/views/vendor-views/partials/_dashboard-wallet-status.blade.php' => [
-                '$row[\'amount\']',
-                '$row[\'amount\']',
             ],
         ],
         'loyalty points' => [

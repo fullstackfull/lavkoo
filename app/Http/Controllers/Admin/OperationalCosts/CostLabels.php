@@ -8,6 +8,7 @@ use App\Services\OperationalCosts\Profit\ConversionGaps;
 use App\Services\OperationalCosts\Reports\CostFalls;
 use App\Services\OperationalCosts\Reports\ProfitFilters;
 use App\Services\OperationalCosts\Reports\ProfitLine;
+use App\Services\OperationalCosts\Returns\ReturnDecisionService;
 use Illuminate\Support\Facades\Session;
 
 /**
@@ -169,32 +170,44 @@ final class CostLabels
         if ($incompleteSales === 0 && $missingCosts === 0 && !$hasGaps) {
             return (string) translate('complete');
         }
-        if ($pendingCosts !== null) {
-            $gaps = array_filter([
-                $missingCosts > 0 ? self::counted($missingCosts, translate('missing')) : null,
-                $pendingCosts > 0 ? self::counted($pendingCosts, translate('pending')) : null,
-            ]);
-
-            return translate('incomplete') . ($gaps === [] ? '' : ': ' . self::listed($gaps));
+        $said = [(string) translate('incomplete')];
+        if ($pendingCosts === null && $incompleteSales > 0) {
+            $said[] = self::counted($incompleteSales, (string) translate('sales'));
         }
-        if ($incompleteSales === 0) {
-            return translate('incomplete') . ($missingCosts > 0 ? ': ' . self::counted($missingCosts, translate('missing')) : '');
+        if ($missingCosts > 0) {
+            $said[] = self::counted($missingCosts, (string) translate('missing'));
         }
-        $text = translate('incomplete') . ': ' . self::counted($incompleteSales, translate('sales'));
+        if ($pendingCosts > 0) {
+            $said[] = self::counted($pendingCosts, (string) translate('pending'));
+        }
 
-        return $missingCosts > 0 ? self::listed([$text, self::counted($missingCosts, translate('missing'))]) : $text;
+        return self::listed($said);
     }
 
-    /** How many of a thing, in the order the language says it. */
+    /** How many of a thing: its name, then the number, which reads the same in every language. */
     public static function counted(int $count, string $thing): string
     {
-        return Session::get('direction') === 'rtl' ? $thing . ' ' . $count : $count . ' ' . $thing;
+        return $thing . ': ' . $count;
     }
 
     /** Several things in one breath, with the comma of the language that is read. @param array<int, string> $parts */
     public static function listed(array $parts): string
     {
         return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', $parts);
+    }
+
+    /** The kind of an invoice; one whose kind this version has no words for is an invoice like any other. */
+    public static function invoiceKind(string $kind): string
+    {
+        return in_array('invoice_kind_' . $kind, self::TRANSLATION_KEYS, true) ? self::of('invoice_kind', $kind) : (string) translate('Invoice');
+    }
+
+    /** What a cost layer came in with: the number of a document as it is written, or the claim a return was decided for. */
+    public static function layerReference(string $reference): string
+    {
+        return str_starts_with($reference, ReturnDecisionService::CLAIM_PREFIX)
+            ? translate('claim') . ' ' . substr($reference, strlen(ReturnDecisionService::CLAIM_PREFIX))
+            : $reference;
     }
 
     /** What a figure left out for want of an exchange rate, in words: "no exchange rate for EUR, USD". */

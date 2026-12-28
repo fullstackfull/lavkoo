@@ -38,8 +38,8 @@
             "messages",
             "to its own address"
         ],
-        "fields": 14,
-        "old look": 30,
+        "fields": 9,
+        "old look": 2,
         "state": "waits"
     },
     "resources/themes/default/web-views/products/flash-deals.blade.php": {
