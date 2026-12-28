@@ -16,8 +16,8 @@ body.k-entry { margin: 0; min-height: 100vh; background: var(--p-canvas); color:
 // The shops of the platform, a lit window for each. They light up one after the other.
 .k-entry__brand > div { position: relative; width: 100%; }
 @media (min-width: 900px) { .k-entry__line:has(+ .k-entry__shops) { padding-bottom: 0; } }
-.k-entry__shops { display: flex; flex-wrap: wrap; gap: 18px 14px; margin: 0; padding: clamp(20px, 2.4vw, 34px) clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px); list-style: none; color: var(--p-forest-text); font-size: 12.5px;
-  li { display: grid; grid-template-columns: 18px auto; align-items: center; gap: 9px 7px; } .k-flag { border-radius: 50%; }
+.k-entry__shops { display: grid; grid-template-columns: repeat(auto-fill, 86px); gap: 18px 8px; margin: 0; padding: clamp(20px, 2.4vw, 34px) clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px); list-style: none; color: var(--p-forest-text); font-size: 12.5px;
+  li { display: grid; align-content: start; grid-template-columns: 18px auto; align-items: center; gap: 9px 7px; } .k-flag { border-radius: 50%; }
   i { grid-column: 1 / -1; width: 34px; height: 44px; border-radius: 17px 17px 4px 4px; background: linear-gradient(#f6dfae, #d8a75c); box-shadow: 0 0 22px -2px rgb(236 193 120 / .5); animation: k-entry-lit 700ms var(--p-ease) both; }
   @for $n from 1 through 10 { li:nth-child(#{$n}) i { animation-delay: #{$n * 110}ms; } } }
 @keyframes k-entry-lit { from { background-color: transparent; opacity: .12; box-shadow: none; } }
