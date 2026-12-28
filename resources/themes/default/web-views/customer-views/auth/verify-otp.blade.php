@@ -3,6 +3,7 @@
 @section('title',  translate('OTP_verification'))
 
 @section('content')
+    <x-lk.area name="account" />
     <div class="container py-4 py-lg-5 my-4 __inline-8">
         <div class="row justify-content-center">
             <div class="col-lg-4 col-md-6">

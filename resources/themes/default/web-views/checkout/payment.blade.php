@@ -7,6 +7,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="buying" />
     <div class="container pb-5 mb-2 mb-md-4 rtl px-0 px-md-3 text-align-direction">
         <div class="row mx-max-md-0">
             <section class="col-lg-8 px-max-md-0 mt-4">

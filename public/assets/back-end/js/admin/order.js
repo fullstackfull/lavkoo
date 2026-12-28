@@ -171,8 +171,9 @@ $(".payment-status").on('click', function (e) {
 $("#order_status").on('change', function (e) {
     let value = $(this).val();
     const asked = value === 'canceled' ? PanelConfirmation.fieldsOf(document.getElementById('why-this-order-is-cancelled')) : null;
+    const named = $("#message-status-title-text").data('named');
     Swal.fire({
-        title: $("#message-status-title-text").data('text'),
+        title: named ? named.replace('{status}', $(this).find('option:selected').text().trim()) : $("#message-status-title-text").data('text'),
         text: $("#message-status-subtitle-text").data('text'),
         html: asked ? PanelConfirmation.under($("#message-status-subtitle-text").data('text'), asked) : undefined,
         showCancelButton: true,

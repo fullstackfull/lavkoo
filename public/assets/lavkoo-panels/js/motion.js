@@ -7,7 +7,7 @@
     const panels = window.lavkooPanels;
     const root = document.documentElement;
     const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
-    const isStill = () => prefersStill.matches;
+    const isStill = () => prefersStill.matches || 'kStill' in root.dataset;
     const isRtl = (element = root) => getComputedStyle(element).direction === 'rtl';
     const clamp = (value, least, most) => Math.min(most, Math.max(least, value));
     const mix = (from, to, share) => from + (to - from) * share;
@@ -305,11 +305,14 @@
                 { transform: 'none' },
             ], { duration: 340, easing: panels.token('--p-spring') || 'ease-out' });
         };
+        // Where the choices are more than the width holds, what is chosen is the one that is seen.
+        const bringToSight = () => { if (place && group.scrollWidth > group.clientWidth) group.scrollLeft = place.left - (group.clientWidth - place.width) / 2; };
         travel(true);
+        bringToSight();
         new MutationObserver(() => travel(false)).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'aria-selected', 'class'] });
         group.addEventListener('change', () => travel(false));
         new ResizeObserver(() => travel(true)).observe(group);
-        document.fonts?.ready.then(() => travel(true));
+        document.fonts?.ready.then(() => { travel(true); bringToSight(); });
         keepDrawn(group, () => travel(true));
         group.addEventListener('keydown', (event) => {
             const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];

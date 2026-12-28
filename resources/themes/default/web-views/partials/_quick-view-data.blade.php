@@ -7,6 +7,7 @@
 @endphp
 
 
+<x-lk.area name="product" here />
 <div class="modal-body rtl">
     <div class="d-flex justify-content-end pb-2 mt-2">
         <button class="close close-quick-view-modal z-index-99 p-0 pe-0 ps-0 w-24 h-24px rounded-circle bg-light" type="button" data-dismiss="modal" aria-label="{{ translate('Close') }}">
@@ -487,7 +488,7 @@
         });
     }
 
-    initSliderWithZoom();
+    window.lkNeeds('swiper', 'easyzoom').then(initSliderWithZoom);
 
     $('#quick-view input[name="color"]').on('change', function() {
         const selectedColor = $(this).val();

@@ -17,7 +17,7 @@
                     @include('admin-views.theme-features.most-demanded.partials._fields', ['mostDemandedProduct' => null])
                     <x-k.save :making="true">
                         <button type="reset" id="reset" class="btn btn-secondary px-4">{{ translate('reset') }}</button>
-                        <button type="submit" class="btn btn-primary px-4">{{ translate('submit') }}</button>
+                        <button type="submit" class="btn btn-primary px-4">{{ translate('save') }}</button>
                     </x-k.save>
                 </form>
                 <x-slot:side>@include('admin-views.theme-features.most-demanded.partials._seen', ['mostDemandedProduct' => null, 'picture' => null])</x-slot:side>
@@ -47,20 +47,20 @@
                             </div>
                             <div class="k-alcove__shelf">
                                 <img src="{{ $picture }}" alt="{{ translate('banner') }}" loading="lazy">
-                                <h3 class="k-alcove__name" dir="auto">
+                                <h3 class="k-alcove__name"><bdi>
                                     @if (isset($mostDemanded->product->name))
                                         {{ $mostDemanded->product->name }}
                                     @else
                                         {{ translate('no_product_found') }}
                                     @endif
-                                </h3>
+                                </bdi></h3>
                                 <div class="k-alcove__ways">
                                     @include('admin-views.theme-features.most-demanded.partials._switch')
                                     <span>{{ $mostDemanded['status'] == 1 ? translate('customers_see_it_now') : translate('hidden') }}</span>
                                     <a class="k-round k-round--sm edit" title="{{ translate('edit') }}" aria-label="{{ translate('edit') }}" href="{{ route('admin.most-demanded.edit', [$mostDemanded['id']]) }}"><x-k.icon name="edit" :size="16" /></a>
                                     <button type="button" class="k-round k-round--sm most-demanded-product-delete-button" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}"
                                             data-warning-text="{{ translate('are_you_sure_delete_this_most_demanded_product') }}"
-                                            data-text="{{ translate('you_will_not_be_able_to_revert_this') }}"
+                                            data-text="{{ translate('you_will_not_be_able_to_revert_this') }}" data-picture="{{ $picture }}" data-yes="{{ translate('delete') }}"
                                             id="{{ $mostDemanded['id'] }}"><x-k.icon name="trash" :size="16" /></button>
                                 </div>
                             </div>

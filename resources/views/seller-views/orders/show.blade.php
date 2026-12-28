@@ -105,7 +105,7 @@
                                 <span style="flex:1 1 auto;font-size:12.5px">
                                     {{ $isCod ? translate('customer_pays_cod') : translate('order_total') }}
                                 </span>
-                                <span class="sc-money" style="font-size:14px">{{ amountWithoutCode($order->order_amount, $currency) }} {{ $currency }}</span>
+                                <span class="sc-money" style="font-size:14px">{{ amountWithCode($order->order_amount, $currency) }}</span>
                             </div>
                         </div>
                     </div>

@@ -403,7 +403,7 @@ $(document).ready(function () {
         });
 
         if (isPlaceholderMode) {
-            $input.attr('placeholder', 'DD MMM YYYY - DD MMM YYYY');
+            $input.attr('placeholder', $input.attr('placeholder') || 'DD MMM YYYY - DD MMM YYYY');
             $input.on('apply.daterangepicker', function (ev, picker) {
                 $(this).val(picker.startDate.format('DD MMM YYYY') + ' - ' + picker.endDate.format('DD MMM YYYY'));
             });

@@ -1,5 +1,8 @@
 {{-- Every address of the customer with all that is written in it. Expects `customer`, `addressCopies`, `incompleteAddressIds`. --}}
-@php use App\Services\Address\AddressSnapshotLines; @endphp
+@php
+    use App\Services\Address\AddressCountry;
+    use App\Services\Address\AddressSnapshotLines;
+@endphp
 <div class="offcanvas offcanvas-end" tabindex="-1" id="savedAddressOffcanvas" aria-labelledby="savedAddressOffcanvasLabel">
     <div class="offcanvas-header">
         <h3 id="savedAddressOffcanvasLabel">{{ translate('saved_addresses') }}</h3>
@@ -25,7 +28,7 @@
                             <div><dt>{{ translate('Email') }}</dt><dd><bdi>{{ $address['email'] }}</bdi></dd></div>
                         @endif
                         @if (!empty($address['country']))
-                            <div><dt>{{ translate('Country') }}</dt><dd>{{ $address['country'] }}</dd></div>
+                            <div><dt>{{ translate('Country') }}</dt><dd>{{ AddressCountry::readable($address['country']) }}</dd></div>
                         @endif
                         @foreach (AddressSnapshotLines::location($addressCopies[$address['id']] ?? []) as $line)
                             <div><dt>{{ translate($line['label']) }}</dt><dd><bdi>{{ $line['value'] }}</bdi></dd></div>

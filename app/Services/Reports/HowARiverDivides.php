@@ -59,7 +59,7 @@ final class HowARiverDivides
 
     private static function joining(float $from, float $to, float $width): string
     {
-        [$half, $end] = [self::JOINED / 2, self::JOINED + 1];
+        [$half, $end] = [self::JOINED / 2, self::JOINED + 5];
 
         return 'M0 ' . self::n($from) . " C{$half} " . self::n($from) . " {$half} " . self::n($to) . " {$end} " . self::n($to)
             . " L{$end} " . self::n($to + $width) . " C{$half} " . self::n($to + $width) . " {$half} " . self::n($from + $width) . ' 0 ' . self::n($from + $width) . ' Z';

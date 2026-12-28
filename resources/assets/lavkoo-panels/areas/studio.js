@@ -78,4 +78,17 @@
         form.addEventListener('change', hang);
         hang();
     });
+
+    // The cabinet of parts: one drawer stands open, and the address says which.
+    onStart('[data-k-parts]', (cabinet) => {
+        const drawers = [...cabinet.querySelectorAll('.k-parts__drawers > a')], families = [...cabinet.querySelectorAll('.k-parts__family')];
+        const open = () => {
+            const wanted = drawers.find((drawer) => drawer.hash === location.hash) || drawers[0];
+            drawers.forEach((drawer) => { if (drawer === wanted) drawer.setAttribute('aria-current', 'true'); else drawer.removeAttribute('aria-current'); });
+            families.forEach((family) => { family.hidden = '#' + family.id !== wanted.hash; });
+        };
+        drawers.forEach((drawer) => drawer.addEventListener('click', (event) => { event.preventDefault(); history.replaceState(null, '', drawer.hash); open(); window.scrollTo({ top: 0 }); }));
+        window.addEventListener('hashchange', open);
+        open();
+    });
 })();

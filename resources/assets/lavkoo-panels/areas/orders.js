@@ -17,7 +17,7 @@
         });
         // An answer that was not confirmed leaves the order where it stands.
         document.addEventListener('click', (event) => {
-            if (event.target.closest('.swal2-cancel')) status.value = stands;
+            if (event.target.matches('.swal2-container') || event.target.closest('.swal2-cancel')) status.value = stands;
         });
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape') status.value = stands; });
 

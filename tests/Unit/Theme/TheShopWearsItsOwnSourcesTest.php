@@ -1,0 +1,124 @@
+<?php
+
+namespace Tests\Unit\Theme;
+
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use Tests\TestCase;
+
+/** The look of the shop is built once and committed, one sheet for every page and one for each family of pages. A change of a source without a build, or of a built file by hand, is found here. */
+class TheShopWearsItsOwnSourcesTest extends TestCase
+{
+    private const HOW = 'run: scripts/build-look.sh';
+
+    /** What a sheet of a family may weigh before it is written, so that a page never waits for the look of all the others. */
+    private const MOST = 40 * 1024;
+
+    public function test_every_family_of_pages_has_its_sheet_and_its_script_built(): void
+    {
+        $sheets = $this->namesOf(files: resource_path('assets/lavkoo/areas/*.scss'), ending: '.scss');
+        $scripts = $this->namesOf(files: resource_path('assets/lavkoo/areas/*.js'), ending: '.js');
+
+        $this->assertNotEmpty($sheets);
+        $this->assertSame([], array_values(array_diff($scripts, $sheets)), 'a script of a family stands beside a sheet of the same name');
+        $this->assertSame($sheets, $this->namesOf(files: public_path('assets/lavkoo/css/areas/*.css'), ending: '.css'), self::HOW);
+        foreach ($scripts as $script) {
+            $this->assertFileEquals(resource_path("assets/lavkoo/areas/{$script}.js"), public_path("assets/lavkoo/js/areas/{$script}.js"), self::HOW . " ({$script}.js)");
+        }
+        foreach ($sheets as $sheet) {
+            $this->assertLessThan(self::MOST, filesize(public_path("assets/lavkoo/css/areas/{$sheet}.css")), $sheet);
+        }
+    }
+
+    /** A page that asks for a family nobody wrote would stand there without its look, and nothing else would say so. */
+    public function test_every_family_a_page_asks_for_is_there_and_every_family_is_asked_for(): void
+    {
+        $asked = [];
+        foreach ([resource_path('views'), resource_path('themes'), base_path('Modules')] as $folder) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS)) as $file) {
+                if (str_ends_with($file->getFilename(), '.blade.php') && preg_match_all('~<x-lk\.area\s([^>]*)>~', (string) file_get_contents($file->getPathname()), $found)) {
+                    foreach ($found[1] as $asks) {
+                        preg_match('~\bname="([a-z-]+)"~', $asks, $name);
+                        $asked[$name[1] ?? 'a name that is not written out'] = true;
+                        if (preg_match('~\sscript\b~', ' ' . $asks)) {
+                            $this->assertFileExists(resource_path("assets/lavkoo/areas/{$name[1]}.js"), $file->getPathname());
+                        }
+                    }
+                }
+            }
+        }
+
+        $this->assertEqualsCanonicalizing($this->namesOf(files: resource_path('assets/lavkoo/areas/*.scss'), ending: '.scss'), array_keys($asked));
+    }
+
+    public function test_every_part_and_every_token_of_the_sources_is_in_the_built_stylesheets(): void
+    {
+        foreach ([['_*.scss', 'signature.css'], ...array_map(static fn (string $area): array => ["areas/{$area}.scss", "areas/{$area}.css"], $this->namesOf(files: resource_path('assets/lavkoo/areas/*.scss'), ending: '.scss'))] as [$source, $built]) {
+            $written = (string) preg_replace(['~/\*.*?\*/~s', '~(?<!:)//.*$~m'], '', $this->read(files: resource_path("assets/lavkoo/{$source}")));
+            preg_match_all('~(?<![\w-])\.lk-[a-z][a-z0-9_-]*[a-z0-9](?![\w#-])|--lk-[a-z0-9-]*[a-z0-9](?=:)~', $written, $names);
+            $sheet = $this->read(files: public_path("assets/lavkoo/css/{$built}"));
+
+            $this->assertSame([], array_values(array_filter(array_unique($names[0]), static fn (string $name): bool => !str_contains($sheet, $name))), self::HOW . " ({$built})");
+        }
+    }
+
+    /** A family stands one folder deeper than the look, so a picture named as the look names it is not found. */
+    public function test_every_picture_a_sheet_names_is_there(): void
+    {
+        foreach (glob(public_path('assets/lavkoo/css/{,areas/}*.css'), GLOB_BRACE) as $sheet) {
+            preg_match_all('~url\(["\']?(?!data:|https?:|#|%23)([^"\')?#]+)~', (string) file_get_contents($sheet), $named);
+            foreach (array_unique($named[1]) as $picture) {
+                $this->assertFileExists(dirname($sheet) . '/' . $picture, basename($sheet));
+            }
+        }
+    }
+
+    /** `&__part` behind another word of a rule writes `body.lk` a second time, and such a rule meets nothing: the mark of a choice stayed empty that way. */
+    public function test_no_rule_looks_for_a_page_inside_a_page(): void
+    {
+        foreach (glob(public_path('assets/lavkoo/css/{,areas/}*.css'), GLOB_BRACE) as $sheet) {
+            preg_match_all('~(?:body\.lk[^{},]*[\s>+\~]|[>+\~]\s*)body\.lk[^{},]*~', (string) file_get_contents($sheet), $lost);
+            $this->assertSame([], $lost[0], basename($sheet));
+        }
+    }
+
+    /** A colour scheme is worn by a part inside the page. Written before `body.lk` it is looked for around the page, where none ever stands: the sign of the shop stayed dark on the night that way. */
+    public function test_no_rule_looks_for_a_scheme_around_the_page(): void
+    {
+        foreach (glob(public_path('assets/lavkoo/css/{,areas/}*.css'), GLOB_BRACE) as $sheet) {
+            preg_match_all('~\[data-lk-scheme[^{},]*[\s>+\~]body\.lk[^{},]*~', (string) file_get_contents($sheet), $lost);
+            $this->assertSame([], $lost[0], basename($sheet));
+        }
+    }
+
+    /** The round doors of a composed footer stood empty: their marks were named and no sheet of the shop drew them. */
+    public function test_the_marks_of_a_composed_footer_are_drawn(): void
+    {
+        preg_match_all('~fi (fi-brands-[a-z-]+)~', (string) file_get_contents(resource_path('views/theme-sections/footer.blade.php')), $named);
+        $this->assertNotSame([], $named[1]);
+        foreach ($named[1] as $mark) {
+            $this->assertStringContainsString(".{$mark}::before", (string) file_get_contents(public_path('assets/lavkoo/css/signature.css')), $mark);
+        }
+    }
+
+    /** The families are written after the look, or a page would draw itself with the look alone. */
+    public function test_the_frame_writes_the_sheet_of_the_page_last(): void
+    {
+        foreach (['layouts/front-end/app', 'web-views/blogs/blog-layouts'] as $layout) {
+            $head = strstr((string) file_get_contents(resource_path("themes/default/{$layout}.blade.php")), '</head>', true);
+            $this->assertGreaterThan(strpos($head, 'partials.experience.head'), strpos($head, "@stack('look')"), $layout);
+        }
+    }
+
+    /** @return list<string> */
+    private function namesOf(string $files, string $ending): array
+    {
+        return array_map(static fn (string $file): string => basename($file, $ending), glob($files));
+    }
+
+    private function read(string $files): string
+    {
+        return implode("\n", array_map('file_get_contents', glob($files)));
+    }
+}

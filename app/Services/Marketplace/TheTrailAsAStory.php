@@ -90,7 +90,7 @@ final class TheTrailAsAStory
         return [
             'line' => $line,
             'alike' => implode('|', [$line->actor_type, $line->actor_id, $line->action]),
-            'who' => trim((string) $line->actor_name) ?: null,
+            'who' => in_array($who = trim((string) $line->actor_name), ['', 'System'], true) ? null : $who,
             'shop' => $line->actor_type === 'seller' ? $shops[(int) $line->actor_id]['name'] ?? null : null,
             'deed' => $deed === null ? translateIfKnown(str_replace('.', '_', (string) $line->action)) : translateIfKnown('trail_' . $deed),
             'kind' => $deed !== null && in_array($deed, self::WITHOUT_A_THING, true) ? null : ($kind === null
@@ -158,7 +158,7 @@ final class TheTrailAsAStory
         return match (true) {
             $value === null => '—',
             is_bool($value) => $value ? translate('yes') : translate('no'),
-            is_array($value) && array_is_list($value) && array_filter($value, 'is_scalar') === $value => implode(' · ', $value),
+            is_array($value) && array_is_list($value) && array_filter($value, 'is_scalar') === $value => implode(' / ', $value),
             is_array($value) => Str::limit(json_encode($value, JSON_UNESCAPED_UNICODE), 120),
             is_string($value) && Str::endsWith($field, ['status', 'state', 'severity']) => translateIfKnown($value),
             default => Str::limit((string) $value, 120),

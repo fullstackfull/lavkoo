@@ -14,19 +14,17 @@
         @if (($__section['type'] ?? null) === 'announcement_bar' && trim((string) ($s['text'] ?? '')) !== '')
             @php $__ownWidths = theme_section_breakpoint_css(settings: $s, selector: '.tb-announcement[data-tb-section="' . (int) ($__section['id'] ?? 0) . '"]'); @endphp
             @if ($__ownWidths)<style>{!! $__ownWidths !!}</style>@endif
-            <div class="tb-announcement text-center position-relative px-4 py-2"
+            <div class="lk-strip tb-announcement"
                  data-tb-section="{{ $__section['id'] ?? '' }}"
                  data-tb-dismiss-key="tb-announcement-{{ $__section['id'] ?? 0 }}"
-                @if ($s['background']) style="background: {{ $s['background'] }}; color: #fff" @endif>
+                @if ($s['background']) style="--lk-strip:{{ $s['background'] }};--lk-strip-ink:{{ app(\App\Services\Theme\Experience\ExperienceContrast::class)->inkOn($s['background']) }}" @endif>
                 @if (!empty($s['link']))
                     <a href="{{ $s['link'] }}">{{ $s['text'] }}</a>
                 @else
                     <span>{{ $s['text'] }}</span>
                 @endif
                 @if ($s['dismissible'] ?? true)
-                    <button type="button" class="tb-announcement__close border-0 bg-transparent position-absolute"
-                            aria-label="{{ translate('close') }}"
-                            style="inset-inline-end: 12px; top: 50%; transform: translateY(-50%); color: inherit; font-size: 18px; line-height: 1;">&times;</button>
+                    <button type="button" class="lk-strip__shut tb-announcement__close" aria-label="{{ translate('close') }}"><x-lk.icon name="close" size="18" /></button>
                 @endif
             </div>
         @elseif (($__section['type'] ?? null) === 'ticker')

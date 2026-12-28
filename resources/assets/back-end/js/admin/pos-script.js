@@ -145,7 +145,7 @@ function disableOrderPlaceButton() {
         $(".action-form-submit").attr("disabled", false);
     }
 }
-$(".action-customer-change").on("click", function () {
+$(document).on("click", ".action-customer-change", function () {
     $.post({
         url: $("#route-admin-pos-change-customer").data("url"),
         data: {
@@ -460,11 +460,12 @@ function basicFunctionalityForCartSummary() {
 
             let amount = Number(GivenAmount - minimumAmount).toFixed(decimalPoint);
             let result = "";
+            const gap = /\p{L}/u.test(String(currencySymbol)) ? "\u00A0" : "";
 
             if (currencyPosition?.toString() === "left") {
-                result = currencySymbol + amount;
+                result = currencySymbol + gap + amount;
             } else {
-                result = amount + currencySymbol;
+                result = amount + gap + currencySymbol;
             }
 
             $(".pos-change-amount-element").text(result);

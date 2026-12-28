@@ -56,6 +56,11 @@
 .k-plate__note { margin: 0; font-size: 13px; line-height: 1.55; color: var(--p-muted); }
 .k-plate__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 
+// ---- a market: its flag, and beside it its name
+.k-flag { flex: none; max-width: none; border-radius: 50%; object-fit: cover; }
+td > .k-market-mark { margin-inline-start: 8px; vertical-align: middle; }
+.k-market-mark { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; color: var(--p-text-2); }
+
 // ---- what happened, one moment under the other on a thread; the last one is lit
 .k-story { display: grid; margin: 0; padding: 0; list-style: none; > li { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 0 14px; margin: 0; padding: 0 0 20px; &::before { content: ""; position: absolute; top: 22px; bottom: -2px; inset-inline-start: 12px; width: 2px; background: var(--p-line-strong); } &:last-child { padding-bottom: 0; &::before { display: none; } } } }
 .k-story__mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--p-fill-2); color: var(--p-text-2); > svg { width: 14px; height: 14px; } &:empty::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--p-shelf); } }

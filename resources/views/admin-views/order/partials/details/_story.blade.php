@@ -15,7 +15,7 @@
     <x-k.story>
         @foreach ($moments as $place => $moment)
             @php([$icon, $name] = $told[(string) $moment['status']] ?? ['info', translate(str_replace('_', ' ', $moment['status']))])
-            <x-k.moment :name="$name" :icon="$icon" :state="$loop->first ? 'now' : (in_array($moment['status'], ['canceled', 'failed', 'returned'], true) ? 'bad' : null)"
+            <x-k.moment :name="$name" :icon="$icon" :state="in_array($moment['status'], ['canceled', 'failed', 'returned'], true) ? 'bad' : ($loop->first ? 'now' : null)"
                         :when="dateForItsReaders($moment['when'], 'j F Y g:i A') . ($moment['by'] ? $comma . $moment['by'] : '')">
                 @if ($moment['why'])<q dir="auto">{{ $moment['why'] }}</q>@endif
                 @if ($place === $isShownWith)

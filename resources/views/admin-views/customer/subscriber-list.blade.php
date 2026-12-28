@@ -41,7 +41,7 @@
                 <nav class="k-letter__stamps" aria-label="{{ translate('market') }}">
                     @foreach ($readersOfEach as $country => $readers)
                         <a @class(['k-stamp', 'is-empty' => $readers === 0]) href="{{ $market === $country ? $without('market') : route('admin.customer.subscriber-list', ['market' => $country] + $kept) }}" @if ($market === $country) aria-current="true" @endif style="--k-i: {{ $loop->index }}">
-                            <span class="k-stamp__paper"><b class="k-num">{{ number_format($readers) }}</b><span>{{ StorefrontChoice::nameOf(country: $country) }}</span></span>
+                            <span class="k-stamp__paper"><b class="k-num">{{ number_format($readers) }}</b>@include('admin-views.customer.partials._country')</span>
                             @if ($market === $country)
                                 <svg class="k-stamp__mark" viewBox="0 0 120 60" aria-hidden="true"><circle cx="30" cy="30" r="24" /><circle cx="30" cy="30" r="17" /><path d="M58 16q8-6 16 0t16 0 16 0 14 0M58 26q8-6 16 0t16 0 16 0 14 0M58 36q8-6 16 0t16 0 16 0 14 0M58 46q8-6 16 0t16 0 16 0 14 0" /></svg>
                             @endif
@@ -73,7 +73,7 @@
                                 @foreach ($readers as $item)
                                     <li>
                                         <a href="mailto:{{ $item->email }}" dir="ltr">{{ $item->email }}</a>
-                                        <span>@if ($hasMarkets && !$market)<bdi>{{ StorefrontChoice::nameOf(country: $newsletterMarkets->of($item->storefront_country ?? null)) }}</bdi> @endif<time class="k-num" datetime="{{ Carbon::parse($item->created_at)->toIso8601String() }}">{{ Carbon::parse($item->created_at)->format('H:i') }}</time></span>
+                                        <span>@if ($hasMarkets && !$market)@include('admin-views.customer.partials._country', ['country' => $newsletterMarkets->of($item->storefront_country ?? null)]) @endif<time class="k-num" datetime="{{ Carbon::parse($item->created_at)->toIso8601String() }}">{{ Carbon::parse($item->created_at)->format('H:i') }}</time></span>
                                     </li>
                                 @endforeach
                             </ul>

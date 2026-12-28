@@ -61,6 +61,23 @@ final class NotificationAccountBoard
     }
 
     /**
+     * Whose account a channel leaves through in each of the markets this employee may configure; nothing while every market shares one.
+     *
+     * @return list<array{market: string, own: bool}>
+     */
+    public function sendersOf(string $channel): array
+    {
+        if (!$this->accountsPerMarketAreOn()) {
+            return [];
+        }
+
+        return array_map(fn (string $market): array => [
+            'market' => $market,
+            'own' => $this->profiles->for(channel: $channel, country: $market)?->isShared() === false,
+        ], $this->markets());
+    }
+
+    /**
      * One market's row: whether it is the shared account, what each channel holds, and how many of its messages were never delivered.
      *
      * The last of those is I1-09's other half. An account can be configured, active and WRONG -- a changed password, a revoked service

@@ -30,9 +30,9 @@
                     <td class="k-cell--period">
                         @if ($length && $settlement->period_start && $settlement->period_end)
                             <span class="k-span-of-time" style="--k-from:{{ $place($settlement->period_start) }};--k-to:{{ $place($settlement->period_end) }}" aria-hidden="true"></span>
-                            <span class="k-table__under"><span>@unless ($settlement->period_start->isSameDay($settlement->period_end))<time>{{ dateForItsReaders($settlement->period_start, 'j M') }}</time> – @endunless<time>{{ dateForItsReaders($settlement->period_end, 'j M Y') }}</time></span><span><b class="k-num">{{ number_format($settlement->entry_count) }}</b> {{ translate('entries') }}</span></span>
+                            <span class="k-table__under"><span>@unless ($settlement->period_start->isSameDay($settlement->period_end))<time>{{ dateForItsReaders($settlement->period_start, 'j M') }}</time> – @endunless<time>{{ dateForItsReaders($settlement->period_end, 'j M Y') }}</time></span><span>{{ translate('number_of_entries') }}: <b class="k-num">{{ number_format($settlement->entry_count) }}</b></span></span>
                         @else
-                            <span class="k-table__under"><span>—</span><span><b class="k-num">{{ number_format($settlement->entry_count) }}</b> {{ translate('entries') }}</span></span>
+                            <span class="k-table__under"><span>—</span><span>{{ translate('number_of_entries') }}: <b class="k-num">{{ number_format($settlement->entry_count) }}</b></span></span>
                         @endif
                     </td>
                     <td class="k-cell--state">@include('admin-views.marketplace.partials._settlement-state', ['status' => $settlement->status])</td>

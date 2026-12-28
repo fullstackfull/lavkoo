@@ -27,6 +27,7 @@ class CiEveryTestDirectoryRunsOnARealEngineTest extends TestCase
     /** What only SQLite runs, and why that is enough. An entry that is covered by a real-engine path, or that no longer exists, is an error. */
     private const SQLITE_ONLY = [
         'tests/Feature/DeepLink' => 'resolves paths against configuration; it reads no table',
+        'tests/Feature/Installation' => 'the pages that stand before there is a database; their test gives them a connection that leads nowhere, to prove that they ask it nothing',
         'tests/Feature/ExampleTest.php' => 'the framework stub, skipped without the installation dump',
         'tests/Unit/ExampleTest.php' => 'the framework stub; no database',
         'tests/Unit/Deploy' => 'deployment tooling on the file system; it needs strace and, once more, root, which only the SQLite job installs and runs',

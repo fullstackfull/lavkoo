@@ -18,9 +18,9 @@
             @if ($told['kind'] && $told['thing'])<strong><bdi>{{ $told['thing'] }}</bdi></strong>@endif
         </p>
         <small>
-            {{ translate($entry->actor_type ?? 'system') }}@if ($entry->actor_id) #{{ $entry->actor_id }}@endif
-            @if ($told['shop'] && $told['shop'] !== $told['who']) · <bdi>{{ $told['shop'] }}</bdi>@endif
-            @if ($entry->storefront_country) · {{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $entry->storefront_country) }}@endif
+            @if ($told['who'])<span>{{ translate($entry->actor_type ?? 'system') }}@if ($entry->actor_id) #{{ $entry->actor_id }}@endif</span>@endif
+            @if ($told['shop'] && $told['shop'] !== $told['who'])<bdi>{{ $told['shop'] }}</bdi>@endif
+            @if ($entry->storefront_country)<span>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $entry->storefront_country) }}</span>@endif
         </small>
         @if ($opens)
             <details>
@@ -53,7 +53,7 @@
         @endif
         @if ($more !== [])
             <details class="k-line-of-trail__more">
-                <summary>+<span class="k-num">{{ count($more) }}</span> {{ translate('and_more_like_it') }}</summary>
+                <summary>{{ translate('and_more_like_it') }}: <span class="k-num">{{ count($more) }}</span></summary>
                 <ol>
                     @foreach ($more as $other)
                         @include('admin-views.marketplace.partials._deed', ['told' => $other, 'more' => []])
