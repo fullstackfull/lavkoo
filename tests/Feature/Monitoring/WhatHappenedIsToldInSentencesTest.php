@@ -6,9 +6,13 @@ use App\Services\Monitoring\Alerting\AlertEvaluator;
 use App\Services\Monitoring\AlarmsInWords;
 use App\Services\Monitoring\EventsInWords;
 use App\Services\Monitoring\InWords;
+use App\Services\Monitoring\Panels\BackupsPanel;
+use App\Services\Monitoring\Panels\DeploymentsPanel;
 use App\Services\Monitoring\Support\StripOfTime;
 use App\Services\Monitoring\Support\WallOfDays;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClassConstant;
@@ -61,6 +65,47 @@ class WhatHappenedIsToldInSentencesTest extends TestCase
     {
         $this->assertSame([lcfirst(translate('one_time')), translate('two_times'), countOf(of: 'time', count: 3)], array_map(static fn (int $count): string => InWords::counted(of: 'time', count: $count), [1, 2, 3]));
         $this->assertSame(translate('one_hour'), InWords::counted(of: 'hour', count: 1));
+    }
+
+    public function test_a_stretch_of_time_is_said_as_people_say_it(): void
+    {
+        $this->assertSame(translate('in_the_last_hour'), InWords::lately(range: '1h'));
+        $this->assertSame(strtr(translate('in_the_last_:time'), [':time' => InWords::counted(of: 'day', count: 7)]), InWords::lately(range: '7d'));
+    }
+
+    /** A copy is taken once a day: with the last hour chosen the good one of yesterday still stands on the shelf, and is counted for that hour by nobody. */
+    #[DataProvider('shelves')]
+    public function test_the_last_copies_and_versions_stand_there_however_short_the_time_is(string $table, string $panel, string $list, array $row): void
+    {
+        config(['monitoring.connection' => config('database.default')]);
+        Schema::create($table, function (Blueprint $blueprint): void {
+            $blueprint->id();
+            foreach (['kind', 'status', 'destination', 'release', 'commit_sha', 'branch', 'environment', 'deployed_by', 'notes', 'error', 'restore_test_result', 'before_metrics', 'after_metrics'] as $text) {
+                $blueprint->string($text)->nullable();
+            }
+            foreach (['size_bytes', 'duration_seconds', 'migrations_run'] as $number) {
+                $blueprint->unsignedBigInteger($number)->nullable();
+            }
+            foreach (['started_at', 'finished_at', 'deployed_at', 'restore_tested_at'] as $moment) {
+                $blueprint->timestamp($moment)->nullable();
+            }
+            $blueprint->timestamps();
+        });
+        DB::table($table)->insert($row + ['created_at' => now()->subDays(3), 'updated_at' => now()->subDays(3)]);
+
+        $shown = app($panel)->data('1h', Request::create('/'))[$list];
+
+        Schema::drop($table);
+        $this->assertCount(1, $shown['rows'], (string) ($shown['note'] ?? ''));
+        $this->assertFalse($shown['rows'][0]['in_window']);
+    }
+
+    public static function shelves(): array
+    {
+        return [
+            'a copy' => ['monitoring_backups', BackupsPanel::class, 'history', ['kind' => 'database', 'status' => 'success', 'started_at' => now()->subDays(3)]],
+            'a version' => ['monitoring_deployments', DeploymentsPanel::class, 'releases', ['release' => '1.0.1', 'status' => 'success', 'deployed_at' => now()->subDays(3)]],
+        ];
     }
 
     #[DataProvider('titles')]

@@ -8994,7 +8994,7 @@ return [
 	"processed" => "مُعالَج",
 	"product_approved" => "اعتُمِد المنتج",
 	"product_moderation" => "الإشراف على المنتجات",
-	"product_needs_changes" => "المنتج يحتاج تعديلاً",
+	"product_needs_changes" => 'طلب تعديلًا على',
 	"product_rejected" => "رُفِض المنتج",
 	"product_suspended" => "عُلِّق المنتج",
 	"prohibited_item" => "منتج محظور",
