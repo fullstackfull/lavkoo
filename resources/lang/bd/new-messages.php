@@ -10841,7 +10841,7 @@ return [
 	'do_you_remember_it' => 'মনে পড়েছে?',
 	'the_password_once_more' => 'পাসওয়ার্ড আরেকবার',
 	'if_a_friend_sent_you_a_code_write_it_here' => 'কোনো বন্ধু কোড পাঠিয়ে থাকলে এখানে লিখুন।',
-	'the_button_wakes_when_you_agree_to_the_terms' => 'শর্তাবলিতে সম্মত হলে বোতামটি চালু হবে।',
+	'the_button_wakes_when_you_agree_to_the_terms' => 'অ্যাকাউন্ট খুলতে শর্তাবলিতে সম্মত হন।',
 	'the_code' => 'কোড',
 	'write_your_phone_number_and_we_send_you_a_code_so_that_you_can_choose_a_new_password' => 'আপনার ফোন নম্বর লিখুন, নতুন পাসওয়ার্ড বেছে নিতে আমরা একটি কোড পাঠাব।',
 	'begin_with_the_code_of_the_country_like_966' => 'দেশের কোড দিয়ে শুরু করুন, যেমন +966',

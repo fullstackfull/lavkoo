@@ -28464,7 +28464,7 @@ return [
 	'do_you_remember_it' => 'تذكرتها؟',
 	'the_password_once_more' => 'كلمة المرور مرة ثانية',
 	'if_a_friend_sent_you_a_code_write_it_here' => 'إن أرسل إليك صديق رمزًا فاكتبه هنا.',
-	'the_button_wakes_when_you_agree_to_the_terms' => 'وافق على الشروط ليفتح الزر.',
+	'the_button_wakes_when_you_agree_to_the_terms' => 'وافق على الشروط لتُنشئ حسابك.',
 	'the_code' => 'الرمز',
 	'write_your_phone_number_and_we_send_you_a_code_so_that_you_can_choose_a_new_password' => 'اكتب رقم هاتفك، ونرسل إليك رمزًا لتختار كلمة مرور جديدة.',
 	'begin_with_the_code_of_the_country_like_966' => 'ابدأ برمز الدولة، مثل 966+',

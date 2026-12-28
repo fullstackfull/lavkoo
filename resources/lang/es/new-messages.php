@@ -18008,7 +18008,7 @@ return [
 	'do_you_remember_it' => '¿La has recordado?',
 	'the_password_once_more' => 'La contraseña otra vez',
 	'if_a_friend_sent_you_a_code_write_it_here' => 'Si un amigo te envió un código, escríbelo aquí.',
-	'the_button_wakes_when_you_agree_to_the_terms' => 'Acepta las condiciones y el botón se activa.',
+	'the_button_wakes_when_you_agree_to_the_terms' => 'Acepta las condiciones para abrir tu cuenta.',
 	'the_code' => 'El código',
 	'write_your_phone_number_and_we_send_you_a_code_so_that_you_can_choose_a_new_password' => 'Escribe tu número de teléfono y te enviamos un código para que elijas una nueva contraseña.',
 	'begin_with_the_code_of_the_country_like_966' => 'Empieza con el código del país, como +966',
