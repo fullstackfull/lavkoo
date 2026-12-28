@@ -4695,7 +4695,6 @@ return [
 	'where_customers_can_pay_by_transfer' => 'ग्राहक ट्रांसफर से कहाँ भुगतान कर सकते हैं?',
 	'the_accounts_customers_transfer_to' => 'वे खाते जिनमें ग्राहक ट्रांसफर करते हैं',
 	'shown_to_customers' => 'ग्राहकों को दिखता है',
-	'hidden_from_customers' => 'ग्राहकों से छिपा',
 	'transfer_is_shut_you_open_it_in' => 'ट्रांसफर से भुगतान ग्राहकों के लिए बंद है। इसे यहाँ खोलें:',
 	'we_tell_the_customer' => 'हम ग्राहक को बताते हैं',
 	'the_customer_tells_us' => 'ग्राहक हमें बताता है',

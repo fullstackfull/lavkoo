@@ -28,7 +28,7 @@
         "kind": "page",
         "address": "/admin/banner/theme-layout",
         "seen by": "the head office",
-        "old look": 17,
+        "old look": 1,
         "state": "waits"
     },
     "resources/views/admin-views/banner/view.blade.php": {

@@ -15604,7 +15604,6 @@ return [
 	'where_customers_can_pay_by_transfer' => 'Where can customers pay by transfer?',
 	'the_accounts_customers_transfer_to' => 'The accounts your customers transfer to',
 	'shown_to_customers' => 'Shown to customers',
-	'hidden_from_customers' => 'Hidden from customers',
 	'transfer_is_shut_you_open_it_in' => 'Paying by transfer is shut for customers. Open it in',
 	'we_tell_the_customer' => 'We tell the customer',
 	'the_customer_tells_us' => 'The customer tells us',

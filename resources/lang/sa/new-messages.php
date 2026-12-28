@@ -13024,7 +13024,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'where_customers_can_pay_by_transfer' => 'أين يستطيع عميلك الدفع بالتحويل؟',
 	'the_accounts_customers_transfer_to' => 'الحسابات التي يحوّل إليها عملاؤك',
 	'shown_to_customers' => 'يراه العملاء',
-	'hidden_from_customers' => 'مخفي عن العملاء',
 	'transfer_is_shut_you_open_it_in' => 'الدفع بالتحويل مغلق أمام العملاء. تفتحه من',
 	'we_tell_the_customer' => 'نقول للعميل',
 	'the_customer_tells_us' => 'يكتب لنا العميل',

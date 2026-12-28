@@ -87,8 +87,11 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      *
      * Six more were decided on 2026-12-26 (F-051): the sheets of the Seller Center name a movement and an order by what the row holds, as the screens they are
      * the sheets of do. {@see EveryWordOfAStockMovementHasATextTest} holds the words of a movement.
+     *
+     * Eleven more were decided on 2026-12-28 (F-061): the pages of the platform are composed anew, and what a row is called, the state of an order, of a
+     * settlement or of an account, is said where its picture stands as well as in its row. Each of these names comes from a closed list of the platform.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1570;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1581;
 
     /** @var array{asked: array<string, list<string>>, dynamic: array<string, string>}|null the tree is read once for all the questions of this class */
     private static ?array $callsOfTheTree = null;
@@ -818,6 +821,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      */
     private const ANSWERED_LINES_THAT_WERE_REPLACED = [
         'JPG,_JPEG,_PNG_image_size_:_max_2_MB' => 'F-035: what fits an upload field is written beside it from one table, with the size, the shape, the formats and the weight the server takes',
+        'to_save_the_changes.' => 'F-061: the page that sets up a transfer account shows the account as the slip its customer will meet, and its guide tells how a transfer goes in four moments instead of six written steps',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void
@@ -959,6 +963,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. The owner answered on 2026-12-15 that all 33 of these"
                 . " calls move to the spelling translators wrote, and this one belongs at '{$sibling}'; if the wording is being changed"
                 . ' back, say in the commit who decided it and take the row out of this list.');
+            if (isset(self::ANSWERED_LINES_THAT_WERE_REPLACED[$sibling])) {
+                $this->assertArrayNotHasKey($sibling, $asked, "'{$sibling}' is asked for again, so it is no longer replaced: take it out of that list");
+                continue;
+            }
             $this->assertArrayHasKey($sibling, $asked, "nothing asks for '{$sibling}' any more, so the call moved off '{$key}' has been"
                 . ' moved again or deleted; say in the commit what replaced it, because this row is the record of a decision the owner'
                 . ' made about the English a reader sees.');
@@ -981,6 +989,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
             as $key => $destination) {
             $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. `resources/themes` was added to this census on"
                 . " 2026-12-15 and this call belongs at '{$destination}', which is the spelling translators wrote");
+            if (isset(self::ANSWERED_LINES_THAT_WERE_REPLACED[$destination])) {
+                $this->assertArrayNotHasKey($destination, $asked, "'{$destination}' is asked for again, so it is no longer replaced: take it out of that list");
+                continue;
+            }
             $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call that was moved off"
                 . " '{$key}' has been deleted or moved on again rather than corrected");
         }
@@ -1658,6 +1670,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
         foreach (self::SPELLINGS_THE_CONDITIONAL_ARMS_FREED as $key => $destination) {
             $this->assertArrayNotHasKey($key, $asked, "'{$key}' is asked for again. It was freed on 2026-12-15 by teaching the census to"
                 . " read a conditional's arms, and this call belongs at '{$destination}', which is the spelling translators wrote");
+            if (isset(self::ANSWERED_LINES_THAT_WERE_REPLACED[$destination])) {
+                $this->assertArrayNotHasKey($destination, $asked, "'{$destination}' is asked for again, so it is no longer replaced: take it out of that list");
+                continue;
+            }
             $this->assertArrayHasKey($destination, $asked, "nothing asks for '{$destination}' any more, so the call that was moved off"
                 . " '{$key}' has been deleted or moved on again rather than corrected");
         }

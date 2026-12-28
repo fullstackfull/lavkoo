@@ -4845,7 +4845,6 @@ return [
 	'where_customers_can_pay_by_transfer' => 'গ্রাহকরা কোথায় ট্রান্সফারে অর্থ দিতে পারেন?',
 	'the_accounts_customers_transfer_to' => 'যে অ্যাকাউন্টে গ্রাহকরা ট্রান্সফার করেন',
 	'shown_to_customers' => 'গ্রাহকদের দেখানো হয়',
-	'hidden_from_customers' => 'গ্রাহকদের থেকে লুকানো',
 	'transfer_is_shut_you_open_it_in' => 'ট্রান্সফারে অর্থপ্রদান গ্রাহকদের জন্য বন্ধ। এখানে চালু করুন:',
 	'we_tell_the_customer' => 'আমরা গ্রাহককে বলি',
 	'the_customer_tells_us' => 'গ্রাহক আমাদের জানান',
