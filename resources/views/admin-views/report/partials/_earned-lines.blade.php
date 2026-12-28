@@ -60,7 +60,7 @@
                             <input type="hidden" name="refund_given" value="{{ $earning['refund_given']}}">
                             <input type="hidden" name="deliveryman_incentive" value="{{ $earning['deliveryman_incentive'] }}">
                             <input type="hidden" name="total_earning" value="{{$earning['total_earning'] }}">
-                            <button type="submit" class="k-round k-round--small" aria-label="{{ translate('download') }}" data-k-tip="{{ translate('download') }}"><x-k.icon name="file-text" :size="17" /></button>
+                            <button type="submit" class="k-round k-round--small" aria-label="{{ translate('download') }}" data-k-tip="{{ translate('download') }}"><x-k.icon name="file-text" :size="17" /><span class="k-paper-of__word" aria-hidden="true">{{ translate('download') }}</span></button>
                         </form>
                     </td>
                 </tr>

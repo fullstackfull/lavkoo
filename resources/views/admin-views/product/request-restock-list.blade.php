@@ -63,8 +63,8 @@
                             <h3 dir="auto"><a href="{{ $viewUrl }}">{{ $wanted['name'] ?? '' }}</a></h3>
                             <p>@if ($restockProduct['variant'])<bdi>{{ $restockProduct['variant'] }}</bdi>@endif <span class="k-num">{{ productMoney(product: $wanted, amount: $wanted['unit_price'] ?? 0) }}</span></p>
                             <dl>
-                                <div><dt>{{ translate('first_asked_for') }}</dt><dd class="k-num">{{ $restockProduct->created_at?->format('d M Y') }}</dd></div>
-                                <div><dt>{{ translate('last_asked_for') }}</dt><dd class="k-num" title="{{ $restockProduct->updated_at->format('d F Y, h:i A') }}">{{ $restockProduct->updated_at->format('d M Y, h:i A') }}</dd></div>
+                                <div><dt>{{ translate('first_asked_for') }}</dt><dd>{{ dateForItsReaders(date: $restockProduct->created_at, format: 'd M Y') }}</dd></div>
+                                <div><dt>{{ translate('last_asked_for') }}</dt><dd>{{ dateForItsReaders(date: $restockProduct->updated_at, format: 'd M Y h:i A') }}</dd></div>
                             </dl>
                             <div class="k-queue__do">
                                 <button type="button" class="k-btn k-btn--primary k-btn--sm action-update-product-quantity" id="{{ $wanted['id'] }}"

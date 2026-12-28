@@ -46,6 +46,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_FILTER_OF_BOTH_BOOKS = 'partials/offcanvas/_ledger-filter.blade.php is the same form for the wallets and the points, and is told the address it asks';
 
+    private const THE_BENCH_READS_IT = 'the part is still there under this name; what hides it and what writes in it is said on the part itself, for forms.js, and no script looks for the name any more';
+
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
@@ -160,6 +162,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/view.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/view.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/view.blade.php :: when $product?->clearanceSale?->discount_type == \'percentage\' ? \'-\' : \'\'' => 'the condition stood around nothing; the discount is written as before, with the market of the product',
+        'resources/views/admin-views/reviews/list.blade.php :: .js-form-search' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/reviews/list.blade.php :: .search-bar-input' => self::ONLY_AN_OLD_LOOK,
         'resources/views/admin-views/reviews/list.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/reviews/list.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/reviews/list.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -263,6 +267,17 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/customer/subscriber-list.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/subscriber-list.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/subscriber-list.blade.php :: form GET {{ url()->current() }}' => 'the same form asks the same address, named by its route, from the drawer of the filter',
+        'resources/views/admin-views/customer/wallet/wallet-bonus-edit.blade.php :: #bonus-title-percent' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-edit.blade.php :: #max-bonus-amount-area' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #bonus-title-percent' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #max-bonus-amount-area' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-placement' => 'the hint of a switch that cannot be moved is written by data-k-tip, which finds its own place',
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'resources/views/admin-views/marketplace/category-governance.blade.php :: data-target' => self::THE_NAME_ITS_LIBRARY_READS,
         'resources/views/admin-views/marketplace/category-governance.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
@@ -341,7 +356,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/partials/_most-rated-products.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-stock-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
-        'resources/views/layouts/admin/partials/_apexcharts.blade.php :: the whole page' => self::A_DRAWING_WITHOUT_ITS_LIBRARY,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
@@ -412,6 +426,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/system/dashboard.blade.php :: data-link' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
         'resources/views/admin-views/transaction/order-list.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/app-builder/sections.blade.php :: #ab-filters' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
+        'resources/views/layouts/admin/app.blade.php :: .ppc-percents' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: .ppc-progress-fill' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: .progress-pie-chart' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: data-percent' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
         'resources/views/admin-views/app-builder/sections.blade.php :: #ab-search' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
         'resources/views/admin-views/app-builder/sections.blade.php :: .ab-card' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
         'resources/views/admin-views/theme/builder.blade.php :: #tb-file' => 'the picture manager of the studio stands in partials/_studio-media, opened from every picture field; its own script takes the element by its id',
@@ -613,6 +631,24 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         '.action-btn-wrapper-container' => 'resources/views/components/k/save.blade.php',
     ];
 
+    /**
+     * The drawings of the reports are written by the page itself, with their amounts beside them; the marks a library read its figures from went with the library.
+     * The amounts themselves are held by EveryReportScreenTotalsOneCurrencyAtATimeTest and its neighbours.
+     *
+     * @var array<string, list<string>> page => the marks of its old drawing
+     */
+    private const MARKS_OF_THE_OLD_DRAWINGS = [
+        'resources/views/admin-views/report/seller-product-sale.blade.php' => ['#apex-line-chart', '#statistics-data', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/transaction/order-list.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/transaction/expense-list.blade.php' => ['#apex-line-chart', '#statistics-data', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/report/all-product.blade.php' => ['#apex-line-chart', '#statistics-data', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/report/seller-earning.blade.php' => ['#already_withdrawn', '#already_withdrawn_format', '#already_withdrawn_text', '#apex-line-chart', '#currency_symbol', '#dognut-pie', '#pending_withdraw', '#pending_withdraw_format', '#pending_withdraw_text', '#statistics-data', '#withdrawable_balance', '#withdrawable_balance_format', '#withdrawable_balance_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/report/order-index.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/support-ticket/singleView.blade.php' => ['.type'],
+        'resources/views/admin-views/report/admin-earning.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/themes/default/auction/web-views/_search-page.blade.php' => ['.icon'],
+    ];
+
     private const ROUTES_CHANGED_ON_PURPOSE = [
         'GET api/platform-admin/v1/alerts | platform_admin.alerts.view | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
         'GET api/platform-admin/v1/alerts/{id} | platform_admin.alerts.entities | platform_admin, platform_admin_auth, platform_admin_can:alerts' => self::SPEAKS_THE_LANGUAGE_ASKED_FOR,
@@ -680,24 +716,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'PUT admin/system-setup/language/auto-translate-all/{lang} | admin.system-setup.language.auto-translate-all | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
         'PUT admin/system-setup/language/auto-translate/{lang} | admin.system-setup.language.auto-translate | web, admin, actch:admin_panel, module:system_settings, module:system_settings' => self::ASKED_BY_POST,
         'PUT admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
-    ];
-
-    /**
-     * The drawings of the reports are written by the page itself, with their amounts beside them; the marks a library read its figures from went with the library.
-     * The amounts themselves are held by EveryReportScreenTotalsOneCurrencyAtATimeTest and its neighbours.
-     *
-     * @var array<string, list<string>> page => the marks of its old drawing
-     */
-    private const MARKS_OF_THE_OLD_DRAWINGS = [
-        'resources/views/admin-views/report/seller-product-sale.blade.php' => ['#apex-line-chart', '#statistics-data', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
-        'resources/views/admin-views/transaction/order-list.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
-        'resources/views/admin-views/transaction/expense-list.blade.php' => ['#apex-line-chart', '#statistics-data', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
-        'resources/views/admin-views/report/all-product.blade.php' => ['#apex-line-chart', '#statistics-data', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
-        'resources/views/admin-views/report/seller-earning.blade.php' => ['#already_withdrawn', '#already_withdrawn_format', '#already_withdrawn_text', '#apex-line-chart', '#currency_symbol', '#dognut-pie', '#pending_withdraw', '#pending_withdraw_format', '#pending_withdraw_text', '#statistics-data', '#withdrawable_balance', '#withdrawable_balance_format', '#withdrawable_balance_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
-        'resources/views/admin-views/report/order-index.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
-        'resources/views/admin-views/support-ticket/singleView.blade.php' => ['.type'],
-        'resources/views/admin-views/report/admin-earning.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
-        'resources/themes/default/auction/web-views/_search-page.blade.php' => ['.icon'],
     ];
 
     public function test_no_page_loses_a_control(): void

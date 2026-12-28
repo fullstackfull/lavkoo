@@ -330,15 +330,14 @@ if (!function_exists('getCurrencySymbol')) {
 
 if (!function_exists('spaceBesideCurrencySymbol')) {
     /**
-     * A currency written in letters stands apart from its amount, SAR 56.00 and not SAR56.00, on the pages a look draws. The space never breaks a line.
-     * Everything else, the panels, the apps' answers and a store without a look, reads the amount as it was written before.
+     * A currency written in letters stands apart from its amount, SAR 56.00 and not SAR56.00, on the pages of the panels and on those a look draws. The
+     * space never breaks a line. The apps' answers and a store without a look read the amount as it was written before.
      */
     function spaceBesideCurrencySymbol(string $symbol): string
     {
         $apart = preg_match('/\p{L}/u', $symbol) === 1
-            && !RequestArea::isPanel()
             && !RequestArea::isApi()
-            && app(StorefrontThemeRenderer::class)->drawsALook();
+            && (RequestArea::isPanel() || app(StorefrontThemeRenderer::class)->drawsALook());
 
         return $apart ? "\u{00A0}" : '';
     }
@@ -731,10 +730,25 @@ if (!function_exists('amountForAFile')) {
 }
 
 if (!function_exists('amountWithCode')) {
-    /** An amount with the code of its currency after it, to that currency's decimals: "1,234.50 SAR", "12.345 KWD". */
+    /**
+     * An amount with the code of its currency, to that currency's decimals: "1,234.50 SAR", "12.345 KWD". On the pages of the panels the code stands on the side
+     * the platform puts its sign, so that one page writes its money in one way.
+     */
     function amountWithCode(string|int|float|null $amount, ?string $currencyCode): string
     {
-        return trim(amountWithoutCode(amount: $amount, currencyCode: $currencyCode) . ' ' . $currencyCode);
+        return besideItsCode(written: amountWithoutCode(amount: $amount, currencyCode: $currencyCode), currencyCode: $currencyCode);
+    }
+}
+
+if (!function_exists('besideItsCode')) {
+    /** The same for an amount that is written already. */
+    function besideItsCode(string $written, ?string $currencyCode): string
+    {
+        return match (true) {
+            blank($currencyCode) => $written,
+            RequestArea::isWebPanel() && getWebConfig('currency_symbol_position') === 'left' => $currencyCode . "\u{00A0}" . $written,
+            default => $written . ' ' . $currencyCode,
+        };
     }
 }
 
@@ -886,7 +900,9 @@ if (!function_exists('orderMoneyAbbreviated')) {
     {
         $decimals = app(StorefrontCurrency::class)->decimalsWrittenIn(orderCurrencyCode(order: $order));
 
-        return orderCurrencySymbol(order: $order) . getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals);
+        $symbol = orderCurrencySymbol(order: $order);
+
+        return $symbol . spaceBesideCurrencySymbol(symbol: $symbol) . getFormatCurrency(amount: orderAmount(order: $order, amount: $amount), decimals: $decimals);
     }
 }
 

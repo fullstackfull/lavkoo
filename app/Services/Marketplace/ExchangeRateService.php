@@ -138,4 +138,29 @@ class ExchangeRateService
 
         return $query->limit($limit)->get();
     }
+
+    /**
+     * For every currency whose rate was changed here: the day it is from, and its last rates as a line from the oldest to the newest.
+     *
+     * @return array{since: array<int, \Illuminate\Support\Carbon>, trails: array<int, string>} the line as the points of a box of 100 by 24
+     */
+    public function whatEachHasSeen(int $steps = 12): array
+    {
+        $since = $trails = [];
+        if (!Schema::hasTable('exchange_rate_logs')) {
+            return compact('since', 'trails');
+        }
+
+        foreach (ExchangeRateLog::query()->distinct()->pluck('currency_id') as $currencyId) {
+            $last = $this->history(currencyId: $currencyId, limit: $steps);
+            $rates = $last->reverse()->map(static fn (ExchangeRateLog $log): float => (float) $log->new_rate)->prepend((float) $last->last()->old_rate)->values();
+            $lowest = $rates->min();
+            $height = ($rates->max() - $lowest) ?: 1.0;
+            $since[$currencyId] = $last->first()->created_at;
+            $trails[$currencyId] = $rates->map(static fn (float $rate, int $step): string => round($step * 100 / ($rates->count() - 1), 1)
+                . ',' . round(22 - ($rate - $lowest) / $height * 20, 1))->implode(' ');
+        }
+
+        return compact('since', 'trails');
+    }
 }

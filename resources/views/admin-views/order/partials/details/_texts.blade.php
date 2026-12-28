@@ -1,5 +1,8 @@
 {{-- What order.js and order-edit.js say and where they send it. --}}
-<span id="message-status-title-text"
+{{-- An address without a place opens its map where the platform is at home. --}}
+@php($start = array_filter((array) getWebConfig('default_location')) + ['lat' => '-33.8688', 'lng' => '151.2195'])
+@php($isMoneyPaidOut = $order['payment_method'] != 'cash_on_delivery' && $order['order_status']=='delivered')
+<span id="message-status-title-text" @if (!$isMoneyPaidOut) data-named="{{ translate('shall_the_status_of_the_order_become') }}" @endif
       data-text="{{$order['payment_method'] != 'cash_on_delivery' && $order['order_status']=='delivered' ? translate("Order_is_already_delivered_and_transaction_amount_has_been_disbursed_changing_status_can_be_the_reason_of_miscalculation") : translate("are_you_sure_change_this") }}"></span>
 <span id="message-status-subtitle-text"
       data-text="{{ $order['payment_method'] != 'cash_on_delivery' && $order['order_status']=='delivered' ? translate('think_before_you_proceed') : translate("you_will_not_be_able_to_revert_this") }}!"></span>
@@ -37,10 +40,10 @@
 <span id="customer-name" data-text="{{$order->customer['f_name']??""}} {{$order->customer['l_name']??""}}"></span>
 <span id="is-shipping-exist" data-status="{{$shippingAddress ? 'true':'false'}}"></span>
 <span id="shipping-address" data-text="{{$shippingAddress->address??''}}"></span>
-<span id="shipping-latitude" data-latitude="{{$shippingAddress->latitude??'-33.8688'}}"></span>
-<span id="shipping-longitude" data-longitude="{{$shippingAddress->longitude??'151.2195'}}"></span>
-<span id="billing-latitude" data-latitude="{{$billing->latitude??'-33.8688'}}"></span>
-<span id="billing-longitude" data-longitude="{{$billing->longitude??'151.2195'}}"></span>
+<span id="shipping-latitude" data-latitude="{{ ($shippingAddress->latitude ?? null) ?: $start['lat'] }}"></span>
+<span id="shipping-longitude" data-longitude="{{ ($shippingAddress->longitude ?? null) ?: $start['lng'] }}"></span>
+<span id="billing-latitude" data-latitude="{{ ($billing->latitude ?? null) ?: $start['lat'] }}"></span>
+<span id="billing-longitude" data-longitude="{{ ($billing->longitude ?? null) ?: $start['lng'] }}"></span>
 <span id="location-icon"
       data-path="{{ dynamicAsset(path: 'public/assets/front-end/img/customer_location.png')}}"></span>
 <span id="customer-image"

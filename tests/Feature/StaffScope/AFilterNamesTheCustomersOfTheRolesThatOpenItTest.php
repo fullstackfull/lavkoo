@@ -12,6 +12,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Staff\PickerChoices;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
@@ -76,6 +77,14 @@ class AFilterNamesTheCustomersOfTheRolesThatOpenItTest extends TestCase
         Schema::dropIfExists('wallet_transactions');
         Schema::dropIfExists('loyalty_point_transactions');
         $this->createWalletAndLoyaltyLedgers();
+        // The list of the reviews says how many of them still wait for an answer, so it reads the answers.
+        Schema::dropIfExists('review_replies');
+        Schema::create('review_replies', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('review_id');
+            $table->text('reply_text')->nullable();
+            $table->timestamps();
+        });
         $this->ledgerMigration()->up();
         DB::table('business_settings')->updateOrInsert(['type' => 'wallet_status'], ['value' => 1]);
 

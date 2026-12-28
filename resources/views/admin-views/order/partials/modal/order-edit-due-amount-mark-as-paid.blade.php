@@ -6,7 +6,7 @@
         <div class="modal-body"><p class="k-order__sum k-num">{{ orderMoney(order: $order, amount: $toBePaid) }}</p></div>
         <div class="modal-footer">
             <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('Cancel') }}</button>
-            <button type="submit" class="k-btn k-btn--primary">{{ translate('Confirm') }}</button>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('Mark_as_Paid') }}</button>
         </div>
     </form>
 </x-k.dialog>

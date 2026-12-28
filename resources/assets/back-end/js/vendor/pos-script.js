@@ -474,11 +474,12 @@ function basicFunctionalityForCartSummary() {
         }
         let amount = Number(GivenAmount - minimumAmount).toFixed(decimalPoint);
         let result = '';
+        const gap = /\p{L}/u.test(String(currencySymbol)) ? '\u00A0' : '';
 
         if (currencyPosition?.toString() === 'left') {
-            result = currencySymbol + amount;
+            result = currencySymbol + gap + amount;
         } else {
-            result = amount + currencySymbol;
+            result = amount + gap + currencySymbol;
         }
         $('.pos-change-amount-element').text(result);
     });

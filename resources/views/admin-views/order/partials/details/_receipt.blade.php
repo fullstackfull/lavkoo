@@ -13,6 +13,7 @@
     $paymentMethod = $order?->payment_method;
     $editDueAmount = $order['edit_due_amount'] ?? 0;
     $editReturnAmount = $order['edit_return_amount'] ?? 0;
+    $isOwedAfterAnEdit = $editDueAmount > 0 || $editReturnAmount > 0;
 @endphp
 <section class="k-order__receipt" aria-labelledby="k-receipt-title">
     <header>
@@ -154,7 +155,7 @@
             @endif
         </x-k.facts>
         @if ($order['payment_method'] == 'offline_payment' && $order['payment_status'] == 'unpaid')
-            <button type="button" class="k-btn k-btn--primary k-btn--block" data-bs-toggle="modal" data-bs-target="#markAsPaidModal-{{ $order['id'] }}">{{ translate('Mark_as_Paid') }}</button>
+            <button type="button" class="k-btn k-btn--{{ $isOwedAfterAnEdit ? 'secondary' : 'primary' }} k-btn--block" data-bs-toggle="modal" data-bs-target="#markAsPaidModal-{{ $order['id'] }}">{{ translate('Mark_as_Paid') }}</button>
         @endif
     @endif
 

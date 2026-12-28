@@ -183,8 +183,9 @@ class StaffProductIdRoutesTest extends TestCase
         // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}, which is a route of a covered controller and so
         // must carry a rule (route:id, the product it copies named by its route parameter). 47 since the shipping destination permissions
         // (H1-03, H1-04) joined slice 1: its two actions take the product id in the request, so the walk below exercises both with a
-        // foreign product and proves each answers like a product that does not exist.
-        $this->assertCount(47, $this->coveredRoutes());
+        // foreign product and proves each answers like a product that does not exist. 48 since the file of a product opens beside the list
+        // (GET admin/products/quick-view/{id}), which names the product in the route and answers a foreign one the same way.
+        $this->assertCount(48, $this->coveredRoutes());
     }
 
     // ---- a restricted employee ---------------------------------------------------------------------------------------------------

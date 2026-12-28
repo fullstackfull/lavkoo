@@ -16,9 +16,9 @@
             <th class="k-table__num">{{ translate('product_Unit_Price') }}</th>
             <th class="k-table__num">{{ translate('total_Amount_Sold') }}</th>
             <th class="k-table__num">{{ translate('average_Product_Value') }}</th>
-            <th class="k-table__num">{{ translate('current_Stock_Amount') }}</th>
+            <th class="k-table__num">{{ translate('current_stock') }}</th>
             <th>{{ translate('average_Ratings') }}</th>
-            <th class="k-table__num">{{ translate('total_Quantity_Sold') }}</th>
+            <th class="k-table__num">{{ translate('pieces_delivered') }}</th>
         </tr>
         </thead>
         <tbody>

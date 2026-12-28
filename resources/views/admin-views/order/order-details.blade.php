@@ -12,6 +12,7 @@
 @php($billing = $order['billing_address_data'])
 @php($unifiedAddress = AddressSchema::enabled())
 @php($hasNote = !is_null($order['order_note']) && !empty($order['order_note']))
+@php($isStoryBesideTheMoney = $order->delivery_type || $order->details->count() > 1)
 <x-k.area name="orders" script />
 <div class="content container-fluid k-order" data-k-order>
     @include('admin-views.order.partials.details._stage')
@@ -32,7 +33,9 @@
                         @if (!empty((array) $shippingAddress))
                             @include('admin-views.order.partials.details._label', ['copy' => $shippingAddress, 'heading' => translate('shipping_address'), 'drawer' => 'shippingAddressUpdateModal'])
                             @if (getWebConfig('map_api_status') == 1 && isset($shippingAddress?->latitude) && isset($shippingAddress?->longitude))
+                                @if (FileOfAnOrder::hasAPlace($shippingAddress))
                                 <button type="button" class="k-btn k-btn--secondary k-btn--sm" data-bs-toggle="modal" data-bs-target="#locationModal"><x-k.icon name="pin" :size="16" /> {{ translate('On_Map') }}</button>
+                                @endif
                             @endif
                         @elseif($physicalProduct)
                             <p class="k-order__nobody">{{translate('no_shipping_address_found')}}</p>
@@ -58,7 +61,7 @@
                 <div class="k-order__carried">
                     @include('admin-views.order.partials.details._courier')
                     @include('admin-views.order._fulfillments-card', ['order' => $order])
-                    @if (!$order->delivery_type)
+                    @if (!$isStoryBesideTheMoney)
                         @include('admin-views.order.partials.details._story')
                     @endif
                 </div>
@@ -68,7 +71,7 @@
         <div class="k-order__money">
             @include('admin-views.order.partials.details._receipt')
             @include('admin-views.order._pay-later-card', ['order' => $order])
-            @if ($order->delivery_type)
+            @if ($isStoryBesideTheMoney)
                 @include('admin-views.order.partials.details._story')
             @endif
         </div>

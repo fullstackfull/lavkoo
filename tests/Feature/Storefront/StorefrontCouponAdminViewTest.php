@@ -111,10 +111,10 @@ class StorefrontCouponAdminViewTest extends TestCase
     {
         $html = $this->collapsed($this->partial($this->coupon('DINAR', 'KW')));
 
-        $this->assertStringContainsString('value="KW · KWD" disabled', $html);
+        $this->assertStringContainsString('value="Kuwait (KWD)" disabled', $html);
         $this->assertStringNotContainsString('<select', $html);
         $this->assertStringNotContainsString('name="storefront_country"', $html, 'a disabled field is not even submitted');
-        $this->assertStringContainsString('value="SA · SAR" disabled', $this->collapsed($this->partial($this->coupon('RIYAL', null))), 'a coupon with no storefront is the default one\'s');
+        $this->assertStringContainsString('value="Saudi Arabia (SAR)" disabled', $this->collapsed($this->partial($this->coupon('RIYAL', null))), 'a coupon with no storefront is the default one\'s');
     }
 
     public function test_nothing_is_rendered_while_the_switch_is_off_or_before_the_migration(): void
@@ -166,7 +166,7 @@ class StorefrontCouponAdminViewTest extends TestCase
             'coupon' => $coupon, 'customers' => new Collection(), 'sellers' => new Collection(),
         ])->render());
 
-        $this->assertStringContainsString('value="KW · KWD" disabled', $this->collapsed($html));
+        $this->assertStringContainsString('value="Kuwait (KWD)" disabled', $this->collapsed($html));
         $this->assertStringContainsString('name="min_purchase"', $html);
         $this->assertMatchesRegularExpression('/id="minimum purchase" value="10\.505"/', $html);
         $this->assertMatchesRegularExpression('/id="discount" value="1\.005"/', $html, 'the fils is not lost on the way to the form');

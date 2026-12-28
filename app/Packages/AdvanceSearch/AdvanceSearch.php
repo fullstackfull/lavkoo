@@ -6,7 +6,6 @@ namespace App\Packages\AdvanceSearch;
 
 use Illuminate\Http\JsonResponse;
 use stdClass;
-use App\Models\Translation;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffSearchHits;
 use Illuminate\Support\Str;
@@ -284,10 +283,6 @@ class AdvanceSearch
 
         $models = $this->getModels();
 
-        $allTranslation = Cache::remember("cache_translations_table_for_advance_search", $this->getCacheTimeoutByDays(days: 2), function () {
-            return Translation::all();
-        })->where('locale', getDefaultLanguage());
-
         if (!empty($this->keyword)) {
             $keyword = strtolower($this->keyword);
 
@@ -319,7 +314,7 @@ class AdvanceSearch
                             return $query->get();
                         });
 
-                        $filteredItems = $allItems->filter(function ($item) use ($keyword, $table, $allTranslation) {
+                        $filteredItems = $allItems->filter(function ($item) use ($keyword, $table) {
                             foreach ($table['column'] as $column) {
                                 $value = strtolower((string)($item->{$column} ?? ''));
                                 if (preg_match('/(?<![a-zA-Z0-9])' . preg_quote($keyword, '/') . '(?![a-zA-Z0-9])/i', $value)) {
@@ -352,28 +347,6 @@ class AdvanceSearch
                                         }
                                     }
                                 }
-                            }
-
-                            // Translation logic for product names
-                            if ($table['type'] == "brands" || $table['type'] == "categories" || $table['type'] == "products") {
-                                // $matches = collect($allTranslation)->first(function ($translation) use ($item, $keyword, $table) {
-                                //     return $translation['translationable_type'] === $table['translationable_type']
-                                //         && $translation['key'] === 'name'
-                                //         && str_contains(strtolower($translation['value']), strtolower($keyword));
-                                // });
-                                // if ($matches) {
-                                //     return true;
-                                // }
-
-                                // $matches = collect($allTranslation)->filter(function ($translation) use ($item, $keyword, $table) {
-                                //     return $translation['translationable_type'] === $table['translationable_type']
-                                //         && $translation['key'] === 'name'
-                                //         && str_contains(strtolower($translation['value']), strtolower($keyword)) ? $translation : [];
-                                // });
-
-                                // if (count($matches) > 0) {
-                                //     return true;
-                                // }
                             }
 
                             return false;

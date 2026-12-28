@@ -1186,12 +1186,7 @@ $(".action-select-onchange-get-view").on("change", function () {
 
 $(".action-upload-section-dot-area").on("change", function () {
     if (this.files && this.files[0]) {
-        let reader = new FileReader();
-        reader.onload = () => {
-            let imgName = this.files[0].name;
-            $(this).closest("[data-title]").attr("data-title", imgName);
-        };
-        reader.readAsDataURL(this.files[0]);
+        $(this).closest("[data-title]").attr("data-title", this.files[0].name);
     }
 });
 
@@ -1247,12 +1242,14 @@ $(".action-print-invoice").on("click", function () {
     printDiv($(this).data("value"));
 });
 
+// The page itself is laid aside while the sheet is printed and put back as it was, with everything that listens on it.
 function printDiv(divName) {
-    let printContents = document.getElementById(divName).innerHTML;
-    let originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
+    const printed = document.getElementById(divName).cloneNode(true);
+    const page = document.createDocumentFragment();
+    page.append(...document.body.childNodes);
+    document.body.append(...printed.childNodes);
     window.print();
-    document.body.innerHTML = originalContents;
+    document.body.replaceChildren(page);
 }
 
 $(".form-system-language-tab").on("click", function (e) {
