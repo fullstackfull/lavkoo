@@ -57,7 +57,7 @@
         "fields": 8,
         "old look": 0,
         "state": "composed",
-        "composed": "The copies as volumes on a shelf: the height is the size, a seal means it was tried back, a dashed one never said how big it is; above it the age of the newest good copy, below it what is wrong"
+        "composed": "A shelf of the last sixteen copies whatever the time chosen, as high as each weighs, sealed when somebody brought it back"
     },
     "resources/views/admin-views/monitoring/sections/database.blade.php": {
         "name": "Database",
@@ -108,7 +108,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "An incident is a tale with its hours: the gravest is told on the stage (began, noticed, taken, what was behind it, over), the others open to theirs, and what began lies as threads in time"
+        "composed": "An incident is a tale with its hours: the gravest is told on the stage (began, noticed, taken, what was behind it, over), a trouble that came again is one line with its times inside, and what began lies as one thread for each trouble"
     },
     "resources/views/admin-views/monitoring/sections/integrations.blade.php": {
         "name": "Integrations",
@@ -119,7 +119,7 @@
         "fields": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "Every house the code can call is an ivory plate beside the door, with a lamp for switched on and the last answer it gave; whose answers nobody writes down says so"
+        "composed": "The services whose answers are written down hang as ivory plates beside the door with the last answer they gave; those nobody listens to stand once together, sorted by the lamp that says whether they are switched on"
     },
     "resources/views/admin-views/monitoring/sections/inventory.blade.php": {
         "name": "Inventory",
