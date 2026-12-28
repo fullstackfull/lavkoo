@@ -15,7 +15,10 @@ use App\Http\Controllers\Admin\Shipping\ProductDestinationPermissionController;
 use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
 use App\Http\Controllers\Admin\Marketplace\WarehouseController;
+use App\Http\Controllers\Admin\OperationalCosts\CostEntryController;
+use App\Http\Controllers\Admin\OperationalCosts\InvoiceController as OperationalCostsInvoiceController;
 use App\Http\Controllers\Admin\OperationalCosts\ProductCostController;
+use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
 use App\Http\Controllers\Admin\OperationalCosts\ReturnController as OperationalCostsReturnController;
 use App\Http\Controllers\Admin\Order\OrderController;
 use App\Http\Controllers\Admin\Order\OrderEditController;
@@ -290,6 +293,18 @@ final class StaffProductInventory
         OperationalCostsReturnController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6',
             'reason' => 'A return decision is about a line of a channel order, so it follows that order\'s account (StaffCountryChannelAccountScope through external_order_mappings). Every action has a rule in StaffCostRoutes.',
+        ],
+        ProfitabilityController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 6',
+            'reason' => 'The profit page of ONE sale is judged by the sale it names and prints the names of its goods, those of the employee\'s countries only (ProductNames::readBy). The list and its export are refused together. Every action has a rule in StaffCostRoutes.',
+        ],
+        CostEntryController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'Prints beside the number of a product its name, and only of the products of the employee\'s countries (ProductNames::readBy asks the scope itself); the others keep their number. The entry carries no market and is not narrowed.',
+        ],
+        OperationalCostsInvoiceController::class => [
+            'class' => self::NOT_NEEDED, 'slice' => null,
+            'reason' => 'As the cost entries: a line of a supplier\'s invoice prints the name of a product of the employee\'s countries and the number of any other. The invoice carries no market and is not narrowed.',
         ],
     ];
 

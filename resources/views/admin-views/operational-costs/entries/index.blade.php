@@ -133,7 +133,7 @@
             @if ($entries->isEmpty())
                 <x-k.empty scene="search_none" :title="translate('no_cost_entries_here')" :text="translate('no_cost_entries_here_help')" />
             @else
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds k-book__lines">
                         <thead><tr>
                             <th>{{ translate('component') }}</th><th>{{ translate('subject') }}</th><th>{{ translate('cost_came_from') }}</th>
