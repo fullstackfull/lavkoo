@@ -3,7 +3,8 @@
         "name": "Seller: app",
         "kind": "frame",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The seller centre stands in the house of the shop's panel: its head, rail and list of places with the lights and counts of the day, density and language as switches, a search window on ⌘K and a bar under the thumb on a phone."
     },
     "resources/views/layouts/vendor/app.blade.php": {
         "name": "Vendor: app",

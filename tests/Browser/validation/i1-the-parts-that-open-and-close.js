@@ -1,5 +1,5 @@
 // The parts no screen of a running shop shows at every moment, each on its own with the scripts the panels and the shop load: a drawer is closed,
-// a selection is forgotten, the filter of a list opens one editor at a time, the search of the panel asks for what is typed, and the shop turns dark and is dark on the next visit.
+// a selection is forgotten, the search of the panel asks for what is typed, and the shop turns dark and is dark on the next visit.
 //
 //   PLAYWRIGHT=$(npm root -g)/playwright node i1-the-parts-that-open-and-close.js        (no server is asked for anything)
 const { execFileSync } = require('child_process');
@@ -35,17 +35,11 @@ const check = (what, expected, actual) => {
     page.on('pageerror', (fault) => faults.push(fault.message));
     const open = async () => {
         await page.goto(address);
-        for (const sheet of ['tokens', 'sc']) await page.addStyleTag({ path: path.join(root, `public/assets/seller-center/css/${sheet}.css`) });
-        await page.addStyleTag({ path: path.join(root, 'public/assets/kohl/css/console.css') });
-        for (const script of ['seller-center/js/sc.js', 'kohl/js/kohl.js', 'lavkoo/js/signature.js']) await page.addScriptTag({ path: path.join(root, 'public/assets', script) });
+        for (const sheet of ['kohl/css/console.css', 'lavkoo-panels/css/panels.css']) await page.addStyleTag({ path: path.join(root, 'public/assets', sheet) });
+        for (const script of ['kohl/js/kohl.js', 'lavkoo-panels/js/panels.js', 'lavkoo-panels/js/motion.js', 'lavkoo-panels/js/areas/centre.js', 'lavkoo/js/signature.js']) await page.addScriptTag({ path: path.join(root, 'public/assets', script) });
     };
     const shown = (selector) => page.locator(selector).isVisible();
     await open();
-
-    await page.click('#open-run');
-    const opened = await shown('#run');
-    await page.click('#run [data-sc-drawer-close]');
-    check('the drawer of a run opens and its button closes it with the shade behind it', [true, false, false], [opened, await shown('#run'), await shown('[data-sc-drawer-scrim="run"]')]);
 
     await page.click('#open-edit');
     const edit = () => page.locator('#edit').evaluate((one) => one.classList.contains('is-open'));
@@ -55,18 +49,21 @@ const check = (what, expected, actual) => {
     check('the drawer of the panel opens and its button closes it', [true, false], [before, await edit()]);
     await page.waitForTimeout(500);
 
-    await page.locator('[data-sc-row-select]').nth(0).check();
-    await page.locator('[data-sc-row-select]').nth(2).check();
-    const chosen = [await shown('[data-sc-bulk-bar]'), await page.locator('[data-sc-bulk-count]').innerText(), await page.locator('[data-sc-bulk-ids]').inputValue()];
-    await page.click('[data-sc-bulk-clear]');
-    check('two orders are chosen, and Clear forgets them', [[true, '2', '101,103'], false, 0, ''], [chosen, await shown('[data-sc-bulk-bar]'), await page.locator('[data-sc-row-select]:checked').count(), await page.locator('[data-sc-bulk-ids]').inputValue()]);
-
-    const editor = (key) => shown(`[data-sc-filter-field="${key}"] [data-sc-filter-editor]`);
-    await page.click('[data-sc-filter-toggle]');
-    await page.click('[data-sc-filter-field="status"] [data-sc-filter-open]');
-    const first = [await editor('status'), await editor('city')];
-    await page.click('[data-sc-filter-field="city"] [data-sc-filter-open]');
-    check('a filter opens its own editor and closes the other', [[true, false], [false, true]], [first, [await editor('status'), await editor('city')]]);
+    const chosen = async () => [await shown('[data-k-bulk]'), await page.locator('[data-k-bulk-count]').innerText().catch(() => ''), await page.locator('[data-k-chosen]').inputValue()];
+    await page.locator('[data-k-row-select]').nth(0).check();
+    await page.locator('[data-k-row-select]').nth(1).check();
+    await page.waitForTimeout(400);
+    const two = await chosen();
+    await page.locator('[data-k-row-select]').nth(1).uncheck();
+    await page.locator('[data-k-row-select]').nth(0).click();
+    await page.locator('[data-k-row-select]').nth(0).check();
+    await page.locator('[data-k-row-select]').nth(2).click({ modifiers: ['Shift'] });
+    await page.waitForTimeout(400);
+    const range = await chosen();
+    await page.click('[data-k-choose-none]');
+    await page.waitForTimeout(400);
+    const none = await chosen();
+    check('rows are chosen one by one or as a range with Shift, and are forgotten together', [[true, '2', '101,102'], [true, '3', '101,102,103'], [false, '']], [two, range, [none[0], none[2]]]);
 
     const mode = () => page.evaluate(() => [document.documentElement.dataset.lkMode || 'light', document.querySelector('[data-lk-toggle="mode"]').getAttribute('aria-pressed'), localStorage.getItem('lk-mode')]);
     const light = await mode();

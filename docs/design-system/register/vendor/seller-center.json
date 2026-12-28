@@ -80,10 +80,9 @@
         "kind": "page",
         "address": "/vendor/overview?period=7d",
         "seen by": "a vendor",
-        "tables": 1,
-        "fields": 1,
-        "old look": 24,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What was sold stands day by day beside the same days earlier, one currency at a time with its own sum; the lamp beside it says what needs the seller today, the best sellers stand in niches, the purses are jars and three meters show how near the limits are."
     },
     "resources/views/seller-views/inventory/index.blade.php": {
         "name": "Nav inventory",
