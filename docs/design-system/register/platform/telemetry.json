@@ -46,7 +46,8 @@
         "name": "Console",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Whether requests may be sent from the manual at all: a door that stands shut or open, with what is allowed and where that is decided."
     },
     "resources/views/admin-views/telemetry/developer/customer_app.blade.php": {
         "name": "Customer app",
@@ -67,7 +68,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One number typed in the middle of the page; under it where the time of that request went, and what broke with it."
     },
     "resources/views/admin-views/telemetry/developer/delivery_app.blade.php": {
         "name": "Delivery app",
@@ -109,19 +111,22 @@
         "name": "Health",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "How the API does in the hour, day, week or month one chooses, over the endpoints called most, each with its own time."
     },
     "resources/views/admin-views/telemetry/developer/integrations.blade.php": {
         "name": "Integrations",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Who sends to the shop, each address with whether a key is asked, beside the gateways the shop calls."
     },
     "resources/views/admin-views/telemetry/developer/models.blade.php": {
         "name": "Models",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Each list of allowed values as a shelf of chips under the question it answers."
     },
     "resources/views/admin-views/telemetry/developer/openapi.blade.php": {
         "name": "Openapi",
@@ -170,7 +175,8 @@
         "name": "Quality",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "How much of the manual is known, what is missing as falling bars, and the endpoints it is missing from."
     },
     "resources/views/admin-views/telemetry/developer/quick_start.blade.php": {
         "name": "Quick start",
@@ -198,7 +204,8 @@
         ],
         "fields": 7,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What may be sent from the manual, as switches read from top to bottom, and the picture of the API one may take."
     },
     "resources/views/admin-views/telemetry/developer/uploads.blade.php": {
         "name": "Uploads",
@@ -229,7 +236,8 @@
         "name": "Webhooks",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What the shop tells a vendor's system, how one knows it was the shop, and the tries drawn as a line that ends."
     },
     "resources/views/admin-views/telemetry/monitoring.blade.php": {
         "name": "Monitoring",

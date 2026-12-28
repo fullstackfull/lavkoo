@@ -130,7 +130,7 @@
                     @endif
                     <x-k.facts lines>
                         @if ($endpoint['permissions'] !== [])
-                            <div><dt>{{ translate('it_also_asks_for_the_right') }}</dt><dd>@foreach ($endpoint['permissions'] as $permission)<code dir="ltr">{{ $permission }}</code> @endforeach</dd></div>
+                            <div><dt>{{ translate('it_also_asks_for_the_right') }}</dt><dd>@foreach ($endpoint['permissions'] as $permission){{ str_contains($permission, '.') ? '' : translate($permission) }} <code dir="ltr">{{ $permission }}</code> @endforeach</dd></div>
                         @endif
                         <div>
                             <dt>{{ translate('how_often') }}</dt>

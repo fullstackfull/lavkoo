@@ -96,4 +96,15 @@ class TheManualSpeaksToWhoReadsItTest extends TestCase
         $this->assertNotSame([], $found);
         $this->assertSame([null], array_values(array_unique(array_column($found, 'version'))));
     }
+
+    public function test_a_switch_of_the_panel_is_not_an_address_others_call(): void
+    {
+        foreach (['admin/system-setup/language/update-status', 'vendor/products/update-status', 'api/v3/seller/seller-center/integrations/webhooks'] as $ofOurOwn) {
+            $this->assertFalse(EndpointClassifier::isDialledFromOutside(uri: $ofOurOwn), $ofOurOwn);
+        }
+
+        foreach (['payment/paytabs/callback', 'api/sales-channel-webhooks/{account}', 'api/delivery-syria/orders/update-status', 'customer/auth/login/{service}/callback'] as $ofOthers) {
+            $this->assertTrue(EndpointClassifier::isDialledFromOutside(uri: $ofOthers), $ofOthers);
+        }
+    }
 }
