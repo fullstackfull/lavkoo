@@ -50,7 +50,7 @@ class PlatformTablesStayThePlatformsTest extends TestCase
 
     /**
      * The only places the modules name a model of the platform, and which: each reads (an order for the shipment it is about, a product's purchase price, product names for a picker and a
-     * routing rule's summary, whether a seller exists, the product a channel listing is mapped to) and writes nothing.
+     * routing rule's summary, whether a seller exists, the picture and the price of the goods beside their cost, the product a channel listing is mapped to) and writes nothing.
      *
      * @var array<string, list<string>>
      */

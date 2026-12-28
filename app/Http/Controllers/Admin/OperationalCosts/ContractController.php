@@ -81,9 +81,7 @@ class ContractController extends Controller
         try {
             $contract = $this->contracts->createDraft($request->contractData(), auth('admin')->id(), $request->sellerId());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         ToastMagic::success(translate('contract_draft_created'));
@@ -131,9 +129,7 @@ class ContractController extends Controller
         try {
             $this->contracts->updateDraft($record, $data, auth('admin')->id());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         ToastMagic::success(translate('contract_draft_saved'));
@@ -149,7 +145,7 @@ class ContractController extends Controller
         try {
             $this->contracts->activate($record, auth('admin')->id(), $reason);
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }
@@ -167,9 +163,7 @@ class ContractController extends Controller
         try {
             $draft = $this->contracts->startNewVersion($record, $validated['effective_from'], auth('admin')->id(), $validated['reason']);
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         ToastMagic::success(translate('new_contract_version_started'));
@@ -185,7 +179,7 @@ class ContractController extends Controller
         try {
             $this->contracts->archive($record, auth('admin')->id(), $reason);
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }
