@@ -18339,4 +18339,11 @@ return [
 	'door_sales_channels' => 'Sales channels',
 	'door_operational_costs' => 'Expenses and accounts',
 	'door_pos' => 'Point of sale',
+	'my_card' => 'My card',
+	'my_password' => 'My password',
+	'so_those_who_work_with_you_know_you' => 'This is how those who work with you know you',
+	'choose_one_that_you_use_nowhere_else' => 'Choose one that you use nowhere else',
+	'you_need_the_new_one_from_the_next_sign_in' => 'You need the new one from the next sign-in on',
+	'what_opens_for_you' => 'What opens for you',
+	'write_it_once_more' => 'Write it once more',
 ];

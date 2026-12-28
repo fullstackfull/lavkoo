@@ -90,7 +90,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_PAPERS_LIE_ON_ONE_DESK = 'the papers of a person lie side by side on one desk and are all seen, so nothing slides';
 
-    private const THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE = 'no script wrote into this line; the key under the two passwords says at once whether they were written alike';
+    private const THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE = 'the key under the two passwords says at once which rule is still missing and whether they were written alike, so this line has nothing left to say';
 
     private const THE_ROLE_IS_READ_BY_ONE_SERVICE = 'what a role opens is read by DoorsOfTheRoles, which answers for a role that keeps nothing and for a key nobody knows; the page asks what it answered';
 
@@ -974,6 +974,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/employee/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/profile/update-view.blade.php :: #general-div' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/profile/update-view.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
+        'resources/views/admin-views/profile/update-view.blade.php :: .confirm-password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,

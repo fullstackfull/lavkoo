@@ -8,7 +8,8 @@
             "login"
         ],
         "fields": 4,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door of the platform: a lit window with its flag for every shop that is open, and the four things one signs in with."
     }
 }

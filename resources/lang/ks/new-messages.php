@@ -14752,4 +14752,11 @@ return [
 	'door_sales_channels' => 'قنوات البيع',
 	'door_operational_costs' => 'المصاريف والمحاسبة',
 	'door_pos' => 'نقطة البيع',
+	'my_card' => 'بطاقتي',
+	'my_password' => 'كلمة مروري',
+	'so_those_who_work_with_you_know_you' => 'هكذا يعرفك من يعمل معك',
+	'choose_one_that_you_use_nowhere_else' => 'اختر كلمة لا تستخدمها في أي مكان آخر',
+	'you_need_the_new_one_from_the_next_sign_in' => 'ستحتاج إلى الكلمة الجديدة من تسجيل الدخول القادم',
+	'what_opens_for_you' => 'ما يُفتح لك',
+	'write_it_once_more' => 'اكتبها مرة أخرى',
 ];
