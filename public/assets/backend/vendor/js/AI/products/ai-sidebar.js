@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
             content.style.display = 'none';
         });
         mainContent.style.display = 'block';
-        modalTitle.textContent = 'AI Assistant';
+        modalTitle.textContent = inTheirWords('AI Assistant');
     }
 
     $('#aiAssistantModal').on('show.bs.modal', function () {
@@ -76,7 +76,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         $spinner.removeClass('d-none');
         $button.prop('disabled', true);
-        // $titlesList.html('<div class="text-center py-3">Generating titles...</div>');
         $('.giveTitleContent_text').addClass('d-none');
         $('#generatedTitles').show();
         $('.show_generating_text').removeClass('d-none');
@@ -93,19 +92,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 $titlesList.empty();
 
                 if (!response.data.data.titles || response.data.data.titles.length === 0) {
-                    $titlesList.html('<div class="text-center py-3">No titles generated.</div>');
+                    $titlesList.html($('<p>').text(inTheirWords('Failed to generate product titles.')));
                     return;
                 }
 
                 response.data.data.titles.forEach(function (title) {
-                    const $item = $(`
-                    <div class="list-group-item list-group-item-action title-option p-0">
-                        <div class="d-flex justify-content-between align-items-center gap-2">
-                            <span class="overflow-wrap-anywhere">${title}</span>
-                            <button class="btn btn-sm btn-outline-primary px-4 use-title-btn" data-title="${title}">Use</button>
-                        </div>
-                    </div>
-                `);
+                    const $item = $('<button type="button" class="use-title-btn">').data('title', title)
+                        .append($('<bdi>').text(title), $('<span>').text(inTheirWords('Use')));
                     $titlesList.append($item);
                 });
 
@@ -121,12 +114,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     if ($productNameInput.length) {
                         $productNameInput.val(title);
+                        $productNameInput[0].dispatchEvent(new Event('input', { bubbles: true }));
                         $productNameInput.trigger("focus");
                         $productNameInput[0].scrollIntoView({
                             behavior: 'smooth',
                             block: 'center'
                         });
-                        $titleActionButton.find('.btn-text').text('Re-generate');
+                        $titleActionButton.find('.btn-text').text(inTheirWords('Re-generate'));
                     }
                 });
 
@@ -222,7 +216,7 @@ $(document).on('click', '#analyzeImageBtn', function () {
             setTimeout(function () {
                 if (!analysisSuccess) return;
 
-                const $card = $('.card:has(.auto_fill_description)');
+                const $card = $('[data-k-part]:has(.auto_fill_description)');
                 $('html, body').animate({
                     scrollTop: $card.offset().top - 100
                 }, 800);
@@ -240,7 +234,7 @@ $(document).on('click', '#analyzeImageBtn', function () {
                 $imageRemoveButton.prop('disabled', false);
                 $chooseImageBtn.removeClass('disabled');
                 $button.prop('disabled', false);
-                $button.find('.btn-text').text('Generate Product Description');
+                $button.find('.btn-text').text(inTheirWords('Re-generate'));
                 $button.find('.ai-btn-animation').addClass('d-none');
                 $button.find('i').removeClass('d-none');
 
@@ -263,7 +257,7 @@ $(document).on('click', '#analyzeImageBtn', function () {
             // $chooseImageBtn.prop('disabled', false);
             $chooseImageBtn.removeClass('disabled');
             $button.prop('disabled', false);
-            $button.find('.btn-text').text('Generate Product Description');
+            $button.find('.btn-text').text(inTheirWords('Re-generate'));
             $button.find('.ai-btn-animation').addClass('d-none');
             $button.find('i').removeClass('d-none');
 
@@ -315,7 +309,7 @@ function waitForDescriptionAndContinue(lang, $button, $imageRemoveButton, $choos
             remainingSteps.forEach(step => {
                 cumulativeDelay += step.hold;
                 setTimeout(function () {
-                    const $card = $('.card:has(' + step.selector + ')');
+                    const $card = $('[data-k-part]:has(' + step.selector + ')');
                     if ($card.length > 0) {
                         $('html, body').animate({
                             scrollTop: $card.offset().top - 100
@@ -329,7 +323,7 @@ function waitForDescriptionAndContinue(lang, $button, $imageRemoveButton, $choos
                 $imageRemoveButton.prop('disabled', false);
                 $chooseImageBtn.prop('disabled', false);
                 $button.prop('disabled', false);
-                $button.find('.btn-text').text('Generate Product Description');
+                $button.find('.btn-text').text(inTheirWords('Re-generate'));
                 $button.find('.ai-btn-animation').addClass('d-none');
                 $button.find('i').removeClass('d-none');
                 setTimeout(function (){
