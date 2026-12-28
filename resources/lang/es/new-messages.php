@@ -12275,7 +12275,6 @@ return [
 	'full_sheets' => 'Hojas completas',
 	'sheets_of_A4' => 'Hojas A4',
 	'21_labels_fit_on_one_sheet' => 'En una hoja caben 21 etiquetas',
-	'show_all' => 'Mostrar todo',
 	'as_it_arrives' => 'Tal como llega',
 	'what_does_it_say' => '¿Qué dice?',
 	'a_phone_shows_about_forty_letters_of_a_title' => 'La pantalla de bloqueo muestra unas cuarenta letras del título',

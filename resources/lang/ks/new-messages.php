@@ -12258,7 +12258,6 @@ return [
 	'full_sheets' => 'أوراق كاملة',
 	'sheets_of_A4' => 'أوراق A4',
 	'21_labels_fit_on_one_sheet' => 'تتسع الورقة الواحدة لـ 21 ملصقًا',
-	'show_all' => 'عرض الكل',
 	'as_it_arrives' => 'كما يصل',
 	'what_does_it_say' => 'ماذا يقول؟',
 	'a_phone_shows_about_forty_letters_of_a_title' => 'يظهر من العنوان نحو أربعين حرفًا على شاشة القفل',

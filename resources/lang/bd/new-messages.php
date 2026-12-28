@@ -5110,7 +5110,6 @@ return [
 	'full_sheets' => 'পূর্ণ পাতা',
 	'sheets_of_A4' => 'A4 পাতা',
 	'21_labels_fit_on_one_sheet' => 'এক পাতায় ২১টি লেবেল ধরে',
-	'show_all' => 'সব দেখান',
 	'as_it_arrives' => 'যেভাবে পৌঁছায়',
 	'what_does_it_say' => 'এতে কী বলা আছে?',
 	'a_phone_shows_about_forty_letters_of_a_title' => 'লক স্ক্রিনে শিরোনামের প্রায় চল্লিশটি অক্ষর দেখা যায়',

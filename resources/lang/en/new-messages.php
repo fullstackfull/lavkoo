@@ -15868,7 +15868,6 @@ return [
 	'full_sheets' => 'Full sheets',
 	'sheets_of_A4' => 'A4 sheets',
 	'21_labels_fit_on_one_sheet' => '21 labels fit on one sheet',
-	'show_all' => 'Show all',
 	'as_it_arrives' => 'As it arrives',
 	'what_does_it_say' => 'What does it say?',
 	'a_phone_shows_about_forty_letters_of_a_title' => 'A lock screen shows about forty letters of a title',

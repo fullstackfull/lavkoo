@@ -4960,7 +4960,6 @@ return [
 	'full_sheets' => 'पूरी शीट',
 	'sheets_of_A4' => 'A4 शीट',
 	'21_labels_fit_on_one_sheet' => 'एक शीट पर 21 लेबल आते हैं',
-	'show_all' => 'सभी दिखाएँ',
 	'as_it_arrives' => 'जैसा यह पहुँचता है',
 	'what_does_it_say' => 'यह क्या कहता है?',
 	'a_phone_shows_about_forty_letters_of_a_title' => 'लॉक स्क्रीन पर शीर्षक के लगभग चालीस अक्षर दिखते हैं',
