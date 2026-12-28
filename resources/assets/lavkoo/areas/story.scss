@@ -109,7 +109,7 @@ body.lk .ml-sections .ml-split {
   &__body { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(24px, 4vw, 60px); :is(h2, p, .ml-eyebrow) { color: inherit; } .ml-eyebrow { opacity: .84; } }
   h2 { margin: 0; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.9rem); font-weight: var(--lk-heading-weight); line-height: 1.2; text-wrap: balance; } p { max-width: 42ch; margin: 14px 0 0; font-size: calc(17px * var(--lk-scale, 1)); line-height: 1.8; white-space: pre-line; opacity: .88; } .ml-btn { @include on-the-ground; position: relative; z-index: 3; margin-top: 26px; }
   @media (hover: hover) { &:has(.ml-stretch):hover img { transform: scale(1.03); } }
-  @media (max-width: 767.98px) { grid-template-columns: minmax(0, 1fr); min-height: 0 !important; .ml-split__media.ml-split__media { order: 0; aspect-ratio: 5 / 4; border-radius: 0 0 50% 50% / 0 0 46px 46px; } .ml-split__body { padding: 22px 20px 26px; } p { margin-top: 10px; } .ml-btn { margin-top: 18px; } }
+  @media (max-width: 767.98px) { grid-template-columns: minmax(0, 1fr); min-height: 0 !important; .ml-split__media.ml-split__media { order: 0; height: var(--tb-h-sm, auto); aspect-ratio: 5 / 4; border-radius: 0 0 50% 50% / 0 0 46px 46px; } .ml-split__body { padding: 22px 20px 26px; } p { margin-top: 10px; } .ml-btn { margin-top: 18px; } }
 }
 
 /* ---- a campaign of its own ---- */
@@ -183,7 +183,7 @@ body.lk .lk-edit {
 
 /* ---- niches by interest ---- */
 body.lk .ml-sections .ml-interest:not(.ml-interest--circles) { border-radius: 999px 999px var(--lk-r-card) var(--lk-r-card); > .lk-picture img { --lk-lift: 12%; } &:has(.ml-tile__body) > .ml-tile__body { flex-direction: column; align-items: center; gap: 2px; text-align: center; padding-bottom: 24px; } }
-body.lk .ml-sections .ml-interest--rail { flex: 0 0 clamp(200px, 56vw, 270px); min-height: 330px !important; }
+body.lk .ml-sections .ml-interest--rail { flex: 0 0 clamp(200px, 56vw, 270px); min-height: calc(var(--tb-h, 260px) + 70px) !important; }
 body.lk .ml-sections .ml-interest--circles.ml-tile {
   display: grid; justify-items: center; align-content: start; gap: 14px; flex: 0 0 auto; width: clamp(104px, 28vw, 158px); min-height: 0 !important; overflow: visible; border-radius: 0; background: none; box-shadow: none; color: var(--lk-text); text-align: center;
   > .lk-picture { width: 100%; height: auto; aspect-ratio: 1; padding: 5px; border-radius: 50%; background: var(--lk-surface) !important; box-shadow: 0 0 0 1.5px var(--lk-accent), 0 20px 30px -22px var(--lk-shade); transition: box-shadow var(--lk-time) var(--lk-ease); img { border-radius: 50%; } }

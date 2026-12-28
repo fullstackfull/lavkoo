@@ -3,10 +3,14 @@
 @php
     $reviews = $__resolver->testimonials((int) ($s['limit'] ?? 3), (int) ($s['min_rating'] ?? 4));
     $quoteStyle = $s['style'] ?? 'cards';
+    // One or two beside each other stand under the first voice; from the fourth on, the quiet ones share the room beside it.
+    $across = (int) ($s['columns'] ?? 3);
+    $stand = $quoteStyle !== 'cards' || $across === 3 || $reviews->count() < 2 ? '' : ($across < 3 ? 'is-over' : 'is-wide');
+    $beside = max(1, min($across - 2, $reviews->count() - 1));
 @endphp
 @if ($reviews->isNotEmpty())
     @include('theme-sections.partials.heading', ['head' => ['eyebrow' => translate('customer_voices')]])
-    <div class="ml-quotes ml-quotes--{{ $quoteStyle }} {{ $reviews->count() === 1 ? 'is-alone' : '' }}">
+    <div class="ml-quotes ml-quotes--{{ $quoteStyle }} {{ $reviews->count() === 1 ? 'is-alone' : '' }} {{ $stand }}"@if ($stand === 'is-wide') style="--lk-beside:{{ $beside }};--lk-share:{{ round(9 / $beside, 2) }}fr"@endif>
         @foreach ($reviews as $review)
             @php
                 $reviewer = trim(($review->customer->f_name ?? '') . ' ' . ($review->customer->l_name ?? '')) ?: translate('a_customer');
