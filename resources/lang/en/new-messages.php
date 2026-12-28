@@ -19338,7 +19338,6 @@ return [
 	'sells_under_its_cost_by' => 'Sells under its cost by',
 	'no_price_in_this_currency' => 'No selling price in the currency of the cost',
 	'selling_price_before_any_discount' => 'Selling price before any discount',
-	'the_goods' => 'The goods',
 	'what_they_cost' => 'What they cost',
 	'where_they_came_from' => 'Where they came from',
 	'comes_into_stock_at' => 'Comes into stock at',

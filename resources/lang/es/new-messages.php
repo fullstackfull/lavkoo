@@ -15749,7 +15749,6 @@ return [
 	'sells_under_its_cost_by' => 'Se vende por debajo del coste en',
 	'no_price_in_this_currency' => 'Sin precio de venta en la moneda del coste',
 	'selling_price_before_any_discount' => 'Precio de venta antes de descuentos',
-	'the_goods' => 'Los artículos',
 	'what_they_cost' => 'Lo que costaron',
 	'where_they_came_from' => 'De dónde vinieron',
 	'comes_into_stock_at' => 'Entra en stock por',

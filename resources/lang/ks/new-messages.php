@@ -15775,7 +15775,6 @@ return [
 	'sells_under_its_cost_by' => 'يُباع دون تكلفته بفارق',
 	'no_price_in_this_currency' => 'لا سعر بيع بعملة التكلفة',
 	'selling_price_before_any_discount' => 'سعر البيع قبل أي خصم',
-	'the_goods' => 'البضاعة',
 	'what_they_cost' => 'ما كلّفته',
 	'where_they_came_from' => 'من أين جاءت',
 	'comes_into_stock_at' => 'تدخل المخزون بقيمة',

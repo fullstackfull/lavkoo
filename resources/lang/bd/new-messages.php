@@ -8583,7 +8583,6 @@ return [
 	'sells_under_its_cost_by' => 'খরচের কমে বিক্রি, ব্যবধান',
 	'no_price_in_this_currency' => 'খরচের মুদ্রায় বিক্রয়মূল্য নেই',
 	'selling_price_before_any_discount' => 'যেকোনো ছাড়ের আগের বিক্রয়মূল্য',
-	'the_goods' => 'পণ্য',
 	'what_they_cost' => 'কত খরচ হয়েছে',
 	'where_they_came_from' => 'কোথা থেকে এসেছে',
 	'comes_into_stock_at' => 'মজুতে ঢুকবে এই মূল্যে',

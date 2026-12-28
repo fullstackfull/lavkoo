@@ -8435,7 +8435,6 @@ return [
 	'sells_under_its_cost_by' => 'लागत से कम पर बिकता है, अंतर',
 	'no_price_in_this_currency' => 'लागत की मुद्रा में बिक्री मूल्य नहीं',
 	'selling_price_before_any_discount' => 'किसी भी छूट से पहले का बिक्री मूल्य',
-	'the_goods' => 'माल',
 	'what_they_cost' => 'कितनी लागत आई',
 	'where_they_came_from' => 'कहाँ से आया',
 	'comes_into_stock_at' => 'स्टॉक में इस मूल्य पर आएगा',
