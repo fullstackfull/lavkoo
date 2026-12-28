@@ -10,6 +10,10 @@
         const more = line && line.matches('[data-k-line], .k-alarm') && line.querySelector('details');
         if (!more) return;
         more.open = true;
+        for (let around = line; around; around = around.parentElement) {
+            if (around.matches('[data-k-later]')) around.hidden = false;
+            if (around.matches('details')) around.open = true;
+        }
         line.scrollIntoView({ block: 'center', behavior: isStill() ? 'auto' : 'smooth' });
     };
     onStart('.k-belfry, [data-k-named]', (stage) => {
@@ -51,9 +55,9 @@
         const draw = () => {
             ruler.style.setProperty('--k-warns', placeOf(warning));
             ruler.style.setProperty('--k-fails', placeOf(critical));
-            const mistake = ruler.querySelector('p');
-            mistake.hidden = valueOf(warning) <= valueOf(critical);
-            warning.setCustomValidity(mistake.hidden ? '' : mistake.textContent);
+            const said = ruler.querySelector('p');
+            said.hidden = valueOf(warning) <= valueOf(critical);
+            warning.setCustomValidity(said.hidden ? '' : said.textContent);
         };
         ruler.addEventListener('input', draw);
         ruler.closest('form').addEventListener('reset', () => setTimeout(draw));
