@@ -129,12 +129,11 @@
             "vatDetailsOffcanvas-{{ $orderTransaction['id'] }}"
         ],
         "forms": [
-            "to its own address",
             "vendor.report.get-vat-report"
         ],
         "tables": 1,
-        "fields": 3,
-        "old look": 23,
+        "fields": 1,
+        "old look": 0,
         "state": "waits"
     }
 }
