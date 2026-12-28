@@ -143,6 +143,15 @@
         });
     };
 
+    // The names of the columns lie open until the rows go under them.
+    const watchTheHeads = () => document.querySelectorAll('.k-table--folds > thead:not([data-k-watched])').forEach((head) => {
+        const root = head.closest('.v2-main');
+        if (!root) return;
+        const top = Math.ceil(parseFloat(getComputedStyle(root).paddingTop) + (parseFloat(getComputedStyle(head.rows[0].cells[0]).top) || 0));
+        head.dataset.kWatched = '';
+        new IntersectionObserver(([seen]) => head.classList.toggle('is-stuck', seen.intersectionRatio < 1 && seen.boundingClientRect.top <= seen.rootBounds.top), { root, rootMargin: `${-top - 1}px 0px 0px`, threshold: [0, 1] }).observe(head);
+    });
+
     // The parts of a long form, read from its own headings: a part that is hidden for this kind of product is not offered.
     const HEADINGS = ':scope .card :is(h2, h3, h4)';
     const listContents = () => {
@@ -253,6 +262,7 @@
     const pageIsReady = () => {
         nameTheControls();
         keepHeadsOfLongTables();
+        watchTheHeads();
         listContents();
         // The scripts of the page hide what does not belong to this kind of product a moment later.
         setTimeout(listContents, 700);

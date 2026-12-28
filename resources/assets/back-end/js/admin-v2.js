@@ -42,6 +42,8 @@
 
   // The first page has two links of its own. Its list starts folded and leaves the room to the figures, until whoever works here folds or opens it by hand.
   let isFoldedByThePage = ROOT.hasAttribute('data-starts-folded') && !LS.get('6v_v2_collapsed_by_hand', false);
+  // A part that stands beside the page asks for the room of the list while it is there. Nothing of that is remembered, and the button wins.
+  let isFoldedForAPart = false;
 
   const state = {
     activeSection: LS.get('6v_v2_section', null),
@@ -64,7 +66,7 @@
   function persist() {
     LS.set('6v_v2_section',  state.activeSection);
     LS.set('6v_v2_expanded', [...state.expanded]);
-    if (!isFoldedByThePage) LS.set('6v_v2_collapsed', state.collapsed);
+    if (!isFoldedByThePage && !isFoldedForAPart) LS.set('6v_v2_collapsed', state.collapsed);
     LS.set('6v_v2_pins', state.pins);
     LS.set('6v_v2_theme', state.theme);
   }
@@ -589,7 +591,7 @@
       return;
     }
     state.collapsed = !state.collapsed;
-    isFoldedByThePage = false;
+    isFoldedByThePage = isFoldedForAPart = false;
     LS.set('6v_v2_collapsed_by_hand', true);
     persist();
     applyCollapsed();
@@ -648,6 +650,12 @@
       }
     }
   }
+  document.addEventListener('v2:make-room', ({ detail: isNeeded }) => {
+    if (isNeeded === isFoldedForAPart || (isNeeded && (state.collapsed || isMobileViewport()))) return;
+    isFoldedForAPart = isNeeded;
+    state.collapsed = isNeeded;
+    applyCollapsed();
+  });
   let flyoutTimer = null;
   let flyoutSection = null;
 

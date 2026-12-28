@@ -28,11 +28,7 @@
                 $loop->index === $reached => 'is-now',
                 default => '',
             } }}" @if ($loop->index === $reached) aria-current="step" @endif>
-                @if ($place === 'rejected')
-                    <x-k.icon name="close" :size="16" />
-                @elseif ($loop->index < $reached || $refund['status'] === 'refunded')
-                    <x-k.icon name="check" :size="15" />
-                @endif
+                <i class="k-mark {{ $loop->index > $reached ? '' : ['pending' => 'k-mark--waiting', 'approved' => 'k-mark--confirmed', 'refunded' => 'k-mark--delivered', 'rejected' => 'k-mark--gone'][$place] }}" aria-hidden="true"></i>
                 <span>{{ translate($place) }}</span>
             </li>
         @endforeach

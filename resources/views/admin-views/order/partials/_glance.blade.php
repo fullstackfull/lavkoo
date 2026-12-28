@@ -1,9 +1,10 @@
-{{-- An order read beside its list. Expects what App\Services\Orders\OrderAtAGlance::of() answers. --}}
+{{-- An order read beside its list. Expects what App\Services\Orders\OrderAtAGlance::of() answers, and `moves`: whether the list it stands beside can send the order to its next stage. --}}
 @php
     use App\Services\Address\AddressCountry;
     use App\Services\Address\AddressSnapshotLines;
     use App\Services\Storefront\StorefrontChoice;
     use App\Utils\Helpers;
+    use Illuminate\Support\Facades\Session;
 
     $isPaid = $order['payment_status'] === 'paid';
     $sums = array_filter([
@@ -21,81 +22,90 @@
         $order->customer !== null => trim($order->customer['f_name'] . ' ' . $order->customer['l_name']),
         default => null,
     };
+    $phone = $address?->phone ?? $order->customer['phone'] ?? null;
+    $comma = Session::get('direction') === 'rtl' ? '، ' : ', ';
+    $receiver = trim($address?->contact_person_name ?? '');
+    $place = $address ? array_filter([
+        array_filter([$receiver === $buyer ? null : $receiver]),
+        array_filter([$address->address ?? null]),
+        array_filter([...array_column(AddressSnapshotLines::location($address), 'value'), AddressCountry::readable($address->country ?? null)]),
+    ]) : [];
+    [$next, $nextLabel] = $moves ? match ($order['order_status']) {
+        'pending' => ['confirmed', translate('confirm_the_order')],
+        'confirmed' => ['processing', translate('start_packing')],
+        'processing' => ['out_for_delivery', translate('hand_to_the_courier')],
+        'out_for_delivery' => ['delivered', translate('mark_as_delivered')],
+        default => [null, null],
+    } : [null, null];
 @endphp
 <div class="k-glance">
     <header class="k-glance__lead">
-        <strong class="k-glance__figure k-num">{{ orderMoney(order: $order, amount: $summary['totalAmount']) }}</strong>
         <p class="k-glance__when">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</p>
         <div class="k-glance__tags">
-            <x-k.badge :tone="$isPaid ? 'success' : 'warning'">{{ translate($isPaid ? 'paid' : 'unpaid') }}</x-k.badge>
-            <x-k.badge :dot="false">{{ translate($order['payment_method']) }}</x-k.badge>
-            @if ($order['storefront_country'])
-                <x-k.badge :dot="false">{{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</x-k.badge>
-            @endif
             @if ($order->order_type === 'POS')
                 <x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>
             @endif
             @if ($order->edited_status == 1)
                 <x-k.badge tone="info" :dot="false">{{ translate('Edited') }}</x-k.badge>
             @endif
+            @if ($order['storefront_country'])
+                <x-k.badge :dot="false">{{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</x-k.badge>
+            @endif
         </div>
     </header>
 
     <x-k.stages :status="$order['order_status']" :moments="$moments" />
 
-    <section class="k-glance__part">
-        <h3 class="k-glance__title">{{ translate('items') }} <span class="k-num">{{ $summary['totalItemQuantity'] }}</span></h3>
-        <ul class="k-glance__lines">
-            @foreach ($lines as $line)
-                <li>
-                    <img src="{{ getStorageImages(path: $line['image'], type: 'backend-product') }}" alt="" width="56" height="56" loading="lazy">
-                    <span class="k-glance__name">
-                        {{ $line['name'] }}
-                        @if ($line['variant'])<small>{{ $line['variant'] }}</small>@endif
-                    </span>
-                    <span class="k-glance__many k-num">× {{ $line['quantity'] }}</span>
-                    <span class="k-num">{{ orderMoney(order: $order, amount: $line['total']) }}</span>
-                </li>
-            @endforeach
-        </ul>
-        <dl class="k-glance__sums">
-            @foreach ($sums as $label => $amount)
-                <div>
-                    <dt>{{ translate($label) }}</dt>
-                    <dd class="k-num">{{ orderMoney(order: $order, amount: $amount) }}</dd>
-                </div>
-            @endforeach
-            <div class="is-total">
-                <dt>{{ translate('total') }}</dt>
-                <dd class="k-num">{{ orderMoney(order: $order, amount: $summary['totalAmount']) }}</dd>
-            </div>
-        </dl>
-    </section>
+    @if ($next)
+        <button type="button" class="k-btn k-btn--primary k-glance__next" value="{{ $order['id'] }}" data-k-move="{{ $next }}" data-k-sure="{{ translate('press_again_to_confirm') }}">
+            <span>{{ $nextLabel }}</span>
+            <svg class="k-glance__done" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="m5 13 4 4 10-10"/></svg>
+        </button>
+    @endif
 
     <section class="k-glance__part">
-        <h3 class="k-glance__title">{{ translate('customer') }}</h3>
+        <h3 class="k-glance__title visually-hidden">{{ translate('customer') }}</h3>
         <div class="k-glance__who">
             @if ($buyer === null)
                 <x-k.badge tone="danger">{{ translate('Customer_not_found!') }}</x-k.badge>
             @else
-                <x-k.avatar :name="$buyer" />
                 <span>
                     @if (!$order->is_guest && $order->customer && Helpers::module_permission_check('people'))
                         <a href="{{ route('admin.customer.view', ['user_id' => $order->customer['id']]) }}">{{ $buyer }}</a>
                     @else
                         <strong>{{ $buyer }}</strong>
                     @endif
-                    @if ($phone = $address?->phone ?? $order->customer['phone'] ?? null)
-                        <a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a>
-                    @endif
+                    @if ($phone)<bdi class="k-num" dir="ltr">{{ $phone }}</bdi>@endif
                 </span>
+                @if ($phone)
+                    <a class="k-round" dir="ltr" href="tel:{{ $phone }}" aria-label="{{ translate('Phone') }} {{ $phone }}"><x-k.icon name="phone" :size="18" /></a>
+                @endif
             @endif
         </div>
-        @if ($address)
-            <p class="k-glance__place">
-                {{ implode('، ', array_filter([$address->contact_person_name ?? null, $address->address ?? null, ...array_column(AddressSnapshotLines::location($address), 'value'), AddressCountry::readable($address->country ?? null)])) }}
-            </p>
+        @if ($place)
+            <address class="k-glance__place">
+                @foreach ($place as $line)
+                    <span>@foreach ($line as $piece)<bdi>{{ $piece }}</bdi>{{ $loop->last ? '' : $comma }}@endforeach</span>
+                @endforeach
+            </address>
         @endif
+    </section>
+
+    <section class="k-glance__part">
+        <h3 class="k-glance__title visually-hidden">{{ translate('items') }} <span class="k-num">{{ $summary['totalItemQuantity'] }}</span></h3>
+        <ul class="k-glance__lines{{ count($lines) < 4 ? ' is-large' : '' }}">
+            @foreach ($lines as $line)
+                <li>
+                    <img src="{{ getStorageImages(path: $line['image'], type: 'backend-product') }}" alt="" width="84" height="84" loading="lazy" data-k-lands>
+                    <span class="k-glance__name">
+                        {{ $line['name'] }}
+                        @if ($line['variant'])<small>{{ $line['variant'] }}</small>@endif
+                    </span>
+                    <span class="k-glance__many k-num">× {{ $line['quantity'] }}</span>
+                    <span class="k-glance__cost k-num">{{ orderMoney(order: $order, amount: $line['total']) }}</span>
+                </li>
+            @endforeach
+        </ul>
     </section>
 
     @if ($order->deliveryMan || $order['delivery_service_name'] || $order['order_note'])
@@ -120,7 +130,32 @@
         </dl>
     @endif
 
-    <a class="k-glance__more" href="{{ route('admin.orders.generate-invoice', [$order['id']]) }}" target="_blank" rel="noopener">
-        <x-k.icon name="download" :size="16" /> {{ translate('invoice') }}
-    </a>
+    <section class="k-glance__sum">
+        <dl class="k-glance__sums">
+            @foreach ($sums as $label => $amount)
+                <div>
+                    <dt>{{ translate($label) }}</dt>
+                    <dd class="k-num">{{ str_ends_with($label, '_discount') ? '- ' : '' }}{{ orderMoney(order: $order, amount: $amount) }}</dd>
+                </div>
+            @endforeach
+        </dl>
+        <div class="k-glance__total">
+            <span>
+                <b>{{ translate('total') }}</b>
+                <span class="k-pay{{ $isPaid ? ' is-paid' : '' }}"><i aria-hidden="true"></i><span>{{ translate($isPaid ? 'paid' : 'unpaid') }}</span> <small>{{ translate(str_replace('_', ' ', $order['payment_method'])) }}</small></span>
+            </span>
+            <strong class="k-glance__figure k-num" data-k-figure>{{ orderMoney(order: $order, amount: $summary['totalAmount']) }}</strong>
+        </div>
+    </section>
+
+    <footer class="k-glance__papers">
+        <a class="k-btn k-btn--secondary" href="{{ route('admin.orders.generate-invoice', [$order['id']]) }}" target="_blank" rel="noopener">
+            <x-k.icon name="print" :size="17" /> {{ translate('invoice') }}
+        </a>
+        @if ($moves && $order->edited_status == 1 && $order->edit_return_amount > 0)
+            <button type="button" class="k-btn k-btn--secondary" data-bs-toggle="modal" data-bs-target="#returnDueAmountModal-{{ $order['id'] }}">
+                <x-k.icon name="refresh" :size="17" /> {{ translate('Return_Amount') }}
+            </button>
+        @endif
+    </footer>
 </div>

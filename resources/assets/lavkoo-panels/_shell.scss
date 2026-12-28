@@ -309,34 +309,40 @@ body.v2-active::before {
 @media (max-width: 389px) { .app-v2 > .v2-header { overflow: visible; } }
 
 // What has just happened, said in a corner and not over the page.
-body.v2-active :is(.alert--message-2, .alert--message-3) {
-  top: auto !important;
-  bottom: 20px;
-  right: auto !important;
-  left: auto !important;
-  inset-inline-end: 20px !important;
-  border: 1px solid var(--p-line);
-  border-inline-start: 3px solid var(--p-accent);
-  border-radius: 14px;
-  background: var(--p-surface);
-  color: var(--p-text-2);
-  box-shadow: var(--p-float);
-  h3, h6 { color: var(--p-text); }
-  a:not(.btn) { color: var(--p-link) !important; }
-  .close, .btn { color: var(--p-muted) !important; opacity: 1; }
-}
-body.v2-active .alert--message-2:is(.product-limited-stock-alert, .product-restock-stock-alert):not(.active) { visibility: hidden; }
-[dir="rtl"] .alert--message-2:not(.active) { transform: translateX(calc(-100% - 40px)); }
-// A notice lies at the start of the page's foot, above a bar that is there, and the page keeps as much room under itself: nothing that is pressed stays beneath it.
-body.v2-active .alert--container, [dir="rtl"] body.v2-active .alert--container { position: fixed; z-index: 1040; inset: auto auto calc(var(--p-bar, 0px) + 16px) auto; inset-inline-start: var(--p-notice-start, 20px); width: 330px; max-width: calc(100vw - 24px); }
-body.v2-active :not(.alert--container) > .alert--message-2, [dir="rtl"] body.v2-active :not(.alert--container) > .alert--message-2 { inset: auto auto calc(var(--p-bar, 0px) + 16px) auto; inset-inline-start: var(--p-notice-start, 20px); }
+// A notice is one line of night at the foot of the page: what it is about, the way there, and the way to be rid of it. The page keeps that much room under itself, and a bar with actions stays above it.
+body.v2-active .alert--container, [dir="rtl"] body.v2-active .alert--container { position: fixed; z-index: 1040; inset: auto auto calc(var(--p-bar, 0px) + 16px) auto; inset-inline-start: var(--p-notice-start, 20px); display: grid; gap: 8px; width: fit-content; max-width: min(860px, calc(100vw - var(--p-notice-start, 20px) - 24px)); }
+body.v2-active.has-side .alert--container { @media (min-width: 1200px) { max-width: calc(100vw - var(--p-notice-start, 20px) - var(--k-side-w) - var(--k-side-gap) - 28px); } }
+body.v2-active :is(.alert--message-2, .alert--message-3) { position: static !important; transform: none !important; display: flex; align-items: center; gap: 12px; width: 100% !important; max-width: none; min-height: 48px; margin: 0; padding: 6px 14px; border: 0; border-radius: 24px; background: var(--p-notice-ground); color: var(--p-text-2); font-size: 14px; line-height: 1.5; box-shadow: var(--p-float), inset 0 1px 0 var(--p-edge-lamp); animation: k-comes-up var(--p-slow) var(--p-spring); }
 body.v2-active .alert--container .alert:not(.active) { display: none; }
-body.v2-active .alert--container .alert { position: static !important; width: 100% !important; max-width: none; margin-block-end: 0; & + .alert.active { margin-block-start: 10px; } }
-@media (max-width: 767px) { body.v2-active .alert--container { width: auto !important; inset-inline: 12px !important; max-width: none; } }
+body.v2-active :is(.alert--message-2, .alert--message-3) {
+  > a { display: flex; align-items: center; gap: 12px; color: inherit; }
+  > :is(.d-flex:first-child, .aspect-1) { flex: none; min-width: 0 !important; }
+  img { width: 28px; height: 28px; object-fit: cover; border-radius: 50%; border: 0 !important; }
+  .w-0, .w-100 { width: auto !important; }
+  > .text-start { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; > .d-flex { gap: 0 16px !important; margin: 0 !important; margin-inline-start: auto !important; } }
+  :is(h3, h6) { margin: 0; font-size: 14px !important; font-weight: 700; line-height: 1.5; color: var(--p-text); }
+  a:not(.btn, :has(img)) { display: inline-flex; align-items: center; min-height: 36px; font-weight: 600; color: var(--p-lamp-flat) !important; text-underline-offset: 4px; &.product-stock-alert-hide, &.product-restock-request-alert-hide { font-weight: 500; color: var(--p-text-2) !important; } }
+  :is(.close, .btn) { position: static !important; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50% !important; color: var(--p-text-2) !important; opacity: 1; &:hover { background: var(--p-fill-2) !important; color: var(--p-text) !important; } }
+}
+@keyframes k-comes-up { from { opacity: 0; translate: 0 18px; } }
+@media (max-width: 767px) { body.v2-active .alert--container, [dir="rtl"] body.v2-active .alert--container { width: auto; inset-inline: 12px; max-width: none; } }
+
+// What was done, or was not, is said in one place under the bar of the page. A thing that succeeded is ticked, one that failed is crossed.
+.k-toasts { inset-block-start: 76px; inset-inline: 0; margin-inline: auto; align-items: center; inline-size: min(560px, calc(100vw - 24px)); }
+body.has-side .k-toasts { @media (min-width: 1200px) { inset-inline-end: calc(var(--k-side-w) + 40px); inset-inline-start: 100px; } }
+.k-toasts .k-toast { align-items: center; gap: 12px; max-width: 100%; min-height: 48px; padding: 6px 14px; border: 0; border-radius: 24px; background: var(--p-notice-ground); color: var(--p-text); box-shadow: var(--p-float), inset 0 1px 0 var(--p-edge-lamp); animation: k-comes-down var(--p-slow) var(--p-spring); }
+.k-toasts .k-toast::before { content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--k-tone, var(--p-fill-2)); -webkit-mask: var(--k-sign, none); mask: var(--k-sign, none); animation: k-is-said .5s .12s cubic-bezier(.22, 1.5, .4, 1) backwards; }
+@function sign($drawn) { @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cmask id='m'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23fff'/%3E%3Cpath d='#{$drawn}' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='14' cy='14' r='14' mask='url(%23m)'/%3E%3C/svg%3E"); }
+.k-toasts .k-toast--success::before { --k-tone: var(--p-em-hi); --k-sign: #{sign("m8.4 14.5 3.8 3.8 7.4-8")}; }
+.k-toasts .k-toast--warning::before { --k-tone: var(--p-sand); --k-sign: #{sign("M14 7.5v8M14 20.3v.1")}; }
+.k-toasts .k-toast--danger::before { --k-tone: var(--p-fall); --k-sign: #{sign("m9.5 9.5 9 9M18.5 9.5l-9 9")}; }
+.k-toasts { .k-toast__title { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: var(--p-text); } .k-toast__text { font-size: 13.5px; line-height: 1.5; color: var(--p-text-2); } .k-toast__action { min-height: 32px; color: var(--p-lamp-flat); } .k-btn { flex: none; border: 0; border-radius: 50%; color: var(--p-text-2); &:hover { background: var(--p-fill-2); color: var(--p-text); } } }
+@keyframes k-comes-down { from { opacity: 0; translate: 0 -18px; } }
+@keyframes k-is-said { from { scale: .2; opacity: 0; } }
 body.v2-active:has(.app-v2.v2-is-open-mobile) :is(.alert--container, .alert--message-2) { visibility: hidden; }
 
 .v2-skip { position: fixed; z-index: 1100; inset-block-start: 12px; inset-inline-start: 12px; padding: 12px 20px; border-radius: 999px; background: var(--p-primary); color: var(--p-on-primary) !important; font-weight: 600; transform: translateY(-80px); &:focus { transform: none; } }
-.v2-main:focus { outline: none; }
+.v2-main:is(:focus, :focus-visible) { outline: 0 !important; }
 .offcanvas-sidebar .offcanvas-content { transition-property: inset-inline-end, visibility; }
 .offcanvas-sidebar:not(.active) .offcanvas-content { visibility: hidden; }
 

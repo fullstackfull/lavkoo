@@ -161,10 +161,11 @@ class OrderController extends BaseController
             $filterWhereIn['order_type'] = $orderTypes;
         }
 
-        $allOrders = $this->orderRepo->getListWhereIn(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, whereIn: $filterWhereIn, relations: $relation, dataLimit: 'all', servedBySeller: $vendorId);
         $statusCounts = $this->orderRepo->getStatusCounts(
             filters: $filters,
             whereIn: $filterWhereIn,
+            searchValue: $searchValue,
+            servedBySeller: $vendorId,
         );
 
         $allOrdersInfo = [

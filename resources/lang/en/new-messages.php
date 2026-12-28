@@ -15496,4 +15496,11 @@ return [
 	'behind_the_plan' => 'Behind the plan',
 	'as_planned' => 'As planned',
 	'passed_of_the_month' => 'Passed of the month',
+	'search_by_order_number_name_or_phone' => 'Search by order number, name or phone',
+	'confirm_the_order' => 'Confirm the order',
+	'start_packing' => 'Start packing',
+	'hand_to_the_courier' => 'Hand to the courier',
+	'mark_as_delivered' => 'Mark as delivered',
+	'press_again_to_confirm' => 'Press again to confirm',
+	'it_did_not_open' => 'The details did not open. Check the connection and try again.',
 ];

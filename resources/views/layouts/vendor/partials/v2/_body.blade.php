@@ -85,6 +85,10 @@
 @include('layouts.vendor.partials._alert-message')
 @include('layouts.vendor.partials.v2._setup-popover')
 
+{{-- Kohl toast region and the panel beside a list, as in the panel of the platform. --}}
+<x-k.toasts />
+@include('layouts.partials._side-panel')
+
 {{-- Server-side pin shortcuts: load the current seller's saved pin
      list so the v2 JS can render the pin section on first paint. --}}
 @php

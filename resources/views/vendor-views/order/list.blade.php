@@ -25,7 +25,7 @@
         <x-k.page-header :title="$statusHeading" />
 
         @if($status == 'all')
-            @php($stage = fn (string $key, string $label, string $counted): array => ['label' => translate($label), 'count' => $allOrdersInfo[$counted], 'href' => route('vendor.orders.list', [$key])])
+            @php($stage = fn (string $key, string $label, string $counted): array => ['key' => $key, 'label' => translate($label), 'count' => $allOrdersInfo[$counted], 'href' => route('vendor.orders.list', [$key])])
             <x-k.journey class="mb-3" :title="translate('Current_Order_Summary')"
                          :steps="[
                              $stage('pending', 'Pending', 'pending_order'),
@@ -35,9 +35,9 @@
                              $stage('delivered', 'Delivered', 'delivered_order'),
                          ]"
                          :exits="[
-                             $stage('canceled', 'Canceled', 'canceled_order'),
-                             $stage('returned', 'Returned', 'returned_order'),
-                             $stage('failed', 'Failed_to_Deliver', 'failed_order'),
+                             $stage('canceled', 'Canceled', 'canceled_order') + ['after' => 0],
+                             $stage('failed', 'Failed_to_Deliver', 'failed_order') + ['after' => 3],
+                             $stage('returned', 'Returned', 'returned_order') + ['after' => 4],
                          ]" />
         @endif
 

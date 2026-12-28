@@ -4734,4 +4734,11 @@ return [
 	'behind_the_plan' => 'পরিকল্পনার চেয়ে পিছিয়ে',
 	'as_planned' => 'পরিকল্পনা অনুযায়ী',
 	'passed_of_the_month' => 'মাসের যতটা পেরিয়েছে',
+	'search_by_order_number_name_or_phone' => 'অর্ডার নম্বর, নাম বা ফোন দিয়ে খুঁজুন',
+	'confirm_the_order' => 'অর্ডার নিশ্চিত করুন',
+	'start_packing' => 'প্যাকিং শুরু করুন',
+	'hand_to_the_courier' => 'কুরিয়ারকে দিন',
+	'mark_as_delivered' => 'পৌঁছে গেছে হিসেবে চিহ্নিত করুন',
+	'press_again_to_confirm' => 'নিশ্চিত করতে আবার চাপুন',
+	'it_did_not_open' => 'বিস্তারিত খোলা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।',
 ];

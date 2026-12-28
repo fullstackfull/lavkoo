@@ -135,6 +135,31 @@
         return chip.replaceChildren(arrow, create('span', '', figure), ...(words ? [create('span', 'visually-hidden', ` ${words}`)] : []));
     };
 
+    // ---- a small figure that has changed: the old one leaves upwards, the new one comes from below
+    const turn = (element, words) => {
+        if (isStill()) { element.textContent = words; return; }
+        element.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -40%' }], { duration: 160, easing: 'ease-in' }).finished.then(() => {
+            element.textContent = words;
+            element.animate([{ opacity: 0, translate: '0 45%' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        }, () => { element.textContent = words; });
+    };
+
+    // ---- what is hard to take back is pressed twice: the first press asks, and the question leaves by itself
+    const sure = (button) => {
+        const label = button.querySelector('span') || button, words = label.textContent;
+        let leaves = 0;
+        const calm = () => { clearTimeout(leaves); button.classList.remove('is-asked'); label.textContent = words; };
+        button.addEventListener('click', (event) => {
+            if (button.classList.contains('is-asked')) return calm();
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            button.classList.add('is-asked');
+            label.textContent = button.dataset.kSure;
+            leaves = setTimeout(calm, 4000);
+        });
+        button.addEventListener('blur', () => button.classList.contains('is-asked') && calm());
+    };
+
     // ---- a list whose rows change places: they travel there, and what is new comes in where room was made for it
     const rearrange = (list, change) => {
         const before = new Map([...list.children].map((row) => [row, row.getBoundingClientRect()]));
@@ -450,11 +475,12 @@
         if (document.readyState !== 'loading') begin(document, selector, act);
     };
 
-    Object.assign(panels, { isStill, isRtl, clamp, mix, neat, create, keepDrawn, follow, writeFigure, count, change, waits, rearrange, light, sweep, tip, untip, canvas, onStart, start });
+    Object.assign(panels, { isStill, isRtl, clamp, mix, neat, create, keepDrawn, follow, writeFigure, count, turn, change, waits, rearrange, light, sweep, tip, untip, canvas, onStart, start });
 
     onStart('[data-k-cut]', cut);
     onStart('[data-k-segments]', segments);
     onStart('[data-k-deck]', deck);
+    onStart('[data-k-sure]', sure);
     onStart('[data-k-frames]', scene);
     onStart('[data-k-count]', (element) => count(element, Number(element.dataset.kCount), element.textContent.trim()));
 

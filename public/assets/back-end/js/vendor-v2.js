@@ -22,6 +22,9 @@
   // pins follow the seller across browsers / devices / sessions.
   const SERVER_PINS = Array.isArray(window.__v2InitialPins) ? window.__v2InitialPins.slice() : null;
 
+  // A part that stands beside the page asks for the room of the list while it is there. Nothing of that is remembered, and the button wins.
+  let isFoldedForAPart = false;
+
   const state = {
     activeSection: LS.get('6v_vendor_v2_section', null),
     expanded:     new Set(LS.get('6v_vendor_v2_expanded', [])),
@@ -43,7 +46,7 @@
   function persist() {
     LS.set('6v_vendor_v2_section',  state.activeSection);
     LS.set('6v_vendor_v2_expanded', [...state.expanded]);
-    LS.set('6v_vendor_v2_collapsed', state.collapsed);
+    if (!isFoldedForAPart) LS.set('6v_vendor_v2_collapsed', state.collapsed);
     LS.set('6v_vendor_v2_pins', state.pins);
     LS.set('6v_vendor_v2_theme', state.theme);
   }
@@ -503,6 +506,7 @@
       return;
     }
     state.collapsed = !state.collapsed;
+    isFoldedForAPart = false;
     persist();
     applyCollapsed();
     hideFlyout(0);
@@ -546,6 +550,12 @@
       }
     }
   }
+  document.addEventListener('v2:make-room', ({ detail: isNeeded }) => {
+    if (isNeeded === isFoldedForAPart || (isNeeded && (state.collapsed || isMobileViewport()))) return;
+    isFoldedForAPart = isNeeded;
+    state.collapsed = isNeeded;
+    applyCollapsed();
+  });
   let flyoutTimer = null;
   let flyoutSection = null;
 

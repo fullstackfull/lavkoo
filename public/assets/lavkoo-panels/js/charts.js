@@ -549,7 +549,7 @@
             : `${way}C${(beforeX + x) / 2} ${beforeY} ${(beforeX + x) / 2} ${y} ${x} ${y}`;
     }, '');
     const road = (host) => {
-        const stops = [...host.querySelectorAll('.k-road__stop')], leaves = [...host.querySelectorAll('.k-road__exit')];
+        const stops = [...host.querySelectorAll('.k-road__stop')], leaves = [...host.querySelectorAll('.k-road__exit')], all = host.querySelector('.k-road__all');
         const sheet = svg('svg', { class: 'k-road__sheet', 'aria-hidden': 'true' });
         host.prepend(sheet);
         const run = nameFor('run');
@@ -578,9 +578,10 @@
             });
             const turn = isRtl(host) ? -1 : 1;
             const [first, last] = [points[0], points.at(-1)];
-            const start = isTall ? [first[0], 2] : [isRtl(host) ? width - 70 : 70, first[1] + 10];
+            const lead = all ? all.offsetWidth + 4 : 70;
+            const start = isTall ? [first[0], 2] : [isRtl(host) ? width - lead : lead, first[1] + 10];
             const end = isTall ? [last[0], height - 2] : [isRtl(host) ? 58 : width - 58, last[1] + 10];
-            const all = [start, ...points, end], way = wayThrough(all, isTall);
+            const way = wayThrough([start, ...points, end], isTall);
             sheet.setAttribute('viewBox', `0 0 ${width} ${height}`);
             const stopsOf = [[0, 'var(--p-sand)', .25], [.5, 'var(--p-sand)', 1], [1, 'var(--p-sand-hi)', 1]].map(([offset, colour, strength]) => svg('stop', { offset, 'stop-color': colour, 'stop-opacity': strength }));
             const paint = svg('linearGradient', { id: run, gradientUnits: 'userSpaceOnUse', x1: start[0], y1: start[1], x2: isTall ? start[0] : end[0], y2: isTall ? end[1] : start[1] }, ...stopsOf);
@@ -589,19 +590,20 @@
                 const mark = leave.querySelector('.k-road__mark').getBoundingClientRect();
                 const [x, y] = [mark.left + mark.width / 2 - box.left, mark.top + mark.height / 2 - box.top];
                 const from = points[Number(leave.dataset.after)] || last;
-                const path = isTall ? `M${from[0]} ${from[1] + 14}C${from[0]} ${y} ${from[0] + turn * 12} ${y} ${x} ${y}` : `M${x - turn * 30} ${from[1] + 1}C${x - turn * 4} ${from[1] + 3} ${x - turn * 22} ${y - 2} ${x} ${y}`;
-                return svg('g', {}, svg('path', { class: 'k-road__leave', d: path }), svg('circle', { class: 'k-road__end', cx: x, cy: y, r: 2.6 }));
+                const path = isTall ? `M${from[0]} ${from[1] + 14}C${from[0]} ${y} ${from[0] + turn * 12} ${y} ${x} ${y}` : `M${x - turn * 20} ${from[1] + 1}C${x + turn * 3} ${from[1] + 5} ${x - turn * 12} ${y - 6} ${x} ${y}`;
+                return svg('g', { class: leave.querySelector('[aria-current]') ? 'is-at' : null }, svg('path', { class: 'k-road__leave', d: path }), svg('circle', { class: 'k-road__end', cx: x, cy: y, r: 2.6 }));
             });
             lights = points.map(([x, y]) => svg('g', { class: 'k-road__light' }, svg('circle', { class: 'k-road__ring', cx: x, cy: y, r: 10 }), svg('circle', { class: 'k-road__core', cx: x, cy: y, r: 4.5 })));
             lines = ['k-road__run', 'k-road__glow is-wide', 'k-road__glow'].map((className) => svg('path', { class: className, d: way, stroke: className === 'k-road__run' ? `url(#${run})` : null }));
             dot = svg('g', { class: 'k-road__dot' }, svg('circle', { r: 24, fill: `url(#${run}-glow)` }), svg('circle', { r: 6.5, class: 'k-road__point' }));
-            const art = isTall ? [] : ['store', 'door'].map((name, index) => {
+            const art = isTall ? [] : ['store', 'door'].slice(all ? 1 : 0).map((name) => {
+                const index = Number(name === 'door');
                 const drawn = picture(`<g class="k-road__art${index ? ' is-door' : ''}">${ENDS[name]}</g>`).firstChild;
                 const isLeft = (index === 0) !== isRtl(host);
                 drawn.setAttribute('transform', `translate(${isLeft ? 4 : width - 66} ${(index ? end : start)[1] - 44})`);
                 return drawn;
             });
-            [, lastDoor] = art;
+            lastDoor = art.at(-1);
             sheet.replaceChildren(svg('defs', {}, paint, glow), ...art, ...exits, svg('path', { class: 'k-road__base', d: way }), lines[1], lines[2], lines[0], ...lights, dot);
             long = lines[0].getTotalLength();
             lines.forEach((line) => { line.style.strokeDasharray = `${long} ${long}`; });
@@ -619,16 +621,28 @@
         draw();
         keepDrawn(host, draw);
         new ResizeObserver(() => { if (size !== `${host.clientWidth}x${host.clientHeight}`) draw(); }).observe(host);
-        stops.forEach((stop, index) => {
-            const enter = () => { go.speed(9); go(places[index]); host.classList.add('is-picked'); stop.classList.add('is-on'); };
-            const leave = () => { go(1); host.classList.remove('is-picked'); stop.classList.remove('is-on'); };
-            [['pointerenter', enter], ['pointerleave', leave], ['focusin', enter], ['focusout', leave]].forEach(([event, act]) => stop.addEventListener(event, act));
-        });
         // An order that stands at one stop lights the road up to there; the list of all orders lights all of it.
         const until = host.dataset.kRoadAt;
-        const light = () => { if (until === undefined || until === '') return go(1); return go(places[Number(until)] ?? 1); };
-        setTimeout(light, 260);
-        return { again: () => { go(0, true); go.speed(4.2); light(); } };
+        const rest = () => (until === undefined ? 1 : places[Number(until)] ?? 1);
+        stops.forEach((stop, index) => {
+            const enter = () => { go.speed(9); go(places[index]); host.classList.add('is-picked'); stop.classList.add('is-on'); };
+            const leave = () => { go(rest()); host.classList.remove('is-picked'); stop.classList.remove('is-on'); };
+            [['pointerenter', enter], ['pointerleave', leave], ['focusin', enter], ['focusout', leave]].forEach(([event, act]) => stop.addEventListener(event, act));
+        });
+        // Where the road parts a list, the light comes from the part that was read before and not from the beginning again.
+        if (all) {
+            const before = sessionStorage.getItem('k-road');
+            sessionStorage.setItem('k-road', String(rest()));
+            go(before === null ? rest() : Number(before), true);
+            go.speed(6);
+            const strip = host.parentElement, here = host.querySelector('[aria-current]');
+            if (here && strip.scrollWidth > strip.clientWidth) {
+                const [part, frame] = [here.getBoundingClientRect(), strip.getBoundingClientRect()];
+                strip.scrollLeft += part.left + part.width / 2 - frame.left - frame.width / 2;
+            }
+        }
+        setTimeout(() => go(rest()), all ? 60 : 260);
+        return { again: () => { go(0, true); go.speed(4.2); go(rest()); } };
     };
 
     // ==== The goal of the month: the way of the moon from one end of the month to the other. The ticks are its days.

@@ -47,6 +47,37 @@ class ARowIsReadBesideItsListTest extends TestCase
         $this->assertStringContainsString('is-left', $this->getJson('/admin/orders/quick-view/102')->json('view'));
     }
 
+    /** @return array<string, array{string, ?string}> the stage an order stands at, and the one it can be sent to from beside the list */
+    public static function stagesAndTheNext(): array
+    {
+        return [
+            'waiting' => ['pending', 'confirmed'],
+            'confirmed' => ['confirmed', 'processing'],
+            'being packed' => ['processing', 'out_for_delivery'],
+            'on its way' => ['out_for_delivery', 'delivered'],
+            'delivered' => ['delivered', null],
+            'cancelled' => ['canceled', null],
+            'returned' => ['returned', null],
+            'not delivered' => ['failed', null],
+        ];
+    }
+
+    #[DataProvider('stagesAndTheNext')]
+    public function test_the_next_stage_is_offered_only_beside_a_list_that_can_send_the_order_there(string $stage, ?string $next): void
+    {
+        DB::table('orders')->where('id', 101)->update(['order_status' => $stage]);
+        $this->signInAsStaff(adminId: 1);
+
+        $beside = $this->getJson('/admin/orders/quick-view/101?moves=1')->assertOk()->assertJson(['name' => '101', 'status' => $stage])->json();
+        $elsewhere = $this->getJson('/admin/orders/quick-view/101')->json('view');
+
+        $this->assertStringContainsString('k-state', $beside['state']);
+        $this->assertStringNotContainsString('data-k-move=', $elsewhere);
+        $next === null
+            ? $this->assertStringNotContainsString('data-k-move=', $beside['view'])
+            : $this->assertStringContainsString('data-k-move="' . $next . '"', $beside['view']);
+    }
+
     /** The page of an order writes what the order first came to and forgets the edit in hand; reading it beside the list does neither. */
     public function test_reading_an_order_changes_nothing(): void
     {

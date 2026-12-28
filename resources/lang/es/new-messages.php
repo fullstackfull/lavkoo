@@ -11891,4 +11891,11 @@ return [
 	'behind_the_plan' => 'Por detrás del plan',
 	'as_planned' => 'Según el plan',
 	'passed_of_the_month' => 'Transcurrido del mes',
+	'search_by_order_number_name_or_phone' => 'Buscar por número de pedido, nombre o teléfono',
+	'confirm_the_order' => 'Confirmar el pedido',
+	'start_packing' => 'Empezar a preparar',
+	'hand_to_the_courier' => 'Entregar al repartidor',
+	'mark_as_delivered' => 'Marcar como entregado',
+	'press_again_to_confirm' => 'Pulsa otra vez para confirmar',
+	'it_did_not_open' => 'Los detalles no se abrieron. Comprueba la conexión e inténtalo de nuevo.',
 ];

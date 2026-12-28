@@ -16,6 +16,7 @@
   --p-surface-3: #e2ebdf;
   --p-pane: linear-gradient(180deg, rgb(255 255 255 / .94), rgb(249 252 247 / .82) 60%, rgb(242 248 241 / .78));
   --p-pane-over: #fdfefc;
+  --p-lit: #ffffff;
   --p-field: #ffffff;
   --p-pane-shadow: var(--p-shadow-x, 0) 30px 40px -32px rgb(18 70 48 / .4), 0 1px 1px rgb(18 70 48 / .05);
   --p-edge-lamp: #fff;
@@ -119,6 +120,8 @@
   --p-surface-3: #183f2f;
   --p-pane: linear-gradient(180deg, rgb(34 88 66 / .36), rgb(14 49 35 / .46) 44%, rgb(9 36 25 / .56));
   --p-pane-over: #0c2b1f;
+  --p-lit: #123b2b;
+  --p-notice-ground: #113628;
   --p-field: #0f3024;
   --p-pane-shadow: 0 30px 44px -34px rgb(0 0 0 / .85);
   --p-edge-lamp: rgb(250 230 198 / .66);

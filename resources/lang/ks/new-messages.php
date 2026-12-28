@@ -11886,4 +11886,11 @@ return [
 	'behind_the_plan' => 'متأخر عن الخطة',
 	'as_planned' => 'حسب الخطة',
 	'passed_of_the_month' => 'مضى من الشهر',
+	'search_by_order_number_name_or_phone' => 'ابحث برقم الطلب أو الاسم أو الجوال',
+	'confirm_the_order' => 'تأكيد الطلب',
+	'start_packing' => 'ابدأ التجهيز',
+	'hand_to_the_courier' => 'تسليم للمندوب',
+	'mark_as_delivered' => 'تم التوصيل',
+	'press_again_to_confirm' => 'اضغط مرة ثانية للتأكيد',
+	'it_did_not_open' => 'تعذّر فتح التفاصيل. تأكد من الاتصال ثم أعد المحاولة.',
 ];

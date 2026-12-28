@@ -53,6 +53,7 @@ use App\Events\OrderStatusEvent;
 use App\Models\ReferralCustomer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
@@ -164,8 +165,8 @@ class OrderController extends BaseController
         }
 
         $dateType = $request['date_type'];
-        $paymentPaidStatus = $request['payment_status'] ?? [];
-        $orderStatus = $request['order_current_status'] ?? [];
+        $paymentPaidStatus = Arr::wrap($request['payment_status']);
+        $orderStatus = Arr::wrap($request['order_current_status']);
 
         $filters = [
             'order_status' => $status === 'all' ? $orderStatus : $status,
@@ -190,7 +191,7 @@ class OrderController extends BaseController
             $filterWhereIn['order_status'] = $orderStatus;
         }
 
-        $orderTypes = $request['order_types'] ?? [];
+        $orderTypes = Arr::wrap($request['order_types']);
         if (!empty($orderTypes)) {
             $filterWhereIn['order_type'] = $orderTypes;
         }
@@ -198,9 +199,11 @@ class OrderController extends BaseController
         $statusCounts = $this->orderRepo->getStatusCounts(
             filters: $filters,
             whereIn: $filterWhereIn,
+            searchValue: $searchValue,
         );
 
         $allOrdersInfo = [
+            'all_orders' => array_sum($statusCounts),
             'pending_order' => $statusCounts['pending'] ?? 0,
             'confirmed_order' => $statusCounts['confirmed'] ?? 0,
             'processing_order' => $statusCounts['processing'] ?? 0,
@@ -239,6 +242,9 @@ class OrderController extends BaseController
             return response()->json(['orders' => $orders]);
         }
 
+        $orders->loadMissing('details.productAllStatus');
+        $deliveryMan = $request['delivery_man_id'] ? $this->deliveryManRepo->getFirstWhere(params: ['id' => $request['delivery_man_id']]) : null;
+
         return view('admin-views.order.list', compact(
             'orders',
             'searchValue',
@@ -256,6 +262,7 @@ class OrderController extends BaseController
             'orderStatus',
             'customers',
             'orderTypes',
+            'deliveryMan',
         ));
     }
 
@@ -478,15 +485,15 @@ class OrderController extends BaseController
         ];
 
         $dateType = $request['date_type'];
-        $paymentPaidStatus = $request['payment_status'] ?? [];
-        $orderStatus = $request['order_current_status'] ?? [];
+        $paymentPaidStatus = Arr::wrap($request['payment_status']);
+        $orderStatus = Arr::wrap($request['order_current_status']);
 
         $filterWhereIn['payment_status'] = $paymentPaidStatus;
         if ($status == 'all') {
             $filterWhereIn['order_status'] = $orderStatus;
         }
 
-        $orderTypes = $request['order_types'] ?? [];
+        $orderTypes = Arr::wrap($request['order_types']);
         if (!empty($orderTypes)) {
             $filterWhereIn['order_type'] = $orderTypes;
             $filters['order_type'] = $orderTypes;
@@ -687,15 +694,18 @@ class OrderController extends BaseController
     }
 
     /** The order as it is read beside its list. The page of the order writes when it is opened (what the order first came to, the edit it forgets); this one does not. */
-    public function getQuickView(string|int $id, OrderAtAGlance $glance): JsonResponse
+    public function getQuickView(Request $request, string|int $id, OrderAtAGlance $glance): JsonResponse
     {
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $id], relations: OrderAtAGlance::RELATIONS);
         abort_if(boolean: is_null($order), code: 404);
 
         return response()->json([
             'title' => translate('Order') . ' ' . $order['id'],
+            'name' => (string) $order['id'],
             'href' => route('admin.orders.details', ['id' => $order['id']]),
-            'view' => view('admin-views.order.partials._glance', $glance->of(order: $order))->render(),
+            'status' => $order['order_status'],
+            'state' => view('admin-views.order.partials._state', ['status' => $order['order_status']])->render(),
+            'view' => view('admin-views.order.partials._glance', $glance->of(order: $order) + ['moves' => $request->boolean('moves')])->render(),
         ]);
     }
 

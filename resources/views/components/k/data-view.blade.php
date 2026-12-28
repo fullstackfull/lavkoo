@@ -9,8 +9,9 @@
 {{--
     The one collection surface, replacing 142 hand-rolled tables.
 
-    Slots: `tabs` (saved views), `filters` (applied chips), `bulk` (actions shown
-    while rows are selected), default (the table), `pager`.
+    Slots: `tabs` (saved views), `quick` (the filters that are asked for most, one
+    press each), `filters` (applied chips), `bulk` (actions shown while rows are
+    selected), default (the table), `pager`.
 
     Filter state belongs in the URL — the search field posts a plain GET so a
     filtered view stays shareable and bookmarkable, which the current offcanvas
@@ -32,8 +33,11 @@
         @endif
 
         <form method="get" class="k-view__toolbar-grow" role="search">
-            @foreach (request()->except([$searchName, 'page']) as $key => $value)
-                @if (is_scalar($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+            @foreach (request()->except([$searchName, 'page']) as $name => $asked)
+                @foreach (Arr::wrap($asked) as $part => $value)
+                    @php $key = is_array($asked) ? $name . '[' . $part . ']' : $name; @endphp
+                    @if (is_scalar($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+                @endforeach
             @endforeach
             <div class="k-search">
                 <x-k.icon name="search" :size="15" />
@@ -47,6 +51,7 @@
             </div>
         </form>
 
+        @isset($quick)<nav class="k-view__quick" aria-label="{{ translate('Filter') }}">{{ $quick }}</nav>@endisset
         @isset($actions)<div class="k-row">{{ $actions }}</div>@endisset
     </div>
 

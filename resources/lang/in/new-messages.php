@@ -4584,4 +4584,11 @@ return [
 	'behind_the_plan' => 'योजना से पीछे',
 	'as_planned' => 'योजना के अनुसार',
 	'passed_of_the_month' => 'महीने का बीता हिस्सा',
+	'search_by_order_number_name_or_phone' => 'ऑर्डर नंबर, नाम या फ़ोन से खोजें',
+	'confirm_the_order' => 'ऑर्डर की पुष्टि करें',
+	'start_packing' => 'पैकिंग शुरू करें',
+	'hand_to_the_courier' => 'कूरियर को सौंपें',
+	'mark_as_delivered' => 'पहुँच गया के रूप में चिह्नित करें',
+	'press_again_to_confirm' => 'पुष्टि के लिए फिर दबाएँ',
+	'it_did_not_open' => 'विवरण नहीं खुला। कनेक्शन जाँचकर फिर कोशिश करें।',
 ];

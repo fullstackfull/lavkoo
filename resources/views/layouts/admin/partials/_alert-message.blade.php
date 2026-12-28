@@ -1,4 +1,4 @@
-<div class="alert--container active">
+<div class="alert--container k-night active">
 
     <div class="alert alert--message-2 alert-dismissible fade show"
          id="chatting-new-notification-check"

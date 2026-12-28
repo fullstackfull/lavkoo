@@ -90,6 +90,7 @@
 
 {{-- Kohl toast region: one queue for the whole panel, on every admin page. --}}
 <x-k.toasts />
+@include('layouts.partials._side-panel')
 
 {{-- Server-side pin shortcuts: load the current admin's saved pin list
      so the v2 JS can render the pin section on first paint without an

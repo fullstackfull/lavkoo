@@ -57,7 +57,7 @@ body.v2-active .k-sky__handle:focus-visible { outline: 0; }
 .k-road__name { font-size: 14px; font-weight: 700; line-height: 1.35; }
 .k-road.is-picked .k-road__stop:not(.is-on) { opacity: .55; }
 .k-road__exits { position: absolute; inset-inline: 78px; bottom: 2px; display: grid; grid-template-columns: repeat(var(--k-stops, 5), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.k-road__exit { grid-row: 1; grid-column: calc(var(--k-after, 0) + 1); justify-self: end; display: inline-flex; align-items: center; gap: 6px; translate: calc((50% + var(--k-push, 36px)) * var(--k-turn, 1)) 0; &:last-child { --k-push: 20px; } font-size: 13px; font-weight: 500; line-height: 18px; white-space: nowrap; .k-road__mark { width: 6px; height: 6px; } a { color: var(--p-text-2); text-decoration: none; pointer-events: auto; } a:hover { color: var(--p-text); text-decoration: underline; } b { font-weight: 600; color: var(--p-text); } }
+.k-road__exit { grid-row: 1; grid-column: calc(var(--k-after, 0) + 1); justify-self: end; display: inline-flex; align-items: center; gap: 6px; translate: calc((100% - var(--k-back, 12px)) * var(--k-turn, 1)) 0; &:last-child { --k-back: 28px; } font-size: 13px; font-weight: 500; line-height: 18px; white-space: nowrap; .k-road__mark { width: 6px; height: 6px; } a { color: var(--p-text-2); text-decoration: none; pointer-events: auto; } a:hover { color: var(--p-text); text-decoration: underline; } b { font-weight: 600; color: var(--p-text); } }
 [dir="rtl"] .k-road { --k-turn: -1; }
 .k-road__base { fill: none; stroke: var(--p-shade); stroke-width: 2; stroke-dasharray: .1 7; stroke-linecap: round; opacity: .85; }
 .k-road__run { fill: none; stroke-width: 2.6; stroke-linecap: round; }
@@ -72,20 +72,39 @@ body.v2-active .k-sky__handle:focus-visible { outline: 0; }
 .k-road__end { fill: var(--p-fall); }
 .k-road__art { fill: none; stroke: var(--p-text-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; .is-quiet { opacity: .5; } .is-lit { fill: color-mix(in srgb, var(--p-sand) 60%, transparent); stroke: var(--p-sand); } .is-dot { fill: var(--p-sand); stroke: none; } .is-glow { fill: var(--p-sand); stroke: none; opacity: 0; transition: opacity var(--p-slow); } }
 .k-road__art.is-door.is-lit .is-glow { opacity: .28; }
-@container k-journey (max-width: 699px) {
-  .k-road { --k-road: tall; }
-  .k-road__stops { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px 0 0; }
-  .k-road__stop a { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; justify-items: start; min-height: 46px; padding: 0; text-align: start; }
-  .k-road__stop b { order: 3; font-size: 25px; line-height: 1; }
-  .k-road__stop:last-child b { font-size: 29px; }
-  .k-road__stop .k-road__mark { order: 1; }
-  .k-road__stop:nth-child(odd) .k-road__mark { margin: 0; margin-inline-start: 6px; }
-  .k-road__stop:nth-child(even) .k-road__mark { margin: 0; margin-inline-start: 14px; }
-  .k-road__name { order: 2; font-size: 15px; }
-  .k-road__exits { position: static; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 0 0; padding-inline-start: 44px; }
-  .k-road__exit { translate: none; min-height: 32px; .k-road__mark { border-radius: 50%; background: var(--p-fall); } }
-  .k-road__leave, .k-road__end { display: none; }
+// The road that parts a list: before its first step stands the list of all of them, and the part that is read is told by its light and its line.
+.k-road.has-all { :is(.k-road__stops, .k-road__exits) { --k-lead: 112px; } .k-road__stops { padding-inline-start: var(--k-lead); } .k-road__exits { inset-inline-start: var(--k-lead); } }
+.k-road__all { position: absolute; z-index: 1; inset-block-start: 0; inset-inline-start: 0; display: grid; justify-items: start; padding: 0 8px 7px; color: var(--p-text-2); text-decoration: none; b { font-size: 29px; font-weight: 300; line-height: 40px; letter-spacing: -.04em; color: var(--p-text); } .k-road__name { margin-block-start: 31px; } &:hover { color: var(--p-text); } }
+.k-road__stop a { position: relative; }
+.k-road.has-all :is(.k-road__all, .k-road__stop a) { &::after { content: ""; position: absolute; inset-block-end: 0; width: 26px; height: 3px; border-radius: 2px; background: var(--p-sand); opacity: 0; transition: opacity var(--p-slow); } &[aria-current] { color: var(--p-text); &::after { opacity: 1; } } }
+.k-road__exit a[aria-current] { color: var(--p-bad); font-weight: 700; b { color: inherit; } }
+.k-road__sheet .is-at { .k-road__leave { stroke-width: 2.4; opacity: 1; } .k-road__end { r: 4.5px; } }
+.k-journey:has(> .has-all) { margin-block: 2px 10px; }
+
+@container k-journey (max-width: 900px) {
+  .k-road.has-all :is(.k-road__all, .k-road__stop) b { font-size: 25px; }
+  .k-road.has-all .k-road__name { max-width: 82px; font-size: 13.5px; }
+  .k-road.has-all .k-road__stops { padding-block-end: 50px; }
+  .k-road.has-all .k-road__exits { inset-block: auto 0; min-height: 40px; align-items: start; }
+  .k-road.has-all .k-road__exit { align-items: start; line-height: 17px; .k-road__mark { margin-block-start: 6px; } a { max-width: 92px; white-space: normal; } &:last-child { --k-back: 14px; a { max-width: 78px; } } }
 }
+@container k-journey (max-width: 699px) {
+  .k-road:not(.has-all) {
+    --k-road: tall;
+    .k-road__stops { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 12px 0 0; }
+    .k-road__stop a { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; justify-items: start; min-height: 46px; padding: 0; text-align: start; }
+    .k-road__stop b { order: 3; font-size: 25px; line-height: 1; }
+    .k-road__stop:last-child b { font-size: 29px; }
+    .k-road__stop .k-road__mark { order: 1; }
+    .k-road__stop:nth-child(odd) .k-road__mark { margin: 0; margin-inline-start: 6px; }
+    .k-road__stop:nth-child(even) .k-road__mark { margin: 0; margin-inline-start: 14px; }
+    .k-road__name { order: 2; font-size: 15px; }
+    .k-road__exits { position: static; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 0 0; padding-inline-start: 44px; }
+    .k-road__exit { translate: none; min-height: 32px; .k-road__mark { border-radius: 50%; background: var(--p-fall); } }
+    .k-road__leave, .k-road__end { display: none; }
+  }
+}
+@media (max-width: 767px) { .k-journey:has(> .has-all) { margin-inline: calc(var(--p-frame, 8px) * -1); padding-inline: var(--p-frame, 8px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); > .k-road { min-width: 720px; } } }
 
 // ---- the goal of the month
 .k-goal__sky { position: relative; width: 100%; max-width: 396px; margin-inline: auto; svg { display: block; width: 100%; overflow: visible; } }
