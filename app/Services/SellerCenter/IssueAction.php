@@ -100,7 +100,7 @@ class IssueAction
 
         return [
             'label' => $label,
-            'href' => Shell::route($route, $query),
+            'href' => Shell::route($route, $query) ?? self::elsewhere($route),
             'ids' => $ids,
         ];
     }
@@ -113,6 +113,16 @@ class IssueAction
 
         $query = array_filter($query, static fn ($value) => $value !== null && $value !== '');
 
-        return ['label' => $label, 'href' => Shell::route($route, $query), 'ids' => []];
+        return ['label' => $label, 'href' => Shell::route($route, $query) ?? self::elsewhere($route), 'ids' => []];
+    }
+
+    /** What the centre has no page for yet stands in the other half of the shop's panel; an issue leads there and not nowhere. */
+    private static function elsewhere(string $route): ?string
+    {
+        return match ($route) {
+            'seller.returns.index', 'seller.refunds.index' => Shell::route('vendor.refund.index', ['status' => 'pending']),
+            'seller.finance.statements' => Shell::route('vendor.transaction.order-list'),
+            default => null,
+        };
     }
 }

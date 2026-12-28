@@ -74,6 +74,10 @@ class HistoryList
      */
     public function outcomeSentence(SellerAutomationRun $run): string
     {
+        if ($run->outcome === SellerAutomationRun::OUTCOME_APPLIED && (int) $run->skipped_count === 0 && $run->applied_count === $run->matched_count) {
+            return translate('it_changed_every_product_it_found') . ': ' . (int) $run->applied_count;
+        }
+
         return match ($run->outcome) {
             SellerAutomationRun::OUTCOME_APPLIED => Copy::choice(
                 'automation_run_applied_one',
@@ -112,7 +116,7 @@ class HistoryList
         $seconds = max(0, $run->finished_at->getTimestamp() - $run->started_at->getTimestamp());
 
         return $seconds < 60
-            ? Copy::line('n_seconds', ['count' => $seconds])
+            ? ($seconds === 0 ? null : Copy::line('n_seconds', ['count' => $seconds]))
             : Copy::duration(intdiv($seconds, 60));
     }
 

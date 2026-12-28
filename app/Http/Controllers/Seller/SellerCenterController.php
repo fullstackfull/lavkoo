@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\SellerApiAuthMiddleware;
+use App\Models\Product;
 use App\Services\Marketplace\SellerPrincipal;
 use Illuminate\Http\Request;
 
@@ -49,5 +50,27 @@ abstract class SellerCenterController extends Controller
         }
 
         return $filtered ? 'no_results' : 'empty';
+    }
+
+    /**
+     * What a list shows of its goods, by the number of the product.
+     *
+     * @param  iterable<int, int|string|null>  $productIds
+     * @return array<int, mixed>
+     */
+    protected function picturesOf(iterable $productIds): array
+    {
+        return array_map(static fn (Product $product) => $product->thumbnail_full_url, $this->productsById($productIds));
+    }
+
+    /**
+     * @param  iterable<int|string|null>  $productIds
+     * @return array<int, Product>
+     */
+    protected function productsById(iterable $productIds): array
+    {
+        $ids = collect($productIds)->filter()->unique()->values();
+
+        return $ids->isEmpty() ? [] : Product::whereIn('id', $ids)->get()->keyBy('id')->all();
     }
 }

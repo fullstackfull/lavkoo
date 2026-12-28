@@ -184,9 +184,11 @@ class ListingQualityProducer implements InsightProducer
     }
 
     /**
+     * How much of a listing is told, out of a hundred, and what still lacks. The list of a shop's products reads it too.
+     *
      * @return array{0: int, 1: array<int, string>}
      */
-    private function score(Product $product): array
+    public function score(Product $product): array
     {
         $missing = [];
 

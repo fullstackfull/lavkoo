@@ -1969,6 +1969,28 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     ];
 
     /**
+     * The seller centre had a table, a drawer and rows of filters of its own. Its pages are drawn with the parts of the panels now: the list asks and searches by the
+     * part data-view and the drawer partials/_asks (the same names in the same address, each question named once by TableFilters), a drawer is closed by its own
+     * script, and what the old table could say about a role was never said by any page of the centre -- a page without the right is shut by its route and answered by
+     * seller-views/permission-denied. The diary asks what a line is about before the page is drawn (App\Services\SellerCenter\Diary), and the sheet of
+     * parts shows the parts and no longer the forms of the old ones.
+     *
+     * @var array<string, list<string>>
+     */
+    private const WHAT_THE_CENTRE_DRAWS_WITH_THE_PARTS_OF_THE_PANELS = [
+        'resources/views/seller-views/audit/index.blade.php' => ['when $entry[\'subject_type\']', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/history.blade.php' => ['data-sc-drawer-scrim', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/index.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/preview.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/foundation.blade.php' => ['address vendor/dashboard', 'field size', 'field {{ $name }}', 'form GET the page itself', 'route seller.home', 'field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/inventory/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/inventory/movements.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/issues/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/orders/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/products/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+    ];
+
+    /**
      * The drawings of the reports are written by the page itself, with their amounts beside them; the marks a library read its figures from went with the library.
      * The amounts themselves are held by EveryReportScreenTotalsOneCurrencyAtATimeTest and its neighbours.
      *
@@ -2078,7 +2100,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         $lines = [];
 
-        foreach (self::MARKS_OF_THE_OLD_DRAWINGS as $page => $marks) {
+        foreach (array_merge_recursive(self::MARKS_OF_THE_OLD_DRAWINGS, self::WHAT_THE_CENTRE_DRAWS_WITH_THE_PARTS_OF_THE_PANELS) as $page => $marks) {
             array_push($lines, ...array_map(static fn (string $mark): string => $page . ' :: ' . $mark, $marks));
         }
 

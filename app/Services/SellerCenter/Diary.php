@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Services\SellerCenter;
+
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+
+/**
+ * The record of what was done in a shop, told as a diary: day by day, in words, and a thing done ten times in a row told once.
+ */
+class Diary
+{
+    /** The parts of the record one may ask for, and the first letters of the actions each holds. */
+    public const PARTS = [
+        'the_whole_diary' => '',
+        'products' => 'product.',
+        'orders' => 'order.',
+        'returns' => 'returns.',
+        'inventory' => 'inventory.',
+        'automation' => 'seller.automation',
+        'team' => 'seller.staff',
+        'entries_into_the_account' => 'auth.',
+    ];
+
+    private const ICONS = [
+        'auth' => 'key', 'product' => 'catalog', 'inventory' => 'layers', 'order' => 'orders', 'returns' => 'undo', 'payout' => 'bank', 'settlement' => 'bank',
+        'fulfilment' => 'package', 'shipping' => 'truck', 'procurement' => 'cart', 'sales_channel' => 'plug', 'catalog' => 'barcode', 'marketplace' => 'shield',
+        'commerce' => 'megaphone', 'seller' => 'store',
+    ];
+
+    /**
+     * @param  array<int, array<string, mixed>>  $entries  newest first, as the trail gives them
+     * @return array<string, list<array{what: string, code: ?string, icon: string, who: string, as: string, times: int, at: Carbon, since: Carbon, about: ?string, changes: list<array{field: string, was: string, is: string}>}>>
+     */
+    public function days(array $entries): array
+    {
+        $days = [];
+
+        foreach ($entries as $entry) {
+            $at = Carbon::parse($entry['created_at']);
+            $day = $at->toDateString();
+            $changes = $this->changesOf($entry);
+            $last = array_key_last($days[$day] ?? []);
+            $same = $last === null ? null : $days[$day][$last];
+
+            if ($same !== null && $changes === [] && $same['changes'] === [] && $same['key'] === $this->keyOf($entry)) {
+                $days[$day][$last]['times']++;
+                $days[$day][$last]['since'] = $at;
+
+                continue;
+            }
+
+            $days[$day][] = [
+                'key' => $this->keyOf($entry),
+                ...$this->told((string) $entry['action']),
+                'who' => (string) ($entry['actor_name'] ?: translate($entry['actor_type'] ?? 'system')),
+                'as' => translate($entry['actor_type'] ?? 'system'),
+                'times' => 1,
+                'at' => $at,
+                'since' => $at,
+                'about' => $entry['subject_type'] && !$this->isTheShopItself($entry) ? $this->nameOf($entry['subject_type']) . ' ' . $entry['subject_id'] : null,
+                'changes' => $changes,
+            ];
+        }
+
+        return $days;
+    }
+
+    /**
+     * What was done, in words. An action no word was written for is told by its code beside a plain sentence and never as if the code were one.
+     *
+     * @return array{what: string, code: ?string, icon: string}
+     */
+    public function told(string $action): array
+    {
+        $key = 'did_' . str_replace('.', '_', $action);
+        $words = translateIfKnown($key);
+        $icon = self::ICONS[Str::before($action, '.')] ?? 'history';
+
+        return $words === $key
+            ? ['what' => translate('something_was_changed'), 'code' => $action, 'icon' => $icon]
+            : ['what' => $words, 'code' => null, 'icon' => $icon];
+    }
+
+    /** The diary is of one shop, so a line about the whole shop need not name it. */
+    private function isTheShopItself(array $entry): bool
+    {
+        return Str::lower(class_basename($entry['subject_type'])) === 'seller';
+    }
+
+    /** @param array<string, mixed> $entry */
+    private function keyOf(array $entry): string
+    {
+        return implode('|', [$entry['action'], $entry['actor_type'], $entry['actor_name'], $entry['subject_type'], $entry['subject_id']]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $entry
+     * @return list<array{field: string, was: string, is: string}>
+     */
+    private function changesOf(array $entry): array
+    {
+        $before = is_array($entry['before'] ?? null) ? $entry['before'] : [];
+        $after = is_array($entry['after'] ?? null) ? $entry['after'] : [];
+        $changes = [];
+
+        foreach (array_keys($before + $after) as $field) {
+            if (($before[$field] ?? null) !== ($after[$field] ?? null)) {
+                $changes[] = ['field' => $this->nameOf((string) $field), 'was' => $this->valueOf($before[$field] ?? null), 'is' => $this->valueOf($after[$field] ?? null)];
+            }
+        }
+
+        return $changes;
+    }
+
+    private function nameOf(string $name): string
+    {
+        $name = Str::snake(class_basename($name));
+        $known = translateIfKnown($name);
+
+        return $known === $name ? str_replace('_', ' ', $name) : $known;
+    }
+
+    private function valueOf(mixed $value): string
+    {
+        return match (true) {
+            $value === null || $value === '' || $value === [] => '',
+            is_bool($value) => translate($value ? 'yes' : 'no'),
+            is_array($value) => Str::limit((string) json_encode($value, JSON_UNESCAPED_UNICODE), 80),
+            is_string($value) && preg_match('/^[a-z][a-z_]+$/', $value) === 1 => translateIfKnown($value),
+            default => Str::limit((string) $value, 80),
+        };
+    }
+}
