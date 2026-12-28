@@ -109,9 +109,10 @@
             "admin.operational-costs.invoices.store"
         ],
         "tables": 1,
-        "fields": 25,
+        "fields": 22,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The invoice copied down where things stand on the paper, its lines added up beside it on a spirit level while one types."
     },
     "resources/views/admin-views/operational-costs/invoices/index.blade.php": {
         "name": "Invoices and reconciliation",
@@ -121,10 +122,10 @@
         "forms": [
             "admin.operational-costs.invoices.index"
         ],
-        "tables": 1,
         "fields": 9,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The post: every invoice looks out of its cover, further out while somebody still has to say yes to it, with its lines as a strip of matched, partly matched and unmatched."
     },
     "resources/views/admin-views/operational-costs/invoices/show.blade.php": {
         "name": "Invoice",
@@ -138,10 +139,10 @@
             "admin.operational-costs.invoices.resolve",
             "admin.operational-costs.invoices.void"
         ],
-        "tables": 4,
         "fields": 3,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A pair of scales leans by what is asked beyond what was counted; below it each line of the company lies beside ours with the difference lit and decided in place."
     },
     "resources/views/admin-views/operational-costs/product-costs/index.blade.php": {
         "name": "Product costs",
