@@ -153,6 +153,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
+    private const THE_GUIDE_UNFOLDS_BY_ITSELF = 'the parts of the guide are native details with the same ids: the summary unfolds what the button opened';
+
     private const THE_LIST_STANDS_OPEN = 'the products that can come in stand open on the page, with their search over them, so no button has to open a list first';
 
     private const THE_NUMBER_THAT_WAS_ALWAYS_ONE = 'the row of every chosen product said the number 1, which nothing read; the field that is sent carries the number of the product';
@@ -812,6 +814,24 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/third-party/firebase-configuration/config-validation.blade.php :: when $data[\'type\'] == \'firebase\'' => self::ONE_WORD_FOR_EVERY_WAY_TO_SIGN_IN,
         'resources/views/admin-views/third-party/meta-app/index.blade.php :: #app_type' => self::THE_PHONE_IS_CHOSEN_BY_A_WAY,
         'resources/views/admin-views/third-party/meta-app/index.blade.php :: #platform' => self::THE_PHONE_IS_CHOSEN_BY_A_WAY,
+        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapseAiFeatureEnableOpenAlConfigurationToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapseAiFeatureToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapsePurpose' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapseTip' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapseVendorLimitsOnUsingAIToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: .view-details-container' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
+        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapseAiFeatureEnableOpenAlConfigurationToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapseAiFeatureToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapsePurpose' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapseTip' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapseVendorLimitsOnUsingAIToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: .view-details-container' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
+        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapseAiFeatureEnableOpenAlConfigurationToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapseAiFeatureToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapsePurpose' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapseTip' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapseVendorLimitsOnUsingAIToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: .view-details-container' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
     ];
 
     /**

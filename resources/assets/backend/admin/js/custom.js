@@ -525,7 +525,9 @@ document.querySelectorAll('.no-negative-symbol').forEach(input => {
 
         this.value = this.value.replace(/-/g, '');
         const newLength = this.value.length;
-        this.selectionStart = this.selectionEnd = cursorPos - (originalLength - newLength);
+        if (cursorPos !== null) {
+            this.selectionStart = this.selectionEnd = cursorPos - (originalLength - newLength);
+        }
     });
 });
 

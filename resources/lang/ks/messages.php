@@ -8701,7 +8701,7 @@ return [
 	"without_a_proper_payment_info,you_cannot_change_the_Refund_Status" => "بدون معلومات دفع صحيحة لا يمكنك تغيير حالة الاسترداد",
 	"without_click_upload_the_items_are_not_uploaded_to_your_server_and_can_not_see_the_items_in_your_gallery." => "بدون النقر فوق تحميل، لا يتم تحميل العناصر إلى الخادم الخاص بك ولا يمكن رؤية العناصر الموجودة في معرض الصور الخاص بك.",
 	"without_configuring_this_section_map_functionality_will_not_work_properly_thus_the_whole_system_will_not_work_as_it_planned" => "بدون تكوين وظيفة خريطة القسم هذه، لن تعمل بشكل صحيح وبالتالي لن يعمل النظام بأكمله كما هو مخطط له",
-	"without_configuring_this_section_map_functionality_will_not_work_properly_thusthe_whole_system_will_not_work_as_it_planned" => "بدون تكوين وظيفة خريطة هذا القسم، لن تعمل بشكل صحيح وبالتالي لن يعمل النظام بأكمله كما هو مخطط له",
+	"without_configuring_this_section_map_functionality_will_not_work_properly_thusthe_whole_system_will_not_work_as_it_planned" => 'من دون ضبط هذا القسم لن تعمل الخريطة كما يجب، ولا ما يعتمد عليها',
 	"without_upload_any_file_this_item_don’t_show_at_website_or_app." => "بدون تحميل أي ملف، لا يظهر هذا العنصر على موقع الويب أو التطبيق.",
 	"write_a_message_in_the_email_body" => "كتابة رسالة في نص البريد الإلكتروني",
 	"write_a_short_description_of_the_InHouse_shops_product" => "اكتب وصفًا موجزًا لمنتج متاجر InHouse",
