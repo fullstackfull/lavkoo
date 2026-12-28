@@ -4630,4 +4630,8 @@ return [
 	'change_the_picture' => 'तस्वीर बदलें',
 	'remove_the_picture' => 'तस्वीर हटाएँ',
 	'languages' => 'भाषाएँ',
+	'enough_on_the_shelf' => 'पर्याप्त स्टॉक',
+	'hidden_from_customers' => 'ग्राहकों से छिपा हुआ',
+	'where_the_stock_stands' => 'स्टॉक की स्थिति',
+	'sent_as_a_file' => 'फ़ाइल के रूप में भेजा जाता है',
 ];

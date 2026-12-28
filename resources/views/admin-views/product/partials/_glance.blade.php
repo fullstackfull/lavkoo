@@ -21,7 +21,7 @@
 @endphp
 <div class="k-glance">
     <header class="k-glance__lead k-glance__lead--pictured">
-        <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="168" height="168">
+        <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="168" height="168" data-k-lands>
         <div>
             <p class="k-glance__when">{{ $product->translations->firstWhere('key', 'name')?->value ?? $product->name }}</p>
             <strong class="k-glance__figure k-num">{{ $reduced }}</strong>
@@ -92,4 +92,9 @@
             </div>
         @endforeach
     </dl>
+
+    <div class="k-glance__papers">
+        <a class="k-btn k-btn--primary" href="{{ route('admin.products.update', [$product['id']]) }}"><x-k.icon name="edit" :size="16" /> {{ translate('edit') }}</a>
+        <a class="k-btn k-btn--secondary" href="{{ route('admin.products.barcode', [$product['id']]) }}"><x-k.icon name="barcode" :size="16" /> {{ translate('barcode') }}</a>
+    </div>
 </div>

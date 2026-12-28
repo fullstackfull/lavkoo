@@ -11937,4 +11937,8 @@ return [
 	'change_the_picture' => 'Cambiar la imagen',
 	'remove_the_picture' => 'Quitar la imagen',
 	'languages' => 'Idiomas',
+	'enough_on_the_shelf' => 'Con existencias suficientes',
+	'hidden_from_customers' => 'Oculto para los clientes',
+	'where_the_stock_stands' => 'Cómo están las existencias',
+	'sent_as_a_file' => 'Se envía como archivo',
 ];
