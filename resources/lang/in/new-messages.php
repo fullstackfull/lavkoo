@@ -12112,4 +12112,5 @@ return [
 	'show_this_product_in_the_window' => 'यह उत्पाद शोकेस में दिखाएँ?',
 	'hide_this_product_from_the_window' => 'यह उत्पाद शोकेस से छिपाएँ?',
 	'it_goes_back_to_its_usual_price_and_keeps_its_place_here' => 'यह सामान्य कीमत पर लौटेगा और यहीं रहेगा।',
+	'source' => 'स्रोत',
 ];

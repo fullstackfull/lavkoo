@@ -19429,4 +19429,5 @@ return [
 	'show_this_product_in_the_window' => '¿Mostrar este producto en el escaparate?',
 	'hide_this_product_from_the_window' => '¿Ocultar este producto del escaparate?',
 	'it_goes_back_to_its_usual_price_and_keeps_its_place_here' => 'Vuelve a su precio habitual y conserva su sitio aquí.',
+	'source' => 'Origen',
 ];
