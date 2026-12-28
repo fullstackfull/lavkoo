@@ -1625,6 +1625,14 @@ function updateNavCart(afterUpdate) {
     );
 }
 
+/* Said beside the button where the page keeps a place for it, in a window where it does not. */
+function refuseTheQuantity(container, words) {
+    const beside = container.find("[data-lk-refused]");
+    beside.length
+        ? beside.text(words).prop("hidden", false)
+        : Swal.fire({ icon: "error", title: $("#message-cart").data("text"), text: words });
+}
+
 function cartQuantityInitialize() {
     // off/on with a namespace: this runs again on every quick-view open, and
     // the plain .click() bindings used to stack — N opens meant a single tap
@@ -1667,13 +1675,7 @@ function cartQuantityInitialize() {
                         .val(currentVal + 1)
                         .change();
                 } else {
-                    Swal.fire({
-                        icon: "error",
-                        title: $("#message-cart").data("text"),
-                        text: $("#message-sorry-stock-limit-exceeded").data(
-                            "text"
-                        ),
-                    });
+                    refuseTheQuantity(productContainer, $("#message-sorry-stock-limit-exceeded").data("text"));
                     productContainer
                         .find(".btn-number")
                         .val(productContainer.find(".btn-number").attr("max"));
@@ -1706,27 +1708,20 @@ function cartQuantityInitialize() {
         let productContainer = $(this).closest(
             ".product-cart-option-container"
         );
+        productContainer.find("[data-lk-refused]").prop("hidden", true);
         if (valueCurrent >= minValue) {
             $(
                 ".btn-number[data-type='minus'][data-field='" + name + "']"
             ).removeAttr("disabled");
         } else {
-            Swal.fire({
-                icon: "error",
-                title: $("#message-cart").data("text"),
-                text: $("#message-minimum-order-quantity-cannot-less-than").data("text")+ " "+ minValue,
-            });
+            refuseTheQuantity(productContainer, $("#message-minimum-order-quantity-cannot-less-than").data("text").trim() + " " + minValue);
             $(".input-number").val($(".input-number").attr("min"));
         }
         if (productType === "digital" || valueCurrent <= maxValue) {
             $(".btn-number[data-type='plus'][data-field='" + name + "']"
             ).removeAttr("disabled");
         } else {
-            Swal.fire({
-                icon: "error",
-                title: $("#message-cart").data("text"),
-                text: $("#message-sorry-stock-limit-exceeded").data("text"),
-            });
+            refuseTheQuantity(productContainer, $("#message-sorry-stock-limit-exceeded").data("text"));
             productContainer
                 .find(".input-number")
                 .val(productContainer.find(".input-number").attr("max"));

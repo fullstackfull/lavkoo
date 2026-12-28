@@ -282,7 +282,7 @@ body.lk[data-lk-glass~="drawer"] .k-cart-drawer { @include sheet-of-glass; }
 @include narrow { body.lk[data-lk-glass~="drawer"] .lk-nav { @include sheet-of-glass; } }
 body.lk .k-cart-drawer .widget-cart-top { background: var(--lk-surface-alt) !important; }
 body.lk .k-cart-drawer svg path { fill: var(--lk-primary); }
-body.lk .k-cart-drawer-backdrop, body.lk .modal-backdrop { background: rgb(3 17 11 / .52); } body.lk .modal-backdrop.show { opacity: 1; }
+body.lk .k-cart-drawer-backdrop, body.lk .modal-backdrop { background: rgb(3 17 11 / .52); } body.lk .modal-backdrop.show { opacity: 1; } body.lk .modal { background: none; }
 body.lk .modal-content { border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: var(--lk-r-glass); background: var(--lk-pane-over); box-shadow: 0 40px 90px -30px rgb(3 17 11 / .6); overflow: hidden; }
 body.lk .modal.fade .modal-dialog { transform: translateY(var(--lk-distance)) scale(.985); transition: transform var(--lk-swift) var(--lk-ease); }
 body.lk .modal.show .modal-dialog { transform: none; }
