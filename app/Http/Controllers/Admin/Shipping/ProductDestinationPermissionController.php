@@ -145,14 +145,12 @@ class ProductDestinationPermissionController extends Controller
     }
 
     /**
-     * The product's id and name, read as a row rather than as a model.
-     *
-     * A permission screen has no use for a product's translations, reviews, stocks or images, and loading the model drags all of them in:
-     * this page is about which countries an id may reach, so an id and a name is the whole of what it needs.
+     * The product as its own row rather than as a model: this page is about which countries an id may reach and shows its name and its picture, and the model would
+     * drag its translations, reviews and stocks in with them.
      */
     private function productNamed(int $productId): ?object
     {
-        return DB::table('products')->where('id', $productId)->first(['id', 'name']);
+        return DB::table('products')->where('id', $productId)->first();
     }
 
     /** The country a clearance is judged in, which is the one the product is sold from; none while no product is named. */

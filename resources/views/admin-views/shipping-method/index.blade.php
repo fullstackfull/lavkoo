@@ -12,7 +12,7 @@
         @include('admin-views.business-settings.business-setup-inline-menu')
         @include('admin-views.shipping-method.partials._who-carries')
 
-        <div id="order_wise_shipping" @if ($shippingType !== 'order_wise') style="display: none" @endif>
+        <div id="order_wise_shipping" @style(['display: none' => $shippingType !== 'order_wise'])>
             <header class="k-ways__head">
                 <div>
                     <h2>{{ translate('the_ways_a_customer_chooses_from') }} <span class="k-tab__count k-num">{{ $shippingMethods->total() }}</span></h2>
@@ -43,7 +43,7 @@
             @endif
         </div>
 
-        <div id="update_category_shipping_cost" @if ($shippingType !== 'category_wise') style="display: none" @endif>
+        <div id="update_category_shipping_cost" @style(['display: none' => $shippingType !== 'category_wise'])>
             <header class="k-ways__head">
                 <div>
                     <h2>{{ translate('what_carrying_costs_in_each_category') }} <span class="k-tab__count k-num">{{ $allCategoryShippingCost->count() }}</span></h2>
@@ -63,9 +63,9 @@
             @endif
         </div>
 
-        <div id="product_wise_note" @if ($shippingType !== 'product_wise') style="display: none" @endif>
+        <div id="product_wise_note" @style(['display: none' => $shippingType !== 'product_wise'])>
             <x-k.empty scene="bottle_full" :title="translate('the_price_stands_with_each_product')" :text="translate('please_ensure_that_the_delivery_cost_for_each_product_is_updated_from_the_product_add/update_page.')">
-                @if (Helpers::module_permission_check('product_management'))
+                @if (Helpers::module_permission_check('catalog'))
                     <x-slot:action><x-k.button :href="route('admin.products.list', ['in-house'])" icon="bottle">{{ translate('open_the_products') }}</x-k.button></x-slot:action>
                 @endif
             </x-k.empty>
