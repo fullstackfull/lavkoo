@@ -458,6 +458,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS = 'The four pages the windows lead to are routes of this repository itself; whether a paper is missing decides at the head of the page if the window is lit, and the state of the last payout is written in words there.';
 
+    private const THE_NEW_PASSWORD_IS_SENT_ONCE = 'The button sent the form and a script sent it a second time; the second found the key already used and said so after the password was changed. The form goes out once.';
+
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/monitoring/sections/integrations.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === false' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
@@ -468,6 +470,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/monitoring/sections/inventory.blade.php :: when $type[\'known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/orders.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/payments.blade.php :: when !empty($gateways[\'test_active\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php :: .forget-password-form' => self::THE_NEW_PASSWORD_IS_SENT_ONCE,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'module\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
