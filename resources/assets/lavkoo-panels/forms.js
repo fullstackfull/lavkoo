@@ -85,6 +85,17 @@
         } else if (picture.dataset.kStood) picture.src = picture.dataset.kStood;
         picture.hidden = !file && !picture.dataset.kStood;
     };
+    // The word beside a typed number follows it: 5 أيام, 14 يومًا, 1 day (the forms stand on the word, `countedWord()` in PHP chooses the same way).
+    const formFor = (forms, count) => {
+        const [one, few, many] = forms;
+        const lastTwo = Math.trunc(Math.abs(count)) % 100;
+        if (many === undefined) return few === undefined || count === 1 ? one : few;
+        return !Number.isInteger(count) || lastTwo < 3 ? one : lastTwo <= 10 ? few : many;
+    };
+    const countWords = (scope) => scope.querySelectorAll('[data-k-counted]').forEach((word) => {
+        const said = formFor(word.dataset.kForms.split('|'), Number(valueOf(word.dataset.kCounted, word)) || 0);
+        if (word.textContent !== said) word.textContent = said;
+    });
     const mirror = (bench) => {
         const show = () => {
             // Everything is read before anything is written, so that a long form is laid out once for a key and not once for a field.
@@ -370,6 +381,7 @@
     onStart('[data-k-choose]', choose);
     onStart('[data-k-markets]', chips);
     onStart('[data-k-bench]', mirror);
+    onStart('form:has([data-k-counted])', (form) => whenChanged(form, () => countWords(form)));
     onStart('[data-k-save]', save);
     onStart('.k-day', day);
     onStart('.k-look__fold', fold);
