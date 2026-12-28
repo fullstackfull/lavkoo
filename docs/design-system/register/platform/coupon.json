@@ -23,9 +23,9 @@
         "kind": "page",
         "address": "/admin/coupon/agreements",
         "seen by": "the head office",
-        "tables": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Each offer is a ticket beside two rings: linked and with each one's share where the shop agreed, apart where the platform still pays alone; the answers of the shops stand below as a story."
     },
     "resources/views/admin-views/coupon/details-quick-view.blade.php": {
         "name": "Coupon: details quick view",
