@@ -92,6 +92,8 @@
             large.forEach((file) => toast('error', `${file.name}: ${form.dataset.kTooLarge}`));
             chosen.set(picker, [...chosen.get(picker), ...small]);
             lay();
+            const guide = form.parentElement.querySelector('details[data-k-guide]');
+            if (guide) guide.open = true;
         }));
         words.addEventListener('input', fit);
         words.addEventListener('keydown', (event) => {
@@ -119,6 +121,7 @@
                 words.value = '';
                 pickers.forEach((picker) => chosen.set(picker, []));
                 lay();
+                form.parentElement.querySelector('details[data-k-guide]')?.removeAttribute('open');
                 const ticket = parley.querySelector('.k-parley__sheet').dataset.kTicket;
                 if (ticket && answer.state) setState(ticket, answer.state);
                 words.focus({ preventScroll: true });
@@ -134,7 +137,8 @@
 
         const emoji = form.querySelector('#trigger');
         if (emoji && window.picmoPopup) {
-            const picker = window.picmoPopup.createPopup({}, { referenceElement: emoji, triggerElement: emoji, position: 'top-start' });
+            // The library knows the names of the signs in English only, so nobody is offered a search that finds nothing in their language.
+            const picker = window.picmoPopup.createPopup({ i18n: JSON.parse(emoji.dataset.kEmoji), showSearch: document.documentElement.lang.startsWith('en'), showPreview: false }, { referenceElement: emoji, triggerElement: emoji, position: 'top-start' });
             emoji.addEventListener('click', () => picker.toggle());
             picker.addEventListener('emoji:select', ({ emoji: sign }) => {
                 words.setRangeText(sign, words.selectionStart, words.selectionEnd, 'end');
