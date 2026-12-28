@@ -17284,4 +17284,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_words_of_the_shop_itself_take_their_place' => 'تعود الصفحة إلى عنوانها ووصفها في المتجر',
 	'delete_the_pattern' => 'حذف القالب',
 	'what_is_written_in_it_cannot_be_brought_back' => 'ما كُتب فيه لا يمكن استرجاعه',
+	'what_has_to_be_packed' => 'ما يجب تجهيزه',
+	'what_was_in_the_parcel' => 'محتويات الطرد',
+	'tick_what_you_found_it_is_only_for_your_eyes' => 'ضع علامة على ما وجدته. العلامة لك وحدك ولا تغيّر شيئًا في الطلب.',
+	'found_on_the_shelf' => 'وُجد',
+	'everything_is_in_the_parcel' => 'كل شيء في الطرد',
+	'the_sender' => 'المرسِل',
+	'what_you_earn_from_it' => 'ما تكسبه من هذا الطلب',
+	'the_platform_carries_it' => 'توصّله المنصة',
+	'the_label_and_the_invoice_take_the_new_address' => 'تأخذ بطاقة الطرد والفاتورة العنوان الجديد.',
 ];
