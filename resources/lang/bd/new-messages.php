@@ -12482,4 +12482,9 @@ return [
 	'open_a_product_and_write_its_delivery_price_there' => 'একটি পণ্য খুলুন এবং তার পাতায় ডেলিভারি মূল্য লিখুন।',
 	'shall_customers_find_this_way_of_sending' => 'পাঠানোর এই উপায়টি কি গ্রাহকদের দেখানো হবে?',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'পাঠানোর এই উপায়টি কি গ্রাহকদের থেকে লুকানো হবে?',
+	'what_is_new' => 'নতুন কী',
+	'every_mark_stands_for' => 'প্রতিটি চিহ্ন :count টি বোঝায়',
+	'the_firsts_of_the_shop' => 'সবার আগে যারা',
+	'counted_reviews' => 'রিভিউ',
+	'out_of_five' => '৫-এর মধ্যে',
 ];

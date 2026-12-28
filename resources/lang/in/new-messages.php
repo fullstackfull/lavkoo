@@ -12333,4 +12333,9 @@ return [
 	'open_a_product_and_write_its_delivery_price_there' => 'उत्पाद खोलें और उसके पेज पर डिलीवरी मूल्य लिखें।',
 	'shall_customers_find_this_way_of_sending' => 'क्या भेजने का यह तरीका ग्राहकों को दिखाएँ?',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'क्या भेजने का यह तरीका ग्राहकों से छिपाएँ?',
+	'what_is_new' => 'नया क्या है',
+	'every_mark_stands_for' => 'हर चिह्न :count दर्शाता है',
+	'the_firsts_of_the_shop' => 'सबसे आगे',
+	'counted_reviews' => 'समीक्षा',
+	'out_of_five' => '5 में से',
 ];

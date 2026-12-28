@@ -19650,4 +19650,9 @@ return [
 	'open_a_product_and_write_its_delivery_price_there' => 'Abra un producto y escriba allí su precio de entrega.',
 	'shall_customers_find_this_way_of_sending' => '¿Ofrecer esta forma de envío a los clientes?',
 	'shall_customers_no_longer_find_this_way_of_sending' => '¿Ocultar esta forma de envío a los clientes?',
+	'what_is_new' => 'Qué hay de nuevo',
+	'every_mark_stands_for' => 'Cada marca representa :count',
+	'the_firsts_of_the_shop' => 'Los primeros',
+	'counted_reviews' => 'reseña|reseñas',
+	'out_of_five' => 'de 5',
 ];

@@ -622,6 +622,7 @@ if (!function_exists('formsOfACountedWord')) {
             'time' => translate('counted_times'),
             'file' => translate('counted_files'),
             'article' => translate('counted_articles'),
+            'review' => translate('counted_reviews'),
         }));
     }
 }

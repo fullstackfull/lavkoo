@@ -30095,4 +30095,8 @@ return [
 	'open_a_product_and_write_its_delivery_price_there' => 'افتح المنتج واكتب سعر توصيله في صفحته.',
 	'shall_customers_find_this_way_of_sending' => 'هل تعرض طريقة الشحن هذه على العميل؟',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'هل تخفي طريقة الشحن هذه عن العميل؟',
+	'every_mark_stands_for' => 'كل رمز يمثل :count',
+	'the_firsts_of_the_shop' => 'الأوائل',
+	'counted_reviews' => 'تقييم|تقييمات|تقييمًا',
+	'out_of_five' => 'من 5',
 ];

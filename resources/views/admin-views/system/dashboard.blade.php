@@ -112,27 +112,7 @@
                     <div id="k-desk-sources"></div>
                 </x-k.pane>
 
-                <div class="k-pane k-deck k-span-6" data-k-deck="products" aria-label="{{ translate('products') }}">
-                    @include('admin-views.system.partials._products', [
-                        'mostRatedProducts' => $data['mostRatedProducts'],
-                        'topSellProduct' => $data['topSellProduct'],
-                    ])
-                    @include('admin-views.system.partials._vendor-products', [
-                        'vendorMostRatedProducts' => $data['vendorMostRatedProducts'],
-                        'vendorTopSellProduct' => $data['vendorTopSellProduct'],
-                    ])
-                </div>
-                <div class="k-pane k-deck k-span-6" data-k-deck="people" aria-label="{{ translate('people_and_stores') }}">
-                    @include('admin-views.system.partials._users', [
-                        'top_customer' => $data['top_customer'],
-                        'topRatedDeliveryMan' => $data['topRatedDeliveryMan'],
-                    ])
-                    @include('admin-views.system.partials._stores', [
-                        'topVendorListByWishlist' => $data['topVendorListByWishlist'],
-                        'topVendorByEarning' => $data['topVendorByEarning'],
-                        'topVendorMoney' => $data['topVendorMoney'],
-                    ])
-                </div>
+                @include('admin-views.system.partials._firsts', ['data' => $data])
 
                 @if(empty($data['wallet_figures_hidden']))
                     @include('admin-views.partials._dashboard-wallet-stats', ['data' => $data])

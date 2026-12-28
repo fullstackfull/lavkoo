@@ -23216,4 +23216,8 @@ return [
 	'open_a_product_and_write_its_delivery_price_there' => 'Open a product and write its delivery price on its page.',
 	'shall_customers_find_this_way_of_sending' => 'Offer this way of sending to customers?',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'Hide this way of sending from customers?',
+	'every_mark_stands_for' => 'Each mark stands for :count',
+	'the_firsts_of_the_shop' => 'The front row',
+	'counted_reviews' => 'review|reviews',
+	'out_of_five' => 'out of 5',
 ];

@@ -40,10 +40,31 @@
                  ['label' => translate('Failed_To_Delivery'), 'count' => $data['failed'], 'href' => $ordersIn('failed'), 'key' => 'failed', 'after' => 3],
                  ['label' => translate('Returned'), 'count' => $data['returned'], 'href' => $ordersIn('returned'), 'key' => 'returned', 'after' => 4],
              ]" />
-<x-k.totals class="k-desk__totals" :items="array_values(array_filter([
-    ['label' => translate('orders'), 'value' => number_format($data['order']), 'icon' => 'orders', 'href' => $ordersIn('all'), 'name' => 'order', 'note' => translate('in_the_period')],
-    ['label' => translate('new_customers'), 'value' => number_format($data['customer']), 'icon' => 'customers', 'href' => route('admin.customer.list'), 'name' => 'customer', 'note' => $inAll('getTotalCustomerCount')],
-    ['label' => translate('new_stores'), 'value' => number_format($data['store']), 'icon' => 'store', 'href' => route('admin.vendors.vendor-list'), 'name' => 'store', 'note' => $inAll('getTotalVendorCount')],
-    ['label' => translate('new_products'), 'value' => number_format($data['product']), 'icon' => 'catalog', 'name' => 'product', 'note' => translate('in_the_period')],
-    isset($data['getTotalDeliveryManCount']) ? ['label' => translate('delivery_men'), 'value' => number_format($data['getTotalDeliveryManCount']), 'icon' => 'truck', 'href' => route('admin.delivery-man.list'), 'note' => translate('in_total')] : null,
-]))" />
+{{-- Who came in the period: everyone a head, a shop front or a bottle, until there are too many of them and a mark stands for more than one. --}}
+<section class="k-arrivals k-desk__totals" aria-labelledby="k-arrivals-title">
+    <header>
+        <h2 class="k-title" id="k-arrivals-title">{{ translate('what_is_new') }}</h2>
+        <p class="k-note">
+            <a href="{{ $ordersIn('all') }}">{{ translate('orders') }}: <b class="k-num" data-k-total="order">{{ number_format($data['order']) }}</b></a>
+            @isset($data['getTotalDeliveryManCount'])
+                <a href="{{ route('admin.delivery-man.list') }}">{{ translate('delivery_men') }}: <b class="k-num">{{ number_format($data['getTotalDeliveryManCount']) }}</b></a>
+            @endisset
+        </p>
+    </header>
+    <ul>
+        <li class="k-arrivals__door" aria-hidden="true"><svg viewBox="0 0 62 62" width="62" height="62"><path class="is-glow" d="M12 60V29a19 19 0 0 1 38 0v31Z"/><path d="M12 60V29a19 19 0 0 1 38 0v31"/><path d="M19 60V31a12 12 0 0 1 24 0v29"/><path d="M19 31.5 34 36v24"/><circle class="is-dot" cx="30.5" cy="48" r="1.5"/><path d="M31 2.5v7"/></svg></li>
+        @foreach ([
+            ['name' => 'customer', 'label' => translate('new_customers'), 'href' => route('admin.customer.list'), 'all' => $inAll('getTotalCustomerCount')],
+            ['name' => 'store', 'label' => translate('new_stores'), 'href' => route('admin.vendors.vendor-list'), 'all' => $inAll('getTotalVendorCount')],
+            ['name' => 'product', 'label' => translate('new_products'), 'href' => null, 'all' => null],
+        ] as $new)
+            <li class="k-arrivals__of" data-k-crowd="{{ $new['name'] }}" style="--k-many:0">
+                <i class="k-arrivals__crowd" aria-hidden="true"></i>
+                <{{ $new['href'] ? 'a' : 'div' }} class="k-arrivals__said" @if ($new['href']) href="{{ $new['href'] }}" @endif>
+                    <b class="k-num" data-k-total="{{ $new['name'] }}">{{ number_format($data[$new['name']]) }}</b>
+                    <span>{{ $new['label'] }}@if ($new['all'])<small>{{ $new['all'] }}</small>@endif<small data-k-each="{{ translate('every_mark_stands_for') }}" hidden></small></span>
+                </{{ $new['href'] ? 'a' : 'div' }}>
+            </li>
+        @endforeach
+    </ul>
+</section>
