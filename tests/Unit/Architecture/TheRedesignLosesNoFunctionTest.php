@@ -75,7 +75,54 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_CHOICE_OF_THE_PERIOD = 'the period is chosen once, at the head of the page, in a row that shows every period there is, and also between two days; the old address still answers and remembers it';
 
+    private const THE_TWO_ADDRESSES_ARE_ONE_PART = 'both drawers are written by one part that is given their names; PanelOrderDisplayTest reads every one of them on the page';
+
+    private const THE_ROAD_OF_THE_ORDER = 'where the order stands, and when it came to each place, is read by App\\Services\\Orders\\FileOfAnOrder and drawn as the road at the head of the page and as the story of the order';
+
+    private const A_HOOK_OF_THE_TILL = 'a hook of the script of the till, which no page that shows this window loads; what the window refuses is said by order-edit.js';
+
+    private const CHOSEN_FROM_WHAT_IS_SEEN = 'the answers stand on the page as words to press; the list behind them has its old name and values';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/order/order-details.blade.php :: #address' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #billing-pac-input' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #billing_address' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #billing_latitude' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #billing_longitude' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #latitude' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #location_map_canvas_billing' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #location_map_canvas_shipping' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #longitude' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: #name' => 'two forms had the same id for their first field; each has its own now',
+        'resources/views/admin-views/order/order-details.blade.php :: #pac-input' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: .custom-select' => self::CHOSEN_FROM_WHAT_IS_SEEN,
+        'resources/views/admin-views/order/order-details.blade.php :: .product-id' => 'the number of the product is read from data-product-id by order-edit.js; search-product.js, which read it here, is not loaded by this page',
+        'resources/views/admin-views/order/order-details.blade.php :: data-placeholder' => 'the rider is chosen in a window from their pictures and names, and the window can be searched',
+        'resources/views/admin-views/order/order-details.blade.php :: opens #billingAddressUpdateModal' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: opens #shippingAddressUpdateModal' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\'] == \'delivered\' || $order[\'order_status\'] == \'confirmed\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\'] == \'failed\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\'] == \'pending\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\'] == \'processing\' || $order[\'order_status\'] == \'out_for_delivery\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\']!=\'returned\' && $order[\'order_status\']!=\'failed\' && $order[\'order_status\']!=\'canceled\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\']==\'confirmed\' && \\App\\Utils\\order_status_history(order: $order, status: \'confirmed\')' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\']==\'delivered\' || $order[\'order_status\']==\'confirmed\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\']==\'failed\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when $order[\'order_status\']==\'processing\' || $order[\'order_status\']==\'out_for_delivery\'' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'confirmed\') && $digitalProductProcessComplete && \\App\\Utils\\order_status_history(order: $order, status: \'confirme…' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'confirmed\') || ($order[\'order_status\']==\'processing\') || ($order[\'order_status\']==\'processed\') || ($order[\'order_…' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'delivered\') && \\App\\Utils\\order_status_history(order: $order, status: \'delivered\')' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'out_for_delivery\') || ($order[\'order_status\']==\'delivered\') && \\App\\Utils\\order_status_history(order: $order, sta…' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when ($order[\'order_status\']==\'processing\') || ($order[\'order_status\']==\'processed\') || ($order[\'order_status\']==\'out_for_delivery\') || ($order[…' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when \\App\\Utils\\order_status_history(order: $order, status: $order[\'order_status\'])' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/order-details.blade.php :: when in_array($order[\'order_status\'], [\'returned\', \'canceled\'])' => self::THE_ROAD_OF_THE_ORDER,
+        'resources/views/admin-views/order/partials/_quick-view.blade.php :: .alert--message' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/admin-views/order/partials/_quick-view.blade.php :: .close-alert-message' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/admin-views/order/partials/_quick-view.blade.php :: .default-quantity-system' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/admin-views/order/partials/_quick-view.blade.php :: .input-number' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/admin-views/order/partials/_quick-view.blade.php :: .pos-alert-message' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/admin-views/order/partials/_quick-view.blade.php :: .product-stock-message' => self::A_HOOK_OF_THE_TILL,
+        'resources/views/admin-views/vendor/view/order.blade.php :: .custom-select' => self::CHOSEN_FROM_WHAT_IS_SEEN,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,

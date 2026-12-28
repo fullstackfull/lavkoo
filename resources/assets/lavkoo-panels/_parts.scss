@@ -72,7 +72,7 @@ body.v2-active :is(.btn-outline-success, .btn-outline-danger, .btn-outline-warni
 body.v2-active .btn-outline-success:hover { background: #1e5b4c !important; }
 body.v2-active .btn-outline-danger:hover { background: #a8283a !important; }
 body.v2-active .btn-outline-warning:hover { background: #8a5200 !important; }
-body.v2-active :is(.btn-danger, .btn--danger) { background-color: #a8283a !important; border-color: #a8283a !important; color: #fffdf7 !important; }
+body.v2-active :is(.btn-danger, .btn--danger, .k-btn--danger) { background-color: #a8283a !important; border-color: #a8283a !important; color: #fffdf7 !important; }
 body.v2-active :is(.btn-success, .btn--success) { background-color: #1e5b4c !important; border-color: #1e5b4c !important; color: #fffdf7 !important; }
 body.v2-active :is(.btn-info, .btn--info) { background-color: #2a586f !important; border-color: #2a586f !important; color: #fffdf7 !important; }
 body.v2-active :is(.btn-warning, .btn--warning) { background-color: #8a5200 !important; border-color: #8a5200 !important; color: #fffdf7 !important; }
