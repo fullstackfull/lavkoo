@@ -248,7 +248,7 @@ class CompanyAccountsOnTheAdminScreenTest extends CompanyAccountsTestCase
     /** @return array<int, string> the markup of each account's row, keyed by the account id the row is stamped with */
     private function accountRowsOf(string $body): array
     {
-        preg_match_all('/<tr>(?:(?!<\/tr>).)*<\/tr>/s', $body, $matches);
+        preg_match_all('/<li data-gateway-account="\d+">(?:(?!<\/li>).)*<\/li>/s', $body, $matches);
 
         $rows = [];
 
