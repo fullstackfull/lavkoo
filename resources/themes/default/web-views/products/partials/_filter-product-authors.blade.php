@@ -9,6 +9,7 @@
                 'count' => $productAuthor['digital_product_author_count'],
                 'on' => request('author_id') != '' && request('author_id') == $productAuthor['id'],
                 'href' => match (true) {
+                    ($dataFrom ?? '') === 'vendors' => app(\App\Services\Storefront\ChosenFilters::class)->addressWith(request: request(), chosen: ['author_id' => $__params['author_id'], 'product_type' => 'digital']),
                     ($dataFrom ?? '') === 'shop-view' && isset($shopSlug) => route('vendor-shop', ['slug' => $shopSlug] + $__params),
                     ($dataFrom ?? '') === 'flash-deals' => route('flash-deals', ['id' => $deal['id'] ?? ($web_config['flash_deals']['id'] ?? 0)] + $__params),
                     default => route('products', $__params),

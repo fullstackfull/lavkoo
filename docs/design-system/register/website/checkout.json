@@ -4,24 +4,22 @@
         "kind": "page",
         "address": "/order-placed-success",
         "seen by": "a customer",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The rings of the name close; the number of the order is a paper with its invoice, then who does what next, and one button follows the order. While the order is still being written an hourglass says so."
     },
     "resources/themes/default/web-views/checkout/payment-failed.blade.php": {
         "name": "Payment failed",
         "kind": "page",
         "address": "/payment-fail",
         "seen by": "a visitor",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The two rings stand apart: the payment did not go through, no order was placed, the things that are still in the basket, then again, another way or on with shopping."
     },
     "resources/themes/default/web-views/checkout/payment.blade.php": {
         "name": "Choose Payment Method",
         "kind": "page",
-        "windows": [
-            "selectPaymentMethod",
-            "wallet_submit_button"
-        ],
         "forms": [
             "#coupon-code-ajax",
             "checkout-complete",
@@ -29,9 +27,10 @@
             "customer.web-payment-request",
             "offline-payment-checkout-complete"
         ],
-        "fields": 11,
-        "old look": 6,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every way to pay is a plate with its mark and one sentence, what the chosen one needs unfolds under it, and the button of the page says what will happen and how much; the address and the way of sending lie folded below."
     },
     "resources/themes/default/web-views/checkout/shipping.blade.php": {
         "name": "Shipping Address",
@@ -41,8 +40,9 @@
             "#billing-address-form",
             "#coupon-code-ajax"
         ],
-        "fields": 42,
-        "old look": 12,
-        "state": "waits"
+        "fields": 35,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The saved addresses lie on the page as labels for the parcel, with a blank one for a new address; the form unfolds beneath the label it belongs to, the road and the receipt stand beside it, and a refusal marks each missing field."
     }
 }

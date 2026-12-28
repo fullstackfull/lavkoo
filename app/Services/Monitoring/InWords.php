@@ -38,6 +38,8 @@ final class InWords
             'hour' => translate('two_hours'),
             'day' => translate('two_days'),
             'time' => translate('two_times'),
+            'piece' => translate('two_pieces'),
+            'order' => translate('two_orders'),
             default => null,
         };
 

@@ -3,7 +3,7 @@
     $severalMonies = count($expenseBlocks) > 1;
     $answers = [];
     foreach ($expenseBlocks as $block) {
-        $answers[$severalMonies ? orderCurrencyCode(order: $block) : translate('total_Expense_Amount')] = $written($block, 'total_expense');
+        $answers[] = [$severalMonies ? orderCurrencyCode(order: $block) : translate('total_Expense_Amount'), $written($block, 'total_expense')];
     }
 @endphp
 <x-paper :title="translate('expense_Transaction_Statement')" :subject="$data['duration']">

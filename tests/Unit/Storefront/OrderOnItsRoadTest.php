@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Services\Storefront\OrderOnItsRoad;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\RestoresLanguageFiles;
@@ -33,7 +34,9 @@ final class OrderOnItsRoadTest extends TestCase
 
     protected function tearDown(): void
     {
-        Schema::dropIfExists('business_settings');
+        foreach (['business_settings', 'orders', 'order_status_histories'] as $table) {
+            Schema::dropIfExists($table);
+        }
         $this->restoreLanguageFiles();
 
         parent::tearDown();
@@ -65,6 +68,36 @@ final class OrderOnItsRoadTest extends TestCase
     public function test_an_order_with_no_lines_is_not_called_digital(): void
     {
         $this->assertFalse(OrderOnItsRoad::isOnlyDigital(order: $this->orderOf(state: 'pending', kind: 'default_type', goods: [])));
+    }
+
+    public function test_an_order_that_was_taken_back_from_the_door_had_come_all_the_way_and_a_failed_one_had_not(): void
+    {
+        Schema::create('orders', static function (Blueprint $table): void {
+            $table->id();
+            $table->string('order_status');
+            $table->timestamps();
+        });
+        Schema::create('order_status_histories', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('order_id');
+            $table->string('status');
+            $table->timestamps();
+        });
+        foreach ([1 => ['pending', 'delivered', 'returned'], 2 => ['pending', 'confirmed', 'failed'], 3 => ['pending', 'confirmed', 'returned']] as $id => $states) {
+            DB::table('orders')->insert(['id' => $id, 'order_status' => end($states), 'created_at' => '2026-12-20 08:00:00']);
+            foreach ($states as $hour => $state) {
+                DB::table('order_status_histories')->insert(['order_id' => $id, 'status' => $state, 'created_at' => "2026-12-21 1{$hour}:00:00"]);
+            }
+        }
+        $roadOf = static fn (int $id): OrderOnItsRoad => OrderOnItsRoad::withItsTimes(order: Order::withoutGlobalScopes()->find($id), isOnlyDigital: false);
+
+        $cameBack = $roadOf(1);
+        $this->assertTrue($cameBack->cameBack());
+        $this->assertFalse($cameBack->hasArrived());
+        $this->assertSame('2026-12-21 11:00:00', $cameBack->stations[4]['when']->toDateTimeString());
+
+        $this->assertSame([2, false, false], [$roadOf(2)->reached, $roadOf(2)->cameBack(), $roadOf(2)->hasArrived()]);
+        $this->assertFalse($roadOf(3)->cameBack(), 'one that turned round on its way was never at the door');
     }
 
     private function orderOf(string $state, string $kind, array $goods): Order

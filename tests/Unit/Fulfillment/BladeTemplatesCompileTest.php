@@ -27,7 +27,7 @@ class BladeTemplatesCompileTest extends TestCase
             'resources/themes/default/web-views/partials/_fulfillment-shipments.blade.php',
             'resources/views/partials/address',
             'resources/views/admin-views/address',
-            'resources/views/admin-views/order/partials/_invoice-address-rows.blade.php',
+            'resources/views/components/paper/party.blade.php',
             'resources/themes/default/web-views/partials/address',
         ];
 

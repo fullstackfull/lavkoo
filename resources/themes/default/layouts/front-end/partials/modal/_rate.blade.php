@@ -6,7 +6,7 @@
     <input class="rating" name="rating" value="{{ $rating ?: null }}" hidden>
     <div class="lk-rate__line">
         @foreach ($__stars as $index => $word)
-            <input type="radio" id="st-{{ $id }}-{{ $index }}" value="{{ $index }}" name="star-radio" autocomplete="off" aria-label="{{ $index }} / 5, {{ translate($word) }}" @checked($rating === $index)>
+            <input type="radio" id="st-{{ $id }}-{{ $index }}" value="{{ $index }}" name="star-radio" autocomplete="off" aria-label="{{ $index }} / 5, {{ translate($word) }}" @checked($rating === $index) required>
             <label for="st-{{ $id }}-{{ $index }}" aria-hidden="true"></label>
         @endforeach
     </div>

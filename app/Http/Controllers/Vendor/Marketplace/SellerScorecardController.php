@@ -19,8 +19,12 @@ class SellerScorecardController extends BaseController
 
     public function index(Request|null $request, ?string $type = null): View
     {
+        $marks = $this->scorecards->scorecard(auth('seller')->id());
+
         return view('vendor-views.marketplace.seller-scorecard', [
-            'card' => $this->scorecards->scorecard(auth('seller')->id()),
+            'marks' => $marks,
+            'lines' => $this->scorecards->lines(),
+            'over' => $this->scorecards->crossed(m: $marks),
         ]);
     }
 }

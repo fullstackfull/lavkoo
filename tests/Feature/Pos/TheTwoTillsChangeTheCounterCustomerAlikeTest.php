@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  *   admin  cart_view  action=/admin/pos/order-place  data-bs-toggle  18,154 bytes
  *   vendor cart_view  action=/admin/pos/order-place  data-bs-toggle  18,154 bytes
  *
- * `public/assets/back-end/js/vendor/pos-script.js:146` drops that straight into `#cart-summary`, which is where
+ * `public/assets/back-end/js/pos-script.js` drops that straight into `#cart-summary`, which is where
  * `vendor-views.pos.partials._cart-summary` includes the vendor's OWN cart partial. So after a vendor cashier picked a customer, the
  * cart panel on the screen was the admin panel's: its Place Order button posted to `admin.pos.place-order`, a route in the group
  * `['prefix' => 'admin', 'middleware' => ['admin', 'actch:admin_panel']]` that a signed-in seller is not admitted to, and its item
@@ -83,15 +83,13 @@ final class TheTwoTillsChangeTheCounterCustomerAlikeTest extends PosTillTestCase
         $this->assertStringContainsString('tel:900900', $answer['view']);
     }
 
-    /** Each panel's header is drawn from its OWN partial, which is the difference the two copies always had. */
+    /** Both tills draw whom they serve with one part since 2026-12-28, partials/till/_served. */
     #[DataProvider('theTwoTills')]
-    public function test_the_customer_header_is_the_panels_own_partial(string $till, int $ownProduct): void
+    public function test_the_customer_stands_at_the_head_of_the_receipt(string $till, int $ownProduct): void
     {
         $header = $this->pickTheCustomerAt($till, $ownProduct)['view'];
 
-        $till === self::ADMIN_TILL
-            ? $this->assertStringContainsString('class="k-served"', $header, "the admin's name stands at the head of the receipt")
-            : $this->assertStringContainsString('class="fw-semibold"', $header, "the vendor's name line carries one");
+        $this->assertStringContainsString('class="k-served"', $header, 'the name of the customer stands at the head of the receipt');
     }
 
     /** THE DEFECT: the cart panel a till answers with must be that till's own, because its form posts the sale. */
@@ -111,21 +109,14 @@ final class TheTwoTillsChangeTheCounterCustomerAlikeTest extends PosTillTestCase
         $this->assertStringNotContainsString('action="' . url($theOthersSaleRoute) . '"', $cartPanel);
     }
 
-    /** And it must be the theme's own markup: the two trees are different Bootstrap. */
+    /** The two panels run on two versions of Bootstrap: the one bill carries the words of both, so each till finds its own. */
     #[DataProvider('theTwoTills')]
-    public function test_the_cart_panel_collapses_the_way_its_own_theme_does(string $till, int $ownProduct): void
+    public function test_the_cart_panel_folds_in_the_words_of_its_own_panel(string $till, int $ownProduct): void
     {
         $cartPanel = $this->pickTheCustomerAt($till, $ownProduct)['cart_view'];
 
-        if ($till === self::ADMIN_TILL) {
-            $this->assertStringContainsString('data-bs-toggle="collapse"', $cartPanel);
-            $this->assertStringNotContainsString('data-toggle="collapse"', $cartPanel);
-
-            return;
-        }
-
-        $this->assertStringContainsString('data-toggle="collapse"', $cartPanel);
-        $this->assertStringNotContainsString('data-bs-toggle="collapse"', $cartPanel);
+        $this->assertStringContainsString(($till === self::ADMIN_TILL ? 'data-bs-toggle' : ' data-toggle') . '="collapse"', $cartPanel);
+        $this->assertStringContainsString(($till === self::ADMIN_TILL ? 'data-bs-target' : ' data-target') . '="#collapsecCartList"', $cartPanel);
     }
 
     /** The cart the counter is now on is the chosen customer's, which is what the whole action is for. */

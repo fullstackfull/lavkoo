@@ -24,7 +24,7 @@ final class OrderOnItsRoad
     /**
      * @param  list<array{name: string, when: Carbon|null}>  $stations
      * @param  int  $reached  how many of them are behind the order, itself on the last of these
-     * @param  array{name: string, when: Carbon|null}|null  $left  what ended the way before the door
+     * @param  array{name: string, when: Carbon|null}|null  $left  what ended the way before the door, or took the order back from it
      */
     private function __construct(public readonly array $stations, public readonly int $reached, public readonly ?array $left = null)
     {
@@ -75,12 +75,25 @@ final class OrderOnItsRoad
             $reached = $station['status'] ? max($reached, $number + 1) : $reached;
         }
 
-        return new self(stations: array_map($said, $stations), reached: $left ? min($reached, count($stations) - 1) : $reached, left: $left);
+        $stations = array_map($said, $stations);
+        if ($deliveredAt = $order['order_status'] === 'returned' ? $order->orderStatusHistory()->where('status', 'delivered')->oldest()->value('created_at') : null) {
+            // The history forgets the door of an order that came back from it.
+            $reached = count($stations);
+            $stations[$reached - 1]['when'] = Carbon::parse($deliveredAt);
+        }
+
+        return new self(stations: $stations, reached: $reached, left: $left);
     }
 
     public function hasArrived(): bool
     {
         return $this->left === null && $this->reached === count($this->stations);
+    }
+
+    /** It had been at the door and was taken back from there. */
+    public function cameBack(): bool
+    {
+        return $this->left !== null && $this->reached === count($this->stations);
     }
 
     public static function isOnlyDigital(Order $order): bool

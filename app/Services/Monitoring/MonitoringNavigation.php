@@ -15,10 +15,7 @@ namespace App\Services\Monitoring;
 class MonitoringNavigation
 {
     /** The rooms that still wear the sheet from before the machine house; the frame loads it for them alone. */
-    public const ROOMS_OF_THE_OLD_SHEET = [
-        'sla', 'synthetics', 'backups', 'security', 'integrations',
-        'payments', 'orders', 'inventory', 'energy', 'android', 'ios', 'settings',
-    ];
+    public const ROOMS_OF_THE_OLD_SHEET = ['energy', 'android', 'ios', 'settings'];
 
     /**
      * @return array<string, array{label: string, group: string, icon: string, hint: string}>

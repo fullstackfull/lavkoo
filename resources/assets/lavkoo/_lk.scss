@@ -63,6 +63,7 @@ body.lk .lk-field :is(input:not([type="checkbox"], [type="radio"], [type="file"]
   &:disabled, &[readonly] { background: var(--lk-fill); color: var(--lk-muted-text); }
   &:is([aria-invalid="true"], .is-invalid, .error) { border-color: var(--lk-back); }
 }
+body.lk .lk-field [dir="auto"]:placeholder-shown { direction: inherit; }
 body.lk .lk-field .lk-field__box > .lk-icon ~ :is(input, select) { padding-inline-start: 46px; }
 html[dir="rtl"] body.lk .lk-field .lk-field__box > .lk-icon ~ input[dir="ltr"] { padding-inline: 16px 46px; text-align: right; }
 body.lk .lk-field textarea { min-height: 116px; resize: vertical; }

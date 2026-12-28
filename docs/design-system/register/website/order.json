@@ -8,14 +8,14 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "A night shelf that opens with the number and the e-mail and lays the bought files out, says when one is still awaited and when nothing was found."
+        "composed": "A night shelf that opens with the number and the e-mail and lays the bought files out; what is not paid, not there yet or cannot be opened says so beside its piece, with the way to the support."
     },
     "resources/themes/default/web-views/order/invoice.blade.php": {
         "name": "Order: invoice",
         "kind": "paper",
-        "tables": 17,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same A4 deed the shop and the platform hold: mark and number, a strip of facts ending in the sum, who sold and where it goes, numbered goods whose heading returns on every sheet, sums beside room for a stamp."
     },
     "resources/themes/default/web-views/order/tracking-page.blade.php": {
         "name": "Track Order Result",

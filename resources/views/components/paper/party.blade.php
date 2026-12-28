@@ -6,7 +6,7 @@
     $isUnified = AddressSnapshot::isUnified($address);
     $city = trim(($address->city ?? '') . ' ' . ($address->zip ?? ''));
 @endphp
-<div class="deed-quiet">{{ $heading }}@if ($address->address_type ?? null) ({{ translate($address->address_type) }})@endif</div>
+<div class="deed-quiet">{{ $heading }}@if ($address->address_type ?? null) ({{ addressTypeName(type: $address->address_type) }})@endif</div>
 <div class="deed-strong">{{ $address->contact_person_name ?? '' }}</div>
 <div>{{ $address->address ?? '' }}</div>
 @if ($isUnified)
