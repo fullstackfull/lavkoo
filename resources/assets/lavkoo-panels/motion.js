@@ -8,7 +8,7 @@
     const root = document.documentElement;
     const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
     const isStill = () => prefersStill.matches || 'kStill' in root.dataset;
-    const isRtl = (element = root) => getComputedStyle(element).direction === 'rtl';
+    const isRtl = (element = root) => (element === root && root.dir ? root.dir === 'rtl' : getComputedStyle(element).direction === 'rtl');
     const clamp = (value, least, most) => Math.min(most, Math.max(least, value));
     const mix = (from, to, share) => from + (to - from) * share;
     const neat = (value) => Math.round(value * 100) / 100;

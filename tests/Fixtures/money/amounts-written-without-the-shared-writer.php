@@ -129,9 +129,9 @@ return [
                 '$promise->requested_amount',
             ],
         ],
-        'the value of a box, without quotes' => [
-            'resources/views/admin-views/product/edit.blade.php' => [
-                'usdToDefaultCurrency($product->unit_price)',
+        'written by setCurrencySymbol() in App\\Services\\Catalog\\PriceAsItIsMet, for the figures that are not saved yet' => [
+            'resources/views/admin-views/product/making/_stage.blade.php' => [
+                '$met[\'price\']',
             ],
         ],
         'what a payment page sends to its provider, not what it shows' => [

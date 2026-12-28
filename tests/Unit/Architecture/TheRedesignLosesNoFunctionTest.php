@@ -131,7 +131,58 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE = 'Google, Facebook and Apple are drawn by one file, social-login/_house, which posts to the same two addresses and opens the same windows by the name of the house';
 
+    private const ONE_FORM_MAKES_AND_CHANGES = 'the add and the change of a product are one form now, admin-views/product/making, which holds every field of the old part';
+
+    private const THE_PICTURES_LIE_SIDE_BY_SIDE = 'the pictures of a product lie on one sheet and are all seen, so nothing slides';
+
+    private const THE_BENCH_RUNS_THE_PICKER = 'the picker of what goes with a product is run by areas/making.js under its own marks; it asks the same address and sends the same field';
+
+    private const THE_KINDS_OF_A_FILE_ARE_READ_ONCE = 'the kinds of a file are read into one list at the head of the part, an empty one where there are none, and everything asks that list';
+
+    private const THE_PLATFORM_REMOVES_ITS_OWN_PICTURE = 'the form of the platform removes a picture through admin.products.delete-image; the address of the seller asks for a seller who is signed in';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/product/add/_digital-ready-product-file.blade.php :: the whole page' => self::ONE_FORM_MAKES_AND_CHANGES,
+        'resources/views/admin-views/product/add/_product-images.blade.php :: the whole page' => self::ONE_FORM_MAKES_AND_CHANGES,
+        'resources/views/admin-views/product/edit.blade.php :: the whole page' => self::ONE_FORM_MAKES_AND_CHANGES,
+        'resources/views/admin-views/product/partials/_digital-variation-combination-update.blade.php :: the whole page' => self::ONE_FORM_MAKES_AND_CHANGES,
+        'resources/views/admin-views/product/update/_product-images.blade.php :: the whole page' => self::ONE_FORM_MAKES_AND_CHANGES,
+        'resources/views/admin-views/product/add/index.blade.php :: .additional-image-column-section' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/product/add/index.blade.php :: .bt-picker' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/add/index.blade.php :: .bt-picker__chips' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/add/index.blade.php :: .bt-picker__results' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/add/index.blade.php :: .bt-picker__search' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/add/index.blade.php :: .bt-picker__value' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/add/index.blade.php :: .generate_btn_wrapper' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/product/add/index.blade.php :: .imageSlide_next' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
+        'resources/views/admin-views/product/add/index.blade.php :: .imageSlide_prev' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
+        'resources/views/admin-views/product/add/index.blade.php :: .nav--tab' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/add/index.blade.php :: .nav--tab__next' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/add/index.blade.php :: .nav--tab__prev' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/add/index.blade.php :: .pre-meta-image-viewer' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/product/update/index.blade.php :: .additional-image-column-section' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/product/update/index.blade.php :: .bt-picker' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/update/index.blade.php :: .bt-picker__chips' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/update/index.blade.php :: .bt-picker__results' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/update/index.blade.php :: .bt-picker__search' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/update/index.blade.php :: .bt-picker__value' => self::THE_BENCH_RUNS_THE_PICKER,
+        'resources/views/admin-views/product/update/index.blade.php :: .generate_btn_wrapper' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/product/update/index.blade.php :: .imageSlide_next' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
+        'resources/views/admin-views/product/update/index.blade.php :: .imageSlide_prev' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
+        'resources/views/admin-views/product/update/index.blade.php :: .nav--tab' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/update/index.blade.php :: .nav--tab__next' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/update/index.blade.php :: .nav--tab__prev' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/update/index.blade.php :: .pre-meta-image-viewer' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/product/update/index.blade.php :: data-img' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/product/update/index.blade.php :: data-section-remove-id' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/product/update/index.blade.php :: route vendor.products.delete-image' => self::THE_PLATFORM_REMOVES_ITS_OWN_PICTURE,
+        'resources/views/admin-views/product/add/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_FORM_MAKES_AND_CHANGES,
+        'resources/views/admin-views/product/update/index.blade.php :: when $product->digital_product_extensions && isset($product->digital_product_extensions[$digitalProductFileTypes])' => self::THE_KINDS_OF_A_FILE_ARE_READ_ONCE,
+        'resources/views/admin-views/product/update/index.blade.php :: when $product->digital_product_file_types' => self::THE_KINDS_OF_A_FILE_ARE_READ_ONCE,
+        'resources/views/admin-views/product/update/index.blade.php :: when $product->digital_product_file_types && count($product->digital_product_file_types) > 0' => self::THE_KINDS_OF_A_FILE_ARE_READ_ONCE,
+        'resources/views/admin-views/product/update/index.blade.php :: when $product->product_type == \'digital\' && ($product->digital_product_file_types && count($product->digital_product_file_types) > 0)' => self::THE_KINDS_OF_A_FILE_ARE_READ_ONCE,
+        'resources/views/layouts/admin/app.blade.php :: #get-extension-text-message' => self::THE_WORDS_OF_A_SCRIPT,
+        'resources/views/layouts/vendor/app.blade.php :: #get-extension-text-message' => self::THE_WORDS_OF_A_SCRIPT,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .easyzoom' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
