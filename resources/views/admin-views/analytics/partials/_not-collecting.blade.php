@@ -5,7 +5,7 @@
     <div>
         <p><strong>{{ translate('analytics_is_not_collecting_normally') }}</strong></p>
         <p>{{ translate($health['message_key'] ?? 'analytics_is_not_collecting_normally') }}</p>
-        @if (!empty($health['detail']))<p><code dir="ltr">{{ $health['detail'] }}</code></p>@endif
+        @if ($health['state'] === 'rollup_stale')<p>{{ strtr(translate('the_last_counting_was_:time_ago'), [':time' => $health['detail']]) }}</p>@elseif (!empty($health['detail']))<p><code dir="ltr">{{ $health['detail'] }}</code></p>@endif
         <p>
             @if ($health['state'] === 'rollup_never_ran')
                 <a href="{{ route('admin.monitoring.section', ['section' => 'scheduler']) }}">{{ translate('check_whether_the_scheduler_is_running') }}</a>

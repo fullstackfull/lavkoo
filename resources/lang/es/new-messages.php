@@ -20004,4 +20004,5 @@ return [
 	'the_pixel_of_x' => 'Píxel de X (Twitter)',
 	'the_first_rule_to_ring_was_:rule' => 'La primera regla que sonó: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Descontado de sus solicitudes más de lo que pidió',
+	'the_last_counting_was_:time_ago' => 'El último recuento fue hace :time',
 ];

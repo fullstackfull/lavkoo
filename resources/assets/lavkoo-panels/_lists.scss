@@ -71,7 +71,7 @@
   .k-cell--pick { width: 40px; input { display: block; } }
   .k-cell--key { width: 1%; white-space: nowrap; }
   .k-cell--grows { max-width: 0; width: 34%; :is(.k-table__key, .k-table__under, strong) { display: block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .k-table__under { width: fit-content; } }
-  .k-cell--shop { max-width: 0; width: 20%; .k-table__shop { display: block; max-inline-size: 100%; } }
+  .k-cell--shop { max-width: 0; width: 20%; .k-table__shop { display: -webkit-box; max-inline-size: 100%; overflow: hidden; font-size: 13.5px; line-height: 1.4; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } }
   .k-cell--goods, .k-cell--pay, .k-cell--state { width: 1%; white-space: nowrap; }
   .k-cell--goods { padding-inline-end: 22px; }
   .k-table__num { width: 1%; text-align: end; }

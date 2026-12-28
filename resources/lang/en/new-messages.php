@@ -23566,4 +23566,5 @@ return [
 	'the_pixel_of_x' => 'X (Twitter) pixel',
 	'the_first_rule_to_ring_was_:rule' => 'The first rule to ring: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Taken off their requests beyond what they asked for',
+	'the_last_counting_was_:time_ago' => 'The last counting was :time ago',
 ];

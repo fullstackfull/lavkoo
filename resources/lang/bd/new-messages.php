@@ -12836,4 +12836,5 @@ return [
 	'the_pixel_of_x' => 'X (Twitter) পিক্সেল',
 	'the_first_rule_to_ring_was_:rule' => 'প্রথম যে নিয়মটি বেজেছে: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'অনুরোধের চেয়ে বেশি কাটা হয়েছে',
+	'the_last_counting_was_:time_ago' => 'শেষ গণনা হয়েছিল :time আগে',
 ];

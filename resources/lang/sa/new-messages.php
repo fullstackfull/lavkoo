@@ -21042,4 +21042,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_pixel_of_x' => 'بكسل إكس (تويتر)',
 	'the_first_rule_to_ring_was_:rule' => 'أول تنبيه رن: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'خُصم من طلبات السحب أكثر مما طُلب',
+	'the_last_counting_was_:time_ago' => 'آخر تجميع كان قبل :time',
 ];
