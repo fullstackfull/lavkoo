@@ -63,6 +63,20 @@ final class PayoutDestinations
         return array_map(static fn (string $value): string => '••••' . (mb_strlen($value) > 8 ? mb_substr($value, -4) : ''), $account);
     }
 
+    /** What a field of an account is called to the person who pays it. A field the platform does not know keeps the name the shop's method gave it. */
+    public static function nameOf(string $field): string
+    {
+        return match (Str::lower($field)) {
+            'method name' => translate('method_name'),
+            'iban' => translate('iban'),
+            'name', 'holder name' => translate('holder_name'),
+            'bank name' => translate('bank_name'),
+            'branch' => translate('branch'),
+            'account no', 'account number' => translate('account_number'),
+            default => $field,
+        };
+    }
+
     /**
      * Make a change to the shop's accounts, and open the days of waiting of each market whose money would go somewhere else for it. A market's own account
      * holds up that market alone; the account that names none holds up every market, one with an account of its own as well. A shop that names its first

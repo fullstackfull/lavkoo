@@ -660,6 +660,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
         Route::controller(CustomerController::class)->group(function () {
             Route::get('list', 'index')->name('list');
             Route::get('view/{user_id}', 'getView')->name('view');
+            Route::get('quick-view/{id}', 'getQuickView')->name('quick-view')->whereNumber('id');
             Route::get('order-list-export/{user_id}', 'exportOrderList')->name('order-list-export');
             Route::post('status-update', 'updateStatus')->name('status-update');
             // Bulk block / unblock. Delegates per customer so each one still has their

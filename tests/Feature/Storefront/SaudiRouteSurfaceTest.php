@@ -124,8 +124,9 @@ class SaudiRouteSurfaceTest extends TestCase
         'GET admin/dashboard/goods | admin.dashboard.goods',
         'GET admin/dashboard/earnings | admin.dashboard.earnings',
         'POST admin/dashboard/goal | admin.dashboard.goal',
-        // An order, a product and a refund request, read beside their lists.
+        // An order, a customer, a product and a refund request, read beside their lists.
         'GET admin/orders/quick-view/{id} | admin.orders.quick-view',
+        'GET admin/customer/quick-view/{id} | admin.customer.quick-view',
         'GET admin/products/quick-view/{id} | admin.products.quick-view',
         'GET admin/refund-section/refund/quick-view/{id} | admin.refund-section.refund.quick-view',
         // F-063, the same figures of one shop for its app, behind the gate of its order report. It is only read.

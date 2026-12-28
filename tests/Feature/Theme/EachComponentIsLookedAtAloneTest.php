@@ -3,11 +3,16 @@
 namespace Tests\Feature\Theme;
 
 use App\Models\ThemeSection;
+use App\Models\ThemeVersion;
+use App\Services\Commerce\CampaignResolver;
 use App\Services\Theme\Components\ComponentSamples;
 use App\Services\Theme\SectionRegistry;
+use App\Services\Theme\StorefrontThemeRenderer;
+use App\Services\Theme\ThemePreviewToken;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsStaffScopeWorld;
 use Tests\Support\BuildsThemeWorld;
@@ -109,6 +114,26 @@ class EachComponentIsLookedAtAloneTest extends TestCase
         $this->assertSame(['spacer'], $asked('newsletter', 'footer', 'home'));
         $this->assertSame(['newsletter'], $asked('newsletter', 'nowhere', 'home'));
         $this->assertSame(['faq'], $asked('faq', 'footer', 'home'));
+    }
+
+    public function test_a_campaign_that_runs_today_stands_on_the_page_and_not_beside_the_component_looked_at_alone(): void
+    {
+        $banner = ['type' => 'faq', 'settings' => [], 'blocks' => [], 'position' => 'before'];
+        $overrides = [['campaign_id' => 5, 'section' => $banner]];
+        $campaigns = $this->mock(CampaignResolver::class);
+        $campaigns->shouldReceive('overridesFor')->once()->andReturn($overrides);
+        $campaigns->shouldReceive('splice')->once()->andReturnUsing(static fn (array $sections, array $overrides, callable $make): array => [$make($banner, 5), ...$sections]);
+        $version = ThemeVersion::query()->create(['theme_id' => $this->giveTheme(name: 'Test theme', active: true)->id, 'status' => 'draft']);
+        ThemeSection::query()->create(['theme_version_id' => $version->id, 'page' => 'home', 'type' => 'newsletter', 'sort_order' => 0, 'settings' => []]);
+        $drawn = function (array $query) use ($version): array {
+            $this->app->instance('request', Request::create('/', 'GET', $query + [StorefrontThemeRenderer::PREVIEW_TOKEN_KEY => app(ThemePreviewToken::class)->mint(version: $version)]));
+            Facade::clearResolvedInstance('request');
+
+            return array_column(app(StorefrontThemeRenderer::class)->sectionsFor('home') ?? [], 'type');
+        };
+
+        $this->assertSame(['faq', 'newsletter'], $drawn([]));
+        $this->assertSame(['usp_strip'], $drawn(['component' => 'usp_strip']));
     }
 
     /** @return array<int, array<string, mixed>> */

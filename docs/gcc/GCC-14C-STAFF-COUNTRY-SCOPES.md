@@ -481,6 +481,7 @@ constructors, after the sign-in check and the module permission of the route (th
 | `GET admin/analytics/{section}` | `AnalyticsController::index` | `unavailable` | module:reports |
 | `GET admin/customer/list` | `CustomerController::index` | `list:orders` | module:people |
 | `GET admin/customer/view/{user_id}` | `CustomerController::getView` | `list:orders` + `list:refunds` | module:people |
+| `GET admin/customer/quick-view/{id}` | `CustomerController::getQuickView` | `list:orders` + `list:refunds` | module:people |
 | `GET admin/customer/order-list-export/{user_id}` | `CustomerController::exportOrderList` | `list:orders` | module:people |
 | `POST admin/customer/status-update` | `CustomerController::updateStatus` | `none` | module:people |
 | `POST admin/customer/bulk-status` | `CustomerController::bulkUpdateStatus` | `none` | module:people |
@@ -1242,7 +1243,7 @@ The scan reads the models, the repositories, the tables, the relations, the serv
 in the file of each controller. The scoped controllers are exactly the ones that have rules in `StaffOrderRoutes`, and a test keeps this document in step.
 
 **40 controllers: 7 scoped in slice 2, 18 scoped in slice 3, 1 scoped in slice 4, 3 scoped in slice 5, 5 scoped in slice 6, 6 not needed, 0 out of slice 6.**
-**137 routes read or name an order: 41 scoped in slice 2, 60 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 15 not needed, 0 out of slice 6.**
+**136 routes read or name an order: 41 scoped in slice 2, 59 scoped in slice 3, 1 scoped in slice 4, 5 scoped in slice 5, 15 scoped in slice 6, 15 not needed, 0 out of slice 6.**
 
 | Slice | What it takes |
 |---|---|
@@ -1262,11 +1263,11 @@ in the file of each controller. The scoped controllers are exactly the ones that
 | `Admin\Order\RefundController` | 5 | 5 | scoped in slice 2 | The refund requests: the lists, their exports, the details and the decision follow the order line each request is about. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSController` | 6 | 2 | scoped in slice 2 | The POS grid lists the products of the employee's countries and the filter of the POS orders reads the orders of the scope. Every action has a rule in StaffOrderRoutes. |
 | `Admin\POS\POSOrderController` | 4 | 4 | scoped in slice 2 | Places a POS order only when every product of the cart is the employee's, and forwards a reader of one POS order to the orders screen, which the order.route:id rule narrows before the forward. Every action has a rule in StaffOrderRoutes. |
-| `Admin\Customer\CustomerController` | 15 | 2 | scoped in slice 3 | The list of customers counts the orders of each, the screen of one customer lists their orders and counts their refund requests, and the export holds their orders: all in the employee's countries. A customer belongs to no country, so the list of customers is not narrowed. Every action has a rule in StaffOrderRoutes. |
+| `Admin\Customer\CustomerController` | 16 | 2 | scoped in slice 3 | The list of customers counts the orders of each, the screen of one customer lists their orders and counts their refund requests, and the export holds their orders: all in the employee's countries. A customer belongs to no country, so the list of customers is not narrowed. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Deliveryman\DeliveryManController` | 15 | 8 | scoped in slice 3 | The orders, the earnings per order and the status history of a delivery man, and the status history of an order by its number, in the employee's countries. The wallet overview and the ratings of a delivery man are unavailable to a restricted employee. Every action has a rule in StaffOrderRoutes. |
 | `Admin\Vendor\VendorController` | 17 | 7 | scoped in slice 3 | The orders of a vendor and their export, an order read by its number, the money records of a vendor and the order counts of the list of vendors, in the employee's countries. The request is bound for the whole controller, so the product tab of a vendor lists the employee's countries too. Every action has a rule in StaffOrderRoutes. |
 | `Admin\DashboardController` | 5 | 5 | scoped in slice 3 | The counters, earnings and graphs, the top lists and the real-time poller of the dashboard read the orders, lines, money records and refunds of the employee's countries. The wallets (the admin wallet, the top vendors by earning, the auction wallet) cannot be told apart by country and are not shown to a restricted employee. Every action has a rule in StaffOrderRoutes. |
-| `Admin\DashboardFiguresController` | 3 | 1 | scoped in slice 3 | What a period sold, how the money was shared, the stages, hours and channels of its orders and its best products, all counted from the orders and money records of the employee's countries. The goal of a market is set by those who see the whole platform. Every action has a rule in StaffOrderRoutes. |
+| `Admin\DashboardFiguresController` | 3 | 0 | scoped in slice 3 | What a period sold, how the money was shared, the stages, hours and channels of its orders and its best products, all counted from the orders and money records of the employee's countries. The goal of a market is set by those who see the whole platform. Every action has a rule in StaffOrderRoutes. |
 | `Admin\OrderReportController` | 3 | 3 | scoped in slice 3 | The order report, its totals and its charts sum the orders of the employee's countries. Every action has a rule in StaffOrderRoutes. |
 | `Admin\ReportController` | 7 | 6 | scoped in slice 3 | The earning reports sum the orders, their money records and refunds of the employee's countries, and its export by vendor does the same. The vendor earning report is made of the wallets of the vendors and is unavailable to a restricted employee. Every action has a rule in StaffOrderRoutes. |
 | `Admin\TransactionReportController` | 7 | 7 | scoped in slice 3 | The order transaction report lists and sums the money records of the orders of the employee's countries. The wallet bonus tab, its sheet and its paper read the customers' ledger, each row by the country it records. Every action has a rule in StaffOrderRoutes. |

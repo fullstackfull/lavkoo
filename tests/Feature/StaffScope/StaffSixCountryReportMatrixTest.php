@@ -20,6 +20,7 @@ use Illuminate\Testing\TestResponse;
 use Maatwebsite\Excel\Facades\Excel;
 use Mockery;
 use Tests\Support\BuildsStaffReportWorld;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 use Tests\Support\RendersNoViews;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
@@ -39,6 +40,7 @@ use Tests\TestCase;
 class StaffSixCountryReportMatrixTest extends TestCase
 {
     use BuildsStaffReportWorld;
+    use BuildsWhatACustomerSaidAndHolds;
     use RestoresLanguageFiles;
     use RendersNoViews;
 
@@ -82,6 +84,7 @@ class StaffSixCountryReportMatrixTest extends TestCase
             RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class,
         ]);
         $this->buildStaffReportTables();
+        $this->buildWhatACustomerSaidAndHolds();
         DB::table('business_settings')->where('type', 'pagination_limit')->update(['value' => '1000']);
         $this->primeTaxSystemCache();
         $this->answerNoCustomers();

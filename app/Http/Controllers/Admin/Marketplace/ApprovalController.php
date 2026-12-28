@@ -49,6 +49,7 @@ class ApprovalController extends BaseController
             'filters' => $filters,
             'inbox' => $this->inbox,
             'askers' => $this->inbox->namesOfTheAskers(requests: $requests),
+            'signatures' => $this->inbox->signaturesOn(requests: $requests),
             'signedIn' => $admin,
         ]);
     }

@@ -930,7 +930,8 @@
 
     // Deep page (e.g. /admin/orders/details/123): append a current-page crumb
     // to the last cached menu trail.
-    const saved = readTrail() || trail; // fall back to the computed state if no cache yet
+    // The menu knows the place of this page: the trail of the page before it, which may stand in another section, does not speak for it.
+    const saved = trail.itemLabel && !trail.isFallbackItem ? trail : readTrail() || trail;
     const pageLabel = getCurrentPageLabel();
     const parts = [];
     if (saved.sectionLabel) parts.push(crumbAnchor('v2-primary-crumb', saved.sectionHref, saved.sectionLabel));

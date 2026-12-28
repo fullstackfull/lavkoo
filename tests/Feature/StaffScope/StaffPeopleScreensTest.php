@@ -27,6 +27,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\AssertsNarrowedOrderReads;
 use Tests\Support\BuildsStaffReportWorld;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 use Tests\Support\RendersNoViews;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\StaffProbe\UnlistedPeopleController;
@@ -45,6 +46,7 @@ class StaffPeopleScreensTest extends TestCase
 {
     use AssertsNarrowedOrderReads;
     use BuildsStaffReportWorld;
+    use BuildsWhatACustomerSaidAndHolds;
     use RestoresLanguageFiles;
     use RendersNoViews;
 
@@ -70,6 +72,7 @@ class StaffPeopleScreensTest extends TestCase
             RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class,
         ]);
         $this->buildStaffReportTables();
+        $this->buildWhatACustomerSaidAndHolds();
         $this->primeTaxSystemCache();
         $this->answerNoCustomers();
 
@@ -411,12 +414,9 @@ class StaffPeopleScreensTest extends TestCase
         $customer = (string) file_get_contents(resource_path('views/admin-views/customer/customer-view.blade.php'));
 
         $guard = preg_quote('@unless (app(\\App\\Services\\Staff\\StaffCountryScope::class)->restricts())', '/');
-        $this->assertMatchesRegularExpression(
-            '/' . $guard . '(?:(?!@endunless).)*\$walletOfEachMarket\[..\](?:(?!@endunless).)*\$pointsOfEachMarket\[..\](?:(?!@endunless).)*@endunless/s',
-            $customer,
-        );
-        $this->assertSame(1, substr_count($customer, "\$walletOfEachMarket['']"), 'the page prints the shared balance once, inside the guard');
-        $this->assertSame(1, substr_count($customer, "\$pointsOfEachMarket['']"), 'and the shared points once');
+        $this->assertMatchesRegularExpression('/' . $guard . "\\s*@include\\('admin-views\\.customer\\.partials\\._vessels'\\)\\s*@endunless/", $customer);
+        $this->assertSame(1, substr_count($customer, '_vessels'), 'the page draws what the customer holds once, inside the guard');
+        $this->assertSame(0, substr_count($customer, '$held'), 'and reads the balances nowhere else');
         $this->assertSame(0, preg_match("/\\\$customer\['(?:wallet_balance|loyalty_point)'\]/", $customer), 'and reads neither past the reader of the balances');
     }
 

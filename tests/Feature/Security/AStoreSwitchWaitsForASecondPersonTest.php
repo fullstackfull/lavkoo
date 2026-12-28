@@ -189,7 +189,7 @@ class AStoreSwitchWaitsForASecondPersonTest extends TestCase
         $sends('/admin/business-settings/inhouse-shop-temporary-close', []);
         $this->assertSame(['the_in_house_shop_is_open' => false], $this->theLastRequest()->payload['shown'], 'the box that is not ticked closes the shop');
         $this->assertStringContainsString(
-            translate('the_in_house_shop_is_open') . ': <span class="text-body">' . translate('off'),
+            '<dt>' . translate('the_in_house_shop_is_open') . '</dt><dd><bdi>' . translate('off') . '</bdi></dd>',
             $this->signedInAs(self::FIRST_ADMIN)->get(route('admin.marketplace.approvals.index'))->assertOk()->getContent(),
         );
 

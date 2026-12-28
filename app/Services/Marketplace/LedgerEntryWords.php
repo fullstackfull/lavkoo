@@ -17,9 +17,31 @@ final class LedgerEntryWords
             'Refund on order line' => translate('refund_on_order_line'),
             'Commission reversed on refund of line' => translate('commission_returned_on_refund_of_order_line'),
             'Withdrawal' => translate('withdrawal'),
+            'Edit of order' => translate('the_order_was_changed'),
+            'Discount of the platform on order' => translate('part_of_the_platform_in_the_discount_of_order'),
+            'Discount of the platform on refund of line' => translate('part_of_the_platform_taken_back_on_refund_of_order_line'),
+            'Reserved for payout request' => translate('held_for_a_payout_request'),
             default => $parts[1],
         };
 
         return $said . ($parts[2] ?? '');
+    }
+
+    /** The thing an entry was written for, named as a person names it, with its number. An entry that names nothing says nothing. */
+    public static function ofItsReference(?string $type, string|int|null $id): ?string
+    {
+        if ($type === null || $type === '') {
+            return null;
+        }
+
+        $said = match ($type) {
+            'order_details' => translate('line_of_an_order'),
+            'refund_order_details' => translate('refunded_line_of_an_order'),
+            'legacy_withdraw' => translate('withdrawal'),
+            'payout_reserve', 'payout_release' => translate('payout_request'),
+            default => translate($type),
+        };
+
+        return $said . ($id === null || $id === '' ? '' : ' #' . $id);
     }
 }

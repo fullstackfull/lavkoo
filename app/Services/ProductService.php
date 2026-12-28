@@ -6,6 +6,7 @@ namespace App\Services;
 use App\Events\RestockProductNotificationEvent;
 use App\Models\Color;
 use App\Services\Catalog\BulkImportCountry;
+use App\Services\Catalog\ProductSheet;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Storefront\LegalEntityRegistry;
@@ -891,26 +892,6 @@ class ProductService
             ];
         }
 
-        $columnKey = [
-            'name',
-            'category_id',
-            'sub_category_id',
-            'sub_sub_category_id',
-            'brand_id', 'unit',
-            'minimum_order_qty',
-            'status',
-            'refundable',
-            'youtube_video_url',
-            'unit_price',
-            'tax_ids',
-            'discount',
-            'discount_type',
-            'current_stock',
-            'details',
-            'thumbnail'
-        ];
-        $skip = ['sub_category_id', 'sub_sub_category_id', 'brand_id', 'youtube_video_url', 'details', 'thumbnail'];
-
         if (count($collections) <= 0) {
             return [
                 'status' => false,
@@ -919,26 +900,20 @@ class ProductService
             ];
         }
 
+        // The whole sheet is read before anything of it is taken, so that everything that is wrong with it is said at once and not one cell for each upload.
+        $faults = ProductSheet::faults(rows: $collections);
+        if ($faults !== []) {
+            return [
+                'status' => false,
+                'message' => $faults[0]['isKnown'] ? translate('has_to_be_filled_in_every_line') . ': ' . $faults[0]['column'] : translate('Please_upload_the_correct_format_file'),
+                'products' => [],
+                'faults' => $faults,
+            ];
+        }
+
         $products = [];
         $productsTax = [];
         foreach ($collections as $collection) {
-            foreach ($collection as $key => $value) {
-                if ($key != "" && !in_array($key, $columnKey)) {
-                    return [
-                        'status' => false,
-                        'message' => translate('Please_upload_the_correct_format_file'),
-                        'products' => []
-                    ];
-                }
-
-                if ($key != "" && $value === "" && !in_array($key, $skip)) {
-                    return [
-                        'status' => false,
-                        'message' => translate('Please fill ' . $key . ' fields'),
-                        'products' => []
-                    ];
-                }
-            }
             $thumbnail = self::importedFileName(cell: $collection['thumbnail']);
 
             $productCode = self::getUniqueProductSKUCode(country: $importCountry);

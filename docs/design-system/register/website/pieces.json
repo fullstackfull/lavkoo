@@ -19,7 +19,8 @@
         ],
         "fields": 3,
         "old look": 59,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/_acution-checkout.blade.php": {
         "name": "Web views: acution checkout",
@@ -33,7 +34,8 @@
         "tables": 1,
         "fields": 10,
         "old look": 26,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/_bids-product-details-after-place-order.blade.php": {
         "name": "Web views: bids product details after place order",
@@ -43,7 +45,8 @@
         ],
         "fields": 1,
         "old look": 45,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/_search-page.blade.php": {
         "name": "Web views: search page",
@@ -53,13 +56,15 @@
         ],
         "fields": 15,
         "old look": 111,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/auction.blade.php": {
         "name": "Web views: auction",
         "kind": "page",
         "old look": 42,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/partials/_auction-profile.blade.php": {
         "name": "Auction profile",
@@ -68,7 +73,8 @@
             "profile_aside_btn"
         ],
         "old look": 379,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/partials/_bids-product-details.blade.php": {
         "name": "Bids product details",
@@ -78,26 +84,30 @@
         ],
         "fields": 1,
         "old look": 38,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/partials/_pay-offline-method-list-field.blade.php": {
         "name": "Pay offline method list field",
         "kind": "answer",
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/partials/_search-result.blade.php": {
         "name": "Search result",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/product/_bid-list.blade.php": {
         "name": "Bid list",
         "kind": "answer",
         "old look": 18,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/product/_list.blade.php": {
         "name": "Product: list",
@@ -112,7 +122,8 @@
         ],
         "fields": 23,
         "old look": 22,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/product/_product-details.blade.php": {
         "name": "Product: product details",
@@ -133,7 +144,8 @@
         ],
         "fields": 8,
         "old look": 62,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/product/details/_claim-checkout.blade.php": {
         "name": "Auction Claim Checkout",
@@ -148,19 +160,22 @@
         "tables": 1,
         "fields": 21,
         "old look": 25,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/product/details/_insight-content.blade.php": {
         "name": "Insight content",
         "kind": "answer",
         "old look": 5,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/product/details/_product-cart-option-container.blade.php": {
         "name": "Product cart option container",
         "kind": "window",
         "old look": 16,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_auction-create-product.blade.php": {
         "name": "Create Auction Products",
@@ -174,7 +189,8 @@
         "fields": 32,
         "uploads": 4,
         "old look": 62,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_auction-list.blade.php": {
         "name": "Auction List",
@@ -184,7 +200,8 @@
             "auction.delete"
         ],
         "old look": 33,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_auction-recreate-product.blade.php": {
         "name": "Auction Product Recreate",
@@ -198,7 +215,8 @@
         "fields": 32,
         "uploads": 4,
         "old look": 64,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_auction-update-product.blade.php": {
         "name": "Auction Product update",
@@ -212,13 +230,15 @@
         "fields": 32,
         "uploads": 4,
         "old look": 64,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_bid-list-page.blade.php": {
         "name": "My Bids List",
         "kind": "page",
         "old look": 22,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_pending-list.blade.php": {
         "name": "Auctions Request List",
@@ -227,37 +247,43 @@
             "auction.delete"
         ],
         "old look": 15,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_product-details-auction-info.blade.php": {
         "name": "Product details auction info",
         "kind": "window",
         "old look": 5,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_product-details-billing-info.blade.php": {
         "name": "Product details billing info",
         "kind": "answer",
         "old look": 1,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_product-details-payment-info.blade.php": {
         "name": "Product details payment info",
         "kind": "answer",
         "old look": 1,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_product-details-product-info.blade.php": {
         "name": "Product details product info",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_product-details-shipping-address.blade.php": {
         "name": "Product details shipping address",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_product-details.blade.php": {
         "name": "User profile: product details",
@@ -283,7 +309,8 @@
         ],
         "fields": 17,
         "old look": 95,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_profile-master.blade.php": {
         "name": "User profile: profile master",
@@ -292,7 +319,8 @@
             "profile_aside_btn"
         ],
         "old look": 13,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_sale-reports.blade.php": {
         "name": "Auction Sales Report",
@@ -302,13 +330,15 @@
         ],
         "fields": 3,
         "old look": 16,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_saved-product-list.blade.php": {
         "name": "Saved Product List",
         "kind": "page",
         "old look": 16,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/auction/web-views/user-profile/_transaction-history.blade.php": {
         "name": "Transaction History",
@@ -318,7 +348,8 @@
         ],
         "fields": 5,
         "old look": 14,
-        "state": "waits"
+        "state": "apart",
+        "why": "belongs to the auction add-on, whose code is in no checkout of this project: no address opens it, so it cannot be drawn and looked at; it is composed when the add-on comes"
     },
     "resources/themes/default/layouts/blank.blade.php": {
         "name": "Blank Page",
