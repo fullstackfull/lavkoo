@@ -1,6 +1,8 @@
 "use strict";
 (function () {
     var root = document.querySelector('.tb-app');
+    // The marks of the panels, drawn once in the page (#ts-icons).
+    function mark(name) { var drawn = document.getElementById('ts-icons'); return drawn ? drawn.content.querySelector('[data-mark="' + name + '"]').innerHTML : ''; }
     if (!root) return;
 
     var DATA = JSON.parse(document.getElementById('ts-data').textContent);
@@ -1049,7 +1051,7 @@
                 image.alt = '';
                 preview.appendChild(image);
             } else {
-                preview.innerHTML = '<i class="fi fi-rr-picture"></i>';
+                preview.innerHTML = mark('image');
             }
             hidden.dispatchEvent(new CustomEvent('tb:picture', {bubbles: true}));
         }
@@ -1110,7 +1112,7 @@
                 film.src = address.value;
                 preview.append(film);
             } else {
-                preview.innerHTML = '<i class="fi fi-rr-play-alt"></i>';
+                preview.innerHTML = mark('play');
             }
             address.dispatchEvent(new CustomEvent('tb:picture', {bubbles: true}));
         }
@@ -1610,14 +1612,14 @@
             var thumb = document.createElement('div');
             thumb.className = 'tb-block__thumb';
             if (opensAnArea) {
-                thumb.innerHTML = '<i class="fi fi-rr-apps"></i>';
+                thumb.innerHTML = mark('grid');
             } else if (block.image) {
                 var image = document.createElement('img');
                 image.src = block.image;
                 image.alt = '';
                 thumb.appendChild(image);
             } else {
-                thumb.innerHTML = '<i class="fi fi-rr-picture"></i>';
+                thumb.innerHTML = mark('image');
             }
 
             var label = document.createElement('span');
@@ -1643,7 +1645,7 @@
             eye.title = T.showHide;
             eye.setAttribute('aria-label', T.showHide);
             eye.disabled = !editable;
-            eye.innerHTML = '<i class="fi ' + (block.is_visible ? 'fi-rr-eye' : 'fi-rr-eye-crossed') + '"></i>';
+            eye.innerHTML = mark(block.is_visible ? 'eye' : 'eye-off');
             eye.addEventListener('click', function (event) {
                 event.stopPropagation();
                 post(root.dataset.urlBlockToggle, {block_id: block.id, visible: !block.is_visible})
@@ -1661,7 +1663,7 @@
             remove.title = T.remove;
             remove.setAttribute('aria-label', T.remove);
             remove.disabled = !editable;
-            remove.innerHTML = '<i class="fi fi-rr-trash"></i>';
+            remove.innerHTML = mark('trash');
             remove.addEventListener('click', function (event) {
                 event.stopPropagation();
                 if (!confirm(T.confirm + (opensAnArea ? '\n' + words["what_stands_in_a_deleted_area_moves_to_the_area_before_it"] : ''))) return;
@@ -1745,7 +1747,7 @@
         var back = document.createElement('button');
         back.type = 'button';
         back.className = 'tb-back';
-        back.innerHTML = '<i class="fi fi-rr-angle-left"></i> ' + T.backToSection;
+        back.innerHTML = mark('chevron-start') + ' ' + T.backToSection;
         back.addEventListener('click', function () {
             flushAutosave();
             state.blockId = null;
@@ -1921,7 +1923,8 @@
 
     // Looking through the app's eyes at a desktop-width frame is a mixed message; the phone
     // frame is what that channel actually is.
-    if (root.dataset.channel === 'customer_app' && stage) {
+    // On a phone the shop is looked at as on a phone: a computer's width would be too small to read there.
+    if ((root.dataset.channel === 'customer_app' || window.matchMedia('(max-width: 767px)').matches) && stage) {
         var phone = document.querySelector('.tb-seg button[data-device="mobile"]');
         if (phone) phone.click();
     }
@@ -2051,7 +2054,7 @@
                 if (!result.ok) return;
                 item.dataset.visible = makeVisible ? '1' : '0';
                 item.classList.toggle('is-hidden', !makeVisible);
-                item.querySelector('[data-action="toggle"]').innerHTML = '<i class="fi ' + (makeVisible ? 'fi-rr-eye' : 'fi-rr-eye-crossed') + '"></i>';
+                item.querySelector('[data-action="toggle"]').innerHTML = mark(makeVisible ? 'eye' : 'eye-off');
                 window.themeBuilder.onSaved();
                 tellContext();
                 refreshPreview();

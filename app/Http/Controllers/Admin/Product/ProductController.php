@@ -36,6 +36,7 @@ use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\ProductShelf;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
@@ -61,7 +62,9 @@ use App\Utils\CartManager;
 use App\Utils\ProductManager;
 use App\Utils\DateRangeFilter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
+use App\Models\Product;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -138,6 +141,7 @@ class ProductController extends BaseController
             'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
             // The execution source, beside the country (C-01). Empty while the column has not been added, so nothing is narrowed then.
             'fulfillment_sources' => ProductSource::filterOf($request['filter_fulfillment_sources'] ?? null),
+            'shelf' => ProductShelf::asked(state: $request['shelf']),
         ];
 
         $taxData = $this->getTaxSystemType();
@@ -161,6 +165,7 @@ class ProductController extends BaseController
                 });
             }], dataLimit: $paginationLimit);
 
+        $products->load(['brand', 'seller.shop', 'clearanceSale' => static fn ($sale) => $sale->active()] + ($productWiseTax ? ['taxVats' => static fn ($taxes) => $taxes->with('tax')->whereHas('tax', static fn ($tax) => $tax->where('is_active', 1))] : []));
         $sellers = $this->sellerRepo->getByStatusExcept(status: 'pending', relations: ['shop'], paginateBy: $paginationLimit);
         $brands = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], relations: ['childes.childes'], dataLimit: 'all');
@@ -175,7 +180,21 @@ class ProductController extends BaseController
             'filters',
             'type',
             'productWiseTax'
-        ));
+        ) + $this->howTheListStands(type: $type, filters: $filters));
+    }
+
+    /** @return array{shelf: array<string, int>, requests: array<int, int>} how the goods of the list stand, and for the goods of the shops how many of them wait, are approved and were refused */
+    private function howTheListStands(string $type, array $filters): array
+    {
+        $isOfTheShops = $type === 'seller';
+        $goods = Product::query()
+            ->where('added_by', $isOfTheShops ? 'seller' : 'admin')
+            ->when($isOfTheShops && isset($filters['seller_id']) && $filters['seller_id'] !== 'all', static fn (Builder $products): Builder => $products->where('user_id', $filters['seller_id']));
+
+        return [
+            'requests' => $isOfTheShops ? $goods->clone()->toBase()->selectRaw('request_status, COUNT(*) AS many')->groupBy('request_status')->pluck('many', 'request_status')->all() : [],
+            'shelf' => ProductShelf::count(products: $goods->when($isOfTheShops && isset($filters['request_status']) && $filters['request_status'] !== 'all', static fn (Builder $products): Builder => $products->where('request_status', $filters['request_status']))),
+        ];
     }
 
     public function getAddView(): View
@@ -555,21 +574,22 @@ class ProductController extends BaseController
 
         $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id], relations: $relations);
 
-        $totalSellerProducts = $this->productRepo->getListWhere(filters: ['added_by' => 'seller', 'user_id' => $product['user_id']], dataLimit: 'all');
-        $totalAdminProducts = $this->productRepo->getListWhere(filters: ['added_by' => 'in_house', 'user_id' => $product['user_id']], dataLimit: 'all');
-        $product['priceSum'] = $product?->orderDelivered->sum('price') * $product?->orderDelivered->sum('qty');
+        $shopHas = Product::query()->where('added_by', $product['added_by'])->when($product['added_by'] === 'seller', fn (Builder $query) => $query->where('user_id', $product['user_id']))->count();
+        $product['priceSum'] = $product?->orderDelivered->sum(fn (object $sold): float => $sold->price * $sold->qty);
         $product['total_qty_sold'] = $product?->orderDelivered->sum('qty');
         $product['discountSum'] = $product?->orderDelivered->sum('discount');
         $productColors = [];
         $colors = is_array($product['colors']) ? $product['colors'] : json_decode($product['colors'] ?? '', true);
-        foreach ($colors as $color) {
+        foreach ($colors ?? [] as $color) {
             $getColor = $this->colorRepo->getFirstWhere(params: ['code' => $color]);
             if ($getColor) {
                 $productColors[$getColor['name']] = $colors;
             }
         }
         $reviews = $this->reviewRepo->getListWhere(filters: ['product_id' => ['product_id' => $id], 'whereNull' => ['column' => 'delivery_man_id']], relations: ['customer', 'reply'], dataLimit: PagedList::sizeOrTheShopsDefault());
-        return view('admin-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'addedBy', 'isActive', 'totalSellerProducts', 'totalAdminProducts', 'productWiseTax'));
+        ['days' => $days, 'recently' => $recently] = app(ProductAtAGlance::class)->of(product: $product);
+
+        return view('admin-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'addedBy', 'isActive', 'shopHas', 'productWiseTax', 'days', 'recently'));
     }
 
     /** The product as it is read beside its list. */
@@ -790,6 +810,7 @@ class ProductController extends BaseController
             'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
             // The export carries the same filter as the screen it comes from (G1-06), the source included.
             'fulfillment_sources' => ProductSource::filterOf($request['filter_fulfillment_sources'] ?? null),
+            'shelf' => ProductShelf::asked(state: $request['shelf']),
         ];
 
         $taxData = $this->getTaxSystemType();
@@ -856,8 +877,10 @@ class ProductController extends BaseController
     public function getStockLimitListView(Request $request, string $type): View
     {
         $stockLimit = getWebConfig(name: 'stock_limit');
-        $sortOrderQty = $request['sortOrderQty'];
-        $searchValue = $request['searchValue'];
+        // What runs out first is what the page is opened for, and of two empty shelves the one that sells.
+        $sortOrderQty = requestString('sortOrderQty') ?: 'quantity_asc';
+        $searchValue = requestString('searchValue') ?: null;
+        $level = in_array($request['level'], ['gone', 'low'], true) ? $request['level'] : null;
         $withCount = ['orderDetails'];
         $status = $request['status'];
         $filters = [
@@ -869,7 +892,7 @@ class ProductController extends BaseController
 
         $orderBy = [];
         if ($sortOrderQty == 'quantity_asc') {
-            $orderBy = ['current_stock' => 'asc'];
+            $orderBy = ['current_stock' => 'asc', 'order_details_count' => 'desc'];
         } else if ($sortOrderQty == 'quantity_desc') {
             $orderBy = ['current_stock' => 'desc'];
         } elseif ($sortOrderQty == 'order_asc') {
@@ -879,8 +902,13 @@ class ProductController extends BaseController
         } elseif ($sortOrderQty == 'default') {
             $orderBy = ['id' => 'asc'];
         }
-        $products = $this->productRepo->getStockLimitListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters, withCount: $withCount, dataLimit: PagedList::sizeOrTheShopsDefault());
-        return view('admin-views.product.stock-limit-list', compact('products', 'searchValue', 'status', 'sortOrderQty', 'stockLimit'));
+        $products = $this->productRepo->getStockLimitListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters + ['level' => $level], withCount: $withCount, dataLimit: PagedList::sizeOrTheShopsDefault());
+        $counts = [];
+        foreach (['gone', 'low'] as $state) {
+            $counts[$state] = $this->productRepo->getStockLimitListWhere(searchValue: $searchValue, filters: $filters + ['level' => $state], dataLimit: 1)->total();
+        }
+
+        return view('admin-views.product.stock-limit-list', compact('products', 'searchValue', 'status', 'sortOrderQty', 'stockLimit', 'level', 'counts'));
     }
 
     public function delete(string|int $id, ProductService $service): RedirectResponse
@@ -1050,12 +1078,15 @@ class ProductController extends BaseController
 
     public function updatedProductList(Request $request, ?string $type = null): View
     {
-        $type == 'vendor' ? 'seller' : 'in_house';
         $filters = [
             'added_by' => $type,
             'is_shipping_cost_updated' => 0,
+            'filter_sort_by' => $request['filter_sort_by'] ?? 'latest',
+            'filter_category_ids' => $request['filter_category_ids'] ?? [],
+            'filter_sub_category_ids' => $request['filter_sub_category_ids'] ?? [],
+            'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
         ];
-        $searchValue = $request['searchValue'];
+        $searchValue = requestString('searchValue') ?: null;
         $taxData = $this->getTaxSystemType();
         $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
         $taxVats = $taxData['taxVats'];
@@ -1067,7 +1098,10 @@ class ProductController extends BaseController
         $brands = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], relations: ['childes.childes'], dataLimit: 'all');
 
-        $products = $this->productRepo->getListWhere(orderBy: ['id' => 'desc'], searchValue: $searchValue, filters: $filters, dataLimit: $paginationLimit);
+        // The drawer of filters on this page is the one of the product list, so what it asks for is read as it is there.
+        $products = $this->productRepo->getWebListWithScope(searchValue: $searchValue, filters: $filters, whereIn: ProductManager::getSortFilterWhereInArrays(request: $request), dataLimit: $paginationLimit);
+        $products->load('seller.shop');
+
         return view('admin-views.product.updated-product-list', compact(
             'products',
             'searchValue',
@@ -1361,7 +1395,7 @@ class ProductController extends BaseController
         }
 
         $restockProducts = $this->restockProductRepo->getListWhereBetween(
-            orderBy: ['updated_at' => 'desc'],
+            orderBy: requestString('sort') === 'waiting' ? ['restock_product_customers_count' => 'desc'] : ['updated_at' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
             filters: $filters,
             relations: ['product'],
@@ -1372,7 +1406,7 @@ class ProductController extends BaseController
         $brands = $this->brandRepo->getListWhere(filters: ['status' => 1], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], dataLimit: 'all');
         $subCategory = $this->categoryRepo->getFirstWhere(params: ['id' => $request['sub_category_id']]);
-        $totalRestockProducts = $this->restockProductRepo->getListWhere(filters: $filters, dataLimit: 'all')->count();
+        $totalRestockProducts = $restockProducts->total();
 
         if ($request->has('category_id')) {
             $subCategories = $this->categoryRepo->getListWhere(filters: ['parent_id' => $request['category_id']]);

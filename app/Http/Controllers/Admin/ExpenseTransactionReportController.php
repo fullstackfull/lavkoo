@@ -7,7 +7,9 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\ExpenseTransactionReportExport;
 use App\Exports\OrderTransactionReportExport;
+use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Reports\ReportWindow;
+use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Services\Storefront\StorefrontCurrency;
@@ -38,6 +40,7 @@ class ExpenseTransactionReportController extends Controller
         private readonly VendorRepositoryInterface   $vendorRepo,
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly ExpenseReportService        $expenseReportService,
+        private readonly WhatWasSoldOverTime         $overTime,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -150,9 +153,16 @@ class ExpenseTransactionReportController extends Controller
         $baseQuery = self::getBaseQueryForExpenseTransactionQuery(request: $request);
         $baseQuery = self::getFormatDateWiseQueryFilter(query: $baseQuery, dateType: $dateType, from: $from, to: $to);
 
-        $expenseTransactionsTable = self::getExpenseTransactionTable(request: $request, query: $baseQuery->get());
+        $orders = $baseQuery->get();
+        $expenseTransactionsTable = self::getExpenseTransactionTable(request: $request, query: $orders);
 
-        $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $baseQuery->get(), couponBearer: 'inhouse');
+        $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $orders, couponBearer: 'inhouse');
+        $period = new DashboardPeriod(type: $dateType, window: ReportWindow::make(type: $dateType, from: $from, to: $to));
+        $sold = $this->overTime->ofRead(
+            orders: $orders,
+            period: $period,
+            amountOf: fn (object $order): float => $this->expenseReportService->expenseBorneBy(orders: [$order], couponBearer: 'inhouse')['total_expense'],
+        );
 
         $expenseTransactionChart = self::getExpenseTransactionChartFilter($request);
 
@@ -160,6 +170,8 @@ class ExpenseTransactionReportController extends Controller
             'expenseTransactionsTable' => $expenseTransactionsTable,
             'expenseTransactionChart' => $expenseTransactionChart,
             'expenseBlocks' => $expenseBlocks,
+            'period' => $period,
+            'sold' => $sold,
             'search' => $search,
             'from' => $from,
             'to' => $to,

@@ -224,6 +224,14 @@ class AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
+        Schema::dropIfExists('notification_seens');
+        Schema::create('notification_seens', static function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('seller_id')->nullable();
+            $table->unsignedBigInteger('user_id')->nullable();
+            $table->unsignedBigInteger('notification_id')->nullable();
+            $table->timestamps();
+        });
         (require database_path('migrations/2026_12_30_100000_add_markets_to_notifications_table.php'))->up();
 
         foreach (self::MARKETS_OF as $id => $markets) {
@@ -307,12 +315,12 @@ class AStoredBroadcastIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         foreach ($page->query('//form[starts-with(@id, "notification-status")]//input[@name="id"]') as $field) {
             /** @var DOMElement $field */
             $id = (int) $field->getAttribute('value');
-            $row = $page->query('ancestor::tr', $field)->item(0);
+            $row = $page->query('ancestor::li[1]', $field)->item(0);
             $buttons = [
                 'switch' => $page->query('.//input[@type="checkbox" and not(@disabled)]', $row)->length,
-                'send again' => $page->query('.//a[contains(@class, "resend-notification")]', $row)->length,
+                'send again' => $page->query('.//button[contains(@class, "resend-notification")]', $row)->length,
                 'edit' => $page->query('.//a[contains(@href, "/admin/notification/update/' . $id . '")]', $row)->length,
-                'delete' => $page->query('.//a[contains(@class, "delete-data-without-form")]', $row)->length,
+                'delete' => $page->query('.//button[contains(@class, "delete-data-without-form")]', $row)->length,
             ];
             $this->assertCount(1, array_unique($buttons), 'the buttons of one row are for the same people');
             $rows[$id] = $buttons['switch'] === 1;

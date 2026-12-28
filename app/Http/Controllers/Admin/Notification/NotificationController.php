@@ -8,6 +8,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\NotificationRequest;
 use App\Models\Notification;
 use App\Services\Notification\BroadcastMarkets;
+use App\Services\Notification\ReadersOfABroadcast;
 use App\Services\NotificationService;
 use App\Services\Notification\SellerPhones;
 use App\Traits\FileManagerTrait;
@@ -60,6 +61,7 @@ class NotificationController extends BaseController
             'marketChoices' => $this->markets->choices(),
             'mayChooseEveryMarket' => $this->markets->mayChooseEveryMarket(),
             'broadcastMarkets' => $this->markets,
+            'readers' => app(ReadersOfABroadcast::class)->countsOf(notificationIds: $notifications->pluck('id')->all()),
         ]);
     }
 
@@ -126,7 +128,7 @@ class NotificationController extends BaseController
     public function getUpdateView(string|int $id): View
     {
         $notification = $this->theirBroadcast(id: $id);
-        return view('admin-views.notification.update-view', compact('notification'));
+        return view('admin-views.notification.update-view', ['notification' => $notification, 'sentTo' => $this->markets->named(markets: $this->markets->of(stored: $notification[BroadcastMarkets::COLUMN] ?? null))]);
     }
 
     /**

@@ -95,7 +95,7 @@
         ],
         "tables": 1,
         "fields": 21,
-        "old look": 37,
+        "old look": 34,
         "state": "waits"
     },
     "resources/views/admin-views/vendor/view/product.blade.php": {
@@ -196,7 +196,7 @@
         ],
         "tables": 1,
         "fields": 2,
-        "old look": 1,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/vendor/withdraw-view.blade.php": {

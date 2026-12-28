@@ -1,219 +1,95 @@
 @extends('layouts.admin.app')
+
 @section('title', translate('add_new_notification'))
+
 @push('css_or_js')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 @endpush
+
 @section('content')
-    <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('send_notification')}}
-            </h1>
-        </div>
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card">
-                    <div class="card-body">
-                        <form action="{{route('admin.notification.index')}}" method="post" class="text-start form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate"
-                              enctype="multipart/form-data">
-                            @csrf
-                            <div class="row gy-3 mb-4">
-                                <div class="col-md-6">
-                                    <div class="h-100">
-                                        <div class="form-group">
-                                            <label class="form-label"
-                                                   for="exampleFormControlInput1">{{translate('title')}} </label>
-                                            <input type="text" name="title" class="form-control"
-                                                   placeholder="{{translate('new_notification')}}"
-                                                   required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label class="form-label"
-                                                   for="exampleFormControlInput1">{{translate('description')}} </label>
-                                            <textarea name="description" class="form-control text-area-max-min" rows="4" required></textarea>
-                                        </div>
-                                        @if (count($marketChoices ?? []) > 0)
-                                            <div class="form-group">
-                                                <label class="form-label" for="broadcast-markets">{{ translate('markets_this_notification_is_for') }}</label>
-                                                <select name="storefront_countries[]" id="broadcast-markets" class="form-control" multiple size="{{ min(count($marketChoices), 6) }}">
-                                                    @foreach ($marketChoices as $market)
-                                                        <option value="{{ $market }}">{{ $market }}</option>
-                                                    @endforeach
-                                                </select>
-                                                <p class="fs-12 text-muted mb-0 mt-1">
-                                                    {{ $mayChooseEveryMarket ? translate('choose_none_to_send_to_every_market') : translate('choose_none_to_send_to_every_market_you_work_with') }}
-                                                </p>
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="d-flex justify-content-center align-items-center bg-section rounded-8 p-20 w-100 h-100">
-                                        <div class="d-flex flex-column gap-30 w-100">
-                                            <div class="text-center">
-                                                <label for="" class="form-label fw-semibold mb-0">
-                                                    {{translate('image')}}                                                </label>
-                                            </div>
-                                            <div class="upload-file">
-                                                <input type="file" data-picture="notification" name="image" class="upload-file__input single_file_input"
-                                                       data-max-size="{{ getFileUploadMaxSize() }}"
-                                                    accept="{{getFileUploadFormats(skip: '.svg,.gif')}}"  value="">
-                                                <label
-                                                    class="upload-file__wrapper">
-                                                    <div class="upload-file-textbox text-center">
-                                                        <img width="34" height="34" class="svg" src="{{dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg')}}" alt="image upload">
-                                                        <h6 class="mt-1 fw-medium lh-base text-center">
-                                                            <span class="text-info">{{ translate('Click to upload') }}</span>
-                                                            <br>
-                                                            {{ translate('or drag and drop') }}
-                                                        </h6>
-                                                    </div>
-                                                    <img class="upload-file-img" loading="lazy" src="" data-default-src="" alt="">
-                                                </label>
-                                                <div class="overlay">
-                                                    <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-                                                        <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                                                            <i class="fi fi-sr-eye"></i>
-                                                        </button>
-                                                        <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                                                            <i class="fi fi-rr-camera"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <x-media-guide for="notification" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-end flex-wrap gap-3">
-                                <button type="reset" class="btn btn-secondary">{{translate('reset')}} </button>
-                                <button type="{{config('app.mode')!='demo'?'submit':'button'}}"
-                                        class="btn btn-primary {{config('app.mode')!='demo'?'':'call-demo-alert'}}">{{translate('send_Notification')}}  </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
+    @php
+        use App\Services\SellerCenter\Moment;
+        use App\Services\Storefront\StorefrontChoice;
+
+        $nameTheDay = static fn (string $day): string => match ($day) {
+            now()->toDateString() => translate('today'),
+            now()->subDay()->toDateString() => translate('yesterday'),
+            default => Moment::day(\Illuminate\Support\Carbon::parse($day)),
+        };
+    @endphp
+    <x-k.area name="messages" script />
+    <div class="content container-fluid k-messages">
+        <x-k.page-header :title="translate('send_notification')" :subtitle="translate('one_message_to_every_customer_with_the_app')" />
+
+        <x-k.bench>
+            <form action="{{route('admin.notification.index')}}" data-k-needs method="post" enctype="multipart/form-data"
+                  class="k-pane k-sheet form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate">
+                @csrf
+                @include('admin-views.notification.partials._fields', ['notification' => null])
+                @if (count($marketChoices ?? []) > 0)
+                    <x-k.part class="k-markets" data-k-markets :title="translate('markets_this_notification_is_for')" :lead="$mayChooseEveryMarket ? translate('choose_none_to_send_to_every_market') : translate('choose_none_to_send_to_every_market_you_work_with')">
+                        <div class="k-field">
+                            <label class="form-label" for="broadcast-markets">{{ translate('markets_this_notification_is_for') }}</label>
+                            <select name="storefront_countries[]" id="broadcast-markets" class="form-control" multiple size="{{ min(count($marketChoices), 6) }}">
+                                @foreach ($marketChoices as $market)
+                                    <option value="{{ $market }}">{{ StorefrontChoice::nameOf($market) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </x-k.part>
+                @endif
+                <x-k.save :making="true">
+                    <button type="reset" class="btn btn-secondary px-4">{{ translate('reset') }}</button>
+                    <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}" class="btn btn-primary px-4 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}">{{ translate('send_Notification') }}</button>
+                </x-k.save>
+            </form>
+            <x-slot:side>
+                @component('admin-views.notification.partials._phone', ['note' => translate('it_leaves_at_once_and_cannot_be_called_back')])
+                    @if (count($marketChoices ?? []) > 0)
+                        <p class="k-lockscreen__to">
+                            <span>{{ translate('it_goes_to') }}</span>
+                            <b data-k-when="!storefront_countries">{{ $broadcastMarkets->named(markets: $mayChooseEveryMarket ? [] : $marketChoices) }}</b>
+                            <b data-k-when="storefront_countries" data-k-mirror="storefront_countries" hidden></b>
+                        </p>
+                    @endif
+                @endcomponent
+            </x-slot:side>
+        </x-k.bench>
+
+        <x-k.data-view :title="translate('what_was_sent')" :count="$notifications->total()" searchName="searchValue" :searchValue="$searchValue" :searchPlaceholder="translate('search_by_title')">
+            <div class="k-sent">
+                @foreach ($notifications->groupBy(fn ($sent) => $sent['created_at']?->toDateString() ?? '') as $day => $ofTheDay)
+                    <section class="k-sent__day">
+                        <h3>{{ $day === '' ? translate('the_day_is_not_known') : $nameTheDay($day) }}</h3>
+                        <ol>
+                            @foreach ($ofTheDay as $notification)
+                                @include('admin-views.notification.partials._sent')
+                            @endforeach
+                        </ol>
+                    </section>
+                @endforeach
             </div>
 
-            <div class="k-desk__list">
-                <x-k.data-view :title="translate('push_notification_table')" :count="$notifications->total()"
-                               searchName="searchValue" :searchValue="$searchValue"
-                               :searchPlaceholder="translate('search_by_title')">
+            @if (count($notifications) <= 0)
+                <x-k.empty :scene="request('searchValue') ? 'search_none' : 'bell'" :title="translate('no_data_found')"
+                           :text="request('searchValue') ? translate('no_notification_matches_your_search') : translate('the_first_message_will_stand_here')" />
+            @endif
 
-                    <table class="k-table">
-                        <thead>
-                        <tr>
-                            <th>{{ translate('title') }}</th>
-                            <th>{{ translate('description') }}</th>
-                            <th>{{ translate('image') }}</th>
-                            @if (count($marketChoices ?? []) > 0)<th>{{ translate('markets') }}</th>@endif
-                            <th class="k-table__num">{{ translate('notification_count') }}</th>
-                            <th>{{ translate('status') }}</th>
-                            <th></th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach($notifications as $notification)
-                            @php($mayChangeBroadcast = $broadcastMarkets->mayChange($notification['storefront_countries']))
-                            <tr>
-                                <td>
-                                    <span class="k-truncate" style="display:block;max-inline-size:200px" title="{{ $notification['title'] }}">
-                                        {{ $notification['title'] }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="k-truncate" style="display:block;max-inline-size:280px" title="{{ $notification['description'] }}">
-                                        {{ $notification['description'] }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <img width="48" height="48" loading="lazy" alt=""
-                                         style="border-radius:6px;object-fit:cover;border:1px solid var(--k-border)"
-                                         src="{{ getStorageImages(path: $notification->image_full_url, type: 'backend-basic') }}">
-                                </td>
-                                @if (count($marketChoices ?? []) > 0)
-                                    @php($sentTo = $broadcastMarkets->of($notification['storefront_countries'] ?? null))
-                                    <td class="fs-12">{{ $sentTo === [] ? translate('every_market') : implode(', ', $sentTo) }}</td>
-                                @endif
-                                <td class="k-table__num">
-                                    <span class="k-num" id="count-{{$notification->id}}">{{ $notification['notification_count'] }}</span>
-                                </td>
-                                <td>
-                                <form action="{{route('admin.notification.update-status')}}" method="post"
-                                    id="notification-status{{$notification['id']}}-form"
-                                    class="no-reload-form">
-                                    @csrf
-                                    <input type="hidden" name="id" value="{{$notification['id']}}">
-                                    <label class="switcher mx-auto" for="notification-status{{$notification['id']}}">
-                                        <input
-                                            class="switcher_input custom-modal-plugin"
-                                            type="checkbox" value="1" name="status"
-                                            id="notification-status{{$notification['id']}}"
-                                            {{ $notification['status'] == 1 ? 'checked':'' }}
-                                            @disabled(!$mayChangeBroadcast)
-                                            data-modal-type="input-change-form"
-                                            data-modal-form="#notification-status{{$notification['id']}}-form"
-                                            data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/notification-on.png') }}"
-                                            data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/notification-off.png') }}"
-                                            data-on-title = "{{translate('Want_to_Turn_ON_Notification_Status').'?'}}"
-                                            data-off-title = "{{translate('Want_to_Turn_OFF_Notification_Status').'?'}}"
-                                            data-on-message = "<p>{{translate('if_enabled_customers_will_receive_notifications_on_their_devices')}}</p>"
-                                            data-off-message = "<p>{{translate('if_disabled_customers_will_not_receive_notifications_on_their_devices')}}</p>"
-                                            data-on-button-text="{{ translate('turn_on') }}"
-                                            data-off-button-text="{{ translate('turn_off') }}">
-                                        <span class="switcher_control"></span>
-                                    </label>
-                                </form>
-                                </td>
-                                <td>
-                                    <div class="k-table__actions">
-                                        @if ($mayChangeBroadcast)
-                                        <a href="javascript:" class="k-btn k-btn--ghost k-btn--sm k-btn--icon resend-notification"
-                                           title="{{ translate('resend') }}" data-id="{{ $notification->id }}">
-                                            <x-k.icon name="refresh" :size="15" />
-                                        </a>
-                                        <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                           title="{{translate('edit')}}"
-                                           href="{{route('admin.notification.update',[$notification['id']])}}">
-                                            <x-k.icon name="edit" :size="15" />
-                                        </a>
-                                        <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete-data-without-form"
-                                           title="{{translate('delete')}}"
-                                           data-action="{{route('admin.notification.delete')}}"
-                                           data-id="{{$notification['id']}}">
-                                            <x-k.icon name="trash" :size="15" />
-                                        </a>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-
-                    @if(count($notifications) <= 0)
-                        <x-k.empty icon="marketing" :title="translate('no_data_found')"
-                                   :text="request('searchValue') ? translate('no_notification_matches_your_search') : null" />
-                    @endif
-
-                    @if ($notifications->total() > 0)
-                        <x-slot:pager>
-                            <span class="k-pager__info">
-                                {{ translate('showing') }}
-                                <span class="k-num">{{ $notifications->firstItem() }}–{{ $notifications->lastItem() }}</span>
-                                {{ translate('of') }} <span class="k-num">{{ $notifications->total() }}</span>
-                            </span>
-                            <div>{!! $notifications->appends(request()->except('page'))->links() !!}</div>
-                        </x-slot:pager>
-                    @endif
-                </x-k.data-view>
-            </div>
-        </div>
+            @if ($notifications->total() > 0)
+                <x-slot:pager>
+                    <span class="k-pager__info">
+                        {{ translate('showing') }}
+                        <span class="k-num">{{ $notifications->firstItem() }}–{{ $notifications->lastItem() }}</span>
+                        {{ translate('of') }} <span class="k-num">{{ $notifications->total() }}</span>
+                    </span>
+                    <div>{!! $notifications->appends(request()->except('page'))->links() !!}</div>
+                </x-slot:pager>
+            @endif
+        </x-k.data-view>
     </div>
-    <span id="get-resend-notification-route-and-text" data-text="{{translate("resend_notification")}}" data-action="{{ route("admin.notification.resend-notification") }}"></span>
+    <span id="get-resend-notification-route-and-text" data-text="{{ translate('resend_notification') }}" data-action="{{ route('admin.notification.resend-notification') }}"></span>
 @endsection
 
 @push('script')
-    <script src="{{dynamicAsset(path: 'public/assets/back-end/js/admin/notification.js')}}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/admin/notification.js') }}"></script>
 @endpush

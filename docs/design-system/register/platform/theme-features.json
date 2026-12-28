@@ -7,8 +7,9 @@
         ],
         "fields": 1,
         "uploads": 1,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Which product and which picture, two questions, with the niche beside them in which both stand as they will."
     },
     "resources/views/admin-views/theme-features/most-demanded/view.blade.php": {
         "name": "Most demanded",
@@ -18,10 +19,10 @@
             "admin.most-demanded.status-update",
             "admin.most-demanded.store"
         ],
-        "tables": 1,
         "fields": 4,
         "uploads": 1,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One lit niche holds the one product customers see, large, with its wide picture; the others wait small beneath it, and the new one is dressed in the same niche."
     }
 }

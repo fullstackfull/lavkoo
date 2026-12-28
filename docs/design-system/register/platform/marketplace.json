@@ -9,10 +9,10 @@
             "admin.marketplace.approvals.reject",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A tray: the pile at the side, the oldest on top, and the paper being read lies large with its reason, a place for each signature and two keys; an answered one wears a stamp."
     },
     "resources/views/admin-views/marketplace/audit-log.blade.php": {
         "name": "Audit log",
@@ -54,10 +54,10 @@
             "admin.marketplace.brand-registry.revoke",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 3,
-        "old look": 5,
-        "state": "waits"
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Seals in wax: a shop's word about a brand, what it showed for it and how many listings a seal would touch; asked for is a dotted place, given is wax, refused is broken."
     },
     "resources/views/admin-views/marketplace/category-governance.blade.php": {
         "name": "Category governance",
@@ -151,7 +151,9 @@
         "address": "/admin/marketplace/payouts",
         "seen by": "the head office",
         "windows": [
-            "without a name"
+            "'fail-' . $payout->id",
+            "'pay-' . $payout->id",
+            "'reject-' . $payout->id"
         ],
         "forms": [
             "admin.marketplace.payouts.approve",
@@ -160,10 +162,10 @@
             "admin.marketplace.payouts.reissue",
             "admin.marketplace.payouts.reject"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A queue of transfer slips, who waits longest first, each torn at a stub that carries what can be done with it now; what is over lies beneath as plain lines."
     },
     "resources/views/admin-views/marketplace/product-moderation.blade.php": {
         "name": "Product moderation",
@@ -171,11 +173,13 @@
         "address": "/admin/marketplace/product-moderation",
         "seen by": "the head office",
         "forms": [
+            "admin.marketplace.product-moderation.index",
             "admin.marketplace.product-moderation.moderate"
         ],
         "fields": 4,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product in the shop's niche as a customer meets it, with what is missing said beside it, and the decision as four keys beneath; those that wait stand in small niches, the oldest first."
     },
     "resources/views/admin-views/marketplace/purchase-order-create.blade.php": {
         "name": "New purchase order",
@@ -336,16 +340,19 @@
         "kind": "page",
         "address": "/admin/marketplace/seller-verification",
         "seen by": "the head office",
+        "windows": [
+            "kyc-settings"
+        ],
         "forms": [
             "admin.marketplace.seller-verification.approve",
             "admin.marketplace.seller-verification.reject",
             "admin.marketplace.seller-verification.settings",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 5,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A folder for each shop, who waits longest on top: its papers lie side by side, a paper never sent is a dotted place, and the gate at the head says what every shop must show and whether payouts wait for it."
     },
     "resources/views/admin-views/marketplace/settlements/index.blade.php": {
         "name": "Vendor settlements",
@@ -354,7 +361,8 @@
         "seen by": "the head office",
         "windows": [
             "maker-checker",
-            "payment-terms"
+            "payment-terms",
+            "payment-terms-drawer"
         ],
         "forms": [
             "admin.marketplace.settlements.calculate",
@@ -363,17 +371,18 @@
         ],
         "tables": 1,
         "fields": 6,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of a shop's money as a chain of rings, each ring the filter of the list; the periods of the statements lie over one strip of time; terms and separation of duties wait in a drawer."
     },
     "resources/views/admin-views/marketplace/settlements/ledger.blade.php": {
         "name": "Vendor ledger",
         "kind": "page",
         "address": "/admin/marketplace/ledger/1",
         "seen by": "the head office",
-        "tables": 1,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An open book: what came in on one page, what went out on the other, the balance down the fold; above it the four places the money lies in, per currency, as the filter."
     },
     "resources/views/admin-views/marketplace/settlements/show.blade.php": {
         "name": "Settlement",
@@ -387,8 +396,9 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A statement on paper, opening to closing with a line for each kind of entry, beside the chain it hangs on, which carries the one thing that can be done now."
     },
     "resources/views/admin-views/marketplace/shipping-zones.blade.php": {
         "name": "Shipping zones",
