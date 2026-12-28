@@ -96,26 +96,6 @@
         whenChanged(select.form, () => setTimeout(show, 0));
     };
 
-    // ---- the markets, touched one by one. The list of the form keeps the answer.
-    const markets = (part) => {
-        const select = part.querySelector('select[multiple]');
-        const chips = create('div', 'k-markets__chips');
-        const buttons = [...select.options].map((option) => {
-            const chip = create('button', 'k-markets__chip', option.dataset.kSays || option.textContent.trim());
-            chip.type = 'button';
-            chip.addEventListener('click', () => { option.selected = !option.selected; change(select); });
-            return [chip, option];
-        });
-        chips.append(...buttons.map(([chip]) => chip));
-        select.before(chips);
-        select.classList.add('k-is-spoken-for');
-        select.setAttribute('aria-hidden', 'true');
-        select.tabIndex = -1;
-        const show = () => buttons.forEach(([chip, option]) => chip.setAttribute('aria-pressed', String(option.selected)));
-        whenChanged(select, show);
-        select.form?.addEventListener('reset', () => setTimeout(show, 90));
-    };
-
     // ---- the carousel of the app: what stands in the window of the phone, and the lines over it
     const turning = (form) => {
         const [strip, reel, dots, said, lines, files] = ['[data-k-strip]', '[data-k-reel]', '[data-k-dots]', '[data-k-turning-text]', '#carousel-texts', '#carousel-images'].map((where) => form.querySelector(where));
@@ -199,5 +179,4 @@
     onStart('[data-k-copy]', copies);
     onStart('.k-plan--choose, .k-plan--window, .k-plan--guide', plan);
     onStart('#banner-goes-to', leadsTo);
-    onStart('[data-k-markets]', markets);
 })();
