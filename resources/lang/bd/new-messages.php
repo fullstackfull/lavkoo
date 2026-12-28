@@ -8436,4 +8436,8 @@ return [
 	'tell_the_rider_these_two_in_person' => 'ইমেইল ও পাসওয়ার্ড নিজে দিন, কোনো বার্তা যাবে না',
 	'leave_the_password_empty_to_keep_the_one_they_have' => 'আগেরটি রাখতে পাসওয়ার্ড খালি রাখুন',
 	'this_key_fits' => 'শক্তিশালী, এবং দুবার একইভাবে লেখা',
+	'between_the_markets' => 'বাজারগুলোর মধ্যে',
+	'cross_border_selling' => 'সীমান্ত-পার বিক্রয়',
+	'shipping_permissions' => 'শিপিং অনুমতি',
+	'Manual_Message' => 'ম্যানুয়াল বার্তা',
 ];

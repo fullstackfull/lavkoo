@@ -121,7 +121,7 @@ class StaffContentScreensTest extends TestCase
         });
         Schema::create('product_seos', function (Blueprint $table): void {
             $table->id();
-            $table->unsignedBigInteger('product_id');
+            $table->integer('product_id');
             $table->string('index')->nullable();
             $table->timestamps();
         });

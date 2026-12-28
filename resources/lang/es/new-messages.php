@@ -15603,4 +15603,8 @@ return [
 	'leave_the_password_empty_to_keep_the_one_they_have' => 'Deja la contraseña vacía para conservar la actual',
 	'this_key_fits' => 'Es segura y está escrita igual dos veces',
 	'Closed' => 'Cerrado',
+	'between_the_markets' => 'Entre los mercados',
+	'cross_border_selling' => 'Venta entre países',
+	'shipping_permissions' => 'Permisos de envío',
+	'Manual_Message' => 'Mensaje manual',
 ];

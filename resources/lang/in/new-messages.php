@@ -8288,4 +8288,8 @@ return [
 	'leave_the_password_empty_to_keep_the_one_they_have' => 'मौजूदा पासवर्ड रखने के लिए इसे खाली छोड़ें',
 	'this_key_fits' => 'मज़बूत है और दोनों बार एक जैसा लिखा है',
 	'Closed' => 'बंद',
+	'between_the_markets' => 'बाज़ारों के बीच',
+	'cross_border_selling' => 'सीमा-पार बिक्री',
+	'shipping_permissions' => 'शिपिंग अनुमतियाँ',
+	'Manual_Message' => 'मैन्युअल संदेश',
 ];

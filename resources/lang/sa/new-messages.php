@@ -16623,4 +16623,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'tell_the_rider_these_two_in_person' => 'أعطه البريد وكلمة المرور بنفسك، فلا تصله رسالة بهما',
 	'leave_the_password_empty_to_keep_the_one_they_have' => 'اترك كلمة المرور فارغة لتبقى كما هي',
 	'this_key_fits' => 'كلمة المرور قوية وكُتبت مرتين كما هي',
+	'between_the_markets' => 'بين الأسواق',
 ];
