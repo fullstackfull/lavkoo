@@ -59,10 +59,10 @@
                                            data-modal-form="#feature-status{{$deal['id'] }}-form"
                                            data-on-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/shelf.webp') }}"
                                            data-off-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/shelf.webp') }}"
-                                           data-on-title="{{ translate('Want_to_Turn_ON_Featured_Deal_Status').'?' }}"
-                                           data-off-title="{{ translate('Want_to_Turn_OFF_Featured_Deal_Status').'?' }}"
-                                           data-on-message="<p>{{ translate('if_enabled_this_featured_deal_will_be_available_on_the_website_and_customer_app') }}</p>@if ($goOff->isNotEmpty())<p>{{ translate('this_will_be_switched_off_then') }}: <b>{{ e($goOff->pluck('title')->implode(', ')) }}</b></p>@endif"
-                                           data-off-message="<p>{{ translate('if_disabled_this_featured_deal_will_be_hidden_from_the_website_and_customer_app') }}</p>"
+                                           data-on-title="{{ translate('switch_this_deal_on') }}"
+                                           data-off-title="{{ translate('switch_this_deal_off') }}"
+                                           data-on-message="<p>{{ translate('customers_see_it_in_the_shop_and_the_app_while_its_days_run') }}</p>@if ($goOff->isNotEmpty())<p>{{ translate('this_will_be_switched_off_then') }}: <b>{{ e($goOff->pluck('title')->implode(', ')) }}</b></p>@endif"
+                                           data-off-message="<p>{{ translate('it_leaves_the_shop_and_the_app_and_stays_in_this_list') }}</p>"
                                            data-on-button-text="{{ translate('turn_on') }}"
                                            data-off-button-text="{{ translate('turn_off') }}">
                                     <span class="switcher_control"></span>
