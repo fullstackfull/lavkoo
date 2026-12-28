@@ -38,7 +38,7 @@
 
     <footer>
         <span class="k-entry__who"><x-k.avatar :name="$customerName" :src="$review->customer?->image ? getStorageImages(path: $review->customer->image_full_url, type: 'backend-profile') : null" /><b dir="auto">{{ $customerName }}</b></span>
-        <a class="k-entry__of" href="{{ route('vendor.products.view', [$review['product_id']]) }}"><img src="{{ getStorageImages(path: $review->product['thumbnail_full_url'], type: 'backend-product') }}" alt="" width="34" height="42" loading="lazy"><span dir="auto">{{ $review->product['name'] }}</span></a>
+        <a class="k-entry__of" @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$review['product_id']]) }}" @endif><img src="{{ getStorageImages(path: $review->product['thumbnail_full_url'], type: 'backend-product') }}" alt="" width="34" height="42" loading="lazy"><span dir="auto">{{ $review->product['name'] }}</span></a>
         @if ($review['order_id'])<a class="k-entry__order" href="{{ route('vendor.orders.details', [$review['order_id']]) }}">{{ translate('order_no') }} <span class="k-num">{{ $review['order_id'] }}</span></a>@endif
         <span class="k-entry__no">{{ translate('review') }} <span class="k-num">{{ $review->id }}</span></span>
     </footer>

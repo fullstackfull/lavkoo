@@ -1,9 +1,10 @@
 {{-- When the products came into the shop: a crate for every place of the period, as high as what came. --}}
 @php
     $came = array_map(intval(...), array_values((array) ($chart_data['total_product'] ?? [])));
-    ['long_labels' => $places, 'marks' => $marks] = $period->described();
+    ['long_labels' => $places, 'marks' => $marks, 'labels' => $short] = $period->described();
+    $marks = array_map(static fn (string $mark, string $brief): string => is_numeric($brief) ? $mark : $brief, $marks, $short);
     $most = max([1, ...$came]);
-    $every = max(1, (int) ceil(count($came) / 6));
+    $every = max(1, (int) ceil(count($came) / 5));
 @endphp
 <section class="k-came-in">
     <h2>{{ translate('products_you_added') }}</h2>

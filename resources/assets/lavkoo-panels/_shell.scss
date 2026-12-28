@@ -264,7 +264,7 @@ body.v2-active::before {
   scrollbar-width: thin;
   scrollbar-color: var(--p-line-strong) transparent;
 }
-[dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) 16px calc(32px + var(--p-notice, 0px)) var(--p-frame) !important; }
+[dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) 16px calc(32px + var(--p-notice, 0px) + var(--p-thumbs, 0px)) var(--p-frame) !important; }
 .app-v2 > .v2-main > .content { padding: 4px 4px 0; max-width: 1760px; margin-inline: auto; }
 .v2-tooltip, .v2-tooltip::before { background: #053522; }
 .v2-tooltip { font-family: var(--p-font); color: #f7f4ea; }
@@ -279,7 +279,7 @@ body.v2-active::before {
   .app-v2 { --p-frame: 8px; --v2-header-h: 56px; --v2-ctx-w: 256px; grid-template-rows: calc(var(--v2-header-h) + var(--p-frame)) minmax(0, 1fr); }
   .app-v2, [dir="rtl"] .app-v2 { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "header" "main" !important; }
   .app-v2 > .v2-header, [dir="rtl"] .app-v2 > .v2-header { margin: var(--p-frame) var(--p-frame) 0; padding: 0 8px; gap: 4px; }
-  .app-v2 > .v2-main, [dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) var(--p-frame) calc(max(32px, env(safe-area-inset-bottom) + 16px) + var(--p-notice, 0px)) !important; }
+  .app-v2 > .v2-main, [dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) var(--p-frame) calc(max(32px, env(safe-area-inset-bottom) + 16px) + var(--p-notice, 0px) + var(--p-thumbs, 0px)) !important; }
   .app-v2 > .v2-ctxpanel, [dir="rtl"] .app-v2 > .v2-ctxpanel, .app-v2 > .v2-rail, [dir="rtl"] .app-v2 > .v2-rail { top: 0; margin-block: 0; margin-inline: 0; border-radius: 0; transition: transform .28s var(--p-ease), visibility .28s; }
   .app-v2 > .v2-ctxpanel, [dir="rtl"] .app-v2 > .v2-ctxpanel { background: var(--p-glass-solid); border: 0; border-start-end-radius: var(--p-r-lg); border-end-end-radius: var(--p-r-lg); }
   .app-v2:not(.v2-is-open-mobile) > .v2-ctxpanel { visibility: hidden; }
@@ -456,7 +456,7 @@ body.v2-active .k-outset .k-outset__close { position: absolute; top: 16px; inset
 @media (max-width: 991px) {
   .k-thumbs { position: fixed; z-index: 30; inset: auto 12px calc(10px + env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 6px; border-radius: 30px; background: var(--p-glass-solid); box-shadow: var(--p-float);
     > * { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 48px; padding: 0 2px; border: 0; border-radius: 24px; background: none; color: var(--p-text-2); font-size: 12px; font-weight: 700; line-height: 1.4; text-decoration: none; > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } &[aria-current] { background: var(--p-lamp); color: var(--p-lamp-ink); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; } } }
-  body:has(> .k-thumbs) { --p-thumbs: calc(76px + env(safe-area-inset-bottom)); .v2-main { padding-bottom: calc(16px + var(--p-thumbs)); } }
+  body:has(> .k-thumbs) { --p-thumbs: calc(76px + env(safe-area-inset-bottom)); }
   // away while the menu is open or something is being written: a keyboard leaves no room for both
   body:has(.v2-is-open-mobile, .v2-main :is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):focus) > .k-thumbs { display: none; }
 }

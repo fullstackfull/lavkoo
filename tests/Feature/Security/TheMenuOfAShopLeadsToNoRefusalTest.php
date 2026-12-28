@@ -67,6 +67,17 @@ class TheMenuOfAShopLeadsToNoRefusalTest extends VendorPanelTestCase
         $this->assertNull(Shell::page('vendor/refund/index/pending'));
     }
 
+    public function test_the_ways_of_the_settings_are_drawn_only_when_they_lead_somewhere(): void
+    {
+        $this->doorsOf(['orders.view']);
+        $this->assertStringNotContainsString('<a ', view('vendor-views.shop.inline-menu')->render());
+
+        $this->doorsOf(['shop_settings.manage']);
+        $ways = view('vendor-views.shop.inline-menu')->render();
+        $this->assertStringContainsString('vendor/shop/other-setup', $ways);
+        $this->assertStringNotContainsString('vendor/shop/payment-information', $ways);
+    }
+
     public function test_the_owner_and_an_employee_with_every_right_find_every_door_open(): void
     {
         $this->signInAs(self::SELLER);
@@ -82,6 +93,7 @@ class TheMenuOfAShopLeadsToNoRefusalTest extends VendorPanelTestCase
         $staffId = $this->insertStaffMember(name: 'Test employee', permissions: $rights);
         $this->signInAsStaff($staffId);
         session(['seller_staff_id' => $staffId]);
+        request()->attributes->remove(OpenDoors::class);
 
         return app(OpenDoors::class);
     }

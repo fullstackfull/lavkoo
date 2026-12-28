@@ -51,7 +51,9 @@
                         @if ($productDetails->code ?? null)<small>{{ translate('SKU') }} <bdi class="k-num" dir="ltr">{{ $productDetails->code }}</bdi></small>@endif
                         @if ($isProductUnavailable)<small class="is-bad">{{ translate('This_product_has_been_deleted') }}</small>@endif
                         @if(isset($productDetails?->digital_product_type) && $productDetails->digital_product_type == 'ready_after_sell')
-                            <button type="button" @class(['k-btn k-btn--sm', $detail->digital_file_after_sell ? 'k-btn--secondary' : 'k-btn--primary']) title="{{ translate('File_Upload') }}" data-toggle="modal" data-target="#fileUploadModal-{{ $detail->id }}"><x-k.icon :name="$detail->digital_file_after_sell ? 'file' : 'upload'" :size="16" /> {{ translate($detail->digital_file_after_sell ? 'file' : 'File_Upload') }}</button>
+                            @if ($mayWork)
+                                <button type="button" @class(['k-btn k-btn--sm', $detail->digital_file_after_sell ? 'k-btn--secondary' : 'k-btn--primary']) title="{{ translate('File_Upload') }}" data-toggle="modal" data-target="#fileUploadModal-{{ $detail->id }}"><x-k.icon :name="$detail->digital_file_after_sell ? 'file' : 'upload'" :size="16" /> {{ translate($detail->digital_file_after_sell ? 'file' : 'File_Upload') }}</button>
+                            @endif
                         @elseif ($isFile)
                             <small>{{ translate('Digital_Product') }}</small>
                         @endif

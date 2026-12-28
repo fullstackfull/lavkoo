@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
  */
 final readonly class OpenDoors
 {
-    public function __construct(private SellerCenterContext $context, private SellerStaffAccessMiddleware $guard)
+    public function __construct(private SellerCenterContext $context)
     {
     }
 
@@ -81,7 +81,7 @@ final readonly class OpenDoors
         $request = Request::create(uri: '/', method: $method);
         $request->setRouteResolver(static fn (): Route => $route);
 
-        return $this->guard->lets(staffId: session('seller_staff_id'), request: $request) && $this->passesTheGatesOf($route);
+        return app(SellerStaffAccessMiddleware::class)->lets(staffId: session('seller_staff_id'), request: $request) && $this->passesTheGatesOf($route);
     }
 
     private function passesTheGatesOf(Route $route): bool

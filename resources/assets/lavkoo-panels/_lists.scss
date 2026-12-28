@@ -1,7 +1,7 @@
 // A list of a panel: its bar, its filters, its rows and its pages. It stands on the open ground without a box, and light falls on two rows only: the one under the hand and the one that is read beside the list.
 .k-view { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .k-view__toolbar { gap: 10px; padding: 4px 0 12px; border: 0; }
-.k-card__title { font-size: 16px; font-weight: 700; }
+.k-card__title { flex: none; max-width: 100%; font-size: 16px; font-weight: 700; }
 .k-view__toolbar:has(> .k-view__quick) { flex-wrap: nowrap; }
 .k-view__toolbar-grow { flex: 0 1 340px; min-width: 210px; }
 .k-view__quick { flex: 1 1 200px; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; > * { flex: none; } }

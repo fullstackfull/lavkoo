@@ -19,7 +19,7 @@
                 <b dir="auto">{{ $written['name'] ?? translate('product_name_not_found') }}</b>
                 <small>{{ translate('This_product_has_been_deleted') }}</small>
             @else
-                <a href="{{route('vendor.products.view',[$refund->product->id])}}" dir="auto">{{ $refund->product->name }}</a>
+                <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{route('vendor.products.view',[$refund->product->id])}}" @endif dir="auto">{{ $refund->product->name }}</a>
             @endif
             @if ($refund->orderDetails->variant)<small>{{ translate('variation') }}: <bdi>{{ $line->variant }}</bdi></small>@endif
             @if($refund->orderDetails->digital_file_after_sell)

@@ -273,3 +273,5 @@ body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
 @media print { .barcode-a4 { margin: 0; } }
 
 .k-slip__left > .k-btn--primary { min-width: 76px; padding-inline: 18px; }
+// Two filters and an order beside each other are too much for a small desk: they take a second line rather than hide.
+@media (min-width: 768px) and (max-width: 1439px) { .k-shelf-list > .k-view__toolbar:has(> .k-view__quick) { flex-wrap: wrap; > .k-view__quick { flex: 0 1 auto; } } }

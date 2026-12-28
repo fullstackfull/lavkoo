@@ -373,7 +373,7 @@
     // ---- a day as its reader writes it. The browser writes a day in the language it was installed in (mm/dd/yyyy), so the day stands in words over its field, and the field
     // only opens the calendar and takes what is typed. A script of the page may change the field without a word: what is written over it follows every change.
     const DAYS = [DAY, { ...DAY, month: 'short' }, { day: 'numeric', month: 'numeric', year: 'numeric' }];
-    const HOUR = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+    const HOUR = { hour: 'numeric', minute: '2-digit', hour12: true };
     const WORDS = JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}');
     const followsItsDay = (field, tell) => {
         const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
@@ -455,6 +455,39 @@
         choice.addEventListener('change', () => sessionStorage.setItem(place, JSON.stringify(fields().map((field) => [field.name, stateOf(field)]))));
         if (document.readyState === 'complete') giveBack(); else window.addEventListener('load', giveBack);
     };
+
+    // ---- what the browser finds wrong. Its own bubble speaks the language it was installed in and wears its own dress, so the words stand under the field, and the first one is brought before the eyes.
+    // A field is also asked while somebody still writes; only what a press on the button found is told.
+    let pressedAt = -Infinity, isFirst = true;
+    const whatIsWrong = ({ validity, type, tagName, min, max, minLength, title, validationMessage }) => {
+        if (validity.valueMissing) return WORDS[tagName === 'SELECT' || ['radio', 'checkbox', 'file', 'date'].includes(type) ? 'choose_this_first' : 'write_this_first'];
+        if (validity.typeMismatch) return WORDS[type === 'url' ? 'write_the_whole_link' : 'write_an_email_like'];
+        if (validity.rangeUnderflow) return `${WORDS.the_least_here_is}: ${type === 'number' ? min : asDay(min)}`;
+        if (validity.rangeOverflow) return `${WORDS.the_most_here_is}: ${type === 'number' ? max : asDay(max)}`;
+        if (validity.tooShort) return `${WORDS.the_fewest_letters_here}: ${minLength}`;
+        return validity.customError ? validationMessage : title || WORDS.this_does_not_fit_here;
+    };
+    const quiet = (field) => { field.removeAttribute('aria-invalid'); const line = field.closest(LINE); line?.classList.remove('k-field--invalid'); line?.querySelector(':scope > [data-k-found]')?.remove(); };
+    addEventListener('click', ({ target }) => { if (target.closest?.('button:not([type="button"], [type="reset"]), [type="submit"]')) [pressedAt, isFirst] = [performance.now(), true]; }, true);
+    addEventListener('keydown', ({ key, target }) => { if (key === 'Enter' && target.matches?.('input')) [pressedAt, isFirst] = [performance.now(), true]; }, true);
+    addEventListener('invalid', (event) => {
+        const field = event.target, line = field.closest(LINE);
+        if (!line || !WORDS.write_this_first || performance.now() - pressedAt > 900) return;
+        event.preventDefault();
+        quiet(field);
+        const said = create('span', 'k-field__error', whatIsWrong(field));
+        said.dataset.kFound = '';
+        said.setAttribute('role', 'alert');
+        line.append(said);
+        line.classList.add('k-field--invalid');
+        field.setAttribute('aria-invalid', 'true');
+        if (!isFirst) return;
+        isFirst = false;
+        const folded = field.closest('details:not([open])');
+        if (folded) folded.open = true;
+        requestAnimationFrame(() => { line.scrollIntoView({ block: 'center', behavior: isStill() ? 'auto' : 'smooth' }); field.focus({ preventScroll: true }); });
+    }, true);
+    ['input', 'change'].forEach((kind) => addEventListener(kind, ({ target }) => { if (target.getAttribute?.('aria-invalid') && target.validity?.valid) quiet(target); }, true));
 
     Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
 
