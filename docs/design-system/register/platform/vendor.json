@@ -143,8 +143,9 @@
             "admin.third-party.withdraw-method.add"
         ],
         "fields": 10,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The paper form is laid down line by line, and the paper itself grows beside it as the shop will see it."
     },
     "resources/views/admin-views/vendor/withdraw-methods-edit.blade.php": {
         "name": "Withdrawal Methods",
@@ -154,9 +155,10 @@
         "forms": [
             "admin.third-party.withdraw-method.update"
         ],
-        "fields": 14,
-        "old look": 11,
-        "state": "waits"
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same bench with the paper as it stands; the form that is shown first keeps its place when it is saved."
     },
     "resources/views/admin-views/vendor/withdraw-methods-list.blade.php": {
         "name": "Withdraw method list",
@@ -166,12 +168,13 @@
         "forms": [
             "admin.third-party.withdraw-method.default-status",
             "admin.third-party.withdraw-method.delete",
-            "admin.third-party.withdraw-method.status-update"
+            "admin.third-party.withdraw-method.status-update",
+            "to its own address"
         ],
-        "tables": 1,
-        "fields": 2,
+        "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every way of being paid is the paper form a shop fills in; the place for each answer has the shape of the answer, and the paper that is shown first wears a star."
     },
     "resources/views/admin-views/vendor/withdraw-view.blade.php": {
         "name": "Withdraw information View",

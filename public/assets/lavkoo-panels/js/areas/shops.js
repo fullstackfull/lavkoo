@@ -54,4 +54,58 @@
         [held, rate, number].forEach(function (field) { if (field) { field.addEventListener('input', say); field.addEventListener('change', say); } });
         say();
     });
+
+    // ---- the lines of a form: one comes, one goes, and "required" always stays with its own line
+    panels.onStart('[data-k-asking]', function (asking) {
+        var list = asking.querySelector('ol');
+        var add = asking.querySelector('#add-more-field');
+        var stood = list.innerHTML;
+        function count() {
+            Array.from(list.children).forEach(function (line, place) { line.querySelector('[type="checkbox"]').name = 'is_required[' + place + ']'; });
+            add.hidden = list.children.length >= Number(asking.dataset.kMost);
+            asking.querySelector('[data-k-full]').hidden = !add.hidden;
+        }
+        function tell() { list.dispatchEvent(new Event('input', { bubbles: true })); }
+        add.addEventListener('click', function () {
+            list.append(asking.querySelector('template').content.cloneNode(true));
+            list.lastElementChild.classList.add('is-new');
+            count();
+            tell();
+            list.lastElementChild.querySelector('[name="field_name[]"]').focus();
+        });
+        list.addEventListener('click', function (event) {
+            var out = event.target.closest('.remove-field');
+            if (!out || list.children.length < 2) { return; }
+            out.closest('li').remove();
+            count();
+            tell();
+        });
+        asking.closest('form').addEventListener('reset', function () {
+            list.innerHTML = stood;
+            count();
+            setTimeout(tell);
+        });
+    });
+
+    // ---- the paper beside it is written with the form
+    panels.onStart('[data-k-bench] [data-k-blank]', function (paper) {
+        var bench = paper.closest('[data-k-bench]');
+        var known = JSON.parse(paper.dataset.kBlank || '{}');
+        function put(name, said) { var part = paper.querySelector(name); part.textContent = said || part.dataset.kEmpty; }
+        function show() {
+            put('[data-k-blank-name]', bench.querySelector('[name="method_name"]').value.trim());
+            put('[data-k-blank-for]', Array.from(bench.querySelectorAll('[data-k-who]:checked')).map(function (box) { return box.dataset.kWho; }).join(document.documentElement.dir === 'rtl' ? '، ' : ', '));
+            paper.querySelector('[data-k-blank-first]').hidden = !bench.querySelector('#flex-check-default-method').checked;
+            paper.querySelector('[data-k-blank-lines]').replaceChildren.apply(paper.querySelector('[data-k-blank-lines]'), Array.from(bench.querySelectorAll('[data-k-asking] ol > li')).map(function (asked) {
+                var label = asked.querySelector('[name="field_name[]"]').value.trim();
+                var line = panels.create('li', asked.querySelector('[type="checkbox"]').checked ? 'is-must' : '');
+                line.dataset.kKind = asked.querySelector('select').value;
+                line.append(panels.create('b', '', known[label] || label || '…'), panels.create('i', '', asked.querySelector('[name="placeholder_text[]"]').value));
+                line.querySelectorAll('b, i').forEach(function (part) { part.setAttribute('dir', 'auto'); });
+                return line;
+            }));
+        }
+        bench.addEventListener('k-bench:shown', show);
+        show();
+    });
 }());

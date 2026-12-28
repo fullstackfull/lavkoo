@@ -52,6 +52,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_ANSWER_STANDS_ON_THE_CHEQUE = 'the same form with the same two fields stands on the page itself, beside the cheque, where a window had to be opened for it';
 
+    private const WHO_IT_IS_FOR_IS_SAID_ONCE = 'the two answers (vendor, customer while auctions are offered) are gathered at the head of each paper and written as one line; with neither, the paper says it is offered to nobody';
+
+    private const WORDS_OF_A_HANDLER_NOT_BOUND_HERE = 'the default is switched by the shared form (no-reload-form), which says the words the server answers; the handler that read these had no control of its class on the page';
+
+    private const LAID_DOWN_FROM_A_TEMPLATE = 'a new line is a copy of the same partial, kept in a <template> of the page; the words and the numbers a script once needed to write it are not asked for any more, and shops.js counts is_required[] anew';
+
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
@@ -170,6 +176,56 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vendor/partials/offcanvas/_withdraw-request-preview.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/vendor/withdraw-view.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/vendor/withdraw-view.blade.php :: opens #exampleModal' => self::THE_ANSWER_STANDS_ON_THE_CHEQUE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: #free-delivery-responsibility' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: #get-add-filed-text' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: .page-title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-confirm' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-date' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-default' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-email' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-field-name' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-input-filed' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-number' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-password' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-phone' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-placeholder-text' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-reached-maximum' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-remove' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-required' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: data-string' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-create.blade.php :: field is_required[0]' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: #free-delivery-responsibility' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: #get-add-filed-text' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: .page-title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-confirm' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-date' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-default' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-email' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-field-name' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-input-filed' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-key' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-number' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-password' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-phone' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-placeholder-text' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-reached-maximum' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-remove' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-required' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: data-string' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: field is_required[0]' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-edit.blade.php :: field is_required[{{$key}}]' => self::LAID_DOWN_FROM_A_TEMPLATE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: #get-withdrawal-method-default-text' => self::WORDS_OF_A_HANDLER_NOT_BOUND_HERE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: data-error' => self::WORDS_OF_A_HANDLER_NOT_BOUND_HERE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: data-success' => self::WORDS_OF_A_HANDLER_NOT_BOUND_HERE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: form GET the page itself' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when !$withdrawalMethod[\'vendor_status\'] && (!$withdrawalMethod[\'customer_status\'] || !getWebConfig(name: \'auction_feature_status\'))' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'customer_status\'] && getWebConfig(name: \'auction_feature_status\')' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'vendor_status\']' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
+        'resources/views/admin-views/vendor/withdraw-methods-list.blade.php :: when $withdrawalMethod[\'vendor_status\'] && $withdrawalMethod[\'customer_status\']' => self::WHO_IT_IS_FOR_IS_SAID_ONCE,
         'resources/views/admin-views/vendor/withdraw.blade.php :: .withdraw-status-filter' => self::THE_STATES_ARE_LINKS,
         'resources/views/admin-views/vendor/withdraw.blade.php :: data-action' => self::THE_STATES_ARE_LINKS,
         'resources/views/admin-views/vendor/withdraw.blade.php :: field withdraw_status_filter' => self::THE_STATES_ARE_LINKS,
