@@ -10,9 +10,9 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 849 | 611 | 58 | 180 | 464 | 929 | 266 | 3568 | 175 |
-| [The platform panel](#the-platform-panel) | 487 | 443 | 24 | 20 | 295 | 691 | 173 | 2492 | 120 |
-| [The vendor panel](#the-vendor-panel) | 108 | 63 | 0 | 45 | 73 | 125 | 39 | 507 | 22 |
+| **All** | 849 | 616 | 58 | 175 | 464 | 929 | 266 | 3568 | 175 |
+| [The platform panel](#the-platform-panel) | 487 | 444 | 24 | 19 | 295 | 691 | 173 | 2492 | 120 |
+| [The vendor panel](#the-vendor-panel) | 108 | 67 | 0 | 41 | 73 | 125 | 39 | 507 | 22 |
 | [The website](#the-website) | 205 | 87 | 34 | 84 | 96 | 113 | 18 | 569 | 33 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 18 | 0 | 31 | 0 | 0 | 36 | 0 | 0 |
 
@@ -62,7 +62,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [profile](platform/profile.json) | 1 | 1 | 0 | 0 | 2 | 1 | 0 | 5 | 1 |
 | [push-notification](platform/push-notification.json) | 2 | 2 | 0 | 0 | 2 | 2 | 0 | 5 | 0 |
 | [refund](platform/refund.json) | 3 | 3 | 0 | 0 | 7 | 3 | 0 | 13 | 0 |
-| [refund-transaction](platform/refund-transaction.json) | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| [refund-transaction](platform/refund-transaction.json) | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [report](platform/report.json) | 9 | 9 | 0 | 0 | 0 | 9 | 8 | 24 | 0 |
 | [reviews](platform/reviews.json) | 1 | 1 | 0 | 0 | 2 | 3 | 0 | 9 | 0 |
 | [sales-channels](platform/sales-channels.json) | 13 | 13 | 0 | 0 | 13 | 46 | 0 | 147 | 0 |
@@ -106,7 +106,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [seller-center](vendor/seller-center.json) | 19 | 19 | 0 | 0 | 6 | 10 | 6 | 36 | 0 |
 | [shipping-method](vendor/shipping-method.json) | 2 | 0 | 0 | 2 | 1 | 5 | 2 | 12 | 0 |
 | [shop](vendor/shop.json) | 5 | 0 | 0 | 5 | 4 | 10 | 2 | 30 | 3 |
-| [transaction](vendor/transaction.json) | 6 | 2 | 0 | 4 | 0 | 2 | 2 | 8 | 0 |
+| [transaction](vendor/transaction.json) | 6 | 6 | 0 | 0 | 0 | 2 | 2 | 8 | 0 |
 | [withdraw](vendor/withdraw.json) | 2 | 0 | 0 | 2 | 3 | 4 | 3 | 8 | 0 |
 
 ## The website

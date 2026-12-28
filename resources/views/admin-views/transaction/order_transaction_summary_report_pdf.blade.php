@@ -3,7 +3,7 @@
     $currencyOf = static fn (array $block): ?string => $severalMonies ? orderCurrencyCode(order: $block) : null;
     $answers = [];
     foreach ($moneyBlocks as $block) {
-        $answers[$severalMonies ? orderCurrencyCode(order: $block) : translate('total_Order_Amount')] = orderMoney(order: $block, amount: $block['totals']['total_order_amount']);
+        $answers[] = [$severalMonies ? orderCurrencyCode(order: $block) : translate('total_Order_Amount'), orderMoney(order: $block, amount: $block['totals']['total_order_amount'])];
     }
 @endphp
 <x-paper :title="translate('order_Transaction_Statement')" :subject="$duration">

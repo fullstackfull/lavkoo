@@ -5,7 +5,7 @@
     $end = $isRightToLeft ? 'left' : 'right';
     $answers = [];
     foreach ($totals as $total) {
-        $answers[count($totals) > 1 ? orderCurrencyCode(order: $total) : translate('bonus_amount')] = orderMoney(order: $total, amount: $total['bonus']);
+        $answers[] = [count($totals) > 1 ? orderCurrencyCode(order: $total) : translate('bonus_amount'), orderMoney(order: $total, amount: $total['bonus'])];
     }
 @endphp
 <x-paper :title="translate('wallet_bonus')">
