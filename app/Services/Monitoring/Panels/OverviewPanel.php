@@ -5,6 +5,7 @@ namespace App\Services\Monitoring\Panels;
 use App\Services\Monitoring\Collectors\CollectorRegistry;
 use App\Services\Monitoring\EventLog;
 use App\Services\Monitoring\HealthScoreService;
+use App\Services\Monitoring\LightsOfTheRooms;
 use App\Services\Monitoring\Metric;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\SeriesReader;
@@ -525,9 +526,11 @@ class OverviewPanel implements Panel
                 $items[] = [
                     'severity' => $signal['score'] <= 25 ? 'critical' : 'warning',
                     'title' => $signal['label'],
+                    'signal' => $signal['key'],
+                    'value' => $signal['value'],
                     'detail' => $signal['display'],
                     'remedy' => $signal['remedy'] ?? null,
-                    'section' => $this->sectionForSignal($signal['key']),
+                    'section' => LightsOfTheRooms::roomOf(signal: $signal['key']),
                 ];
             }
         }
@@ -541,30 +544,15 @@ class OverviewPanel implements Panel
         foreach (array_slice($unmeasured, 0, 3) as $signal) {
             $items[] = [
                 'severity' => 'info',
-                'title' => translate($signal['label']) . ' — ' . translate('is_not_being_measured'),
+                'title' => $signal['label'],
+                'signal' => $signal['key'],
                 'detail' => $signal['display'],
                 'remedy' => $signal['remedy'],
-                'section' => $this->sectionForSignal($signal['key']),
+                'section' => LightsOfTheRooms::roomOf(signal: $signal['key']),
             ];
         }
 
         return $items;
-    }
-
-    private function sectionForSignal(string $key): string
-    {
-        return match ($key) {
-            'availability', 'latency' => 'requests',
-            'database' => 'database',
-            'cpu', 'memory' => 'server',
-            'disk' => 'storage',
-            'queue' => 'queues',
-            'scheduler' => 'scheduler',
-            'redis' => 'redis',
-            'dependencies' => 'integrations',
-            'errors' => 'errors',
-            default => 'overview',
-        };
     }
 
     /** @return array<int, array<string, mixed>> */
