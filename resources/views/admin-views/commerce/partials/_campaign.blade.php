@@ -25,7 +25,7 @@
         @if (count($rows) > 1)<b class="k-num" dir="ltr">+{{ count($rows) - 1 }}</b>@endif
     </span>
     <div class="k-hung__said">
-        <h3 dir="auto">{{ $campaign->name }}</h3>
+        <h3><bdi>{{ $campaign->name }}</bdi></h3>
         <p>
             @include('admin-views.commerce.partials._state-of-a-campaign')
             @if (count($marketChoices ?? []) > 0)@include('admin-views.deal.partials._markets-of', ['promotionMarkets' => $campaignMarkets, 'promotion' => $campaign])@endif

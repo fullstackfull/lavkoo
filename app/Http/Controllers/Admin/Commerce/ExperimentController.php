@@ -7,6 +7,7 @@ use App\Models\ExperienceExperiment;
 use App\Models\ThemeSection;
 use App\Services\AuditLogger;
 use App\Services\Commerce\ExperimentRules;
+use App\Services\Commerce\RuleWords;
 use App\Services\Theme\SectionRegistry;
 use App\Services\Theme\StorefrontThemeResolver;
 use App\Services\Theme\ThemePermissionService;
@@ -76,7 +77,7 @@ class ExperimentController extends BaseController
 
         if ($checked['errors'] !== [] || $checked['variants'] === []) {
             ToastMagic::error(translate('these_variants_cannot_be_saved')
-                . ($checked['errors'] !== [] ? ': ' . implode(', ', $checked['errors']) : ''));
+                . ($checked['errors'] !== [] ? ': ' . RuleWords::ofTheFaults(errors: $checked['errors']) : ''));
             return back();
         }
 

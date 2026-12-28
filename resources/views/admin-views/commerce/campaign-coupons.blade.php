@@ -59,7 +59,7 @@
                             @php($spend = $spending[$coupon->id])
                             @php($rule = $items[$coupon->id])
                             <label class="k-stub-pick {{ $coupon->status ? '' : 'is-off' }}" for="coupon-{{ $coupon->id }}" data-k-off="{{ $takesOff($coupon) }}" data-k-code="{{ $coupon->code }}">
-                                <input type="checkbox" name="coupons[]" value="{{ $coupon->id }}" id="coupon-{{ $coupon->id }}" data-k-name="{{ $coupon->code }}"
+                                <input type="checkbox" data-k-name="{{ $coupon->code }}" name="coupons[]" value="{{ $coupon->id }}" id="coupon-{{ $coupon->id }}"
                                        @checked(in_array($coupon->id, $linked, true))>
                                 <span class="k-stub-pick__off {{ mb_strlen($takesOff($coupon)) > 5 ? 'is-long' : '' }}"><b dir="auto">{{ $takesOff($coupon) }}</b><i aria-hidden="true"><x-k.icon name="check" :size="16" /></i></span>
                                 <span class="k-stub-pick__said">

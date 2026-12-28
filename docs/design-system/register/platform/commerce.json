@@ -10,7 +10,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "The campaign is a pocket with its own picture; every coupon is a ticket, and the one that is chosen slides into the pocket. The head says whether the coupons are open now or closed until the campaign runs."
+        "composed": "A pocket of the campaign that opens on the stage: the tickets put into it stick out of it, the others lie below by market and are put in by a touch."
     },
     "resources/views/admin-views/commerce/campaigns.blade.php": {
         "name": "Campaigns",
@@ -62,14 +62,17 @@
         "kind": "page",
         "address": "/admin/commerce/segments",
         "seen by": "the head office",
+        "windows": [
+            "'segment-' . $segment->id . '-delete'"
+        ],
         "forms": [
             "admin.commerce.segments.delete",
             "admin.commerce.segments.store",
             "admin.commerce.segments.update"
         ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 18,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each group is a ring of all customers with its own light in it, as large as it really is, and is said as one sentence; the form builds that sentence line by line."
     }
 }
