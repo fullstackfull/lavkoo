@@ -42,7 +42,7 @@ body.lk[data-lk-sold-out="tell_me"] .ml-card:has(.lk-tell-me) .ml-soldout { back
 body.lk .ml-card:has(.ml-soldout) .ml-card__thumb > img { opacity: .55; filter: saturate(.5); }
 
 // How many colours there are, at the foot of the photo
-body.lk .lk-shades { position: absolute; z-index: 2; bottom: 18px; inset-inline-start: 12px; display: inline-flex; padding: 4px 11px; border-radius: 999px; background: var(--lk-pane-over); color: var(--lk-text); box-shadow: inset 0 0 0 1px var(--lk-hair); font-size: calc(12.5px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.5; pointer-events: none; }
+body.lk .lk-shades { position: absolute; z-index: 2; bottom: 18px; inset-inline-start: 12px; display: inline-flex; padding: 4px 11px; border-radius: 999px; background: var(--lk-pane-over); color: var(--lk-text); box-shadow: inset 0 0 0 1px var(--lk-hair); font-size: calc(12.5px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.5; white-space: nowrap; pointer-events: none; }
 body.lk .lk-shades__dots { display: none; align-items: center; height: 20px; i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--lk-pane-over), 0 0 0 2.5px var(--lk-hair-strong); &:not(:first-child) { margin-inline-start: 4px; } } b { margin-inline-start: 8px; font-weight: 700; } }
 body.lk[data-lk-shades="dots"] { .lk-shades__count { display: none; } .lk-shades__dots { display: inline-flex; } }
 body.lk:is([data-lk-shades="none"], [data-lk-shades="pick"]) .lk-shades { display: none; }
