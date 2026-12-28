@@ -3,102 +3,89 @@
 @section('title', translate('fulfilment'))
 
 @php
-    $statusMap = ['pending' => 'secondary', 'picking' => 'info', 'packed' => 'accent', 'ready' => 'warning', 'shipped' => 'success', 'canceled' => 'danger'];
+    $stations = ['pending' => ['waits_on_the_table', 'hourglass'], 'picking' => ['being_gathered', 'scan'], 'packed' => ['packed_up', 'catalog'], 'ready' => ['waits_for_the_driver', 'truck']];
+    $does = ['picking' => 'start_gathering', 'packed' => 'it_is_packed', 'ready' => 'it_is_ready', 'shipped' => 'it_has_left'];
+    $states = [...array_map(static fn (array $station): string => $station[0], $stations), 'shipped' => 'it_left', 'canceled' => 'it_was_stopped'];
+    $byStatus = $fulfillments->groupBy('status');
+    $gone = $fulfillments->whereIn('status', ['shipped', 'canceled']);
+    $onTheTable = $fulfillments->count() - $gone->count();
 @endphp
 
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-box-open"></i> {{ translate('fulfilment') }}</h1>
-            <p class="mb-0 fs-12">{{ translate('pick_pack_and_ship_orders_this_does_not_change_the_order_status') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('fulfilment')" :subtitle="translate('pick_pack_and_ship_orders_this_does_not_change_the_order_status')">
+            <x-slot:actions>
+                <button type="button" class="k-btn k-btn--primary" data-bs-toggle="offcanvas" data-bs-target="#new-parcel" aria-controls="new-parcel"><x-k.icon name="plus" :size="16" />{{ translate('put_an_order_on_the_table') }}</button>
+            </x-slot:actions>
+        </x-k.page-header>
 
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('open_a_fulfilment') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.marketplace.fulfillments.store') }}" method="post" class="row g-2 align-items-end">
-                            @csrf
-                            <div class="col-sm-3"><label class="form-label fs-12">{{ translate('order_id') }} *</label>
-                                <input type="number" name="order_id" class="form-control form-control-sm" min="1" required></div>
-                            <div class="col-sm-3"><label class="form-label fs-12">{{ translate('seller_id') }}</label>
-                                <input type="number" name="seller_id" class="form-control form-control-sm" min="1"></div>
-                            <div class="col-sm-4"><label class="form-label fs-12">{{ translate('warehouse') }}</label>
-                                <select name="warehouse_id" class="form-control form-control-sm">
-                                    <option value="">{{ translate('none') }}</option>
-                                    @foreach ($warehouses as $w)<option value="{{ $w->id }}">{{ $w->name }}</option>@endforeach
-                                </select></div>
-                            <div class="col-sm-2"><button class="btn btn-primary btn-sm w-100">{{ translate('open') }}</button></div>
-                        </form>
-                    </div>
-                </div>
+        <form method="get" class="k-sieve">
+            <div class="k-sieve__which">
+                <x-k.choose for="parcel-status" look="words" :label="translate('which_parcels')">
+                    <x-k.choice value="">{{ translate('all') }}</x-k.choice>
+                    @foreach ($states as $state => $word)<x-k.choice :value="$state">{{ translate($word) }}</x-k.choice>@endforeach
+                </x-k.choose>
+                <select name="status" id="parcel-status" class="form-control" onchange="this.form.submit()" aria-label="{{ translate('which_parcels') }}">
+                    <option value="">{{ translate('all_statuses') }}</option>
+                    @foreach ($states as $state => $word)<option value="{{ $state }}" @selected($status === $state)>{{ translate($word) }}</option>@endforeach
+                </select>
             </div>
-            <div class="k-desk__list">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <h5 class="mb-0">{{ translate('fulfilment_queue') }}</h5>
-                        <form method="get">
-                            <select name="status" class="form-control form-control-sm" onchange="this.form.submit()">
-                                <option value="">{{ translate('all_statuses') }}</option>
-                                @foreach (array_keys($statusMap) as $s)
-                                    <option value="{{ $s }}" {{ $status === $s ? 'selected' : '' }}>{{ translate($s) }}</option>
-                                @endforeach
-                            </select>
-                        </form>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead><tr>
-                                    <th>{{ translate('reference') }}</th><th>{{ translate('order') }}</th>
-                                    <th>{{ translate('status') }}</th><th>{{ translate('action') }}</th>
-                                </tr></thead>
-                                <tbody>
-                                @forelse ($fulfillments as $f)
-                                    @php($idx = array_search($f->status, $flow, true))
-                                    @php($next = ($idx !== false && $idx < count($flow) - 1) ? $flow[$idx + 1] : null)
-                                    <tr>
-                                        <td>{{ $f->reference }}
-                                            @if($f->tracking_number)<div class="fs-10 text-muted">{{ $f->carrier }} {{ $f->tracking_number }}</div>@endif
-                                        </td>
-                                        <td>#{{ $f->order_id }}@if($f->warehouse_id)<div class="fs-10 text-muted">{{ translate('warehouse') }} #{{ $f->warehouse_id }}</div>@endif</td>
-                                        <td><span class="k-badge k-badge--{{ $statusMap[$f->status] ?? 'secondary' }}">{{ translate($f->status) }}</span></td>
-                                        <td>
-                                            @if ($f->isOpen() && $next)
-                                                @if ($next === 'shipped')
-                                                    <form action="{{ route('admin.marketplace.fulfillments.advance', $f->id) }}" method="post" class="d-flex gap-1">
-                                                        @csrf <input type="hidden" name="to_status" value="shipped">
-                                                        <input type="text" name="carrier" class="form-control form-control-sm" placeholder="{{ translate('carrier') }}" style="width:110px">
-                                                        <input type="text" name="tracking_number" class="form-control form-control-sm" placeholder="{{ translate('tracking') }}" style="width:130px">
-                                                        <button class="btn btn-sm btn-success">{{ translate('mark') }} {{ translate('shipped') }}</button>
-                                                    </form>
-                                                @else
-                                                    <form action="{{ route('admin.marketplace.fulfillments.advance', $f->id) }}" method="post" class="d-inline">
-                                                        @csrf <input type="hidden" name="to_status" value="{{ $next }}">
-                                                        <button class="btn btn-sm btn-primary">→ {{ translate($next) }}</button>
-                                                    </form>
-                                                @endif
-                                                <form action="{{ route('admin.marketplace.fulfillments.cancel', $f->id) }}" method="post" class="d-inline" onsubmit="return confirm('{{ translate('are_you_sure') }}')">
-                                                    @csrf <button class="btn btn-sm btn-outline-danger">{{ translate('cancel') }}</button>
-                                                </form>
-                                            @else
-                                                <span class="text-muted fs-12">—</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="4" class="text-center text-muted py-4">{{ translate('no_fulfilments_yet') }}</td></tr>
-                                @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    @if ($paginator && $paginator->hasPages())
-                        <div class="card-footer">{{ $paginator->links() }}</div>
-                    @endif
-                </div>
-            </div>
+        </form>
+
+        @if ($fulfillments->isEmpty())
+            <x-k.empty scene="parcel_pack" :title="translate($status ? 'no_parcel_stands_here' : 'the_table_is_empty')" :text="translate('put_an_order_on_the_table_and_take_it_from_station_to_station')" />
+        @endif
+
+        @if ($onTheTable)
+            <section class="k-pane k-night k-stage k-bench-of" aria-label="{{ translate('fulfilment_queue') }}">
+                <ol>
+                    @foreach ($stations as $station => [$word, $icon])
+                        @continue($status && $status !== $station)
+                        @php $here = $byStatus[$station] ?? collect(); @endphp
+                        <li @class(['is-busy' => $here->isNotEmpty()])>
+                            <h2><x-k.icon :name="$icon" :size="20" /><span>{{ translate($word) }}</span><b class="k-num">{{ $here->count() }}</b></h2>
+                            <ul>@foreach ($here as $f)@include('admin-views.marketplace.partials.supply._parcel')@endforeach</ul>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        @endif
+
+        @if ($gone->isNotEmpty())
+            <section class="k-left">
+                <h2 class="k-title">{{ translate('left_the_table') }}</h2>
+                <ul>
+                    @foreach ($gone as $f)
+                        <li @class(['is-stopped' => $f->status === 'canceled'])>
+                            <x-k.icon :name="$f->status === 'shipped' ? 'truck' : 'close'" :size="19" />
+                            <span><b>{{ translate('order') }}: <span class="k-num">{{ $f->order_id }}</span></b><small class="k-num">{{ $f->reference }}</small></span>
+                            <span>{{ translate($states[$f->status]) }}@if ($f->shipped_at)<small>{{ dateForItsReaders($f->shipped_at, 'j M Y') }}</small>@endif</span>
+                            <span>@if ($f->tracking_number)<bdi>{{ $f->carrier }}</bdi><small class="k-num">{{ $f->tracking_number }}</small>@endif</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+        @if ($paginator && $paginator->hasPages()){{ $paginator->links() }}@endif
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-parcel" aria-labelledby="new-parcel-title" @if ($errors->any()) data-k-sent-back @endif>
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title" id="new-parcel-title">{{ translate('put_an_order_on_the_table') }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('close') }}"></button>
         </div>
+        <form class="offcanvas-body k-newone" action="{{ route('admin.marketplace.fulfillments.store') }}" method="post">
+            @csrf
+            <x-k.field :label="translate('order_id')" for="parcel-order" required :error="$errors->first('order_id')"><input type="number" name="order_id" id="parcel-order" class="form-control" min="1" required value="{{ old('order_id') }}" inputmode="numeric"></x-k.field>
+            <x-k.field :label="translate('packed_in')" for="parcel-warehouse" :error="$errors->first('warehouse_id')">
+                <select name="warehouse_id" id="parcel-warehouse" class="form-control">
+                    <option value="">{{ translate('not_said') }}</option>
+                    @foreach ($warehouses as $w)<option value="{{ $w->id }}" @selected((string) old('warehouse_id') === (string) $w->id)>{{ $w->name }}</option>@endforeach
+                </select>
+            </x-k.field>
+            <x-k.field :label="translate('seller_id')" for="parcel-seller" :hint="translate('only_for_the_part_of_one_shop_in_the_order')" :error="$errors->first('seller_id')"><input type="number" name="seller_id" id="parcel-seller" class="form-control" min="1" value="{{ old('seller_id') }}" inputmode="numeric"></x-k.field>
+            <button class="k-btn k-btn--primary">{{ translate('put_it_on_the_table') }}</button>
+        </form>
     </div>
 @endsection

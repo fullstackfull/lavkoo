@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Services\Marketplace;
+
+use App\Models\Product;
+use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontChoice;
+
+/**
+ * What the products of a page are called and how they look, read once for the whole page: these screens keep a product by its number, and nobody knows a product by
+ * its number. Read through the model, so an employee of some countries is told nothing about the products of the others.
+ */
+final class GoodsByNumber
+{
+    private const COLUMNS = ['id', 'name', 'code', 'thumbnail', 'thumbnail_storage_type', 'current_stock'];
+
+    /**
+     * @param iterable<int|string|null> $productIds
+     * @return array<int, array{id: int, name: string, code: string, picture: string, stock: int, market: string}>
+     */
+    public static function of(iterable $productIds): array
+    {
+        $ids = collect($productIds)->filter()->map(static fn (int|string $id): int => (int) $id)->unique()->values()->all();
+        if ($ids === []) {
+            return [];
+        }
+
+        return Product::query()->whereIn('id', $ids)->get(self::columns())->mapWithKeys(static fn (Product $product): array => [$product->id => self::told(product: $product)])->all();
+    }
+
+    /** @return list<array{id: int, name: string, code: string, picture: string, stock: int, market: string}> the products somebody means who writes this: a name, a code or the number itself */
+    public static function meantBy(string $words, int $most): array
+    {
+        $words = trim($words);
+        if ($words === '') {
+            return [];
+        }
+        $like = '%' . addcslashes($words, '%_\\') . '%';
+
+        return Product::query()
+            ->where(static fn ($product) => $product->where('name', 'like', $like)->orWhere('code', 'like', $like)
+                ->orWhereHas('translations', static fn ($name) => $name->where('key', 'name')->where('value', 'like', $like))
+                ->when(ctype_digit($words), static fn ($named) => $named->orWhere('id', (int) $words)))
+            ->orderByRaw('CASE WHEN id = ? THEN 0 ELSE 1 END', [ctype_digit($words) ? (int) $words : 0])->orderBy('name')
+            ->limit($most)->get(self::columns())->map(static fn (Product $product): array => self::told(product: $product))->values()->all();
+    }
+
+    /** @return array{id: int, name: string, code: string, picture: string, stock: int, market: string} */
+    public static function told(Product $product): array
+    {
+        return [
+            'id' => (int) $product->id,
+            'name' => trim((string) $product->name) !== '' ? (string) $product->name : '#' . $product->id,
+            'code' => (string) $product->code,
+            'picture' => (string) getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
+            'stock' => (int) $product->current_stock,
+            'market' => $product->storefront_country ? StorefrontChoice::nameOf(country: (string) $product->storefront_country) : '',
+        ];
+    }
+
+    /** @return list<string> */
+    private static function columns(): array
+    {
+        return ProductCountry::isTracked() ? [...self::COLUMNS, 'storefront_country'] : self::COLUMNS;
+    }
+}

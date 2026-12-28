@@ -34,9 +34,8 @@ use Tests\TestCase;
  * both holding the keyword in `order_group_id`, which is the column the search reads an order by. An order is the employee's when every
  * line of it is a product of their countries (`StaffOrderVisibility`), so 6201 is a Kuwait employee's and 6202 is not.
  *
- * **The search cannot narrow its own query**: it reads whole tables once into a cache every employee shares, so the first employee to
- * search would otherwise decide what the others find. The cache is flushed between the requests of one test for the opposite reason -- to
- * prove that each answer is computed for the employee who asked, and not read back from the employee before them.
+ * **The search narrows its own question** to the countries of the employee who asked and leaves no row in a cache another could be answered
+ * from. The cache is flushed between the requests of one test all the same, except where a test says that nothing is to be found there.
  */
 class StaffSearchRoleAndCountryTest extends TestCase
 {
@@ -66,13 +65,9 @@ class StaffSearchRoleAndCountryTest extends TestCase
             RecordHttpTelemetry::class, MonitorRequest::class, RecordAnalytics::class, ActivationCheckMiddleware::class,
         ]);
 
-        // The keyword is the WHOLE value of a searched column on each row, because the search offers the page of one row only on an
-        // exact match of a column (`$strictMatchRoutes` in the search package): a row that merely contains the word is answered with the
-        // LIST page of its kind, which carries no id and so no market, and would make every assertion here read the same for everybody.
         $this->insertStaffProduct(id: 7101, country: 'KW', extra: ['name' => 'Kuwait capsule', 'slug' => self::KEYWORD, 'code' => 'QLX-7101']);
         $this->insertStaffProduct(id: 7102, country: 'SA', extra: ['name' => 'Saudi capsule', 'slug' => self::KEYWORD, 'code' => 'QLX-7102']);
 
-        // The search reads an order with its customer, so an order whose customer is missing is not a hit at all.
         DB::table('users')->insert(['id' => 4101, 'name' => 'Buyer', 'f_name' => 'Buyer', 'l_name' => 'One', 'email' => 'buyer@example.test', 'phone' => '9990004101']);
 
         DB::table('orders')->insert([
@@ -134,7 +129,7 @@ class StaffSearchRoleAndCountryTest extends TestCase
 
         $this->assertSame(['orders', 'products'], $this->sorted(array_keys($answer)));
         $this->assertSame(['admin/orders/details/6201'], $this->rowsIn($answer['orders']));
-        $this->assertSame(['admin/products/update/7101'], $this->rowsIn($answer['products']), 'the country filter reaches the group the role let through');
+        $this->assertSame(['admin/products/view/in-house/7101'], $this->rowsIn($answer['products']), 'the country filter reaches the group the role let through');
     }
 
     #[DataProvider('routes')]
@@ -149,17 +144,17 @@ class StaffSearchRoleAndCountryTest extends TestCase
     }
 
     #[DataProvider('routes')]
-    public function test_one_employees_scope_never_decides_what_another_finds_from_the_shared_cache(string $route): void
+    public function test_one_employees_scope_never_decides_what_another_finds_after_them(string $route): void
     {
         $kuwait = $this->employeeHolding(permissions: ['orders', 'catalog'], countries: ['KW']);
         $saudi = $this->employeeHolding(permissions: ['orders', 'catalog'], countries: ['SA']);
 
-        // Deliberately NOT flushed between these two: the cache is shared, and the point is that it holds every market's rows.
+        // Deliberately NOT flushed between these two: whatever a search leaves in the cache every employee shares, the next one is answered for themselves.
         $first = $this->search(employee: $kuwait, route: $route, flush: true);
         $second = $this->search(employee: $saudi, route: $route, flush: false);
 
-        $this->assertSame(['admin/products/update/7101'], $this->rowsIn($first['products']));
-        $this->assertSame(['admin/products/update/7102'], $this->rowsIn($second['products']), 'the second employee reads their own market out of the cache the first one filled');
+        $this->assertSame(['admin/products/view/in-house/7101'], $this->rowsIn($first['products']));
+        $this->assertSame(['admin/products/view/in-house/7102'], $this->rowsIn($second['products']), 'the second employee is answered from their own market, whoever searched before them');
     }
 
     // ---- the recent searches, which are stored rows and not a query -------------------------------------------------------------------
@@ -246,7 +241,7 @@ class StaffSearchRoleAndCountryTest extends TestCase
 
         $answer = $this->search(employee: $employee, route: $route);
         $this->assertSame(['admin/orders/details/6201'], $this->rowsIn($answer['orders'] ?? []));
-        $this->assertSame(['admin/products/update/7102'], $this->rowsIn($answer['products'] ?? []));
+        $this->assertSame(['admin/products/view/in-house/7102'], $this->rowsIn($answer['products'] ?? []));
 
         config([StaffCountryScope::COUNTRY_ROLES => false]);
         $answer = $this->search(employee: $employee, route: $route);
@@ -255,7 +250,7 @@ class StaffSearchRoleAndCountryTest extends TestCase
             $this->rowsIn($answer['orders'] ?? []),
             'the setting is off, so both countries are searched for both',
         );
-        $this->assertSame(['admin/products/update/7101', 'admin/products/update/7102'], $this->rowsIn($answer['products'] ?? []));
+        $this->assertSame(['admin/products/view/in-house/7101', 'admin/products/view/in-house/7102'], $this->rowsIn($answer['products'] ?? []));
     }
 
     /** The recent searches are stored rows and follow the same rule, and a customer, who belongs to no country, needs every country's role. */
@@ -387,7 +382,7 @@ class StaffSearchRoleAndCountryTest extends TestCase
      */
     private function rowsIn(array $uris): array
     {
-        return $this->sorted(array_values(array_filter($uris, static fn (string $uri): bool => (bool) preg_match('#/(details|update)/\\d+$#', $uri))));
+        return $this->sorted(array_values(array_filter($uris, static fn (string $uri): bool => (bool) preg_match('#/(details|update|view/in-house|view/vendor)/\\d+$#', $uri))));
     }
 
     /**

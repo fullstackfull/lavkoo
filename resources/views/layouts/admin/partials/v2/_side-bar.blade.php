@@ -619,6 +619,7 @@
                     ['costs-invoices', 'Invoices_&_Reconciliation', 'admin.operational-costs.invoices.index', 'admin/operational-costs/invoices*'],
                     ['costs-profit', 'Profitability', 'admin.operational-costs.profit.index', 'admin/operational-costs/profit*'],
                     ['costs-reports', 'Cost_Reports', 'admin.operational-costs.reports.index', 'admin/operational-costs/reports*'],
+                    ['costs-odoo', 'Odoo_Accounting', 'admin.accounting.odoo.index', 'admin/accounting/odoo*'],
                 ]];
             }
             if (\App\Services\Storefront\StorefrontPermissionService::canOpenTheScreens()) {
@@ -1097,7 +1098,7 @@
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Firebase') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="firebase" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
-                    <a class="v2-nav-item {{ Request::is('admin/third-party/analytics-index') ? 'v2-is-active' : '' }}" data-item="marketing-tools" href="{{ route('admin.third-party.analytics-index') }}">
+                    <a class="v2-nav-item {{ Request::is('admin/third-party/analytics-index', 'admin/meta-app') ? 'v2-is-active' : '' }}" data-item="marketing-tools" href="{{ route('admin.third-party.analytics-index') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Marketing_Tools') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="marketing-tools" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
@@ -1107,7 +1108,7 @@
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="ai-setup" aria-label="{{ translate('pin') }}"></button></div>
                         </a>
                     @endif
-                    <a class="v2-nav-item {{ (Request::is('admin/third-party/mail') || Request::is('admin/third-party/sms-module') || Request::is('admin/third-party/social-login/view') || Request::is('admin/third-party/social-media-chat/view') || Request::is('admin/third-party/storage-connection-settings/index') || Request::is('admin/third-party/map-api')) ? 'v2-is-active' : '' }}" data-item="other-config" href="{{ route('admin.third-party.social-login.view') }}">
+                    <a class="v2-nav-item {{ (Request::is('admin/third-party/mail') || Request::is('admin/third-party/sms-module') || Request::is('admin/third-party/social-login/view') || Request::is('admin/third-party/social-media-chat/view') || Request::is('admin/third-party/storage-connection-settings/index') || Request::is('admin/third-party/map-api', 'admin/third-party/delivery-syria', 'admin/notification-accounts')) ? 'v2-is-active' : '' }}" data-item="other-config" href="{{ route('admin.third-party.social-login.view') }}">
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Other_Configuration') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="other-config" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
@@ -1228,12 +1229,11 @@
         <div class="v2-ctx-foot">
             <button type="button" class="v2-setup-guide" data-v2-setup-trigger aria-label="{{ translate('Setup_Guide') }} {{ $v2Setup['completePercent'] ?? 0 }}% {{ translate('complete') }}">
                 <div class="v2-setup-guide-icon">
-                    <img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/setup_guide.png') }}"
-                         width="18" height="18" alt="">
+                    @include('layouts.partials._setup-ring', ['percent' => $v2Setup['completePercent'] ?? 0])
                 </div>
                 <div class="v2-setup-guide-body">
                     <span class="v2-setup-guide-title">{{ translate('Setup_Guide') }}</span>
-                    <span class="v2-setup-guide-sub">{{ $v2Setup['completePercent'] ?? 0 }}% {{ translate('complete') }}</span>
+                    <span class="v2-setup-guide-sub">{{ translate('complete') }}: <span class="k-num">{{ $v2Setup['completePercent'] ?? 0 }}%</span></span>
                 </div>
                 <div class="v2-setup-guide-chev">
                     <svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor"

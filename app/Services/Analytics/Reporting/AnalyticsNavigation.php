@@ -62,6 +62,30 @@ class AnalyticsNavigation
         return self::SECTIONS[$section] ?? self::SECTIONS['overview'];
     }
 
+    /** What a section answers, which is what its page is called. */
+    public static function question(string $section, Window $window): string
+    {
+        return match ($section) {
+            'live' => translate('who_is_in_the_shop_now'),
+            'acquisition' => translate('where_do_they_come_from'),
+            'campaigns' => translate('which_campaign_brought_something'),
+            'audience' => translate('who_visits_us'),
+            'retention' => translate('who_comes_back'),
+            'behaviour' => translate('which_pages_do_they_open'),
+            'catalogue' => translate('what_catches_their_eye'),
+            'search' => translate('what_did_they_look_for_and_not_find'),
+            'vendors' => translate('which_shops_sold'),
+            'funnel' => translate('where_do_we_lose_them'),
+            'revenue' => translate('what_did_the_visits_buy_for'),
+            'timing' => translate('when_is_the_shop_busy'),
+            'events' => translate('what_has_been_written_down'),
+            'journeys' => translate('which_ways_do_they_walk'),
+            'quality' => translate('can_these_figures_be_trusted'),
+            'settings' => translate('what_do_we_keep_of_a_visit'),
+            default => $window->days === 1 ? translate('how_was_the_day') : translate('how_were_these_days'),
+        };
+    }
+
     /**
      * The rail, filtered to what this administrator may actually open.
      *

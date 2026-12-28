@@ -285,7 +285,7 @@ return [
     'app/Services/ShippingMethodService.php' => ['STOREFRONT' => ['addShippingMethodData' => 1]],
     'app/Services/Staff/StaffCountryScope.php' => ['COUNTRY' => ['tablesReady' => 1, 'coversEveryProduct' => 1]],
     'app/Services/Staff/StaffOrderVisibility.php' => ['STOREFRONT' => ['productOfCountries' => 1]],
-    'app/Services/Staff/StaffSearchHits.php' => ['STOREFRONT' => ['productsOf' => 1]],
+    'app/Services/Staff/StaffSearchHits.php' => ['STOREFRONT' => ['narrow' => 1, 'productsOf' => 1]],
     'app/Services/StockClearanceProductService.php' => ['STOREFRONT' => ['discountAsStored' => 1]],
     'app/Services/Storefront/CheckoutLegalAcceptance.php' => ['STOREFRONT' => ['marketOfEachOrder' => 1]],
     'app/Services/Storefront/CouponCountry.php' => ['STOREFRONT' => ['-' => 1]],

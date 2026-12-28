@@ -3791,7 +3791,7 @@ return [
     "to_configure_and_enable_reCAPTCHA_for_this_system,_please_follow_the_instructions_below:" => "To configure and enable reCAPTCHA for this system  please follow the instructions below:",
     "first,_activate_the_reCAPTCHA_status." => "First  activate the reCAPTCHA status.",
     "next,_provide_the_necessary_credentials_for_the_specific_reCAPTCHA_version_you_are_using." => "Next  provide the necessary credentials for the specific reCAPTCHA version you are using.",
-    "without_configuring_this_section_map_functionality_will_not_work_properly_thusthe_whole_system_will_not_work_as_it_planned" => "Without configuring this section map functionality will not work properly thusthe whole system will not work as it planned",
+    "without_configuring_this_section_map_functionality_will_not_work_properly_thusthe_whole_system_will_not_work_as_it_planned" => 'Until this is set up the map does not work properly, and neither does what depends on it',
     "this_system_currently_offers_s3_storage_as_a_connection_option." => "This system currently offers s3 storage as a connection option.",
     "theme_activation_requires_your_codecanyon_username_and_the_purchase_code_associated_with_that_theme." => "Theme activation requires your codecanyon username and the purchase code associated with that theme.",
     "if_you_wish_to_activate_the_theme_later,_navigate_to_the_available_themes_list,_select_the_desired_theme,_and_click_activate" => "If you wish to activate the theme later  navigate to the available themes list  select the desired theme  and click activate",

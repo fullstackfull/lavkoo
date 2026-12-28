@@ -4,16 +4,14 @@
         "kind": "page",
         "address": "/admin/support-ticket/single-ticket/4",
         "seen by": "the head office",
-        "windows": [
-            "without a name"
-        ],
         "forms": [
-            "admin.support-ticket.replay"
+            "admin.support-ticket.status",
+            "to its own address"
         ],
-        "fields": 1,
-        "uploads": 1,
-        "old look": 14,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three parts: the queue of people with their last words, a sheet with the conversation by day and turn and an answer field that grows, and what is known of the customer; a closed ticket is folded shut."
     },
     "resources/views/admin-views/support-ticket/view.blade.php": {
         "name": "Support Ticket",
@@ -24,8 +22,9 @@
             "admin.support-ticket.status",
             "to its own address"
         ],
-        "fields": 4,
-        "old look": 6,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The queue itself, with state and urgency as counted links, and the first ticket lying open beside it; on a phone the list alone."
     }
 }

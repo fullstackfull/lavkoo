@@ -4,13 +4,9 @@
         "kind": "page",
         "address": "/admin/report/transaction/refund-transaction-list",
         "seen by": "the head office",
-        "forms": [
-            "#form-data"
-        ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A quiet book of two pages: what went back in each currency with its last twelve months, and beside it the days with their lines; the payment methods are links with their counts, and search, export and the paper answer the same choice."
     },
     "resources/views/admin-views/refund-transaction/refund_transaction_summary_report_pdf.blade.php": {
         "name": "Refund transaction: refund transaction summary report pdf",

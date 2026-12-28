@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -100,6 +101,7 @@ trait BuildsAdvancedSearchSchema
         });
         Schema::create('refund_requests', static function (Blueprint $table): void {
             $table->id();
+            $table->unsignedBigInteger('order_details_id');
             $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->string('status')->nullable();
@@ -107,6 +109,14 @@ trait BuildsAdvancedSearchSchema
             $table->text('images')->nullable();
             $table->timestamps();
         });
+
+        // An order is found with what it cost, in the money of the platform when it names none of its own.
+        DB::table('currencies')->insert(['id' => 1, 'name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => 1, 'status' => 1]);
+        DB::table('business_settings')->insert([
+            ['type' => 'system_default_currency', 'value' => '1'],
+            ['type' => 'currency_symbol_position', 'value' => 'left'],
+            ['type' => 'decimal_point_settings', 'value' => '2'],
+        ]);
 
         foreach (['2025_03_08_201607_create_business_pages_table.php', '2025_05_26_205629_create_recent_searches_table.php'] as $migration) {
             (require database_path('migrations/' . $migration))->up();

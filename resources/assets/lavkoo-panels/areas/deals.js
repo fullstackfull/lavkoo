@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart } = window.lavkooPanels;
+    const { isStill, onStart, valueOf, whenChanged } = window.lavkooPanels;
     const two = (figure) => String(Math.floor(figure)).padStart(2, '0');
 
     // ---- a clock runs from the seconds the server counted, not from the clock of the reader's computer
@@ -28,6 +28,136 @@
         }));
     };
 
+    // ---- the length between the two days that are chosen, both of them counted
+    const spans = (part) => {
+        const bench = part.closest('[data-k-bench]') || part.closest('form');
+        whenChanged(bench, () => {
+            const [from, to] = ['start_date', 'end_date'].map((name) => valueOf(name, part));
+            const long = from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : 0;
+            bench.querySelectorAll('[data-k-days-long]').forEach((said) => { said.textContent = long > 0 ? long : '–'; });
+            bench.querySelectorAll('[data-k-days-hung]').forEach((hung) => { hung.style.setProperty('--k-long', Math.max(1, long)); hung.classList.toggle('is-close', long > 62); hung.hidden = long < 1; });
+        });
+    };
+
+    // ---- two shelves: what is touched on the one flies to the tray and is ticked where it stood, and an emptied search shows what was there at first
+    const idOf = (row) => row.querySelector('.product-id')?.textContent.trim();
+    const fly = (picture, tray) => {
+        if (!picture || isStill()) return;
+        const [from, to] = [picture.getBoundingClientRect(), tray.getBoundingClientRect()];
+        const flying = picture.cloneNode();
+        flying.className = 'k-flying';
+        Object.assign(flying.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+        document.body.append(flying);
+        const way = `translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top + 26 - from.top}px)`;
+        flying.animate([{ transform: 'none' }, { transform: `${way} scale(.7)`, opacity: .9, offset: .85 }, { transform: `${way} scale(.6)`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.5,0,.2,1)' }).finished.finally(() => flying.remove());
+    };
+    const counter = (page) => {
+        const [offered, chosen, tray, said, search] = ['.k-offered', '#selected-products', '[data-k-tray]', '[data-k-chosen]', '.k-search input'].map((part) => page.querySelector(part));
+        const atFirst = offered.innerHTML;
+        const mark = () => {
+            const ids = new Set([...chosen.querySelectorAll('input:is([name="product_id[]"], [name="productIds[]"])')].map((field) => field.value));
+            offered.querySelectorAll('.select-product-item').forEach((row) => {
+                row.classList.toggle('is-chosen', ids.has(idOf(row)));
+                if (idOf(row)) Object.assign(row, { tabIndex: 0 }).setAttribute('role', 'button');
+            });
+            tray.classList.toggle('is-empty', ids.size === 0);
+            said.textContent = ids.size || '';
+        };
+        offered.addEventListener('click', (touch) => {
+            const row = touch.target.closest('.select-product-item');
+            if (row && idOf(row) && !row.classList.contains('is-chosen')) fly(row.querySelector('img'), tray);
+        });
+        offered.addEventListener('keydown', (press) => {
+            if (!['Enter', ' '].includes(press.key) || !press.target.matches('.select-product-item')) return;
+            press.preventDefault();
+            press.target.click();
+        });
+        search.addEventListener('input', () => { if (!search.value) setTimeout(() => { offered.innerHTML = atFirst; }); });
+        // the list of the chosen is written anew with every product that joins it, so what was typed beside the others is put back
+        const typed = new Map();
+        chosen.addEventListener('input', ({ target }) => typed.set(target.name, target.value));
+        const putBack = () => chosen.querySelectorAll('.k-off-field [name]').forEach((field) => { if (typed.has(field.name)) field.value = typed.get(field.name); });
+        [offered, chosen].forEach((part) => new MutationObserver(() => { putBack(); mark(); }).observe(part, { childList: true }));
+        mark();
+    };
+
+    // ---- the tag of the last pieces: it turns the page from the products to the rules and back, and says what the rules say while they are written
+    const lastPieces = (page) => {
+        const turnTo = (side) => { page.dataset.kLast = side; };
+        page.querySelectorAll('[data-k-turn]').forEach((turn) => turn.addEventListener('click', () => {
+            turnTo(turn.dataset.kTurn);
+            (window.matchMedia('(max-width: 991px)').matches ? page.querySelector(`.k-last__${turn.dataset.kTurn}`) : page).scrollIntoView({ behavior: isStill() ? 'auto' : 'smooth', block: 'start' });
+        }));
+        const [tag, rules] = ['.k-tag', '[data-k-rules]'].map((part) => page.querySelector(part));
+        const [dial, asTheySay] = [tag.querySelector('[data-k-dial]'), new Intl.DateTimeFormat(`${document.documentElement.lang || 'en'}-u-nu-latn`, { day: 'numeric', month: 'long', year: 'numeric' })];
+        const show = (part, isShown) => tag.querySelectorAll(part).forEach((one) => { one.hidden = !isShown; });
+        const partOfTheDay = (hour) => { const [, h, m, , half] = hour.match(/(\d+):(\d+):(\d+) (AM|PM)/) || []; return h ? ((Number(h) % 12) + (half === 'PM' ? 12 : 0)) * 60 + Number(m) : null; };
+        const clock = (minutes) => `${two(minutes / 60)}:${two(minutes % 60)}`;
+        const at = { duration: rules.elements.clearance_sale_duration, hours: rules.elements.offer_active_range };
+        let days = at.duration.value;
+        whenChanged(rules, () => {
+            const kind = rules.elements.discount_type.value;
+            tag.querySelector('[data-k-off]').textContent = rules.elements.discount_amount.value.trim() || '0';
+            tag.querySelectorAll('[data-k-off-for]').forEach((said) => { said.hidden = said.dataset.kOffFor !== kind; });
+            if (at.duration.value !== days) {
+                days = at.duration.value;
+                const [from, until] = days.split(' - ').map((day) => new Date(day.split(' ')[0]));
+                [['[data-k-day-from]', from], ['[data-k-day-until]', until]].forEach(([place, day]) => { tag.querySelector(place).textContent = Number.isNaN(Number(day)) ? '–' : asTheySay.format(day); });
+            }
+            const some = rules.elements.offer_active_time.value === 'specific_time';
+            const [from, until] = at.hours.value.split(' - ').map(partOfTheDay);
+            const isKnown = some && from !== null && until !== undefined && until !== null;
+            dial.classList.toggle('is-whole', !some);
+            dial.style.setProperty('--k-from', some ? (from ?? 0) / 14.4 : 0);
+            dial.style.setProperty('--k-long', some ? Math.max(0, isKnown ? until - from : 0) / 14.4 : 100);
+            show('[data-k-hours-whole]', !some);
+            show('[data-k-hours-some]', some);
+            if (isKnown) tag.querySelector('[data-k-hours-some]').textContent = `${clock(from)} – ${clock(until)}`;
+            show('[data-k-hours-wrong]', isKnown && until <= from);
+            show('[data-k-at-home]', rules.elements.show_in_homepage.checked);
+        });
+    };
+
+    // ---- one of many: the touched product is the one that is sent, and it steps into the niche beside the form
+    const oneOf = (part) => {
+        const [field, offered] = ['.product_id', '.k-offered'].map((one) => part.querySelector(one));
+        const [first, atFirst, niche] = [field.value, offered.innerHTML, part.closest('[data-k-bench]')?.querySelector('[data-k-niche]')];
+        const [picture, name] = ['[data-k-niche-picture]', '[data-k-niche-name]'].map((one) => niche.querySelector(one));
+        const [firstPicture, firstName, wasBare] = [picture.getAttribute('src'), name.textContent, picture.hidden];
+        const mark = () => offered.querySelectorAll('.select-product-item').forEach((row) => {
+            const isIt = Boolean(field.value) && idOf(row) === field.value;
+            row.classList.toggle('is-chosen', isIt);
+            if (idOf(row)) Object.assign(row, { tabIndex: 0, ariaPressed: String(isIt) }).setAttribute('role', 'button');
+        });
+        const choose = (row) => {
+            field.value = idOf(row);
+            Object.assign(picture, { src: row.querySelector('img').src, hidden: false });
+            name.textContent = row.querySelector('.product-name').textContent;
+            if (!isStill()) picture.animate([{ transform: 'translateY(16px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1)' });
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            mark();
+        };
+        offered.addEventListener('click', (touch) => { const row = touch.target.closest('.select-product-item'); if (row && idOf(row)) choose(row); });
+        offered.addEventListener('keydown', (press) => {
+            if (!['Enter', ' '].includes(press.key) || !press.target.matches('.select-product-item')) return;
+            press.preventDefault();
+            press.target.click();
+        });
+        part.querySelector('.search-all-type-product').addEventListener('input', ({ target }) => { if (!target.value) setTimeout(() => { offered.innerHTML = atFirst; }); });
+        field.form.addEventListener('reset', () => setTimeout(() => {
+            field.value = first;
+            Object.assign(picture, { src: firstPicture, hidden: wasBare });
+            name.textContent = firstName;
+            mark();
+        }));
+        new MutationObserver(mark).observe(offered, { childList: true });
+        mark();
+    };
+
     onStart('[data-k-left]', run);
+    onStart('[data-k-one-of]', oneOf);
+    onStart('[data-k-counter]', counter);
+    onStart('[data-k-last]', lastPieces);
+    onStart('[data-k-span]', spans);
     onStart('[data-k-posters]', posters);
 })();

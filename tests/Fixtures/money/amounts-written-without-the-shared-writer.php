@@ -47,9 +47,6 @@ return [
             'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
                 '$__price',
             ],
-            'resources/views/admin-views/analytics/sections/_trend.blade.php' => [
-                '$revenueLine',
-            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
@@ -105,9 +102,6 @@ return [
             ],
         ],
         'units of stock' => [
-            'resources/views/admin-views/marketplace/inventory-adjustments.blade.php' => [
-                '$m->balance_after ?? \'—\'',
-            ],
             'resources/views/seller-views/inventory/movements.blade.php' => [
                 '$movement->balance_after === null ? \'—\' : (int) $movement->balance_after',
                 '$movement->balance_after === null ? \'—\' : (int) $movement->balance_after - (int) $movement->qty_change',

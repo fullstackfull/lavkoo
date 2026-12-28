@@ -7,10 +7,10 @@
         "forms": [
             "admin.deal.add-product"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two shelves: the products that stand in the deal in their niches with price and what is left in the bottle, and beside them the open list of what can come in; a touched product flies to the tray and waits there with its number on the button."
     },
     "resources/views/admin-views/deal/clearance-sale/index.blade.php": {
         "name": "Clearance Sale",
@@ -30,21 +30,22 @@
             "admin.deal.clearance-sale.status-update",
             "admin.deal.clearance-sale.update-config",
             "admin.deal.clearance-sale.update-discount",
-            "admin.deal.clearance-sale.update-seo-meta",
-            "to its own address"
+            "admin.deal.clearance-sale.update-seo-meta"
         ],
-        "tables": 2,
-        "fields": 21,
+        "tables": 1,
+        "fields": 18,
         "uploads": 1,
-        "old look": 30,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A hatched tag hangs beside the crate of the last pieces: until when, how much, and the hours on a dial of the whole day with the hand at now. In the crate every piece shows its new price over the old one and what is left of it, drawn bottle by bottle. The tag turns the page to the rules and follows them while they are written."
     },
     "resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php": {
         "name": "Partials: select product",
         "kind": "answer",
         "fields": 2,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The products that wait at the side of the window, each with its price, what is left of it and the field for its own discount."
     },
     "resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php": {
         "name": "Priority setup",
@@ -68,10 +69,10 @@
             "admin.deal.clearance-sale.update-vendor-status",
             "admin.deal.clearance-sale.vendor-delete"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A street of market stalls: every shop has one under a striped awning with its last pieces, its last day and its rating; the awning rolls up when the stall or the whole street is closed on the home page, and the free place at the end takes the next shop in."
     },
     "resources/views/admin-views/deal/day-index.blade.php": {
         "name": "Deal Of The Day",
@@ -84,8 +85,9 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Daylight falls on today's niche with its product, title and price under a torn-off calendar leaf; what stood there before fades at one side, the bare place of the next one opens the form at the other, one market at a time."
     },
     "resources/views/admin-views/deal/day-update.blade.php": {
         "name": "Deal Update",
@@ -96,8 +98,9 @@
             "admin.deal.day-update"
         ],
         "fields": 3,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The niche stands beside its form and takes the product that is touched in the open list and the title as it is typed; the head says whether customers see it now."
     },
     "resources/views/admin-views/deal/feature-add.blade.php": {
         "name": "Feature Deal Add",
@@ -109,8 +112,9 @@
         ],
         "fields": 7,
         "uploads": 1,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shelf spans the page and the form stands under it: the title, the days as ticks and the products that stand in it are seen on the board as they are written."
     },
     "resources/views/admin-views/deal/feature-index.blade.php": {
         "name": "Feature Deal",
@@ -124,10 +128,10 @@
             "admin.business-settings.priority-setup.update-by-type",
             "admin.deal.feature-status"
         ],
-        "tables": 1,
-        "fields": 16,
-        "old look": 3,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A cabinet: every featured deal is a board with its products standing on it, its days hung under it one tick each with the past ones filled, its name and markets on the label beside it."
     },
     "resources/views/admin-views/deal/feature-update.blade.php": {
         "name": "Feature Deal Update",
@@ -139,8 +143,9 @@
         ],
         "fields": 7,
         "uploads": 1,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shelf spans the page and the form stands under it: the title, the days as ticks and the products that stand in it are seen on the board as they are written."
     },
     "resources/views/admin-views/deal/flash-add.blade.php": {
         "name": "Flash Deal Add",
@@ -152,8 +157,9 @@
         ],
         "fields": 7,
         "uploads": 2,
-        "old look": 19,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The poster of the flash deal grows beside its form: picture, title and the clock with the days that are chosen, whose length also stands between the two days."
     },
     "resources/views/admin-views/deal/flash-index.blade.php": {
         "name": "Flash Deal",
@@ -169,8 +175,9 @@
         ],
         "tables": 1,
         "fields": 6,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The flash deals that run now hang as posters in their own colour, one market at a time, with a clock that runs from the seconds the database gives; under them every deal is a bar on one strip of the calendar with today through all rows."
     },
     "resources/views/admin-views/deal/flash-update.blade.php": {
         "name": "Flash Deal Update",
@@ -182,7 +189,8 @@
         ],
         "fields": 7,
         "uploads": 2,
-        "old look": 19,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The poster of the flash deal grows beside its form: picture, title and the clock with the days that are chosen, whose length also stands between the two days."
     }
 }

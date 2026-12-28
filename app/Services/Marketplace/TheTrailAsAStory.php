@@ -160,7 +160,7 @@ final class TheTrailAsAStory
             is_bool($value) => $value ? translate('yes') : translate('no'),
             is_array($value) && array_is_list($value) && array_filter($value, 'is_scalar') === $value => implode(' / ', $value),
             is_array($value) => Str::limit(json_encode($value, JSON_UNESCAPED_UNICODE), 120),
-            is_string($value) && Str::endsWith($field, ['status', 'state', 'severity']) => translateIfKnown($value),
+            is_string($value) && Str::endsWith($field, ['status', 'state', 'severity', 'guard']) => translateIfKnown($value),
             default => Str::limit((string) $value, 120),
         };
     }

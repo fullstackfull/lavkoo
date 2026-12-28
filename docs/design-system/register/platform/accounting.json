@@ -15,29 +15,34 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two rings that lie apart until address, key and test are done, four gates one after the other, the forms and what the instance answered beside them"
     },
     "resources/views/admin-views/accounting/odoo/mapping.blade.php": {
         "name": "Odoo Account Mapping",
         "kind": "page",
         "address": "/admin/accounting/odoo/mapping",
         "seen by": "the head office",
+        "windows": [
+            "odoo-map-a-fact"
+        ],
         "forms": [
             "admin.accounting.odoo.mapping.destroy",
             "admin.accounting.odoo.mapping.read",
             "admin.accounting.odoo.mapping.store",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 8,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Our facts tied to their accounts by threads: solid when approved, dashed while awaiting; the loose ones below, each with its own link into the window"
     },
     "resources/views/admin-views/accounting/odoo/not-migrated.blade.php": {
         "name": "Odoo Accounting",
         "kind": "page",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Rings apart with the first step to copy"
     },
     "resources/views/admin-views/accounting/odoo/outbox.blade.php": {
         "name": "Odoo Posting Outbox",
@@ -49,10 +54,10 @@
             "admin.accounting.odoo.outbox.drain",
             "admin.accounting.odoo.outbox.found"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Six stops of a paper on its way to the bookkeeper, each a filter, and the papers under them with the two answers a person may give"
     },
     "resources/views/admin-views/accounting/odoo/reconciliation.blade.php": {
         "name": "Odoo Three Way Reconciliation",
@@ -64,7 +69,8 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two rings that close when the three books agree, the last months one press away beside them, the period in words that unfolds into its two days, and the lines that differ first."
     }
 }

@@ -1,0 +1,9 @@
+// The way of the goods before a customer sees them: from the supplier into the warehouse, out of it into a parcel, and back. Each page is one place on that way.
+@import "../mixins";
+@import "trade/shop";
+@import "supply/find";
+@import "supply/warehouses";
+@import "supply/count";
+@import "supply/batches";
+@import "supply/buying";
+@import "supply/zones";

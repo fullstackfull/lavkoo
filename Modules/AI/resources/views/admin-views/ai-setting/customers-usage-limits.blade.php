@@ -3,81 +3,54 @@
 @section('title', translate('Setup_AI_Usage_Limit_For_Customers'))
 
 @section('content')
+    <x-k.area name="connections" script />
     <div class="content container-fluid">
-        <div class="mb-3 mb-sm-20">
-            <h2 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('AI_Setup') }}
-            </h2>
-        </div>
-
+        <x-k.page-header :title="translate('AI_Setup')" />
         @include('ai::admin-views.ai-setting._ai-setup-menu')
 
-        <div class="card card-body">
-            <form action="{{ route('admin.third-party.ai-setting.customers-usage-limits-update') }}" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate>
-                @csrf
-                <div class="view-details-container">
-                    <div>
-                        <h3 class="mb-1">
-                            {{ translate('Customer_Limits_On_Using_AI') }}
-                        </h3>
-                        <p class="mb-0 fs-12">
-                            {{ translate('Set_how_many_times_AI_can_generate_data_from_the_customer_panel_or_app') }}
-                        </p>
-                    </div>
-
-                    <div class="mt-3 mt-sm-4">
-                        <div class="p-12 p-sm-20 bg-section rounded">
-                            <div class="row g-3">
-                                <div class="col-lg-6">
-                                    <div class="form-group mb-3">
-                                        <label class="form-label" for="customer_generate_limit">
-                                            {{ translate('Limit_For_Section_Wise_Data_Generation') }}
-                                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                  aria-label="{{ translate('set_the_maximum_number_of_AI_generated_content_requests_allowed_for_customers.') }}"
-                                                  data-bs-title="{{ translate('set_the_maximum_number_of_AI_generated_content_requests_allowed_for_customers.') }}">
-                                                <i class="fi fi-sr-info"></i>
-                                            </span>
-                                        </label>
-                                        <input type="number" id="customer_generate_limit" name="customer_generate_limit"
-                                               class="form-control no-negative-symbol" min="0"
-                                               value="{{ old('customer_generate_limit', showDemoModeInputValue(value: $AiSetting->customer_generate_limit ?? 0)) }}"
-                                               placeholder="{{ translate('Type_Data_Generate_Limit') }}">
-                                    </div>
-                                </div>
-                                <div class="col-lg-6">
-                                    <div class="form-group mb-3">
-                                        <label class="form-label" for="customer_image_upload_limit">
-                                            {{ translate('Limit_For_Image_Based_Data_Generation') }}
-                                            <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                                                  aria-label="{{ translate('define_how_many_images_can_be_uploaded_using_the_AI_system_for_customers.') }}"
-                                                  data-bs-title="{{ translate('define_how_many_images_can_be_uploaded_using_the_AI_system_for_customers.') }}">
-                                                <i class="fi fi-sr-info"></i>
-                                            </span>
-                                        </label>
-                                        <input type="number" id="customer_image_upload_limit" name="customer_image_upload_limit"
-                                               class="form-control no-negative-symbol" min="0"
-                                               value="{{ old('customer_image_upload_limit', showDemoModeInputValue(value: $AiSetting->customer_image_upload_limit ?? 0)) }}"
-                                               placeholder="{{ translate('Type_Image_Upload_Limit') }}">
-                                    </div>
-                                </div>
-                            </div>
+        <form action="{{ route('admin.third-party.ai-setting.customers-usage-limits-update') }}" method="post" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate data-k-bench>
+            @csrf
+            <section class="k-pane k-night k-stage k-booklets" aria-labelledby="k-booklets-name">
+                <header>
+                    <h2 id="k-booklets-name">{{ translate('a_booklet_for_each_customer') }}</h2>
+                    <p>{{ translate('one_leaf_is_torn_off_each_time_the_ai_writes') }} {{ translate('with_0_nobody_may_use_it') }}</p>
+                </header>
+                <div class="k-booklets__two">
+                    <section class="k-booklet" aria-labelledby="k-booklet-customer_generate_limit">
+                        <div class="k-booklet__leaf">
+                            <span class="k-booklet__staple" aria-hidden="true"></span>
+                            <h3 id="k-booklet-customer_generate_limit"><x-k.icon name="text" :size="20" />{{ translate('written_from_words') }}</h3>
+                            <input type="number" id="customer_generate_limit" name="customer_generate_limit" class="form-control no-negative-symbol" min="0" value="{{ old('customer_generate_limit', showDemoModeInputValue(value: $AiSetting->customer_generate_limit ?? 0)) }}" placeholder="{{ translate('Type_Data_Generate_Limit') }}">
+                            <span data-k-when="customer_generate_limit">{{ translate('times_for_each_customer') }}</span>
+                            <span class="is-bad" data-k-when="!customer_generate_limit">{{ translate('it_is_closed_for_everybody') }}</span>
                         </div>
-                        <div class="d-flex justify-content-end flex-wrap gap-3 mt-4">
-                            <button type="reset" class="btn btn-secondary w-120 px-4">
-                                {{ translate('reset') }}
-                            </button>
-                            <button type="{{ getDemoModeFormButton(type: 'button') }}"
-                                    class="btn btn-primary w-120 px-4 {{ getDemoModeFormButton(type: 'class') }}">
-                                {{ translate('save') }}
-                            </button>
+                        <div class="k-booklet__said">
+                            <label for="customer_generate_limit">{{ translate('Limit_For_Section_Wise_Data_Generation') }}</label>
+                            <p>{{ translate('set_the_maximum_number_of_AI_generated_content_requests_allowed_for_customers.') }}</p>
                         </div>
-                    </div>
+                    </section>
+                    <section class="k-booklet" aria-labelledby="k-booklet-customer_image_upload_limit">
+                        <div class="k-booklet__leaf">
+                            <span class="k-booklet__staple" aria-hidden="true"></span>
+                            <h3 id="k-booklet-customer_image_upload_limit"><x-k.icon name="image" :size="20" />{{ translate('written_from_a_picture') }}</h3>
+                            <input type="number" id="customer_image_upload_limit" name="customer_image_upload_limit" class="form-control no-negative-symbol" min="0" value="{{ old('customer_image_upload_limit', showDemoModeInputValue(value: $AiSetting->customer_image_upload_limit ?? 0)) }}" placeholder="{{ translate('Type_Image_Upload_Limit') }}">
+                            <span data-k-when="customer_image_upload_limit">{{ translate('times_for_each_customer') }}</span>
+                            <span class="is-bad" data-k-when="!customer_image_upload_limit">{{ translate('it_is_closed_for_everybody') }}</span>
+                        </div>
+                        <div class="k-booklet__said">
+                            <label for="customer_image_upload_limit">{{ translate('Limit_For_Image_Based_Data_Generation') }}</label>
+                            <p>{{ translate('define_how_many_images_can_be_uploaded_using_the_AI_system_for_customers.') }}</p>
+                        </div>
+                    </section>
                 </div>
-            </form>
-        </div>
+            </section>
+            <x-k.save>
+                <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
+                <button type="{{ getDemoModeFormButton(type: 'button') }}" class="k-btn k-btn--primary {{ getDemoModeFormButton(type: 'class') }}">{{ translate('save') }}</button>
+            </x-k.save>
+        </form>
     </div>
 
     @include('layouts.admin.partials.offcanvas._view-guideline-button')
     @include('ai::admin-views.ai-setting._ai-setup-view-guideline')
-
 @endsection

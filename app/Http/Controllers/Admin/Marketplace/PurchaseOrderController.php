@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
+use App\Models\Currency;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
+use App\Services\Marketplace\GoodsByNumber;
+use App\Services\Marketplace\GoodsOnTheirWay;
 use App\Services\Marketplace\PurchaseOrderService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -20,7 +23,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class PurchaseOrderController extends BaseController
 {
-    public function __construct(private readonly PurchaseOrderService $service)
+    public function __construct(private readonly PurchaseOrderService $service, private readonly GoodsOnTheirWay $onTheirWay)
     {
         // Slice 5 of the staff country scopes (GCC-14c): these four screens MOVE stock, so a restricted employee reaches only the
         // products of their own countries on them -- the lists and the balances, and every write that names a product, a batch or a
@@ -34,7 +37,7 @@ class PurchaseOrderController extends BaseController
         $paginator = null;
 
         if (Schema::hasTable('purchase_orders')) {
-            $query = PurchaseOrder::ownedBy(null)->with('supplier')->orderByDesc('id');
+            $query = PurchaseOrder::ownedBy(null)->with(['supplier', 'items'])->orderByDesc('id');
             if ($status = $request?->input('status')) {
                 $query->where('status', $status);
             }
@@ -42,7 +45,11 @@ class PurchaseOrderController extends BaseController
             $orders = collect($paginator->items());
         }
 
+        $arrivals = $this->onTheirWay->arrivals();
+
         return view('admin-views.marketplace.purchase-orders', [
+            'arrivals' => $arrivals,
+            'goods' => GoodsByNumber::of(productIds: $arrivals->pluck('products')->flatten()),
             'orders' => $orders,
             'paginator' => $paginator,
             'status' => $request?->input('status'),
@@ -55,7 +62,22 @@ class PurchaseOrderController extends BaseController
             ? Supplier::ownedBy(null)->where('status', 'active')->orderBy('name')->get()
             : collect();
 
-        return view('admin-views.marketplace.purchase-order-create', ['suppliers' => $suppliers]);
+        $asked = $this->linesSentBack();
+
+        return view('admin-views.marketplace.purchase-order-create', [
+            'suppliers' => $suppliers,
+            'currencies' => Schema::hasTable('currencies') ? Currency::where('status', 1)->orderBy('code')->get(['code', 'name']) : collect(),
+            'lines' => $asked,
+            'goods' => GoodsByNumber::of(productIds: array_filter(array_column($asked, 'product_id'), 'is_numeric')),
+        ]);
+    }
+
+    /** @return list<array<string, mixed>> the lines of an order that came back with a mistake, or one empty line */
+    private function linesSentBack(): array
+    {
+        $lines = array_values(array_filter((array) old('items'), 'is_array'));
+
+        return $lines === [] ? [[]] : $lines;
     }
 
     public function store(Request $request): RedirectResponse
@@ -97,7 +119,7 @@ class PurchaseOrderController extends BaseController
     {
         $order = PurchaseOrder::ownedBy(null)->with(['supplier', 'items'])->findOrFail($id);
 
-        return view('admin-views.marketplace.purchase-order-show', ['order' => $order]);
+        return view('admin-views.marketplace.purchase-order-show', ['order' => $order, 'goods' => GoodsByNumber::of(productIds: $order->items->pluck('product_id'))]);
     }
 
     public function place(int $id): RedirectResponse

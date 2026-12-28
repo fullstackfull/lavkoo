@@ -1,5 +1,5 @@
 <form action="{{route('admin.system-setup.currency.status')}}" method="post" data-from="currency"
-      id="currency-status{{$currency['id']}}-form" class="currency_status_form no-reload-form">
+      id="currency-status{{$currency['id']}}-form" class="currency_status_form no-reload-form k-coin-place__switch">
     @csrf
     <input type="hidden" name="id" value="{{$currency['id']}}">
     <label class="switcher " for="currency-status{{$currency['id']}}">
@@ -7,6 +7,7 @@
             class="switcher_input custom-modal-plugin"
             type="checkbox" value="1" name="status"
             id="currency-status{{$currency['id']}}"
+            aria-label="{{ translate('customers_can_pay_in_it') }}: {{ $currency['name'] }}"
             {{$currency->status?'checked':''}}
             data-modal-type="input-change-form"
             data-modal-form="#currency-status{{$currency['id']}}-form"
@@ -20,4 +21,5 @@
             data-off-button-text="{{ translate('turn_off') }}">
         <span class="switcher_control"></span>
     </label>
+    <span>{{ translate('customers_can_pay_in_it') }}</span>
 </form>

@@ -1,92 +1,34 @@
-<div class="modal fade" id="discount-update-modal">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="max-height: 80vh; overflow-y: auto;">
-            <div class="modal-header border-0 pb-0 d-flex justify-content-end">
-                <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                    data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
-                </button>
+{{-- The discount of one piece. offers-and-deals.js fills the window from the row it was opened for. --}}
+<x-k.dialog id="discount-update-modal" size="narrow" :title="translate('its_discount')">
+    <form action="{{route('admin.deal.clearance-sale.update-discount')}}" method="post" class="discount-amount-update">
+        @csrf
+        <input type="hidden" name="product_id">
+        <input type="hidden" name="id">
+        <div class="modal-body">
+            <div class="k-piece">
+                <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/160x160/img2.jpg') }}" alt="">
+                <div>
+                    <h4 class="product-name" dir="auto"></h4>
+                    <strong class="k-num modal-product-price"></strong>
+                    <small><span class="modal-product-physical">{{ translate('left_in_stock') }}: <span class="k-num modal-product-stock"></span> ·</span> <span class="modal-product-category"></span> <span class="modal-product-brand-container modal-product-physical">· <span class="modal-product-brand"></span></span></small>
+                    <small><bdi class="modal-product-shop"></bdi></small>
+                </div>
             </div>
-            <div class="modal-body">
-                <form action="{{route('admin.deal.clearance-sale.update-discount')}}" method="post" class="discount-amount-update">
-                    @csrf
-                    <input type="hidden" name="product_id">
-                    <input type="hidden" name="id">
-                    <div class="mb-30">
-                        <div class="d-flex align-items-center gap-3">
-                            <img class="avatar avatar-xl border rounded border" width="75"
-                                src="{{ dynamicAsset( path: 'public/assets/back-end/img/160x160/img2.jpg') }}"
-                                alt="">
-                            <div class="media-body d-flex flex-column gap-1">
-                                <h4 class="fs-14 mb-1 product-name line-1 text-start">
-                                    {{ ('Product Name') }}
-                                </h4>
-                                <div class="fs-12 text-dark d-flex flex-column gap-1 overflow-x-auto">
-                                    <div class="d-flex gap-1 align-items-start flex-column flex-wrap flex-lg-row">
-                                        <div class="d-flex gap-1 align-items-center">
-                                            <span class="opacity-75 text-nowrap">
-                                                {{ translate('Price') }} :
-                                            </span>
-                                            <span class="fw-semibold modal-product-price"></span>
-                                        </div>
-                                        <div class="opacity-xs d-none d-lg-block modal-product-physical">|</div>
-
-                                        <div class="d-flex gap-1 align-items-center modal-product-physical">
-                                            <span class="opacity-75 text-nowrap">
-                                                {{ translate('Current_Stock') }} :
-                                            </span>
-                                            <span class="modal-product-stock"></span>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex gap-1 align-items-start flex-column flex-wrap flex-lg-row">
-                                        <div class="d-flex gap-1 align-items-center">
-                                            <span class="opacity-75 text-nowrap">
-                                                {{ translate('Category') }} :
-                                            </span>
-                                            <span class="modal-product-category"></span>
-                                        </div>
-                                        <div class="opacity-xs d-none d-lg-block modal-product-physical">|</div>
-                                        <div class="d-flex gap-1 align-items-center modal-product-physical">
-                                            <span class="opacity-75 text-nowrap">
-                                                {{ translate('Brand') }} :
-                                            </span>
-                                            <span class="modal-product-brand"></span>
-                                        </div>
-                                        <div class="opacity-xs d-none d-lg-block">|</div>
-                                        <div class="d-flex gap-1 align-items-center">
-                                            <span class="opacity-75 text-nowrap">
-                                                {{ translate('Shop') }} :
-                                            </span>
-                                            <span class="text-primary modal-product-shop"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mt-30">
-                            <label class="form-label title-color font-weight-medium fz-14 title-color font-medium">
-                                {{ translate('Discount Amount') }}
-                                <span id="discount-symbol">(%)</span>
-                            </label>
-                            <div class="input-group">
-                                <input type="text" name="discount_amount" class="form-control" placeholder="{{ 'Ex : 10' }}">
-                                <div class="input-group-append select-wrapper min-w-80">
-                                    <input type="hidden" id="dynamic-currency-symbol" value="{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}">
-                                    <select name="discount_type" id="discount_type" class="form-select shadow-none h-auto">
-                                        <option value="percentage">%</option>
-                                        <option value="flat">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="d-flex flex-wrap gap-3 align-items-center justify-content-end">
-                        <button class="btn text-danger bg-danger bg-opacity-10 border-0 fw-semibold" data-bs-dismiss="modal"
-                                type="reset">{{ translate('Cancel') }}</button>
-                        <button class="btn btn-primary fw-semibold discount-amount-submit"
-                                type="button">{{ translate('Update') }}</button>
-                    </div>
-                </form>
+            <div class="k-field">
+                <label class="k-field__label" for="clearance_one_discount">{{ translate('Discount Amount') }} <span id="discount-symbol" dir="ltr">(%)</span></label>
+                <div class="k-off-field">
+                    <input type="text" inputmode="decimal" id="clearance_one_discount" name="discount_amount" class="form-control" dir="ltr" placeholder="{{ 'Ex : 10' }}">
+                    <input type="hidden" id="dynamic-currency-symbol" value="{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}">
+                    <select name="discount_type" id="discount_type" class="form-select" aria-label="{{ translate('Discount_Type') }}">
+                        <option value="percentage">%</option>
+                        <option value="flat">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</option>
+                    </select>
+                </div>
             </div>
         </div>
-    </div>
-</div>
+        <footer class="modal-footer">
+            <button class="k-btn k-btn--ghost" data-bs-dismiss="modal" type="reset">{{ translate('Cancel') }}</button>
+            <button class="k-btn k-btn--primary discount-amount-submit" type="button">{{ translate('Update') }}</button>
+        </footer>
+    </form>
+</x-k.dialog>

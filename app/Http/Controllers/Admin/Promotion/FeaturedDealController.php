@@ -7,7 +7,6 @@ use App\Contracts\Repositories\FlashDealRepositoryInterface;
 use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
-use App\Services\Deals\DealCalendar;
 use App\Services\Deals\DealsByTheirDays;
 use App\Services\Storefront\FlashDealMarkets;
 use Illuminate\Contracts\View\View;
@@ -48,9 +47,7 @@ class FeaturedDealController extends BaseController
         return view('admin-views.deal.feature-index', compact('flashDeals', 'featureDealPriority') + [
             'promotionMarkets' => $this->markets,
             'howMany' => DealsByTheirDays::count(kind: 'feature_deal'),
-            'runningDeals' => $this->markets->listedFor(promotions: DealsByTheirDays::running(kind: 'feature_deal')),
-            'nextDeal' => DealsByTheirDays::next(kind: 'feature_deal'),
-            'calendar' => DealCalendar::of(deals: $flashDeals->getCollection()),
+            'shelves' => DealsByTheirDays::withWhatStandsInThem(deals: $flashDeals->getCollection(), products: 9),
         ]);
     }
 
@@ -66,6 +63,8 @@ class FeaturedDealController extends BaseController
         $language = webConfigList(name: 'pnc_language');
         $defaultLanguage = $language[0] ?? getDefaultLanguage();
         $deal = $this->flashDealRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $deal_id], relations: ['seo']);
+        DealsByTheirDays::withWhatStandsInThem(deals: $deal->newCollection([$deal]), products: 9);
+
         return view('admin-views.deal.feature-update', compact('language', 'defaultLanguage', 'deal') + ['promotionMarkets' => $this->markets]);
     }
 
