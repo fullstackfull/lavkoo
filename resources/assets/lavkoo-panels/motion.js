@@ -7,7 +7,7 @@
     const panels = window.lavkooPanels;
     const root = document.documentElement;
     const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
-    const isStill = () => prefersStill.matches;
+    const isStill = () => prefersStill.matches || 'kStill' in root.dataset;
     const isRtl = (element = root) => getComputedStyle(element).direction === 'rtl';
     const clamp = (value, least, most) => Math.min(most, Math.max(least, value));
     const mix = (from, to, share) => from + (to - from) * share;

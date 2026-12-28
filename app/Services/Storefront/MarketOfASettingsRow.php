@@ -126,15 +126,6 @@ final class MarketOfASettingsRow
         return withinTheMarketOf(market: $market, callback: $callback);
     }
 
-    /** A market as it is chosen in a form: its name in the language of the page, and the currency it sells in. */
-    public function nameOf(string $market): string
-    {
-        $resolver = StorefrontResolver::fromConfig();
-        $name = StorefrontChoice::nameOf(country: $market);
-
-        return in_array($market, $resolver->configuredCountries(), true) ? $name . ' (' . $resolver->currencyOf($market) . ')' : $name;
-    }
-
     /** The mark the amounts of a row of this market are typed and printed with. */
     public function currencySymbolOf(string $market): string
     {

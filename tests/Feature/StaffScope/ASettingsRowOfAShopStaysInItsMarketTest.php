@@ -312,19 +312,11 @@ class ASettingsRowOfAShopStaysInItsMarketTest extends TestCase
     public static function pages(): array
     {
         return [
-<<<<<<< HEAD
             'withdrawal methods' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/list', 'class="k-market-mark"'],
             'top-up bonuses' => [AddFundBonusCategories::class, '/admin/customer/wallet/bonus-setup'],
             'delivery restriction' => [DeliveryCountryCode::class, '/admin/business-settings/delivery-zone'],
             'measuring scripts' => [AnalyticScript::class, '/admin/third-party/analytics-index'],
             'offline methods' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/index', 'class="k-market-mark"'],
-=======
-            'withdrawal methods' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/list', 'Kuwait (KWD)'],
-            'top-up bonuses' => [AddFundBonusCategories::class, '/admin/customer/wallet/bonus-setup'],
-            'delivery restriction' => [DeliveryCountryCode::class, '/admin/business-settings/delivery-zone'],
-            'measuring scripts' => [AnalyticScript::class, '/admin/third-party/analytics-index'],
-            'offline methods' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/index', 'Kuwait (KWD)'],
->>>>>>> claude/premium-ui
             'a new offline method' => [OfflinePaymentMethod::class, '/admin/third-party/offline-payment-method/add'],
             'a new withdrawal method' => [WithdrawalMethod::class, '/admin/third-party/withdraw-method/add'],
         ];
