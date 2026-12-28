@@ -114,13 +114,16 @@ class StaffScopeAsksTwoQuestionsTest extends TestCase
         }
     }
 
-    /** And the other half must: a row that is in force is one whose expiry has not passed. */
+    /** And the other half must, for one employee as for a list of them: a row that is in force is one whose expiry has not passed. */
     public function test_the_question_about_being_in_force_reads_the_expiry(): void
     {
-        $body = $this->bodyOf(self::STILL_IN_FORCE);
+        foreach ([self::STILL_IN_FORCE, 'countriesHeldByEach'] as $asking) {
+            $this->assertStringContainsString('$this->onlyWhatIsStillInForce(', $this->bodyOf($asking), $asking . '() must leave out the rows that have ended');
+        }
 
-        $this->assertStringContainsString('EXPIRES_AT', $body, self::STILL_IN_FORCE . '() must judge a row by its expiry column');
-        $this->assertStringContainsString('now()', $body, self::STILL_IN_FORCE . '() must compare that expiry with the time now');
+        $body = $this->bodyOf('onlyWhatIsStillInForce');
+        $this->assertStringContainsString('EXPIRES_AT', $body, 'a row is judged by its expiry column');
+        $this->assertStringContainsString('now()', $body, 'and that expiry is compared with the time now');
     }
 
     /** The behaviour this arrangement exists for is tested, and the guard names where, so neither is deleted as the other's duplicate. */
