@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart, skyline, tip, untip } = window.lavkooPanels;
+    const { onStart, skyline, tip, untip, isStill } = window.lavkooPanels;
     const EVERY = 15000, AT_MOST = 120000;
 
     onStart('[data-pulse-url]', (house) => {
@@ -80,5 +80,24 @@
         if (given.kind === 'tide') return tide(field, given);
         field.removeAttribute('role');
         skyline(field).show({ ...given, back: given.back.length ? given.back : undefined, written: (value) => new Intl.NumberFormat('en').format(value) });
+    });
+
+    // A task under the pointer lights its beads on the clock, and a bead opens its task.
+    onStart('.k-dial', (dial) => {
+        const beadsOf = (number) => dial.querySelectorAll(`[data-k-bead~="${number}"]`);
+        document.querySelectorAll('[data-k-task]').forEach((task) => {
+            const light = (isLit) => beadsOf(task.dataset.kTask).forEach((bead) => bead.classList.toggle('is-lit', isLit));
+            ['pointerenter', 'focusin'].forEach((name) => task.addEventListener(name, () => light(true)));
+            ['pointerleave', 'focusout'].forEach((name) => task.addEventListener(name, () => light(false)));
+        });
+        dial.addEventListener('click', (event) => {
+            const task = document.querySelector(`[data-k-task="${event.target.closest('[data-k-bead]')?.dataset.kBead.split(' ')[0]}"]`);
+            if (!task) return;
+            event.preventDefault();
+            task.closest('details:not([open])')?.setAttribute('open', '');
+            task.querySelector('details').open = true;
+            task.scrollIntoView({ block: 'center', behavior: isStill() ? 'auto' : 'smooth' });
+            task.querySelector('summary').focus({ preventScroll: true });
+        });
     });
 })();
