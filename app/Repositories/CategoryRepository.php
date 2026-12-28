@@ -61,7 +61,9 @@ class CategoryRepository implements CategoryRepositoryInterface
                 });
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                return $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         $filters += ['searchValue' => $searchValue];
@@ -96,7 +98,9 @@ class CategoryRepository implements CategoryRepositoryInterface
                 return $query->whereNull($nullFields);
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                return $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         $filters += ['searchValue' => $searchValue];
