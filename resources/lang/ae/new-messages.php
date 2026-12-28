@@ -3102,7 +3102,7 @@ return [
 	'if_you_enable_this_FAQ_will_be_shown_in_the_user_app_and_website' => 'إذا قمت بتمكين هذه الأسئلة الشائعة، فسيتم عرضها في تطبيق المستخدم وموقع الويب',
 	'if_you_disable_this_FAQ_will_not_be_shown_in_the_user_app_and_website' => 'إذا قمت بتعطيل هذه الأسئلة الشائعة فلن تظهر في تطبيق المستخدم وموقع الويب',
 	'Edit_FAQ' => 'تحرير الأسئلة الشائعة',
-	'want_to_delete_this_faq' => 'تريد حذف هذه الأسئلة الشائعة',
+	'want_to_delete_this_faq' => 'هل تريد حذف هذا السؤال',
 	'are_you_sure_to_delete_the_FAQ' => 'هل أنت متأكد من حذف هذا السؤال الشائع',
 	'once_you_delete_the_FAQ' => 'بمجرد حذف الأسئلة الشائعة',
 	'new_business_page_setup' => 'إعداد صفحة أعمال جديدة',
