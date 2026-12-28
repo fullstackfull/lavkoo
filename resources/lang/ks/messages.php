@@ -1714,7 +1714,7 @@ return [
 	"OTP_has_been_sent_again." => 'أُرسل رمز التحقق مرة أخرى.',
 	"OTP_is_not_matched" => 'الرمز غير صحيح. راجعه واكتبه من جديد.',
 	"OTP_sending_failed" => "فشل إرسال OTP",
-	"OTP_sent_successfully" => "تم إرسال كلمة المرور لمرة واحدة (OTP) بنجاح",
+	"OTP_sent_successfully" => 'أرسلنا إليك رمز التحقق',
 	"OTP_setup" => "إعداد OTP",
 	"OTP_verification" => 'التحقق بالرمز',
 	"Off_Free_Delivery" => "إيقاف التوصيل المجاني",

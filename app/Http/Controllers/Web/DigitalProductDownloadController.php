@@ -6,7 +6,6 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Http\Controllers\Controller;
-use Brian2694\Toastr\Facades\Toastr;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -36,7 +35,7 @@ class DigitalProductDownloadController extends Controller
         $order = $this->orderRepo->getFirstWhere(params: ['id' => $request['order_id']], relations: ['customer', 'orderDetails.product']);
         $orderDetails = $this->orderDetailRepo->getListWhere(
             filters: ['order_id' => $request['order_id']],
-            relations: ['order.customer', 'product'],
+            relations: ['order.customer', 'product', 'productAllStatus' => static fn ($product) => $product->setEagerLoads([])],
             dataLimit: 'all'
         );
 
@@ -64,10 +63,6 @@ class DigitalProductDownloadController extends Controller
                 'isDigitalProductReadyCount' => $isDigitalProductReadyCount,
             ]);
         } else {
-            if ($request->filled('order_id')) {
-                Toastr::warning(translate('invalid_order'));
-            }
-
             return view(VIEW_FILE_NAMES['digital_product_download']);
         }
     }

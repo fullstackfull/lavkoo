@@ -1123,7 +1123,7 @@ return [
 	"OTP_has_been_sent_again." => "আবার ওটিপি পাঠানো হয়েছে।",
 	"OTP_is_not_matched" => "OTP মিলছে না",
 	"OTP_sending_failed" => "OTP পাঠানো ব্যর্থ হয়েছে৷",
-	"OTP_sent_successfully" => "OTP সফলভাবে পাঠানো হয়েছে",
+	"OTP_sent_successfully" => 'আমরা আপনাকে কোড পাঠিয়েছি',
 	"OTP_setup" => "OTP সেটআপ",
 	"OTP_verification" => "OTP যাচাইকরণ",
 	"Off_Free_Delivery" => "অফ ফ্রি ডেলিভারি",

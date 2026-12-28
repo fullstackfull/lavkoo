@@ -6616,7 +6616,7 @@ return [
     "it_looks_like_your_mail_configuration_is_not_set_up_yet." => "It looks like your mail configuration is not set up yet.",
     "Customer_not_found!" => "Customer not found!",
     "The password and con password must match." => "The password and con password must match.",
-    "OTP_sent_successfully" => "OTP sent successfully",
+    "OTP_sent_successfully" => 'We sent you the code',
     "otp_verified" => "Otp verified",
     "password_changed_successfully" => "Password changed successfully",
     "you_can_download_the_example_file_to_understand_how_the_data_must_be_filled." => "You can download the example file to understand how the data must be filled.",

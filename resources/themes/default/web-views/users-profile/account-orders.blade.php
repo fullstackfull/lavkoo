@@ -35,12 +35,14 @@
                             </select>
                         </x-lk.select>
                     @endif
+                    @if($orders->total() > 1)
                     <x-lk.select class="lk-orders__pick">
                         <select name="filter" id="orderFilter" aria-label="{{ translate('sort_by') }}">
-                            <option value="{{ route('account-oder', ['order_by' => 'desc']) }}" {{ $currentOrder === 'desc' ? 'selected' : '' }}>{{ translate('sort_by_latest') }}</option>
-                            <option value="{{ route('account-oder', ['order_by' => 'asc']) }}" {{ $currentOrder === 'asc' ? 'selected' : '' }}>{{ translate('sort_by_oldest') }}</option>
+                            <option value="{{ route('account-oder', array_filter(['order_by' => 'desc', 'storefront' => $pickedMarket])) }}" {{ $currentOrder === 'desc' ? 'selected' : '' }}>{{ translate('sort_by_latest') }}</option>
+                            <option value="{{ route('account-oder', array_filter(['order_by' => 'asc', 'storefront' => $pickedMarket])) }}" {{ $currentOrder === 'asc' ? 'selected' : '' }}>{{ translate('sort_by_oldest') }}</option>
                         </select>
                     </x-lk.select>
+                    @endif
                 </x-lk.page-head>
 
                 @if($orders->count()>0)
