@@ -60,7 +60,7 @@
                         </a>
                         <div class="k-queue__said">
                             <p class="k-queue__many"><b class="k-num" data-k-count="{{ $waiting }}">{{ number_format($waiting) }}</b> {{ translate('people_who_wait') }}</p>
-                            <h3 dir="auto"><a href="{{ $viewUrl }}">{{ $wanted['name'] ?? '' }}</a></h3>
+                            <h3 dir="auto"><a href="{{ $viewUrl }}">{{ $wanted?->nameForItsReader() }}</a></h3>
                             <p>@if ($restockProduct['variant'])<bdi>{{ $restockProduct['variant'] }}</bdi>@endif <span class="k-num">{{ productMoney(product: $wanted, amount: $wanted['unit_price'] ?? 0) }}</span></p>
                             <dl>
                                 <div><dt>{{ translate('first_asked_for') }}</dt><dd>{{ dateForItsReaders(date: $restockProduct->created_at, format: 'd M Y') }}</dd></div>

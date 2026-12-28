@@ -51,7 +51,7 @@ final class OrderAtAGlance
         $bought = json_decode((string) $line->product_details, true) ?: [];
 
         return [
-            'name' => $line->productAllStatus?->name ?? $bought['name'] ?? translate('product_not_found'),
+            'name' => $line->productAllStatus?->nameForItsReader() ?? $bought['name'] ?? translate('product_not_found'),
             'image' => $line->productAllStatus?->thumbnail_full_url,
             'variant' => $line->variant ?: null,
             'quantity' => (int) $line->qty,

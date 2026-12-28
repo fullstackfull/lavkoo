@@ -26,7 +26,7 @@
                         <img src="{{ getStorageImages(path:$detail?->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
                     </a>
                     <div class="k-order__thing">
-                        <a target="_blank" href="{{ $address }}" dir="auto">{{ $productDetails['name'] }}</a>
+                        <a target="_blank" href="{{ $address }}" dir="auto">{{ $detail->productAllStatus?->nameForItsReader() ?? $productDetails['name'] }}</a>
                         <p>
                             @if ($detail->variant)<span dir="auto">{{$detail['variant']}}</span>@endif
                             <span>{{translate('unit_price')}}: <b class="k-num">{{ orderMoney(order: $order, amount: $detail['price']) }}</b></span>

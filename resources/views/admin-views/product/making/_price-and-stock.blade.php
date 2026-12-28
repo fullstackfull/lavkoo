@@ -62,7 +62,7 @@
             <x-k.field class="show-for-physical-product" :label="translate('unit')" for="unit" required>
                 <select class="form-select" name="unit" id="unit">
                     @foreach (units() as $unit)
-                        <option value="{{ $unit }}" @selected(($product->unit ?? old('unit')) == $unit)>{{ $unit }}</option>
+                        <option value="{{ $unit }}" @selected(($product->unit ?? old('unit')) == $unit)>{{ translateIfKnown($unit) }}</option>
                     @endforeach
                 </select>
             </x-k.field>

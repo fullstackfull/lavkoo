@@ -228,7 +228,7 @@
                                     @endforeach
                                 </span>
                                 <span class="k-parcel__what">
-                                    <b dir="auto">{{ $goods->first()?->productAllStatus?->translations->first()?->value ?? $goods->first()?->productAllStatus?->name ?? $nameOnTheLine($goods->first()) }}</b>
+                                    <b dir="auto">{{ $goods->first()?->productAllStatus?->nameForItsReader() ?? $nameOnTheLine($goods->first()) }}</b>
                                     <small>
                                         <span class="k-goods__many k-num" title="{{ translate('quantity') }}">× {{ $goods->sum('qty') }}</span>
                                         @if ($goods->count() > 1)<span>{{ translate('and_others') }}: <span class="k-num">{{ $goods->count() - 1 }}</span></span>@endif
