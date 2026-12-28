@@ -42,8 +42,8 @@
                                data-modal-form="#product-status{{ $product['id'] }}-form"
                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-on.png') }}"
                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-off.png') }}"
-                               data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . str_replace("'",'`',$product['name']) . ' ' . translate('status') }}"
-                               data-off-title="{{ translate('Want_to_Turn_OFF') . ' ' . str_replace("'",'`',$product['name']) . ' ' . translate('status') }}"
+                               data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . str_replace("'",'`',$product['name']) . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+                               data-off-title="{{ translate('Want_to_Turn_OFF') . ' ' . str_replace("'",'`',$product['name']) . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
                                data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                                data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>">
                         <span class="switcher_control"></span>
@@ -56,9 +56,9 @@
                 @if ($product['request_status'] == 0)
                     <button type="button" class="k-btn k-btn--primary update-status" data-id="{{ $product['id'] }}"
                             data-redirect-route="{{ route('admin.products.list', ['vendor', 'request_status' => $product['request_status']]) }}"
-                            data-message="{{ translate('want_to_approve_this_product_request') . '?' }}" data-status="1"><x-k.icon name="check" :size="16" /> {{ translate('approve') }}</button>
+                            data-message="{{ translate('want_to_approve_this_product_request') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}" data-status="1"><x-k.icon name="check" :size="16" /> {{ translate('approve') }}</button>
                 @endif
-                <x-k.button :variant="$product['request_status'] == 0 ? 'secondary' : 'primary'" icon="edit" :href="route('admin.products.update', [$product['id']])">{{ $product['request_status'] == 1 ? translate('Edit') : translate('Edit_&_Approved') }}</x-k.button>
+                <x-k.button :variant="$product['request_status'] == 0 ? 'secondary' : 'primary'" icon="edit" :href="route('admin.products.update', [$product['id']])">{{ $product['request_status'] == 1 ? translate('edit') : translate('Edit_&_Approved') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
 

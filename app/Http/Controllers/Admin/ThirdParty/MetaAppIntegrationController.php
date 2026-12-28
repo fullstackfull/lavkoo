@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin\ThirdParty;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Models\MetaAppIntegration;
+use App\Services\Settings\MaskedCredentials;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -65,6 +67,10 @@ class MetaAppIntegrationController extends Controller
             $events[$event] = isset($selectedEvents[$event]);
         }
 
+        // A token the form showed as a mask is the token that is kept (G-16).
+        $kept = MetaAppIntegration::query()->where('app_type', $validated['app_type'])->where('platform', $validated['platform'])->value('client_token');
+        $token = app(MaskedCredentials::class)->restore(submitted: ['client_token' => $validated['client_token'] ?? null], stored: ['client_token' => $kept]);
+
         MetaAppIntegration::updateOrCreate(
             [
                 'app_type' => $validated['app_type'],
@@ -72,7 +78,7 @@ class MetaAppIntegrationController extends Controller
             ],
             [
                 'meta_app_id' => $validated['meta_app_id'] ?? null,
-                'client_token' => $validated['client_token'] ?? null,
+                'client_token' => $token['client_token'],
 
                 'package_name' => $validated['platform'] === 'android'
                     ? ($validated['package_name'] ?? null)
@@ -87,9 +93,8 @@ class MetaAppIntegrationController extends Controller
             ]
         );
 
-        return back()->with(
-            'success',
-            'Meta App Tracking settings updated successfully.'
-        );
+        ToastMagic::success(translate('updated_successfully'));
+
+        return back();
     }
 }
