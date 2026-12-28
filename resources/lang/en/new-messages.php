@@ -22977,4 +22977,5 @@ return [
 	'reading_variant_stock_index' => 'A quick way to the stock of the kinds',
 	'reading_stored_inventory_history' => 'How the stock was before',
 	'what_paytabs_answered_could_not_be_read' => 'What PayTabs answered could not be read',
+	'your_shop_takes_orders_again_after_the_holiday' => 'Your shop takes orders again after the holiday',
 ];

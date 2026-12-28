@@ -20452,4 +20452,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'reading_variant_stock_index' => 'بحث سريع في مخزون الأنواع',
 	'reading_stored_inventory_history' => 'كيف كان المخزون سابقًا',
 	'what_paytabs_answered_could_not_be_read' => 'تعذرت قراءة ما ردّت به PayTabs',
+	'your_shop_takes_orders_again_after_the_holiday' => 'يستقبل متجرك الطلبات بعد الإجازة',
 ];

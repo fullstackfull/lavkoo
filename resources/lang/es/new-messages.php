@@ -19410,4 +19410,5 @@ return [
 	'reading_stored_inventory_history' => 'Cómo estaba el stock antes',
 	'what_paytabs_answered_could_not_be_read' => 'No se pudo leer lo que respondió PayTabs',
 	'source' => 'Origen',
+	'your_shop_takes_orders_again_after_the_holiday' => 'Tu tienda vuelve a recibir pedidos después de las vacaciones',
 ];

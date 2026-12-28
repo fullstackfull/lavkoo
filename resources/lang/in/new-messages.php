@@ -12093,4 +12093,5 @@ return [
 	'reading_stored_inventory_history' => 'पहले स्टॉक कैसा था',
 	'what_paytabs_answered_could_not_be_read' => 'PayTabs का जवाब नहीं पढ़ा जा सका',
 	'source' => 'स्रोत',
+	'your_shop_takes_orders_again_after_the_holiday' => 'छुट्टी के बाद आपकी दुकान फिर ऑर्डर लेगी',
 ];
