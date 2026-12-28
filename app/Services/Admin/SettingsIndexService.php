@@ -53,8 +53,6 @@ class SettingsIndexService
                     ['admin.business-settings.invoice-settings.index', translate('Invoice_Settings'), translate('what_appears_on_a_customer_invoice'), 'invoice receipt billing'],
                     ['admin.business-settings.abandoned-cart.index', translate('Abandoned_Cart'), translate('reminders_sent_when_a_cart_is_left_behind'), 'abandoned cart reminder recovery'],
                     ['admin.business-settings.priority-setup.index', translate('Priority_Setup'), translate('the_order_products_and_sections_appear_in'), 'priority sorting order sequence'],
-                    ['admin.vat-tax.systemVatTax', translate('Setup_Vat/Tax_Calculation'), translate('how_tax_is_counted_on_goods_delivery_and_service'), 'vat tax rate included'],
-                    ['admin.vat-tax.index', translate('All_VAT/TAX_List'), translate('the_taxes_a_product_can_carry_and_their_rates'), 'vat tax rate list'],
                 ],
             ],
             [
@@ -64,6 +62,8 @@ class SettingsIndexService
                 'items'  => [
                     ['admin.third-party.payment-method.index', translate('Payment_Methods'), translate('the_gateways_customers_can_pay_with'), 'payment gateway stripe paypal cash'],
                     ['admin.system-setup.currency.view', translate('currencies'), translate('currencies_symbols_and_exchange_rates'), 'currency exchange rate symbol money'],
+                    ['admin.vat-tax.index', translate('All_VAT/TAX_List'), translate('the_taxes_a_product_can_carry_and_their_rates'), 'vat tax rate list', 'business_settings'],
+                    ['admin.vat-tax.systemVatTax', translate('Setup_Vat/Tax_Calculation'), translate('how_tax_is_counted_on_goods_delivery_and_service'), 'vat tax rate included', 'business_settings'],
                 ],
             ],
             [
@@ -148,20 +148,18 @@ class SettingsIndexService
         return $this->prepare($groups);
     }
 
-    /** Drop unreachable routes and groups this role cannot see, then resolve URLs. */
+    /** Drop unreachable routes and pages this role cannot see, then resolve URLs. */
     private function prepare(array $groups): array
     {
         $prepared = [];
 
         foreach ($groups as $group) {
-            if (!Helpers::module_permission_check($group['module'])) {
-                continue;
-            }
-
             $items = [];
-            foreach ($group['items'] as [$routeName, $title, $description, $keywords]) {
-                if (!Route::has($routeName)) {
-                    continue;           // uninstalled add-on or a route that no longer exists
+            foreach ($group['items'] as $item) {
+                [$routeName, $title, $description, $keywords] = $item;
+                // A page whose route asks for another permission than its group names that one as its fifth word.
+                if (!Helpers::module_permission_check($item[4] ?? $group['module']) || !Route::has($routeName)) {
+                    continue;           // not this role's page, an uninstalled add-on or a route that no longer exists
                 }
                 $items[] = [
                     'title'       => $title,

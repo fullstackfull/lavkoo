@@ -33,9 +33,28 @@ final class ProductShelf
     /** The number of pieces from which on a product is running low; for a product that is only being made, the limit of the platform. */
     public static function limitOf(?Product $product): int
     {
-        $ofTheShop = $product?->added_by === 'seller' ? (int) $product->seller?->stock_limit : 0;
+        return self::limitOfTheShop(shopsOwn: $product?->added_by === 'seller' ? $product->seller?->stock_limit : null);
+    }
 
-        return $ofTheShop >= 1 ? $ofTheShop : self::limitOfThePlatform();
+    /** The limit a shop has set for itself, or that of the platform where it has set none. */
+    public static function limitOfTheShop(int|string|null $shopsOwn): int
+    {
+        return (int) $shopsOwn >= 1 ? (int) $shopsOwn : self::limitOfThePlatform();
+    }
+
+    /**
+     * How a bottle stands for what is left: its state, and how full it is drawn. A full bottle is five times the limit, and the limit itself stands at
+     * its lowest third, so that "little" looks little whatever the shop calls it.
+     *
+     * @return array{0: 'gone'|'low'|'full', 1: float}
+     */
+    public static function bottleOf(int $left, int $limit): array
+    {
+        return match (true) {
+            $left <= 0 => ['gone', 0.0],
+            $left <= $limit => ['low', round(.08 + .22 * $left / $limit, 2)],
+            default => ['full', min(1.0, round(.3 + .7 * ($left - $limit) / ($limit * 4), 2))],
+        };
     }
 
     public static function narrow(Builder $products, string $state): Builder

@@ -411,8 +411,27 @@
         new ResizeObserver(tell).observe(holder);
     };
 
+    // A form that asks before it is sent: the question stands in the window of the house, and its button says the same as the one that was pressed.
+    const asksFirst = (form) => {
+        let isAgreed = false;
+        form.addEventListener('submit', (event) => {
+            if (isAgreed || (!window.Swal && window.confirm(form.dataset.kAsks))) { isAgreed = false; return; }
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (!window.Swal) return;
+            const pressed = event.submitter || form.querySelector('[type="submit"]');
+            const does = pressed.dataset.kTip || pressed.textContent.trim();
+            window.Swal.fire({ title: pressed.getAttribute('aria-label') || does, text: form.dataset.kAsks, icon: 'warning', showCancelButton: true, reverseButtons: true, confirmButtonText: does, cancelButtonText: WORDS.cancel }).then(({ value }) => {
+                if (!value) return;
+                isAgreed = true;
+                form.requestSubmit(pressed);
+            });
+        }, true);
+    };
+
     Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
 
+    onStart('form[data-k-asks]', asksFirst);
     onStart('[data-k-choose]', choose);
     onStart('[data-k-markets]', chips);
     onStart('[data-k-bench]', mirror);

@@ -1,14 +1,14 @@
-{{-- One question and its answer as customers read them; it is changed where it stands. --}}
+{{-- One question and its answer as customers read them; it is changed where it stands. $place: where it is read, counted in the list and not by the number it is sorted with. $open: it stands open. --}}
 <li @class(['k-qa', 'is-off' => $help['status'] != 1]) id="data-{{$help->id}}">
-    <span class="k-qa__place k-num" data-k-tip="{{ translate('its_place') }}">{{ $help['ranking'] }}</span>
-    <details class="k-qa__whole">
+    <span class="k-qa__place k-num" data-k-tip="{{ translate('its_place') }}">{{ $place }}</span>
+    <details class="k-qa__whole" @if ($open) open @endif>
         <summary>
             <span class="k-qa__asks" dir="auto">{{ $help['question'] }}</span>
             @if($help['status'] != 1)<x-k.badge>{{ ($ofSellers ?? false) ? translate('hidden_from_sellers') : translate('hidden_from_customers') }}</x-k.badge>@endif
             <x-k.icon name="chevron-down" :size="18" />
         </summary>
-        <p class="k-qa__answers" dir="auto">{{ $help['answer'] }}</p>
-        <div class="k-qa__do">
+        <p class="k-qa__answers"><bdi>{{ $help['answer'] }}</bdi></p>
+        <div class="k-qa__tools"><div class="k-qa__do">
             <form action="{{ route('admin.helpTopic.status', ['id'=>$help['id']])}}" method="post" id="help-topic-status{{$help['id']}}-form" class="helpTopic_status_form no-reload-form reload-true">
                 @csrf
                 <label class="switcher" for="help-topic-status{{$help['id']}}">
@@ -31,7 +31,6 @@
                 </label>
                 <label for="help-topic-status{{$help['id']}}">{{ ($ofSellers ?? false) ? translate('sellers_see_it') : translate('customers_see_it') }}</label>
             </form>
-            <x-k.button size="sm" icon="trash" data-bs-toggle="modal" :data-bs-target="'#deleteModal' . $help['id']">{{ translate('Delete') }}</x-k.button>
         </div>
         <details class="k-qa__change" id="offcanvasFaqEdit-{{ $help['id'] }}">
             <summary><x-k.icon name="edit" :size="16" />{{ translate('change_the_question') }}</summary>
@@ -44,5 +43,6 @@
                 </footer>
             </form>
         </details>
+        <x-k.button size="sm" icon="trash" class="k-qa__drop" data-bs-toggle="modal" :data-bs-target="'#deleteModal' . $help['id']">{{ translate('Delete') }}</x-k.button></div>
     </details>
 </li>

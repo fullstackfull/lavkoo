@@ -13,7 +13,7 @@
         "fields": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "The gate in front of the sign in, from a machine to a human, with the post standing at the score that is let through; two ways back in for a customer."
+        "composed": "Eleven visitors stand in a line before the door, from a machine to a human; those below the post stay outside, and the post stands at the score that is let through. Under it the two ways back in for a customer."
     },
     "resources/views/admin-views/settings/index.blade.php": {
         "name": "Settings",
@@ -39,6 +39,6 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "Every rule on the line of what it may be, with the usual value marked on it and one touch back to it."
+        "composed": "Every rule on the line of what it may be, its knob can be drawn along it, the usual value is marked on it and one touch leads back to it."
     }
 }

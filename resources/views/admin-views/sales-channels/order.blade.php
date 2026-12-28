@@ -32,7 +32,7 @@
         <ol class="k-strand k-strand--whole">
             <li class="is-done"><i aria-hidden="true"></i><b>{{ translate('purchased') }}</b><small>{{ $said($mapping->purchased_at) ?? translate('unknown_value') }}</small></li>
             <li @class(['is-asking' => $mapping->review_reason, 'is-done' => ! $mapping->review_reason && $current])><i aria-hidden="true"></i><b>{{ $current ? $labels->routingAction($current->action) : translate('not_decided_yet') }}</b>
-                <small>{{ $mapping->review_reason ? $labels->orderReason($mapping->review_reason) : ($mapping->execution_policy ? $labels->executionPolicy($mapping->execution_policy) : translate('not_handled_yet')) }}</small></li>
+                <small>@if ($mapping->review_reason)@include('admin-views.sales-channels.partials._reason', ['reason' => $mapping->review_reason]) @else{{ $mapping->execution_policy ? $labels->executionPolicy($mapping->execution_policy) : translate('not_handled_yet') }}@endif</small></li>
             <li @class(['is-done' => $isLinked, 'is-asking' => in_array($mapping->shipment_link_state, ['needs_review', 'conflict'], true)])><i aria-hidden="true"></i><b>{{ translate('shipment') }}</b>
                 <small>{{ $mapping->shipment_link_state === null ? translate('not_decided_yet') : $labels->shipmentLinkState($mapping->shipment_link_state) }}</small></li>
             <li @class(['is-done' => $mapping->shipped_at || $isDelivered])><i aria-hidden="true"></i><b>{{ translate('shipped') }}</b>@if ($mapping->shipped_at)<small>{{ $said($mapping->shipped_at) }}</small>@endif</li>
@@ -152,7 +152,7 @@
                     @if ($canUnlink)
                         <details @if ($unlinkBag->any()) open @endif>
                             <summary>{{ translate('unlink_shipment') }}</summary>
-                            <form method="POST" action="{{ route('admin.sales-channels.orders.unlink-shipment', $mapping) }}" onsubmit="return confirm(@js(translate('unlink_shipment_confirm')))">@csrf
+                            <form method="POST" action="{{ route('admin.sales-channels.orders.unlink-shipment', $mapping) }}" data-k-asks="{{ translate('unlink_shipment_confirm') }}">@csrf
                                 <x-k.field :label="translate('reason')" for="unlink-reason" required :error="$unlinkBag->first('reason') ?: null">
                                     <textarea class="form-control" id="unlink-reason" name="reason" rows="2" minlength="5" maxlength="255" required>{{ $unlinkBag->any() ? old('reason') : '' }}</textarea>
                                 </x-k.field>
@@ -211,7 +211,7 @@
                                 <h3>{{ translate('dispatch_blocked_by') }}</h3>
                                 <ul class="k-stops">@foreach ($dispatchBlockers as $blocker)<li>{{ $labels->dispatchReason($blocker) }}</li>@endforeach</ul>
                             @else
-                                <form method="POST" action="{{ route('admin.sales-channels.orders.dispatch', $mapping) }}" onsubmit="return confirm(@js(translate('dispatch_now_confirm')))">@csrf
+                                <form method="POST" action="{{ route('admin.sales-channels.orders.dispatch', $mapping) }}" data-k-asks="{{ translate('dispatch_now_confirm') }}">@csrf
                                     <x-k.button type="submit" variant="primary" icon="truck">{{ translate('dispatch_now') }}</x-k.button>
                                 </form>
                             @endif
@@ -223,12 +223,12 @@
                 <section class="k-orderpart">
                     <h2>{{ translate('order_facts') }}</h2>
                     <x-k.facts lines>
-                        <div><dt>{{ translate('status') }}</dt><dd>{{ translate($mapping->orderStatus()->labelKey()) }}@if ($mapping->external_status) <small dir="ltr">{{ $mapping->external_status }}</small>@endif</dd></div>
+                        <div><dt>{{ translate('status') }}</dt><dd>{{ translate($mapping->orderStatus()->labelKey()) }}@if ($mapping->external_status) <button type="button" class="k-help" data-k-tip="{{ translate('at_the_channel') }}: {{ $mapping->external_status }}" aria-label="{{ translate('at_the_channel') }}: {{ $mapping->external_status }}">?</button>@endif</dd></div>
                         @if ($mapping->external_package_id !== '')<div><dt>{{ translate('package') }}</dt><dd><bdi>{{ $mapping->external_package_id }}</bdi></dd></div>@endif
                         <div><dt>{{ translate('fulfillment_mode') }}</dt><dd>{{ translate($mode->labelKey()) }}@if ($mapping->fulfillment_channel_raw) <small dir="ltr">{{ $mapping->fulfillment_channel_raw }}</small>@endif
                             @if ($mode->value === 'unknown')<small>{{ $labels->orderReason('unknown_fulfillment_mode') }}</small>@endif</dd></div>
                         <div><dt>{{ translate('handling') }}</dt><dd>{{ $mapping->execution_policy ? $labels->executionPolicy($mapping->execution_policy) : translate('not_handled_yet') }}
-                            @if ($mapping->review_reason)<small>{{ $labels->orderReason($mapping->review_reason) }}</small>@endif</dd></div>
+                            @if ($mapping->review_reason)<small>@include('admin-views.sales-channels.partials._reason', ['reason' => $mapping->review_reason])</small>@endif</dd></div>
                         <div><dt>{{ translate('cash_on_delivery') }}</dt><dd>@if ($cod === null)@include('admin-views.sales-channels.partials._missing', ['label' => translate('unknown_value')])@else{{ $cod ? translate('yes') : translate('no') }}@endif</dd></div>
                         @if ($place !== '')<div><dt>{{ translate('destination') }}</dt><dd><bdi>{{ $place }}</bdi></dd></div>@endif
                         @if ($mapping->external_updated_at)<div><dt>{{ translate('last_changed_at_the_channel') }}</dt><dd>{{ $said($mapping->external_updated_at) }}</dd></div>@endif

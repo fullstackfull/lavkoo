@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\SalesChannels;
 
+use App\Http\Controllers\Admin\SalesChannels\ChannelLabels;
 use App\Models\InventoryLocation;
 use App\Models\InventoryPool;
 use App\Models\InventoryReservation;
@@ -328,8 +329,8 @@ class AdminSalesChannelsStockAttentionTest extends AdminSalesChannelsTestCase
 
         $html = $this->get(route('admin.sales-channels.inventory.index', ['location' => $this->torodLocation()->id]))->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<td class="fs-12 k-table__num">20<\/td>\s*<td class="fs-12 k-table__num">2(?:<div.*?<\/div>)*<\/td>\s*<td class="fs-12 k-table__num">0<\/td>\s*<td class="fs-12 k-table__num">16/s', $html, '20, less 2 held, less the pool\'s buffer of 2: 16');
-        $this->assertStringContainsString('trendyol: 2', $html, 'what each channel promised');
+        $this->assertMatchesRegularExpression('/<div class="is-first"><dt>[^<]*<\/dt><dd class="k-num">20<\/dd><\/div>\s*<div class="is-orders"><dt>[^<]*<\/dt><dd class="k-num">2<\/dd>(?:<small>[^<]*<\/small>)*<\/div>\s*<div class="is-store"><dt>[^<]*<\/dt><dd class="k-num">0<\/dd><\/div>\s*<div class="is-net"><dt>[^<]*<\/dt><dd class="k-num">16</s', $html, '20, less 2 held, less the pool\'s buffer of 2: 16');
+        $this->assertStringContainsString(e(app(ChannelLabels::class)->outlet('trendyol')) . ': 2', $html, 'what each channel promised');
         $this->assertStringContainsString(e(translate('pool_buffer')) . ': 2', $html);
         $this->assertStringContainsString(e(translate('listings_sharing_this_stock')) . ' (2)', $html);
         foreach (['BAR-A', 'BAR-B', $first->name] as $shown) {

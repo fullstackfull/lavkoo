@@ -34,7 +34,7 @@ class AWordBesideANumberTakesTheFormItsLanguageAsksForTest extends TestCase
 
     public function test_every_word_has_the_number_of_forms_its_language_asks_for(): void
     {
-        $words = ['second', 'minute', 'hour', 'day', 'week', 'month', 'piece', 'point', 'order', 'product', 'customer', 'time', 'file'];
+        $words = ['second', 'minute', 'hour', 'day', 'week', 'month', 'piece', 'point', 'order', 'product', 'customer', 'time', 'file', 'article'];
         foreach (['sa' => 3, 'ae' => 3, 'ks' => 3, 'en' => 2, 'es' => 2, 'bd' => 1, 'in' => 1] as $language => $forms) {
             session()->put('local', $language);
             foreach ($words as $word) {

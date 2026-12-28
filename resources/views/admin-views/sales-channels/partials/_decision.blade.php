@@ -17,7 +17,7 @@
 @endphp
 <x-k.moment id="decision-{{ $decision->version }}" :name="$labels->routingAction($decision->action) . ($decision->provider ? ': ' . $providerName($decision->provider) : '')"
             :when="$decision->created_at ? dateForItsReaders(date: $decision->created_at, format: 'j F Y, H:i') : null" :state="$decision->is_current ? 'now' : null">
-    <p><b>{{ $labels->orderReason($decision->reason_code) }}</b></p>
+    <p><b>@include('admin-views.sales-channels.partials._reason', ['reason' => $decision->reason_code])</b></p>
     <p class="k-verdict__marks">@if ($decision->is_current)<span>{{ translate('current_decision') }}</span>@endif
         <span>{{ $decision->applied ? translate('applied_to_the_order') : translate('not_applied') }}</span>
         <span>{{ $decision->decided_by === 'admin' ? translate('decided_by_an_administrator') : translate('decided_by_the_system') }}</span>

@@ -10,6 +10,7 @@
 .k-vow__letters { display: block; font-size: 13px; color: var(--p-muted); text-align: center; }
 .k-vow:has(.switcher_input:not(:checked)) { background: repeating-linear-gradient(135deg, transparent 0 11px, var(--p-fill) 11px 12px); .k-vow__sign { opacity: .4; filter: grayscale(1); } .k-vow__words.form-control { color: var(--p-muted); } }
 .k-vows__word { margin-top: 16px; }
+@media (max-width: 640px) { .k-vow { grid-template: auto auto auto / 104px minmax(0, 1fr); align-items: center; gap: 14px 16px; > :is(header, .media-guide) { grid-column: 1 / -1; } } .k-vow__sign { width: 104px; .k-drop.k-drop { width: 104px; } } .k-vow .k-field .k-vow__words.form-control.form-control { text-align: start; font-size: 16px; } .k-vow__letters { text-align: start; } }
 
 // ---- the cards of the old home page
 .k-features__word { margin-bottom: 18px; }

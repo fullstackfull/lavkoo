@@ -15,7 +15,7 @@
     <i class="k-front__awning" aria-hidden="true"></i>
     <div class="k-front__house">
         <div class="k-front__window">
-            @unless ($hasCover)<div class="k-front__shelf" aria-hidden="true"><x-k.scene name="shelf" :height="150" /></div>@endunless
+            @unless ($hasCover)<div class="k-front__shelf" aria-hidden="true"><x-k.scene name="gift" :height="150" /><x-k.scene name="shelf" :height="210" /><x-k.scene name="bottle_full" :height="150" /></div>@endunless
             <img src="{{ $hasCover ? $cover : '' }}" @if (!$hasCover) hidden @endif alt="" width="1600" height="600" @if ($editing) data-k-mirror-picture="shop_banner" @endif>
         </div>
         <div class="k-front__door" aria-hidden="true">

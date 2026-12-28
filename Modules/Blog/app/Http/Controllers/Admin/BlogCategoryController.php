@@ -124,6 +124,7 @@ class BlogCategoryController extends Controller
     {
         $categories = BlogCategory::query()
             ->with('translations')
+            ->withCount('blogs')
             ->when($search, function ($query) use ($search) {
                 $query->where(function($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%")

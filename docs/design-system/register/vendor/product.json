@@ -10,17 +10,12 @@
         "forms": [
             "vendor.products.add"
         ],
-        "fields": 45,
+        "tables": 1,
+        "fields": 52,
         "uploads": 5,
-        "old look": 78,
-        "state": "waits"
-    },
-    "resources/views/vendor-views/product/add/_digital-ready-product-file.blade.php": {
-        "name": "Digital ready product file",
-        "kind": "answer",
-        "uploads": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's own card, arched and on its string, is written on where the customer reads it: picture, name, price and bottle; a sheet beside it asks the rest and ends with the road the product takes after saving"
     },
     "resources/views/vendor-views/product/barcode-pdf.blade.php": {
         "name": "Product: barcode pdf",
@@ -37,9 +32,8 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 1,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/bulk-import.blade.php": {
@@ -52,7 +46,7 @@
         ],
         "fields": 1,
         "uploads": 1,
-        "old look": 6,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/edit.blade.php": {
@@ -67,10 +61,11 @@
             "vendor.products.add"
         ],
         "tables": 1,
-        "fields": 59,
-        "uploads": 7,
-        "old look": 93,
-        "state": "waits"
+        "fields": 52,
+        "uploads": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same card as it hangs in the shop today, with why it came back at its head, and at the foot whether the change shows at once or goes to the platform first"
     },
     "resources/views/vendor-views/product/list.blade.php": {
         "name": "Product: list",
@@ -98,20 +93,11 @@
         "state": "composed",
         "composed": "One product of the shop beside its list: why it came back first, then its stock as a bottle, what it sold and its kinds"
     },
-    "resources/views/vendor-views/product/partials/_sku-combinations.blade.php": {
-        "name": "Sku combinations",
-        "kind": "answer",
-        "tables": 1,
-        "fields": 4,
-        "old look": 0,
-        "state": "waits"
-    },
     "resources/views/vendor-views/product/partials/_update-stock.blade.php": {
         "name": "Partials: update stock",
         "kind": "answer",
-        "tables": 2,
-        "fields": 8,
-        "old look": 3,
+        "fields": 4,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/product-gallery.blade.php": {
@@ -124,12 +110,10 @@
             "without a name"
         ],
         "forms": [
-            "to its own address",
             "vendor.products.product-gallery"
         ],
-        "tables": 6,
-        "fields": 13,
-        "old look": 23,
+        "fields": 12,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/request-restock-list.blade.php": {
@@ -138,17 +122,16 @@
         "address": "/vendor/products/request-restock-list",
         "seen by": "a vendor",
         "windows": [
-            "offcanvasRestockFilter",
-            "update-stock"
+            "$id",
+            "offcanvasRestockFilter"
         ],
         "forms": [
             "to its own address",
             "vendor.products.restock-delete",
             "vendor.products.update-quantity"
         ],
-        "tables": 1,
-        "fields": 3,
-        "old look": 10,
+        "fields": 4,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/stock-limit-list.blade.php": {
@@ -157,23 +140,15 @@
         "address": "/vendor/products/stock-limit-list",
         "seen by": "a vendor",
         "windows": [
-            "update-quantity"
+            "$id"
         ],
         "forms": [
             "vendor.products.delete",
             "vendor.products.status-update",
             "vendor.products.update-quantity"
         ],
-        "tables": 1,
-        "fields": 2,
-        "old look": 6,
-        "state": "waits"
-    },
-    "resources/views/vendor-views/product/update/_digital-ready-product-file.blade.php": {
-        "name": "Digital ready product file",
-        "kind": "answer",
-        "uploads": 1,
-        "old look": 3,
+        "fields": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/view.blade.php": {
@@ -182,23 +157,22 @@
         "address": "/vendor/products/view/32",
         "seen by": "a vendor",
         "windows": [
+            "'review-view-for-' . $review['id']",
             "offcanvasEditImages",
             "offcanvasProductDetails",
-            "review-update-for-{{ $review['id'] }}",
-            "review-view-for-{{ $review['id'] }}",
             "video-view-modal"
         ],
         "forms": [
             "vendor.products.delete",
             "vendor.products.status-update",
             "vendor.products.update-product-images",
+            "vendor.products.update-quantity",
             "vendor.reviews.add-review-reply",
             "vendor.reviews.update-status"
         ],
-        "tables": 3,
-        "fields": 3,
+        "fields": 4,
         "uploads": 1,
-        "old look": 54,
+        "old look": 0,
         "state": "waits"
     }
 }

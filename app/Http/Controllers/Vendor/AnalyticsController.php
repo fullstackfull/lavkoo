@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\BaseController;
+use App\Models\Product;
 use App\Services\Analytics\Reporting\AnalyticsReporting;
 use App\Services\Analytics\Reporting\Window;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
  * A vendor's own analytics, and nothing else's.
@@ -29,25 +31,20 @@ class AnalyticsController extends BaseController
     }
 
     /**
-     * @param  array<int, object>  $products
-     * @return array<int|string, string>
+     * The shop's own products behind the numbers of the report, by their id. One that is no longer there is missing, and the page says its number.
+     *
+     * @param array<int, object> $rows
+     * @return Collection<int, Product>
      */
-    private function productNames(array $products): array
+    private function goodsOf(array $rows, int $vendorId): Collection
     {
-        $ids = array_filter(array_map(static fn (object $row) => (int) $row->entity_id, $products));
-
-        if ($ids === []) {
-            return [];
+        if ($rows === []) {
+            return collect();
         }
 
-        try {
-            return \Illuminate\Support\Facades\DB::table('products')
-                ->whereIn('id', $ids)
-                ->pluck('name', 'id')
-                ->all();
-        } catch (\Throwable) {
-            return [];
-        }
+        return Product::query()->whereIn('id', array_map(static fn (object $row): int => (int) $row->entity_id, $rows))
+            ->where(['added_by' => 'seller', 'user_id' => $vendorId])
+            ->get()->keyBy('id');
     }
 
     public function index(?Request $request = null, ?string $type = null): View|JsonResponse|RedirectResponse
@@ -60,7 +57,7 @@ class AnalyticsController extends BaseController
             return redirect()->route('vendor.auth.login');
         }
 
-        $window = Window::make($request->query('range'));
+        $window = Window::askedBy(request: $request);
 
         return view('vendor-views.analytics.index', [
             'window' => $window,
@@ -69,7 +66,7 @@ class AnalyticsController extends BaseController
             'health' => $this->reporting->collectionHealth(),
             // Resolved here rather than in the service so the report stays id-based and cacheable,
             // and so a product renamed today shows its current name against last month's views.
-            'names' => $this->productNames($report['products'] ?? []),
+            'goods' => $this->goodsOf(rows: $report['products'] ?? [], vendorId: (int) $vendorId),
         ]);
     }
 }

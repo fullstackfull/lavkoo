@@ -6,15 +6,6 @@
         "state": "apart",
         "why": "The file holds nothing at all and no controller, route or page names it, so there is no page here to compose"
     },
-    "resources/views/admin-views/delivery-man/earning-statement/_order-status-history.blade.php": {
-        "name": "Earning statement: order status history",
-        "kind": "window",
-        "address": "/admin/delivery-man/ajax-order-status-history/100161",
-        "seen by": "the head office",
-        "old look": 0,
-        "state": "composed",
-        "composed": "The steps of one order under each other with the time and the reason of each, in the window of the road"
-    },
     "resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php": {
         "name": "Order History Log",
         "kind": "page",

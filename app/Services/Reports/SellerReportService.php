@@ -587,6 +587,12 @@ class SellerReportService
             ->whereNotIn('order_status', array_merge([self::DELIVERED], self::CANCELED_STATUSES));
     }
 
+    /** The delivered orders of a period, for a drawing that adds them up itself. */
+    public function settledOrdersOf(int|string $sellerId, ReportWindow $window): Builder
+    {
+        return $this->settledOrders($sellerId, $window);
+    }
+
     private function settledOrders(int|string $sellerId, ReportWindow $window, ?string $currency = null): Builder
     {
         return $this->scopedOrders($sellerId, $window, $currency)->where('order_status', self::DELIVERED);

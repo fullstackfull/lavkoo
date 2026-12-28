@@ -2,6 +2,7 @@
 
 namespace App\Services\Analytics\Reporting;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
@@ -54,6 +55,17 @@ final class Window
             previousFrom: $from->copy()->subDays($days),
             previousTo: $from->copy()->subDay(),
         );
+    }
+
+    /** The window an address asks for: two days of one's own, else one of the ranges. What nobody can spell is the default window. */
+    public static function askedBy(Request $request): self
+    {
+        ['from' => $from, 'to' => $to, 'range' => $range] = array_map(
+            static fn (mixed $value): ?string => is_string($value) && $value !== '' ? $value : null,
+            ['from' => $request->query('from'), 'to' => $request->query('to'), 'range' => $request->query('range')],
+        );
+
+        return $from !== null && $to !== null ? self::between($from, $to) : self::make($range);
     }
 
     /** A custom range an operator typed, clamped so a report cannot be asked for a decade. */

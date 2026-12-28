@@ -173,7 +173,7 @@ class AdminOperationalCostsProductCostsTest extends AdminPagesTestCase
         $html = $this->get(route('admin.operational-costs.product-costs.index'))->assertOk()->getContent();
         $this->assertStringContainsString('2.00 USD', $html);
         $this->assertStringContainsString('7.50 SAR', $html);
-        $this->assertStringContainsString(e(translate('rate')) . ': 3.75', $html);
+        $this->assertStringContainsString(e(translate('rate')) . ': <span class="k-num">3.75</span>', $html);
     }
 
     public function test_a_layer_takes_its_books_from_the_location_it_arrived_at(): void

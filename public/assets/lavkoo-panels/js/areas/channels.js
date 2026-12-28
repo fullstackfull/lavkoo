@@ -63,6 +63,41 @@
         });
     });
 
+    // Our brand or category is found by its name; its number can always be typed, and then the name follows.
+    onStart('[data-k-ourname]', (seeker) => {
+        const names = JSON.parse(seeker.dataset.kOurname);
+        const search = seeker.querySelector('input');
+        const found = seeker.querySelector('.k-seeker__found');
+        const number = seeker.closest('form').elements.local_id;
+        const kind = seeker.closest('form').elements.kind;
+        const ofThisKind = () => names[kind.value] ?? [];
+        const sayItsName = () => {
+            search.value = ofThisKind().find(([id]) => String(id) === number.value.trim())?.[1] ?? '';
+            found.replaceChildren();
+        };
+        const choiceOf = ([id, name]) => {
+            const choice = document.createElement('button');
+            choice.type = 'button';
+            choice.textContent = name;
+            choice.addEventListener('click', () => {
+                number.value = id;
+                sayItsName();
+                number.focus();
+            });
+            return choice;
+        };
+
+        seeker.hidden = false;
+        sayItsName();
+        number.addEventListener('input', sayItsName);
+        window.lavkooPanels.whenChanged(kind, sayItsName);
+        search.addEventListener('input', () => {
+            const asked = search.value.trim().toLocaleLowerCase();
+            const fitting = asked === '' ? [] : ofThisKind().filter(([, name]) => name.toLocaleLowerCase().includes(asked)).slice(0, 8);
+            found.replaceChildren(...(asked !== '' && fitting.length === 0 ? [seeker.dataset.kNone] : fitting.map(choiceOf)));
+        });
+    });
+
     // The button at the head of the page opens the empty rule it leads to.
     onStart('[data-k-newrule]', (section) => {
         document.querySelector(`a[href="#${section.id}"]`)?.addEventListener('click', () => { section.querySelector('details').open = true; });

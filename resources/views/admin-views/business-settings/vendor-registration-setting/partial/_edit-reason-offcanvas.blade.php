@@ -4,7 +4,7 @@
     <div>
         <h3 dir="auto">{{ $vendorRegistrationReason['title'] }}</h3>
         <p dir="auto">{{ $vendorRegistrationReason['description'] ?? '' }}</p>
-        <div class="k-qa__do">
+        <div class="k-qa__tools"><div class="k-qa__do">
             <form action="{{route('admin.pages-and-media.vendor-registration-reason.update-status')}}"
                   id="update-reason-status{{$vendorRegistrationReason['id']}}-form"
                   class="no-reload-form reload-true" method="post" enctype="multipart/form-data">
@@ -30,7 +30,6 @@
                 </label>
                 <label for="with-us-reason-status-{{ $vendorRegistrationReason->id }}">{{ translate('sellers_see_it') }}</label>
             </form>
-            <x-k.button size="sm" icon="trash" data-bs-toggle="modal" :data-bs-target="'#deleteModal' . $vendorRegistrationReason['id']">{{ translate('Delete') }}</x-k.button>
         </div>
         <details class="k-qa__change" id="offcanvasReasonEdit-{{$vendorRegistrationReason['id']}}">
             <summary><x-k.icon name="edit" :size="16" />{{ translate('edit_reason') }}</summary>
@@ -43,10 +42,11 @@
                 </footer>
             </form>
         </details>
+        <x-k.button size="sm" icon="trash" class="k-qa__drop" data-bs-toggle="modal" :data-bs-target="'#deleteModal' . $vendorRegistrationReason['id']">{{ translate('Delete') }}</x-k.button></div>
     </div>
 </li>
 @push('dialogs-of-the-reasons')
-    <x-k.dialog :id="'deleteModal' . $vendorRegistrationReason['id']" :title="translate('want_to_delete_this_reason') . '؟'" size="narrow" :lead="translate('it_is_gone_for_good_to_keep_it_turn_it_off_instead')">
+    <x-k.dialog :id="'deleteModal' . $vendorRegistrationReason['id']" :title="translate('want_to_delete_this_reason') . (Session::get('direction') === 'rtl' ? '؟' : '?')" size="narrow" :lead="translate('it_is_gone_for_good_to_keep_it_turn_it_off_instead')">
         <form action="{{ route('admin.pages-and-media.vendor-registration-reason.delete') }}" method="post">
             <input type="hidden" name="id" value="{{ $vendorRegistrationReason['id'] }}">
             @csrf

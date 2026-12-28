@@ -14,7 +14,7 @@
         ],
         "tables": 2,
         "fields": 14,
-        "old look": 17,
+        "old look": 16,
         "state": "waits"
     },
     "resources/views/vendor-views/coupon/partials/_filter-offcanvas.blade.php": {

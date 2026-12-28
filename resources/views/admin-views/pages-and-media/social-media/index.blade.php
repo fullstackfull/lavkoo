@@ -61,7 +61,7 @@
     </div>
 
     @foreach($socialMediaLinks as $key=> $socialMediaLink)
-        <x-k.dialog :id="'deleteModal' . $socialMediaLink['id']" :title="translate('delete_this_link') . '؟'" size="narrow" :lead="translate('its_mark_leaves_the_foot_of_the_shop_and_the_link_is_gone_for_good')">
+        <x-k.dialog :id="'deleteModal' . $socialMediaLink['id']" :title="translate('delete_this_link') . (Session::get('direction') === 'rtl' ? '؟' : '?')" size="narrow" :lead="translate('its_mark_leaves_the_foot_of_the_shop_and_the_link_is_gone_for_good')">
             <form action="{{ route('admin.pages-and-media.social-media-delete') }}" method="post">
                 <input type="hidden" name="id" value="{{ $socialMediaLink['id'] }}">
                 @csrf

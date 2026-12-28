@@ -39,12 +39,6 @@ return [
             ],
         ],
         'written by the class or the closure that fills it' => [
-            'resources/themes/default/web-views/products/_product-details-sticky.blade.php' => [
-                '$initialProductConfig[\'price\']',
-            ],
-            'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
-                '$__price',
-            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
@@ -81,6 +75,9 @@ return [
             ],
         ],
         'a percentage' => [
+            'Modules/TaxModule/resources/views/6valley/vendor/partials/_taxed-orders.blade.php' => [
+                '$orderTransaction[\'order_amount\'] > 0 ? round(min(1, max(0, $tax / $orderTransaction[\'order_amount\'])) * 100, 1) : 0',
+            ],
             'resources/themes/default/web-views/users-profile/user-wallet.blade.php' => [
                 '$bonus->bonus_amount',
             ],
@@ -98,6 +95,9 @@ return [
             ],
             'resources/views/vendor-views/promotion/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
+            ],
+            'resources/views/vendor-views/transaction/partials/_settled.blade.php' => [
+                '$transaction[\'order_amount\'] > 0 ? round(min(1, max(0, $transaction[\'vendor_net_income\'] / $transaction[\'order_amount\'])) * 100, 1) : 0',
             ],
         ],
         'units of stock' => [
@@ -125,6 +125,9 @@ return [
         ],
         'written by setCurrencySymbol() in App\\Services\\Catalog\\PriceAsItIsMet, for the figures that are not saved yet' => [
             'resources/views/admin-views/product/making/_stage.blade.php' => [
+                '$met[\'price\']',
+            ],
+            'resources/views/vendor-views/product/making/_card.blade.php' => [
                 '$met[\'price\']',
             ],
         ],
@@ -382,11 +385,11 @@ return [
             'resources/views/theme-sections/types/vendor_showcase.blade.php' => [
                 'number_format($shop->average_rating, 1)',
             ],
-            'resources/views/vendor-views/delivery-man/list.blade.php' => [
-                'number_format($deliveryMan->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/vendor-views/delivery-man/partials/_lane.blade.php' => [
+                'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRatting, 2, \'.\', \' \')',
+                'number_format((float) $averageRatting, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
                 'number_format($card[\'avg_rating\'], 2)',
@@ -394,10 +397,7 @@ return [
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
             ],
-            'resources/views/vendor-views/product/view.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
-            ],
-            'resources/views/vendor-views/report/all-product.blade.php' => [
+            'resources/views/vendor-views/report/partials/_race.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
         ],

@@ -405,7 +405,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A small sheet with the ways to send as rows to choose, each with its days and its price, and one button that leads on"
     },
     "resources/themes/default/layouts/front-end/partials/modal/_social-media-user-modal.blade.php": {
         "name": "Social media user modal",

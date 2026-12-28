@@ -189,7 +189,7 @@
             </li>
         </ol>
         @unless ($row['withdrawn'])
-            <form method="POST" action="{{ route('admin.sales-channels.listings.withdraw', $draft) }}" class="k-door__away" onsubmit="return confirm(@js(translate('withdraw_this_draft_confirm')))">@csrf
+            <form method="POST" action="{{ route('admin.sales-channels.listings.withdraw', $draft) }}" class="k-door__away" data-k-asks="{{ translate('withdraw_this_draft_confirm') }}">@csrf
                 <button type="submit">{{ translate('withdraw_the_draft') }}</button>
             </form>
         @endunless

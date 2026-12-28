@@ -12,6 +12,8 @@ use App\Exports\DeliveryManListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\DeliveryManRequest;
 use App\Http\Requests\Vendor\DeliveryManUpdateRequest;
+use App\Services\Delivery\RidersOfAShop;
+use App\Services\Delivery\RidersOnTheRoad;
 use App\Services\DeliveryManService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -30,12 +32,14 @@ class DeliveryManController extends BaseController
      * @param ReviewRepositoryInterface $reviewRepo
      * @param DeliveryManService $deliveryManService
      * @param VendorRepositoryInterface $vendorRepo
+     * @param RidersOfAShop $riders
      */
     public function __construct(
         private readonly DeliveryManRepositoryInterface $deliveryManRepo,
         private readonly ReviewRepositoryInterface      $reviewRepo,
         private readonly DeliveryManService             $deliveryManService,
         private readonly VendorRepositoryInterface      $vendorRepo,
+        private readonly RidersOfAShop                  $riders,
     )
     {
     }
@@ -87,18 +91,31 @@ class DeliveryManController extends BaseController
     public function getListView(Request $request): RedirectResponse|View
     {
         $searchValue = $request['search'];
-        $relations = ['rating'];
-        if ($request['sort_by'] == 'rating') {
-            $relations = ['deliveredOrders', 'rating', 'review'];
-        }
+        $vendorId = (int) auth('seller')->id();
         $deliveryMen = $this->deliveryManRepo->getListWhere(
             searchValue: $searchValue,
-            filters: ['seller_id' => auth('seller')->id(), 'sort_by' => $request['sort_by'] ?? 'latest'],
-            relations: $relations,
+            filters: $this->askedOfTheRiders(request: $request),
+            relations: ['rating', 'wallet'],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
-        return view('vendor-views.delivery-man.list', compact('deliveryMen', 'searchValue'));
+        return view('vendor-views.delivery-man.list', [
+            'deliveryMen' => $deliveryMen,
+            'searchValue' => $searchValue,
+            'glance' => $this->riders->atAGlance(sellerId: $vendorId),
+            'each' => $this->riders->each(riders: $deliveryMen->getCollection(), sellerId: $vendorId),
+        ]);
+    }
+
+    /** @return array<string, mixed> what the page and its export narrow the riders of this shop to */
+    private function askedOfTheRiders(Request $request): array
+    {
+        return [
+            'seller_id' => auth('seller')->id(),
+            'sort_by' => $request['sort_by'] ?? 'latest',
+            'stands' => requestString('stands') === RidersOnTheRoad::ROAD ? RidersOnTheRoad::ROAD : null,
+            'holds' => requestString('holds') === '1',
+        ];
     }
 
     /**
@@ -196,27 +213,29 @@ class DeliveryManController extends BaseController
             ToastMagic::warning(translate('invalid_review') . '!');
             return redirect()->route('vendor.delivery-man.list');
         }
-        $searchValue = $request['search'];
+        $searchValue = requestString('search') ?: null;
         $filters = [
             'delivery_man_id' => $id,
-            'from' => $request['from_date'],
-            'to' => $request['to_date'],
-            'rating' => $request['rating'],
+            'from' => requestString('from_date'),
+            'to' => requestString('to_date'),
+            'rating' => requestString('rating') ?: null,
         ];
 
-        $reviews = $this->reviewRepo->getListWhere(
+        $everyReview = $this->reviewRepo->getListWhere(
+            orderBy: ['updated_at' => 'desc'],
             searchValue: $searchValue,
             filters: $filters,
-            relations: ['order'],
-            dataLimit: PagedList::sizeOrTheShopsDefault());
+            relations: ['customer'],
+            dataLimit: 'all');
 
-        $total = $reviews->total();
-        $averageRatting = $reviews->avg('rating');
-        $one = $reviews->where('rating', 1)->count();
-        $two = $reviews->where('rating', 2)->count();
-        $three = $reviews->where('rating', 3)->count();
-        $four = $reviews->where('rating', 4)->count();
-        $five = $reviews->where('rating', 5)->count();
+        $total = $everyReview->count();
+        $averageRatting = $everyReview->avg('rating');
+        $one = $everyReview->where('rating', 1)->count();
+        $two = $everyReview->where('rating', 2)->count();
+        $three = $everyReview->where('rating', 3)->count();
+        $four = $everyReview->where('rating', 4)->count();
+        $five = $everyReview->where('rating', 5)->count();
+        $reviews = $everyReview->paginate(PagedList::sizeOrTheShopsDefault());
         return view('vendor-views.delivery-man.rating', compact(
             'deliveryMan',
             'searchValue',
@@ -237,17 +256,11 @@ class DeliveryManController extends BaseController
     {
         $vendorId = auth('seller')->id();
         $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $vendorId]);
-        $searchValue = $request['search'];
-        $relations = [];
-        if ($request['sort_by'] == 'rating') {
-            $relations = ['deliveredOrders', 'rating', 'review'];
-        }
         $deliveryMens = $this->deliveryManRepo->getListWhere(
-            orderBy: ['id' => 'desc'],
-            searchValue: $searchValue,
-            filters: ['seller_id' => $vendorId, 'sort_by' => $request['sort_by'] ?? 'latest'],
-            relations: $relations,
-            dataLimit: PagedList::sizeOrTheShopsDefault()
+            searchValue: $request['search'],
+            filters: $this->askedOfTheRiders(request: $request),
+            relations: ['rating'],
+            dataLimit: 'all',
         );
         $active = $deliveryMens->where('is_active', 1)->count();
         $inactive = $deliveryMens->where('is_active', 0)->count();

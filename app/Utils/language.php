@@ -610,6 +610,7 @@ if (!function_exists('formsOfACountedWord')) {
             'customer' => translate('counted_customers'),
             'time' => translate('counted_times'),
             'file' => translate('counted_files'),
+            'article' => translate('counted_articles'),
         }));
     }
 }

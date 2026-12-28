@@ -1,0 +1,2 @@
+{{-- Why an order stands where it stands, in words. A reason this version has no words for is said to be one, and its raw name waits behind the question mark. Expects $labels and $reason. --}}
+{{ $labels->orderReasonInWords($reason) }}@unless ($labels->hasWordsForTheOrderReason($reason)) <button type="button" class="k-help" data-k-tip="{{ $reason }}" aria-label="{{ translate('name_of_the_reason') }}: {{ $reason }}">?</button>@endunless
