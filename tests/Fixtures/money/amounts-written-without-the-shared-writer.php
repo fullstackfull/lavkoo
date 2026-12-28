@@ -320,6 +320,8 @@ return [
             ],
             'resources/views/admin-views/marketplace/sla.blade.php' => [
                 'number_format(((float) $v) * 100, 1)',
+            ],
+            'resources/views/admin-views/marketplace/partials/supply/_crossed.blade.php' => [
                 'number_format((float) $b->actual_value, 2)',
                 'number_format((float) $b->threshold, 1)',
             ],

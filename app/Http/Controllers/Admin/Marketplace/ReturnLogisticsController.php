@@ -6,7 +6,10 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\ReturnShipment;
 use App\Services\Fulfillment\Support\SafeToast;
+use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Marketplace\ShopsByName;
+use App\Services\Marketplace\TheWayBack;
 use App\Services\Marketplace\WhatAReturnWithNoLineRestocks;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -43,6 +46,9 @@ class ReturnLogisticsController extends BaseController
         }
 
         return view('admin-views.marketplace.returns', [
+            'standing' => TheWayBack::standing(),
+            'goods' => GoodsByNumber::of(productIds: $returns->pluck('product_id')->filter()),
+            'shops' => ShopsByName::of($returns->pluck('seller_id')->filter()->unique()->values()->all()),
             'returns' => $returns,
             'paginator' => $paginator,
             'status' => $request?->input('status'),
