@@ -4,38 +4,40 @@
 --}}
 @php($fulfillmentView = app(\App\Services\Fulfillment\CustomerFulfillmentPresenter::class)->forOrder((int) $orderId))
 @if ($fulfillmentView)
-    <div class="border rounded-10 p--20 mb-3" data-order-shipments>
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-            <h6 class="mb-0 fw-semibold">{{ translate('your_shipments') }}</h6>
-            <span class="badge badge-soft-primary">{{ $fulfillmentView['status_label'] }}</span>
+    <section class="lk-pane lk-parcels" data-order-shipments>
+        <div class="lk-pane__head">
+            <h2 class="lk-pane__title">{{ translate('your_shipments') }}</h2>
+            <span>{{ $fulfillmentView['status_label'] }}</span>
         </div>
-
         @if ($fulfillmentView['notice'])
-            <p class="fs-13 text-muted mb-3">{{ $fulfillmentView['notice'] }}</p>
+            <p class="lk-parcels__notice">{{ $fulfillmentView['notice'] }}</p>
         @endif
-
-        @foreach ($fulfillmentView['shipments'] as $shipment)
-            <div class="light-box rounded-8 p-3 mb-2">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <strong>{{ translate('shipment') }} {{ $shipment['shipment_number'] }}</strong>
-                    <span class="badge badge-soft-info">{{ $shipment['status_label'] }}</span>
-                </div>
-                <ul class="mb-2 mt-2 ps-3 fs-13">
-                    @foreach ($shipment['items'] as $item)
-                        <li>{{ $item['name'] }} <span class="text-muted">× {{ $item['quantity'] }}</span></li>
-                    @endforeach
-                </ul>
-                @if ($shipment['tracking_number'])
-                    <div class="fs-13">
-                        {{ translate('tracking_number') }}:
-                        @if ($shipment['tracking_url'])
-                            <a href="{{ $shipment['tracking_url'] }}" target="_blank" rel="noopener noreferrer" class="text-primary">{{ $shipment['tracking_number'] }}</a>
-                        @else
-                            <span class="fw-semibold">{{ $shipment['tracking_number'] }}</span>
+        <ol>
+            @foreach ($fulfillmentView['shipments'] as $shipment)
+                <li class="lk-parcel">
+                    <x-lk.scene :name="$shipment['status'] === 'delivered' ? 'parcel_open' : 'parcel'" :height="78" />
+                    <div>
+                        <h3>{{ translate('shipment') }} <bdi>{{ $shipment['shipment_number'] }}</bdi></h3>
+                        <p @class(['lk-state', 'is-good' => $shipment['status'] === 'delivered', 'is-back' => in_array($shipment['status'], ['returned', 'delayed']), 'is-waiting' => in_array($shipment['status'], ['on_the_way', 'preparing', 'confirmed'])])>
+                            <x-lk.icon :name="match ($shipment['status']) { 'delivered' => 'check-circle', 'returned' => 'undo', 'delayed' => 'clock', 'on_the_way' => 'truck', default => 'gift' }" />{{ $shipment['status_label'] }}
+                        </p>
+                        <ul>
+                            @foreach ($shipment['items'] as $item)
+                                <li><span dir="auto">{{ $item['name'] }}</span> <bdi>× {{ $item['quantity'] }}</bdi></li>
+                            @endforeach
+                        </ul>
+                        @if ($shipment['tracking_number'])
+                            <p class="lk-parcel__number">{{ translate('tracking_number') }}
+                                @if ($shipment['tracking_url'])
+                                    <a href="{{ $shipment['tracking_url'] }}" target="_blank" rel="noopener noreferrer"><bdi>{{ $shipment['tracking_number'] }}</bdi><x-lk.icon name="external" size="16" /></a>
+                                @else
+                                    <bdi>{{ $shipment['tracking_number'] }}</bdi>
+                                @endif
+                            </p>
                         @endif
                     </div>
-                @endif
-            </div>
-        @endforeach
-    </div>
+                </li>
+            @endforeach
+        </ol>
+    </section>
 @endif

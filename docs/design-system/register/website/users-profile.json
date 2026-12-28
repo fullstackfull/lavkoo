@@ -45,10 +45,9 @@
             "review.store",
             "submit-deliveryman-review"
         ],
-        "tables": 1,
-        "fields": 12,
+        "fields": 11,
         "uploads": 2,
-        "old look": 35,
+        "old look": 7,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-details/reviews.blade.php": {
@@ -66,10 +65,9 @@
             "refund-store",
             "review.store"
         ],
-        "tables": 1,
         "fields": 7,
         "uploads": 2,
-        "old look": 27,
+        "old look": 7,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php": {
@@ -89,10 +87,9 @@
             "refund-store",
             "review.store"
         ],
-        "tables": 1,
         "fields": 8,
         "uploads": 2,
-        "old look": 30,
+        "old look": 7,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-details/track-order.blade.php": {
@@ -110,10 +107,9 @@
             "refund-store",
             "review.store"
         ],
-        "tables": 1,
         "fields": 7,
         "uploads": 2,
-        "old look": 28,
+        "old look": 7,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-order-details.blade.php": {
@@ -135,10 +131,9 @@
             "refund-store",
             "review.store"
         ],
-        "tables": 3,
         "fields": 11,
         "uploads": 2,
-        "old look": 53,
+        "old look": 16,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-orders.blade.php": {
@@ -154,7 +149,7 @@
             "customer.customer-order-edit-pay-amount"
         ],
         "fields": 6,
-        "old look": 25,
+        "old look": 16,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-restock-requests.blade.php": {
@@ -226,10 +221,10 @@
         "old look": 9,
         "state": "waits"
     },
-    "resources/themes/default/web-views/users-profile/refund-details.blade.php": {
-        "name": "Refund details",
-        "kind": "answer",
-        "old look": 4,
+    "resources/themes/default/web-views/users-profile/refund-details-page.blade.php": {
+        "name": "Refund details page",
+        "kind": "page",
+        "old look": 7,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/refund-request.blade.php": {
@@ -241,6 +236,7 @@
             "refund-store"
         ],
         "fields": 1,
+        "uploads": 1,
         "old look": 7,
         "state": "waits"
     },
@@ -250,8 +246,8 @@
         "forms": [
             "submit-deliveryman-review"
         ],
-        "fields": 3,
-        "old look": 8,
+        "fields": 4,
+        "old look": 7,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/submit-review.blade.php": {
@@ -260,8 +256,9 @@
         "forms": [
             "review.store"
         ],
-        "fields": 4,
-        "old look": 8,
+        "fields": 6,
+        "uploads": 1,
+        "old look": 7,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/ticket-view.blade.php": {
