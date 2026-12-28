@@ -27,13 +27,13 @@
             </x-k.line>
             <x-k.line kind="switch" for="meta_max_snippet" :label="translate('max_Snippet')" :hint="translate('determine_the_maximum_length_of_a_snippet_or_preview_text_of_the_webpage.')">
                 <div class="k-engines__most">
-                    <input type="number" placeholder="-1" class="form-control" name="meta_max_snippet_value" value="{{ $seo?->max_snippet_value ?? '-1' }}" aria-label="{{ translate('max_Snippet') }}">
+                    <input type="number" placeholder="-1" class="form-control" dir="ltr" name="meta_max_snippet_value" value="{{ $seo?->max_snippet_value ?? '-1' }}" aria-label="{{ translate('max_Snippet') }}">
                     <label class="switcher"><input type="checkbox" id="meta_max_snippet" name="meta_max_snippet" value="1" class="switcher_input" @checked($seo?->max_snippet)><span class="switcher_control"></span></label>
                 </div>
             </x-k.line>
             <x-k.line kind="switch" for="meta_max_video_preview" :label="translate('max_Video_Preview')" :hint="translate('determine_the_maximum_duration_of_a_video_preview_that_search_engines_will_display')">
                 <div class="k-engines__most">
-                    <input type="number" placeholder="-1" class="form-control" name="meta_max_video_preview_value" value="{{ $seo?->max_video_preview_value ?? '-1' }}" aria-label="{{ translate('max_Video_Preview') }}">
+                    <input type="number" placeholder="-1" class="form-control" dir="ltr" name="meta_max_video_preview_value" value="{{ $seo?->max_video_preview_value ?? '-1' }}" aria-label="{{ translate('max_Video_Preview') }}">
                     <label class="switcher"><input type="checkbox" id="meta_max_video_preview" name="meta_max_video_preview" value="1" class="switcher_input" @checked($seo?->max_video_preview)><span class="switcher_control"></span></label>
                 </div>
             </x-k.line>

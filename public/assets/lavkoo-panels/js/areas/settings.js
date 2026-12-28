@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart, isRtl, valueOf, whenChanged } = window.lavkooPanels;
+    const { onStart, isRtl, isStill, valueOf, whenChanged } = window.lavkooPanels;
 
     onStart('[data-k-shopfront]', (front) => {
         const bench = front.closest('[data-k-bench]');
@@ -73,4 +73,71 @@
         page.querySelector('[data-k-read="well"]').hidden = !reads;
         page.querySelector('[data-k-read="hard"]').hidden = reads;
     }));
+
+    // ---- what waits for a switch can be filled in as soon as it is turned on, without saving in between
+    onStart('[data-k-wakes]', (part) => whenChanged(part.closest('[data-k-bench]'), () => {
+        if (valueOf(part.dataset.kWakes, part)) part.querySelectorAll(':disabled').forEach((field) => { field.disabled = false; });
+    }));
+
+    // ---- who stands first: the shelf goes into the row that is open, and its five things take the places the rule gives them
+    onStart('[data-k-firsts]', (page) => {
+        const shelf = page.querySelector('[data-k-example]');
+        const list = shelf.querySelector('ol');
+        const things = [...list.children];
+        const factsOf = new Map(things.map((thing) => [thing, JSON.parse(thing.dataset.facts)]));
+        const FACT = { first_created: 'latest_created', order: 'most_order', a_to_z: 'place', z_to_a: 'place', default: 'priority' };
+        const RISES = ['latest_created', 'a_to_z', 'priority', 'default', 'keyword'];
+        const arrange = () => {
+            const row = page.querySelector('.k-firsts[open]');
+            if (!row) return;
+            row.querySelector('[data-k-shelf-place]').append(shelf);
+            shelf.hidden = false;
+            const said = (name) => valueOf(`${row.dataset.kRow}[${name}]`, row);
+            const isOwn = said('custom_sorting_status') === '1';
+            const rule = (isOwn && said('sort_by')) || row.dataset.kBy;
+            const fact = FACT[rule] ?? rule;
+            const least = isOwn ? parseFloat(said('minimum_rating_point')) || 0 : 0;
+            const waits = (thing) => (isOwn && factsOf.get(thing).waits ? said(factsOf.get(thing).waits) : '');
+            const stood = new Map(things.map((thing) => [thing, thing.getBoundingClientRect().left]));
+            const first = things.toSorted((one, other) => (Number(waits(one) === 'desc') - Number(waits(other) === 'desc')) || (RISES.includes(rule) ? 1 : -1) * (factsOf.get(one)[fact] - factsOf.get(other)[fact]));
+            const isTold = [...shelf.querySelectorAll('[data-meaning]')].filter((word) => { word.hidden = word.dataset.meaning !== fact; return !word.hidden; }).length > 0;
+            shelf.querySelector('p').hidden = !isTold;
+            first.forEach((thing) => {
+                const facts = factsOf.get(thing);
+                thing.hidden = waits(thing) === 'hide' || facts.rating < least;
+                thing.querySelector('b').textContent = fact === 'place' ? facts.letter : facts[fact];
+                const sign = thing.querySelector('[data-waits]');
+                if (sign) sign.hidden = !row.querySelector(`[name="${row.dataset.kRow}[${facts.waits}]"]`);
+            });
+            if (first.every((thing, place) => list.children[place] === thing)) return;
+            list.append(...first);
+            if (isStill()) return;
+            first.filter((thing) => !thing.hidden).forEach((thing) => {
+                const way = stood.get(thing) - thing.getBoundingClientRect().left;
+                if (way) thing.animate([{ transform: `translateX(${way}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2, .9, .3, 1.1)' });
+            });
+        };
+        whenChanged(page, arrange);
+        page.querySelectorAll('.k-firsts').forEach((row) => {
+            row.addEventListener('toggle', arrange);
+            row.addEventListener('invalid', () => { row.open = true; }, true);
+        });
+    });
+
+    // ---- closing the shop: the two moments as their reader writes them, also when the length that is chosen fills them in
+    onStart('[data-k-closing]', (page) => {
+        const moments = [...page.querySelectorAll('[data-k-moment]')].map((said) => ({ said, field: document.getElementById(said.dataset.kMoment), nothing: said.textContent }));
+        const tell = () => moments.forEach(({ said, field, nothing }) => {
+            const at = new Date(field.value);
+            said.textContent = Number.isNaN(at.getTime()) ? nothing : at.toLocaleString(isRtl() ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+        });
+        moments.forEach(({ field }) => field.addEventListener('click', () => { if (!field.readOnly) field.showPicker?.(); }));
+        whenChanged(page, tell);
+        page.closest('.modal').addEventListener('show.bs.modal', () => { page.dispatchEvent(new Event('change')); });
+    });
+
+    // ---- a switch that asks first is put back by the window when the answer is no, and turned when the answer is kept, and nobody hears of either: whoever follows it looks again
+    const lookAgain = () => setTimeout(() => document.querySelectorAll('[data-k-bench]').forEach((bench) => bench.dispatchEvent(new Event('change'))), 60);
+    document.addEventListener('hidden.bs.modal', lookAgain);
+    window.jQuery?.(document).on('ajaxComplete', lookAgain);
 })();

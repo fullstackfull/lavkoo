@@ -26,7 +26,9 @@
         "name": "Home",
         "kind": "answer",
         "old look": 1,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The shell of every composed page: each section brings only the sheet it wears, the first one asks for its picture early, and spaces breathe between any two",
+        "keeps": "the merchant's own lengths of a section, given as variables"
     },
     "resources/views/theme-sections/page.blade.php": {
         "name": "Theme sections: page",
@@ -77,19 +79,25 @@
         "kind": "answer",
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The houses under their letters, a wall one jumps through",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/brand_showcase.blade.php": {
         "name": "Brand showcase",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One house with its plate, its words and its shelf",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/brand_slider.blade.php": {
         "name": "Brand slider",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The names of the houses on ivory plates one pushes past",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/brand_story.blade.php": {
         "name": "Brand story",
@@ -104,7 +112,9 @@
             "to its own address"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The products of a set joined by plus signs, the lit card adds them together and says the saving",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/button_group.blade.php": {
         "name": "Button group",
@@ -122,19 +132,25 @@
         "name": "Category grid",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The departments as an arcade: arches, circles or tiles over their names",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/category_showcase.blade.php": {
         "name": "Category showcase",
         "kind": "answer",
         "old look": 5,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One department with its picture, its ways and its shelf",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/clearance_sale.blade.php": {
         "name": "Clearance sale",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The clearance shelf with its saving said on every card",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/compare_products.blade.php": {
         "name": "Compare products",
@@ -147,7 +163,9 @@
         "name": "Container",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two to four areas beside each other with words, pictures, buttons and a list with its drawn signs",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/content_columns.blade.php": {
         "name": "Content columns",
@@ -165,13 +183,17 @@
         "name": "Countdown",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The clock to a moment, as a band, a lit card or bare numbers",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/coupon_strip.blade.php": {
         "name": "Coupon strip",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Tickets with a torn edge and the code to copy, which says copied",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/custom_html.blade.php": {
         "name": "Custom html",
@@ -183,13 +205,17 @@
         "name": "Deal of the day",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One product on the lit card with its clock and its button",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/divider.blade.php": {
         "name": "Divider",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A line, dots or a leaf between two sections",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/editorial_collection.blade.php": {
         "name": "Editorial collection",
@@ -208,13 +234,17 @@
         "name": "Featured product",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One product large beside its photo: name, stars, price, shades and two buttons",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/flash_deal.blade.php": {
         "name": "Flash deal",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A lit card with the clock, three pictures under arches, and the shelf of the deal",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/floating_strip.blade.php": {
         "name": "Floating strip",
@@ -226,7 +256,9 @@
         "name": "Hero banner",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The opening: the picture to the edges, words in large heavy letters on clear ground, one product with its price; it follows the finger and its line shows the time",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/image_gallery.blade.php": {
         "name": "Image gallery",
@@ -254,31 +286,41 @@
         "name": "Offer calendar",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The offers of the month on one line of days, the running one lit",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/page_core.blade.php": {
         "name": "Page core",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Where the page itself stands, shown in the editor only",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/price_tiles.blade.php": {
         "name": "Price tiles",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Large numbers as doors: everything up to one sum",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/product_slider.blade.php": {
         "name": "Product slider",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A shelf of cards one pushes on, a big first card or a plain list, the way to all beside its name",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/product_tabs.blade.php": {
         "name": "Product tabs",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Several shelves in one place with a line under the one in sight; arrows of the keyboard change it",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/promotional_banner.blade.php": {
         "name": "Promotional banner",
@@ -296,7 +338,9 @@
         "name": "Recently viewed",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What one looked at lately on a quiet shelf",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/rich_text.blade.php": {
         "name": "Rich text",
@@ -314,13 +358,17 @@
         "name": "Section heading",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A heading that stands alone in three sizes, with a line or a leaf",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/shipping_cutoff.blade.php": {
         "name": "Shipping cutoff",
         "kind": "answer",
         "old look": 1,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The van of the house and how long there is to order for today",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/shop_the_look.blade.php": {
         "name": "Shop the look",
@@ -338,7 +386,9 @@
         "name": "Spacer",
         "kind": "answer",
         "old look": 1,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Air between two sections, as much as the merchant said",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/split_banner.blade.php": {
         "name": "Split banner",
@@ -350,13 +400,17 @@
         "name": "Stats bar",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Numbers of the shop standing beside each other, which count up once",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/store_banner.blade.php": {
         "name": "Store banner",
         "kind": "answer",
         "old look": 17,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The banners of the panel in the six layouts of the theme, each drawn like the section of the same kind; words on a chosen ground are read in the dark",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/stories.blade.php": {
         "name": "Stories",
@@ -374,31 +428,41 @@
         "name": "Ticker",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A line of words that goes past and stops under the hand",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/trending_searches.blade.php": {
         "name": "Trending searches",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What others look for as words one presses",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/usp_strip.blade.php": {
         "name": "Usp strip",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What the shop promises, each with its drawn sign, open or in a box",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/vendor_showcase.blade.php": {
         "name": "Vendor showcase",
         "kind": "answer",
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One shop with its cover, its sign, its stars and its shelf",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/vendor_slider.blade.php": {
         "name": "Vendor slider",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The shops as fronts with their sign hanging from the cover; small ones two beside each other on a phone",
+        "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/video_banner.blade.php": {
         "name": "Video banner",

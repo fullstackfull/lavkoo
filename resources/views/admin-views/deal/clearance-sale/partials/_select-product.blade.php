@@ -1,6 +1,5 @@
 {{-- The products that wait to be put into the clearance, each with its own discount when the sale has one per product. --}}
 @php
-    use App\Services\Catalog\ProductCodeScope;
     use App\Services\Catalogue\ProductMoneyUnit;
 @endphp
 @if(isset($selectedProducts))
@@ -9,8 +8,9 @@
             <input type="hidden" name="productIds[]" value="{{ $product->id }}">
             <img src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}" alt="">
             <div class="k-chosen__said">
-                <b class="product-name" dir="auto">{{$product['name']}}{{ app(ProductCodeScope::class)->countryTag(product: $product) }}</b>
+                <b class="product-name" dir="auto">{{$product['name']}}</b>
                 <span class="k-num">{{productMoney(product: $product, amount: $product['unit_price'])}}</span>
+                @include('admin-views.partials._market-of-a-product')
                 @if($product->product_type == 'physical')
                     <small>{{ translate('left_in_stock') }}: <span class="k-num">{{ $product->current_stock }}</span></small>
                 @endif

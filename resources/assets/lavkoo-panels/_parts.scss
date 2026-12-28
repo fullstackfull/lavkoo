@@ -229,8 +229,10 @@ body.v2-active .v2-main .badge-secondary { background-color: var(--p-surface-2);
 body.v2-active .v2-main :is(.bg-FFF9F0, .bg-F0FFF3) { background-color: var(--p-surface-2) !important; }
 body.v2-active .v2-main :is(.bg-FFF9F0, .bg-F0FFF3) h2 { color: var(--p-text) !important; }
 
+// The way to a page: the page itself keeps its whole name, and where there is little room only the place above it is named.
+.app-v2 > .v2-header .v2-crumbs > :not(.v2-crumb-current, .v2-crumb-sep) { flex-shrink: 40; }
 @media (max-width: 1599px) {
-  .app-v2 > .v2-header .v2-crumbs > :first-child:has(~ .v2-crumb-sep ~ .v2-crumb-sep), .app-v2 > .v2-header .v2-crumbs > :first-child:has(~ .v2-crumb-sep ~ .v2-crumb-sep) + .v2-crumb-sep { display: none; }
+  .app-v2 > .v2-header .v2-crumbs > :is(:has(~ .v2-crumb-sep ~ .v2-crumb-sep), .v2-crumb-sep:has(~ .v2-crumb-sep)) { display: none; }
 }
 
 .k-aside-title { margin: 0 0 8px; font-size: 14px !important; font-weight: 600; }
@@ -269,7 +271,7 @@ body.v2-active .v2-main a[href^="tel:"] { unicode-bidi: isolate; direction: ltr;
 body.v2-active .v2-main :is(.card-body.dynamic_dropdown_parent, .business-analytics, .document-upload-wrapper) { background-color: var(--p-surface); color: var(--p-text); }
 body.v2-active .v2-main .business-analytics { border: 1px solid var(--p-line); box-shadow: none; }
 // A word that was put in is read in its own direction, and the cross that takes it out stands behind it.
-body.v2-active .bootstrap-tagsinput { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; .tag { display: inline-flex; flex-direction: row; align-items: center; gap: 2px; margin: 0; padding: 3px 11px; border-radius: 13px; background: var(--p-tint); color: var(--p-text); font-size: 14px; font-weight: 600; line-height: 1.5; direction: ltr; unicode-bidi: isolate; } > input { flex: 1; min-width: 120px; } }
+body.v2-active .bootstrap-tagsinput { display: flex; height: auto; flex-wrap: wrap; align-items: center; gap: 6px; .tag { display: inline-flex; flex-direction: row; align-items: center; gap: 2px; margin: 0; padding: 3px 11px; border-radius: 13px; background: var(--p-tint); color: var(--p-text); font-size: 14px; font-weight: 600; line-height: 1.5; direction: ltr; unicode-bidi: isolate; } > input { flex: 1; min-width: 120px; height: 28px !important; outline: 0 !important; } }
 body.v2-active .v2-main .bootstrap-tagsinput { background-color: var(--p-field, var(--p-surface)); border-color: var(--p-line-strong); color: var(--p-text); input { color: inherit; } }
 body.v2-active .v2-main .profile-cover-img-wrapper { background: linear-gradient(120deg, #053522, #1e5b4c 62%, #c9a77e 140%) !important; }
 body.v2-active .v2-main .avatar.profile-cover-avatar { background-color: var(--p-surface); border-color: var(--p-surface); }

@@ -40,7 +40,7 @@
             "admin.system-setup.addon.activation"
         ],
         "fields": 3,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/addons/partials/addon-activation-modal.blade.php": {
@@ -50,7 +50,7 @@
             "admin.system-setup.addon-activation.activate-from-list"
         ],
         "fields": 4,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/app-deep-link.blade.php": {

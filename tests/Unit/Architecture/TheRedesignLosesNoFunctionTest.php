@@ -207,6 +207,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
+    private const THE_CHOICE_IS_FOLLOWED_BY_THE_KIT = 'which logo is meant is followed by data-k-when of the kit, which shows and hides the same two parts';
+
     private const ONE_LINE_WRITTEN_ONCE = 'partials/supply/_order-line.blade.php writes the same field of every line, the first and the added ones, with the place of the line in its name';
 
     private const THE_DOOR_OF_A_SHOP = 'ShopsByTheirDoor says whether a shop closed itself or is on its holiday, for the list and for its file, and knows a holiday without an end';
@@ -240,6 +242,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const ASKED_ONCE_AT_THE_HEAD = 'the page asks once, at its head, whose messages it shows, and every part of it reads that answer';
 
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
+
+    private const A_CITY_IS_FOUND_AND_CHOSEN = 'a city or a product is found by its name in components/k/pick.blade.php and chosen from the list; areas/supply.js reads the same addresses, puts the number into the same field and lets a pair be sent when both are chosen, so no hook of the old script is looked for';
 
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/seo-settings/templates.blade.php :: #description_template' => self::THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM,
@@ -349,6 +353,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/system-setup/environment-index.blade.php :: route admin.system-setup.install-passport' => self::A_BLOCK_NOBODY_COULD_SEE,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: route admin.system-setup.optimize-system' => self::A_BLOCK_NOBODY_COULD_SEE,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: when (config(\'app.mode\') != \'demo\' && config(\'app.mode\') == \'dev\')' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/address/cities.blade.php :: #city-search' => 'the search of our own cities is a plain field of its form; a script of the page of Torod Point looked for the same id, and is gone',
+        'resources/views/admin-views/fulfillment/index.blade.php :: .key' => 'a class of the old lines of facts, which are a list of terms now',
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #city-results' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #city-search' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #manual-city-id' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #manual-city-match' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #manual-city-submit' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #manual-provider-city-id' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: data-error' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: data-url' => self::A_CITY_IS_FOUND_AND_CHOSEN,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .instruction-carousel' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .instruction-pagination-custom' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .swiper-slide' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
@@ -816,6 +830,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/layouts/front-end/app.blade.php :: .close-icon' => 'the cross of the menu is drawn by the icon of the house; the scripts that look for the name belong to the blog',
         'resources/themes/default/layouts/front-end/app.blade.php :: setting loader_gif' => 'the rings of the shop turn while one waits; the uploaded picture already stood only on pages without the look, and stays in the auction',
         'resources/themes/default/layouts/front-end/app.blade.php :: when $data[\'status\'] == 1' => 'the languages that are not published are taken out before the list is drawn',
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: #business-identity-value' => 'the script wrote an English "Enter Tax ID" into the empty field at every choice; the field has a label now, and the name of the number stands in the line of the paper beside it',
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: #invoice-logo-type-custom' => self::THE_CHOICE_IS_FOLLOWED_BY_THE_KIT,
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: #invoice-logo-type-default' => self::THE_CHOICE_IS_FOLLOWED_BY_THE_KIT,
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: .card-disabled-wrapper' => self::THE_CHOICE_IS_FOLLOWED_BY_THE_KIT,
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: file ' => 'a second place for a picture without a name, whose picture was never sent: the current logo is shown on the paper instead',
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: setting invoice_settings' => 'InvoiceSettingsController reads the same setting and hands it over as $invoiceSettings, which the page asks for both switches',
         'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,

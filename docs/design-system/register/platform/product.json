@@ -13,8 +13,9 @@
         "tables": 1,
         "fields": 56,
         "uploads": 5,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A workbench: the chapters hang on a string with how much of each is filled, the product stands beside them as the customer meets it (card, phone, computer) and follows every key, the bar at the foot names what is still missing and leads there"
     },
     "resources/views/admin-views/product/barcode.blade.php": {
         "name": "Barcode",
@@ -69,7 +70,8 @@
         "fields": 2,
         "uploads": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every kind of a file is a sheet of paper with its ending on it, its price and its code beside it; without kinds the one file lies there as itself"
     },
     "resources/views/admin-views/product/partials/_glance.blade.php": {
         "name": "Glance",
@@ -84,7 +86,8 @@
         "tables": 1,
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One matrix of all kinds with a line that fills them all at once; on a phone each kind is a folded line that says its price and stock"
     },
     "resources/views/admin-views/product/partials/_update-stock.blade.php": {
         "name": "Partials: update stock",
@@ -164,8 +167,9 @@
         "tables": 1,
         "fields": 56,
         "uploads": 5,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same bench with the stored product on it: the bottle shows stock against its limit, the bar names what was changed, and the copy from the gallery opens here as a new product"
     },
     "resources/views/admin-views/product/updated-product-list.blade.php": {
         "name": "Updated product list",

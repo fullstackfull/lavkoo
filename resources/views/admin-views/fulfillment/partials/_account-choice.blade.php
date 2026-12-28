@@ -1,8 +1,8 @@
 {{-- Which account of the carrier the page is about. Expects $page and $accountChoices (App\Services\Fulfillment\AccountOfThePage), and $route with $parameters: the page itself. --}}
 @if (count($accountChoices) > 1)
-    <div class="d-flex flex-wrap gap-2 mb-3">
+    <x-k.way class="k-lane" :label="translate('whose_account')">
         @foreach ($accountChoices as $choice)
-            <a class="btn btn-sm {{ $choice->is($page) ? 'btn-primary' : 'btn-outline-secondary' }}" href="{{ $choice->url($route, $parameters ?? []) }}">{{ $choice->label() }}</a>
+            <x-k.way-to :href="$choice->url($route, $parameters ?? [])" :open="$choice->is($page)">@if ($choice->isPlatformWide())<x-k.icon name="globe" :size="16" />@else<x-k.flag :market="$choice->country" />@endif{{ $choice->label() }}</x-k.way-to>
         @endforeach
-    </div>
+    </x-k.way>
 @endif

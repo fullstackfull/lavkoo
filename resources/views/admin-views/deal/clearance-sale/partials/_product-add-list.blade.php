@@ -110,12 +110,12 @@
                                     aria-label="{{ translate('status') }}: {{ $product?->name }}"
                                     data-modal-type="input-change-form"
                                     data-modal-form="#clearance-sale-product-status{{ $clearanceProduct['id']}}-form"
-                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/clearance-sale-on.png') }}"
-                                    data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/clearance-sale-off.png') }}"
-                                    data-on-title="{{translate('Want_to_Turn_ON_Active_Clearance_Sale_product').'?'}}"
-                                    data-off-title="{{translate('Want_to_Turn_OFF_Active_Clearance_Sale_product').'?'}}"
-                                    data-on-message="<p>{{translate('if_enabled_this_clearance_sale_product_will_be_available_to_users_on_the_website_and_app')}}</p>"
-                                    data-off-message="<p>{{translate('if_disabled_this_clearance_sale_product_will_be_hidden_to_users_on_the_website_and_app')}}</p>"
+                                    data-on-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/hourglass.webp') }}"
+                                    data-off-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/hourglass.webp') }}"
+                                    data-on-title="{{ translate('show_this_piece_in_the_clearance') }}"
+                                    data-off-title="{{ translate('hide_this_piece_from_the_clearance') }}"
+                                    data-on-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('customers_buy_it_at_its_last_price') }}</p>"
+                                    data-off-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('it_goes_back_to_its_usual_price_and_stays_in_this_list') }}</p>"
                                     data-on-button-text="{{ translate('turn_on') }}"
                                     data-off-button-text="{{ translate('turn_off') }}">
                                 <span class="switcher_control"></span>
@@ -123,7 +123,7 @@
                         </form>
                     </td>
                     <td class="k-cell--do">
-                        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-k-tip="{{ translate('take_it_out') }}" aria-label="{{ translate('take_it_out') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
+                        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-k-tip="{{ translate('take_it_out_of_the_crate') }}" aria-label="{{ translate('take_it_out_of_the_crate') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
                         <form action="{{ route('admin.deal.clearance-sale.clearance-delete',[$clearanceProduct->product_id]) }}"
                               method="post" id="clearance-product-{{ $clearanceProduct->id}}" hidden>
                             @csrf @method('delete')

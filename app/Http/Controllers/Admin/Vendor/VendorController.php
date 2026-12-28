@@ -227,7 +227,7 @@ class VendorController extends BaseController
             'updated' => $updated,
             'skipped' => $skipped,
             'message' => $updated > 0
-                ? $updated . ' ' . translate('vendors_updated')
+                ? translate('vendors_updated') . ': ' . $updated
                 : translate('no_vendors_could_be_updated'),
         ]);
     }
@@ -293,7 +293,8 @@ class VendorController extends BaseController
         $vendors = $this->vendorRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
-            relations: ['orders', 'product'],
+            filters: ['door' => requestString('door')],
+            relations: ['orders', 'product', 'shop'],
             dataLimit: 'all'
         );
 
@@ -766,9 +767,10 @@ class VendorController extends BaseController
     {
         $withdrawRequests = $this->withdrawRequestRepo->getListWhereNull(
             orderBy: ['id' => 'desc'],
+            searchValue: requestString('searchValue') ?: null,
             filters: ['approved' => $request['approved']],
             nullFilters: ['delivery_man_id'],
-            relations: ['seller'],
+            relations: ['seller', 'seller.shop'],
             dataLimit: 'all'
         );
 

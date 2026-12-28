@@ -8,8 +8,9 @@
             "admin.business-settings.customer-settings"
         ],
         "fields": 17,
-        "old look": 22,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What a customer carries: an open wallet with money, points and a friend's card beside the three rules that fill it"
     },
     "resources/views/admin-views/customer/customer-view.blade.php": {
         "name": "Customer Details",
