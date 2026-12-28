@@ -12467,4 +12467,8 @@ return [
 	'no_picture_opens_at_this_address' => 'لا تفتح صورة من هذا الرابط',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'الصور التي ترفعها إلى التصميم تُختار من هنا.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'شعار الموقع وأيقونته يتغيران من صفحة',
+	'last_order_placed' => 'آخر طلب',
+	'the_other_countries' => 'الدول الأخرى',
+	'for_example_a_gift_or_a_correction' => 'مثال: هدية أو تصحيح',
+	'search_by_transaction_or_customer' => 'ابحث برقم المعاملة أو اسم العميل',
 ];

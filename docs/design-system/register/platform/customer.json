@@ -30,7 +30,7 @@
         "uploads": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "A portrait beside a line of time: a circle for every order as large as its sum; two vessels of the wallet and the points, the addresses as parcel labels, what the customer told the shop, and the orders with quick view, filters and export."
+        "composed": "A portrait beside a line of time: a circle for every order as large as its sum; two vessels, filled from the wallet and the points of the country where something is left, the addresses as parcel labels, what the customer told the shop, and the orders with quick view, filters and export."
     },
     "resources/views/admin-views/customer/list.blade.php": {
         "name": "Customer List",
@@ -49,7 +49,7 @@
         "fields": 8,
         "old look": 0,
         "state": "composed",
-        "composed": "The customers as a garden: forty-four plants for everybody, seeds that never bought, sprouts, flowers and bent ones, each a filter; every row has the line of its last half year, the file is read beside it."
+        "composed": "The customers as a garden: forty-four plants for everybody, seeds that never bought, sprouts, flowers and bent ones, each a filter; every row has the country with its flag, telephone and e-mail and the line of its last half year, the file is read beside it."
     },
     "resources/views/admin-views/customer/loyalty/report.blade.php": {
         "name": "Customer Loyalty Point Report",
@@ -89,7 +89,7 @@
         "fields": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "An envelope that says how many asked for letters, with a stamp for every country, which narrows the list; under it the addresses by day, like an address book in two columns."
+        "composed": "An envelope that says how many asked for letters, with a stamp for every country, its flag and its number, which narrows the list; under it the addresses by day, like an address book in two columns."
     },
     "resources/views/admin-views/customer/wallet/report.blade.php": {
         "name": "Customer Wallet",
@@ -124,7 +124,7 @@
         "fields": 10,
         "old look": 0,
         "state": "composed",
-        "composed": "One bonus as one large sentence with blanks, and under it, over the whole width, the hill that grows while the figures are typed; its days and its name below."
+        "composed": "One bonus as one large sentence with blanks, and under it, over the whole width, thirty stacks of coins that grow while the figures are typed; its days and its name below."
     },
     "resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php": {
         "name": "Customer Wallet Bonus Setup",
@@ -142,6 +142,6 @@
         "fields": 11,
         "old look": 0,
         "state": "composed",
-        "composed": "Every bonus is read as the sentence it is, beside the hill it climbs: green is what the customer adds, sand what lies on top. What is given now stands large, the rest quietly behind it; a new one is made by filling the blanks of the same sentence."
+        "composed": "Every bonus is read as the sentence it is, beside the stacks of coins it comes to for more and more money put in: none before the least amount, all alike from the cap on. What is given now stands large, the rest quietly behind it; a new one is made by filling the blanks of the same sentence."
     }
 }

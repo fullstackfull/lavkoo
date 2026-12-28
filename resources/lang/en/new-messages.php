@@ -16077,4 +16077,8 @@ return [
 	'no_picture_opens_at_this_address' => 'No picture opens at this address',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Pictures you upload to the design can be chosen here.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'The logo and the icon of the website are changed in',
+	'last_order_placed' => 'Last order',
+	'the_other_countries' => 'The other countries',
+	'for_example_a_gift_or_a_correction' => 'For example a gift or a correction',
+	'search_by_transaction_or_customer' => 'Search by transaction or customer',
 ];

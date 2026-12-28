@@ -3,6 +3,7 @@
 namespace Tests\Feature\StaffScope;
 
 use App\Services\Customer\CustomersByTheirOrders;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffReportWorld;
@@ -106,9 +107,28 @@ class ACustomerIsReadBesideTheirListTest extends TestCase
         $this->assertStringNotContainsString('100.00', $answer['view'], 'A cancelled order is not money that was spent.');
     }
 
+    public function test_every_return_is_counted_once(): void
+    {
+        foreach ([1, 2, 3] as $id) {
+            DB::table('refund_requests')->insert(['id' => $id, 'order_id' => 103, 'customer_id' => 3]);
+        }
+        $view = $this->signInAsStaff(adminId: 1)->getJson('/admin/customer/quick-view/3')->assertOk()->json('view');
+
+        $this->assertMatchesRegularExpression('/' . preg_quote(translate('returns'), '/') . '<\/dt>\s*<dd[^>]*>3</', $view, 'three returns of one order are three, not one order');
+    }
+
     public function test_a_customer_nobody_knows_and_one_asked_for_without_the_permission_are_not_answered(): void
     {
         $this->signInAsStaff(adminId: 1)->getJson('/admin/customer/quick-view/999')->assertNotFound();
         $this->assertNotSame(200, $this->signInAsStaff(adminId: 7)->getJson('/admin/customer/quick-view/3')->status());
+    }
+
+    public function test_two_people_whose_names_begin_with_the_article_are_told_apart(): void
+    {
+        $initials = static fn (string $name): string => str_replace("\u{200C}", '', trim(strip_tags(Blade::render('<x-k.avatar :name="$name" />', ['name' => $name]))));
+
+        $this->assertSame('سن', $initials('سلمى النموذجي'));
+        $this->assertSame('سا', $initials('سلمى ال'));
+        $this->assertSame('SM', $initials('Salma Mithali'));
     }
 }
