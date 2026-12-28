@@ -4818,6 +4818,7 @@ return [
 	'or_at_a_time_you_choose' => 'या अपने चुने समय पर',
 	'choose_the_file_of_a_design_or_drop_it_here' => 'डिज़ाइन फ़ाइल चुनें या यहाँ छोड़ें',
 	'a_new_theme' => 'एक नई थीम',
+	'fix_them_and_open_this_page_again' => 'इन्हें ठीक करें, फिर यह पृष्ठ दोबारा खोलें',
 	'the_home_page' => 'होम पेज',
 	'further_down_the_home_page' => 'होम पेज पर नीचे',
 	'the_page_of_a_category' => 'श्रेणी का पेज',

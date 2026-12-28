@@ -22608,6 +22608,7 @@ return [
 	'or_at_a_time_you_choose' => 'أو في موعد تختاره',
 	'choose_the_file_of_a_design_or_drop_it_here' => 'اختر ملف التصميم أو أفلته هنا',
 	'a_new_theme' => 'ثيم جديد',
+	'fix_them_and_open_this_page_again' => 'أصلحها ثم افتح هذه الصفحة من جديد',
 	'the_home_page' => 'الصفحة الرئيسية',
 	'further_down_the_home_page' => 'أسفل الصفحة الرئيسية',
 	'the_page_of_a_category' => 'صفحة القسم',

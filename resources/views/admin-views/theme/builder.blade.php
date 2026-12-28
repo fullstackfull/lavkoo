@@ -16,11 +16,11 @@
 
 @section('content')
     @if (!$version)
+        <x-k.area name="studio" />
         <div class="content container-fluid">
-            <div class="alert alert-info">
-                {{ translate('no_theme_version_is_available_create_a_theme_first') }}
-                <a href="{{ route('admin.theme.index') }}">{{ translate('Theme_Management') }}</a>
-            </div>
+            <x-k.empty scene="door" :title="translate('no_theme_version_is_available_create_a_theme_first')">
+                <x-slot:action><a class="k-btn k-btn--primary" href="{{ route('admin.theme.index') }}">{{ translate('Theme_Management') }}</a></x-slot:action>
+            </x-k.empty>
         </div>
     @else
         <div class="tb-app"
@@ -50,101 +50,85 @@
              data-url-block-delete="{{ route('admin.theme.builder.block.delete') }}"
              data-url-delivery="{{ route('admin.theme.builder.section.delivery-rules') }}">
 
+            {{-- One bar over the room: where one is, how the shop is looked at, and at the end the one lamp. --}}
             <header class="tb-bar">
                 <div class="tb-bar__group">
-                    <a href="{{ route('admin.theme.index') }}" class="tb-icon-btn" title="{{ translate('back_to_theme_management') }}">
-                        <i class="fi fi-rr-angle-left"></i>
-                    </a>
+                    <a href="{{ route('admin.theme.index') }}" class="tb-icon-btn" title="{{ translate('back_to_theme_management') }}" aria-label="{{ translate('back_to_theme_management') }}"><x-k.icon name="chevron-start" :size="18" /></a>
                     <span class="tb-brand">
-                        <span class="tb-brand__name" dir="auto">{{ $theme?->name }}</span>
-                        <span class="tb-chip {{ $editable ? 'tb-chip--draft' : 'tb-chip--live' }}">
-                            {{ $editable ? translate('draft') : translate('published') }} #{{ $version->id }}
-                        </span>
+                        <span class="tb-brand__name"><bdi>{{ $theme?->name }}</bdi></span>
+                        <span class="tb-brand__state {{ $editable ? 'is-draft' : 'is-live' }}"><i aria-hidden="true"></i>{{ $editable ? translate('draft') : translate('published') }} #{{ $version->id }}</span>
                     </span>
-                    {{-- F-15: which storefront is being composed for. Links rather than buttons, for the same reason the channel
-                         switcher below is links: the storefront decides which theme, which draft and which catalogue exist, and those
-                         are the server's answers. It deliberately carries no `version` -- another market's version is not this one's.
-                         Rendered only where there is more than one storefront to choose, so a single-market installation is unchanged. --}}
+                    {{-- F-15: which storefront is being composed for. Links rather than buttons, for the same reason the channel switcher is links: the storefront decides which
+                         theme, which draft and which catalogue exist, and those are the server's answers. It deliberately carries no `version` -- another market's version is not
+                         this one's. Rendered only where there is more than one storefront to choose, so a single-market installation is unchanged. --}}
                     @if (!empty($storefrontChoices))
-                        <div class="tb-seg" role="group" aria-label="{{ translate('storefront') }}">
-                            @foreach ($storefrontChoices as $storefrontCode => $storefrontLabel)
-                                <a class="{{ $storefrontCode === $selectedStorefront ? 'is-active' : '' }}"
-                                   title="{{ $storefrontLabel }}"
-                                   href="{{ route('admin.theme.builder.index', ['page' => $page, 'channel' => $channel, 'storefront' => $storefrontCode]) }}">
-                                    {{ $storefrontCode }}
-                                </a>
-                            @endforeach
-                        </div>
+                        <details class="tb-drop">
+                            <summary title="{{ translate('storefront') }}"><x-k.icon name="pin" :size="16" /><span>{{ $marketName }}</span><x-k.icon name="chevron-down" :size="14" /></summary>
+                            <div class="tb-drop__list" role="group" aria-label="{{ translate('storefront') }}">
+                                @foreach ($storefrontChoices as $storefrontCode => $storefrontLabel)
+                                    <a class="{{ $storefrontCode === $selectedStorefront ? 'is-active' : '' }}" title="{{ $storefrontLabel }}"
+                                       href="{{ route('admin.theme.builder.index', ['page' => $page, 'channel' => $channel, 'storefront' => $storefrontCode]) }}">{{ $storefrontLabel }}</a>
+                                @endforeach
+                            </div>
+                        </details>
                     @endif
+                    {{-- The pages this theme has, read from the page table rather than written into the template: home is one page among them, which is the whole point of the
+                         page abstraction. A disabled page is still listed for its owner: it is a page they turned off, not a page that stopped existing. --}}
+                    <details class="tb-drop">
+                        <summary title="{{ translate('pages') }}"><x-k.icon name="file" :size="16" /><span dir="auto">{{ $titleOfPage($page) }}</span><x-k.icon name="chevron-down" :size="14" /></summary>
+                        <nav class="tb-drop__list" aria-label="{{ translate('pages') }}">
+                            @foreach ($pages as $availablePage)
+                                @continue($availablePage['kind'] === ShopScreens::ZONE && $availablePage['slug'] !== $page)
+                                <a class="{{ $page === $availablePage['slug'] ? 'is-active' : '' }} {{ $availablePage['enabled'] ? '' : 'is-off' }}"
+                                   title="{{ $availablePage['enabled'] ? '' : translate('this_page_is_turned_off') }}"
+                                   href="{{ route('admin.theme.builder.index', ['page' => $availablePage['slug'], 'version' => $version->id, 'channel' => $channel]) }}">{{ $titleOfPage($availablePage['slug']) }}</a>
+                            @endforeach
+                            @if ($editable)
+                                <a class="tb-drop__more" href="{{ route('admin.app-builder.pages', ['channel' => $channel]) }}"><x-k.icon name="sliders" :size="16" /> {{ translate('manage_pages') }}</a>
+                            @endif
+                        </nav>
+                    </details>
                 </div>
 
-                <div class="tb-bar__group is-grow justify-content-center">
-                    {{-- The pages this theme has, read from the page table rather than written
-                         into the template: home is one page among them, which is the whole point
-                         of the page abstraction. A disabled page is still listed for its owner —
-                         it is a page they turned off, not a page that stopped existing. --}}
-                    <nav class="tb-seg">
-                        @foreach ($pages as $availablePage)
-                            @continue($availablePage['kind'] === ShopScreens::ZONE && $availablePage['slug'] !== $page)
-                            <a class="{{ $page === $availablePage['slug'] ? 'is-active' : '' }} {{ $availablePage['enabled'] ? '' : 'is-off' }}"
-                               title="{{ $availablePage['enabled'] ? '' : translate('this_page_is_turned_off') }}"
-                               href="{{ route('admin.theme.builder.index', ['page' => $availablePage['slug'], 'version' => $version->id, 'channel' => $channel]) }}">
-                                {{ $titleOfPage($availablePage['slug']) }}
-                            </a>
-                        @endforeach
-                        @if ($editable)
-                            <a href="{{ route('admin.app-builder.pages', ['channel' => $channel]) }}"
-                               title="{{ translate('manage_pages') }}"><i class="fi fi-rr-settings-sliders"></i></a>
-                        @endif
-                    </nav>
-                </div>
-
-                <div class="tb-bar__group">
-                    <span id="tb-status" class="tb-status" aria-live="polite"></span>
-                    <div class="tb-seg" role="group" aria-label="{{ translate('undo_and_redo') }}">
-                        <button type="button" id="ts-undo" title="{{ translate('undo') }}" aria-label="{{ translate('undo') }}" disabled><i class="fi fi-rr-undo"></i></button>
-                        <button type="button" id="ts-redo" title="{{ translate('redo') }}" aria-label="{{ translate('redo') }}" disabled><i class="fi fi-rr-redo"></i></button>
+                <div class="tb-bar__group is-eyes">
+                    {{-- Which client's eyes to look through. The device buttons change the frame's width; this changes what the page actually consists of, which is a different
+                         question and the one a merchant asks before publishing. Links rather than buttons: the channel decides which pages exist and what each one may contain, and
+                         those are the server's answers. --}}
+                    <div class="tb-seg" role="group" aria-label="{{ translate('channel') }}">
+                        <a class="{{ $channel === 'customer_app' ? '' : 'is-active' }}" data-channel="web" title="{{ translate('Website') }}"
+                           href="{{ route('admin.theme.builder.index', ['page' => $page, 'version' => $version->id, 'channel' => 'web']) }}">{{ translate('Website') }}</a>
+                        <a class="{{ $channel === 'customer_app' ? 'is-active' : '' }}" data-channel="customer_app" title="{{ translate('customer_app') }}"
+                           href="{{ route('admin.theme.builder.index', ['page' => $page, 'version' => $version->id, 'channel' => 'customer_app']) }}">{{ translate('App') }}</a>
+                    </div>
+                    <div class="tb-seg" role="group" aria-label="{{ translate('device_preview') }}">
+                        <button type="button" class="is-active" data-device="desktop" title="{{ translate('desktop') }}" aria-label="{{ translate('desktop') }}"><x-k.icon name="desktop" :size="17" /></button>
+                        <button type="button" data-device="tablet" title="{{ translate('tablet') }}" aria-label="{{ translate('tablet') }}"><x-k.icon name="tablet" :size="17" /></button>
+                        <button type="button" data-device="mobile" title="{{ translate('mobile') }}" aria-label="{{ translate('mobile') }}"><x-k.icon name="smartphone" :size="17" /></button>
                     </div>
                     <div class="tb-seg" id="ts-mode" role="group" aria-label="{{ translate('preview_light_or_dark') }}">
-                        <button type="button" data-mode="light" title="{{ translate('look_option_light') }}" aria-label="{{ translate('look_option_light') }}"><i class="fi fi-rr-sun"></i></button>
-                        <button type="button" data-mode="dark" title="{{ translate('look_option_dark') }}" aria-label="{{ translate('look_option_dark') }}"><i class="fi fi-rr-moon"></i></button>
+                        <button type="button" data-mode="light" title="{{ translate('look_option_light') }}" aria-label="{{ translate('look_option_light') }}"><x-k.icon name="sun" :size="17" /></button>
+                        <button type="button" data-mode="dark" title="{{ translate('look_option_dark') }}" aria-label="{{ translate('look_option_dark') }}"><x-k.icon name="moon" :size="17" /></button>
                     </div>
                     <select id="ts-language" class="ts-language" aria-label="{{ translate('preview_language') }}">
                         @foreach (webConfigList(name: 'language') as $language)
                             @continue(empty($language['status']))
-                            <option value="{{ $language['code'] }}" @selected($language['code'] === getDefaultLanguage())>{{ strtoupper($language['direction'] ?? 'ltr') }} · {{ translate($language['name']) }}</option>
+                            <option value="{{ $language['code'] }}" @selected($language['code'] === getDefaultLanguage())>{{ translate($language['name']) }}</option>
                         @endforeach
                     </select>
-                    {{-- Which client's eyes to look through. The device buttons change the frame's
-                         width; this changes what the page actually consists of, which is a
-                         different question and the one a merchant asks before publishing. --}}
-                    <div class="tb-seg" role="group" aria-label="{{ translate('channel') }}">
-                        {{-- Links rather than buttons: the channel decides which pages exist and
-                             what each one may contain, and those are the server's answers. --}}
-                        <a class="{{ $channel === 'customer_app' ? '' : 'is-active' }}" data-channel="web"
-                           title="{{ translate('Website') }}"
-                           href="{{ route('admin.theme.builder.index', ['page' => $page, 'version' => $version->id, 'channel' => 'web']) }}"><i class="fi fi-rr-globe"></i></a>
-                        <a class="{{ $channel === 'customer_app' ? 'is-active' : '' }}" data-channel="customer_app"
-                           title="{{ translate('customer_app') }}"
-                           href="{{ route('admin.theme.builder.index', ['page' => $page, 'version' => $version->id, 'channel' => 'customer_app']) }}"><i class="fi fi-rr-mobile-notch"></i></a>
-                    </div>
-                    <div class="tb-seg" role="group" aria-label="{{ translate('device_preview') }}">
-                        <button type="button" class="is-active" data-device="desktop" title="{{ translate('desktop') }}"><i class="fi fi-rr-computer"></i></button>
-                        <button type="button" data-device="tablet" title="{{ translate('tablet') }}"><i class="fi fi-rr-tablet"></i></button>
-                        <button type="button" data-device="mobile" title="{{ translate('mobile') }}"><i class="fi fi-rr-mobile-button"></i></button>
-                    </div>
-                    <button type="button" id="tb-refresh" class="tb-icon-btn" title="{{ translate('refresh_preview') }}"><i class="fi fi-rr-refresh"></i></button>
+                </div>
+
+                <div class="tb-bar__group is-doing">
+                    <span id="tb-status" class="tb-status" aria-live="polite"></span>
+                    <button type="button" id="ts-undo" class="tb-icon-btn is-plain" title="{{ translate('undo') }}" aria-label="{{ translate('undo') }}" disabled><x-k.icon name="undo" :size="17" /></button>
+                    <button type="button" id="ts-redo" class="tb-icon-btn is-plain" title="{{ translate('redo') }}" aria-label="{{ translate('redo') }}" disabled><x-k.icon name="undo" :size="17" class="ts-turned" /></button>
+                    <button type="button" id="tb-refresh" class="tb-icon-btn is-plain" title="{{ translate('refresh_preview') }}" aria-label="{{ translate('refresh_preview') }}"><x-k.icon name="refresh" :size="17" /></button>
                     {{-- The frame beside this is a browser drawing an approximation of a phone. --}}
-                    <button type="button" id="tb-onphone" class="tb-icon-btn" title="{{ translate('open_this_draft_on_your_phone') }}">
-                        <i class="fi fi-rr-qrcode"></i>
-                    </button>
+                    <button type="button" id="tb-onphone" class="tb-icon-btn is-plain" title="{{ translate('open_this_draft_on_your_phone') }}" aria-label="{{ translate('open_this_draft_on_your_phone') }}"><x-k.icon name="qr" :size="17" /></button>
                     @if (!empty($previewUrl))
-                        <a href="{{ $previewUrl }}" target="_blank" rel="noopener" class="tb-icon-btn" title="{{ translate('open_in_new_tab') }}">
-                            <i class="fi fi-rr-arrow-up-right-from-square"></i>
-                        </a>
+                        <a href="{{ $previewUrl }}" target="_blank" rel="noopener" class="tb-icon-btn is-plain" title="{{ translate('open_in_new_tab') }}" aria-label="{{ translate('open_in_new_tab') }}"><x-k.icon name="arrow-out" :size="17" /></a>
                     @endif
                     @if (session(\App\Services\Theme\StorefrontThemeRenderer::PREVIEW_SESSION_KEY))
-                        <a href="{{ route('admin.theme.builder.preview.stop') }}" class="tb-icon-btn">{{ translate('End_preview') }}</a>
+                        <a href="{{ route('admin.theme.builder.preview.stop') }}" class="tb-icon-btn is-plain" title="{{ translate('End_preview') }}" aria-label="{{ translate('End_preview') }}"><x-k.icon name="eye-off" :size="17" /></a>
                     @endif
                     @if ($editable)
                         <button type="button" id="tb-publish" class="tb-icon-btn tb-icon-btn--primary">{{ translate('publish') }}</button>
@@ -159,21 +143,6 @@
                     @endif
                 </div>
             </header>
-
-            <div class="ts-context" role="group" aria-label="{{ translate('what_you_are_editing') }}">
-                <span class="ts-at ts-at--{{ $editable ? 'draft' : 'live' }}">{{ $editable ? translate('draft_customers_do_not_see_it') : translate('published_version_read_only') }}</span>
-                <span class="ts-at"><i class="fi fi-rr-marker"></i>{{ $marketName }}</span>
-                <span class="ts-at"><i class="fi fi-rr-document"></i><span dir="auto">{{ $titleOfPage($page) }}</span></span>
-                <span class="ts-at" id="ts-at-section" hidden></span>
-                <span class="ts-at" id="ts-at-app" hidden></span>
-                @if ($look['inherits'] ?? false)
-                    <span class="ts-at"><i class="fi fi-rr-link-alt"></i>{{ translate('look_inherited_from_the_global_brand') }}</span>
-                @endif
-                @if ($channel === 'customer_app')
-                    <span class="ts-at ts-at--note">{{ translate('what_the_app_is_sent_drawn_here_by_the_website') }}</span>
-                @endif
-                <span class="ts-at ts-at--unsaved">{{ translate('unsaved_changes') }}</span>
-            </div>
             <span class="visually-hidden" id="ts-say" aria-live="assertive"></span>
 
             {{-- Publishing, where the work happens. It used to be a link out to the version list,
@@ -181,13 +150,13 @@
                  there that a section was unfinished, with the panel that fixes it two clicks away. --}}
             @if ($editable)
                 <div class="tb-publish" id="tb-publish-panel" hidden>
-                    <button type="button" class="tb-onphone__close" id="tb-publish-close" aria-label="{{ translate('close') }}">&times;</button>
+                    <button type="button" class="tb-onphone__close" id="tb-publish-close" aria-label="{{ translate('close') }}"><x-k.icon name="close" :size="16" /></button>
                     <strong>{{ translate('publish_this_version') }}</strong>
 
                     @if (!empty($publishCheck['blocking']))
                         <p class="tb-publish__stop">
                             {{ count($publishCheck['blocking']) }} {{ translate('sections_are_not_ready_to_publish') }}.
-                            {{ translate('fix_them_above_and_reload') }}
+                            {{ translate('fix_them_and_open_this_page_again') }}
                         </p>
                     @else
                         @php([$demoPictures, $otherWarnings] = collect($publishCheck['warnings'] ?? [])->partition(static fn (array $finding): bool => $finding['reason_key'] === PublishValidator::SHOWS_DEMO_PICTURES))
@@ -227,116 +196,11 @@
                  link expires on its own, so the panel says when — a link that looks permanent and
                  quietly stops working is worse than one that tells you it will. --}}
             <div class="tb-onphone" id="tb-onphone-panel" hidden>
-                <button type="button" class="tb-onphone__close" id="tb-onphone-close" aria-label="{{ translate('close') }}">&times;</button>
+                <button type="button" class="tb-onphone__close" id="tb-onphone-close" aria-label="{{ translate('close') }}"><x-k.icon name="close" :size="16" /></button>
                 <strong>{{ translate('open_this_draft_on_your_phone') }}</strong>
                 <div class="tb-onphone__qr" id="tb-onphone-qr"></div>
                 <input type="text" class="tb-onphone__url" id="tb-onphone-url" readonly dir="ltr">
                 <span class="tb-onphone__note" id="tb-onphone-note"></span>
-            </div>
-
-            <div id="ts-notices">
-            {{-- Go-live checklist: composing sections changes nothing for customers until a
-                 version is published. The way there is one click, right here. --}}
-            @if ($goLive && !$goLive['live'])
-                <div class="tb-golive">
-                    <i class="fi fi-rr-rocket-lunch"></i>
-                    <div class="tb-golive__body">
-                        <strong>{{ translate('this_design_is_not_live_yet') }}</strong>
-                        <span>{{ translate('publish_this_version_to_show_its_sections_and_colours_to_customers') }}</span>
-                    </div>
-                    <div class="tb-golive__actions">
-                        @if (!$goLive['active'] && $goLive['published'])
-                            <form method="post" action="{{ route('admin.theme.activate') }}">
-                                @csrf
-                                <input type="hidden" name="id" value="{{ $theme->id }}">
-                                <input type="hidden" name="return_to_builder" value="{{ $page }}">
-                                <button type="submit" class="k-btn k-btn--secondary">{{ translate('show_it_to_customers') }}</button>
-                            </form>
-                        @endif
-                        @if ($editable)
-                            <form method="post" action="{{ route('admin.theme.version.publish') }}">
-                                @csrf
-                                <input type="hidden" name="version_id" value="{{ $version->id }}">
-                                <input type="hidden" name="return_to_builder" value="{{ $page }}">
-                                @include('admin-views.theme.partials._show-to-customers')
-                                <button type="submit" class="k-btn k-btn--primary">{{ translate('publish_this_version') }}</button>
-                            </form>
-                        @endif
-                    </div>
-                </div>
-            @endif
-
-            {{-- What would stop this version going live. Publishing is refused while any of these
-                 stands, so it is said here — next to the sections it names — rather than as a
-                 rejection on the way out. --}}
-            @if (!empty($publishCheck['blocking']))
-                <div class="tb-compat tb-compat--stop">
-                    <i class="fi fi-rr-triangle-warning"></i>
-                    <div>
-                        <strong>{{ translate('this_version_cannot_be_published_yet') }}</strong>
-                        <ul>
-                            @foreach ($publishCheck['blocking'] as $finding)
-                                <li>
-                                    @if ($finding['section_id'] && $finding['page'] === $page)
-                                        <button type="button" class="tb-jump" data-tb-jump="{{ $finding['section_id'] }}">{{ translate($finding['label']) }}</button>
-                                    @else
-                                        {{ translate($finding['label']) }}
-                                        @if ($finding['page'] !== $page)<span class="tb-compat__where">({{ translateIfKnown($finding['page']) }})</span>@endif
-                                    @endif
-                                    — {{ translate($finding['reason_key']) }}. {{ translate($finding['fix_key']) }}.
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            @endif
-
-            {{-- App coverage: which of this version's sections the customer app cannot draw. Shown
-                 while the merchant can still act on it (swap the section, or accept the web-only
-                 gap knowingly) rather than discovered on a shopper's phone. --}}
-            @if (!empty($compatibility['withheld']))
-                <details class="tb-compat">
-                    <summary>
-                        <i class="fi fi-rr-mobile-notch"></i>
-                        <strong>
-                            {{ translate('the_mobile_app_will_show') }}
-                            {{ $compatibility['app_supported'] }} / {{ $compatibility['sections'] }}
-                            {{ translate('of_this_versions_sections') }}
-                        </strong>
-                    </summary>
-                    <div>
-                        {{ translate('these_render_on_the_website_only') }}:
-                        <ul>
-                            @foreach ($compatibility['withheld'] as $gap)
-                                <li>
-                                    {{ translate($gap['label']) }}@if($gap['count'] > 1) ×{{ $gap['count'] }}@endif
-                                    — {{ translate($gap['reason']) }}
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </details>
-            @endif
-
-            @if (!empty($bannerGaps) && $editable)
-                <div class="tb-gap-note" id="tb-gap-note">
-                    <i class="fi fi-rr-triangle-warning"></i>
-                    <div class="tb-gap-note__body">
-                        <strong>{{ translate('some_of_your_published_banners_will_not_show_on_this_composed_home_page') }}</strong>
-                        <span>{{ translate('a_composed_home_replaces_the_built_in_page_add_a_banners_from_dashboard_section_for_each_type_you_still_want') }}</span>
-                    </div>
-                    <div class="tb-gap-note__actions">
-                        @foreach ($bannerGaps as $gap)
-                            <button type="button" class="k-btn k-btn--secondary tb-gap-add"
-                                    data-banner-type="{{ $gap['type'] }}"
-                                    data-layout="{{ $gap['type'] === 'Main Banner' ? 'carousel' : 'grid' }}">
-                                <i class="fi fi-rr-plus"></i>
-                                {{ $gap['label'] }} ({{ $gap['count'] }})
-                            </button>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
             </div>
 
             <div class="tb-body">
@@ -345,12 +209,12 @@
                     <div class="ts-rail-tabs" role="tablist">
                         <button type="button" role="tab" id="ts-tab-sections" aria-selected="true" aria-controls="tb-structure">{{ translate('sections') }} <span class="tb-item__count" id="ts-rows-count">{{ count($structure) }}</span></button>
                         <button type="button" role="tab" id="ts-tab-pages" aria-selected="false" aria-controls="ts-pages">{{ translate('pages') }}</button>
-                        <button type="button" role="tab" id="ts-tab-look" aria-selected="false" aria-controls="ts-groups">{{ translate('look_and_motion') }}<span class="ts-count" id="ts-warnings" hidden></span></button>
+                        <button type="button" role="tab" id="ts-tab-look" aria-selected="false" aria-controls="ts-groups">{{ translate('appearance') }}<span class="ts-count" id="ts-warnings" hidden></span></button>
                     </div>
                     <div class="tb-pane__body ts-look-only">
                         <nav class="ts-groups" id="ts-groups" aria-label="{{ translate('look_and_motion') }}">
-                            @foreach (['preset' => 'magic-wand', 'colors' => 'palette', 'typography' => 'text', 'layout' => 'apps', 'shape' => 'square', 'glass' => 'layers', 'motion' => 'play', 'components' => 'settings-sliders', 'appearance' => 'moon'] as $lookGroup => $lookIcon)
-                                <button type="button" data-group="{{ $lookGroup }}"><i class="fi fi-rr-{{ $lookIcon }}"></i> {{ translate('look_group_' . $lookGroup) }}</button>
+                            @foreach (['preset' => 'sparkles', 'colors' => 'palette', 'typography' => 'text', 'layout' => 'grid', 'shape' => 'shapes', 'glass' => 'layers', 'motion' => 'play', 'components' => 'sliders', 'appearance' => 'moon'] as $lookGroup => $lookIcon)
+                                <button type="button" data-group="{{ $lookGroup }}"><x-k.icon :name="$lookIcon" :size="18" /> {{ translate('look_group_' . $lookGroup) }}</button>
                             @endforeach
                         </nav>
                     </div>
@@ -368,7 +232,7 @@
                                  data-app-safe="{{ empty($section['app_safe']) ? 0 : 1 }}"
                                  data-channels="{{ implode(',', $section['channels'] ?? []) }}"
                                  aria-current="false">
-                                <span class="tb-item__grip"><i class="fi fi-rr-menu-burger"></i></span>
+                                <span class="tb-item__grip"><i class="tb-item__bead" aria-hidden="true"></i><x-k.icon name="grip" :size="16" /></span>
                                 <span class="tb-item__label" role="button" tabindex="0" @if (is_string($section['settings']['title'] ?? null) && trim($section['settings']['title']) !== '') data-said="{{ $section['settings']['title'] }}" @endif>{{ translate($section['label']) }}</span>
                                 {{-- A section can be added, visible, and still show nothing: a coupon
                                      strip with no live coupon, a showcase with no category chosen.
@@ -376,18 +240,18 @@
                                      builder gave no hint, so the merchant either thought the theme
                                      was broken or thought the section was there. --}}
                                 @if (empty($section['app_safe']) && !$section['is_locked'])
-                                    <span class="tb-item__flag tb-item__flag--webonly" title="{{ translate('this_section_renders_on_the_website_only_the_mobile_app_has_no_renderer_for_it') }}"><i class="fi fi-rr-browser"></i></span>
+                                    <span class="tb-item__flag tb-item__flag--webonly" title="{{ translate('this_section_renders_on_the_website_only_the_mobile_app_has_no_renderer_for_it') }}"><x-k.icon name="browser" :size="16" /></span>
                                 @endif
                                 @if (!empty($section['delivery']['scheduled']))
-                                    <span class="tb-item__flag tb-item__flag--rules" title="{{ translate('this_section_runs_on_a_schedule') }}"><i class="fi fi-rr-clock"></i></span>
+                                    <span class="tb-item__flag tb-item__flag--rules" title="{{ translate('this_section_runs_on_a_schedule') }}"><x-k.icon name="clock" :size="16" /></span>
                                 @endif
                                 @if (!empty($section['delivery']['targeted']))
-                                    <span class="tb-item__flag tb-item__flag--rules" title="{{ translate('this_section_is_limited_to_certain_platforms_or_visitors') }}"><i class="fi fi-rr-filter"></i></span>
+                                    <span class="tb-item__flag tb-item__flag--rules" title="{{ translate('this_section_is_limited_to_certain_platforms_or_visitors') }}"><x-k.icon name="filter" :size="16" /></span>
                                 @endif
                                 @if (($section['readiness']['state'] ?? 'ready') !== 'ready')
                                     <span class="tb-item__flag tb-item__flag--{{ $section['readiness']['state'] }}"
                                           title="{{ translate($section['readiness']['reason_key']) }}">
-                                        <i class="fi {{ $section['readiness']['state'] === 'needs_choice' ? 'fi-rr-pencil' : 'fi-rr-eye-crossed' }}"></i>
+                                        <x-k.icon :name="$section['readiness']['state'] === 'needs_choice' ? 'edit' : 'eye-off'" :size="16" />
                                     </span>
                                 @endif
                                 {{-- What this row is worth: how many shoppers got far enough down
@@ -397,24 +261,24 @@
                                      because a zero would say the opposite of "not counted yet". --}}
                                 @if (isset($reach[$section['id']]))
                                     <span class="tb-item__reach" title="{{ translate('shoppers_who_saw_this_section_in_the_last_30_days') }}">
-                                        <i class="fi fi-rr-eye"></i>{{ $reach[$section['id']] }}
+                                        <x-k.icon name="eye" :size="16" /><b class="k-num">{{ $reach[$section['id']] }}</b>
                                     </span>
                                 @endif
                                 @if (count($section['blocks']))
                                     <span class="tb-item__count">{{ count($section['blocks']) }}</span>
                                 @endif
                                 @if ($section['is_locked'])
-                                    <span class="tb-item__flag" title="{{ translate('what_this_page_does_stays_in_its_place_and_cannot_be_removed') }}"><i class="fi fi-rr-lock"></i></span>
+                                    <span class="tb-item__flag" title="{{ translate('what_this_page_does_stays_in_its_place_and_cannot_be_removed') }}"><x-k.icon name="lock" :size="16" /></span>
                                 @else
                                 <button type="button" class="tb-item__eye" data-action="toggle"
                                         title="{{ translate('show_hide') }}" aria-label="{{ translate('show_hide') }}" {{ $editable ? '' : 'disabled' }}>
-                                    <i class="fi {{ $section['is_visible'] ? 'fi-rr-eye' : 'fi-rr-eye-crossed' }}"></i>
+                                    <x-k.icon :name="$section['is_visible'] ? 'eye' : 'eye-off'" :size="16" />
                                 </button>
                                 {{-- Delete lives on the row itself: hiding and removing are different
                                      intentions, and the merchant should not have to hunt for removal. --}}
                                 <button type="button" class="tb-item__eye tb-item__trash" data-action="remove"
                                         title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}" {{ $editable ? '' : 'disabled' }}>
-                                    <i class="fi fi-rr-trash"></i>
+                                    <x-k.icon name="trash" :size="16" />
                                 </button>
                                 @endif
                             </div>
@@ -424,12 +288,12 @@
                     </div>
                     @if ($editable)
                         <div class="tb-pane__foot ts-sections-only">
-                            <button type="button" id="tb-open-picker" class="tb-icon-btn tb-icon-btn--primary w-100 justify-content-center">
-                                <i class="fi fi-rr-plus"></i> {{ translate('add_section') }}
+                            <button type="button" id="tb-open-picker" class="tb-icon-btn tb-icon-btn--primary">
+                                <x-k.icon name="plus" :size="16" /> {{ translate('add_section') }}
                             </button>
-                            <button type="button" id="ts-paste-below" class="tb-icon-btn" title="{{ translate('paste_the_copied_section') }}" aria-label="{{ translate('paste_the_copied_section') }}"><i class="fi fi-rr-clipboard"></i></button>
+                            <button type="button" id="ts-paste-below" class="tb-icon-btn" title="{{ translate('paste_the_copied_section') }}" aria-label="{{ translate('paste_the_copied_section') }}"><x-k.icon name="clipboard" :size="16" /></button>
                             @if ($keepsParts)
-                                <button type="button" id="ts-keep-page" class="tb-icon-btn" title="{{ translate('keep_this_page_layout') }}" aria-label="{{ translate('keep_this_page_layout') }}"><i class="fi fi-rr-bookmark"></i></button>
+                                <button type="button" id="ts-keep-page" class="tb-icon-btn" title="{{ translate('keep_this_page_layout') }}" aria-label="{{ translate('keep_this_page_layout') }}"><x-k.icon name="bookmark" :size="16" /></button>
                             @endif
                         </div>
                     @endif
@@ -437,16 +301,18 @@
 
                 {{-- CENTER: live storefront --}}
                 <main class="tb-canvas">
+                    @include('admin-views.theme.partials._studio-place')
                     <div class="tb-canvas__inner">
                         @if (!empty($previewUrl))
                             <div class="tb-stage" data-device="desktop">
-                                <div class="tb-loader" id="tb-loader"><span class="spinner-border spinner-border-sm"></span> {{ translate('loading_preview') }}</div>
+                                <div class="tb-loader" id="tb-loader"><span class="tb-loader__light" aria-hidden="true"></span> {{ translate('loading_preview') }}</div>
                                 <iframe id="tb-frame" class="tb-frame" src="{{ $previewUrl }}" title="{{ translate('storefront_preview') }}"></iframe>
                             </div>
                         @else
                             <div class="tb-empty">{{ translate('storefront_preview_is_unavailable_here') }}</div>
                         @endif
                     </div>
+                    @include('admin-views.theme.partials._studio-notices')
                 </main>
 
                 {{-- RIGHT: inspector --}}
@@ -469,13 +335,13 @@
                     </div>
                     <div class="tb-pane__foot ts-sections-only" id="tb-actions" hidden>
                         <button type="button" id="tb-save" class="tb-icon-btn tb-icon-btn--primary">{{ translate('save') }}</button>
-                        <button type="button" id="tb-duplicate" class="tb-icon-btn">{{ translate('duplicate') }}</button>
-                        <button type="button" id="tb-delete" class="tb-icon-btn tb-icon-btn--danger">{{ translate('delete') }}</button>
-                        <button type="button" class="tb-icon-btn" data-move="-1" title="{{ translate('move_up') }}" aria-label="{{ translate('move_up') }}"><i class="fi fi-rr-arrow-small-up"></i></button>
-                        <button type="button" class="tb-icon-btn" data-move="1" title="{{ translate('move_down') }}" aria-label="{{ translate('move_down') }}"><i class="fi fi-rr-arrow-small-down"></i></button>
-                        <button type="button" id="ts-copy" class="tb-icon-btn" title="{{ translate('copy_section') }}" aria-label="{{ translate('copy_section') }}"><i class="fi fi-rr-copy"></i></button>
-                        <button type="button" id="ts-paste" class="tb-icon-btn" title="{{ translate('paste_the_copied_section') }}" aria-label="{{ translate('paste_the_copied_section') }}"><i class="fi fi-rr-clipboard"></i></button>
-                        <button type="button" id="ts-keep" class="tb-icon-btn" title="{{ translate('keep_this_section_to_use_again') }}" aria-label="{{ translate('keep_this_section_to_use_again') }}" @disabled(!$keepsParts)><i class="fi fi-rr-bookmark"></i></button>
+                        <button type="button" id="tb-duplicate" class="tb-icon-btn" title="{{ translate('duplicate') }}" aria-label="{{ translate('duplicate') }}"><x-k.icon name="layers" :size="16" /></button>
+                        <button type="button" id="tb-delete" class="tb-icon-btn tb-icon-btn--danger" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button>
+                        <button type="button" class="tb-icon-btn" data-move="-1" title="{{ translate('move_up') }}" aria-label="{{ translate('move_up') }}"><x-k.icon name="chevron-up" :size="16" /></button>
+                        <button type="button" class="tb-icon-btn" data-move="1" title="{{ translate('move_down') }}" aria-label="{{ translate('move_down') }}"><x-k.icon name="chevron-down" :size="16" /></button>
+                        <button type="button" id="ts-copy" class="tb-icon-btn" title="{{ translate('copy_section') }}" aria-label="{{ translate('copy_section') }}"><x-k.icon name="copy" :size="16" /></button>
+                        <button type="button" id="ts-paste" class="tb-icon-btn" title="{{ translate('paste_the_copied_section') }}" aria-label="{{ translate('paste_the_copied_section') }}"><x-k.icon name="clipboard" :size="16" /></button>
+                        <button type="button" id="ts-keep" class="tb-icon-btn" title="{{ translate('keep_this_section_to_use_again') }}" aria-label="{{ translate('keep_this_section_to_use_again') }}" @disabled(!$keepsParts)><x-k.icon name="bookmark" :size="16" /></button>
                         <button type="button" id="ts-reset-section" class="tb-icon-btn">{{ translate('reset_to_default') }}</button>
                         @if (!empty($copyMarkets))
                             <select id="ts-market" class="ts-language" aria-label="{{ translate('copy_section_to_market') }}">
@@ -494,7 +360,7 @@
                 <div class="tb-dialog" role="dialog" aria-modal="true" aria-labelledby="tb-picker-title">
                     <div class="tb-dialog__head">
                         <span class="tb-dialog__title" id="tb-picker-title">{{ translate('add_a_section') }}</span>
-                        <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><i class="fi fi-rr-cross-small"></i></button>
+                        <button type="button" class="tb-icon-btn" data-close aria-label="{{ translate('close') }}"><x-k.icon name="close" :size="16" /></button>
                     </div>
                     <div class="ts-shelves" role="tablist" aria-label="{{ translate('add_a_section') }}">
                         <button type="button" role="tab" data-shelf="components" aria-selected="true">{{ translate('components') }}</button>

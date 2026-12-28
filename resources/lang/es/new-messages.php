@@ -12134,6 +12134,7 @@ return [
 	'or_at_a_time_you_choose' => 'O a la hora que elijas',
 	'choose_the_file_of_a_design_or_drop_it_here' => 'Elige un archivo de diseño o suéltalo aquí',
 	'a_new_theme' => 'Un tema nuevo',
+	'fix_them_and_open_this_page_again' => 'Corrígelas y vuelve a abrir esta página',
 	'the_home_page' => 'La página de inicio',
 	'further_down_the_home_page' => 'Más abajo en la página de inicio',
 	'the_page_of_a_category' => 'La página de una categoría',

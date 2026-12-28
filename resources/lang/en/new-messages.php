@@ -15726,6 +15726,7 @@ return [
 	'or_at_a_time_you_choose' => 'Or at a time you choose',
 	'choose_the_file_of_a_design_or_drop_it_here' => 'Choose a design file or drop it here',
 	'a_new_theme' => 'A new theme',
+	'fix_them_and_open_this_page_again' => 'Fix them, then open this page again',
 	'the_home_page' => 'The home page',
 	'further_down_the_home_page' => 'Further down the home page',
 	'the_page_of_a_category' => 'The page of a category',
