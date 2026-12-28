@@ -634,6 +634,23 @@ class StaffSliceSixScreensTest extends AdminPagesTestCase
         $this->asUnrestrictedHand()->post(route('admin.operational-costs.returns.decide', 52), $decision)->assertRedirect();
     }
 
+    public function test_a_cost_entry_names_the_goods_of_the_employees_markets_and_keeps_the_number_of_the_others(): void
+    {
+        DB::table('products')->where('id', 1)->update(['name' => 'Saudi goods']);
+        DB::table('products')->where('id', 2)->update(['name' => 'Kuwaiti goods']);
+        DB::table('operational_cost_entries')->insert([
+            'id' => 61, 'dedupe_key' => 'entry-61', 'slot_key' => 'entry-61', 'subject_type' => 'shipment', 'subject_id' => 1, 'period_date' => '2026-11-10', 'cost_component' => 'shipping',
+            'cost_class' => 'fulfillment', 'state' => 'actual', 'amount' => 10, 'currency' => 'SAR', 'source' => 'invoice',
+        ]);
+        DB::table('operational_cost_allocations')->insert(array_map(static fn (int $product): array => [
+            'entry_id' => 61, 'target_type' => 'product', 'target_id' => $product, 'product_id' => $product, 'basis' => 'quantity', 'basis_value' => 1, 'share' => 0.5, 'amount' => 5, 'currency' => 'SAR',
+        ], [1, 2]));
+        $entry = route('admin.operational-costs.entries.show', 61);
+
+        $this->asKuwaitHand()->get($entry)->assertOk()->assertSee('Kuwaiti goods')->assertDontSee('Saudi goods')->assertSee('#1');
+        $this->asUnrestrictedHand()->get($entry)->assertOk()->assertSee('Kuwaiti goods')->assertSee('Saudi goods');
+    }
+
     public function test_recording_a_cost_in_a_warehouse_of_another_market_is_refused(): void
     {
         $cost = ['product_id' => 2, 'location_id' => 89, 'quantity' => 1, 'unit_cost' => 5, 'currency' => 'SAR', 'source_type' => 'purchase', 'confirm_separate_purchase' => 1];

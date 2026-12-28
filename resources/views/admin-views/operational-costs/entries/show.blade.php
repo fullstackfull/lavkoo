@@ -164,7 +164,7 @@
         @if ($entry->allocations->isNotEmpty())
             <x-k.pane class="k-sheeted k-split" :title="translate('allocations')">
                 <div class="k-split__bar" aria-hidden="true">@foreach ($entry->allocations as $allocation)<i style="--k-wide:{{ Money::of($allocation->share)->times(100)->toDisplay() }}"></i>@endforeach</div>
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds">
                         <thead><tr><th>{{ translate('target') }}</th><th>{{ translate('product') }}</th><th>{{ translate('basis') }}</th><th class="k-table__num">{{ translate('share_of_the_cost') }}</th><th class="k-table__num">{{ translate('amount') }}</th></tr></thead>
                         <tbody>
@@ -185,7 +185,7 @@
 
         @if ($related->isNotEmpty())
             <x-k.pane class="k-sheeted" :title="translate('other_entries_for_the_same_subject_and_component')">
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds">
                         <thead><tr><th>#</th><th>{{ translate('state') }}</th><th class="k-table__num">{{ translate('amount') }}</th><th>{{ translate('source') }}</th><th>{{ translate('note') }}</th></tr></thead>
                         <tbody>

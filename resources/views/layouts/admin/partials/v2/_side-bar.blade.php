@@ -987,7 +987,7 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="monitoring" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     <a class="v2-nav-item {{ Request::is('admin/developer*') ? 'v2-is-active' : '' }}" data-item="developer" href="{{ route('admin.developer.index') }}">
-                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Developer_Portal') }}</span></span>
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('developer_portal') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="developer" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                 </div>

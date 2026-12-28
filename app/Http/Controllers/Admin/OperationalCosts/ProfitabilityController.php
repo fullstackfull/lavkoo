@@ -91,7 +91,7 @@ class ProfitabilityController extends Controller
             'falls' => CostFalls::of([$result]),
             'kinds' => CostLabels::kindsOfCost(),
             'entries' => $this->profit->entriesForDocuments([$document])[$document->cacheKey()] ?? collect(),
-            'products' => $this->productNames->lookup(array_column($document->lines, 'productId')),
+            'products' => $this->productNames->readBy(admin: auth('admin')->user(), productIds: array_column($document->lines, 'productId')),
             'returns' => $document->mappingId === null ? null : $this->returns->forOrder(ExternalOrderMapping::findOrFail($document->mappingId)),
         ]);
     }

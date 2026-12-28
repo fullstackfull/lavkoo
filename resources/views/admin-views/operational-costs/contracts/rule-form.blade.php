@@ -108,7 +108,7 @@
                     ] as $group)
                         <div class="k-ruling__rows" data-methods="{{ $group['method']->value }}">
                             <h3>{{ translate($group['method']->labelKey()) }}</h3>
-                            <table class="k-rungs k-rungs--2" data-repeat="{{ $group['field'] }}">
+                            <div class="table-responsive"><table class="k-rungs k-rungs--2" data-repeat="{{ $group['field'] }}">
                                 <thead><tr><th>{{ $group['limit'] }}</th><th>{{ translate('rule_charge') }} ({{ $contract->currency }})</th></tr></thead>
                                 <tbody>
                                 @foreach ($value($group['field']) as $index => $row)
@@ -118,7 +118,7 @@
                                     </tr>
                                 @endforeach
                                 </tbody>
-                            </table>
+                            </table></div>
                             <button class="k-btn k-btn--quiet" type="button" data-add-row="{{ $group['field'] }}"><x-k.icon name="plus" :size="15" />{{ translate('add_a_row') }}</button>
                             <div class="k-ruling__beyond">
                                 <x-k.field :label="translate('rule_extra_charge_per_step') . ' (' . $contract->currency . ')'" for="{{ $group['extra'] }}" :error="$errors->first($group['extra'])">
@@ -134,7 +134,7 @@
 
                     <div class="k-ruling__rows" data-methods="{{ CalcMethod::ByZone->value }}">
                         <h3>{{ translate(CalcMethod::ByZone->labelKey()) }}</h3>
-                        <table class="k-rungs k-rungs--places" data-repeat="zones">
+                        <div class="table-responsive"><table class="k-rungs k-rungs--places" data-repeat="zones">
                             <thead><tr><th>{{ translate('rule_zone') }}</th><th>{{ translate('rule_cities') }}</th><th>{{ translate('rule_countries') }}</th><th>{{ translate('rule_charge') }} ({{ $contract->currency }})</th></tr></thead>
                             <tbody>
                             @foreach ($value('zones') as $index => $row)
@@ -146,14 +146,14 @@
                                 </tr>
                             @endforeach
                             </tbody>
-                        </table>
+                        </table></div>
                         <button class="k-btn k-btn--quiet" type="button" data-add-row="zones"><x-k.icon name="plus" :size="15" />{{ translate('add_a_row') }}</button>
                         <p class="k-cost-help">{{ translate('rule_zone_help') }}</p>
                     </div>
 
                     <div class="k-ruling__rows" data-methods="{{ CalcMethod::TieredQuantity->value }}">
                         <h3>{{ translate(CalcMethod::TieredQuantity->labelKey()) }}</h3>
-                        <table class="k-rungs k-rungs--units" data-repeat="quantity_tiers">
+                        <div class="table-responsive"><table class="k-rungs k-rungs--units" data-repeat="quantity_tiers">
                             <thead><tr><th>{{ translate('rule_from_units') }}</th><th>{{ translate('rule_to_units') }}</th><th>{{ translate('rule_charge') }} ({{ $contract->currency }})</th><th>{{ translate('rule_how_charged') }}</th></tr></thead>
                             <tbody>
                             @foreach ($value('quantity_tiers') as $index => $row)
@@ -171,14 +171,14 @@
                                 </tr>
                             @endforeach
                             </tbody>
-                        </table>
+                        </table></div>
                         <button class="k-btn k-btn--quiet" type="button" data-add-row="quantity_tiers"><x-k.icon name="plus" :size="15" />{{ translate('add_a_row') }}</button>
                         <p class="k-cost-help">{{ translate('rule_tier_help') }}</p>
                     </div>
 
                     <div class="k-ruling__rows" data-methods="{{ CalcMethod::TieredValue->value }}">
                         <h3>{{ translate(CalcMethod::TieredValue->labelKey()) }}</h3>
-                        <table class="k-rungs" data-repeat="value_tiers">
+                        <div class="table-responsive"><table class="k-rungs" data-repeat="value_tiers">
                             <thead><tr><th>{{ translate('rule_from_value') }}</th><th>{{ translate('rule_to_value') }}</th><th>{{ translate('rule_charge') }} ({{ $contract->currency }})</th><th>{{ translate('rule_percentage') }}</th></tr></thead>
                             <tbody>
                             @foreach ($value('value_tiers') as $index => $row)
@@ -190,7 +190,7 @@
                                 </tr>
                             @endforeach
                             </tbody>
-                        </table>
+                        </table></div>
                         <button class="k-btn k-btn--quiet" type="button" data-add-row="value_tiers"><x-k.icon name="plus" :size="15" />{{ translate('add_a_row') }}</button>
                         <p class="k-cost-help">{{ translate('rule_value_tier_help') }}</p>
                     </div>

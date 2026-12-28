@@ -77,11 +77,11 @@
 .k-passage__said { b { display: block; font-size: 15px; font-weight: 700; color: var(--p-text); } small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--p-muted); } }
 .k-passages__all { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; margin: 0; font-size: 13.5px; font-weight: 600; color: var(--p-text-2); cursor: pointer; input { margin: 0; } }
 .k-byname { display: grid; }
-.k-byname__room { display: grid; grid-template-columns: 282px minmax(0, 1fr); align-content: start; gap: 4px 26px; min-width: 0; margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--p-line);
+.k-byname__room { display: grid; grid-template-columns: 290px minmax(0, 1fr); align-content: start; gap: 4px 26px; min-width: 0; margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--p-line);
   legend { float: inline-start; display: flex; align-items: center; gap: 9px; width: auto; margin: 0; font-size: 15px; font-weight: 700; color: var(--p-text); }
   > * { grid-column: 1; } .k-byname__rights { display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); align-content: start; column-gap: 18px; grid-column: 2; grid-row: 1 / 5; } }
 .k-byname__door { margin: 0; font-size: 12.5px; color: var(--p-muted); .is-wanted { color: var(--p-sand); font-weight: 600; } &:empty { display: none; } }
-.k-byname__ways { justify-self: start; margin-top: 4px; > button { padding-inline: 10px; } }
+.k-byname__ways { justify-self: start; margin-top: 4px; > button { padding-inline: 8px; font-size: 13px; } }
 .k-right { display: flex; align-items: center; gap: 11px; min-height: 42px; margin: 0; font-size: 14px; color: var(--p-text); cursor: pointer; input { flex: none; margin: 0; } small { display: inline-block; margin-inline-start: 8px; font-size: 12px; color: var(--p-link); &[hidden] { display: none; } } }
 .k-roleplate { display: grid; gap: 12px; > b { min-height: 30px; font-size: 21px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; } .k-corridor__doors { gap: 7px; } .k-archway--small { width: 32px; height: 40px; border-radius: 16px 16px 4px 4px; } p { display: flex; align-items: baseline; justify-content: space-between; margin: 0; small { font-size: 13px; color: var(--p-text-2); } span { font-size: 20px; font-weight: 700; } } }
 
@@ -118,6 +118,28 @@
 .k-person__reach .k-person__elsewhere { margin-bottom: 20px; li { display: flex; align-items: center; gap: 8px; min-height: 34px; font-size: 14px; } }
 .k-person__role { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; font-size: 14px; color: var(--p-link); }
 .k-person.is-off .k-archway.is-open { background: var(--p-shade); box-shadow: none; }
+
+// ---- what is mine: the card I hand over, and the door my password opens
+.k-mine { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: stretch; gap: 18px; margin-top: 18px; }
+.k-mine__stage { display: grid; align-content: center; justify-items: center; gap: 34px; min-height: 460px; padding: 34px 28px; border-radius: var(--p-r-stage); }
+.k-mine__form { container-type: inline-size; padding: 26px 26px 20px; }
+.k-mycard { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; gap: 18px; width: min(100%, 420px); aspect-ratio: 1.68; padding: 24px 26px; overflow: hidden; border-radius: 16px; background: linear-gradient(140deg, #fbf7ec, #ece2cc); color: #0d3a29; box-shadow: 0 1px 0 rgb(255 255 255 / .7) inset, 0 30px 50px -24px rgb(0 0 0 / .7); rotate: -3deg; transition: rotate var(--p-slow) var(--p-spring);
+  &::before { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, #c9a77e, #ecc178, #c9a77e); }
+  p { display: grid; align-content: center; gap: 2px; min-width: 0; margin: 0; } b { overflow-wrap: anywhere; font-size: clamp(18px, 5.4cqi, 23px); font-weight: 800; line-height: 1.35; min-height: 1.35em; } span { font-size: 14px; color: #3f6353; } }
+.k-mine:has(form:focus-within) .k-mycard { rotate: 0deg; }
+.k-mycard__face { position: relative; display: grid; place-items: center; width: 74px; height: 90px; overflow: hidden; border-radius: 37px 37px 11px 11px; background: rgb(13 58 41 / .1); img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } }
+.k-mycard__mark { position: absolute; inset-inline-end: -46px; bottom: -34px; width: 220px; opacity: .09; }
+.k-mycard .k-mycard__reach { position: relative; grid-column: 1 / -1; align-content: end; justify-items: start; font-size: 14px; font-weight: 600; bdi { min-height: 1.5em; max-width: 100%; overflow-wrap: anywhere; } }
+.k-mine__opens { display: grid; gap: 12px; width: min(100%, 420px); h2 { margin: 0; font-size: 15px; font-weight: 700; } .k-worksin { font-size: 13.5px; } .k-corridor__doors { display: grid; grid-template-columns: repeat(7, 32px); gap: 7px; } .k-archway--small { width: 32px; height: 40px; border-radius: 16px 16px 4px 4px; } }
+.k-mine__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; p { margin: 0; font-size: 13.5px; color: var(--p-muted); } }
+.k-mydoor { position: relative; width: 190px; height: 290px; perspective: 900px; border-radius: 95px 95px 6px 6px; box-shadow: 0 0 0 9px rgb(255 255 255 / .06), 0 40px 40px -30px #000; > span { position: absolute; inset: 0; border-radius: inherit; } }
+.k-mydoor__room { display: grid; place-items: center; background: linear-gradient(#fbe9c4, #e6b96d); box-shadow: 0 0 90px rgb(236 193 120 / .5); opacity: 0; transition: opacity var(--p-slow); img { width: 112px; opacity: .75; } }
+.k-mydoor__leaf { background: linear-gradient(160deg, #1b8a68, #0a4532); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); transform-origin: 0 50%; transition: transform 900ms var(--p-ease);
+  &::before { content: ""; position: absolute; inset: 14px 14px 118px; border-radius: 80px 80px 4px 4px; border: 1.5px solid rgb(255 255 255 / .18); } &::after { content: ""; position: absolute; inset: 188px 14px 16px; border-radius: 4px; border: 1.5px solid rgb(255 255 255 / .18); }
+  i { position: absolute; right: 9px; top: 156px; width: 26px; height: 42px; border-radius: 13px; background: linear-gradient(#ecc178, #b98a4a); &::before { content: ""; position: absolute; left: 9px; top: 11px; width: 8px; height: 8px; border-radius: 50%; background: #0a2a1e; box-shadow: 0 9px 0 -2px #0a2a1e, 0 13px 0 -2px #0a2a1e; } } }
+.k-mine:has(.k-cutkey.is-fitting) { .k-mydoor__room { opacity: 1; } .k-mydoor__leaf { transform: rotateY(-76deg); } }
+@media (max-width: 900px) { .k-mine { grid-template-columns: minmax(0, 1fr); gap: 12px; } .k-mine__stage { min-height: 0; padding: 26px 18px; gap: 26px; } .k-mine__form { padding: 20px 16px; } .k-mine--key .k-mine__stage { padding-block: 22px; } .k-mydoor { width: 190px; height: 290px; zoom: .55; } .k-mycard { padding: 18px 20px; } }
+@media (prefers-reduced-motion: reduce) { .k-mycard, .k-mydoor > span { transition: none; } }
 
 @media (max-width: 900px) { .k-tonight__lanes { grid-template-columns: repeat(8, minmax(0, 1fr)); li:nth-child(n + 12) { translate: none; } li:nth-child(n + 9) { translate: calc(var(--k-ahead) * 20px); } li:nth-child(n + 17) { display: none; } } }
 @media (max-width: 600px) {
@@ -313,7 +335,7 @@ body.v2-active .k-tabletop .spartan_item_wrapper .file_upload { display: grid !i
   li { display: flex; align-items: center; gap: 8px; margin: 0; &::before { content: ""; flex: none; width: 10px; height: 8px; border-radius: 0 0 3px 3px; box-shadow: inset 0 0 0 1.500px var(--p-shade); } &.is-cut { color: var(--p-text); &::before { background: var(--p-em); box-shadow: none; } } } }
 .k-cutkey__tooth { transform: scaleY(0); transform-origin: 0 34px; transition: transform var(--p-base) var(--p-spring); &.is-cut { transform: none; } }
 .k-cutkey__tooth { transform-box: view-box; }
-.k-cutkey__said { grid-column: 1 / -1; min-height: 1.500em; margin: 0; font-size: 13.500px; font-weight: 600; [data-k-differ] { color: var(--p-sand-lo); } [data-k-fits] { color: var(--p-link); } &:not(:has(> :not([hidden]))) { display: none; } }
+.k-cutkey__said { grid-column: 1 / -1; min-height: 1.500em; margin: 0; font-size: 13.500px; font-weight: 600; [data-k-differ] { color: var(--p-sand); } [data-k-fits] { color: var(--p-link); } &:not(:has(> :not([hidden]))) { display: none; } }
 .k-cutkey.is-fitting > svg { fill: var(--p-em); }
 .k-own-word { display: grid; gap: 6px; padding-block: 20px; border-top: 1px solid var(--p-line); .form-label { margin: 0; } .form-control { max-width: 420px; } }
 

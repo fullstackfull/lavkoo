@@ -1,6 +1,9 @@
-{{-- One photograph with lamps on what can be bought in it. A lamp puts its product on a plate at the foot of the photograph; without the script it leads to the product. --}}
+@use('App\Services\Theme\Studio\PictureSizes')
+{{-- One photograph with lamps on what can be bought in it. A lamp puts its product on a plate at the foot of the photograph; without the script it leads to the product. The frame
+     has the shape of the photograph, so a lamp stands on what it was put on. --}}
+@php $size = PictureSizes::of($s['image'] ?? null); @endphp
 <div class="lk-look {{ $s['media_side'] === 'end' ? 'is-reversed' : '' }}">
-    <div class="lk-look__media ml-reveal" data-lk-look>
+    <div class="lk-look__media ml-reveal" data-lk-look @if ($size) style="--lk-shape:{{ $size['width'] }} / {{ $size['height'] }}" @endif>
         @include('theme-sections.partials.picture', ['card' => $s, 'section' => $s])
         @if ($s['show_points'])
             @foreach ($rawBlocks as $point)

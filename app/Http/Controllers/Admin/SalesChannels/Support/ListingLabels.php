@@ -115,7 +115,7 @@ final class ListingLabels
     /** @param list<string> $codes */
     public function problems(array $codes): string
     {
-        return implode(' · ', array_map(fn (string $code): string => $this->problem($code), $codes));
+        return implode('. ', array_map(fn (string $code): string => $this->problem($code), $codes));
     }
 
     /** Where the product stands on one channel. A state this version does not know is shown as stored. */

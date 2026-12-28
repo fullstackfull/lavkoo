@@ -1,0 +1,10 @@
+// The marketplaces the shop also sells in: the line that leads to them, the berth of each account, what comes and goes, and what waits for a hand.
+@import "../mixins";
+@import "channels/quay";
+@import "channels/linkfile";
+@import "channels/arrivals";
+
+.content.container-fluid form > .k-save { margin-inline: 0; }
+[dir="rtl"] .content.container-fluid bdi { text-align: right; }
+[dir="ltr"] .content.container-fluid bdi { text-align: left; }
+.content.container-fluid .k-badge { font-size: 12.5px; }

@@ -44,9 +44,13 @@ final class StaffByMarket
         return $this->idsOf(market: self::EVERYWHERE)->count();
     }
 
-    /** The ids of the people who work in one market, or in all of them. */
+    /** The ids of the people who work in one market, or in all of them; everybody works everywhere while nobody is held to a market. */
     public function idsOf(string $market): Builder
     {
+        if (!$this->scope->enabled()) {
+            return $this->employees();
+        }
+
         return $market === self::EVERYWHERE
             ? $this->employees()->whereNotIn('id', $this->held())
             : $this->rowsInForce()->whereIn('admin_id', $this->held())->where('country', StorefrontCountry::of(storefront: $market))->select('admin_id');

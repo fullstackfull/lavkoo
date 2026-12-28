@@ -100,7 +100,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_PAPERS_LIE_ON_ONE_DESK = 'the papers of a person lie side by side on one desk and are all seen, so nothing slides';
 
-    private const THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE = 'no script wrote into this line; the key under the two passwords says at once whether they were written alike';
+    private const THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE = 'the key under the two passwords says at once which rule is still missing and whether they were written alike, so this line has nothing left to say';
 
     private const THE_ROLE_IS_READ_BY_ONE_SERVICE = 'what a role opens is read by DoorsOfTheRoles, which answers for a role that keeps nothing and for a key nobody knows; the page asks what it answered';
 
@@ -305,7 +305,33 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_NEXT_STEP_OF_A_CAMPAIGN = 'CampaignCalendar::stateOf() says which of five states a campaign is in, and _campaign.blade.php offers every status the rules allow';
 
+    private const NO_SCRIPT_READ_THESE_COUNTS = 'no script of the panel read these words and counts, and one of them was how many customers the whole platform has, which is nobody\'s business in a shop';
+
+    private const THE_EARNINGS_ARE_ONE_DRAWING = 'areas/shop-day.js draws one currency at a time from data-k-earned, which carries the same income and commission, their words and the names of the days in the reader\'s language';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/dashboard/index.blade.php :: #brand-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #brands-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #business-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #customer-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #customers-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #order-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #orders-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #product-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #products-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #store-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #withdraw-method-url' => 'the fields of a way to be paid are asked for by the choice itself (data-route); the script that read this address looked for a field no page has',
+        'resources/views/vendor-views/dashboard/index.blade.php :: route vendor.dashboard.method-list' => 'the fields of a way to be paid are asked for by the choice itself (data-route); the script that read this address looked for a field no page has',
+        'resources/views/vendor-views/dashboard/index.blade.php :: #earn-statistics-data' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-commission-text' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-label' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-vendor-earn' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-vendor-text' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: field earn_statistics_label_count' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: .custom-select' => 'a class or a mark of the old field; the field stands there under the same name',
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-placement' => 'a class or a mark of the old field; the field stands there under the same name',
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-title' => 'a class or a mark of the old field; the field stands there under the same name',
         'resources/views/theme-sections/types/before_after.blade.php :: .ml-ba__after' => 'the photograph is still there under this name; the script moves the seam (--lk-at on the figure) and the sheet cuts the photograph at it',
         'resources/views/admin-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/order/invoice.blade.php :: when $billingAddress->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
@@ -1134,6 +1160,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/employee/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
+        'resources/views/admin-views/profile/update-view.blade.php :: #general-div' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/profile/update-view.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
+        'resources/views/admin-views/profile/update-view.blade.php :: .confirm-password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
@@ -1621,6 +1650,29 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/brand/list.blade.php :: route admin.banner.update' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
         'resources/views/admin-views/brand/list.blade.php :: when !$currentBanner->published' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
         'resources/views/layouts/admin/component.blade.php :: data-product-count' => 'a page of samples: nothing there was ever counted, and the script that read the count from the list of the brands is gone',
+        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: opens #collapseFirebaseConfig_07' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: opens #collapseFirebaseConfig_08' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_03' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_04' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_05' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_06' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_03' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_04' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_05' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'Modules/TaxModule/resources/views/6valley/report/admin-tax-report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/TaxModule/resources/views/6valley/report/admin-tax-report-details.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/TaxModule/resources/views/6valley/report/admin-tax-report-details.blade.php :: field {{ $key }}[]' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/TaxModule/resources/views/6valley/report/admin-tax-report-details.blade.php :: form GET {{ route(\'admin.report.getTaxDetails\') }}' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/TaxModule/resources/views/6valley/report/admin-tax-report-details.blade.php :: route admin.report.getTaxDetails' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report-details.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report-details.blade.php :: field shop_id' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report-details.blade.php :: form GET {{ url()->full() }}' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
     ];
 
     /**

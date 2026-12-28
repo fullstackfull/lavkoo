@@ -77,7 +77,7 @@
             return key && field === again && again.value !== password.value ? key.querySelector('[data-k-differ]').textContent : '';
         };
         form.addEventListener('click', (event) => {
-            if (!event.target.closest('.form-submit, [type="submit"]')) return;
+            if (!event.target.closest('.form-submit, .form-alert, [type="submit"]')) return;
             const fields = [...form.elements].filter((field) => field.name || field.type === 'tel');
             fields.forEach((field) => field.removeAttribute('aria-invalid'));
             const wrong = fields.filter((field) => wrongOf(field));
