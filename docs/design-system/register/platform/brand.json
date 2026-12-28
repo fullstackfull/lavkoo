@@ -9,7 +9,7 @@
         ],
         "fields": 5,
         "uploads": 4,
-        "old look": 23,
+        "old look": 18,
         "state": "waits"
     },
     "resources/views/admin-views/brand/edit.blade.php": {
@@ -22,7 +22,7 @@
         ],
         "fields": 5,
         "uploads": 4,
-        "old look": 23,
+        "old look": 18,
         "state": "waits"
     },
     "resources/views/admin-views/brand/list.blade.php": {
@@ -46,7 +46,7 @@
         "tables": 2,
         "fields": 14,
         "uploads": 5,
-        "old look": 60,
+        "old look": 57,
         "state": "waits"
     }
 }

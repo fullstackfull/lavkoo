@@ -37,6 +37,8 @@
 @if ($__worn['sells'])<x-lk.area name="home" script />@endif
 @if ($__worn['offers'])<x-lk.area name="offers" script />@endif
 @if ($__worn['tells'])<x-lk.area name="story" script />@endif
+@if ($__worn['hands'])<x-lk.area name="hands" script />@endif
+@if ($__worn['says'])<x-lk.area name="words" />@endif
 <div class="theme-builder-sections ml-sections">
     @foreach ($__sections as $__section)
         @php

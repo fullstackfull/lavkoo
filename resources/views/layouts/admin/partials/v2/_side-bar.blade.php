@@ -172,6 +172,18 @@
                     <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="product-gallery" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             </div>
+
+            <div class="v2-ctx-group">
+                <div class="v2-ctx-group-head"><span>{{ translate('between_the_markets') }}</span></div>
+                <a class="v2-nav-item {{ Request::is('admin/shipping/cross-border-pairs*') ? 'v2-is-active' : '' }}" data-item="cross-border-selling" href="{{ route('admin.shipping.cross-border-pairs.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('cross_border_selling') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="cross-border-selling" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+                <a class="v2-nav-item {{ Request::is('admin/shipping/destination-permissions*') ? 'v2-is-active' : '' }}" data-item="shipping-permissions" href="{{ route('admin.shipping.destination-permissions.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('shipping_permissions') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="shipping-permissions" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            </div>
         </div>
     @endif
 
@@ -444,6 +456,12 @@
                         <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('announcement') }}</span></span>
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="announcement" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
+                    @if (Helpers::module_permission_check('3rd_party_setup'))
+                        <a class="v2-nav-item {{ Request::is('admin/integrations/manual-message*') ? 'v2-is-active' : '' }}" data-item="manual-message" href="{{ route('admin.integrations.manual-message.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Manual_Message') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="manual-message" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
                 </div>
             @endif
 
