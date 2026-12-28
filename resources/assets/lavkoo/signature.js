@@ -451,6 +451,7 @@
         jQuery(document).ajaxSuccess((event, request, settings) => {
             const answer = request.responseJSON || {};
             if (same(settings.url, address("route-cart-add")) && Number(answer.status) === 1) {
+                root.classList.remove("lk-away");
                 travel();
                 if (pressed && can("add_to_cart")) {
                     const button = pressed;

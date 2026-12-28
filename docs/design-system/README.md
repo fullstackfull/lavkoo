@@ -255,16 +255,16 @@ In `resources/views/components/lk`, dressed by `resources/assets/lavkoo/_lk.scss
 |---|---|
 | `<x-lk.area name script here>` | the sheet (and script) of a family of pages, first thing in the content; `here` for an answer put into an open page |
 | `<x-lk.page-head :title :text :to>`, `<x-lk.trail :to>` | what this page is and the way back; the slot stands at the end of the line |
-| `<x-lk.stage :title :text first>` | night, for the one thing a page shows; slots `do`, `scene`. `first` lies under the header, which then wears the night. Not on every page |
+| `<x-lk.stage :title :text first>` | night, for the one thing a page shows; slots `do`, `scene`. `first` lies under the header, which then wears the night, as the header and the bar at the foot of a phone do over a dark footer. Not on every page |
 | `<x-lk.pane :title lamp open>` | one subject on one pane; `lamp` is lit, one to a page |
 | `<x-lk.button kind icon href small wide>` | `main` (one to a view), `quiet`, `line`, `text`, `back`, `round` with `label` |
 | `<x-lk.field :label for :hint :error icon needed free>`, `<x-lk.select>` | the frame of a raw field, the arrow of a raw list |
 | `<x-lk.choice :title :text many plain>`, `<x-lk.chip on count href>`, `<x-lk.switch :label>`, `<x-lk.stepper :label>` | one of several, a short word to press, on or off, how many |
 | `<x-lk.tabs :label>` | links or buttons with one lit pill that travels |
-| `<x-lk.pager :pages>` | the pages of a paginator |
+| `<x-lk.pager :pages>` | the pages of a paginator; a phone shows the ones beside this one and the last |
 | `<x-lk.window id kind :title>` | `dialog`, `drawer`, `near`; from below on a phone; `data-lk-open="id"`, `data-lk-shut` |
 | `<x-lk.price :now :before :saving>`, `<x-lk.receipt :lines :sum>` | amounts as the writer of money wrote them, and what they come to |
-| `<x-lk.ticket>`, `<x-lk.road :stations>`, `<x-lk.stars :value :count>` | something given, the way of an order, a rating |
+| `<x-lk.ticket>`, `<x-lk.road :stations>`, `<x-lk.stars :value :count>` | something given (a button in its `stub` takes the ink of the paper), the way of an order, a rating |
 | `<x-lk.arch :src :href>`, `<x-lk.scene name>`, `<x-lk.icon name>`, `<x-lk.plate>` | a photograph in the niche, one of the shop's own pictures, a drawing, an ivory plate for marks drawn for paper |
 | `<x-lk.empty scene :title>`, `<x-lk.bones of count>`, `<x-lk.notice kind>` | nothing yet, in a moment, said beside what it is about |
 

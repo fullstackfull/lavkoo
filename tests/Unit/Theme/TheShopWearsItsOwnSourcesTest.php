@@ -83,6 +83,15 @@ class TheShopWearsItsOwnSourcesTest extends TestCase
         }
     }
 
+    /** A colour scheme is worn by a part inside the page. Written before `body.lk` it is looked for around the page, where none ever stands: the sign of the shop stayed dark on the night that way. */
+    public function test_no_rule_looks_for_a_scheme_around_the_page(): void
+    {
+        foreach (glob(public_path('assets/lavkoo/css/{,areas/}*.css'), GLOB_BRACE) as $sheet) {
+            preg_match_all('~\[data-lk-scheme[^{},]*[\s>+\~]body\.lk[^{},]*~', (string) file_get_contents($sheet), $lost);
+            $this->assertSame([], $lost[0], basename($sheet));
+        }
+    }
+
     /** The round doors of a composed footer stood empty: their marks were named and no sheet of the shop drew them. */
     public function test_the_marks_of_a_composed_footer_are_drawn(): void
     {
