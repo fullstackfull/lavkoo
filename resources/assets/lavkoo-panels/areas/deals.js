@@ -35,6 +35,7 @@
             const [from, to] = ['start_date', 'end_date'].map((name) => valueOf(name, part));
             const long = from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : 0;
             bench.querySelectorAll('[data-k-days-long]').forEach((said) => { said.textContent = long > 0 ? long : '–'; });
+            bench.querySelectorAll('[data-k-days-hung]').forEach((hung) => { hung.style.setProperty('--k-long', Math.max(1, long)); hung.classList.toggle('is-close', long > 62); hung.hidden = long < 1; });
         });
     };
 

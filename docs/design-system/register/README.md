@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 858 | 129 | 45 | 684 | 465 | 938 | 553 | 3793 | 203 |
-| [The platform panel](#the-platform-panel) | 495 | 123 | 13 | 359 | 297 | 704 | 377 | 2686 | 144 |
+| **All** | 858 | 132 | 45 | 681 | 465 | 938 | 552 | 3783 | 203 |
+| [The platform panel](#the-platform-panel) | 495 | 126 | 13 | 356 | 297 | 704 | 376 | 2676 | 144 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
 | [The website](#the-website) | 205 | 6 | 32 | 167 | 96 | 117 | 48 | 610 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
@@ -38,7 +38,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [coupon](platform/coupon.json) | 4 | 3 | 0 | 1 | 1 | 4 | 4 | 35 | 0 |
 | [custom-role](platform/custom-role.json) | 2 | 0 | 0 | 2 | 4 | 4 | 1 | 20 | 0 |
 | [customer](platform/customer.json) | 9 | 8 | 0 | 1 | 10 | 14 | 5 | 67 | 1 |
-| [deal](platform/deal.json) | 13 | 6 | 0 | 7 | 5 | 25 | 6 | 103 | 7 |
+| [deal](platform/deal.json) | 13 | 9 | 0 | 4 | 5 | 25 | 5 | 93 | 7 |
 | [delivery-man](platform/delivery-man.json) | 15 | 0 | 0 | 15 | 6 | 15 | 8 | 48 | 2 |
 | [doors](platform/doors.json) | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 4 | 0 |
 | [employee](platform/employee.json) | 4 | 0 | 0 | 4 | 3 | 4 | 1 | 18 | 2 |

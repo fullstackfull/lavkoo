@@ -5895,4 +5895,8 @@ return [
 	'it_does_not_stand_in_the_niche_switch_it_on_in_the_list' => 'এটি বন্ধ আছে। তালিকা থেকে চালু করলে গ্রাহকেরা দেখবেন।',
 	'added_on' => 'যোগ হয়েছে',
 	'please_select_a_product' => 'একটি পণ্য বাছুন',
+	'shelves' => 'তাক',
+	'a_shelf_of_chosen_products_that_stands_for_some_days' => 'বাছাই করা পণ্যের একটি তাক, যা কয়েক দিন থাকে। প্রতিটি বাজারে একসঙ্গে একটি।',
+	'the_products_come_after_it_is_made' => 'ডিল তৈরির পরে পণ্য যোগ করবেন',
+	'one_featured_deal_stands_in_each_market_at_a_time' => 'প্রতিটি বাজারে একসঙ্গে একটি ফিচার্ড ডিল থাকে। আরেকটি চালু করলে আগেরটি বন্ধ হয়।',
 ];

@@ -170,3 +170,35 @@
     .k-cell--grows { grid-area: who; display: block; width: auto; max-width: none; margin-bottom: 4px; } .k-cell--switch { grid-area: switch; align-self: center; } .k-one-a-day__market { grid-area: market; } .k-one-a-day__day { grid-area: day; } .k-cell--do { grid-area: do; align-self: center; }
     tr > td:is(.k-one-a-day__market, .k-one-a-day__day) { justify-content: flex-start; width: auto; margin-inline-start: 58px; font-size: 13.5px; &::before { display: none; } } }
 }
+
+// ---- the featured deals: a cabinet, every deal a board with its products on it and its days hung under it
+.k-cabinet { display: grid; gap: 14px; margin-top: 10px; }
+.k-shelved { display: grid; grid-template: "name goods do" auto "name days do" auto / minmax(150px, 230px) minmax(0, 1fr) auto; gap: 14px 30px; align-items: end; padding: 22px 6px 26px; border-bottom: 1px solid var(--p-line); &:last-child { border: 0; }
+  > header { grid-area: name; align-self: center; min-width: 0; h3 { margin: 0 0 8px; font-size: 20px; font-weight: 600; line-height: 1.35; color: var(--p-text); overflow-wrap: anywhere; } p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; font-size: 13.5px; } }
+  &:is(.is-resting, .is-over) .k-board > img { opacity: .55; filter: grayscale(.5) brightness(var(--p-photo)); }
+}
+[dir="rtl"] :is(.k-shelved h3, .k-shelf-made > h2):dir(ltr) { text-align: right; }
+.k-shelved__goods { grid-area: goods; min-width: 0; color: inherit; text-decoration: none; &:hover .k-board > * { translate: 0 -5px; } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 8px; border-radius: 10px; } }
+.k-board { position: relative; display: flex; align-items: flex-end; gap: 14px; min-height: 104px; padding: 0 18px 9px; &::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 9px; border-radius: 3px 3px 9px 9px; background: var(--p-shelf); box-shadow: 0 12px 18px -10px var(--p-shade); }
+  > * { transition: translate var(--p-base) var(--p-ease); }
+  > img { flex: 0 1 70px; min-width: 0; height: 92px; object-fit: cover; border-radius: 35px 35px 4px 4px; filter: brightness(var(--p-photo)); &:nth-child(3n+2) { height: 78px; } &:nth-child(3n) { height: 86px; } }
+  > i { flex: 0 1 62px; height: 84px; border: 1.5px dashed var(--p-line-strong); border-block-end: 0; border-radius: 31px 31px 0 0; &:nth-child(2) { height: 70px; } }
+  > .k-num { align-self: center; font-size: 17px; font-weight: 500; color: var(--p-text-2); }
+  > small { align-self: center; margin-inline-start: 6px; font-size: 13.5px; line-height: 1.5; color: var(--p-text-2); }
+}
+.k-shelved__days { grid-area: days; display: flex; align-items: center; gap: 14px; min-width: 0; > time { flex: none; font-size: 13px; color: var(--p-text-2); } }
+.k-hung { --k-step: calc(100% / var(--k-long)); position: relative; flex: 1; min-width: 0; height: 12px; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--k-step) - 3px), transparent 0 var(--k-step)); overflow: hidden; border-radius: 6px;
+  &::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, var(--p-line-strong) calc((var(--k-long) - var(--k-past, 0)) / var(--k-long) * 100%), var(--p-shade) 0); }
+  &::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--k-step) - 3px), var(--p-canvas) 0 var(--k-step)); }
+  &[hidden] { display: none; }
+}
+[dir="rtl"] .k-hung { transform: scaleX(-1); }
+.k-shelved__do { grid-area: do; align-self: center; display: flex; align-items: center; gap: 8px; form { margin: 0; } .switcher { margin: 0; } }
+.k-shelf-bench { display: grid; gap: 18px; }
+.k-shelf-made { display: grid; grid-template: "name goods" auto "name days" auto / minmax(0, 1fr) minmax(0, 1.6fr); align-items: center; gap: 14px 34px; padding: 26px 34px 24px; border-radius: var(--p-r-stage); background: linear-gradient(180deg, var(--p-lit), var(--p-surface)); box-shadow: 0 0 0 1px var(--p-line); > .k-board { grid-area: goods; } > h2 { grid-area: name; margin: 0; font-size: clamp(24px, 3vw, 36px); font-weight: 400; line-height: 1.3; letter-spacing: -.01em; color: var(--p-text); overflow-wrap: anywhere; &.is-empty { color: var(--p-muted); } } .k-board { min-height: 112px; } .k-shelved__days { min-height: 20px; } }
+@media (max-width: 767px) {
+  .k-shelved { grid-template: "name name" auto "goods goods" auto "days days" auto "do do" auto / minmax(0, 1fr) auto; gap: 14px; padding: 18px 0 20px; }
+  .k-shelved__do { justify-content: flex-end; > form { margin-inline-end: auto; } }
+  .k-board { gap: 9px; padding-inline: 10px; min-height: 92px; > img { flex-basis: 46px; height: 66px; &:nth-child(3n+2) { height: 58px; } &:nth-child(3n) { height: 62px; } &:nth-of-type(n+6) { display: none; } } > i { flex-basis: 44px; height: 62px; &:nth-child(2) { height: 54px; } } }
+  .k-shelf-made { grid-template: "name" auto "goods" auto "days" auto / minmax(0, 1fr); padding: 20px 18px; }
+}

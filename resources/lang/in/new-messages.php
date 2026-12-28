@@ -5746,4 +5746,8 @@ return [
 	'it_does_not_stand_in_the_niche_switch_it_on_in_the_list' => 'यह बंद है। सूची से चालू करें तो ग्राहक इसे देखेंगे।',
 	'added_on' => 'जोड़ा गया',
 	'please_select_a_product' => 'एक उत्पाद चुनें',
+	'shelves' => 'शेल्फ़',
+	'a_shelf_of_chosen_products_that_stands_for_some_days' => 'चुने हुए उत्पादों की शेल्फ़ जो कुछ दिन रहती है। हर बाज़ार में एक समय में एक।',
+	'the_products_come_after_it_is_made' => 'उत्पाद डील बनने के बाद जोड़े जाते हैं',
+	'one_featured_deal_stands_in_each_market_at_a_time' => 'हर बाज़ार में एक समय में एक फ़ीचर्ड डील रहती है। दूसरी चालू करने पर पहली बंद हो जाती है।',
 ];

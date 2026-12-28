@@ -16671,4 +16671,8 @@ return [
 	'it_does_not_stand_in_the_niche_switch_it_on_in_the_list' => 'It is switched off. Switch it on in the list and customers see it.',
 	'added_on' => 'Added on',
 	'please_select_a_product' => 'Please choose a product',
+	'shelves' => 'Shelves',
+	'a_shelf_of_chosen_products_that_stands_for_some_days' => 'A shelf of chosen products that stands for some days. Each market has one at a time.',
+	'the_products_come_after_it_is_made' => 'The products come after it is made',
+	'one_featured_deal_stands_in_each_market_at_a_time' => 'One featured deal stands in each market at a time. Switching on another switches off the one before it.',
 ];

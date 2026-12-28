@@ -111,8 +111,9 @@
         ],
         "fields": 7,
         "uploads": 1,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shelf spans the page and the form stands under it: the title, the days as ticks and the products that stand in it are seen on the board as they are written."
     },
     "resources/views/admin-views/deal/feature-index.blade.php": {
         "name": "Feature Deal",
@@ -126,10 +127,10 @@
             "admin.business-settings.priority-setup.update-by-type",
             "admin.deal.feature-status"
         ],
-        "tables": 1,
-        "fields": 16,
-        "old look": 3,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A cabinet: every featured deal is a board with its products standing on it, its days hung under it one tick each with the past ones filled, its name and markets on the label beside it."
     },
     "resources/views/admin-views/deal/feature-update.blade.php": {
         "name": "Feature Deal Update",
@@ -141,8 +142,9 @@
         ],
         "fields": 7,
         "uploads": 1,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shelf spans the page and the form stands under it: the title, the days as ticks and the products that stand in it are seen on the board as they are written."
     },
     "resources/views/admin-views/deal/flash-add.blade.php": {
         "name": "Flash Deal Add",

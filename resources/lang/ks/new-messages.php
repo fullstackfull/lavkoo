@@ -13059,4 +13059,8 @@ return [
 	'it_does_not_stand_in_the_niche_switch_it_on_in_the_list' => 'متوقف الآن. شغّله من القائمة ليراه العملاء.',
 	'added_on' => 'أضيف في',
 	'please_select_a_product' => 'اختر منتجًا',
+	'shelves' => 'الرفوف',
+	'a_shelf_of_chosen_products_that_stands_for_some_days' => 'رفّ من منتجات مختارة يُعرض أيامًا محددة. لكل سوق رفّ واحد في الوقت نفسه.',
+	'the_products_come_after_it_is_made' => 'تضيف المنتجات بعد حفظ العرض',
+	'one_featured_deal_stands_in_each_market_at_a_time' => 'في كل سوق عرض مميز واحد في الوقت نفسه؛ تشغيل عرض آخر يوقف الذي قبله.',
 ];

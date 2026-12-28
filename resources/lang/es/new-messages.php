@@ -13061,4 +13061,8 @@ return [
 	'it_does_not_stand_in_the_niche_switch_it_on_in_the_list' => 'Está apagada. Enciéndela en la lista para que la vean los clientes.',
 	'added_on' => 'Añadido el',
 	'please_select_a_product' => 'Elige un producto',
+	'shelves' => 'Estantes',
+	'a_shelf_of_chosen_products_that_stands_for_some_days' => 'Un estante de productos elegidos que dura unos días. Cada mercado tiene uno a la vez.',
+	'the_products_come_after_it_is_made' => 'Los productos se añaden después de crearla',
+	'one_featured_deal_stands_in_each_market_at_a_time' => 'En cada mercado hay una sola oferta destacada a la vez. Al encender otra se apaga la anterior.',
 ];
