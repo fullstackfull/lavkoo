@@ -1186,6 +1186,7 @@ function addToCart(
                     }
                 }
                 if (response.status == 1) {
+                    tellTheOtherWindows();
                     // Open the cart drawer once the refreshed cart is in the DOM,
                     // so the added item is visible — unless this add is about to
                     // redirect to checkout, where a drawer would only flash. When
@@ -1479,7 +1480,11 @@ function tellTheNextWord() {
     const isHeard = () => theBasket.underWay === word && !(theBasket.underWay = null);
     $.ajax({ url: word.url, type: word.type || "POST", data: { ...whoAsks(word), ...word.data }, timeout: 30000 })
         .always(() => setTimeout(tellTheNextWord))
-        .done((response) => isHeard() && word.heard(response))
+        .done((response) => {
+            if (!isHeard()) return;
+            word.heard(response);
+            tellTheOtherWindows();
+        })
         .fail((answer) => {
             if (!isHeard()) return;
             theBasket.wentWell = false;
@@ -1488,6 +1493,20 @@ function tellTheNextWord() {
             sayItFailed(answer);
         });
 }
+
+/** The shop is often open in two windows: what is changed in one is read anew in the other, at the latest when it is looked at again. */
+const CHANGED = "lk-basket-changed";
+
+function tellTheOtherWindows() {
+    localStorage.setItem(CHANGED, `${Date.now()}-${Math.random()}`);
+}
+
+addEventListener("storage", ({ key }) => {
+    if (key !== CHANGED) return;
+    theBasket.isStale = true;
+    if (!document.hidden) readTheBasketAnew();
+});
+document.addEventListener("visibilitychange", () => document.hidden || readTheBasketAnew());
 
 function whoAsks(word) {
     return word.type === "GET" ? {} : { _token: $('meta[name="_token"]').attr("content") };
@@ -1773,13 +1792,14 @@ function putTheBasket(html) {
 
 /**
  * Asks for the page once more and puts in only what was counted anew. Where this is another page by now (nothing is left to buy) that one is opened; the page one pays on has the sum in
- * every way to pay, so it is loaded whole. `isQuiet`: the customer was told already that something failed, and the page stays with them although it cannot be read just now.
+ * every way to pay, so it is loaded whole, after a failure only where the sum is another one. `isQuiet`: the customer was told already that something failed, and the page stays with them although it cannot be read just now.
  */
 function drawTheBasketAgain(isQuiet = false) {
     const basket = document.getElementById("cart-summary"), sums = document.querySelector("[data-lk-sums]");
     if (!basket && !sums) return;
     const openAnew = () => { theBasket.isReloading = true; location.reload(); }, asOf = theBasket.changes, turn = ++theBasket.readings;
-    if (/checkout-payment\/?$/.test(location.pathname)) return openAnew();
+    const isPaying = /checkout-payment\/?$/.test(location.pathname), sum = (page) => page.querySelector("[data-lk-sums]")?.textContent.replace(/\s+/g, "");
+    if (isPaying && !isQuiet) return openAnew();
     $("[data-lk-sums]").addClass("is-counting");
     theBasket.drawings++;
     fetch(location.href, { credentials: "same-origin" }).then((answer) => {
@@ -1788,6 +1808,7 @@ function drawTheBasketAgain(isQuiet = false) {
         return answer.text().then((text) => turn > theBasket.page && drawWhenNothingWaits(() => {
             theBasket.page = turn;
             const page = new DOMParser().parseFromString(text, "text/html"), there = page.getElementById("cart-summary");
+            if (isPaying) return sum(page) === sum(document) ? undefined : openAnew();
             if (basket && there) return putTheBasket(there.innerHTML);
             if ((page.getElementById("physical_product") || {}).value !== (document.getElementById("physical_product") || {}).value) return openAnew();
             const before = sumsOf(document);
@@ -1810,6 +1831,7 @@ function sayItIsGone(line, quantity) {
             text: inTheirWords("Undo"),
             run: () => $.post($("#route-cart-add").data("url"), Object.assign(JSON.parse(again), { quantity, buy_now: 0, _token: $('meta[name="_token"]').attr("content") }), function (response) {
                 if (response.status != 1) toastr.error(response.message);
+                tellTheOtherWindows();
                 updateNavCart();
                 drawTheBasketAgain();
             }).fail(sayItFailed),
