@@ -2,9 +2,9 @@
 @php
     $most = max(1, (int) $products->max(static fn ($product) => $product->orderDetails[0]->product_quantity ?? 0));
 @endphp
-<x-k.data-view class="k-report-list" :title="translate('total_Products')" :count="number_format($products->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_product_name')">
+<x-k.data-view class="k-report-list" :order="$sorting" :names="['sold' => translate('pieces_delivered'), 'stock' => translate('current_stock')]" :title="translate('total_Products')" :count="number_format($products->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_product_name')">
     <x-slot:actions>
-        <a class="k-btn k-btn--secondary" href="{{ route('admin.report.all-product-excel', ['seller_id' => request('seller_id'), 'search' => request('search'), 'date_type' => request('date_type'), 'from' => request('from'), 'to' => request('to')]) }}">
+        <a class="k-btn k-btn--secondary" href="{{ route('admin.report.all-product-excel', ['seller_id' => request('seller_id'), 'search' => request('search'), 'date_type' => request('date_type'), 'from' => request('from'), 'to' => request('to')] + $sorting->inTheAddress()) }}">
             <x-k.icon name="download" :size="15" /> {{ translate('export') }}
         </a>
     </x-slot:actions>
@@ -16,9 +16,9 @@
             <th class="k-table__num">{{ translate('product_Unit_Price') }}</th>
             <th class="k-table__num">{{ translate('total_Amount_Sold') }}</th>
             <th class="k-table__num">{{ translate('average_Product_Value') }}</th>
-            <th class="k-table__num">{{ translate('current_stock') }}</th>
+            <x-k.sort :order="$sorting" by="stock" class="k-table__num">{{ translate('current_stock') }}</x-k.sort>
             <th>{{ translate('average_Ratings') }}</th>
-            <th class="k-table__num">{{ translate('pieces_delivered') }}</th>
+            <x-k.sort :order="$sorting" by="sold" class="k-table__num">{{ translate('pieces_delivered') }}</x-k.sort>
         </tr>
         </thead>
         <tbody>

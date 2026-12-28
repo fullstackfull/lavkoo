@@ -17,10 +17,9 @@
             <section class="k-pane k-moneyback" data-k-part="{{ translate('Refund_Order_Validity') }}">
                 <div class="k-moneyback__say">
                     <h2>
-                        <label for="refund_day_limit">{{ translate('from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_for') }}</label>
+                        <label for="refund_day_limit">{{ translate('from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_until_day') }}</label>
                         <span class="k-moneyback__days form-group">
                             <input type="number" class="form-control" name="refund_day_limit" id="refund_day_limit" step="1" min="0" data-k-name="{{ translate('Refund_Order_Validity') }}" aria-describedby="refund-days-hint" placeholder="{{ translate('ex') . ': ' . '10' }}" value="{{ $refundDayLimit ?? 0 }}">
-                            <x-k.counted of="day" field="refund_day_limit" :count="$refundDayLimit ?? 0" />
                         </span>
                     </h2>
                     <p id="refund-days-hint">{{ translate('Set_the_refund_validity_to_0_days_to_disable_the_refund_option_for_customers.') }}</p>
@@ -55,7 +54,7 @@
                         <div>
                             <h3><label for="wallet_add_refund">{{ translate('add_refunds_to_wallet') }}</label></h3>
                             <p>{{ translate('When_enabled,_the_Customer_Wallet_will_appear_as_a_refund_option_whenever_an_admin_processes_a_refund.') }} <a href="{{ route('admin.business-settings.customer-settings') }}" target="_blank">{{ translate('Customer_Settings') }}</a></p>
-                            @if (getWebConfig(name: 'wallet_status') != 1)<p class="k-waysback__but"><x-k.word tone="warning">{{ translate('the_wallet_of_the_customers_is_switched_off_now') }}</x-k.word></p>@endif
+                            @if (getWebConfig(name: 'wallet_status') != 1)<div class="k-waysback__but"><x-k.word tone="warning">{{ translate('the_wallet_of_the_customers_is_switched_off_now') }}</x-k.word></div>@endif
                         </div>
                         <label class="switcher" for="wallet_add_refund">
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="wallet_add_refund" id="wallet_add_refund" {{ $walletAddRefund ? 'checked' : '' }}

@@ -3,7 +3,7 @@
 <details class="k-pane k-dock__proof" data-field-map>
     <summary>
         <x-k.icon :name="$stored->verified ? 'check-circle' : 'search'" :size="20" />
-        <span><b>{{ translate('field_map_' . $capability) }}</b><small>{{ $stored->verified ? translate('verified') . ' · ' . $stored->verifiedAt : translate('not_verified') }}</small></span>
+        <span><b>{{ translate('field_map_' . $capability) }}</b><small>{{ $stored->verified ? translate('verified') . ': ' . $stored->verifiedAt : translate('not_verified') }}</small></span>
         <x-k.icon name="chevron-down" :size="18" />
     </summary>
 

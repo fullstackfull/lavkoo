@@ -205,7 +205,7 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-save--making.is-ready .k-save__mark { background: var(--p-em); box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-em) 24%, transparent); }
 .k-save .btn, .k-save .k-btn { min-height: 44px; margin: 0; padding-inline: 22px; }
 .k-save:not(.has-changes) :is([type="reset"], .is-undo) { visibility: hidden; position: absolute; }
-@media (max-width: 767px) { .k-save { justify-content: stretch; border-radius: 26px; } .k-save.has-changes { bottom: calc(10px + var(--p-notice, 0px)); } .k-save .btn, .k-save .k-btn { flex: 1; justify-content: center; } .k-save:not(.has-changes) .k-save__said { display: none; } }
+@media (max-width: 767px) { .k-save { justify-content: stretch; border-radius: 26px; } .k-save.has-changes { bottom: calc(10px + var(--p-notice, 0px)); } .k-save .btn, .k-save .k-btn { flex: 1; justify-content: center; } .k-save:not(.has-changes) .k-save__said { display: none; } .k-save.k-save { padding: 8px; } .k-save .k-save__said { flex: 1 0 100%; padding: 4px 8px 0; } .k-save .btn, .k-save .k-btn { padding-inline: 14px; white-space: nowrap; } }
 
 @media (prefers-reduced-motion: reduce) { body.v2-active :is(.switcher_control, .k-switch)::after, .k-choice, .k-choice > .k-scene { transition: none; } .k-save.has-changes { animation: none; } }
 @media print { .k-save { display: none; } }
@@ -219,3 +219,8 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-asks .k-tree ul { padding-top: 0; li { margin-bottom: 0; } }
 .k-asks__foot { display: flex; gap: 10px; border-top: 1px solid var(--p-line); .k-btn { flex: 1; justify-content: center; min-height: 46px; border-radius: 23px; } }
 @media (max-width: 767px) { .k-answer > span { min-height: 44px; border-radius: 22px; } }
+
+// ---- what search engines may do with a page: of a product, and of any page of the shop
+.k-engines { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; > legend { float: inline-start; width: 100%; margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); } }
+.k-engines__more { > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } > svg { transition: rotate var(--p-base) var(--p-ease); } } &[open] > summary > svg { rotate: 180deg; } }
+.k-engines__most { display: flex; align-items: center; gap: 12px; > input.form-control { width: 104px; } > select.form-select { width: 134px; } }

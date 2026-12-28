@@ -7,6 +7,7 @@ use App\Http\Middleware\ScopePromotionsToStaffCountries;
 use App\Models\SeoMetaTranslation;
 use App\Services\Seo\SeoMetaResolver;
 use App\Services\Seo\SeoTemplateRenderer;
+use App\Services\Seo\WhatCanBeFound;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -24,46 +25,38 @@ use Illuminate\Http\Request;
  */
 class SeoTranslationController extends BaseController
 {
-    /** Supported entities, mapped to their model class. The request may only name a key here. */
-    private const ENTITY_TYPES = [
-        'product'  => \App\Models\Product::class,
-        'category' => \App\Models\Category::class,
-        'brand'    => \App\Models\Brand::class,
-        'vendor'   => \App\Models\Shop::class,
-        'page'     => \App\Models\BusinessPage::class,
-    ];
-
     public function __construct(
         private readonly SeoMetaResolver     $resolver,
         private readonly SeoTemplateRenderer $renderer,
     )
     {
-            // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries on
+        // Slice 4 of the staff country scopes (GCC-14c): a restricted employee reaches only the products of their own countries on
         // these screens, and only the themes of their own markets. Inert while the switch is off.
         $this->middleware(ScopePromotionsToStaffCountries::class);
-}
+    }
 
     public function index(Request|null $request, ?string $type = null): View
     {
         $entityType = $this->resolveEntityType($request?->get('entity_type'));
         $entityId   = (int) ($request?->get('entity_id') ?? 0);
         $language   = (string) ($request?->get('language') ?? 'en');
+        $words      = trim((string) ($request?->get('words') ?? ''));
 
         $existing = null;
         $resolved = null;
         if ($entityType && $entityId > 0) {
-            $existing = SeoMetaTranslation::where('seoable_type', self::ENTITY_TYPES[$entityType])
+            $existing = SeoMetaTranslation::where('seoable_type', WhatCanBeFound::models()[$entityType])
                 ->where('seoable_id', $entityId)
                 ->where('language_code', $language)
                 ->first();
 
             $resolved = $this->resolver->resolve(
-                self::ENTITY_TYPES[$entityType], $entityId, $language, $entityType
+                WhatCanBeFound::models()[$entityType], $entityId, $language, $entityType
             );
         }
 
         return view('admin-views.seo-settings.translations', [
-            'entityTypes' => array_keys(self::ENTITY_TYPES),
+            'entityTypes' => array_keys(WhatCanBeFound::models()),
             'entityType'  => $entityType,
             'entityId'    => $entityId ?: null,
             'language'    => $language,
@@ -73,6 +66,9 @@ class SeoTranslationController extends BaseController
             'titleAdvice' => $resolved ? $this->renderer->lengthAdvice($resolved['title'], 'title') : null,
             'descAdvice'  => $resolved ? $this->renderer->lengthAdvice($resolved['description'], 'description') : null,
             'recent'      => SeoMetaTranslation::orderByDesc('id')->limit(20)->get(),
+            'entityName'  => WhatCanBeFound::nameOf(kind: $entityType, id: $entityId),
+            'called'      => $entityId > 0 ? collect() : WhatCanBeFound::called(kind: $entityType ?? 'product', words: $words),
+            'words'       => $words,
         ]);
     }
 
@@ -104,7 +100,7 @@ class SeoTranslationController extends BaseController
 
         SeoMetaTranslation::updateOrCreate(
             [
-                'seoable_type'  => self::ENTITY_TYPES[$entityType],
+                'seoable_type'  => WhatCanBeFound::models()[$entityType],
                 'seoable_id'    => $validated['entity_id'],
                 'language_code' => $validated['language_code'],
             ],
@@ -146,7 +142,7 @@ class SeoTranslationController extends BaseController
     /** Only a whitelisted key resolves; anything else returns null. */
     private function resolveEntityType(?string $key): ?string
     {
-        return $key !== null && array_key_exists($key, self::ENTITY_TYPES) ? $key : null;
+        return $key !== null && array_key_exists($key, WhatCanBeFound::models()) ? $key : null;
     }
 
     private function languageOptions(): array

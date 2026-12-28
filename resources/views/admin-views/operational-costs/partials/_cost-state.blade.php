@@ -1,3 +1,2 @@
-{{-- A cost entry's state as a badge: estimated, actual, reconciled, missing or disputed. Expects $state (App\Enums\OperationalCosts\CostState). --}}
-@use('App\Http\Controllers\Admin\OperationalCosts\CostTones')
-<x-k.badge :tone="CostTones::state($state)">{{ translate($state->labelKey()) }}</x-k.badge>
+{{-- Where a cost stands, told by its fill and its word: hatched while it is an estimate, solid once it is settled, an empty ring while nobody knows it. Expects $state (App\Enums\OperationalCosts\CostState). --}}
+<span class="k-cost-state is-{{ $state->value }}"><i aria-hidden="true"></i>{{ translate($state->labelKey()) }}</span>

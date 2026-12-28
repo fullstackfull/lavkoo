@@ -79,7 +79,7 @@ class APlainListSellsLikeAShelfOfTheThemeTest extends TestCase
 
         $card = Blade::render('<x-k.product-card :product="$product" variant="inline-plain" />', ['product' => $product]);
 
-        $this->assertStringContainsString($lower, $card);
+        $this->assertStringContainsString($lower, strip_tags($card));
         $this->assertNotSame(webCurrencyConverter(amount: 100), $lower);
     }
 

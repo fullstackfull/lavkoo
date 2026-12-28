@@ -94,7 +94,7 @@
                 @else
                     <x-k.story>
                         @foreach ($priceChanges as $change)
-                            <x-k.moment :name="translate('price_field_' . $change->field)" :when="$change->created_at ? dateForItsReaders($change->created_at, 'j M, h:i A') : null" icon="coins"><p class="k-diary__line"><span><b class="k-num">{{ $change->old_value !== null ? number_format((float) $change->old_value, $decimals) : '—' }}</b> {{ translate('became') }} <b class="k-num">{{ number_format((float) $change->new_value, $decimals) }}</b> {{ $currency }}</span><span class="k-num">#{{ $change->product_id }}</span><span>{{ $change->source }}</span></p></x-k.moment>
+                            <x-k.moment :name="translate('price_field_' . $change->field)" :when="$change->created_at ? dateForItsReaders($change->created_at, 'j M, h:i A') : null" icon="coins"><p class="k-diary__line"><span class="k-willdo__change">@if ($change->old_value !== null)<s>{{ besideItsCode(written: number_format((float) $change->old_value, $decimals), currencyCode: $currency) }}</s><x-k.icon name="arrow-end" :size="14" directional />@endif<b>{{ besideItsCode(written: number_format((float) $change->new_value, $decimals), currencyCode: $currency) }}</b></span><span>{{ translate('product') }}: <span class="k-num">#{{ $change->product_id }}</span></span><span>{{ translate($change->source === 'import' ? 'written_when_it_was_taken_over' : 'the_supplier_changed_it') }}</span></p></x-k.moment>
                         @endforeach
                     </x-k.story>
                 @endif

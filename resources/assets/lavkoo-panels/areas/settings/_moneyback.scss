@@ -1,7 +1,7 @@
 // ---- the days a customer has: a sentence with the figure in it, and a sheet of the calendar whose days are open that long
 .k-moneyback { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: 30px clamp(26px, 4vw, 60px); margin-bottom: 40px; padding: clamp(22px, 3.4vw, 46px); }
 .k-moneyback__say h2 { margin: 0; font-size: clamp(22px, 2.3vw, 31px); font-weight: 800; line-height: 1.5; color: var(--p-text); label { display: inline; margin: 0; font: inherit; } }
-.k-moneyback__days { display: inline-flex; align-items: center; gap: 12px; margin: 8px 0 0; &.k-moneyback__days { margin-bottom: 0; } .form-control.form-control { width: 128px; height: 66px; font-size: 32px; font-weight: 800; text-align: center; } }
+.k-moneyback__days { display: inline-block; vertical-align: middle; &.k-moneyback__days { margin: 6px 6px 6px 0; } input.form-control.form-control.form-control { width: 128px; height: 66px; font-size: 32px; font-weight: 800; text-align: center; } }
 .k-moneyback__say p { margin: 18px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.7; color: var(--p-text-2); a { font-weight: 700; color: var(--p-link); } }
 .k-moneyback__say p + p { margin-top: 8px; }
 .k-moneyback__say .k-moneyback__shut { font-weight: 700; color: var(--p-bad); }

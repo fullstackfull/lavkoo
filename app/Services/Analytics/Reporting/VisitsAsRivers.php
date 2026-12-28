@@ -24,11 +24,12 @@ final class VisitsAsRivers
 
     /**
      * @param list<array<string, mixed>> $rows lines of AnalyticsReporting::breakdown()
+     * @param array<string, int> $bought source => visits that bought something, RealTraffic::visitsThatBought(); a visit with two orders is one visit
      * @return array{springs: list<array{key: ?string, visits: int, at: float}>, mouths: array<string, array{visits: int, at: float}>, arms: list<array{spring: int, mouth: string, visits: int, path: string}>}
      */
-    public static function drawn(array $rows): array
+    public static function drawn(array $rows, array $bought): array
     {
-        $springs = self::springsOf($rows);
+        $springs = self::springsOf(rows: $rows, bought: $bought);
         $visits = max(1, array_sum(array_column($springs, 'visits')));
         $wide = (self::SIZE - self::BETWEEN_SPRINGS * max(0, count($springs) - 1)) / $visits;
         $wideAtTheMouth = (self::SIZE - self::BETWEEN_MOUTHS * 2) / $visits;
@@ -64,7 +65,7 @@ final class VisitsAsRivers
     }
 
     /** @return list<array{key: ?string, visits: int, ends: array<string, int>}> the largest by name, and the others together as the last */
-    private static function springsOf(array $rows): array
+    private static function springsOf(array $rows, array $bought): array
     {
         $springs = [];
         $rows = array_values(array_filter($rows, static fn (array $row): bool => $row['sessions'] > 0));
@@ -74,8 +75,8 @@ final class VisitsAsRivers
         foreach ($rows as $index => $row) {
             $isOneOfTheRest = $areMany && $index >= self::SPRINGS;
             $place = $isOneOfTheRest ? self::SPRINGS : $index;
-            $left = (int) round($row['sessions'] * ($row['bounce_rate'] ?? 0) / 100);
-            $ordered = min((int) $row['orders'], $row['sessions'] - $left);
+            $ordered = min($bought[$row['key']] ?? 0, $row['sessions']);
+            $left = min((int) round($row['sessions'] * ($row['bounce_rate'] ?? 0) / 100), $row['sessions'] - $ordered);
             $sofar = $springs[$place] ?? ['key' => $isOneOfTheRest ? null : (string) $row['key'], 'visits' => 0, 'ends' => [self::ORDERED => 0, self::LOOKED => 0, self::LEFT => 0]];
             $sofar['visits'] += $row['sessions'];
             $sofar['ends'][self::ORDERED] += $ordered;

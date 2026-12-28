@@ -78,30 +78,34 @@ $(".action-pos-update-quantity").on("focus", function () {
 });
 
 
+let askedOfTheShelf = 0;
+let nameAskedFor = $(".search-bar-input").val();
 $(".search-bar-input").on("keyup", function () {
     $(".pos-search-card").removeClass("d-none").show();
     let name = $(".search-bar-input").val();
     let elementSearchResultBox = $(".search-result-box");
+    if (name === nameAskedFor) {
+        return;
+    }
+    nameAskedFor = name;
+    clearTimeout(askedOfTheShelf);
     if (name.length > 0) {
-        $("#pos-search-box").removeClass("d-none").show();
-        $.get({
+        // A scanner writes a whole code at once: one question is asked when the writing stops, and an answer that comes late is not shown.
+        askedOfTheShelf = setTimeout(() => $.get({
             url: $("#route-admin-products-search-product").data("url"),
             dataType: "json",
             data: {
                 name: name,
             },
-            beforeSend: function () {
-                $("#loading").fadeIn();
-            },
             success: function (data) {
-                elementSearchResultBox.empty().html(data.result);
-                renderSelectProduct();
+                if ($(".search-bar-input").val() !== name) {
+                    return;
+                }
+                $("#pos-search-box").removeClass("d-none").show();
+                elementSearchResultBox.html(data.result);
                 renderQuickViewSearchFunctionality();
             },
-            complete: function () {
-                $("#loading").fadeOut();
-            },
-        });
+        }), 180);
     } else {
         elementSearchResultBox.empty().hide();
     }
@@ -122,9 +126,10 @@ function renderCustomerAmountForPay() {
 
     let button = $(".action-form-submit");
     let wrapper = $(".place-order-wrapper");
-    button.attr("disabled", shouldDisable);
+    // An empty receipt cannot be sold, whatever way of paying is chosen.
+    button.attr("disabled", shouldDisable || $("#order-place .product-qty").length === 0);
     if (shouldDisable) {
-        wrapper.attr("title", "Insufficient wallet balance").attr("data-bs-toggle", "tooltip");
+        wrapper.attr("title", $("#message-insufficient-balance").data("text")).attr("data-bs-toggle", "tooltip");
         let tooltipInstance = bootstrap.Tooltip.getInstance(wrapper[0]);
         if (!tooltipInstance) {
             new bootstrap.Tooltip(wrapper[0]);
@@ -142,7 +147,7 @@ function disableOrderPlaceButton() {
     if (selectedPaymentType === "wallet") {
         $(".action-form-submit").attr("disabled", true);
     } else {
-        $(".action-form-submit").attr("disabled", false);
+        $(".action-form-submit").attr("disabled", $("#order-place .product-qty").length === 0);
     }
 }
 $(document).on("click", ".action-customer-change", function () {
@@ -304,7 +309,7 @@ function basicFunctionalityForCartSummary() {
 
     $(".action-new-order").off("click").on("click", askForANewOrder);
 
-    $(".action-cart-change").on("click", function () {
+    $(".action-cart-change").off("click").on("click", function () {
         let value = $(this).data("cart");
         let dynamicUrl = $("#route-admin-pos-change-cart-editable").data("url");
         dynamicUrl = dynamicUrl.replace(":value", `${value}`);
@@ -344,7 +349,7 @@ function basicFunctionalityForCartSummary() {
         });
     });
 
-    $(".action-form-submit").on("click", function () {
+    $(".action-form-submit").off("click").on("click", function () {
         if (checkedPaidAmount()) {
             Swal.fire({
                 title: messageAreYouSure,
@@ -452,13 +457,13 @@ function basicFunctionalityForCartSummary() {
             // decimals is a different sum of money. The page-wide setting still answers for a cart that names no market.
             let decimalPoint = $(this).data('decimal-point') ?? $('#get-decimal-point').data('decimal-point') ?? 2;
 
-            if (GivenAmount < minimumAmount) {
+            if (GivenAmount < minimumAmount || $("#order-place .product-qty").length === 0) {
                 $("#submit_order").prop("disabled", true);
             } else {
                 $("#submit_order").prop("disabled", false);
             }
 
-            let amount = Number(GivenAmount - minimumAmount).toFixed(decimalPoint);
+            let amount = window.lavkooPanels.amount(GivenAmount - minimumAmount, decimalPoint);
             let result = "";
             const gap = /\p{L}/u.test(String(currencySymbol)) ? "\u00A0" : "";
 
@@ -809,10 +814,10 @@ function updateQuantityResponseProcess(data) {
     $("#cart-summary").empty().html(data.view);
     updateProductCounts(data);
     reinitializeTooltips();
+    basicFunctionalityForCartSummary();
     posUpdateQuantityFunctionality();
     viewAllHoldOrders("keyup");
     removeFromCart();
-
 }
 
 let dropdownSelect = $("#dropdown-order-select");
@@ -1276,6 +1281,7 @@ function addToCart(form_id = "add-to-cart-form") {
                 viewAllHoldOrders("keyup");
                 $(".search-result-box").empty().hide();
                 $("#search").val("");
+                nameAskedFor = "";
                 basicFunctionalityForCartSummary();
                 posUpdateQuantityFunctionality();
                 removeFromCart();
@@ -1317,7 +1323,7 @@ function removeFromCart() {
                     viewAllHoldOrders("keyup");
                 }
                 updateProductCounts(data);
-                posUpdateQuantityFunctionality();
+                basicFunctionalityForCartSummary();
                 posUpdateQuantityFunctionality();
                 removeFromCart();
             }
@@ -1364,10 +1370,7 @@ function stockStatus(quantity, buttonDisableOrEnableClassName, inputQuantityClas
     let inputQuantity = $("." + inputQuantityClassName);
 
     if (quantity <= 0) {
-        elementStockStatusInQuickView.removeClass("text-success bg-success").addClass("text-danger bg-danger");
-        elementStockStatusInQuickView.html(
-            `<i class="fi fi-rr-cross-circle"></i> ` + stockOutMessage
-        );
+        elementStockStatusInQuickView.addClass("is-gone").text(stockOutMessage);
         productStockMessage("out-of-stock");
         buttonDisableOrEnableFunction(buttonDisableOrEnableClassName, true);
         inputQuantity.val(1);
@@ -1378,12 +1381,7 @@ function stockStatus(quantity, buttonDisableOrEnableClassName, inputQuantityClas
         inputQuantity.val(quantity);
     } else {
         $(".pos-alert-message").addClass("d-none");
-        elementStockStatusInQuickView
-            .removeClass("text-danger bg-danger")
-            .addClass("text-success bg-success");
-        elementStockStatusInQuickView.html(
-            `<i class="fi fi-rr-check-circle"></i> ` + stockInMessage
-        );
+        elementStockStatusInQuickView.removeClass("is-gone").text(stockInMessage);
         buttonDisableOrEnableFunction(buttonDisableOrEnableClassName, false);
         $(".btn-number[data-type='minus']").attr("disabled", false);
     }

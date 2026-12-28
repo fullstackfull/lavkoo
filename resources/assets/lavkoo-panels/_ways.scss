@@ -3,9 +3,9 @@
 // ---- pages that belong together. The strip fades where it goes on, the page that is open stands in its middle, and the round button opens them all.
 .k-way { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; margin-block: 0 18px; }
 .k-way__strip.k-segments { flex: 0 1 auto; min-width: 0; scroll-behavior: smooth; overscroll-behavior-x: contain; }
-.k-way__strip.has-more-before { -webkit-mask: linear-gradient(90deg, transparent, #000 44px); mask: linear-gradient(90deg, transparent, #000 44px); }
-.k-way__strip.has-more-after { -webkit-mask: linear-gradient(-90deg, transparent, #000 44px); mask: linear-gradient(-90deg, transparent, #000 44px); }
-.k-way__strip.has-more-before.has-more-after { -webkit-mask: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); mask: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); }
+:is(.k-way__strip, .k-view__quick).has-more-before { -webkit-mask: linear-gradient(90deg, transparent, #000 44px); mask: linear-gradient(90deg, transparent, #000 44px); }
+:is(.k-way__strip, .k-view__quick).has-more-after { -webkit-mask: linear-gradient(-90deg, transparent, #000 44px); mask: linear-gradient(-90deg, transparent, #000 44px); }
+:is(.k-way__strip, .k-view__quick).has-more-before.has-more-after { -webkit-mask: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); mask: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); }
 .k-way__all { position: static; flex: none; > summary { list-style: none; cursor: pointer; } > summary::-webkit-details-marker { display: none; } &:not([open]) > .k-way__list { display: none; } }
 .k-way:not(.is-long) > .k-way__all { display: none; }
 .k-way__list { position: absolute; inset-inline: 0; top: calc(100% + 8px); z-index: 12; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 4px; max-height: min(60dvh, 440px); overflow-y: auto; padding: 12px; border-radius: var(--p-r); background: var(--p-pane-over); box-shadow: var(--p-float); a { display: flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 22px; color: var(--p-text-2); font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color var(--p-fast); } a:hover { background: var(--p-fill); color: var(--p-text); } a[aria-current="page"] { background: var(--p-lamp); color: var(--p-lamp-ink); } }

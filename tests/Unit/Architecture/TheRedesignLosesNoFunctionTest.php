@@ -50,6 +50,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_SWITCH_FOR_ALL_THE_SHEETS = 'custom.js opens the sheet of a language by the id of its tab; the second way did the same once more.';
 
+    private const THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF = 'the field still stands where it stood; the script of the moved addresses asks the form for it by its name (areas/system.js), so nothing looks the id or the mark up any more';
+
+    private const THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM = 'the field is there under its name; the counting script finds it by the form it stands in (areas/system.js), not by an id';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -79,6 +83,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const A_CLASS_NOBODY_READ = 'no script of this panel read it; what is wrong with a password is said under it (data-k-rules in shops.js)';
 
     private const LAID_DOWN_FROM_A_TEMPLATE = 'a new line is a copy of the same partial, kept in a <template> of the page; the words and the numbers a script once needed to write it are not asked for any more, and shops.js counts is_required[] anew';
+
+    private const A_NAME_THE_LIST_NEVER_READ = 'neither a controller nor a script of these pages reads this name';
+
+    private const THE_CHOICES_STAND_OPEN = 'the states and the two ways of the payment stand over the list as ticks that are all seen, in the same #status and #payment the script reads; there is no list to unfold and no leaf to turn';
+
+    private const A_WINDOW_THAT_SENT_NOTHING = 'its form named no address and no button opened it; the window #take-cash stands there now and sends the counted sum where the page of the hand-over does';
 
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
 
@@ -239,6 +249,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
+    private const THE_SALE_IS_READ_ON_ITS_RECEIPT = 'the page asks once, at its head, how the sale stands and which word and colour that has; the money, what was paid and the change are read on the receipt that lies on the counter, and the rider is chosen in the window every order chooses one in';
+
+    private const THE_MAP_NOBODY_OPENED = 'no button of the page opened this window and nothing drew the map in it';
+
+    private const THE_COUNTER_ASKS_ONCE = 'the part is drawn once, at the head of its template or by a part of the design system, and the same question is answered there: which goods, which kind, which price, whose book; the mark itself was read by no script';
+
+    private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
+
+    private const ONLY_THIS_RECEIPT_IS_EMPTIED = 'the button asked and emptied in one press, every held sale with it; now it asks, and empties the receipt that lies on the counter';
+
     private const A_CITY_IS_FOUND_AND_CHOSEN = 'a city or a product is found by its name in components/k/pick.blade.php and chosen from the list; areas/supply.js reads the same addresses, puts the number into the same field and lets a pair be sent when both are chosen, so no hook of the old script is looked for';
 
     private const THE_FOUR_PLACES_STAND_OPEN = 'the page has four places and the server takes each once; all four stand in the form with their name, so no button has to add one';
@@ -246,8 +266,74 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_NEXT_STEP_OF_A_CAMPAIGN = 'CampaignCalendar::stateOf() says which of five states a campaign is in, and _campaign.blade.php offers every status the rules allow';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/pos/order/order-details.blade.php :: #location_map_canvas' => self::THE_MAP_NOBODY_OPENED,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: .custom-select' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: data-placeholder' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: opens #fileUploadModal-{{ $detail[\'id\'] ?? \'\' }}' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when $order->delivery_type != \'third_party_delivery\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when $order->order_type == \'pos\' || $order->order_type == \'POS\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when $productDetails && (($productDetails[\'product_type\'] ?? \'\') == \'digital\')' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_status\'] ?? \'\')==\'delivered\' || ($order[\'order_status\'] ?? \'\')==\'confirmed\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_status\'] ?? \'\')==\'failed\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_status\'] ?? \'\')==\'pending\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_status\'] ?? \'\')==\'processing\' || ($order[\'order_status\'] ?? \'\')==\'out_for_delivery\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'order_type\'] ?? \'\') == \'POS\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($order[\'payment_status\'] ?? \'\')==\'paid\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when ($productDetails[\'digital_product_type\'] ?? \'\') == \'ready_after_sell\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when isset($order[\'transaction_ref\']) && (($order[\'payment_method\'] ?? \'\') != \'cash_on_delivery\') && (($order[\'payment_method\'] ?? \'\') != \'pay_b…' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/pos/order/order-details.blade.php :: when isset($productDetails[\'digital_product_type\']) && ($productDetails[\'digital_product_type\'] ?? \'\') == \'ready_after_sell\'' => self::THE_SALE_IS_READ_ON_ITS_RECEIPT,
+        'resources/views/admin-views/seo-settings/templates.blade.php :: #description_template' => self::THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM,
+        'resources/views/admin-views/seo-settings/templates.blade.php :: #title_template' => self::THE_WORDS_OF_A_PATTERN_ARE_COUNTED_BY_THE_FORM,
+        'resources/views/admin-views/seo-settings/robots-meta-content-view.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/seo-settings/robots-meta-content.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/seo-settings/robots-meta-content.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/seo-settings/sitemap.blade.php :: .custom_upload_input' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/seo-settings/sitemap.blade.php :: .placeholder-image' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/list.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/marketplace/commission-rules.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/marketplace/product-moderation.blade.php :: #note' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/operational-costs/contracts/rule-form.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: #from_path' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: #match_type' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: #note' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: #redirect-cancel-edit' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: #redirect-form' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: #status_code' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: #to_path' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: data-active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: data-match' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/redirects.blade.php :: data-note' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/shipping/cross-border-route-rates.blade.php :: #is_active' => self::THE_SCRIPT_OF_THE_ROADS_ASKS_THE_FORM_ITSELF,
+        'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field baidu_webmaster_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field bing_webmaster_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field google_search_console_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/seo-settings/web-master-tool.blade.php :: field yandex_webmaster_code' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/commerce/campaigns.blade.php :: #cp-add-override' => self::THE_FOUR_PLACES_STAND_OPEN,
         'resources/views/admin-views/commerce/campaigns.blade.php :: when $campaign->status === \'scheduled\'' => self::THE_NEXT_STEP_OF_A_CAMPAIGN,
+        'resources/views/admin-views/pos/index.blade.php :: #product_form' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/admin-views/pos/index.blade.php :: .action-clear-cart' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
+        'resources/views/admin-views/pos/index.blade.php :: form GET {{ route(\'admin.pos.clear-cart-ids\') }}' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
+        'resources/views/admin-views/pos/index.blade.php :: .js-form-search' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: .nav--tab' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: .search-with-icon' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: form POST {{route(\'admin.customer.add\') }}' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/admin-views/pos/index.blade.php :: when !empty(request(\'filter_sort_by\')) || !empty(request(\'filter_product_types\')) || !empty(request(\'product_status\')) || !empty(request(\'filter…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when $detail->product->product_type == \'physical\' && $detailVariationCount > 0' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when $order->order_type == \'pos\' || $order->order_type == \'POS\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when $product->product_type === \'physical\' && max(0, $product->current_stock) > 0' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when getProductPriceByType(product: $product, type: \'discount\', result: \'value\') > 0' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/index.blade.php :: when request()->query(\'product_type\') && request()->query(\'product_type\') == \'digital\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: .alert--message' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when !empty($selectedAuthorNames)' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when !empty($selectedPublisherNames)' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product->discount_type === \'percent\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product->product_type == \'digital\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product->product_type == \'physical\' && $product?->brand' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product->product_type === \'physical\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product[\'product_type\'] == \'digital\' && $product[\'digital_product_file_types\'] && count($product[\'digital_product_file_types\']) > 0 && $pr…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/_search-product.blade.php :: .product-id' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/admin-views/pos/partials/modals/_print-invoice.blade.php :: the whole page' => self::THE_WINDOW_NOBODY_OPENED,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_SWITCH_FOR_ALL_THE_SHEETS,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[cancellation_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[contact_us]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
@@ -906,6 +992,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/partials/_most-rated-products.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-stock-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
+        'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: field page_name' => self::A_NAME_THE_LIST_NEVER_READ,
+        'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: form GET ' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: when $order[\'order_status\']==\'confirmed\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: when $order[\'order_status\']==\'delivered\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: when $order[\'order_status\']==\'failed\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: when $order[\'order_status\']==\'pending\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: when $order[\'order_status\']==\'processing\' || $order[\'order_status\']==\'out_for_delivery\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/delivery-man/earning-statement/earning.blade.php :: .earning_filter_menu' => self::THE_CHOICES_STAND_OPEN,
+        'resources/views/admin-views/delivery-man/earning-statement/earning.blade.php :: opens #payment' => self::THE_CHOICES_STAND_OPEN,
+        'resources/views/admin-views/delivery-man/earning-statement/earning.blade.php :: opens #status' => self::THE_CHOICES_STAND_OPEN,
+        'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: #invoice_close' => self::A_WINDOW_THAT_SENT_NOTHING,
+        'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: #order_stats' => self::A_NAME_THE_LIST_NEVER_READ,
+        'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: form GET ' => self::A_WINDOW_THAT_SENT_NOTHING,
+        'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: opens #exampleModal' => self::A_WINDOW_THAT_SENT_NOTHING,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,

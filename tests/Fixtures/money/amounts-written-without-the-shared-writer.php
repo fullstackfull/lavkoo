@@ -3,11 +3,6 @@
 /** What the census of written amounts finds and a person has read (F-045): each place by its reason. Tests\Support\MoneyWritingCensus finds them. */
 return [
     'echoes' => [
-        'written by webCurrencyConverter() on the line above, where its length chooses the size it is drawn in' => [
-            'resources/views/theme-sections/partials/product-card.blade.php' => [
-                '$__shownPrice',
-            ],
-        ],
         'not an amount: a word, a sign, a count or a note' => [
             'resources/themes/default/auction/web-views/product/_product-details.blade.php' => [
                 '$participation?->entry_fee_denied_note',
@@ -140,6 +135,11 @@ return [
         ],
     ],
     'decimals' => [
+        'a number of things beside its word: days, pieces, people' => [
+            'app/Utils/language.php' => [
+                'number_format($count, 1)',
+            ],
+        ],
         'a part of the hash that names the terms of a discount, read by nobody' => [
             'app/Services/DiscountShares/DiscountTerms.php' => [
                 'number_format($this->shopPercent, 2, \'.\', \'\')',
@@ -390,11 +390,12 @@ return [
             'resources/views/admin-views/deal/clearance-sale/vendor-offers.blade.php' => [
                 'number_format($vendor[\'average_rating\'],1)',
             ],
-            'resources/views/admin-views/delivery-man/list.blade.php' => [
-                'number_format($deliveryMen->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/admin-views/delivery-man/partials/_rider-row.blade.php' => [
+                'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRating, 2, \'.\', \' \')',
+                'number_format((float) $averageRating, 1, \'.\', \' \')',
+                'number_format((float) $averageRating, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/view.blade.php' => [
                 'number_format($dm->rating[0]->average, 2, \'.\', \' \')',

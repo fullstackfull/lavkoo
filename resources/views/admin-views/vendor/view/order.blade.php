@@ -33,9 +33,9 @@
         <x-k.journey :all="['label' => translate('all'), 'count' => array_sum($allOrdersInfo), 'href' => $part(null)]"
                      :at="$stands !== '' ? $stands : 'all'" :steps="$stops" :exits="$exits" aria-label="{{ translate('where_the_orders_are') }}" />
 
-        <x-k.data-view searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_orders')">
+        <x-k.data-view :order="$sorting" :names="['number' => translate('date'), 'amount' => translate('Total_Amount')]" searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_orders')">
             <x-slot:actions>
-                <x-k.button variant="secondary" icon="download" :href="route('admin.vendors.order-list-export',[$seller['id']] + $asked)">{{ translate('export') }}</x-k.button>
+                <x-k.button variant="secondary" icon="download" :href="route('admin.vendors.order-list-export',[$seller['id']] + $asked + $sorting->inTheAddress())">{{ translate('export') }}</x-k.button>
             </x-slot:actions>
 
             @if(count($orders)==0)
@@ -46,10 +46,10 @@
                 <table class="k-table k-table--folds k-sold">
                     <thead>
                     <tr>
-                        <th>{{ translate('order') }}</th>
+                        <x-k.sort :order="$sorting" by="number">{{ translate('order') }}</x-k.sort>
                         <th class="k-cell--grows">{{ translate('customer') }}</th>
                         <th>{{ translate('order_Status') }}</th>
-                        <th class="k-table__num">{{translate('Total_Amount')}}</th>
+                        <x-k.sort :order="$sorting" by="amount" class="k-table__num">{{translate('Total_Amount')}}</x-k.sort>
                         <th class="k-cell--do"><span class="visually-hidden">{{ translate('action') }}</span></th>
                     </tr>
                     </thead>

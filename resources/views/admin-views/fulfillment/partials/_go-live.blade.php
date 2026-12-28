@@ -2,7 +2,7 @@
 <section class="k-dock__list" id="go-live-checklist">
     <header>
         <h3>{{ translate('go_live_checklist') }}</h3>
-        <x-k.badge :tone="$goLive->ready() ? 'success' : 'warning'">{{ translate($goLive->ready() ? 'go_live_ready' : 'go_live_not_ready') }} · {{ $goLive->metCount() }}/{{ count($goLive->items) }}</x-k.badge>
+        <x-k.badge :tone="$goLive->ready() ? 'success' : 'warning'">{{ translate($goLive->ready() ? 'go_live_ready' : 'go_live_not_ready') }}: {{ $goLive->metCount() }}/{{ count($goLive->items) }}</x-k.badge>
     </header>
     <p>{{ translate('go_live_checklist_help') }}</p>
     @if ($override = $config->get('go_live_override'))

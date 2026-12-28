@@ -66,27 +66,30 @@ class PosRowsCountryLabelTest extends TestCase
     {
         $rows = $this->searchRows();
 
-        $this->assertStringContainsString('SKU100</div>', $rows);
-        $this->assertStringNotContainsString(' · ', $rows);
-        $this->assertStringNotContainsString(' · ', $this->gridCard(1));
+        $this->assertStringContainsString('SKU100</bdi>', $rows);
+
+        foreach (['Kuwait', 'Saudi Arabia'] as $country) {
+            $this->assertStringNotContainsString($country, $rows);
+            $this->assertStringNotContainsString($country, $this->gridCard(1) . $this->gridCard(2));
+        }
     }
 
     public function test_with_the_switch_on_the_sku_line_of_each_search_row_names_its_country(): void
     {
         $this->scopeCodesByCountry();
 
-        $rows = $this->searchRows();
+        [, $kuwaiti, $saudi] = explode('<button', $this->searchRows());
 
-        $this->assertStringContainsString('SKU100 · KW</div>', $rows);
-        $this->assertStringContainsString('SKU100 · SA</div>', $rows);
+        $this->assertMatchesRegularExpression('~Kuwait</span></i>\s*<bdi class="k-found__code">SKU100</bdi>~', $kuwaiti);
+        $this->assertMatchesRegularExpression('~Saudi Arabia</span></i>\s*<bdi class="k-found__code">SKU100</bdi>~', $saudi);
     }
 
-    public function test_with_the_switch_on_a_grid_card_names_the_country_after_the_title(): void
+    public function test_with_the_switch_on_a_grid_card_names_the_country_it_is_sold_in(): void
     {
         $this->scopeCodesByCountry();
 
-        $this->assertStringContainsString('Serum · KW', $this->gridCard(1));
-        $this->assertStringContainsString('Serum · SA', $this->gridCard(2));
+        $this->assertStringContainsString('Kuwait</span>', $this->gridCard(1));
+        $this->assertStringContainsString('Saudi Arabia</span>', $this->gridCard(2));
     }
 
     public function test_the_only_difference_the_switch_makes_to_a_row_is_the_country_text(): void
@@ -95,8 +98,14 @@ class PosRowsCountryLabelTest extends TestCase
         $this->scopeCodesByCountry();
         $on = [$this->searchRows(), $this->gridCard(1)];
 
-        $this->assertSame($off[0], str_replace([' · KW', ' · SA'], '', $on[0]));
-        $this->assertSame($off[1], str_replace(' · KW', '', $on[1]));
+        $this->assertNotSame($off, $on);
+        $this->assertSame($off, array_map($this->withoutTheCountry(...), $on));
+    }
+
+    /** The flag with the name of the country, which is the whole of what the switch adds. */
+    private function withoutTheCountry(string $html): string
+    {
+        return (string) preg_replace('~<i (?:class="k-ledge__land" )?title="(?:Kuwait|Saudi Arabia)">.*?</i>~s', '', $html);
     }
 
     public function test_a_missing_column_draws_nothing(): void
@@ -104,7 +113,7 @@ class PosRowsCountryLabelTest extends TestCase
         $this->scopeCodesByCountry();
         $this->dropStorefrontCountryColumn();
 
-        $this->assertStringNotContainsString(' · ', $this->searchRows());
+        $this->assertStringNotContainsString('Kuwait', $this->searchRows());
     }
 
     public function test_the_tag_is_empty_for_a_product_whose_country_is_unknown(): void

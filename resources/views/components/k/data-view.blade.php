@@ -6,6 +6,8 @@
     'searchValue' => null,
     'searchable' => true,   // false where the page writes its own search, or has none
     'selectable' => false,
+    'order' => null,        // the OrderOfAList of a list whose heads put it in order (x-k.sort): on a phone the heads are gone and one field stands for them
+    'names' => [],          // what its columns are called there: ['amount' => 'المبلغ']
 ])
 {{--
     The one collection surface, replacing 142 hand-rolled tables.
@@ -65,7 +67,7 @@
         </div>
     @endisset
 
-    <div class="k-table-wrap">{{ $slot }}</div>
+    <div class="k-table-wrap">@if ($order && $names && $count !== 0)<x-k.sort-by :order="$order" :names="$names" class="k-sort-by--folded" />@endif{{ $slot }}</div>
 
     @isset($pager)<div class="k-pager">{{ $pager }}</div>@endisset
 </div>

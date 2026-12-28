@@ -39,7 +39,7 @@
                         @if ($state['failing_webhooks'] > 0)<x-k.badge tone="warning">{{ translate('failing_endpoints') }}: {{ $state['failing_webhooks'] }}</x-k.badge>@endif
                     </span>
                     @if (Route::has('admin.marketplace.seller-operations.index'))
-                        <a class="k-btn k-btn--secondary k-btn--sm" href="{{ route('admin.marketplace.seller-operations.automation', ['seller_id' => $sellerId]) }}">{{ translate('open') }}</a>
+                        <a class="k-btn k-btn--secondary" href="{{ route('admin.marketplace.seller-operations.automation', ['seller_id' => $sellerId]) }}">{{ translate('open') }}</a>
                     @endif
                 </li>
             @endforeach

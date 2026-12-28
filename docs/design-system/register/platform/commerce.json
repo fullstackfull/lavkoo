@@ -39,7 +39,7 @@
         ],
         "tables": 1,
         "fields": 7,
-        "old look": 20,
+        "old look": 14,
         "state": "waits"
     },
     "resources/views/admin-views/commerce/experiments.blade.php": {
@@ -54,7 +54,7 @@
         ],
         "tables": 1,
         "fields": 2,
-        "old look": 20,
+        "old look": 14,
         "state": "waits"
     },
     "resources/views/admin-views/commerce/segments.blade.php": {

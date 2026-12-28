@@ -1,11 +1,11 @@
 {{-- Every product of our own shop with the pieces that arrived, the bar beside it as long as they are next to the best of the page. --}}
 @php($most = max(1, (int) $products->max(static fn ($product) => $sold['ofProducts'][$product['id']] ?? 0)))
-<x-k.data-view class="k-report-list" :title="translate('inhouse_sale')" :count="number_format($products->total())">
+<x-k.data-view class="k-report-list" :order="$sorting" :names="['sold' => translate('total_Sale')]" :title="translate('inhouse_sale')" :count="number_format($products->total())">
     <table class="k-table k-table--folds k-lines-table k-own-lines">
         <thead>
         <tr>
             <th>{{ translate('product_Name') }}</th>
-            <th class="k-table__num">{{ translate('total_Sale') }}</th>
+            <x-k.sort :order="$sorting" by="sold" class="k-table__num">{{ translate('total_Sale') }}</x-k.sort>
         </tr>
         </thead>
         <tbody>

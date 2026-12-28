@@ -77,8 +77,8 @@
                         @forelse ($card['states'] as $state)
                             <div><dt>{{ translate('capability_' . $state->capability) }}</dt><dd>
                                 {{ translate('last_success') }}: {{ $state->last_success_at?->diffForHumans() ?? '—' }}
-                                @if ($state->last_received_at) · {{ translate('last_received') }}: {{ $state->last_received_at->diffForHumans() }}@endif
-                                @if ($state->last_reconciled_at) · {{ translate('last_reconciled') }}: {{ $state->last_reconciled_at->diffForHumans() }}@endif
+                                @if ($state->last_received_at)<br>{{ translate('last_received') }}: {{ $state->last_received_at->diffForHumans() }}@endif
+                                @if ($state->last_reconciled_at)<br>{{ translate('last_reconciled') }}: {{ $state->last_reconciled_at->diffForHumans() }}@endif
                             </dd></div>
                         @empty
                             <div><dt>{{ translate('synchronisation_health') }}</dt><dd>{{ translate('nothing_has_run_yet') }}</dd></div>

@@ -1,7 +1,7 @@
 {{-- Whether the figures can be believed. A collector that cannot tell of its own failure draws a flat line that everybody reads as a quiet week, so it answers for itself: what fell through the sieve and was
      counted, what stayed in it, what was written and what was lost, and whom nobody measured because they asked not to be. --}}
 @php
-    use Illuminate\Support\Carbon;
+    use App\Services\Analytics\Reporting\WordsOfTheVisits;
 
     $health = $data['health'];
     $isHealthy = $health['state'] === 'healthy';
@@ -21,11 +21,11 @@
         @if (!empty($health['detail']))<p><code dir="ltr">{{ $health['detail'] }}</code></p>@endif
     </div>
     <x-k.facts>
-        @isset($health['last_event_at'])<div><dt>{{ translate('last_event') }}</dt><dd data-k-tip="{{ dateForItsReaders($health['last_event_at'], 'j F Y · H:i:s') }}">{{ Carbon::parse($health['last_event_at'])->locale(getLanguageCode(country_code: getDefaultLanguage()))->diffForHumans() }}</dd></div>@endisset
-        @isset($health['last_rollup_at'])<div><dt>{{ translate('last_rollup') }}</dt><dd data-k-tip="{{ dateForItsReaders($health['last_rollup_at'], 'j F Y · H:i:s') }}">{{ Carbon::parse($health['last_rollup_at'])->locale(getLanguageCode(country_code: getDefaultLanguage()))->diffForHumans() }}</dd></div>@endisset
+        @isset($health['last_event_at'])<div><dt>{{ translate('last_event') }}</dt><dd data-k-tip="{{ dateForItsReaders($health['last_event_at'], 'j F Y') }}" data-k-tip-note="{{ dateForItsReaders($health['last_event_at'], 'H:i:s') }}">{{ WordsOfTheVisits::howLongAgo($health['last_event_at']) }}</dd></div>@endisset
+        @isset($health['last_rollup_at'])<div><dt>{{ translate('last_rollup') }}</dt><dd data-k-tip="{{ dateForItsReaders($health['last_rollup_at'], 'j F Y') }}" data-k-tip-note="{{ dateForItsReaders($health['last_rollup_at'], 'H:i:s') }}">{{ WordsOfTheVisits::howLongAgo($health['last_rollup_at']) }}</dd></div>@endisset
         @isset($health['write_failures'])<div><dt>{{ translate('failed_writes') }}</dt><dd @class(['is-less' => $health['write_failures'] > 0])>{{ number_format($health['write_failures']) }}</dd></div>@endisset
     </x-k.facts>
-    @if (($health['write_failure_detail'] ?? null))<details class="k-trust__why"><summary>{{ translate('what_the_last_failure_said') }}</summary><code dir="ltr">{{ $health['write_failure_detail'] }}</code></details>@endif
+    @if (($health['write_failure_detail'] ?? null))<details class="k-trust__why"><summary>{{ translate('what_the_last_failure_said') }}<x-k.icon name="chevron-down" :size="14" /></summary><code dir="ltr">{{ $health['write_failure_detail'] }}</code></details>@endif
 </section>
 
 <section class="k-pane k-sieve" aria-label="{{ translate('traffic_excluded_from_every_figure') }}">
@@ -40,12 +40,12 @@
         <ul>
             <li><b class="k-num">{{ number_format($ofCustomers) }}</b><strong>{{ translate('counted_as_customers') }}</strong><small>{{ translate('visits') }}</small></li>
             @foreach ($kept as $row)
-                <li class="is-kept"><b class="k-num">{{ number_format($row['sessions']) }}</b><strong>{{ $row['kind'] === 'bot' ? translate('bots') : translate('our_own_staff') }}</strong><small>{{ translate('visitors') }}: {{ number_format($row['visitors']) }} · {{ translate('pageviews') }}: {{ number_format($row['pageviews']) }}</small></li>
+                <li class="is-kept"><b class="k-num">{{ number_format($row['sessions']) }}</b><strong>{{ $row['kind'] === 'bot' ? translate('bots') : translate('our_own_staff') }}</strong><small>{{ translate('visitors') }}: {{ number_format($row['visitors']) }}</small><small>{{ translate('pageviews') }}: {{ number_format($row['pageviews']) }}</small></li>
             @endforeach
         </ul>
         <p class="k-note">
-            {{ translate('left_out_of_all_visits') }}: <span class="k-num">{{ $excluded['excluded_share'] }}%</span>
-            @if ($excluded['overlaps'] ?? false) · <span class="k-num">{{ number_format($excluded['excluded_sessions']) }} – {{ number_format($excluded['excluded_sessions_upper']) }}</span>: {{ translate('a_range_because_a_visit_can_be_both_a_bot_and_staff') }}@endif
+            {{ translate('left_out_of_all_visits') }}: <bdi class="k-num">{{ $excluded['excluded_share'] }}%</bdi>
+            @if ($excluded['overlaps'] ?? false)<br><bdi class="k-num">{{ number_format($excluded['excluded_sessions']) }} – {{ number_format($excluded['excluded_sessions_upper']) }}</bdi>: {{ translate('a_range_because_a_visit_can_be_both_a_bot_and_staff') }}@endif
             <br>{{ translate('bots_and_staff_are_recorded_and_flagged_never_deleted_a_filter_nobody_can_measure_is_indistinguishable_from_one_that_has_stopped_working') }}
         </p>
     @endif
@@ -67,7 +67,8 @@
         <section class="k-pane k-checks">
             <header class="k-pane__head"><h2 class="k-title">{{ translate('visits_we_chose_not_to_measure') }}</h2></header>
             @if (!$privacy['respect_do_not_track'] && !$privacy['require_consent'])
-                <p class="k-checks__none"><strong>{{ translate('neither_privacy_control_is_switched_on') }}</strong>{{ translate('no_visit_is_being_refused_so_nothing_is_missing_from_the_figures_for_this_reason') }}</p>
+                <ul><li><x-k.icon name="check-circle" :size="20" /><span>{{ translate('neither_privacy_control_is_switched_on') }}</span></li></ul>
+                <p class="k-note">{{ translate('no_visit_is_being_refused_so_nothing_is_missing_from_the_figures_for_this_reason') }}</p>
             @else
                 <ul>
                     @if ($privacy['respect_do_not_track'])<li><x-k.icon name="eye-off" :size="20" /><span>{{ translate('do_not_track') }}</span><b class="k-num">{{ number_format($privacy['do_not_track']) }}</b></li>@endif

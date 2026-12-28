@@ -61,6 +61,17 @@ final class OrderInvoiceIssuer
         };
     }
 
+    /** The name of the number the invoice settings print: one of the three the settings offer in the reader's language, anything else as it was stored. */
+    public static function wordsOfIdentity(?string $identity): string
+    {
+        return match ($identity) {
+            'Tax ID' => translate('tax_Id'),
+            'Bin Number' => translate('bin_Number'),
+            'Musak' => translate('musak'),
+            default => (string) $identity,
+        };
+    }
+
     /**
      * The name of the company that sold this order, for a message that says who it comes from (A1-17), or null when the platform's own
      * settings are the answer -- which is every order the invoice above also prints the shop's settings for: legal entities off, an order

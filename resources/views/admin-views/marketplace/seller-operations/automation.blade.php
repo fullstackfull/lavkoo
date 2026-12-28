@@ -75,7 +75,7 @@
                                 <bdi>{{ $row->subject_label ?? ($row->subject_type . ' #' . $row->subject_id) }}</bdi>
                                 @if ($row->before || $row->after)
                                     @foreach (WordsOfTheShopsTools::changed(before: $row->before, after: $row->after) as $change)
-                                        <span class="k-willdo__change">{{ $change['what'] }}: <s>{{ $change['from'] }}</s><x-k.icon name="arrow-end" :size="14" /><b>{{ $change['to'] }}</b></span>
+                                        <span class="k-willdo__change">{{ $change['what'] }}: <s>{{ $change['from'] }}</s><x-k.icon name="arrow-end" :size="14" directional /><b>{{ $change['to'] }}</b></span>
                                     @endforeach
                                 @endif
                                 @if ($row->reason)<small>{{ translate($row->reason) }}</small>@endif
