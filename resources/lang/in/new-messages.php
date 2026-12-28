@@ -8835,4 +8835,7 @@ return [
 	'its_mark_leaves_the_foot_of_the_shop_and_the_link_is_gone_for_good' => 'इसका चिह्न दुकान के नीचे से हट जाएगा और लिंक हमेशा के लिए मिट जाएगा।',
 	'try_the_link' => 'लिंक आज़माएँ',
 	'the_link_is_kept_and_its_mark_is_shown' => 'लिंक सहेजा गया और उसका चिह्न दुकान के नीचे दिख रहा है',
+	'no_orders_with_them' => 'उनके पास कोई ऑर्डर नहीं',
+	'choose_a_role_and_its_doors_light_up' => 'कोई भूमिका चुनें, उसके दरवाज़े रोशन हो जाएँगे',
+	'every_order_and_what_it_brought_them' => 'हर ऑर्डर और उससे उनकी कमाई',
 ];

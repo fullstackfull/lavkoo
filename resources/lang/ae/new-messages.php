@@ -26668,4 +26668,7 @@ return [
 	'its_mark_leaves_the_foot_of_the_shop_and_the_link_is_gone_for_good' => 'تختفي أيقونته من أسفل المتجر ويُحذف الرابط نهائيًا.',
 	'try_the_link' => 'تجربة الرابط',
 	'the_link_is_kept_and_its_mark_is_shown' => 'تم حفظ الرابط، وأيقونته ظاهرة الآن أسفل المتجر',
+	'no_orders_with_them' => 'لا طلبات معه',
+	'choose_a_role_and_its_doors_light_up' => 'اختر دورًا فتضيء أبوابه',
+	'every_order_and_what_it_brought_them' => 'كل طلب وما كسبه منه',
 ];

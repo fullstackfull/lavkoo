@@ -16149,4 +16149,7 @@ return [
 	'its_mark_leaves_the_foot_of_the_shop_and_the_link_is_gone_for_good' => 'Su icono desaparece del pie de la tienda y el enlace se borra para siempre.',
 	'try_the_link' => 'Probar el enlace',
 	'the_link_is_kept_and_its_mark_is_shown' => 'El enlace está guardado y su icono se muestra al pie de la tienda',
+	'no_orders_with_them' => 'Sin pedidos encima',
+	'choose_a_role_and_its_doors_light_up' => 'Elige un rol y se iluminan sus puertas',
+	'every_order_and_what_it_brought_them' => 'Cada pedido y lo que le dejó',
 ];

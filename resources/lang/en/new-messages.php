@@ -19789,4 +19789,7 @@ return [
 	'its_mark_leaves_the_foot_of_the_shop_and_the_link_is_gone_for_good' => 'Its mark leaves the foot of the shop, and the link is gone for good.',
 	'try_the_link' => 'Try the link',
 	'the_link_is_kept_and_its_mark_is_shown' => 'The link is saved, and its mark is shown at the foot of the shop',
+	'no_orders_with_them' => 'No orders on them',
+	'choose_a_role_and_its_doors_light_up' => 'Choose a role and its doors light up',
+	'every_order_and_what_it_brought_them' => 'Every order and what it brought them',
 ];

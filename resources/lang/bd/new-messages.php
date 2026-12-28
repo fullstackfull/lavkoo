@@ -8983,4 +8983,7 @@ return [
 	'its_mark_leaves_the_foot_of_the_shop_and_the_link_is_gone_for_good' => 'এর চিহ্ন দোকানের নিচ থেকে চলে যাবে এবং লিঙ্ক চিরতরে মুছে যাবে।',
 	'try_the_link' => 'লিঙ্ক পরীক্ষা করুন',
 	'the_link_is_kept_and_its_mark_is_shown' => 'লিঙ্ক সংরক্ষিত, এর চিহ্ন দোকানের নিচে দেখা যাচ্ছে',
+	'no_orders_with_them' => 'তার কাছে কোনো অর্ডার নেই',
+	'choose_a_role_and_its_doors_light_up' => 'একটি ভূমিকা বেছে নিন, তার দরজাগুলো আলোকিত হবে',
+	'every_order_and_what_it_brought_them' => 'প্রতিটি অর্ডার এবং তা থেকে তার আয়',
 ];

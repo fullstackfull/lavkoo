@@ -16,7 +16,7 @@
     <x-k.area name="team" />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('which_rider_waits_for_pay')" :subtitle="$sentence" />
+        <x-k.page-header :title="translate('payouts_of_the_riders')" :subtitle="$sentence" />
 
         <div class="k-wages__ask">
             <nav class="k-segments" data-k-segments aria-label="{{ translate('status') }}">
