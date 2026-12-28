@@ -4,7 +4,11 @@
         "kind": "page",
         "address": "/vendor/analytics",
         "seen by": "a vendor",
+        "forms": [
+            "vendor.analytics.index"
+        ],
         "tables": 1,
+        "fields": 2,
         "old look": 0,
         "state": "waits"
     }

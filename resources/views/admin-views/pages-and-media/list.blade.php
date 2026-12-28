@@ -96,7 +96,7 @@
     </div>
 
     @foreach($businessPages as $key => $businessPage)
-        <x-k.dialog :id="'cleanErrorLog' . $businessPage['id']" :title="translate('want_to_delete_this_page') . '؟'" size="narrow"
+        <x-k.dialog :id="'cleanErrorLog' . $businessPage['id']" :title="translate('want_to_delete_this_page') . (Session::get('direction') === 'rtl' ? '؟' : '?')" size="narrow"
                     :lead="translate('the_page_its_text_and_its_address_are_gone_for_good_to_keep_the_text_turn_the_page_off_instead')">
             <form action="{{ config('app.mode') != 'demo' ? route('admin.pages-and-media.delete') : 'javascript:'}}" method="post">
                 @csrf

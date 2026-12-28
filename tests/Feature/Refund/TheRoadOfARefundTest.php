@@ -68,6 +68,22 @@ class TheRoadOfARefundTest extends ApiAddressTestCase
         $this->assertSame(['pending' => 2, 'approved' => 0, 'rejected' => 1, 'refunded' => 0], $this->road->counts()->only(['pending', 'approved', 'refunded', 'rejected'])->all());
     }
 
+    public function test_a_shop_counts_its_own_returns_and_knows_which_has_waited_longest(): void
+    {
+        DB::table('orders')->insert(array_map(static fn (int $order, int $seller): array => ['id' => $order, 'customer_id' => 1, 'seller_id' => $seller, 'seller_is' => 'seller', 'created_at' => now(), 'updated_at' => now()], [701, 702], [1, 2]));
+        $this->request(status: 'pending');
+        $this->request(status: 'pending', order: 702);
+        $this->request(status: 'approved', order: 701);
+        $this->assertNull($this->road->longestWaitOf(shop: 1));
+
+        $answeredNever = $this->request(status: 'pending', order: 701);
+        DB::table('refund_requests')->where('id', $answeredNever->id)->update(['created_at' => '2026-11-20 08:00:00']);
+        $this->request(status: 'pending', order: 701);
+
+        $this->assertSame(['pending' => 2, 'approved' => 1, 'rejected' => 0, 'refunded' => 0], $this->road->counts(ofTheShop: 1)->only(['pending', 'approved', 'refunded', 'rejected'])->all());
+        $this->assertSame('2026-11-20 08:00:00', (string) $this->road->longestWaitOf(shop: 1));
+    }
+
     public function test_each_part_of_the_sum_begins_where_the_one_before_it_ended(): void
     {
         $falls = RoadOfRefunds::falls(summary: [

@@ -12,7 +12,7 @@
         </a>
     @endif
     @if ($isPage)
-        <h1 class="lk-item__name" dir="auto">{{ $product->name }}</h1>
+        <h1 @class(['lk-item__name', 'is-long' => mb_strlen((string) $product->name) > 60]) dir="auto">{{ $product->name }}</h1>
     @else
         <a class="lk-item__name" dir="auto" href="{{ route('product', $product->slug) }}">{{ $product->name }}</a>
     @endif

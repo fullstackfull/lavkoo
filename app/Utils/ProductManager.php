@@ -2747,8 +2747,8 @@ class ProductManager
         $firstVariant = '';
         $firstVariantInCart = false;
 
-        $price = $product['unit_price'];
         $discount = getProductPriceByType(product: $product, type: 'discounted_amount', result: 'value', price: $product['unit_price']);
+        $price = $product['unit_price'] - $discount;
 
         if ($product['product_type'] == 'digital') {
             $digitalVariation = DigitalProductVariation::where([

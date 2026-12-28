@@ -146,6 +146,7 @@ document.addEventListener("click", async function(e) {
                         success: function (data) {
 
                             if (data.errors) {
+                                document.dispatchEvent(new CustomEvent("k-form:refused", { detail: data.errors })); // said beside the fields by areas/making.js
                                 for (let i = 0; i < data.errors.length; i++) {
                                     setTimeout(() => {
                                         toastMagic.error(data.errors[i].message);

@@ -1,7 +1,5 @@
 "use strict";
 
-let elementImagePathOfProductUploadIconByID = $("#image-path-of-product-upload-icon").data("path");
-
 function colorWiseImageFunctionality(t) {
     let colors = t.val();
     let product_id = $('#product_id').val();
@@ -53,7 +51,7 @@ function colorWiseImageFunctionality(t) {
             imagePath = colorItem?.image_name?.path;
         }
         let maxFileSizeLimit = Number($('#imageUploadMaxSize').data('max-size') || 20);
-        let colorName = $(`#colors-selector-input option[value="${colorCode}"]`).text().trim().replace(/[<>"&]/g, '');
+        let colorName = $(`[name="colors[]"] option[value="${colorCode}"]`).text().trim().replace(/[<>"&]/g, '');
         let keptKey = colorItem?.image_name?.key;
         // One print for each colour: its photograph, and under it the dot and the name it is bound to.
         let generateHtml =
