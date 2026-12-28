@@ -1316,7 +1316,7 @@ return [
     "social_media" => "social media",
     "mail_configuration" => "mail configuration",
     "SMS_configuration" => "SMS configuration",
-    "recaptcha" => "recaptcha",
+    "recaptcha" => 'reCAPTCHA',
     "storage_connection" => "storage connection",
     "client_key_should_have_enable_map" => "client key should have enable map",
     "javascript_API" => "javascript API",

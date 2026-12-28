@@ -6,68 +6,69 @@
 @section('title', translate('operating_rules'))
 
 @section('content')
+    <x-k.area name="delivery" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-settings-sliders"></i> {{ translate('operating_rules') }}</h1>
-            <p class="mb-0 fs-12">{{ translate('the_rules_the_platform_applies_to_itself_every_one_of_them_settable_bounded_and_audited') }}.</p>
-            <p class="mb-0 fs-12 text-muted">{{ translate('these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages_and_in_each_storefronts_legal_texts') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('operating_rules')" :subtitle="translate('the_rules_the_platform_applies_to_itself_every_one_of_them_settable_bounded_and_audited')" />
 
-        <div class="row g-3">
-            <div class="col-lg-3">
-                <div class="card">
-                    <div class="list-group list-group-flush">
-                        @foreach ($groups as $key => $definition)
-                            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {{ $key === $group ? 'active' : '' }}"
-                               href="{{ route('admin.settings.policies.group', ['group' => $key]) }}">
-                                <span>{{ translate($definition['title']) }}</span>
-                                <span class="badge bg-light text-dark">{{ count($definition['policies']) }}</span>
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
+        <div class="k-rules">
+            <nav class="k-rules__of" data-k-rules-of aria-label="{{ translate('operating_rules') }}">
+                @foreach ($groups as $key => $definition)
+                    <a href="{{ route('admin.settings.policies.group', ['group' => $key]) }}" @if ($key === $group) aria-current="page" @endif>
+                        <span>{{ translate($definition['title']) }}</span>
+                        <i class="k-num">{{ count($definition['policies']) }}</i>
+                    </a>
+                @endforeach
+            </nav>
 
-            <div class="col-lg-9">
-                <div class="card">
-                    <div class="card-header">
-                        <div>
-                            <h5 class="mb-0">{{ translate($meta['title']) }}</h5>
-                            <small class="text-muted">{{ translate($meta['help']) }}.</small>
+            <form action="{{ route('admin.settings.policies.update', ['group' => $group]) }}" method="post" class="k-pane k-sheet k-rules__book">
+                @csrf
+                <header>
+                    <h2>{{ translate($meta['title']) }}</h2>
+                    <p>{{ translate($meta['help']) }}.</p>
+                </header>
+                @foreach ($meta['policies'] as $key => $field)
+                    @php
+                        $isNumber = !in_array($field['type'], ['toggle', 'choice', 'multi_choice', 'time', 'days_by_country'], true);
+                        $usual = match (true) {
+                            $field['type'] === 'days_by_country' => translate('without_end'),
+                            $field['type'] === 'toggle' => translate($field['default'] ? 'it_is_on' : 'it_is_off'),
+                            $field['type'] === 'choice' => translate((string) $field['default']),
+                            is_array($field['default']) => implode(trim(translate('list_comma')) . ' ', array_map(fn ($one) => translate((string) $one), $field['default'])),
+                            default => $field['default'],
+                        };
+                    @endphp
+                    <div @class(['k-rule', 'k-rule--number' => $isNumber, 'has-error' => $errors->has($key) || $errors->has($key . '.*')])
+                         @if ($isNumber) data-k-rule data-k-from="{{ $field['min'] }}" data-k-to="{{ $field['max'] }}" data-k-usual="{{ $field['default'] }}" @endif>
+                        <div class="k-rule__ask">
+                            <label id="{{ $key }}_label" for="{{ $key }}">{{ translate($field['label']) }}</label>
+                            @if (!empty($field['help']))
+                                <p>{{ translate($field['help']) }}.</p>
+                            @endif
                         </div>
+                        <div class="k-rule__answer">
+                            @include('admin-views.settings.partials._policy-field', ['key' => $key, 'field' => $field, 'value' => $values[$key]])
+                        </div>
+                        <div class="k-rule__line">
+                            @if ($isNumber)
+                                <div class="k-rule__scale" aria-hidden="true"><i class="k-rule__usual"></i><i class="k-rule__at"></i></div>
+                            @endif
+                            @if (isset($field['min']))
+                                @if ($isNumber)
+                                    <span class="k-rule__ends"><span class="k-num">{{ $field['min'] }}</span><span class="k-num">{{ $field['max'] }}</span></span>
+                                @else
+                                    <span class="k-rule__allowed">{{ translate('allowed') }}: <span class="k-num" dir="ltr">{{ $field['min'] }} – {{ $field['max'] }}</span></span>
+                                @endif
+                            @endif
+                            <button type="button" class="k-rule__back" @if ($isNumber) data-k-usual-again @else disabled @endif>{{ translate('default') }}: <b @class(['k-num' => $isNumber])>{{ $usual }}</b></button>
+                        </div>
+                        @error($key)<p class="k-field__error" role="alert">{{ $message }}</p>@enderror
+                        @error($key . '.*')<p class="k-field__error" role="alert">{{ $message }}</p>@enderror
                     </div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.settings.policies.update', ['group' => $group]) }}" method="post" class="row g-3">
-                            @csrf
-                            @foreach ($meta['policies'] as $key => $field)
-                                <div class="col-md-6">
-                                    <label class="form-label fs-12 mb-1" id="{{ $key }}_label" for="{{ $key }}">{{ translate($field['label']) }}</label>
-                                    @include('admin-views.settings.partials._policy-field', ['key' => $key, 'field' => $field, 'value' => $values[$key]])
-                                    @if (!empty($field['help']))
-                                        <small class="text-muted d-block mt-1">{{ translate($field['help']) }}.</small>
-                                    @endif
-                                    @error($key)<small class="text-danger d-block mt-1">{{ $message }}</small>@enderror
-                                    @error($key . '.*')<small class="text-danger d-block mt-1">{{ $message }}</small>@enderror
-                                    <small class="text-muted d-block mt-1">
-                                        {{ translate('default') }}: {{ match (true) {
-                                            $field['type'] === 'days_by_country' => translate('without_end'),
-                                            is_array($field['default']) => implode(', ', $field['default']),
-                                            default => $field['default'],
-                                        } }}
-                                        @if (isset($field['min']))
-                                            · {{ translate('allowed') }}: {{ $field['min'] }}–{{ $field['max'] }}
-                                        @endif
-                                    </small>
-                                </div>
-                            @endforeach
-                            <x-k.step-up id="policies" :asks="$asksASecondPerson" class="col-12" />
-                            <div class="col-12 d-flex justify-content-end">
-                                <button class="btn btn-primary px-4">{{ translate('save') }}</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+                @endforeach
+                <x-k.step-up id="policies" :asks="$asksASecondPerson" class="k-rules__proof" />
+                <x-k.save><x-k.button type="submit" variant="primary">{{ translate('save') }}</x-k.button></x-k.save>
+            </form>
         </div>
+        <p class="k-rules__not">{{ translate('these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages_and_in_each_storefronts_legal_texts') }}.</p>
     </div>
 @endsection

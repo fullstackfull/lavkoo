@@ -45,11 +45,11 @@
     onStart('[data-k-borders]', (borders) => {
         const { source_country: from, destination_country: into, open } = borders.querySelector('form').elements;
         const places = [...borders.querySelectorAll('[data-k-from]')];
-        const since = borders.querySelector('[data-k-gate-since]');
+        const since = borders.querySelector('[data-k-porter-since]');
         const stand = () => {
             const here = places.find((place) => place.dataset.kFrom === from.value && place.dataset.kInto === into.value);
             places.forEach((place) => place.setAttribute('aria-pressed', String(place === here)));
-            [['[data-k-gate-from]', from], ['[data-k-gate-into]', into]].forEach(([side, select]) => borders.querySelectorAll(`${side} > *`).forEach((flag) => flag.classList.toggle('is-here', flag.dataset.is === select.value)));
+            [['[data-k-porter-from]', from], ['[data-k-porter-into]', into]].forEach(([side, select]) => borders.querySelectorAll(`${side} > *`).forEach((flag) => flag.classList.toggle('is-here', flag.dataset.is === select.value)));
             since.textContent = here?.dataset.kSince || '';
             return here;
         };
@@ -110,5 +110,69 @@
             line.style.setProperty('--k-least', least / whole);
             line.style.setProperty('--k-free', free === null ? 1 : Math.max(free, least) / whole);
         });
+    });
+
+    // All settings: a word finds the doors, and the rooms that hold none of them go dark.
+    onStart('[data-k-house]', (house) => {
+        const input = house.querySelector('#k-settings-search');
+        const items = [...house.querySelectorAll('[data-k-settings-item]')];
+        const rooms = [...house.querySelectorAll('[data-k-settings-group]')];
+        const counter = house.querySelector('#k-settings-count');
+        const plain = (text) => text.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+        const kept = items.map((item) => plain(item.dataset.keywords));
+        const find = () => {
+            const words = plain(input.value.trim()).split(/\s+/).filter(Boolean);
+            items.forEach((item, place) => { item.hidden = !words.every((word) => kept[place].includes(word)); });
+            rooms.forEach((room) => {
+                const found = room.querySelectorAll('[data-k-settings-item]:not([hidden])').length;
+                const picture = house.querySelector(`.k-house__rooms a[href="#${room.id}"]`);
+                room.hidden = found === 0;
+                room.querySelector('[data-k-group-count]').textContent = found;
+                picture.classList.toggle('is-dark', words.length > 0 && found === 0);
+                picture.classList.toggle('is-lit', words.length > 0 && found > 0);
+            });
+            const shown = items.filter((item) => !item.hidden).length;
+            house.querySelector('#k-settings-empty').hidden = shown !== 0;
+            counter.textContent = words.length ? `${house.dataset.kHouse}: ${shown}` : counter.dataset.kAll;
+        };
+        const again = () => { input.value = ''; find(); input.focus(); };
+        input.addEventListener('input', find);
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && input.value) { event.stopPropagation(); again(); }
+            if (event.key === 'Enter') items.find((item) => !item.hidden && input.value.trim())?.click();
+        });
+        house.querySelector('[data-k-house-again]').addEventListener('click', again);
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== '/' || event.target.matches('input, textarea, select')) return;
+            event.preventDefault();
+            input.focus();
+        });
+        find();
+    });
+
+    // A rule: where its number stands between what it may be, and where the usual one stands. A wide line is drawn by its orders, so that 48 of 720 is not lost at its start.
+    onStart('[data-k-rule]', (rule) => {
+        const input = rule.querySelector('input'), scale = rule.querySelector('.k-rule__scale'), back = rule.querySelector('[data-k-usual-again]');
+        const [from, to, usual] = [rule.dataset.kFrom, rule.dataset.kTo, rule.dataset.kUsual].map(Number);
+        const bent = (value) => (to - from > 100 ? Math.log1p(value - from) : value - from);
+        const place = (value) => Math.min(1, Math.max(0, bent(Math.min(to, Math.max(from, value))) / (bent(to) || 1)));
+        const show = () => {
+            scale.style.setProperty('--k-at', place(Number(input.value) || from));
+            scale.style.setProperty('--k-usual', place(usual));
+            rule.classList.toggle('is-usual', Number(input.value) === usual);
+        };
+        input.addEventListener('input', show);
+        input.form.addEventListener('reset', () => setTimeout(show));
+        back.addEventListener('click', () => { input.value = usual; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); });
+        show();
+    });
+
+    // On a phone the chapters of the rules are a strip, and the one that is open is brought into it.
+    onStart('[data-k-rules-of]', (strip) => { const open = strip.querySelector('[aria-current]'); if (open && strip.scrollWidth > strip.clientWidth) strip.scrollBy({ left: open.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - open.offsetWidth) / 2 }); });
+
+    // The post of the gate stands at the score that is let through.
+    onStart('[data-k-porter]', (form) => {
+        const road = form.querySelector('.k-porter__road');
+        whenChanged(form, () => road.style.setProperty('--k-post', Math.min(1, Math.max(0, Number(valueOf('recaptcha_minimum_score', form)) || 0))));
     });
 })();

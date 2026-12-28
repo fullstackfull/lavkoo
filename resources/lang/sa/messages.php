@@ -5345,7 +5345,7 @@ return [
 	"reason_list" => "قائمة الأسباب",
 	"reason_title" => "عنوان السبب",
 	"reasons_why_vendor_will_sell_business_with_you" => "أسباب تدفع البائع إلى البيع معك",
-	"recaptcha" => "recaptcha",
+	"recaptcha" => 'reCAPTCHA',
 	"receive" => "استلام",
 	"recent_posts" => 'أحدث المقالات',
 	"recent_searches" => "عمليات البحث الأخيرة",
