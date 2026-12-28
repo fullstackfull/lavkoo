@@ -239,6 +239,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
+    private const A_CITY_IS_FOUND_AND_CHOSEN = 'a city or a product is found by its name in components/k/pick.blade.php and chosen from the list; areas/supply.js reads the same addresses, puts the number into the same field and lets a pair be sent when both are chosen, so no hook of the old script is looked for';
+
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_SWITCH_FOR_ALL_THE_SHEETS,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[cancellation_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
@@ -320,6 +322,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/system-setup/environment-index.blade.php :: route admin.system-setup.install-passport' => self::A_BLOCK_NOBODY_COULD_SEE,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: route admin.system-setup.optimize-system' => self::A_BLOCK_NOBODY_COULD_SEE,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: when (config(\'app.mode\') != \'demo\' && config(\'app.mode\') == \'dev\')' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/address/cities.blade.php :: #city-search' => 'the search of our own cities is a plain field of its form; a script of the page of Torod Point looked for the same id, and is gone',
+        'resources/views/admin-views/fulfillment/index.blade.php :: .key' => 'a class of the old lines of facts, which are a list of terms now',
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #city-results' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #city-search' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #manual-city-id' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #manual-city-match' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #manual-city-submit' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #manual-provider-city-id' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: data-error' => self::A_CITY_IS_FOUND_AND_CHOSEN,
+        'resources/views/admin-views/fulfillment/torod-matching.blade.php :: data-url' => self::A_CITY_IS_FOUND_AND_CHOSEN,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .instruction-carousel' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .instruction-pagination-custom' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .swiper-slide' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,

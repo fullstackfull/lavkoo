@@ -14,10 +14,10 @@
             "admin.fulfillment-providers.fulfillments.label",
             "to its own address"
         ],
-        "tables": 2,
         "fields": 6,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One parcel: the road in the night with the next deed, its goods and sum, its papers, one story of ours and theirs, the steps by hand."
     },
     "resources/views/admin-views/fulfillment/fulfillments.blade.php": {
         "name": "Provider fulfillments",
@@ -27,19 +27,19 @@
         "forms": [
             "admin.fulfillment-providers.fulfillments.index"
         ],
-        "tables": 1,
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every parcel on its road of six stops, with what holds it up, what is to be collected and its number."
     },
     "resources/views/admin-views/fulfillment/index.blade.php": {
         "name": "Fulfillment Providers",
         "kind": "page",
         "address": "/admin/fulfillment-providers",
         "seen by": "the head office",
-        "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each carrier stands behind its rings, joined or apart; the first missing step is the lamp, its parcels, abilities and facts follow."
     },
     "resources/views/admin-views/fulfillment/logs.blade.php": {
         "name": "Provider api logs",
@@ -49,10 +49,10 @@
         "forms": [
             "admin.fulfillment-providers.logs"
         ],
-        "tables": 1,
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What was said between us and the carriers, told by day in words, the technical answer behind each line."
     },
     "resources/views/admin-views/fulfillment/m5azn-products.blade.php": {
         "name": "M5azn products",
@@ -62,16 +62,17 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 2,
-        "fields": 1,
-        "old look": 2,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the supplier offers beside what is ours: stock, cost and margin as one bar, the price changes as a story."
     },
     "resources/views/admin-views/fulfillment/not-migrated.blade.php": {
         "name": "Fulfillment Providers",
         "kind": "page",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Rings apart, what is missing, and the one command that joins them."
     },
     "resources/views/admin-views/fulfillment/provider.blade.php": {
         "name": "Fulfillment: provider",
@@ -85,10 +86,10 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 3,
         "fields": 69,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One carrier as a file: where the link stands and what may be asked, the settings in chapters beside what it can do, the proofs it gave, the calls as a story."
     },
     "resources/views/admin-views/fulfillment/torod-matching.blade.php": {
         "name": "Torod product matching",
@@ -99,9 +100,9 @@
             "#manual-city-match",
             "to its own address"
         ],
-        "tables": 5,
-        "fields": 10,
-        "old look": 1,
-        "state": "waits"
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two lists joined by threads: unmatched first, a likely match one press away, any product or city found by its name; our cities beside theirs."
     }
 }

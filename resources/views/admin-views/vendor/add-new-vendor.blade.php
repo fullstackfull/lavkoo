@@ -44,7 +44,7 @@
                             <x-k.field :label="translate('password')" for="user_password" required>
                                 <div class="input-group" dir="ltr">
                                     <input type="password" class="js-toggle-password form-control password-check" name="password" id="user_password" minlength="8" autocomplete="new-password"
-                                           data-required-msg="{{ translate('password_is_required') }}" aria-describedby="k-rules" required>
+                                           data-required-msg="{{ translate('password_is_required') }}" aria-describedby="k-password-rules" required>
                                     <div id="changePassTarget" class="input-group-append changePassTarget"><a class="k-round k-round--small" href="javascript:" aria-label="{{ translate('show_password') }}"><x-k.icon name="eye" :size="17" /></a></div>
                                 </div>
                             </x-k.field>
@@ -56,7 +56,7 @@
                                 </div>
                                 <span class="k-field__error pass" id="k-same" role="status" data-k-not-the-same hidden>{{ translate('the_two_passwords_are_not_the_same') }}</span>
                             </x-k.field>
-                            <ul class="k-rules" id="k-rules" data-k-rules>
+                            <ul class="k-password-rules" id="k-password-rules" data-k-rules>
                                 <li data-k-is=".{8}">{{ translate('eight_characters_or_more') }}</li>
                                 <li data-k-is="(?=.*[a-z])(?=.*[A-Z])">{{ translate('a_capital_and_a_small_letter') }}</li>
                                 <li data-k-is="\d">{{ translate('a_digit_in_it') }}</li>

@@ -8,7 +8,7 @@
 <div class="k-field k-together" data-k-together data-url-options="{{ route('admin.products.picker-options') }}" data-url-labels="{{ route('admin.products.picker-labels') }}"
      data-k-remove="{{ translate('take_it_out') }}" data-k-none="{{ translate('no_product_found') }}">
     <label class="k-field__label" for="bought-together-search">{{ translate('frequently_bought_together') }}</label>
-    <input type="hidden" name="bought_together_ids" value="{{ $selectedBoughtTogether }}">
+    <input type="hidden" name="bought_together_ids" value="{{ $selectedBoughtTogether }}" data-k-counts>
     <ol class="k-together__chosen" hidden></ol>
     <div class="k-together__ask">
         <input type="search" class="form-control" id="bought-together-search" placeholder="{{ translate('search_to_pick') }}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bought-together-found" form="k-of-no-form">
