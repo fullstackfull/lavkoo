@@ -2,6 +2,7 @@
 
 namespace App\Services\Notification;
 
+use App\Services\Storefront\StorefrontChoice;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontMarketingStop;
 use App\Services\Storefront\StorefrontPushTopics;
@@ -160,6 +161,18 @@ final class BroadcastMarkets
         return is_array($decoded)
             ? array_values(array_filter(array_map(static fn (mixed $code): string => strtoupper(trim((string) $code)), $decoded)))
             : [];
+    }
+
+    /**
+     * These markets as a person reads them: their names, or "every market" for none.
+     *
+     * @param list<string> $markets
+     */
+    public function named(array $markets): string
+    {
+        return $markets === []
+            ? translate('every_market')
+            : implode(app()->getLocale() === 'en' ? ', ' : '، ', array_map(StorefrontChoice::nameOf(...), $markets));
     }
 
     /**

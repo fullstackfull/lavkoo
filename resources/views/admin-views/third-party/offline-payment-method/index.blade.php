@@ -106,7 +106,7 @@
                     </x-k.empty>
                 @else
                     <x-k.empty scene="receipt" :title="translate('no_payment_method_list')" :text="translate('write_the_account_customers_transfer_to')">
-                        <x-slot:action><a href="{{route('admin.third-party.offline-payment-method.add')}}" class="k-btn k-btn--primary"><x-k.icon name="plus" :size="16" />{{ translate('add_new_method') }}</a></x-slot:action>
+                        <x-slot:action><a href="{{route('admin.third-party.offline-payment-method.add')}}" class="k-btn k-btn--primary"><x-k.icon name="plus" :size="16" />{{ translate('add_New_Method') }}</a></x-slot:action>
                     </x-k.empty>
                 @endif
             @endif

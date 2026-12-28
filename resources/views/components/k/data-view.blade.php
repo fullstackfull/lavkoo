@@ -4,6 +4,7 @@
     'searchPlaceholder' => null,
     'searchName' => 'search',
     'searchValue' => null,
+    'searchable' => true,   // false where the page writes its own search, or has none
     'selectable' => false,
 ])
 {{--
@@ -32,7 +33,7 @@
             </h3>
         @endif
 
-        <form method="get" class="k-view__toolbar-grow" role="search">
+        @if ($searchable)<form method="get" class="k-view__toolbar-grow" role="search">
             @foreach (request()->except([$searchName, 'page']) as $name => $asked)
                 @foreach (Arr::wrap($asked) as $part => $value)
                     @php $key = is_array($asked) ? $name . '[' . $part . ']' : $name; @endphp
@@ -49,7 +50,7 @@
                        placeholder="{{ $searchPlaceholder ?? translate('search') }}"
                        aria-label="{{ $searchPlaceholder ?? translate('search') }}">
             </div>
-        </form>
+        </form>@endif
 
         @isset($quick)<nav class="k-view__quick" aria-label="{{ translate('Filter') }}">{{ $quick }}</nav>@endisset
         @isset($actions)<div class="k-row">{{ $actions }}</div>@endisset

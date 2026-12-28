@@ -315,7 +315,7 @@ return [
                 'number_format((float) $h->new_rate, 6)',
                 'number_format((float) $h->old_rate, 6)',
             ],
-            'resources/views/admin-views/marketplace/payouts.blade.php' => [
+            'resources/views/admin-views/marketplace/partials/_payout-slip.blade.php' => [
                 'number_format($payout->exchange_rate, 6)',
             ],
             'resources/views/admin-views/marketplace/seller-scorecard.blade.php' => [
@@ -412,9 +412,6 @@ return [
             ],
             'resources/views/admin-views/marketplace/seller-scorecard.blade.php' => [
                 'number_format($c[\'avg_rating\'], 2)',
-            ],
-            'resources/views/admin-views/product/view.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
             'resources/views/admin-views/report/partials/_goods-lines.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',

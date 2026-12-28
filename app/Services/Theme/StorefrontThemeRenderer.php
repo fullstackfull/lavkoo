@@ -255,7 +255,8 @@ class StorefrontThemeRenderer
         // written. Any failure here serves the base page unchanged (§37).
         try {
             $campaigns = app(\App\Services\Commerce\CampaignResolver::class);
-            $overrides = $campaigns->overridesFor($page);
+            // A component looked at alone in the editor stands alone: a campaign that runs today would push it out of sight.
+            $overrides = ComponentSamples::isASample($runnable[0] ?? []) ? [] : $campaigns->overridesFor($page);
 
             if ($overrides !== []) {
                 $registry = $this->registry;

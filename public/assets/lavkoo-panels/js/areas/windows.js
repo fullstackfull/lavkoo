@@ -96,31 +96,87 @@
         whenChanged(select.form, () => setTimeout(show, 0));
     };
 
-    // ---- the markets, touched one by one. The list of the form keeps the answer.
-    const markets = (part) => {
-        const select = part.querySelector('select[multiple]');
-        const chips = create('div', 'k-markets__chips');
-        const buttons = [...select.options].map((option) => {
-            const chip = create('button', 'k-markets__chip', option.dataset.kSays || option.textContent.trim());
-            chip.type = 'button';
-            chip.addEventListener('click', () => { option.selected = !option.selected; change(select); });
-            return [chip, option];
-        });
-        chips.append(...buttons.map(([chip]) => chip));
-        select.before(chips);
-        select.classList.add('k-is-spoken-for');
-        select.setAttribute('aria-hidden', 'true');
-        select.tabIndex = -1;
-        const show = () => buttons.forEach(([chip, option]) => chip.setAttribute('aria-pressed', String(option.selected)));
-        whenChanged(select, show);
-        select.form?.addEventListener('reset', () => setTimeout(show, 90));
-    };
+    // ---- the carousel of the app: what stands in the window of the phone, and the lines over it
+    const turning = (form) => {
+        const [strip, reel, dots, said, lines, files] = ['[data-k-strip]', '[data-k-reel]', '[data-k-dots]', '[data-k-turning-text]', '#carousel-texts', '#carousel-images'].map((where) => form.querySelector(where));
+        const add = reel.querySelector('.k-reel__add');
+        let here = 0;
+        const say = () => {
+            const texts = [...lines.querySelectorAll('input')].map((line) => line.value.trim()).filter(Boolean);
+            said.textContent = form.querySelector('#show_text').checked && texts.length ? texts[here % texts.length] : '';
+            form.toggleAttribute('data-off', !form.querySelector('#show_carousel').checked);
+        };
+        const mark = () => {
+            const middle = strip.getBoundingClientRect().left + strip.clientWidth / 2;
+            const away = [...strip.children].map((frame) => Math.abs(frame.getBoundingClientRect().left + frame.offsetWidth / 2 - middle));
+            here = Math.max(0, away.indexOf(Math.min(...away)));
+            [...strip.children].forEach((frame, at) => frame.classList.toggle('is-here', at === here));
+            [...dots.children].forEach((dot, at) => dot.classList.toggle('is-here', at === here));
+            reel.querySelectorAll('.k-reel__see').forEach((one, at) => one.toggleAttribute('aria-current', at === here));
+            say();
+        };
+        const goTo = (at) => {
+            const frame = strip.children[(at + strip.children.length) % strip.children.length];
+            if (frame) strip.scrollBy({ left: frame.getBoundingClientRect().left + frame.offsetWidth / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2, behavior: isStill() ? 'auto' : 'smooth' });
+        };
+        const count = () => {
+            dots.replaceChildren(...[...strip.children].map(() => create('i')));
+            form.querySelectorAll('[data-k-turn]').forEach((turn) => { turn.hidden = strip.children.length < 2; });
+            mark();
+        };
+        const lost = (picture) => picture.replaceWith(create('span', '', picture.dataset.kLost));
+        reel.querySelectorAll('img[data-k-lost]').forEach((picture) => (picture.complete && !picture.naturalWidth ? lost(picture) : picture.addEventListener('error', () => lost(picture), { once: true })));
+        strip.querySelectorAll('img').forEach((picture) => (picture.complete && !picture.naturalWidth ? picture.remove() : picture.addEventListener('error', () => picture.remove(), { once: true })));
 
+        let waits;
+        strip.addEventListener('scroll', () => { cancelAnimationFrame(waits); waits = requestAnimationFrame(mark); }, { passive: true });
+        form.querySelectorAll('[data-k-turn]').forEach((turn) => turn.addEventListener('click', () => goTo(here + Number(turn.dataset.kTurn))));
+        reel.addEventListener('click', (event) => {
+            const see = event.target.closest('.k-reel__see');
+            if (see) goTo([...reel.querySelectorAll('.k-reel__see')].indexOf(see));
+        });
+
+        // The pictures that were chosen stand with the others at once, as they will after saving.
+        files.addEventListener('change', () => {
+            form.querySelectorAll('[data-k-fresh]').forEach((old) => old.remove());
+            [...files.files].forEach((file) => {
+                const address = URL.createObjectURL(file);
+                const [frame, picture, see] = [create('li'), create('figure', 'k-reel__picture'), create('button', 'k-reel__see')];
+                see.type = 'button';
+                const shown = () => Object.assign(new Image(), { src: address, alt: '' });
+                frame.append(shown());
+                see.append(shown(), create('b', '', reel.querySelectorAll('.k-reel__see').length + 1));
+                picture.append(see, create('em', '', files.dataset.kNew));
+                [frame, picture].forEach((one) => { one.dataset.kFresh = ''; });
+                strip.append(frame);
+                add.before(picture);
+            });
+            count();
+            if (files.files.length) goTo(strip.children.length - files.files.length);
+        });
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach((name) => add.addEventListener(name, (event) => {
+            event.preventDefault();
+            add.classList.toggle('is-over', name === 'dragenter' || name === 'dragover');
+            if (name === 'drop' && event.dataTransfer.files.length) { files.files = event.dataTransfer.files; change(files); }
+        }));
+
+        ['input', 'change'].forEach((name) => form.addEventListener(name, say));
+        count();
+    };
+    /** A button that is asked about first: the question stands on it. */
+    const asksFirst = (button) => button.addEventListener('click', (event) => {
+        if (button.kIsMeant || !window.Swal) return;
+        event.preventDefault();
+        window.Swal.fire({ title: button.dataset.kAsk, showCancelButton: true, confirmButtonText: button.dataset.kYes, cancelButtonText: button.dataset.kNo, type: 'warning', reverseButtons: true })
+            .then((answer) => { if (answer.value) { button.kIsMeant = true; button.click(); } });
+    });
+
+    onStart('[data-k-turning]', turning);
+    onStart('[data-k-ask]', asksFirst);
     onStart('[data-k-hanging]', hanging);
     onStart('[data-k-place]', emptyPlace);
     onStart('[data-k-blueprint]', blueprint);
     onStart('[data-k-copy]', copies);
     onStart('.k-plan--choose, .k-plan--window, .k-plan--guide', plan);
     onStart('#banner-goes-to', leadsTo);
-    onStart('[data-k-markets]', markets);
 })();

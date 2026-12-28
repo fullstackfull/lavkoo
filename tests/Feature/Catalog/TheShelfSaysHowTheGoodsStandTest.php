@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Catalog;
 
+use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Models\BusinessSetting;
 use App\Models\Product;
 use App\Services\Catalog\ProductShelf;
@@ -20,7 +21,7 @@ class TheShelfSaysHowTheGoodsStandTest extends TestCase
     {
         parent::setUp();
 
-        foreach (['products', 'sellers', 'business_settings'] as $name) {
+        foreach (['products', 'sellers', 'business_settings', 'translations', 'reviews'] as $name) {
             Schema::dropIfExists($name);
         }
         Schema::create('business_settings', function (Blueprint $table): void {
@@ -28,6 +29,21 @@ class TheShelfSaysHowTheGoodsStandTest extends TestCase
             $table->string('type');
             $table->text('value')->nullable();
             $table->timestamps();
+        });
+        Schema::create('reviews', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('product_id')->nullable();
+            $table->unsignedBigInteger('delivery_man_id')->nullable();
+            $table->integer('rating')->default(0);
+            $table->boolean('status')->default(true);
+        });
+        Schema::create('translations', function (Blueprint $table): void {
+            $table->id();
+            $table->string('translationable_type');
+            $table->unsignedBigInteger('translationable_id');
+            $table->string('locale');
+            $table->string('key');
+            $table->text('value');
         });
         Schema::create('sellers', function (Blueprint $table): void {
             $table->id();
@@ -64,6 +80,19 @@ class TheShelfSaysHowTheGoodsStandTest extends TestCase
     {
         $this->assertSame(['plenty' => 1, 'low' => 1, 'sold_out' => 2, 'hidden' => 1], ProductShelf::count(products: $this->goodsOf('admin')));
         $this->assertSame(['plenty' => 1, 'low' => 1, 'sold_out' => 0, 'hidden' => 0], ProductShelf::count(products: $this->goodsOf('seller')));
+    }
+
+    public function test_the_list_of_what_runs_low_is_split_into_what_is_gone_and_what_is_left(): void
+    {
+        $running = fn (?string $level): array => app(ProductRepositoryInterface::class)->getStockLimitListWhere(
+            orderBy: ['current_stock' => 'asc', 'id' => 'desc'],
+            filters: ['added_by' => 'in_house', 'product_type' => 'physical', 'current_stock' => 11, 'level' => $level],
+            dataLimit: 'all',
+        )->pluck('name')->all();
+
+        $this->assertSame(['OWED', 'HIDDEN-AND-EMPTY', 'EMPTY', 'AT-THE-LIMIT'], $running(null));
+        $this->assertSame(['OWED', 'HIDDEN-AND-EMPTY', 'EMPTY'], $running('gone'));
+        $this->assertSame(['AT-THE-LIMIT'], $running('low'));
     }
 
     public function test_a_figure_shows_exactly_the_rows_it_counted(): void
