@@ -21305,4 +21305,5 @@ return [
 	'hide_this_review_from_the_shop' => 'Hide this review from the shop?',
 	'nobody_wrote_about_your_products_yet' => 'Nobody wrote about your products yet',
 	'a_customer_can_write_once_the_order_is_delivered' => 'A customer can write once the order is delivered',
+	'tax_is_booked_to_your_shop_beside_this_sum' => 'Booked to your shop beside this sum',
 ];

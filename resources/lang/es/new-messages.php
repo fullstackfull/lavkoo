@@ -17680,4 +17680,5 @@ return [
 	'nobody_wrote_about_your_products_yet' => 'Nadie ha escrito aún sobre tus productos',
 	'a_customer_can_write_once_the_order_is_delivered' => 'El cliente puede escribir cuando recibe el pedido',
 	'hidden_from_the_shop' => 'Oculta en la tienda',
+	'tax_is_booked_to_your_shop_beside_this_sum' => 'Se anota a tu tienda aparte de esta suma',
 ];

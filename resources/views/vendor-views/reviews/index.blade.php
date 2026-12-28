@@ -42,10 +42,12 @@
                         </li>
                     @endforeach
                 </ol>
-                @if ($vendorReviewReplyStatus && ($waiting || $isWaiting))
+                @if ($vendorReviewReplyStatus)
+                    @if ($waiting || $isWaiting)
                     <a class="k-visitors__ribbon" href="{{ $list($isWaiting ? $without('answer') : ['answer' => 'waiting'] + $without('status')) }}" @if ($isWaiting) aria-current="true" @endif>
                         <b class="k-num">{{ number_format($waiting) }}</b> <span>{{ translate('wait_for_your_answer') }}</span>
                     </a>
+                    @endif
                 @endif
             </aside>
 

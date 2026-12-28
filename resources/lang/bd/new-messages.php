@@ -10513,4 +10513,5 @@ return [
 	'nobody_wrote_about_your_products_yet' => 'এখনও কেউ আপনার পণ্য নিয়ে লেখেননি',
 	'a_customer_can_write_once_the_order_is_delivered' => 'অর্ডার পৌঁছালে গ্রাহক লিখতে পারেন',
 	'hidden_from_the_shop' => 'দোকান থেকে লুকানো',
+	'tax_is_booked_to_your_shop_beside_this_sum' => 'এই অঙ্কের পাশাপাশি আপনার দোকানের নামে লেখা হয়',
 ];

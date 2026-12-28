@@ -64,7 +64,8 @@
 
 // ---- what was earned, and the purse it falls into
 .k-morning__money { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; &.is-many { grid-template-columns: minmax(0, 1fr); } #earn-statistics-div { min-width: 0; display: grid; &.k-waits { opacity: .55; } } }
-.k-earned { display: flex; flex-direction: column; gap: 12px; padding: 18px 22px 16px; .k-pane__head { flex-wrap: wrap; gap: 8px 12px; padding: 0; .k-title { margin-inline-end: auto; } } label { margin: 0; .earn-statistics { display: grid; place-items: center; min-height: 36px; margin: 0 -14px; padding: 0 14px; } } }
+// The share of the platform is no loss, so it does not wear the rose of what fell.
+.k-earned { --p-fall: var(--p-chart-4); --p-fall-lo: var(--p-chart-4); display: flex; flex-direction: column; gap: 12px; padding: 18px 22px 16px; .k-pane__head { flex-wrap: wrap; gap: 8px 12px; padding: 0; .k-title { margin-inline-end: auto; } } label { margin: 0; .earn-statistics { display: grid; place-items: center; min-height: 36px; margin: 0 -14px; padding: 0 14px; } } }
 .k-earned__sky { position: relative; flex: 1; min-height: 270px; margin-inline: -8px; }
 .k-earned.is-empty .k-earned__sky { min-height: 170px; > * { opacity: .25; } &::after { content: attr(data-k-nothing); position: absolute; inset: 0; display: grid; place-content: center; font-size: 15px; font-weight: 700; color: var(--p-text-2); } }
 .k-earned__table { max-height: 300px; overflow: auto; .k-figures-table { width: 100%; } }
@@ -203,6 +204,8 @@
 .k-earns .is-good td { color: #0b6348 !important; }
 .k-earns__booked::before { content: ""; display: block; height: 9px; }
 .k-earns__booked tr:first-child td { border-top: 1px dashed rgb(11 99 72 / .35); padding-top: 12px; }
+.k-earns__beside::before { content: ""; display: block; height: 14px; }
+.k-earns__beside td { padding-top: 12px; border-top: 1px dashed rgb(11 99 72 / .35); }
 
 // ---- its windows
 .k-packs__move { > .modal-body { display: grid; gap: 20px; } .k-order__map { height: 220px; } }

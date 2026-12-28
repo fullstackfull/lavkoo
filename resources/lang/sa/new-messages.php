@@ -18780,4 +18780,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'hide_this_review_from_the_shop' => 'أتُخفي هذا التقييم عن المتجر؟',
 	'nobody_wrote_about_your_products_yet' => 'لم يكتب أحد عن منتجاتك بعد',
 	'a_customer_can_write_once_the_order_is_delivered' => 'يستطيع العميل أن يكتب بعد وصول طلبه',
+	'tax_is_booked_to_your_shop_beside_this_sum' => 'تُسجَّل لمتجرك إلى جانب هذا المبلغ',
 ];
