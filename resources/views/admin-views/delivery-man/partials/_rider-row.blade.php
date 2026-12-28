@@ -8,6 +8,7 @@
     $asks = session('direction') === 'rtl' ? '؟' : '?';
     $stretchNames = ['today' => translate('today'), 'yesterday' => translate('yesterday'), 'week' => translate('days_ago_within_a_week'), 'longer' => translate('longer_than_a_week')];
     $underway = array_sum($carried);
+    $file = $showsMoney ? route('admin.delivery-man.earning-statement-overview', ['id' => $deliveryMen['id']]) : route('admin.delivery-man.order-history-log', ['id' => $deliveryMen['id']]);
 @endphp
 <tr @class(['is-stopped' => $deliveryMen->is_active != 1])>
     <td class="k-cell--grows">
@@ -16,7 +17,7 @@
                 <x-k.avatar :name="$name" :src="$deliveryMen['image'] ? getStorageImages(path: $deliveryMen->image_full_url, type: 'backend-profile') : null" />
             </span>
             <span>
-                <a class="k-table__key" dir="auto" title="{{ $name }}" href="{{ route('admin.delivery-man.earning-statement-overview', ['id' => $deliveryMen['id']]) }}">{{ $name }}</a>
+                <a class="k-table__key" dir="auto" title="{{ $name }}" href="{{ $file }}">{{ $name }}</a>
                 <span class="k-table__under">
                     <a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a>
                     <a class="k-riders__mail" href="mailto:{{ $deliveryMen['email'] }}" data-k-tip="{{ $deliveryMen['email'] }}" aria-label="{{ $deliveryMen['email'] }}"><x-k.icon name="mail" :size="15" /></a>
@@ -48,7 +49,7 @@
         </td>
     @endif
     <td class="k-cell--stars" data-k-name="{{ translate('rating') }}">
-        <a href="{{ route('admin.delivery-man.rating', ['id' => $deliveryMen['id']]) }}" @class(['is-none' => $average === null])>
+        <a @if ($showsMoney) href="{{ route('admin.delivery-man.rating', ['id' => $deliveryMen['id']]) }}" @endif @class(['is-none' => $average === null])>
             @if ($average === null){{ translate('not_rated_yet') }}@else<x-k.icon name="star" :size="15" /><b class="k-num">{{ number_format($average, 1, '.', ' ') }}</b>@endif
         </a>
     </td>
@@ -75,7 +76,7 @@
     </td>
     <td class="k-cell--do">
         <div class="k-table__actions">
-            <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('their_file') }}" aria-label="{{ translate('their_file') }}" href="{{ route('admin.delivery-man.earning-statement-overview', ['id' => $deliveryMen['id']]) }}"><x-k.icon name="eye" :size="16" /></a>
+            <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('their_file') }}" aria-label="{{ translate('their_file') }}" href="{{ $file }}"><x-k.icon name="eye" :size="16" /></a>
             <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon edit" title="{{ translate('edit') }}" aria-label="{{ translate('edit') }}" href="{{ route('admin.delivery-man.edit', [$deliveryMen['id']]) }}"><x-k.icon name="edit" :size="16" /></a>
             <a href="javascript:" class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete delete-data" data-id="delivery-man-{{ $deliveryMen['id'] }}" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></a>
         </div>

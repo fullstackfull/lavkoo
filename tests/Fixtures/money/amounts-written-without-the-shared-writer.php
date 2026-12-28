@@ -393,7 +393,8 @@ return [
                 'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRating, 2, \'.\', \' \')',
+                'number_format((float) $averageRating, 1, \'.\', \' \')',
+                'number_format((float) $averageRating, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/view.blade.php' => [
                 'number_format($dm->rating[0]->average, 2, \'.\', \' \')',
