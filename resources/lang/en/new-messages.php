@@ -15778,4 +15778,12 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'Press again to change it for every shop',
 	'press_again_to_revoke' => 'Press again to revoke',
 	'a_brand_that_is_no_longer_there' => 'a brand that is no longer there',
+	'nothing_to_judge_yet' => 'No orders and no reviews yet',
+	'every_mark_is_inside_its_line' => 'Every mark is inside its line',
+	'over_the_line' => 'Over the line',
+	'of_the_orders_arrived' => 'of the orders arrived',
+	'watched_from_here' => 'Watched from here',
+	'at_risk_from_here' => 'At risk from here',
+	'where_the_shop_stands' => 'Where the shop stands',
+	'no_strikes' => 'No strikes',
 ];

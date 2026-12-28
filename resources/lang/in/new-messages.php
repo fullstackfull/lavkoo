@@ -4870,4 +4870,12 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'सभी दुकानों के लिए बदलने हेतु फिर दबाएँ',
 	'press_again_to_revoke' => 'रद्द करने हेतु फिर दबाएँ',
 	'a_brand_that_is_no_longer_there' => 'एक ब्रांड जो अब नहीं है',
+	'nothing_to_judge_yet' => 'अभी कोई ऑर्डर या समीक्षा नहीं',
+	'every_mark_is_inside_its_line' => 'हर संकेत अपनी सीमा में है',
+	'over_the_line' => 'सीमा के पार',
+	'of_the_orders_arrived' => 'ऑर्डर पहुँचे',
+	'watched_from_here' => 'यहाँ से निगरानी',
+	'at_risk_from_here' => 'यहाँ से जोखिम',
+	'where_the_shop_stands' => 'दुकान की स्थिति',
+	'no_strikes' => 'कोई उल्लंघन नहीं',
 ];

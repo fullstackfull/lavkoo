@@ -12185,4 +12185,12 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'Pulsa otra vez para cambiarlo en todas las tiendas',
 	'press_again_to_revoke' => 'Pulsa otra vez para revocar',
 	'a_brand_that_is_no_longer_there' => 'una marca que ya no existe',
+	'nothing_to_judge_yet' => 'Aún sin pedidos ni reseñas',
+	'every_mark_is_inside_its_line' => 'Todas las marcas están dentro de su línea',
+	'over_the_line' => 'Pasa la línea',
+	'of_the_orders_arrived' => 'de los pedidos llegaron',
+	'watched_from_here' => 'Vigilada desde aquí',
+	'at_risk_from_here' => 'En riesgo desde aquí',
+	'where_the_shop_stands' => 'Dónde está la tienda',
+	'no_strikes' => 'Sin faltas',
 ];

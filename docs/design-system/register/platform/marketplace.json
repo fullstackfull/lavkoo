@@ -331,9 +331,9 @@
         "kind": "page",
         "address": "/admin/marketplace/seller-scorecard",
         "seen by": "the head office",
-        "tables": 1,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each shop is a bottle filled as far as its orders arrived, and beside it a ruler for each mark with the marketplace's two lines, so the reason of its state is read at once."
     },
     "resources/views/admin-views/marketplace/seller-verification.blade.php": {
         "name": "Seller verification",

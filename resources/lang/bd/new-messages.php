@@ -5020,4 +5020,12 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'সব দোকানের জন্য বদলাতে আবার চাপুন',
 	'press_again_to_revoke' => 'বাতিল করতে আবার চাপুন',
 	'a_brand_that_is_no_longer_there' => 'যে ব্র্যান্ড আর নেই',
+	'nothing_to_judge_yet' => 'এখনও কোনো অর্ডার বা রিভিউ নেই',
+	'every_mark_is_inside_its_line' => 'সব সূচক সীমার মধ্যে',
+	'over_the_line' => 'সীমা ছাড়িয়েছে',
+	'of_the_orders_arrived' => 'অর্ডার পৌঁছেছে',
+	'watched_from_here' => 'এখান থেকে নজরে',
+	'at_risk_from_here' => 'এখান থেকে ঝুঁকিতে',
+	'where_the_shop_stands' => 'দোকানের অবস্থান',
+	'no_strikes' => 'কোনো অভিযোগ নেই',
 ];
