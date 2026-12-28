@@ -19807,4 +19807,9 @@ return [
 	'from_when_are_you_warned_and_how_long_is_it_remembered' => '¿Desde cuándo se te avisa y cuánto se guarda lo medido?',
 	'services_whose_answers_nobody_writes_down' => 'Servicios cuyas respuestas nadie anota',
 	'whether_they_answer_is_not_known_here_only_whether_they_are_switched_on' => 'Aquí no se sabe si responden, solo si están activados.',
+	'it_is_open_and_nothing_stands_in_it_yet' => 'Está abierto y todavía no hay nada en él.',
+	'do_you_empty_the_window' => '¿Vaciar el escaparate?',
+	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'Todos los productos salen de él y vuelven a su precio habitual.',
+	'do_you_take_it_out_of_the_window' => '¿Sacar este producto del escaparate?',
+	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'Vuelve a su precio habitual y puedes ponerlo de nuevo cuando quieras.',
 ];

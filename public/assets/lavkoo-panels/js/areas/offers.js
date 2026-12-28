@@ -18,8 +18,8 @@
             const highest = isShare ? most : discount;
             example.classList.toggle('is-delivery', isDelivery);
             example.classList.toggle('is-waiting', isWaiting);
-            example.style.setProperty('--k-paid', isWaiting ? 1 : basket - given);
-            example.style.setProperty('--k-given', isWaiting ? 0 : given);
+            example.style.setProperty('--k-paid', isWaiting ? 5 : basket - given);
+            example.style.setProperty('--k-given', isWaiting ? 1 : given);
             [['basket', basket], ['paid', basket - given], ['given', given]].forEach(([name, amount]) => { part(name).textContent = written(isWaiting ? 0 : amount); });
             part('delivery').hidden = !isDelivery;
             part('waits').hidden = !isWaiting || isAbove || isAll;

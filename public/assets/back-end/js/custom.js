@@ -1993,15 +1993,16 @@ $(".clearance-product-add-submit").on("click", function () {
 
 $(".stock-clearance-delete-data").on("click", function () {
     let getText = $("#get-confirm-and-cancel-button-text-for-delete");
+    let ofItsOwn = $(this).data();
     Swal.fire({
-        title: getText.data("sure"),
-        text: getText.data("text"),
+        title: ofItsOwn.sure ?? getText.data("sure"),
+        text: ofItsOwn.text ?? getText.data("text"),
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#1455AC",
         cancelButtonColor: "#d33",
         cancelButtonText: getText.data("cancel"),
-        confirmButtonText: getText.data("confirm"),
+        confirmButtonText: ofItsOwn.confirm ?? getText.data("confirm"),
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {

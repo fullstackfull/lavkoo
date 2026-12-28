@@ -12490,4 +12490,9 @@ return [
 	'from_when_are_you_warned_and_how_long_is_it_remembered' => 'कब चेतावनी मिलती है, और नापी हुई बातें कब तक रखी जाती हैं?',
 	'services_whose_answers_nobody_writes_down' => 'सेवाएँ जिनके जवाब कोई नहीं लिखता',
 	'whether_they_answer_is_not_known_here_only_whether_they_are_switched_on' => 'ये जवाब देती हैं या नहीं, यहाँ पता नहीं; सिर्फ़ यह पता है कि ये चालू हैं या नहीं।',
+	'it_is_open_and_nothing_stands_in_it_yet' => 'यह खुली है, और इसमें अभी कुछ नहीं रखा गया है।',
+	'do_you_empty_the_window' => 'क्या खिड़की खाली करें?',
+	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'सभी उत्पाद इससे निकल जाएँगे और अपनी सामान्य कीमत पर लौट आएँगे।',
+	'do_you_take_it_out_of_the_window' => 'क्या यह उत्पाद खिड़की से निकालें?',
+	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'यह अपनी सामान्य कीमत पर लौट आएगा, और आप इसे कभी भी फिर रख सकते हैं।',
 ];

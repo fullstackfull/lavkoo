@@ -30250,4 +30250,9 @@ return [
 	'from_when_are_you_warned_and_how_long_is_it_remembered' => 'متى تحذّرك المراقبة، وكم تحتفظ بما قاسته؟',
 	'services_whose_answers_nobody_writes_down' => 'خدمات لا أحد يدوّن ردودها',
 	'whether_they_answer_is_not_known_here_only_whether_they_are_switched_on' => 'لا نعرف هنا هل ترد، بل نعرف هل هي مفعّلة.',
+	'it_is_open_and_nothing_stands_in_it_yet' => 'مفتوحة، ولم تضع فيها أي منتج بعد.',
+	'do_you_empty_the_window' => 'أتُفرغ الواجهة؟',
+	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'تخرج كل المنتجات منها وتعود إلى أسعارها المعتادة.',
+	'do_you_take_it_out_of_the_window' => 'أتُخرج هذا المنتج من الواجهة؟',
+	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'يعود إلى سعره المعتاد، ويمكنك إضافته من جديد متى شئت.',
 ];
