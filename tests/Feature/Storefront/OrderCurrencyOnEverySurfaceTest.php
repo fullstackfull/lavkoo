@@ -1304,7 +1304,15 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
 
         $this->assertContains(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, $printed, 'nothing about such an order is read, so nothing about it changes');
         $this->assertNotContains(self::KUWAITI_ORDER_IN_ITS_OWN_MONEY, $printed);
-        $this->assertStringContainsString('Invoice total SAR', $document, 'and the total still names the platform currency, which the session loader is what puts there');
+        $this->assertMatchesRegularExpression('~Invoice total</span><br><span[^>]*>' . preg_quote(self::KUWAITI_ORDER_AT_TODAYS_SAUDI_RATE, '~') . '</span>~', $document, 'the amount names its currency, and nothing says it twice');
+
+        DB::table('currencies')->where('code', 'SAR')->update(['symbol' => '﷼']);
+        clearWebConfigCacheKeys();
+        session()->forget(['currency_symbol', 'currency_code', 'currency_exchange_rate', 'system_default_currency_info']);
+        $this->assertStringContainsString('Invoice total SAR', $this->captureRender(
+            VIEW_FILE_NAMES['order_invoice'],
+            fn () => $this->get(route('generate-invoice', ['id' => $order->id])),
+        ), 'and the total still names the platform currency beside a sign that does not, which the session loader is what puts there');
     }
 
     /**

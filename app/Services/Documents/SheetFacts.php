@@ -2,6 +2,8 @@
 
 namespace App\Services\Documents;
 
+use Illuminate\Support\HtmlString;
+
 /** The facts at the head of a sheet that more than one sheet states, in the words of its reader. */
 final class SheetFacts
 {
@@ -54,6 +56,16 @@ final class SheetFacts
         }
 
         return $cells;
+    }
+
+    /**
+     * One total in each currency it stands in, four under each other and the next four beside them: the row they stand in says what they are.
+     *
+     * @return list<list<string>>
+     */
+    public static function amounts(string|HtmlString $written): array
+    {
+        return array_chunk(array_map(html_entity_decode(...), explode('<br>', (string) $written)), 4);
     }
 
     public static function person(mixed $person): ?string

@@ -23335,6 +23335,7 @@ return [
 	'total_refund_requests' => 'Refund requests',
 	'earning_received' => 'Received',
 	'earnings_of_the_delivery_man' => 'Earnings of the delivery man',
+	'review_in_words' => 'Review',
 	'one_second' => '1 second',
 	'one_minute' => '1 minute',
 	'one_hour' => '1 hour',

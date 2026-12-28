@@ -12453,6 +12453,7 @@ return [
 	'total_refund_requests' => 'रिफ़ंड अनुरोधों की संख्या',
 	'earning_received' => 'प्राप्त',
 	'earnings_of_the_delivery_man' => 'डिलीवरी कर्मी की कमाई',
+	'review_in_words' => 'समीक्षा',
 	'one_second' => '1 सेकंड',
 	'one_minute' => '1 मिनट',
 	'one_hour' => '1 घंटा',

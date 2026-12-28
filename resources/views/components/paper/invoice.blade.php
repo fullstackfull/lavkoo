@@ -1,6 +1,6 @@
 {{-- The A4 invoice of an order, as mPDF prints it: who sold, who bought, where it goes, the goods line by line, the sums, and room for a stamp. The credit notes of the order follow on sheets of their own.
     The customer, the shop and the platform hold the same paper. $isCustomers says that a customer opened it, whose money is written as the website writes it; $billing and $shipping are the order's own copies of its addresses;
-    $currency is said beside the total where that reader is told it; $customs prints the duty as it was quoted. --}}
+    $currency is named beside the total where that reader is told it and the amount does not name it itself; $customs prints the duty as it was quoted. --}}
 @props(['order', 'isCustomers' => false, 'settings' => [], 'billing' => null, 'shipping' => null, 'currency' => null, 'customs' => false])
 @php
     use App\Services\Shipping\CustomsDutyQuote;
@@ -38,7 +38,8 @@
     $isReturned = $edit?->order_return_payment_status === 'returned';
     $customsQuote = $customs ? OrderCustomsQuote::of($order->id) : null;
 
-    $nameOfTheTotal = trim(translate('invoice_total') . ' ' . $currency);
+    $total = $money($summary['totalAmount']);
+    $nameOfTheTotal = translate('invoice_total') . ($currency && !str_contains($total, $currency) ? ' ' . $currency : '');
     $facts = [translate('Order_ID') => $order->id, translate('order_date') => dateForItsReaders($order['created_at'], 'j F Y')]
         + ($invoiceNumber !== null ? [translate('issued_on') => dateForItsReaders($numbers->issuedAt($order), 'j F Y')] : [])
         + [translate('Status') => $inWords($order->order_status)]
@@ -81,7 +82,7 @@
 <x-paper.invoice-foot :name="$name"/>
 <div class="deed">
     <x-paper.invoice-head :title="translate('Invoice')" :order="$order"/>
-    <x-paper.strip :facts="$facts" :sum="[$nameOfTheTotal => $money($summary['totalAmount'])]"/>
+    <x-paper.strip :facts="$facts" :sum="[$nameOfTheTotal => $total]"/>
 
     <table class="deed-parties">
         <tr>
@@ -117,7 +118,7 @@
         <tbody>
             @foreach ($order->details as $line)
                 @php
-                    $sold = $line->product ?? json_decode($line->product_details);
+                    $sold = $line->productAllStatus ?? json_decode($line->product_details);
                 @endphp
                 <tr>
                     <td><span class="deed-quiet">{{ $loop->iteration }}</span></td>
@@ -140,12 +141,13 @@
             <td width="42%">
                 <div class="deed-quiet">{{ translate('Payment_Info') }}</div>
                 <div class="deed-strong">{{ $inWords($order->payment_method) }}</div>
+                <div><span class="deed-quiet">{{ translate('payment_status') }}</span> {{ $order->payment_status === 'paid' ? translate('paid') : translate('unpaid') }}</div>
                 @if (!empty($order->transaction_ref))
                     <div><span class="deed-quiet">{{ translate('reference_ID') }}</span> <span dir="ltr">{{ $order->transaction_ref }}</span></div>
                 @endif
                 @foreach ($order->offlinePayments?->payment_info ?? [] as $field => $said)
                     @if (isset($said) && $field !== 'method_id')
-                        <div><span class="deed-quiet">{{ str_replace('_', ' ', $field) }}</span> {{ $said }}</div>
+                        <div><span class="deed-quiet">{{ $inWords($field) }}</span> {{ $said }}</div>
                     @endif
                 @endforeach
                 @if (in_array($edit?->order_due_payment_status, ['paid', 'cash_on_delivery'], true))

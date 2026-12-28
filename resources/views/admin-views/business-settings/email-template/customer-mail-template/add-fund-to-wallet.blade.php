@@ -21,7 +21,7 @@
                 'add_fund' => translate('add_fund'),
                 default => translate('loyalty_point_to_wallet'),
             },
-            ...(($data['walletTransaction']->debit ?? 0) > 0 ? [translate('debit') => webOrderMoney(order: WalletRowMoney::of($data['walletTransaction']), amount: $data['walletTransaction']->debit)] : []),
+            translate('debit') => isset($data['walletTransaction']) ? webOrderMoney(order: WalletRowMoney::of($data['walletTransaction']), amount: $data['walletTransaction']->debit) : setCurrencySymbol(amount: usdToDefaultCurrency(amount: 0), currencyCode: getCurrencyCode()),
             translate('transaction_date') => dateForItsReaders($data['walletTransaction']->created_at ?? now(), 'j F Y, H:i'),
             translate('transaction_Id') => $data['walletTransaction']->transaction_id ?? 'ebdaa18c',
         ]"/>
