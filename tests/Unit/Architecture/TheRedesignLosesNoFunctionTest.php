@@ -352,27 +352,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     /** The question is asked once for all rows, before the reasons are read in one query: App\Services\Catalog\WhyItCameBack. */
     private const THE_REASONS_ARE_READ_TOGETHER = 'the reasons of a list are read together by WhyItCameBack, which asks for the table itself';
 
-    private const NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER = 'the only line that named the class was a comment in the script of the article; the button stands where it stood';
-
     private const THE_ARTICLE_STANDS_ON_ONE_SHEET = 'the article is written on one sheet that three pages share (partials/_sheet, _seo-section, _proof); the control stands there or in the window that asks first';
 
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
     private const GONE_ON_PURPOSE = [
-        'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'Modules/Blog/resources/views/admin-views/blog/app-download-setup.blade.php :: data-off-button-text' => 'custom-modal-plugin.js writes the same two words, turn on and turn off, by itself',
+        'Modules/Blog/resources/views/admin-views/blog/app-download-setup.blade.php :: data-on-button-text' => 'custom-modal-plugin.js writes the same two words, turn on and turn off, by itself',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: .pre-meta-image-viewer' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .category-sidebar-toggle' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
-        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .reset-form' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-placement' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
-        'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
         'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: data-placement' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
-        'resources/themes/default/auction/web-views/user-profile/_auction-create-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
-        'resources/themes/default/auction/web-views/user-profile/_auction-recreate-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
-        'resources/themes/default/auction/web-views/user-profile/_auction-update-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
         'resources/views/admin-views/monitoring/sections/webserver.blade.php :: when !empty($statusMix[\'note\'])' => self::THE_SERVER_SAYS_IT_IN_ONE_PART,
         'resources/views/admin-views/monitoring/sections/webserver.blade.php :: when !empty($statusMix[\'remedy\'])' => self::THE_SERVER_SAYS_IT_IN_ONE_PART,
-        'resources/views/vendor-views/product/add-new.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
         'resources/views/vendor-views/product/add-new.blade.php :: .js-example-responsive' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/vendor-views/product/add-new.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/vendor-views/product/add-new.blade.php :: .imageSlide_next' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
@@ -383,7 +376,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/product/edit.blade.php :: #message-no-word' => self::THE_PANEL_SAYS_IT,
         'resources/views/vendor-views/product/edit.blade.php :: #message-yes-word' => self::THE_PANEL_SAYS_IT,
         'resources/views/vendor-views/product/edit.blade.php :: .additional-image-column-section' => self::A_CLASS_OF_THE_OLD_LOOK,
-        'resources/views/vendor-views/product/edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
         'resources/views/vendor-views/product/edit.blade.php :: .js-example-responsive' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/vendor-views/product/edit.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/vendor-views/product/edit.blade.php :: .imageSlide_next' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
@@ -680,7 +672,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/add/index.blade.php :: .bt-picker__results' => self::THE_BENCH_RUNS_THE_PICKER,
         'resources/views/admin-views/product/add/index.blade.php :: .bt-picker__search' => self::THE_BENCH_RUNS_THE_PICKER,
         'resources/views/admin-views/product/add/index.blade.php :: .bt-picker__value' => self::THE_BENCH_RUNS_THE_PICKER,
-        'resources/views/admin-views/product/add/index.blade.php :: .generate_btn_wrapper' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/product/add/index.blade.php :: .imageSlide_next' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
         'resources/views/admin-views/product/add/index.blade.php :: .imageSlide_prev' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
         'resources/views/admin-views/product/add/index.blade.php :: .pre-meta-image-viewer' => self::THE_BENCH_READS_IT,
@@ -690,7 +681,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/update/index.blade.php :: .bt-picker__results' => self::THE_BENCH_RUNS_THE_PICKER,
         'resources/views/admin-views/product/update/index.blade.php :: .bt-picker__search' => self::THE_BENCH_RUNS_THE_PICKER,
         'resources/views/admin-views/product/update/index.blade.php :: .bt-picker__value' => self::THE_BENCH_RUNS_THE_PICKER,
-        'resources/views/admin-views/product/update/index.blade.php :: .generate_btn_wrapper' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/product/update/index.blade.php :: .imageSlide_next' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
         'resources/views/admin-views/product/update/index.blade.php :: .imageSlide_prev' => self::THE_PICTURES_LIE_SIDE_BY_SIDE,
         'resources/views/admin-views/product/update/index.blade.php :: .pre-meta-image-viewer' => self::THE_BENCH_READS_IT,
@@ -1839,7 +1829,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/brand/list.blade.php :: .upload-file' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
         'resources/views/admin-views/brand/list.blade.php :: .upload-file-img' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
         'resources/views/admin-views/brand/list.blade.php :: .upload-file-textbox' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
-        'resources/views/admin-views/brand/list.blade.php :: .upload-file__input' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
         'resources/views/admin-views/brand/list.blade.php :: .view_btn' => self::ONE_DRAWER_READS_A_BRAND,
         'resources/views/admin-views/brand/list.blade.php :: data-brands' => self::ONE_WINDOW_DELETES_A_BRAND,
         'resources/views/admin-views/brand/list.blade.php :: data-default-src' => self::A_BRAND_IS_MADE_AND_CHANGED_ON_ITS_OWN_PAGE,
@@ -2126,6 +2115,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
     private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
 
+    // One page's own script named each of these, and the page is drawn anew without it: on every other page they have only ever been a look.
+    private const CLASSES_NO_SCRIPT_NAMES_ANY_LONGER = ['.generate_btn_wrapper', '.upload-file__input'];
+
     public function test_no_page_loses_a_control(): void
     {
         $now = PageInventory::of(root: base_path());
@@ -2169,7 +2161,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         [$page, $gone] = explode(' :: ', $line, 2);
 
-        return in_array($gone, self::PICTURES_OF_THE_OLD_QUESTION, true) || array_any(
+        return in_array($gone, [...self::PICTURES_OF_THE_OLD_QUESTION, ...self::CLASSES_NO_SCRIPT_NAMES_ANY_LONGER], true) || array_any(
             array: self::TAKEN_OVER[$gone] ?? [],
             callback: static fn (string $part): bool => PageInventory::draws(inventory: $now, page: $page, file: $part),
         );
