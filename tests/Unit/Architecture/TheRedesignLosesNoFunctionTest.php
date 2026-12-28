@@ -315,6 +315,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_PAGE_NOT_SHOWN_SAYS_SO = 'a page customers do not see says so in words and has no link to look at it, where a grey eye led to "#"';
 
+    private const THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE = 'vendor-registration-setting/partial/_words.blade.php writes the heading and the lines of every part of the page that invites shops, under the same names; ThePagesOfTheShopKeepWhatWasWrittenTest reads the names on it';
+
+    private const BOTH_STORES_ARE_ONE_LINE = 'Google Play and the App Store are drawn by one line of the page, which puts the name of the house into download_…_app and download_…_app_status';
+
+    private const THE_PAGE_IN_SMALL = 'the five parts are links of the page drawn in small (partial/inline-menu.blade.php) and are all seen, so there is no row of tabs to be pushed';
+
     private const GONE_ON_PURPOSE = [
         'resources/views/theme-sections/types/before_after.blade.php :: .ml-ba__after' => 'the photograph is still there under this name; the script moves the seam (--lk-at on the figure) and the sheet cuts the photograph at it',
         'resources/views/admin-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
@@ -1702,6 +1708,58 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pages-and-media/social-media/index.blade.php :: opens #offcanvasSocialMediaEdit-{{ $socialMediaLink[\'id\'] }}' => self::A_MARK_OPENS_ITS_OWN_FORM,
         'resources/views/admin-views/pages-and-media/list.blade.php :: when $businessPage[\'status\'] != 1' => self::A_PAGE_NOT_SHOWN_SAYS_SO,
         'resources/views/admin-views/pages-and-media/update.blade.php :: data-id' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: opens #collapseVendorRegBusinessProcess_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: opens #collapseVendorRegDownloadApp_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #collapseVendorRegFaq_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #collapseVendorRegFaq_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: opens #collapseVendorRegHeader_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #collapseVendorRegWithUs_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #collapseVendorRegWithUs_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_apple_app' => self::BOTH_STORES_ARE_ONE_LINE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_apple_app_status' => self::BOTH_STORES_ARE_ONE_LINE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_google_app' => self::BOTH_STORES_ARE_ONE_LINE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_google_app_status' => self::BOTH_STORES_ARE_ONE_LINE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: field section_{{$index}}_description' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: field section_{{$index}}_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: field sub_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: field title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field sub_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: field sub_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: field title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: data-maxlength' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: field sub_title' => self::THE_WORDS_OF_A_PART_ARE_WRITTEN_ONCE,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: #answer-field' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: #question-filed' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: #ranking-field' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: .edit' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: data-id' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: form GET ' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #deleteModal{{$help[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #offcanvasFaqEdit{{$help[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: #update-form-submit' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: data-id' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #deleteModal{{$reason[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #offcanvasReasonEdit-{{ $reason[\'id\'] }}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
     ];
 
     /**

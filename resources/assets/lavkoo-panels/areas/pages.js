@@ -67,4 +67,9 @@
         const first = marks.find((mark) => last && [mark.dataset.kNetwork, mark.querySelector('span:not(:first-child)').textContent].includes(last)) || marks[0];
         if (first) open(first);
     });
+
+    // On a phone the page in small lies on its side; the part that is open has to be in sight.
+    onStart('.k-invite__page', (page) => {
+        if (page.scrollWidth > page.clientWidth) page.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
 })();

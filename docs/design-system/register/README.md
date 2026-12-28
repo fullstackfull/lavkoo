@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 851 | 452 | 53 | 346 | 459 | 923 | 388 | 3593 | 178 |
-| [The platform panel](#the-platform-panel) | 488 | 378 | 21 | 89 | 291 | 692 | 218 | 2490 | 119 |
+| **All** | 851 | 459 | 55 | 337 | 457 | 923 | 386 | 3585 | 178 |
+| [The platform panel](#the-platform-panel) | 488 | 385 | 23 | 80 | 289 | 692 | 216 | 2482 | 119 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
 | [The website](#the-website) | 205 | 74 | 32 | 99 | 96 | 114 | 42 | 606 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
@@ -30,7 +30,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [banner](platform/banner.json) | 4 | 4 | 0 | 0 | 0 | 4 | 0 | 29 | 4 |
 | [blog](platform/blog.json) | 7 | 0 | 0 | 7 | 9 | 22 | 4 | 85 | 16 |
 | [brand](platform/brand.json) | 3 | 3 | 0 | 0 | 2 | 5 | 0 | 15 | 8 |
-| [business-settings](platform/business-settings.json) | 46 | 18 | 2 | 26 | 11 | 42 | 10 | 304 | 13 |
+| [business-settings](platform/business-settings.json) | 46 | 23 | 4 | 19 | 9 | 42 | 8 | 296 | 13 |
 | [category](platform/category.json) | 4 | 4 | 0 | 0 | 4 | 6 | 0 | 49 | 16 |
 | [chatting](platform/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [commerce](platform/commerce.json) | 5 | 5 | 0 | 0 | 4 | 13 | 0 | 36 | 0 |
@@ -55,7 +55,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [notification-accounts](platform/notification-accounts.json) | 1 | 1 | 0 | 0 | 1 | 2 | 0 | 9 | 0 |
 | [operational-costs](platform/operational-costs.json) | 16 | 16 | 0 | 0 | 0 | 28 | 11 | 163 | 0 |
 | [order](platform/order.json) | 6 | 6 | 0 | 0 | 22 | 17 | 9 | 57 | 1 |
-| [pages-and-media](platform/pages-and-media.json) | 8 | 5 | 1 | 2 | 7 | 18 | 0 | 26 | 4 |
+| [pages-and-media](platform/pages-and-media.json) | 8 | 7 | 1 | 0 | 7 | 18 | 0 | 26 | 4 |
 | [partials](platform/partials.json) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 8 | 1 | 59 | 1 |
 | [product](platform/product.json) | 14 | 14 | 0 | 0 | 14 | 22 | 7 | 191 | 14 |

@@ -529,7 +529,7 @@ return [
     "pages_&_Media" => "pages & Media",
     "business_Pages" => "business Pages",
     "social_Media_Links" => "social Media Links",
-    "vendor_Registration" => "vendor Registration",
+    "vendor_Registration" => 'Vendor registration',
     "System_Settings" => "System Settings",
     "System_Setup" => "System Setup",
     "Login_Settings" => "Login Settings",
