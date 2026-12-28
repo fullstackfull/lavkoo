@@ -38,10 +38,10 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sheet of labels as it leaves the printer, and at its side one large number: the sheets follow while it is typed, with the words that stand on a label."
     },
     "resources/views/admin-views/product/bulk-import.blade.php": {
         "name": "Product Bulk Import",
@@ -124,9 +124,10 @@
         "name": "Partials: update stock",
         "kind": "answer",
         "tables": 2,
-        "fields": 8,
-        "old look": 3,
-        "state": "waits"
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The counting sheet at the side of the page: every kind with its own number and a total that follows, the price in the money of the product."
     },
     "resources/views/admin-views/product/product-gallery.blade.php": {
         "name": "Product Gallery",
@@ -141,10 +142,10 @@
             "admin.products.copy-to-country",
             "admin.products.product-gallery"
         ],
-        "tables": 6,
-        "fields": 17,
-        "old look": 22,
-        "state": "waits"
+        "fields": 16,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A wall of the photographs themselves, large and small in turn, with the categories as a strip above; a photograph opens the pattern a new product is made from."
     },
     "resources/views/admin-views/product/request-restock-list.blade.php": {
         "name": "Restock product List",
@@ -160,10 +161,10 @@
             "admin.products.update-quantity",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "fields": 5,
+        "old look": 0,
+        "state": "composed",
+        "composed": "People who wait before an empty niche: how many, since when, for which kind, and the way to fill the shelf."
     },
     "resources/views/admin-views/product/stock-limit-list.blade.php": {
         "name": "Stock limit products",
@@ -178,10 +179,10 @@
             "admin.products.status-update",
             "admin.products.update-quantity"
         ],
-        "tables": 1,
-        "fields": 2,
-        "old look": 5,
-        "state": "waits"
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What must be ordered first: gone and running low as two counts that narrow the list, each row a bottle with its level and the quantity changed where it stands."
     },
     "resources/views/admin-views/product/update/_product-images.blade.php": {
         "name": "Product images",
@@ -219,10 +220,10 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 15,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Each change of delivery cost as before and after with its difference between them, answered with yes or no in the same line."
     },
     "resources/views/admin-views/product/view.blade.php": {
         "name": "Product Preview",
@@ -230,13 +231,11 @@
         "address": "/admin/products/view/in-house/2",
         "seen by": "the head office",
         "windows": [
+            "'review-view-for-' . $review['id']",
             "offcanvasEditImages",
             "offcanvasProductDetails",
             "publishNoteModal",
-            "review-update-for-{{ $review['id'] }}",
-            "review-view-for-{{ $review['id'] }}",
-            "video-view-modal",
-            "without a name"
+            "video-view-modal"
         ],
         "forms": [
             "admin.products.delete",
@@ -246,10 +245,10 @@
             "admin.reviews.add-review-reply",
             "admin.reviews.status"
         ],
-        "tables": 3,
-        "fields": 5,
+        "fields": 4,
         "uploads": 1,
-        "old look": 69,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The file of one thing: the photograph in its arch with the small ones under it, name in every language, price and what it sold beside it; below what customers say and what is missing for the search, refusal and answer in windows."
     }
 }

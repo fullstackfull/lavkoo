@@ -1,54 +1,44 @@
 <form action="{{ url()->current() }}" method="GET">
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasRestockFilter"
-        aria-labelledby="offcanvasRestockFilterLabel" style="--bs-offcanvas-width: 500px;">
-        <div class="offcanvas-header bg-body">
-            <h3 class="mb-0">{{ translate('Filter') }}</h3>
-            <button type="button" class="btn btn-circle bg-white text-dark fs-10" style="--size: 1.5rem;"
-                data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                <i class="fi fi-rr-cross"></i>
-            </button>
+    @foreach (['searchValue', 'sort'] as $kept)
+        @if (requestString($kept) !== '')<input type="hidden" name="{{ $kept }}" value="{{ requestString($kept) }}">@endif
+    @endforeach
+    <div class="offcanvas offcanvas-end k-asks" tabindex="-1" id="offcanvasRestockFilter" aria-labelledby="offcanvasRestockFilterLabel">
+        <div class="offcanvas-header">
+            <h3 id="offcanvasRestockFilterLabel">{{ translate('Filter') }}</h3>
+            <button type="button" class="k-round" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
         </div>
         <div class="offcanvas-body">
-           <div class="p-12 p-sm-20 bg-section rounded mb-3 mb-sm-20 overflow-wrap-anywhere">
-                <div class="row g-3 date-filter-wrapper">
-                    <div class="col-12">
-                        <label for="" class="form-label mb-2">
-                            {{ translate('Show_Data') }}
-                        </label>
-                        <div class="select-wrapper">
-                            <select name="" id="" class="form-select date-type-select">
-                                <option value="">{{ translate('All_Time') }}</option>
-                                <option value="custom" @selected(requestString('from') !== '' || requestString('to') !== '')>{{ translate('Custom_date') }}</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-sm-6 custom-date-div d--none">
-                        <div>
-                            <label for="start-date-time" class="form-label fs-12 mb-2">{{ translate('Start_Date') }}</label>
-                            <input type="date" name="from" id="start-date-time" value="{{ requestString('from') }}" class="form-control"
-                                   title="{{translate('from_date')}}">
-                        </div>
-                    </div>
-                    <div class="col-sm-6 custom-date-div d--none">
-                        <div>
-                            <label for="end-date-time" class="form-label fs-12 mb-2">{{ translate('End_Date') }}</label>
-                            <input type="date" name="to" id="end-date-time" value="{{ requestString('to') }}" class="form-control"
-                                   title="{{translate('to_date')}}">
-                        </div>
-                    </div>
+            <section class="date-filter-wrapper k-asks__days">
+                <label for="restock-days">{{ translate('Show_Data') }}</label>
+                <select id="restock-days" class="k-select date-type-select">
+                    <option value="">{{ translate('All_Time') }}</option>
+                    <option value="custom" @selected(requestString('from') !== '' || requestString('to') !== '')>{{ translate('Custom_date') }}</option>
+                </select>
+                <div class="custom-date-div d--none">
+                    <label for="start-date-time">{{ translate('Start_Date') }}</label>
+                    <input type="date" name="from" id="start-date-time" value="{{ requestString('from') }}" class="k-input">
                 </div>
-            </div>
+                <div class="custom-date-div d--none">
+                    <label for="end-date-time">{{ translate('End_Date') }}</label>
+                    <input type="date" name="to" id="end-date-time" value="{{ requestString('to') }}" class="k-input">
+                </div>
+            </section>
+            <section class="k-asks__days">
+                <label for="restock-brand">{{ translate('Brand') }}</label>
+                <select id="restock-brand" class="k-select" name="brand_id">
+                    <option value="">{{ translate('All') }}</option>
+                    @foreach ($brands as $brand)<option value="{{ $brand['id'] }}" @selected((string) $brand['id'] === requestString('brand_id'))>{{ $brand->default_name }}</option>@endforeach
+                </select>
+                <label for="restock-category">{{ translate('Category') }}</label>
+                <select id="restock-category" class="k-select" name="category_id">
+                    <option value="">{{ translate('All') }}</option>
+                    @foreach ($categories as $category)<option value="{{ $category['id'] }}" @selected((string) $category['id'] === requestString('category_id'))>{{ $category->default_name }}</option>@endforeach
+                </select>
+            </section>
         </div>
-        <div class="offcanvas-footer shadow-popup">
-            <div class="d-flex justify-content-center gap-3 bg-white px-3 py-2">
-                <a class="btn btn-secondary w-100"
-                    href="{{ url()->current() }}">
-                    {{ translate('Clear_Filter') }}
-                </a>
-                <button type="submit" class="btn btn-primary w-100">
-                    {{ translate('Apply') }}
-                </button>
-            </div>
+        <div class="offcanvas-footer k-asks__foot">
+            <a class="k-btn k-btn--secondary" href="{{ url()->current() }}">{{ translate('Clear_Filter') }}</a>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
         </div>
     </div>
 </form>

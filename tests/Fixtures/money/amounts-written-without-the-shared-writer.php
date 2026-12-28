@@ -413,9 +413,6 @@ return [
             'resources/views/admin-views/marketplace/seller-scorecard.blade.php' => [
                 'number_format($c[\'avg_rating\'], 2)',
             ],
-            'resources/views/admin-views/product/view.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
-            ],
             'resources/views/admin-views/report/all-product.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],

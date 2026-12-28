@@ -53,17 +53,17 @@
                         <label for="" class="control-label text-wrap max-w-250">{{ $combination['type'] }}</label>
                         <input value="{{ $combination['type'] }}" name="type[]" class="d-none">
                     </td>
-                    <td>
+                    <td data-label="{{ translate('variation_Wise_Price') }}">
                         <input type="number" name="price_{{ $combination['type'] }}"
                                value="{{ $prefill->amount($combination['price']) }}" min="0"
                                step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                class="form-control min-w-max-content" required placeholder="{{ translate('ex').': 100'}}">
                     </td>
-                    <td>
+                    <td data-label="{{ translate('SKU') }}">
                         <input type="text" name="sku_{{ $combination['type'] }}" value="{{ $combination['sku'] }}"
                                class="form-control min-w-max-content store-keeping-unit" required>
                     </td>
-                    <td>
+                    <td data-label="{{ translate('Variation_Wise_Stock') }}">
                         <input type="number" name="qty_{{ $combination['type'] }}"
                                value="{{ $prefill->figure($combination['qty']) }}" min="0" max="100000" step="1"
                                class="form-control min-w-max-content" placeholder="{{ translate('ex') }}: {{ translate('5') }}"

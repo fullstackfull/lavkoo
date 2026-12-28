@@ -70,8 +70,8 @@ class ProductGalleryCountryTest extends TestCase
         $this->assertStringContainsString('Serum', $html);
         $this->assertStringNotContainsString(' · KW', $html);
         $this->assertStringNotContainsString(' · SA', $html);
-        $this->assertSame(2, substr_count($html, '<h3 class="text-capitalize mb-3 line-1">Serum</h3>'), 'the card headings are byte for byte what they were');
-        $this->assertSame(2, substr_count($html, '<h3 class="text-capitalize mb-0">Serum</h3>'), 'so are the headings of the details panels');
+        $this->assertSame(2, substr_count($html, '<h3 dir="auto">Serum</h3>'), 'the heading of each picture is the name and nothing else');
+        $this->assertSame(2, preg_match_all('/<h3 id="offcanvasProductGalleryDetails\d+Label" dir="auto">Serum<\/h3>/', $html), 'so are the headings of the details panels');
     }
 
     public function test_with_the_switch_on_each_card_and_each_details_panel_names_the_country_of_its_product(): void
@@ -118,19 +118,19 @@ class ProductGalleryCountryTest extends TestCase
             preg_replace('/\s+/', '', $withTheControl),
             'not one non-space character may be added to the page while the markets are off',
         );
-        $this->assertSame(80, strlen($withTheControl) - strlen($withoutIt), 'the whole delta is the include line indentation, once per product card');
+        $this->assertSame(16, strlen($withTheControl) - strlen($withoutIt), 'the whole delta is the include line indentation, once per product');
     }
 
     /** The page as it is without the copy control's `@include` line: the same file with that one line removed, rendered the same way. */
     private function galleryWithoutTheCopyControl(): string
     {
-        $source = (string) file_get_contents(resource_path('views/admin-views/product/product-gallery.blade.php'));
+        $source = (string) file_get_contents(resource_path('views/admin-views/product/partials/offcanvas/_product-gallery-details-offcanvas.blade.php'));
         $withoutIt = preg_replace('/[^\S\r\n]*@include\(\'admin-views\.product\.partials\._copy-to-country\'[^\r\n]*\R/', '', $source, 1);
-        $this->assertNotSame($source, $withoutIt, 'the copy control is included by the gallery');
+        $this->assertNotSame($source, $withoutIt, 'the copy control is included by what is read of a product of the gallery');
 
         $location = storage_path('framework/testing/gallery-without-copy-control');
-        File::ensureDirectoryExists($location . '/admin-views/product');
-        File::put($location . '/admin-views/product/product-gallery.blade.php', $withoutIt);
+        File::ensureDirectoryExists($location . '/admin-views/product/partials/offcanvas');
+        File::put($location . '/admin-views/product/partials/offcanvas/_product-gallery-details-offcanvas.blade.php', $withoutIt);
         View::getFinder()->prependLocation($location);
         View::getFinder()->flush();
 

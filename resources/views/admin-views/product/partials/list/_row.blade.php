@@ -50,7 +50,7 @@
     </td>
 
     @if ($tracksCountry)
-        <td class="k-cell--land"><span class="k-num">{{ $product['storefront_country'] }}</span></td>
+        <td class="k-cell--land k-num">{{ $product['storefront_country'] }}</td>
     @endif
 
     <td class="k-table__num">

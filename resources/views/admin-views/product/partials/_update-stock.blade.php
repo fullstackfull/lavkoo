@@ -1,41 +1,25 @@
-<div class="pb-4">
-    <a class="d-flex align-items-center gap-3" href="{{ route('admin.products.view', ['addedBy' => ($product['added_by']=='seller'?'vendor' : 'in-house'), 'id' => $product['id']]) }}">
-        <div class="avatar rounded avatar-70 border">
-            <img class="avatar-img" src="{{ getStorageImages(path: $product->thumbnail_full_url, type:'backend-product') }}" alt="">
-        </div>
-        <div>
-            <div class="d-block">
-                <span class="line-2 h4 text-hover-primary mb-2">
-               {{ $product['name'] }}
-            </span>
-            </div>
-            <span class="d-block fs-12 text-body">
-                {{ translate('Price') }} : {{setCurrencySymbol(amount: usdToDefaultCurrency(amount: $product['unit_price']), currencyCode: getCurrencyCode()) }}
-            </span>
-        </div>
-    </a>
+{{-- What is left of one product, counted anew: of each of its kinds where it has some, or as one number. The window around it holds the form. --}}
+@php($kinds = json_decode($product['variation'] ?? '[]', true) ?: [])
+<a class="k-ware k-counting__what" href="{{ route('admin.products.view', ['addedBy' => ($product['added_by']=='seller'?'vendor' : 'in-house'), 'id' => $product['id']]) }}">
+    <img class="k-ware__niche" src="{{ getStorageImages(path: $product->thumbnail_full_url, type:'backend-product') }}" alt="" width="66" height="80">
+    <span class="k-ware__said">
+        <b dir="auto">{{ $product['name'] }}</b>
+        <span>{{ translate('Price') }}: <span class="k-num">{{ productMoney(product: $product, amount: $product['unit_price']) }}</span></span>
+    </span>
+</a>
+<input type="hidden" name="product_id" value="{{ $product['id'] }}">
+<div id="quantity" class="k-counting__all">
+    <label for="counted-stock">{{ translate('main_stock') }}</label>
+    <input type="number" id="counted-stock" min="0" value="{{ $product->current_stock }}" step="1" name="current_stock" class="k-num" inputmode="numeric" @if (!empty($product['variation']) && count(json_decode($product['variation'], true)) > 0) readonly @endif required>
 </div>
-<div class="card-body bg-section rounded mb-4 p-12 p-sm-20">
-    <input name="product_id" value="{{$product['id']}}" class="d-none">
-    <div id="quantity" class="mb-3">
-        <label class="form-label text-dark">{{ translate('main_stock') }}</label>
-        <input type="number" min="0" value={{ $product->current_stock }} step="1" placeholder="{{ translate('main_stock') }}" name="current_stock" class="form-control bg-white"@if (!empty($product['variation']) && count(json_decode($product['variation'], true)) > 0)  readonly @endif required>
+@if($product['variation'] && count(json_decode($product['variation'], true)) > 0)
+    <h3 class="k-counting__kinds">{{ translate('Variations_Stock') }}</h3>
+    <div class="sku_combination" id="sku_combination">
+        @if($restockId)
+            @include('admin-views.product.partials._edit-restock-combinations', ['combinations' => $kinds])
+            <input type="hidden" name="restock_id" value="{{ $restockId }}">
+        @else
+            @include('admin-views.product.partials._edit-sku-combinations', ['combinations' => $kinds])
+        @endif
     </div>
-    @if($product['variation'] && count(json_decode($product['variation'], true)) > 0)
-        <div>
-            <label class="form-label text-dark">{{ translate('Variations_Stock') }}</label>
-            <div class="bg-white p-2 rounded">
-                {{-- table-responsive to match the other two include sites of this partial: the
-                     variation table is five columns of inputs and pushed the modal sideways here. --}}
-                <div class="sku_combination table-responsive" id="sku_combination">
-                    @if($restockId)
-                        @include('admin-views.product.partials._edit-restock-combinations', ['combinations'=>json_decode($product['variation'], true)])
-                        <input type="hidden" name="restock_id" id="" value="{{ $restockId }}">
-                    @else
-                        @include('admin-views.product.partials._edit-sku-combinations', ['combinations'=>json_decode($product['variation'], true)])
-                    @endif
-                </div>
-            </div>
-        </div>
-    @endif
-</div>
+@endif
