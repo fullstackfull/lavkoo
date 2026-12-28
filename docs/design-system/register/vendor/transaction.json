@@ -10,7 +10,8 @@
         "tables": 1,
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What the shop's own discounts cost it, torn off a roll of coupons as wide as each kind cost, the lines below"
     },
     "resources/views/vendor-views/transaction/expense_transaction_summary_report_pdf.blade.php": {
         "name": "Transaction: expense transaction summary report pdf",
