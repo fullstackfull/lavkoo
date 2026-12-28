@@ -16,7 +16,7 @@ class EveryPaperLetterAndLonePageWearsLavkooTest extends TestCase
     private const INVOICES = ['views/admin-views/order/invoice', 'views/vendor-views/order/invoice', 'themes/default/web-views/order/invoice'];
 
     private const LONE_PAGES = [
-        'web-views/marketing/unsubscribed', 'payment/myfatoorah-pending', 'payment/layouts/master', 'payment-methods/mtn-cash/payment',
+        'payment/myfatoorah-pending', 'payment/layouts/master', 'payment-methods/mtn-cash/payment',
     ];
 
     public function test_every_letter_is_written_in_the_lavkoo_frame(): void

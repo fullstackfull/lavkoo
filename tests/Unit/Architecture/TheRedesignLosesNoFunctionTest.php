@@ -375,6 +375,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/maintenance-mode.blade.php :: .title' => 'the words of the closed shop are the heading of the page that stands alone (x-lk.lone)',
         'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .confirm-password-error' => 'what is wrong is said beside the field by areas/forms.js',
         'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .doc-upload-wrapper' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
         'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .document-file-assets' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
