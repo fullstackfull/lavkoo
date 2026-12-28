@@ -10,6 +10,8 @@ use App\Services\Fulfillment\Support\ProviderCurrency;
 use App\Services\OperationalCosts\Support\Money;
 use App\Services\OperationalCosts\Support\StockLocationResolver;
 use Carbon\CarbonImmutable;
+use Generator;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -27,6 +29,8 @@ use Illuminate\Support\Facades\Schema;
  */
 class SaleDocumentReader
 {
+    private const ORDERS_AT_ONCE = 200;
+
     public function __construct(
         private readonly ProviderCurrency $storeCurrency,
         private readonly StockLocationResolver $stockLocations,
@@ -40,7 +44,7 @@ class SaleDocumentReader
         }
         $row = $this->storeOrderQuery()->where('orders.id', $orderId)->select('orders.*')->first();
 
-        return $row === null ? null : $this->fromStoreOrderRow($row);
+        return $row === null ? null : $this->fromStoreOrderRows(collect([$row]))->current();
     }
 
     public function forChannelOrder(int $mappingId): ?SaleDocument
@@ -51,17 +55,16 @@ class SaleDocumentReader
     }
 
     /**
-     * @return \Generator<int, SaleDocument>
+     * @return Generator<int, SaleDocument>
      */
-    public function storeOrders(CarbonImmutable $from, CarbonImmutable $to, ?string $status = null): \Generator
+    public function storeOrders(CarbonImmutable $from, CarbonImmutable $to, ?string $status = null): Generator
     {
         if (!Schema::hasTable('orders') || !Schema::hasTable('order_details')) {
             return;
         }
 
         $query = $this->storeOrderQuery()->whereBetween('orders.created_at', [$from->startOfDay(), $to->endOfDay()])->select('orders.*')->orderBy('orders.id');
-        foreach ($query->lazyById(200, 'orders.id', 'id') as $row) {
-            $document = $this->fromStoreOrderRow($row);
+        foreach ($this->fromStoreOrders($query) as $document) {
             if ($status === null || $document->state === $status) {
                 yield $document;
             }
@@ -69,9 +72,9 @@ class SaleDocumentReader
     }
 
     /**
-     * @return \Generator<int, SaleDocument>
+     * @return Generator<int, SaleDocument>
      */
-    public function channelOrders(CarbonImmutable $from, CarbonImmutable $to, ?string $channel = null, ?int $accountId = null, ?string $status = null): \Generator
+    public function channelOrders(CarbonImmutable $from, CarbonImmutable $to, ?string $channel = null, ?int $accountId = null, ?string $status = null): Generator
     {
         $query = ExternalOrderMapping::query()->with('lines')
             ->whereBetween('purchased_at', [$from->startOfDay(), $to->endOfDay()])
@@ -90,9 +93,9 @@ class SaleDocumentReader
     /**
      * Storefront orders placed OR changed since then: a sale is delivered or cancelled days after it was placed, and that is when its cost of goods is recognised or given back.
      *
-     * @return \Generator<int, SaleDocument>
+     * @return Generator<int, SaleDocument>
      */
-    public function storeOrdersChangedSince(CarbonImmutable $since): \Generator
+    public function storeOrdersChangedSince(CarbonImmutable $since): Generator
     {
         if (!Schema::hasTable('orders') || !Schema::hasTable('order_details')) {
             return;
@@ -101,17 +104,15 @@ class SaleDocumentReader
         $query = $this->storeOrderQuery()
             ->where(static fn ($changed) => $changed->where('orders.created_at', '>=', $since)->orWhere('orders.updated_at', '>=', $since))
             ->select('orders.*')->orderBy('orders.id');
-        foreach ($query->lazyById(200, 'orders.id', 'id') as $row) {
-            yield $this->fromStoreOrderRow($row);
-        }
+        yield from $this->fromStoreOrders($query);
     }
 
     /**
      * Channel orders bought OR changed since then (a status change, a shipment, a cancellation, a return all touch the row).
      *
-     * @return \Generator<int, SaleDocument>
+     * @return Generator<int, SaleDocument>
      */
-    public function channelOrdersChangedSince(CarbonImmutable $since): \Generator
+    public function channelOrdersChangedSince(CarbonImmutable $since): Generator
     {
         $query = ExternalOrderMapping::query()->with('lines')
             ->where(static fn ($changed) => $changed->where('purchased_at', '>=', $since)->orWhere('updated_at', '>=', $since))
@@ -132,17 +133,56 @@ class SaleDocumentReader
         return $query;
     }
 
-    private function fromStoreOrderRow(object $order): SaleDocument
+    /** @return Generator<int, SaleDocument> */
+    private function fromStoreOrders(Builder $query): Generator
     {
-        $notes = [];
-        $details = DB::table('order_details')->where('order_id', $order->id)->orderBy('id')->get();
+        foreach ($query->lazyById(self::ORDERS_AT_ONCE, 'orders.id', 'id')->chunk(self::ORDERS_AT_ONCE) as $orders) {
+            foreach ($this->fromStoreOrderRows($orders->collect()) as $document) {
+                yield $document;
+            }
+        }
+    }
+
+    /**
+     * What belongs to the orders (their lines, who ships them, what was given back) is read for all of them together.
+     *
+     * @param Collection<int, object> $orders
+     * @return Generator<int, SaleDocument>
+     */
+    private function fromStoreOrderRows(Collection $orders): Generator
+    {
+        $orderIds = $orders->pluck('id');
+        $details = DB::table('order_details')->whereIn('order_id', $orderIds)->orderBy('id')->get();
         $providerItems = Schema::hasTable('provider_fulfillment_items')
-            ? DB::table('provider_fulfillment_items')->where('order_id', $order->id)->get()->keyBy('order_detail_id')
+            ? DB::table('provider_fulfillment_items')->whereIn('order_id', $orderIds)->orderBy('id')->get()->groupBy('order_id')
             : collect();
         $refunds = $this->refundsByDetail($details);
+        $this->stockLocations->expect($details->pluck('product_id'));
+        $detailsByOrder = $details->groupBy('order_id');
+        $currency = $this->storeCurrency->forManyAmounts();
 
-        $convert = function (mixed $stored) use (&$notes): Money {
-            $converted = $this->storeCurrency->fromStored($stored ?? 0);
+        foreach ($orders as $order) {
+            yield $this->fromStoreOrderRow(
+                order: $order,
+                details: $detailsByOrder->get($order->id, collect()),
+                providerItems: $providerItems->get($order->id, collect())->keyBy('order_detail_id'),
+                refunds: $refunds,
+                currency: $currency,
+            );
+        }
+    }
+
+    /**
+     * @param Collection<int, object> $details
+     * @param Collection<int, object> $providerItems by the order line
+     * @param array<int, float> $refunds by the order line
+     */
+    private function fromStoreOrderRow(object $order, Collection $details, Collection $providerItems, array $refunds, ProviderCurrency $currency): SaleDocument
+    {
+        $notes = [];
+
+        $convert = static function (mixed $stored) use (&$notes, $currency): Money {
+            $converted = $currency->fromStored($stored ?? 0);
             if ($converted === null) {
                 $notes['amount_not_convertible'] = 'amount_not_convertible';
 
@@ -204,7 +244,7 @@ class SaleDocumentReader
             salesChannel: 'storefront',
             accountId: null,
             sellerId: 0,
-            currency: $this->storeCurrency->code(),
+            currency: $currency->code(),
             occurredAt: CarbonImmutable::parse($order->created_at ?? now()),
             state: $this->storeState((string) $order->order_status),
             fulfillmentMode: $this->storeFulfillmentMode(array_keys($providers)),
