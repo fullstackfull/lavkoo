@@ -9,7 +9,7 @@
         <input type="hidden" name="{{ $promotionMarkets::FIELD }}[]" value="">
         <select name="{{ $promotionMarkets::FIELD }}[]" id="{{ $fieldId }}" class="form-control" multiple size="{{ min(count($promotionMarkets->choices()), 6) }}">
             @foreach ($promotionMarkets->choices() as $market)
-                <option value="{{ $market }}" @selected(in_array($market, $__runsIn, true))>{{ $market }}</option>
+                <option value="{{ $market }}" @selected(in_array($market, $__runsIn, true))>{{ \App\Services\Storefront\StorefrontChoice::nameOf($market) }}</option>
             @endforeach
         </select>
         <p class="text-muted small mb-0 mt-1">

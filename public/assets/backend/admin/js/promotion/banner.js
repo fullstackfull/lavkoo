@@ -23,9 +23,16 @@ $('#banner_type_select').on('change', function () {
 $(".js-example-theme-single").select2({theme: "classic"});
 $(".js-example-responsive").select2({width: 'resolve'});
 
-$('#main-banner-add').on('click', function () {
-    $('#main-banner').slideToggle();
-});
+// A category or a brand banner heads the page it names, so it can lead to nothing else, and the answer is given as soon as such a place is chosen.
+const bannerLeadsOnlyTo = window.bannerLeadsOnlyTo ?? {};
+const lockWhereTheBannerLeads = () => {
+    const only = bannerLeadsOnlyTo[$('#banner_type_select').val()] || null;
+    const leadsTo = $('select[name="resource_type"]');
+    leadsTo.find('option').prop('disabled', function () { return only ? this.value !== only : this.value === ''; });
+    if (only && leadsTo.val() !== only) leadsTo.val(only).trigger('change');
+};
+$('#banner_type_select').on('change', lockWhereTheBannerLeads);
+$(lockWhereTheBannerLeads);
 
 $('.action-display-data').on('change', function () {
     let data = $(this).val();
