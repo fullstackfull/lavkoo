@@ -19974,6 +19974,7 @@ return [
 	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'تخرج كل المنتجات منها وتعود إلى أسعارها المعتادة.',
 	'do_you_take_it_out_of_the_window' => 'أتُخرج هذا المنتج من الواجهة؟',
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'يعود إلى سعره المعتاد، ويمكنك إضافته من جديد متى شئت.',
+	'the_sale_is_back_on_the_receipt' => 'عاد البيع إلى الفاتورة',
 	'cancelled_or_not_delivered' => 'ملغي أو لم يصل',
 	'goods_gone_or_running_out' => 'منتجات نفدت أو أوشكت',
 	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'يعمل على بطاقات هذا القسم وألواحه، والقسم الذي لا ألواح فيه يظهر عليه داخل صندوق',

@@ -23536,6 +23536,7 @@ return [
 	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'All goods leave it and go back to their usual price.',
 	'do_you_take_it_out_of_the_window' => 'Take this product out of the window?',
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'It goes back to its usual price, and you can put it in again at any time.',
+	'the_sale_is_back_on_the_receipt' => 'The sale is back on the receipt',
 	'cancelled_or_not_delivered' => 'Cancelled or failed',
 	'goods_gone_or_running_out' => 'Goods gone or running out',
 	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'It counts for the cards and panes of this section. One without any wears it in a box',

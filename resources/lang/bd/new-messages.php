@@ -12805,6 +12805,7 @@ return [
 	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'সব পণ্য এখান থেকে বের হয়ে স্বাভাবিক দামে ফিরে যাবে।',
 	'do_you_take_it_out_of_the_window' => 'এই পণ্যটি প্রদর্শনী জানালা থেকে বের করবেন?',
 	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'এটি স্বাভাবিক দামে ফিরে যাবে, এবং আপনি যেকোনো সময় আবার রাখতে পারবেন।',
+	'the_sale_is_back_on_the_receipt' => 'বিক্রয়টি আবার রসিদে ফিরে এসেছে',
 	'cancelled_or_not_delivered' => 'বাতিল বা পৌঁছানো যায়নি',
 	'goods_gone_or_running_out' => 'শেষ হয়ে গেছে বা শেষের পথে',
 	'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box' => 'এই অংশের কার্ড ও প্যানেলে কাজ করে। কোনোটি না থাকলে বাক্সের ভেতরে দেখা যায়',
