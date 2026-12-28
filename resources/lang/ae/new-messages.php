@@ -8440,7 +8440,7 @@ return [
 	'Dashboard' => 'لوحة التحكم',
 	'data' => 'البيانات',
 	'database' => 'قاعدة البيانات',
-	'database_connection' => 'Database connection',
+	'database_connection' => 'الاتصال والأماكن',
 	'database_latency' => 'زمن قاعدة البيانات',
 	'database_override' => 'تجاوز من قاعدة البيانات',
 	'database_queries_per_request' => 'Database queries per request',
