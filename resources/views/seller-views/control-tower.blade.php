@@ -99,7 +99,7 @@
                                     <x-k.icon :name="$areaIcons[$issues->first()['category']] ?? 'alert'" :size="19" />
                                     <h3>{{ translate($title) }}</h3>
                                     @if ($issues->count() > 1)<span class="k-num">× {{ $issues->count() }}</span>@endif
-                                    @include('seller-views.partials._hours')
+                                    @include('seller-views.partials._beads')
                                     <span class="k-matter__oldest">@include('seller-views.partials._due', ['at' => $issues->pluck('due_at')->filter()->first(), 'withDay' => false])</span>
                                     <x-k.icon name="chevron-down" :size="18" class="k-matter__turn" />
                                 </summary>

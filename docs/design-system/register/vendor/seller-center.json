@@ -23,7 +23,7 @@
         "fields": 10,
         "old look": 0,
         "state": "composed",
-        "composed": "The rule is written as one sentence with blanks; pictures choose what is watched and what is done, and the foot repeats the sentence as it changes."
+        "composed": "What the shop watches and what it then does are chosen by their pictures; the rule stands as one sentence on the night stage with its number to fill in"
     },
     "resources/views/seller-views/automation/history.blade.php": {
         "name": "Nav automation history",

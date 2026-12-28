@@ -8,7 +8,7 @@
         return ['place' => (int) round(min(98, $place) / 7) * 7, 'isPromised' => ($issue['due_at'] ?? null) !== null];
     })->groupBy(fn (array $bead): string => $bead['place'] . '-' . (int) $bead['isPromised']);
 @endphp
-<span class="k-hours" aria-hidden="true">
+<span class="k-beads" aria-hidden="true">
     @foreach ($places as $beads)
         <i class="{{ $beads[0]['isPromised'] ? '' : 'is-open' }} {{ $beads[0]['place'] > 80 ? 'is-ahead' : '' }}" style="--k-at: {{ $beads[0]['place'] }}%; --k-many: {{ min(4, floor(log($beads->count(), 2))) }}">{{ $beads->count() > 1 ? $beads->count() : '' }}</i>
     @endforeach
