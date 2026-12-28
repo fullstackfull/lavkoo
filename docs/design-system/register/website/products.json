@@ -51,15 +51,8 @@
         "forms": [
             "to its own address"
         ],
-        "fields": 12,
-        "old look": 13,
-        "state": "waits"
-    },
-    "resources/themes/default/web-views/products/partials/_filter-product-filter.blade.php": {
-        "name": "Filter product filter",
-        "kind": "answer",
-        "fields": 1,
-        "old look": 0,
+        "fields": 11,
+        "old look": 6,
         "state": "waits"
     },
     "resources/themes/default/web-views/products/view.blade.php": {
@@ -70,8 +63,8 @@
         "forms": [
             "to its own address"
         ],
-        "fields": 14,
-        "old look": 11,
+        "fields": 13,
+        "old look": 3,
         "state": "waits"
     }
 }

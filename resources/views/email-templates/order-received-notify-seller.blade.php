@@ -1,10 +1,11 @@
-<x-letter :title="translate('Order_Received_Notify_Seller')">
-    <div class="lk-mail-body">
-        <x-letter.opening icon="order">{{ translate('Notification mail for new order received') }}</x-letter.opening>
-        <p>{{ translate('We have sent you this email to notify that you have a new order. You will be able to see your orders after login to your panel') }}.</p>
-        <h2>{{ translate('New order ID for you') }}</h2>
-        <div class="lk-mail-code" dir="ltr">{{ $id }}</div>
-        <p class="lk-mail-quiet">{{ translate('If you need help, or you have any other questions, feel free to email us') }}.</p>
-    </div>
-    <x-letter.closing></x-letter.closing>
+{{-- A shop has something to pack. --}}
+@use('App\Services\Notification\LetterLook')
+<x-letter :title="translate('Order_Received_Notify_Seller')" :glimpse="translate('order_number') . ': ' . $id">
+    <x-letter.opening scene="parcel_open" ground="street" :number="translate('order_number') . ': ' . $id">{{ translate('letter_a_new_order_for_your_shop') }}</x-letter.opening>
+    <x-letter.body>
+        <p {{ LetterLook::of(part: 'text') }}>{{ translate('letter_open_it_and_pack_it') }}</p>
+        <x-letter.press :href="route('vendor.orders.details', ['id' => $id])">{{ translate('letter_open_the_order') }}</x-letter.press>
+        <x-letter.note/>
+    </x-letter.body>
+    <x-letter.closing/>
 </x-letter>

@@ -4,6 +4,7 @@
 
 @section('content')
     <x-lk.area name="pages" script />
+    <x-lk.area name="asked" />
     <x-lk.stage first class="lk-asking" :title="translate('what_would_you_like_to_know')" :text="count($helps) > 0 ? translate('the_answers_to_what_we_are_asked_most') : null">
         @if (count($helps) > 0)
             <label class="lk-asking__search">

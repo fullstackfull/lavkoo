@@ -70,6 +70,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_PULSE_IS_DRAWN_BY_THE_PAGE = 'the minutes of the window are drawn by the page itself as a line, where a script drew a chart into an empty box';
 
+    private const HOW_MANY_BELLS_MAY_RING_IS_SAID_BESIDE_THE_BELLS = 'How many rules may ring stands on the page of the bells, which the page of the incidents leads to; there the count is said to be unread when it is';
+
+    private const THE_STRIP_IS_CHOSEN_ON_ITS_THREADS = 'The kind of event is chosen by a press on its thread and how it was by a press on its light: links that carry the time and the other choice, as the form did; what each thread counts in the time stands beside its name';
+
+    private const A_RING_SAYS_WHAT_IS_KEPT = 'A state this shop does not write is drawn as a ring of an unknown metal and its own word, in one expression instead of two branches';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -415,6 +421,64 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_LINE_ABOUT_DECORATION_SPOKE_OF_ANOTHER_PAGE = 'a sentence about decorating the shop and adding a product stood over the payment cards by mistake; the menu leads to the new product';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/monitoring/sections/deployments.blade.php :: when $release[\'status_known\']' => self::A_RING_SAYS_WHAT_IS_KEPT,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: field range' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: field type' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: form GET the page itself' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: when !empty($legend[\'foreign_types\'])' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: when $filters[\'type\']' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: when $type[\'in_window_known\']' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: when $type[\'produced\']' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: when $type[\'remedy\']' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/timeline.blade.php :: when $type[\'selected\']' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
+        'resources/views/admin-views/monitoring/sections/incidents.blade.php :: when $detector[\'rules_enabled\'] === null' => self::HOW_MANY_BELLS_MAY_RING_IS_SAID_BESIDE_THE_BELLS,
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .confirm-password-error' => 'what is wrong is said beside the field by areas/forms.js',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .doc-upload-wrapper' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .document-file-assets' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .document-upload-container' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .document-upload-wrapper' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .icon-absolute-on-right' => 'the date is the date field of the browser, which a phone shows as its own calendar',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .js-daterangepicker_single-date-with-placeholder' => 'the date is the date field of the browser, which a phone shows as its own calendar',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .password-error' => 'what is wrong is said beside the field by areas/forms.js',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: .text' => 'the heading of the form needs no class for a script',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: data-blank-thumbnail' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: data-dismiss' => 'the end of the request is a part of the page that stays and says where the answer goes, not a window that left after two seconds',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: data-document-icon' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: data-picture-icon' => 'the certificate is one line that names the file chosen and takes it away again (areas/join.js), without the two libraries that drew its first page',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: field banner' => 'the three pictures are drawn by one loop that writes their names, required now as the shop asks for them',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: field image' => 'the three pictures are drawn by one loop that writes their names, required now as the shop asks for them',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: field logo' => 'the three pictures are drawn by one loop that writes their names, required now as the shop asks for them',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: file banner' => 'the three pictures are drawn by one loop that writes their names, required now as the shop asks for them',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: file image' => 'the three pictures are drawn by one loop that writes their names, required now as the shop asks for them',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: file logo' => 'the three pictures are drawn by one loop that writes their names, required now as the shop asks for them',
+        'resources/themes/default/web-views/seller-view/auth/register.blade.php :: when $helpTopicStatus' => 'the questions are shown as before and only when there are any',
+        'Modules/Blog/resources/views/index.blade.php :: the whole page' => 'the page the add-on was generated with; no address ever showed it',
+        'Modules/Blog/resources/views/layouts/master.blade.php :: the whole page' => 'the page the add-on was generated with; no address ever showed it',
+        'resources/themes/default/web-views/blogs/details.blade.php :: .close-icon' => 'the contents open and close by themselves (details)',
+        'resources/themes/default/web-views/blogs/details.blade.php :: data-route' => 'the title of a story is its link and covers the whole of it, with no script',
+        'resources/themes/default/web-views/blogs/details.blade.php :: route app.blog.details' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/details.blade.php :: route app.blog.index' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/details.blade.php :: route app.blog.popular-blog' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/details.blade.php :: route frontend.blog.index' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/details.blade.php :: route frontend.blog.popular-blog' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/details.blade.php :: when isset($blogPlatform) && $blogPlatform == \'web\' && ($appTitleData && $downloadAppStatus)' => 'the card of the app asks the same of the settings itself (partials/_download-app-card)',
+        'resources/themes/default/web-views/blogs/index-popular.blade.php :: data-route' => 'the title of a story is its link and covers the whole of it, with no script',
+        'resources/themes/default/web-views/blogs/index-popular.blade.php :: form GET {{ isset($blogPlatform) && $blogPlatform == \'app\' ? route(\'app.blog.popular-blog\', [\'locale\' => request(\'locale\'), \'theme\' => request(\'them…' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index-popular.blade.php :: route app.blog.details' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index-popular.blade.php :: route app.blog.index' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index-popular.blade.php :: route app.blog.popular-blog' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index-popular.blade.php :: route frontend.blog.details' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index-popular.blade.php :: route frontend.blog.index' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index-popular.blade.php :: route frontend.blog.popular-blog' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index.blade.php :: #search' => 'the search is one part of both lists (partials/_subjects), which is told its name',
+        'resources/themes/default/web-views/blogs/index.blade.php :: #search-form' => 'the search is one part of both lists (partials/_subjects), which is told its name',
+        'resources/themes/default/web-views/blogs/index.blade.php :: data-route' => 'the title of a story is its link and covers the whole of it, with no script',
+        'resources/themes/default/web-views/blogs/index.blade.php :: form GET {{ isset($blogPlatform) && $blogPlatform == \'app\' ? route(\'app.blog.index\', [\'locale\' => request(\'locale\'), \'theme\' => request(\'theme\')]) :…' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index.blade.php :: route app.blog.details' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index.blade.php :: route app.blog.index' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index.blade.php :: route frontend.blog.details' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index.blade.php :: route frontend.blog.index' => 'the addresses are named by FrontendBlogService::platformViewData, for the website and for the app, and written with those names',
+        'resources/themes/default/web-views/blogs/index.blade.php :: when $appTitleData && $downloadAppStatus' => 'the card of the app asks the same of the settings itself (partials/_download-app-card)',
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: when auth(\'customer\')->check()' => self::ASKED_TOGETHER_WITH_THE_COUPON,
         'resources/themes/default/web-views/checkout/payment.blade.php :: when auth(\'customer\')->check()' => self::ASKED_TOGETHER_WITH_THE_COUPON,
         'resources/themes/default/web-views/cart/_cart-details.blade.php :: .get-view-by-onclick' => self::THE_COUPON_GOES_WITHOUT_A_NEW_PAGE,

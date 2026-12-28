@@ -1,38 +1,17 @@
-{{--
-    A note on the axis, written by the person reading the chart.
-
-    It existed only as a shell command, which meant the operator who could see the anomaly was never
-    the operator who could label it — and an unlabelled spike is re-investigated every time somebody
-    new opens the page.
---}}
+{{-- A note on the strip, written by whoever reads it: a peak without a word is looked into again by everybody who opens the page. --}}
 @if ($permissions->canEditSettings())
-    <x-k.card :title="translate('add_a_note_to_the_timeline')">
-        <form action="{{ route('admin.monitoring.actions.annotate') }}" method="post" class="row g-2 align-items-end">
+    <x-k.dialog id="k-note" :title="translate('write_onto_the_strip')">
+        <form action="{{ route('admin.monitoring.actions.annotate') }}" method="post">
             @csrf
-            <div class="col-md-4">
-                <label class="form-label fs-12 mb-1" for="annotate-title">{{ translate('what_happened') }}</label>
-                <input id="annotate-title" name="title" class="form-control form-control-sm" maxlength="191" required
-                       placeholder="{{ translate('supplier_import_started') }}">
+            <div class="modal-body k-fields">
+                <x-k.field :label="translate('what_happened')" for="annotate-title" required><input class="k-input" id="annotate-title" name="title" maxlength="191" required placeholder="{{ translate('for_example_a_supplier_sent_new_prices') }}"></x-k.field>
+                <x-k.field :label="translate('more_about_it')" for="annotate-description"><textarea class="k-textarea" id="annotate-description" name="description" rows="2" maxlength="2000"></textarea></x-k.field>
+                <x-k.field :label="translate('how_it_was')" for="annotate-severity">
+                    <select class="k-select" id="annotate-severity" name="severity">@foreach (\App\Services\Monitoring\EventLog::SEVERITIES as $severity)<option value="{{ $severity }}">{{ \App\Services\Monitoring\EventsInWords::loudness(severity: $severity) }}</option>@endforeach</select>
+                </x-k.field>
+                <x-k.field :label="translate('at_what_time')" for="annotate-at" :hint="translate('empty_means_now')"><input class="k-input" id="annotate-at" name="at" type="datetime-local"></x-k.field>
             </div>
-            <div class="col-md-3">
-                <label class="form-label fs-12 mb-1" for="annotate-description">{{ translate('detail_optional') }}</label>
-                <input id="annotate-description" name="description" class="form-control form-control-sm" maxlength="2000">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label fs-12 mb-1" for="annotate-severity">{{ translate('severity') }}</label>
-                <select id="annotate-severity" name="severity" class="form-control form-control-sm">
-                    @foreach (\App\Services\Monitoring\EventLog::SEVERITIES as $severity)
-                        <option value="{{ $severity }}">{{ translate($severity) }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label fs-12 mb-1" for="annotate-at">{{ translate('when_if_not_now') }}</label>
-                <input id="annotate-at" name="at" type="datetime-local" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-1">
-                <button class="btn btn-primary btn-sm w-100">{{ translate('add') }}</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('cancel') }}</button><button class="k-btn k-btn--primary">{{ translate('write_it_down') }}</button></div>
         </form>
-    </x-k.card>
+    </x-k.dialog>
 @endif
