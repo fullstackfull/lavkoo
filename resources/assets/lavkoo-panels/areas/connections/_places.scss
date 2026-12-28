@@ -13,10 +13,10 @@
 .k-legs ~ .k-save { margin-inline: 0; }
 // what each key opens, beside each other, parted by a single line
 .k-legs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(28px, 5vw, 72px); margin-bottom: 26px; }
-.k-leg { min-width: 0; header { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; } h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.45; color: var(--p-text); } + .k-leg { padding-inline-start: clamp(28px, 5vw, 72px); border-inline-start: 1px solid var(--p-line); } }
+.k-leg { min-width: 0; header { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; } h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.45; color: var(--p-text); } position: relative; + .k-leg::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(clamp(28px, 5vw, 72px) / -2); border-inline-start: 1px solid var(--p-line); } }
 .k-leg__state { margin: 0; font-size: 13px; font-weight: 600; color: var(--p-warn); &.is-good { color: var(--p-ok); } }
 .k-leg__rule { margin: 12px 0 0; font-size: 13px; line-height: 1.75; color: var(--p-muted); b { color: var(--p-text-2); } }
-@media (max-width: 767px) { .k-legs { grid-template-columns: minmax(0, 1fr); } .k-leg + .k-leg { padding: 24px 0 0; border: 0; border-top: 1px solid var(--p-line); } }
+@media (max-width: 767px) { .k-legs { grid-template-columns: minmax(0, 1fr); } .k-leg + .k-leg { padding-top: 24px; border-top: 1px solid var(--p-line); &::before { content: none; } } }
 .k-atlas-try { display: grid; gap: 12px; > #location-map-canvas { min-height: min(56vh, 460px); border-radius: 18px; overflow: hidden; background: var(--p-well); } }
 .k-atlas-try__place { display: flex; gap: 22px; margin: 0; > div { display: flex; gap: 8px; } dt { font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-weight: 700; } }
 @media (prefers-reduced-motion: reduce) { .k-atlas :is(.is-way, .k-atlas__pin), .k-atlas__pin { animation: none !important; } }

@@ -3,90 +3,82 @@
 @section('title', translate('provider_fulfillments'))
 
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('provider_fulfillments')" :subtitle="translate('provider_fulfillments_subtitle')">
+        <x-k.page-header :title="translate('provider_fulfillments')" :subtitle="translate('provider_fulfillments_subtitle')" :back="route('admin.fulfillment-providers.index')">
             <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.index') }}">{{ translate('Fulfillment_Providers') }}</a>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.logs') }}">{{ translate('provider_api_logs') }}</a>
+                <x-k.button variant="secondary" icon="history" :href="route('admin.fulfillment-providers.logs')">{{ translate('what_was_said_between_us') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
 
-        <x-k.card class="mb-3">
-            <form method="GET" action="{{ route('admin.fulfillment-providers.fulfillments.index') }}" class="row g-2 align-items-end">
-                @if (!empty($filters['account']))<input type="hidden" name="account" value="{{ $filters['account'] }}">@endif
-                <div class="col-md-3">
-                    <label class="form-label fs-12" for="filter-q">{{ translate('search') }}</label>
-                    <input class="form-control form-control-sm" id="filter-q" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ translate('reference_order_or_tracking') }}">
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label fs-12" for="filter-provider">{{ translate('provider') }}</label>
-                    <select class="form-select form-select-sm" id="filter-provider" name="provider">
-                        <option value="">{{ translate('all') }}</option>
-                        @foreach ($providers as $provider)
-                            <option value="{{ $provider->value }}" @selected(($filters['provider'] ?? '') === $provider->value)>{{ config("fulfillment.providers.{$provider->value}.label") }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label fs-12" for="filter-status">{{ translate('status') }}</label>
-                    <select class="form-select form-select-sm" id="filter-status" name="status">
-                        <option value="">{{ translate('all') }}</option>
-                        @foreach ($statuses as $status)
-                            <option value="{{ $status->value }}" @selected(($filters['status'] ?? '') === $status->value)>{{ translate($status->labelKey()) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="filter-attention" name="attention" value="1" @checked(!empty($filters['attention']))>
-                        <label class="form-check-label fs-12" for="filter-attention">{{ translate('needs_attention_only') }}</label>
-                    </div>
-                </div>
-                <div class="col-md-2 d-flex gap-2">
-                    <button class="btn btn-primary btn-sm" type="submit">{{ translate('filter') }}</button>
-                    <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.fulfillment-providers.fulfillments.index') }}">{{ translate('reset') }}</a>
-                </div>
-            </form>
-        </x-k.card>
-
-        <x-k.card :padded="false">
-            <div class="k-table-wrap">
-                <table class="k-table">
-                    <thead><tr>
-                        <th>{{ translate('reference') }}</th><th>{{ translate('order') }}</th><th>{{ translate('provider') }}</th><th>{{ translate('status') }}</th>
-                        <th>{{ translate('items') }}</th><th>{{ translate('payment') }}</th><th>{{ translate('tracking_number') }}</th><th>{{ translate('updated') }}</th><th></th>
-                    </tr></thead>
-                    <tbody>
-                    @forelse ($fulfillments as $fulfillment)
-                        <tr>
-                            <td><a href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}">{{ $fulfillment->reference }}</a></td>
-                            <td><a href="{{ route('admin.orders.details', ['id' => $fulfillment->order_id]) }}">#{{ $fulfillment->order_id }}</a></td>
-                            <td>{{ config("fulfillment.providers.{$fulfillment->provider}.label", $fulfillment->provider) }}@if ($fulfillment->accountCountry() !== '') · {{ $fulfillment->accountCountry() }}@endif</td>
-                            <td>
-                                @include('admin-views.fulfillment.partials._status-badge', ['status' => $fulfillment->status])
-                                @if ($fulfillment->hold_reason && $fulfillment->status === \App\Enums\Fulfillment\FulfillmentStatus::Held)
-                                    <div class="fs-10 text-muted">{{ translate($fulfillment->hold_reason) }}</div>
-                                @endif
-                                @if ($fulfillment->last_error_message && in_array($fulfillment->status, [\App\Enums\Fulfillment\FulfillmentStatus::Failed, \App\Enums\Fulfillment\FulfillmentStatus::RetryWait, \App\Enums\Fulfillment\FulfillmentStatus::NeedsAttention], true))
-                                    <div class="fs-10 text-danger">{{ \Illuminate\Support\Str::limit($fulfillment->last_error_message, 80) }}</div>
-                                @endif
-                            </td>
-                            <td>{{ $fulfillment->items->sum('quantity') }}</td>
-                            <td>{{ translate('payment_mode_' . $fulfillment->payment_mode->value) }}
-                                @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)<div class="fs-10 text-muted">{{ number_format((float) $fulfillment->cod_amount, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</div>@endif</td>
-                            <td>{{ $fulfillment->tracking_number ?? '—' }}</td>
-                            <td class="fs-12">{{ $fulfillment->updated_at?->format('Y-m-d H:i') }}</td>
-                            <td><a class="btn btn-outline-primary btn-sm" href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}">{{ translate('view') }}</a></td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="9"><x-k.empty icon="box" :title="translate('no_provider_fulfillments')" :text="translate('no_provider_fulfillments_help')" /></td></tr>
-                    @endforelse
-                    </tbody>
-                </table>
+        <form method="GET" action="{{ route('admin.fulfillment-providers.fulfillments.index') }}" class="k-parcels__ask" role="search">
+            @if (!empty($filters['account']))<input type="hidden" name="account" value="{{ $filters['account'] }}">@endif
+            <div class="k-parcels__find">
+                <label class="visually-hidden" for="filter-q">{{ translate('search') }}</label>
+                <input class="form-control" id="filter-q" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ translate('reference_order_or_tracking') }}">
+                <button class="k-round" type="submit" aria-label="{{ translate('search') }}"><x-k.icon name="search" :size="18" /></button>
             </div>
-            @if ($fulfillments->hasPages())
-                <x-slot:footer>{{ $fulfillments->links() }}</x-slot:footer>
-            @endif
-        </x-k.card>
+            <x-k.choose for="filter-provider" look="words" :label="translate('provider')">
+                <x-k.choice value="">{{ translate('all') }}</x-k.choice>
+                @foreach ($providers as $provider)<x-k.choice :value="$provider->value">{{ config("fulfillment.providers.{$provider->value}.label") }}</x-k.choice>@endforeach
+            </x-k.choose>
+            <select class="form-select" id="filter-provider" name="provider" onchange="this.form.requestSubmit()">
+                <option value="">{{ translate('all') }}</option>
+                @foreach ($providers as $provider)
+                    <option value="{{ $provider->value }}" @selected(($filters['provider'] ?? '') === $provider->value)>{{ config("fulfillment.providers.{$provider->value}.label") }}</option>
+                @endforeach
+            </select>
+            <label class="visually-hidden" for="filter-status">{{ translate('status') }}</label>
+            <select class="form-select" id="filter-status" name="status" onchange="this.form.requestSubmit()">
+                <option value="">{{ translate('every_status') }}</option>
+                @foreach ($statuses as $status)
+                    <option value="{{ $status->value }}" @selected(($filters['status'] ?? '') === $status->value)>{{ translate($status->labelKey()) }}</option>
+                @endforeach
+            </select>
+            <label class="k-parcels__only" for="filter-attention"><input class="k-switch" type="checkbox" id="filter-attention" name="attention" value="1" @checked(!empty($filters['attention'])) onchange="this.form.requestSubmit()">{{ translate('needs_attention_only') }}</label>
+            @if (array_filter($filters))<a class="k-btn k-btn--quiet k-btn--sm" href="{{ route('admin.fulfillment-providers.fulfillments.index') }}"><x-k.icon name="close" :size="15" />{{ translate('reset') }}</a>@endif
+        </form>
+
+        @if ($fulfillments->isEmpty())
+            <x-k.empty scene="van_drive" :title="translate(array_filter($filters) ? 'no_parcel_like_this' : 'no_provider_fulfillments')" :text="translate(array_filter($filters) ? 'try_another_reference_or_take_a_filter_away' : 'no_provider_fulfillments_help')" />
+        @else
+            <ul class="k-parcels">
+                @foreach ($fulfillments as $fulfillment)
+                    @php
+                        $country = $fulfillment->accountCountry();
+                    @endphp
+                    <li>
+                        <div class="k-parcels__who">
+                            <h2><a href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" class="k-num">{{ $fulfillment->reference }}</a></h2>
+                            <p><a href="{{ route('admin.orders.details', ['id' => $fulfillment->order_id]) }}">{{ translate('order') }} <span class="k-num">#{{ $fulfillment->order_id }}</span></a><span><bdi>{{ config("fulfillment.providers.{$fulfillment->provider}.label", $fulfillment->provider) }}</bdi>@if ($country !== '')<x-k.flag :market="$country" />@endif</span></p>
+                        </div>
+                        <div class="k-parcels__road">
+                            @include('admin-views.fulfillment.partials._status-badge', ['status' => $fulfillment->status])
+                            @include('admin-views.fulfillment.partials._road', ['parcel' => $fulfillment])
+                            @if ($fulfillment->hold_reason && $fulfillment->status === \App\Enums\Fulfillment\FulfillmentStatus::Held)
+                                <p>{{ translate($fulfillment->hold_reason) }}</p>
+                            @endif
+                            @if ($fulfillment->last_error_message && in_array($fulfillment->status, [\App\Enums\Fulfillment\FulfillmentStatus::Failed, \App\Enums\Fulfillment\FulfillmentStatus::RetryWait, \App\Enums\Fulfillment\FulfillmentStatus::NeedsAttention], true))
+                                <p>{{ \Illuminate\Support\Str::limit($fulfillment->last_error_message, 80) }}</p>
+                            @endif
+                        </div>
+                        <div class="k-parcels__what">
+                            <p>{{ translate('items') }}: <b class="k-num">{{ $fulfillment->items->sum('quantity') }}</b></p>
+                            @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)
+                                <p>{{ translate('cash_to_collect') }}: <b class="k-num">{{ number_format((float) $fulfillment->cod_amount, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</b></p>
+                            @else
+                                <p>{{ translate('payment_mode_' . $fulfillment->payment_mode->value) }}</p>
+                            @endif
+                        </div>
+                        <div class="k-parcels__when">
+                            <p class="k-num">{{ $fulfillment->tracking_number ?? translate('no_number_yet') }}</p>
+                            <p>{{ translate('updated') }}: {{ $fulfillment->updated_at ? dateForItsReaders($fulfillment->updated_at, 'j M, h:i A') : '—' }}</p>
+                        </div>
+                        <a class="k-round" href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" aria-label="{{ translate('view') }} {{ $fulfillment->reference }}"><x-k.icon name="chevron-end" :size="18" /></a>
+                    </li>
+                @endforeach
+            </ul>
+            {{ $fulfillments->links() }}
+        @endif
     </div>
 @endsection

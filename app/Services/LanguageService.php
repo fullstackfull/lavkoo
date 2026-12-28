@@ -2,9 +2,8 @@
 
 namespace App\Services;
 
+use App\Services\Localization\HowFarALanguageIs;
 use App\Utils\AtomicFile;
-use Exception;
-use stdClass;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
 use Illuminate\Support\Facades\File;
@@ -49,25 +48,6 @@ class LanguageService
         }
         $string = "<?php return " . var_export($dataFiltered, true) . ";";
         file_put_contents(base_path('resources/lang/' . $request['code'] . '/new-messages.php'), $string);
-
-
-        try {
-            // For advance search
-            $eng = public_path('json/admin/lang/en.json');
-            $filename = public_path('json/admin/lang/' . $request['code'] . '.json');
-            if (!file_exists($filename)) {
-                if (!file_exists(dirname($filename))) {
-                    File::makeDirectory(public_path('json/admin/lang'), 0755, true, true);
-                }
-                if (file_exists($eng)) {
-                    $content = file_get_contents($eng);
-                    file_put_contents($filename, $content);
-                } else {
-                    file_put_contents($filename, json_encode(new stdClass(), JSON_PRETTY_PRINT));
-                }
-            }
-        } catch (Exception $e) {
-        }
 
         $existingIds = array_column(settingRowList($language), 'id');
         $id = ($existingIds ? (int) end($existingIds) : 0) + 1;
@@ -155,7 +135,7 @@ class LanguageService
                     'name' => $request['name'],
                     'direction' => $request['direction'] ?? 'ltr',
                     'code' => $data['code'],
-                    'status' => 0,
+                    'status' => $data['status'],
                     'default' => (array_key_exists('default', $data) ? $data['default'] : (($data['code'] == 'en') ? true : false)),
                 ];
             } else {
@@ -233,24 +213,20 @@ class LanguageService
             $oldMessagesData = include(base_path('resources/lang/' . $language . '/messages.php'));
             ksort($newMessagesData);
             ksort($oldMessagesData);
+            $english = $language === 'en' ? [] : HowFarALanguageIs::textsOf(code: 'en');
 
             $index = 1;
-            foreach ($newMessagesData as $key => $value) {
-                $data[] = [
-                    'index' => $index++,
-                    'key' => $key,
-                    'value' => $value,
-                    'encode' => !empty($key) ? base64_encode($key) : '',
-                ];
-            }
-
-            foreach ($oldMessagesData as $key => $value) {
-                $data[] = [
-                    'index' => $index++,
-                    'key' => $key,
-                    'value' => $value,
-                    'encode' => !empty($key) ? base64_encode($key) : '',
-                ];
+            foreach ([$newMessagesData, $oldMessagesData] as $messages) {
+                foreach ($messages as $key => $value) {
+                    $data[] = [
+                        'index' => $index++,
+                        'key' => $key,
+                        'value' => $value,
+                        'encode' => !empty($key) ? base64_encode($key) : '',
+                        'original' => $english[$key] ?? null,
+                        'waits' => isset($english[$key]) && HowFarALanguageIs::isStillEnglish(english: $english[$key], text: $value),
+                    ];
+                }
             }
         }
         return $data;
@@ -318,7 +294,6 @@ class LanguageService
                 if (isset($translatedVersion[base64_encode($cleanKey)])) {
                     $cleanKeys[] = base64_encode($cleanKey);
                     $translated = $translatedVersion[base64_encode($cleanKey)];
-                    $this->updateAdvancedSearchKeyWords($language, $key, removeSpecialCharacters($translated));
                     $translatedMessagesArray[$cleanKey] = removeSpecialCharacters($translated);
                     $translateCountSuccess++;
                     $translateCount++;
@@ -374,78 +349,6 @@ class LanguageService
         );
         if (function_exists('opcache_invalidate')) {
             @opcache_invalidate($path, true);
-        }
-    }
-
-    public function updateAdvancedSearchKeyWords($lang, $key, $result): void
-    {
-        try {
-            if ($lang !== 'en') {
-                $normalizedKey = strtolower(preg_replace('/\s+/', ' ', str_replace(['_', '-', '.', ' '], ' ', $key)));
-
-                $eng = public_path('json/admin/lang/en.json');
-                $filename = public_path('json/admin/lang/' . $lang . '.json');
-
-
-                if (!file_exists($filename)) {
-                    if (!file_exists(dirname($filename))) {
-                        File::makeDirectory(dirname($filename), 0755, true, true);
-                    }
-
-                    if (file_exists($eng)) {
-                        file_put_contents($filename, file_get_contents($eng));
-                    } else {
-                        file_put_contents($filename, json_encode([], JSON_PRETTY_PRINT));
-                    }
-                }
-
-                $content = file_get_contents($filename);
-
-                $content = preg_replace_callback(
-                    '/\{\s*"key"\s*:\s*"[^"]*",\s*"page_title"\s*:\s*"([^"]+)",\s*"page_title_value"\s*:\s*"([^"]*)",\s*"keywords"\s*:\s*\{[^}]*\}\s*\}/',
-                    function ($matches) use ($normalizedKey, $result) {
-                        $pageTitle = $matches[1];
-                        $pageTitleValue = $matches[2];
-
-                        $normalizedPageTitle = strtolower(preg_replace('/\s+/', ' ', str_replace(['_', '-', '.', ' '], ' ', $pageTitle)));
-
-                        if ($normalizedPageTitle === $normalizedKey) {
-                            return str_replace(
-                                '"page_title_value": "' . $pageTitleValue . '"',
-                                '"page_title_value": "' . $result . '"',
-                                $matches[0]
-                            );
-                        }
-
-                        return $matches[0];
-                    },
-                    $content
-                );
-
-                $content = preg_replace_callback(
-                    '/"([^"]+)"\s*:\s*"([^"]*)"/',
-                    function ($matches) use ($normalizedKey, $result) {
-                        $field = $matches[1];
-                        $value = $matches[2];
-
-                        $normalizedValue = strtolower(preg_replace('/\s+/', ' ', str_replace(['_', '-', '.', ' '], ' ', $value)));
-
-                        if ($normalizedValue === $normalizedKey && $field !== 'page_title' && $field !== 'page_title_value') {
-                            return '"' . $field . '": "' . $result . '"';
-                        }
-
-                        return $matches[0];
-                    },
-                    $content
-                );
-                $json = json_decode($content, true);
-                if (json_last_error() === JSON_ERROR_NONE) {
-                    file_put_contents($filename, json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-                } else {
-                    throw new Exception("Failed to update JSON. Malformed after replacement.");
-                }
-            }
-        } catch (Exception $e) {
         }
     }
 }

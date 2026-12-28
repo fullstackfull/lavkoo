@@ -1,15 +1,33 @@
-@if (!empty($s['eyebrow']) || !empty($s['title']) || !empty($s['subtitle']))
+{{-- The heading of a section: its words on one side, the ways on across from them. The words come from the section's own settings; `head` answers in their place where a section
+     has something to say when the merchant wrote nothing (eyebrow, title), and brings what stands across: `way` (an address) with `said`, `row` (the id of the row its arrows
+     move) and `pause`. --}}
+@php
+    $__head = $head ?? [];
+    $__eyebrow = ($s['eyebrow'] ?? '') ?: ($__head['eyebrow'] ?? '');
+    $__title = ($s['title'] ?? '') ?: ($__head['title'] ?? '');
+    $__under = ($s['subtitle'] ?? '') ?: ($__head['subtitle'] ?? '');
+    $__row = $__head['row'] ?? ($rowId ?? null);
+    $__across = $__row || !empty($__head['way']) || !empty($__head['pause']);
+@endphp
+@if ($__eyebrow !== '' || $__title !== '' || $__under !== '' || $__across)
     <div class="ml-sec-head ml-reveal">
+        @if (!empty($__head['mark']))<span class="lk-plate ml-brand-mark"><img src="{{ $__head['mark'] }}" alt="" width="96" height="64" loading="lazy" decoding="async"></span>@endif
         <div>
-            @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
-            @if (!empty($s['title']))<h2>{{ $s['title'] }}</h2>@endif
-            @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
+            @if ($__eyebrow !== '')<span class="ml-eyebrow">{{ $__eyebrow }}</span>@endif
+            @if ($__title !== '')<h2>{{ $__title }}</h2>@endif
+            @if ($__under !== '')<p>{{ $__under }}</p>@endif
         </div>
-        @isset($rowId)
-            <div class="ml-rail-btns">
-                <button type="button" class="ml-rail-btn" data-ml-rail="{{ $rowId }}" data-dir="-1" aria-label="{{ translate('previous') }}">&#8249;</button>
-                <button type="button" class="ml-rail-btn" data-ml-rail="{{ $rowId }}" data-dir="1" aria-label="{{ translate('next') }}">&#8250;</button>
+        @if ($__across)
+            <div class="ml-sec-head__across">
+                @if (!empty($__head['pause']))@include('theme-sections.partials._pause', ['place' => 'is-beside'])@endif
+                @if (!empty($__head['way']))<a class="ml-viewall" href="{{ $__head['way'] }}">{{ ($__head['said'] ?? '') ?: translate('view_all') }}</a>@endif
+                @if ($__row)
+                    <div class="ml-rail-btns">
+                        <button type="button" class="ml-rail-btn" data-ml-rail="{{ $__row }}" data-dir="-1" aria-label="{{ translate('previous') }}"><x-lk.icon name="chevron-start" /></button>
+                        <button type="button" class="ml-rail-btn" data-ml-rail="{{ $__row }}" data-dir="1" aria-label="{{ translate('next') }}"><x-lk.icon name="chevron-end" /></button>
+                    </div>
+                @endif
             </div>
-        @endisset
+        @endif
     </div>
 @endif

@@ -12,10 +12,10 @@
             "admin.system-setup.file-manager.image-upload",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 7,
         "uploads": 2,
-        "old look": 46,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Folders are drawn as folders, with papers in them when they hold something and flat when they do not, each with its name in the language of its reader; pictures lie as prints, other files as sheets with their ending, each with look, path and download. The way through the folders is a trail, the last ten files stand below, and pictures and zip files come in through two drawers that name the folder they go to."
     }
 }

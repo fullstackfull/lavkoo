@@ -1,0 +1,45 @@
+@php
+    $newProductApproval = getWebConfig('new_product_approval');
+    $productWiseShippingCostApproval = getWebConfig('product_wise_shipping_cost_approval');
+@endphp
+<div class="k-stockroom">
+    <section class="k-pane k-lowline" data-k-part="{{ translate('Re-order_Level') }}">
+        <h2>{{ translate('Re-order_Level') }}</h2>
+        <p>{{ translate('Set_the_stock_limit_for_the_reorder_level_vendors_can_see_all_products_that_need_to_be_restocked_in_a_section_when_they_reach_this_re-order_level') }}</p>
+        <div class="k-lowline__say">
+            <label for="stock_limit">{{ translate('ask_to_restock_when_there_are_left') }}</label>
+            <input type="number" class="form-control" name="stock_limit" id="stock_limit" data-k-name="{{ translate('Re-order_Level_Amount') }}" placeholder="{{ translate('ex') . ': ' . '100' }}" value="{{ $stockLimit->value }}" min="0">
+            <x-k.counted of="piece" field="stock_limit" :count="$stockLimit->value" />
+        </div>
+        <div class="k-lowline__shelf" aria-hidden="true">
+            @foreach ([8, 8, 8, 2, 8, 1, 8] as $left)
+                <span @class(['is-low' => $left < 3])>@for ($i = 0; $i < 8; $i++)<i @class(['is-gone' => $i >= $left])></i>@endfor</span>
+            @endforeach
+        </div>
+    </section>
+
+    <section class="k-pane k-lets" data-k-part="{{ translate('need_product_approval') }}">
+        <h2>{{ translate('need_product_approval') }}</h2>
+        <p>{{ translate('choose_in_which_cases_need_approval_for_the_vendor_products') }}</p>
+        <div class="k-lets__line">
+            <span class="k-lets__stamp" data-k-follows="new_product_approval" aria-hidden="true"><x-k.icon name="check" :size="20" /></span>
+            <x-k.line :label="translate('new_Product')" for="new-product-approval" :hint="translate('vendors_need_admin_approval_to_add_new_product_to_their_shop')" kind="switch">
+                <x-slot:ask><p class="k-line__hint">{{ translate('you_can_see_all_the_request_from') }} <a href="{{ route('admin.products.list', ['vendor', 'request_status' => '0']) }}" target="_blank">{{ translate('new_products_request') }}</a></p></x-slot:ask>
+                <label class="switcher" for="new-product-approval">
+                    <input class="switcher_input" type="checkbox" name="new_product_approval" id="new-product-approval" value="1" {{ $newProductApproval == 1 ? 'checked' : '' }}>
+                    <span class="switcher_control"></span>
+                </label>
+            </x-k.line>
+        </div>
+        <div class="k-lets__line">
+            <span class="k-lets__stamp" data-k-follows="product_wise_shipping_cost_approval" aria-hidden="true"><x-k.icon name="check" :size="20" /></span>
+            <x-k.line :label="translate('Update_Product_Wise_Shipping_Cost')" for="product-wise-shipping" :hint="translate('vendors_need_approval_from_the_admin_before_their_updated_shipping_cost_is_applied.')" kind="switch">
+                <x-slot:ask><p class="k-line__hint">{{ translate('shipping_cost_updates_require_admin_approval_before_going_live') }}</p></x-slot:ask>
+                <label class="switcher" for="product-wise-shipping">
+                    <input class="switcher_input" name="product_wise_shipping_cost_approval" type="checkbox" id="product-wise-shipping" value="1" {{ $productWiseShippingCostApproval == 1 ? 'checked' : '' }}>
+                    <span class="switcher_control"></span>
+                </label>
+            </x-k.line>
+        </div>
+    </section>
+</div>

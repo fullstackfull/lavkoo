@@ -1,21 +1,9 @@
-@php
-    use App\Enums\EmailTemplateKey;
-@endphp
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-    <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-        {{translate('email_template')}}
-    </h1>
-    <div>
-        <div class="dropdown">
-            <button class="dropdown-toggle form-control pe-4" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                {{translate($template['user_type'].'_mail_template')}}
-            </button>
-            <div class="dropdown-menu">
-                <a class="dropdown-item {{$template['user_type']=='admin' ? 'active' : ''}}" href="{{route('admin.system-setup.email-templates.view',['admin',EmailTemplateKey::ADMIN_EMAIL_LIST[0],'market' => request('market')])}}">{{translate('admin_mail_template')}}</a>
-                <a class="dropdown-item {{$template['user_type']=='vendor' ? 'active' : ''}}" href="{{route('admin.system-setup.email-templates.view',['vendor',EmailTemplateKey::VENDOR_EMAIL_LIST[0],'market' => request('market')])}}">{{translate('vendor_mail_template')}}</a>
-                <a class="dropdown-item {{$template['user_type']=='customer' ? 'active' : ''}}" href="{{route('admin.system-setup.email-templates.view',['customer',EmailTemplateKey::CUSTOMER_EMAIL_LIST[0],'market' => request('market')])}}">{{translate('customer_mail_template')}}</a>
-                <a class="dropdown-item {{$template['user_type']=='delivery-man' ? 'active' : ''}}" href="{{route('admin.system-setup.email-templates.view',['delivery-man',EmailTemplateKey::DELIVERY_MAN_EMAIL_LIST[0],'market' => request('market')])}}">{{translate('delivery_Man_mail_template')}}</a>
-            </div>
-        </div>
-    </div>
-</div>
+@use('App\Enums\EmailTemplateKey')
+{{-- Who the letter is for: four envelopes. --}}
+<x-k.page-header :title="translate('letters_of_the_shop')" :subtitle="translate('what_the_shop_writes_by_itself_and_to_whom')" />
+<nav class="k-post" aria-label="{{ translate('who_is_the_letter_for') }}">
+    <a class="k-envelope" @if ($template['user_type'] == 'customer') aria-current="page" @endif href="{{route('admin.system-setup.email-templates.view',['customer',EmailTemplateKey::CUSTOMER_EMAIL_LIST[0],'market' => request('market')])}}"><i aria-hidden="true"></i><b>{{ translate('to_the_customer') }}</b><small>{{ translate('letters') }}: {{ count(EmailTemplateKey::CUSTOMER_EMAIL_LIST) }}</small></a>
+    <a class="k-envelope" @if ($template['user_type'] == 'vendor') aria-current="page" @endif href="{{route('admin.system-setup.email-templates.view',['vendor',EmailTemplateKey::VENDOR_EMAIL_LIST[0],'market' => request('market')])}}"><i aria-hidden="true"></i><b>{{ translate('to_the_vendor') }}</b><small>{{ translate('letters') }}: {{ count(EmailTemplateKey::VENDOR_EMAIL_LIST) }}</small></a>
+    <a class="k-envelope" @if ($template['user_type'] == 'admin') aria-current="page" @endif href="{{route('admin.system-setup.email-templates.view',['admin',EmailTemplateKey::ADMIN_EMAIL_LIST[0],'market' => request('market')])}}"><i aria-hidden="true"></i><b>{{ translate('to_the_management') }}</b><small>{{ translate('letters') }}: {{ count(EmailTemplateKey::ADMIN_EMAIL_LIST) }}</small></a>
+    <a class="k-envelope" @if ($template['user_type'] == 'delivery-man') aria-current="page" @endif href="{{route('admin.system-setup.email-templates.view',['delivery-man',EmailTemplateKey::DELIVERY_MAN_EMAIL_LIST[0],'market' => request('market')])}}"><i aria-hidden="true"></i><b>{{ translate('to_the_courier') }}</b><small>{{ translate('letters') }}: {{ count(EmailTemplateKey::DELIVERY_MAN_EMAIL_LIST) }}</small></a>
+</nav>

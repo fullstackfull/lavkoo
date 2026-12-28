@@ -121,13 +121,14 @@ class PriceTilesPerMarketTest extends TestCase
         $this->assertStringContainsString('Under three dinars', $html);
     }
 
+    /** Each amount is held together by a <bdi> of its own; the words are compared without it. */
     private function renderTiles(array $band): string
     {
-        return view('theme-sections.types.price_tiles', [
+        return str_replace(['<bdi>', '</bdi>'], '', view('theme-sections.types.price_tiles', [
             's' => ['title' => 'Shop by price', 'eyebrow' => '', 'columns' => 4],
             'blocks' => [['type' => 'price_band', 'settings' => $band]],
             '__section' => ['blocks' => [['type' => 'price_band', 'settings' => $band]]],
-        ])->render();
+        ])->render());
     }
 
     private function switchStorefrontCurrenciesOn(): void

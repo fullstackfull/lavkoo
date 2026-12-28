@@ -252,8 +252,10 @@
             drawn = await measure(kind, address).catch(() => null);
             unread = !drawn && (kind === 'picture' || !!spec.seconds);
         }
-        const facts = [drawn && size(drawn.width, drawn.height), Number.isFinite(drawn?.seconds) && `${Math.floor(drawn.seconds / 60)}:${String(Math.round(drawn.seconds % 60)).padStart(2, '0')}`, file.bytes && weigh(file.bytes)].filter(Boolean).join(' · ');
-        words.append(Object.assign(make('p', 'media-guide__name', [file.name, facts].filter(Boolean).join(' · ')), { dir: 'auto' }), list);
+        const facts = [drawn && size(drawn.width, drawn.height), Number.isFinite(drawn?.seconds) && `${Math.floor(drawn.seconds / 60)}:${String(Math.round(drawn.seconds % 60)).padStart(2, '0')}`, file.bytes && weigh(file.bytes)];
+        const name = make('p', 'media-guide__name');
+        name.append(...[file.name, ...facts].filter(Boolean).map((part) => make('bdi', '', part)));
+        words.append(name, list);
         (unread ? [['warn', say(kind === 'film' ? 'film_cannot_be_played_here' : 'file_is_not_a_picture_we_can_read')]] : remarks(spec, file, drawn, kind)).forEach(([weight, text]) => list.append(make('li', `is-${weight}`, text)));
         if (drawn) one.append(frame(spec, drawn, kind));
         if (drawn && actions) words.append(actions);

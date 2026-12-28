@@ -4,10 +4,13 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Models\Seller;
+use App\Services\Vendor\ShopsByTheirDoor;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Carbon\Carbon;
+
 class VendorRepository implements VendorRepositoryInterface
 {
     public function __construct(
@@ -59,21 +62,20 @@ class VendorRepository implements VendorRepositoryInterface
 
     public function getListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
-        $query = $this->vendor->with($relations)
+        $door = Arr::pull($filters, 'door');
+        // Every caller asks for the orders and the products to count them; no row of them is read, and loading them took half a second for 25 shops.
+        $query = $this->vendor->with(array_diff($relations, ['orders', 'product']))
             ->where($filters)
+            ->when(in_array($door, ShopsByTheirDoor::ALL, true), fn ($query) => ShopsByTheirDoor::narrow(sellers: $query, door: $door))
             ->when($searchValue, function ($query) use ($searchValue) {
-                $searchTerms = explode(' ', $searchValue);
-                return $query->where(function ($query) use ($searchTerms) {
-                    foreach ($searchTerms as $term) {
-                        $query->orWhere('f_name', 'like', "%$term%")
-                            ->orWhere('l_name', 'like', "%$term%")
-                            ->orWhere('phone', 'like', "%$term%")
-                            ->orWhere('email', 'like', "%$term%")
-                            ->orWhereHas('shop', function ($query) use ($term) {
-                                return $query->where('name', 'like', "%$term%");
-                            });
-                    }
-                });
+                // Every word narrows the list: the whole name of a shop finds that shop, not every shop that has one of its words.
+                foreach (preg_split('/\s+/u', trim($searchValue), flags: PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
+                    $query->where(fn ($query) => $query->where('f_name', 'like', "%$term%")
+                        ->orWhere('l_name', 'like', "%$term%")
+                        ->orWhere('phone', 'like', "%$term%")
+                        ->orWhere('email', 'like', "%$term%")
+                        ->orWhereHas('shop', fn ($query) => $query->where('name', 'like', "%$term%")));
+                }
             })
             ->when(!empty($relations) && in_array('product', $relations), function ($query) {
                 return $query->withCount('product')
@@ -81,15 +83,15 @@ class VendorRepository implements VendorRepositoryInterface
                     return $query->whereHas('wishList');
                 }]);
             })
-            ->when(!empty($orderBy) && array_key_exists('orders_count', $orderBy), function ($query) use ($orderBy) {
-                return $query->with(['wallet'])->withSum('wallet as total_earning_sum', 'total_earning')
-                    ->orderBy('total_earning_sum', 'desc');
-            })
             ->when(!empty($relations) && in_array('orders', $relations), function ($query) {
-                return $query->withCount('orders');
+                return $query->withCount(['orders', 'orders as shipped_orders_count' => fn ($query) => $query->where('order_type', 'default_type')]);
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                return $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $column === 'waiting_first'
+                        ? $query->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
+                        : $query->orderBy($column, $direction);
+                }
             });
 
         $filters += ['searchValue' => $searchValue];

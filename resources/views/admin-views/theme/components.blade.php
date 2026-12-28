@@ -34,7 +34,7 @@
                 <select id="ts-play-language" class="ts-language" aria-label="{{ translate('preview_language') }}">
                     @foreach (webConfigList(name: 'language') as $language)
                         @if (($language['status'] ?? 1) == 1)
-                            <option value="{{ $language['code'] }}" @selected(!empty($language['default']))>{{ $language['name'] }}</option>
+                            <option value="{{ $language['code'] }}" @selected(!empty($language['default']))>{{ translate($language['name']) }}</option>
                         @endif
                     @endforeach
                 </select>

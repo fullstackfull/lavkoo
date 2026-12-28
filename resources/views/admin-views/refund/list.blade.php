@@ -1,159 +1,139 @@
-@php use Illuminate\Support\Str; @endphp
-
 @extends('layouts.admin.app')
 
 @section('title', translate('Refund_Requests'))
 
+@php
+    use App\Services\Refund\RoadOfRefunds;
+
+    $list = static fn (array $asked, ?string $part = null): string => route('admin.refund-section.refund.list', ['status' => $part ?? $status] + $asked);
+    $asked = array_filter([
+        'searchValue' => requestString('searchValue'), 'type' => in_array(request('type'), ['admin', 'seller'], true) ? request('type') : null,
+        'from_date' => requestString('from_date'), 'to_date' => requestString('to_date'),
+    ]);
+    $without = static fn (string ...$names): array => array_diff_key($asked, array_flip($names));
+    $names = [
+        'pending' => translate('refund_was_asked_for'), 'approved' => translate('approved'),
+        'refunded' => translate('money_given_back'), 'rejected' => translate('rejected'),
+    ];
+    $heads = [
+        'pending' => translate('refunds_that_wait_for_your_word'), 'approved' => translate('refunds_whose_money_still_has_to_go_back'),
+        'refunded' => translate('refunds_that_were_given_back'), 'rejected' => translate('refunds_that_were_refused'),
+    ];
+    $counts = app(RoadOfRefunds::class)->counts();
+    $steps = $exits = [];
+    $day = static fn (?string $date): string => $date && strtotime($date) ? dateForItsReaders($date, 'j F Y') : '…';
+    $applied = array_filter([
+        'searchValue' => isset($asked['searchValue']) ? [translate('search'), $asked['searchValue'], ['searchValue']] : null,
+        'type' => isset($asked['type']) ? [translate('sold_by'), $asked['type'] === 'admin' ? translate('the_platform') : translate('vendors'), ['type']] : null,
+        'period' => isset($asked['from_date']) || isset($asked['to_date']) ? [translate('asked_for'), $day($asked['from_date'] ?? null) . ' – ' . $day($asked['to_date'] ?? null), ['from_date', 'to_date']] : null,
+    ]);
+@endphp
+@foreach(['pending', 'approved', 'refunded', 'rejected'] as $statusTab)
+    @php
+        $stop = ['key' => $statusTab, 'label' => $names[$statusTab], 'count' => $counts[$statusTab], 'href' => $list($asked, $statusTab)];
+        $statusTab === 'rejected' ? $exits[] = $stop + ['after' => 0] : $steps[] = $stop;
+    @endphp
+@endforeach
+
 @section('content')
-    <div class="content container-fluid">
-
-        <h1 class="h1 text-capitalize d-flex align-items-center gap-2 mb-3">
-            {{translate('refund_request_list')}}
-        </h1>
-
-        @php($refundStatus = request('status'))
-        <x-k.data-view :title="translate('refund_requests')" :count="$refundList->total()"
-                       searchName="searchValue" :searchValue="requestString('searchValue')"
-                       :searchPlaceholder="translate('search_by_order_id_or_refund_id')">
-
-            <x-slot:tabs>
-                @foreach(['pending', 'approved', 'refunded', 'rejected'] as $statusTab)
-                    <a class="k-tab" href="{{ route('admin.refund-section.refund.list', [$statusTab, 'searchValue' => request('searchValue')]) }}"
-                       aria-current="{{ $refundStatus === $statusTab ? 'true' : 'false' }}">{{ translate($statusTab) }}</a>
-                @endforeach
-            </x-slot:tabs>
-
+    <x-k.area name="returns" script />
+    <div class="content container-fluid k-returns">
+        <x-k.page-header :title="$heads[$status] ?? translate('Refund_Requests')">
             <x-slot:actions>
                 <a class="k-btn k-btn--secondary"
-                   href="{{ route('admin.refund-section.refund.export', [
-                        'status' => request('status'),
-                        'searchValue' => request('searchValue'),
-                        'from_date' => request('from_date'),
-                        'to_date' => request('to_date'),
-                   ]) }}">
-                    <x-k.icon name="download" :size="15" /> {{ translate('export') }}
+                   href="{{ route('admin.refund-section.refund.export', ['status' => $status] + $asked) }}">
+                    <x-k.icon name="download" :size="16" /> {{ translate('export') }}
                 </a>
-                @php($refundFilterActive = !empty(request('sort_by')) || !empty(request('from_date')) || !empty(request('to_date')) || !empty(request('type')))
-                <button type="button" class="k-btn {{ $refundFilterActive ? 'k-btn--primary' : 'k-btn--secondary' }}"
-                        data-bs-toggle="offcanvas" data-bs-target="#PendingRefundRequestFilter">
-                    <x-k.icon name="filter" :size="15" /> {{ translate('Filter') }}
+            </x-slot:actions>
+        </x-k.page-header>
+
+        <x-k.journey class="k-returns__way" from="door" :at="$status" :steps="$steps" :exits="$exits" aria-label="{{ translate('where_the_return_stands') }}" />
+
+        <x-k.data-view class="k-returns__view" searchName="searchValue" :searchValue="requestString('searchValue')"
+                       :searchPlaceholder="translate('search_by_request_order_or_customer')">
+            <x-slot:actions>
+                <button type="button" class="k-btn k-btn--secondary" data-bs-toggle="offcanvas" data-bs-target="#PendingRefundRequestFilter">
+                    <x-k.icon name="filter" :size="16" /> {{ translate('Filter') }}
+                    @if ($applied)<span class="k-count k-num">{{ count($applied) }}</span>@endif
                 </button>
             </x-slot:actions>
+            @if ($applied)
+                <x-slot:filters>
+                    @foreach ($applied as [$label, $said, $gone])
+                        <x-k.chip :key="$label" :without="$list($without(...$gone))">{{ $said }}</x-k.chip>
+                    @endforeach
+                    <a class="k-btn k-btn--ghost k-btn--sm" href="{{ $list([]) }}">{{ translate('clear_all') }}</a>
+                </x-slot:filters>
+            @endif
 
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th>{{ translate('SL') }}</th>
-                    <th>{{ translate('refund_ID') }}</th>
-                    <th>{{ translate('order_id') }}</th>
-                    <th>{{ translate('product_info') }}</th>
-                    <th>{{ translate('customer_info') }}</th>
-                    <th class="k-table__num">{{ translate('total_amount') }}</th>
-                    <th></th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($refundList as $key => $refund)
-                    @php($isProductUnavailable = $refund->product === null)
-                    @php($productDetails = $refund?->orderDetails?->product_details ? json_decode($refund->orderDetails->product_details, true) : null)
-                    <tr>
-                        <td><span class="k-num">{{ $refundList->firstItem()+$key}}</span></td>
-                        <td>
-                            <a href="{{route('admin.refund-section.refund.details', ['id' => $refund['id']]) }}"
-                               class="text-dark hover-primary">
-                                {{ $refund->id}}
-                            </a>
-                        </td>
-                        <td>
-                            <a href="{{route('admin.orders.details',['id'=>$refund->order_id]) }}"
-                               class="text-dark hover-primary">
-                                {{ $refund->order_id }}
-                            </a>
-                        </td>
-                        <td>
-                            @if(!$isProductUnavailable)
-                                <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'), 'id'=>$refund->product->id]) }}" class="k-row">
-                                    <img src="{{ getStorageImages(path: $refund?->product?->thumbnail_full_url, type: 'backend-product') }}"
-                                         alt="" width="40" height="40"
-                                         style="border-radius:8px;object-fit:cover;flex:0 0 auto;border:1px solid var(--k-border)">
-                                    <span style="min-inline-size:0">
-                                        <span class="k-truncate text-dark" style="display:block;max-inline-size:220px" title="{{ $refund->product->name }}">
-                                            {{ Str::limit($refund->product->name, 35) }}
-                                        </span>
-                                        <span class="k-text-subtle">{{ translate('QTY') }} : <span class="k-num">{{ $refund?->orderDetails?->qty ?? 1 }}</span></span>
-                                    </span>
-                                </a>
-                            @else
-                                <div class="k-row" style="opacity:.5" data-bs-toggle="tooltip"
-                                     title="{{ translate('Product_has_been_deleted') }}">
-                                    <img src="{{ getStorageImages(path: '', type: 'backend-product') }}"
-                                         alt="" width="40" height="40"
-                                         style="border-radius:8px;object-fit:cover;flex:0 0 auto;border:1px solid var(--k-border)">
-                                    <span style="min-inline-size:0">
-                                        <span class="k-truncate" style="display:block;max-inline-size:220px">
-                                            {{ Str::limit($productDetails['name'] ?? translate('product_name_not_found'), 35) }}
-                                        </span>
-                                        <span class="k-text-subtle">{{ translate('QTY') }} : <span class="k-num">{{ $refund?->orderDetails?->qty ?? 1 }}</span></span>
-                                    </span>
-                                </div>
-                            @endif
-                        </td>
-                        <td>
-                            @if ($refund->customer !=null)
-                                <a href="{{route('admin.customer.view', [$refund->customer->id]) }}"
-                                   class="text-dark fw-bold hover-primary">
-                                    {{ $refund->customer->f_name. ' '. $refund->customer->l_name}}
-                                </a>
-                                <div class="k-text-subtle">
-                                    {{ $refund?->customer?->phone ?: $refund->customer['email'] }}
-                                </div>
-                            @else
-                                <span class="k-text-subtle">{{ translate('Customer_not_found!') }}</span>
-                            @endif
-                        </td>
-                        <td class="k-table__num">
-                            <span class="k-num">{{ orderMoney(order: $refund, amount: $refund->amount) }}</span>
-                        </td>
-                        <td>
-                            <div class="k-table__actions">
-                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}"
-                                   href="{{route('admin.refund-section.refund.details',['id'=>$refund['id']]) }}">
-                                    <x-k.icon name="eye" :size="15" />
-                                </a>
-                                @if($refund['status'] != 'refunded')
-                                    <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                            title="{{ translate('refund') }}"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#refundModal-{{$refund['id']}}">
-                                        <x-k.icon name="refresh" :size="15" />
-                                    </button>
-                                    @if($refund['status'] != 'rejected')
-                                        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                                title="{{ translate('reject') }}"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#rejectModal-{{$refund['id']}}">
-                                            <x-k.icon name="close" :size="15" />
-                                        </button>
-                                    @endif
-                                    @if($refund['status'] != 'approved')
-                                        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                                title="{{ translate('approve') }}"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#approveModal-{{$refund['id']}}">
-                                            <x-k.icon name="check" :size="15" />
-                                        </button>
-                                    @endif
+            <ul class="k-claims" data-k-rows>
+                @foreach($refundList as $refund)
+                    @php
+                        $written = $refund?->orderDetails?->product_details ? json_decode($refund->orderDetails->product_details, true) : null;
+                        $photographs = $refund->images_full_url ?? [];
+                        $goods = getStorageImages(path: $refund?->product?->thumbnail_full_url, type: 'backend-product');
+                    @endphp
+                    <li class="k-claim" data-k-row="{{ $refund->id }}" data-k-side="{{ route('admin.refund-section.refund.quick-view', ['id' => $refund['id']]) }}"
+                        data-k-side-page="{{ route('admin.refund-section.refund.details', ['id' => $refund['id']]) }}"
+                        data-k-side-title="{{ translate('refund_request') }} {{ $refund->id }}" data-k-side-name="{{ $refund->id }}">
+                        @if ($photographs)
+                            <span class="k-claim__print"><img src="{{ getStorageImages(path: $photographs[0], type: 'backend-basic') }}" alt="{{ translate('photograph') }}" loading="lazy" data-k-flies>@if (count($photographs) > 1)<b class="k-num" dir="ltr">+{{ count($photographs) - 1 }}</b>@endif</span>
+                        @else
+                            <span class="k-claim__print is-of-the-shop"><img src="{{ $goods }}" alt="" loading="lazy" data-k-flies></span>
+                        @endif
+
+                        <div class="k-claim__said">
+                            <q dir="auto"><bdi>{{ $refund->refund_reason }}</bdi></q>
+                            <p @class(['is-gone' => $refund->product === null])>
+                                @if($refund->product !== null)
+                                    <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'), 'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->name }}</a>
+                                @else
+                                    <bdi dir="auto" data-k-tip="{{ translate('Product_has_been_deleted') }}">{{ $written['name'] ?? translate('product_name_not_found') }}</bdi>
                                 @endif
-                            </div>
-                        </td>
-                    </tr>
+                                <span class="k-num" dir="ltr">× {{ $refund?->orderDetails?->qty ?? 1 }}</span>
+                            </p>
+                        </div>
+
+                        <div class="k-claim__who">
+                            @if ($refund->customer !=null)
+                                <a href="{{route('admin.customer.view', [$refund->customer->id]) }}"><bdi>{{ $refund->customer->f_name. ' '. $refund->customer->l_name}}</bdi></a>
+                                <small><bdi>{{ $refund?->customer?->phone ?: $refund->customer['email'] }}</bdi></small>
+                            @else
+                                <b>{{ translate('Customer_not_found!') }}</b>
+                            @endif
+                        </div>
+
+                        <div class="k-claim__when">
+                            <a class="k-num" href="{{route('admin.refund-section.refund.details', ['id' => $refund['id']]) }}" aria-label="{{ translate('refund_request') }} {{ $refund->id }}">{{ $refund->id}}</a>
+                            <time datetime="{{ $refund['created_at'] }}" title="{{ dateForItsReaders($refund['created_at'], 'l j F Y g:i A') }}">{{ dateForItsReaders($refund['created_at'], 'j M Y') }}</time>
+                            <small>{{ translate('order') }} <a class="k-num" href="{{route('admin.orders.details',['id'=>$refund->order_id]) }}">{{ $refund->order_id }}</a></small>
+                        </div>
+
+                        <strong class="k-claim__sum k-num">{{ orderMoney(order: $refund, amount: $refund->amount) }}</strong>
+
+                        <div class="k-claim__do">
+                            @if($refund['status'] != 'refunded')
+                                <button type="button" class="k-round k-round--lamp" data-bs-toggle="modal" data-bs-target="#refundModal-{{$refund['id']}}"
+                                        aria-label="{{ $refund['status'] != 'approved' ? translate('Approve_&_Refund') : translate('refund') }}" data-k-tip="{{ $refund['status'] != 'approved' ? translate('Approve_&_Refund') : translate('refund') }}"><x-k.icon name="undo" :size="17" directional /></button>
+                                @if($refund['status'] != 'approved')
+                                    <button type="button" class="k-round" data-bs-toggle="modal" data-bs-target="#approveModal-{{$refund['id']}}" aria-label="{{ translate('approve') }}" data-k-tip="{{ translate('approve') }}"><x-k.icon name="check" :size="17" /></button>
+                                @endif
+                                @if($refund['status'] != 'rejected')
+                                    <button type="button" class="k-round is-refuse" data-bs-toggle="modal" data-bs-target="#rejectModal-{{$refund['id']}}" aria-label="{{ translate('reject') }}" data-k-tip="{{ translate('reject') }}"><x-k.icon name="close" :size="16" /></button>
+                                @endif
+                            @endif
+                            <a class="k-round" href="{{route('admin.refund-section.refund.details',['id'=>$refund['id']]) }}" data-k-side-open aria-controls="k-side" aria-expanded="false" aria-label="{{ translate('view') }}" data-k-tip="{{ translate('view') }}"><x-k.icon name="eye" :size="17" /></a>
+                        </div>
+                    </li>
                 @endforeach
-                </tbody>
-            </table>
+            </ul>
 
             @if(count($refundList) == 0)
-                <x-k.empty icon="refresh" :title="translate('no_refund_request_found')"
-                           :text="request('searchValue') ? translate('no_refund_request_matches_your_search') : null" />
+                <x-k.empty :scene="$applied ? 'search_none' : 'parcel'" :title="$applied ? translate('no_refund_request_matches_what_you_asked') : translate('no_refund_request_stands_here')">
+                    @if ($applied)
+                        <x-slot:action><a class="k-btn k-btn--secondary" href="{{ $list([]) }}">{{ translate('clear_all') }}</a></x-slot:action>
+                    @endif
+                </x-k.empty>
             @endif
 
             @if ($refundList->total() > 0)
@@ -173,136 +153,10 @@
 
     @if(count($refundList ?? []) > 0)
         @foreach($refundList as $refund)
-            @include('admin-views.refund.partials._approval-modal', ['refund' => $refund, 'walletStatus' => $walletStatus, 'walletAddRefund' => $walletAddRefund])
-            @include('admin-views.refund.partials._reject-modal', ['refund' => $refund, 'walletStatus' => $walletStatus, 'walletAddRefund' => $walletAddRefund])
+            @continue($refund['status'] == 'refunded')
+            @include('admin-views.refund.partials._approval-modal', ['refund' => $refund])
+            @include('admin-views.refund.partials._reject-modal', ['refund' => $refund])
             @include('admin-views.refund.partials._refund-modal', ['refund' => $refund, 'walletStatus' => $walletStatus, 'walletAddRefund' => $walletAddRefund])
         @endforeach
     @endif
 @endsection
-
-@push('script')
-    <script>
-        $(function () {
-            let slider = $("#price_range_slider");
-            let minThumb = $("#thumb_min");
-            let maxThumb = $("#thumb_max");
-            let range = $(".slider-range");
-            let minInput = $("#min_price");
-            let maxInput = $("#max_price");
-
-            let sliderMin = slider?.data('min-value') ?? 0;
-            let sliderMax = slider?.data('max-value') ?? 100000000;
-
-            let minValue = sliderMin;
-            let maxValue = sliderMax;
-
-            let isRtl = $('html').attr('dir') === 'rtl';
-
-            function updateSlider() {
-                let sliderWidth = slider.width();
-
-                let minLeft = (((minValue - sliderMin) / (sliderMax - sliderMin)) * sliderWidth);
-                let maxLeft = ((maxValue - sliderMin) / (sliderMax - sliderMin)) * sliderWidth;
-
-                if (isRtl) {
-                    minLeft = sliderWidth - minLeft;
-                    maxLeft = sliderWidth - maxLeft;
-                }
-
-                minThumb.css(isRtl ? "insetInlineEnd" : "insetInlineStart", minLeft + "px");
-                maxThumb.css(isRtl ? "insetInlineEnd" : "insetInlineStart", maxLeft + "px");
-
-                range.css({
-                    [isRtl ? 'insetInlineEnd' : 'insetInlineStart']: Math.min(minLeft, maxLeft) + "px",
-                    width: Math.abs(maxLeft - minLeft) + "px",
-                });
-
-                minInput.val(minValue !== null ? minValue : minInput.attr('placeholder'));
-                maxInput.val(maxValue !== null ? maxValue : maxInput.attr('placeholder'));
-            }
-
-            function clamp(value, min, max) {
-                return Math.min(Math.max(value, min), max);
-            }
-
-            function handleDrag(thumb, isMinThumb) {
-                function startDrag(startX, startValue) {
-                    let sliderWidth = slider.width();
-
-                    function moveHandler(e) {
-                        let pageX = e.pageX || (e.originalEvent.touches && e.originalEvent.touches[0].pageX);
-                        if (!pageX) return;
-
-                        let deltaX = isRtl ? (startX - pageX) : (pageX - startX);
-                        let valueChange = (deltaX / sliderWidth) * (sliderMax - sliderMin);
-                        let newValue = clamp(startValue + valueChange, sliderMin, sliderMax);
-
-                        newValue = Math.round(newValue);
-
-                        if (isMinThumb) {
-                            minValue = Math.min(newValue, maxValue || sliderMax);
-                        } else {
-                            maxValue = Math.max(newValue, minValue || sliderMin);
-                        }
-
-                        updateSlider();
-                    }
-
-                    function stopHandler() {
-                        $(document).off(".slider");
-                    }
-
-                    $(document).on("mousemove.slider touchmove.slider", moveHandler);
-                    $(document).on("mouseup.slider touchend.slider touchcancel.slider", stopHandler);
-                }
-
-                thumb.on("mousedown touchstart", function (e) {
-                    e.preventDefault();
-                    let pageX = e.pageX || (e.originalEvent.touches && e.originalEvent.touches[0].pageX);
-                    if (!pageX) return;
-
-                    let startValue = isMinThumb ? minValue : maxValue;
-                    startDrag(pageX, startValue);
-                });
-            }
-
-            minInput.on("input", function () {
-                let inputValue = parseInt($(this).val(), 10);
-                if (!isNaN(inputValue)) {
-                    minValue = clamp(inputValue, sliderMin, maxValue || sliderMax);
-                } else {
-                    minValue = null;
-                }
-                updateSlider();
-            });
-
-            maxInput.on("input", function () {
-                let inputValue = parseInt($(this).val(), 10);
-                if (!isNaN(inputValue)) {
-                    maxValue = clamp(inputValue, minValue || sliderMin, sliderMax);
-                } else {
-                    maxValue = null;
-                }
-                updateSlider();
-            });
-
-            handleDrag(minThumb, true);
-            handleDrag(maxThumb, false);
-
-            updateSlider();
-
-            $(window).on("resize", function () {
-                updateSlider();
-            });
-            $("form").on("reset", function () {
-                // Reset values to default
-                minValue = sliderMin;
-                maxValue = sliderMax;
-
-                // Update inputs and slider visuals
-                setTimeout(() => updateSlider(), 10);
-            });
-        });
-
-    </script>
-@endpush

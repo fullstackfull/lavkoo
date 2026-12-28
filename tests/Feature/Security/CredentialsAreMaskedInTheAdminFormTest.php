@@ -43,11 +43,17 @@ class CredentialsAreMaskedInTheAdminFormTest extends TestCase
         'resources/views/admin-views/third-party/mail/_account.blade.php',
         'resources/views/admin-views/third-party/map-api/index.blade.php',
         'resources/views/admin-views/third-party/social-login/_house.blade.php',
+        'resources/views/admin-views/third-party/firebase-configuration/index.blade.php',
+        'resources/views/admin-views/third-party/meta-app/index.blade.php',
         'app/Http/Controllers/Admin/ThirdParty/PaymentMethodController.php',
         'app/Http/Controllers/Admin/ThirdParty/SMSModuleController.php',
         'app/Http/Controllers/Admin/ThirdParty/MailController.php',
         'app/Http/Controllers/Admin/ThirdParty/GoogleMapAPIController.php',
         'app/Services/SocialLoginService.php',
+        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php',
+        'Modules/AI/app/Http/Controllers/Admin/AISettingController.php',
+        'app/Http/Controllers/Admin/ThirdParty/MetaAppIntegrationController.php',
+        'app/Http/Controllers/Admin/Notification/PushNotificationSettingsController.php',
     ];
 
     private MaskedCredentials $credentials;

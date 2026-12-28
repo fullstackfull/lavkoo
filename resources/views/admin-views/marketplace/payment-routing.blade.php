@@ -9,7 +9,7 @@
 @endphp
 
 @section('content')
-    <x-k.area name="trade" />
+    <x-k.area name="trade" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('payment_orchestration')" :subtitle="translate('without_a_rule_every_company_stays_where_it_is')">
             <x-slot:actions>
@@ -86,18 +86,18 @@
         </div>
     </div>
 
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-rule" aria-labelledby="new-rule-title">
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-rule" aria-labelledby="new-rule-title" @if (session()->hasOldInput('action')) data-k-sent-back @endif>
         <div class="offcanvas-header">
             <h2 class="offcanvas-title" id="new-rule-title">{{ translate('add_rule') }}</h2>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('close') }}"></button>
         </div>
         <form class="offcanvas-body k-newrule" action="{{ route('admin.marketplace.payment-routing.store') }}" method="post">
             @csrf
-            <x-k.field :label="translate('name')" for="rule-name" required><input type="text" name="name" id="rule-name" class="form-control" required maxlength="191"></x-k.field>
+            <x-k.field :label="translate('name')" for="rule-name" required><input type="text" name="name" id="rule-name" class="form-control" required maxlength="191" value="{{ old('name') }}"></x-k.field>
             <fieldset class="k-newrule__part">
                 <legend id="rule-does">{{ translate('what_the_rule_does') }}</legend>
                 <x-k.field :label="translate('gateway')" for="rule-gateway" required>
-                    <input list="gateway-codes" name="gateway_code" id="rule-gateway" class="form-control" required maxlength="60" dir="ltr">
+                    <input list="gateway-codes" name="gateway_code" id="rule-gateway" class="form-control" required maxlength="60" dir="ltr" value="{{ old('gateway_code') }}">
                     <datalist id="gateway-codes">
                         @foreach ($gateways as $g)
                             <option value="{{ $g }}">
@@ -109,29 +109,29 @@
                     <x-k.choice value="prefer">{{ translate('is_shown_first') }}</x-k.choice>
                 </x-k.choose>
                 <select name="action" id="rule-action" class="form-control" aria-labelledby="rule-does">
-                    <option value="hide">{{ translate('hide') }}</option>
-                    <option value="prefer">{{ translate('prefer') }}</option>
+                    <option value="hide" @selected(old('action') === 'hide')>{{ translate('hide') }}</option>
+                    <option value="prefer" @selected(old('action') === 'prefer')>{{ translate('prefer') }}</option>
                 </select>
             </fieldset>
             <fieldset class="k-newrule__part">
                 <legend>{{ translate('for_which_orders') }}</legend>
                 <div class="k-newrule__two">
-                    <x-k.field :label="translate('min_amount')" for="rule-min"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_amount" id="rule-min" class="form-control" min="0" placeholder="—"></x-k.field>
-                    <x-k.field :label="translate('max_amount')" for="rule-max"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" id="rule-max" class="form-control" min="0" placeholder="—"></x-k.field>
+                    <x-k.field :label="translate('min_amount')" for="rule-min"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_amount" id="rule-min" class="form-control" min="0" placeholder="—" value="{{ old('min_amount') }}"></x-k.field>
+                    <x-k.field :label="translate('max_amount')" for="rule-max"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" id="rule-max" class="form-control" min="0" placeholder="—" value="{{ old('max_amount') }}"></x-k.field>
                 </div>
-                <x-k.field :label="translate('destination_country')" for="rule-country"><input type="text" name="country" id="rule-country" class="form-control" maxlength="120" placeholder="{{ translate('any') }}"></x-k.field>
+                <x-k.field :label="translate('destination_country')" for="rule-country"><input type="text" name="country" id="rule-country" class="form-control" maxlength="120" placeholder="{{ translate('any') }}" value="{{ old('country') }}"></x-k.field>
                 @if(count($storefronts ?? []) > 0)
                     <x-k.field :label="translate('storefront')" for="rule-storefront">
                         <select name="storefront" id="rule-storefront" class="form-control">
                             <option value="">{{ translate('every_storefront') }}</option>
                             @foreach($storefronts as $storefront)
-                                <option value="{{ $storefront }}">{{ StorefrontChoice::nameOf(country: $storefront) }}</option>
+                                <option value="{{ $storefront }}" @selected(old('storefront') === $storefront)>{{ StorefrontChoice::nameOf(country: $storefront) }}</option>
                             @endforeach
                         </select>
                     </x-k.field>
                 @endif
             </fieldset>
-            <x-k.field :label="translate('priority')" for="rule-priority" :hint="translate('the_lower_number_stands_first')"><input type="number" name="priority" id="rule-priority" class="form-control" min="0" value="10"></x-k.field>
+            <x-k.field :label="translate('priority')" for="rule-priority" :hint="translate('the_lower_number_stands_first')"><input type="number" name="priority" id="rule-priority" class="form-control" min="0" value="{{ old('priority', '10') }}"></x-k.field>
             <button class="k-btn k-btn--primary">{{ translate('save') }}</button>
         </form>
     </div>

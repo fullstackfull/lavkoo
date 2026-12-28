@@ -63,6 +63,7 @@ class CommerceInstrumentation
                 orderId: (int) $order->id,
                 status: (string) $order->order_status,
                 amount: (float) $order->order_amount,
+                currency: $order->currency_code,
             );
         }
 
@@ -74,6 +75,7 @@ class CommerceInstrumentation
                 outcome: 'succeeded',
                 amount: (float) $order->order_amount,
                 orderId: (int) $order->id,
+                currency: $order->currency_code,
             );
         }
     }

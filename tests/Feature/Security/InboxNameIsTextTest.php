@@ -12,6 +12,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
+use App\Models\Currency;
 use App\Models\Seller;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -56,6 +57,7 @@ class InboxNameIsTextTest extends TestCase
             MonitorRequest::class, RecordAnalytics::class, ActivationCheckMiddleware::class, MaintenanceModeMiddleware::class,
         ]);
         Http::preventStrayRequests();
+        $this->withSession(['system_default_currency_info' => (new Currency)->forceFill(['code' => 'SAR', 'symbol' => 'SAR', 'exchange_rate' => 1]), 'currency_code' => 'SAR', 'currency_symbol' => 'SAR', 'currency_exchange_rate' => 1, 'usd' => 1]);
     }
 
     /** @return array<string, array{string, string}> a first and a last name */
@@ -74,9 +76,10 @@ class InboxNameIsTextTest extends TestCase
         $this->aCustomerNamed(first: $first, last: $last);
         $this->aMessageToTheShopFrom(column: 'user_id', id: self::CUSTOMER, to: ['admin_id' => 0]);
 
-        $name = $this->actingAs(Admin::findOrFail(self::MASTER), 'admin')->getJson('/admin/messages/message?user_id=' . self::CUSTOMER)->assertOk()->json('userData.name');
+        $answer = $this->actingAs(Admin::findOrFail(self::MASTER), 'admin')->getJson('/admin/messages/message?user_id=' . self::CUSTOMER)->assertOk();
 
-        $this->assertIsTextOf(written: $name, typed: "{$first} {$last}");
+        $this->assertIsTextOf(written: $answer->json('userData.name'), typed: "{$first} {$last}");
+        $this->assertStandsAsTextIn(page: $answer->json('chattingMessages') . $answer->json('known'), typed: "{$first} {$last}");
     }
 
     #[DataProvider('aNameThatIsNotOnlyLetters')]
@@ -85,9 +88,10 @@ class InboxNameIsTextTest extends TestCase
         $this->aDeliveryManNamed(first: $first, last: $last);
         $this->aMessageToTheShopFrom(column: 'delivery_man_id', id: self::DELIVERY_MAN, to: ['admin_id' => 0]);
 
-        $name = $this->actingAs(Admin::findOrFail(self::MASTER), 'admin')->getJson('/admin/messages/message?delivery_man_id=' . self::DELIVERY_MAN)->assertOk()->json('userData.name');
+        $answer = $this->actingAs(Admin::findOrFail(self::MASTER), 'admin')->getJson('/admin/messages/message?delivery_man_id=' . self::DELIVERY_MAN)->assertOk();
 
-        $this->assertIsTextOf(written: $name, typed: "{$first} {$last}");
+        $this->assertIsTextOf(written: $answer->json('userData.name'), typed: "{$first} {$last}");
+        $this->assertStandsAsTextIn(page: $answer->json('chattingMessages') . $answer->json('known'), typed: "{$first} {$last}");
     }
 
     #[DataProvider('aNameThatIsNotOnlyLetters')]
@@ -108,6 +112,14 @@ class InboxNameIsTextTest extends TestCase
         $this->assertStringNotContainsString('<', $written);
         $this->assertStringNotContainsString('>', $written);
         $this->assertSame($typed, html_entity_decode($written, ENT_QUOTES | ENT_HTML5));
+    }
+
+    /** The conversation and what is known of the person beside it come as markup, and the name stands in them as it was typed. */
+    private function assertStandsAsTextIn(string $page, string $typed): void
+    {
+        $this->assertStringContainsString(e($typed), $page);
+        $this->assertStringNotContainsString('<img src=x', $page);
+        $this->assertStringNotContainsString('<script', $page);
     }
 
     private function aCustomerNamed(string $first, string $last): void
@@ -152,6 +164,30 @@ class InboxNameIsTextTest extends TestCase
             $table->timestamps();
         });
         DB::table('sellers')->insert(['id' => self::SELLER, 'f_name' => 'A', 'l_name' => 'Seller', 'email' => 'seller@example.test', 'status' => 'approved']);
+
+        foreach (['refund_requests', 'support_tickets'] as $whatStandsBesideTheConversation) {
+            Schema::dropIfExists($whatStandsBesideTheConversation);
+            Schema::create($whatStandsBesideTheConversation, function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('customer_id')->nullable();
+                $table->string('subject')->nullable();
+                $table->string('status')->nullable();
+                $table->timestamps();
+            });
+        }
+
+        foreach (['wallet_transactions', 'loyalty_point_transactions'] as $account) {
+            Schema::dropIfExists($account);
+            Schema::create($account, function (Blueprint $table): void {
+                $table->id();
+                $table->unsignedBigInteger('user_id')->nullable();
+                foreach (['credit', 'debit', 'admin_bonus'] as $sum) {
+                    $table->decimal($sum, 24, 3)->nullable();
+                }
+                $table->string('transaction_type')->nullable();
+                $table->timestamps();
+            });
+        }
 
         Schema::dropIfExists('chattings');
         Schema::create('chattings', function (Blueprint $table): void {

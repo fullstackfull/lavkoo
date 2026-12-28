@@ -18,35 +18,17 @@
         "view": "vendor-views.product.list"
     },
     {
-        "page_title": "packaging_Orders",
-        "page_title_value": "packaging_Orders",
-        "key": "YWRtaW4vcHJvZHVjdHMvbGlzdC9wcm9jZXNzaW5n",
-        "uri": "admin/products/list/processing",
+        "page_title": "orders_list_all",
+        "page_title_value": "orders_list_all",
+        "key": "YWRtaW4vb3JkZXJzL2xpc3QvYWxs",
+        "uri": "admin/orders/list/all",
         "uri_count": 4,
         "method": "GET",
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "failed_to_Deliver_Orders",
-        "page_title_value": "failed_to_Deliver_Orders",
-        "key": "YWRtaW4vcHJvZHVjdHMvbGlzdC9mYWlsZWQ=",
-        "uri": "admin/products/list/failed",
-        "uri_count": 4,
-        "method": "GET",
-        "view": "admin-views.order.list"
-    },
-    {
-        "page_title": "all_Orders",
-        "page_title_value": "all_Orders",
-        "key": "YWRtaW4vcHJvZHVjdHMvbGlzdC9hbGw=",
-        "uri": "admin/products/list/all",
-        "uri_count": 4,
-        "method": "GET",
-        "view": "admin-views.order.list"
-    },
-    {
-        "page_title": "pending_Orders",
-        "page_title_value": "pending_Orders",
+        "page_title": "orders_list_pending",
+        "page_title_value": "orders_list_pending",
         "key": "YWRtaW4vb3JkZXJzL2xpc3QvcGVuZGluZw==",
         "uri": "admin/orders/list/pending",
         "uri_count": 4,
@@ -54,8 +36,8 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "confirmed_Orders",
-        "page_title_value": "confirmed_Orders",
+        "page_title": "orders_list_confirmed",
+        "page_title_value": "orders_list_confirmed",
         "key": "YWRtaW4vb3JkZXJzL2xpc3QvY29uZmlybWVk",
         "uri": "admin/orders/list/confirmed",
         "uri_count": 4,
@@ -63,8 +45,8 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "packaging_Orders",
-        "page_title_value": "packaging_Orders",
+        "page_title": "orders_list_processing",
+        "page_title_value": "orders_list_processing",
         "key": "YWRtaW4vb3JkZXJzL2xpc3QvcHJvY2Vzc2luZw==",
         "uri": "admin/orders/list/processing",
         "uri_count": 4,
@@ -72,8 +54,8 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "out_of_delivery_Orders",
-        "page_title_value": "out_of_delivery_Orders",
+        "page_title": "orders_list_out_for_delivery",
+        "page_title_value": "orders_list_out_for_delivery",
         "key": "YWRtaW4vb3JkZXJzL2xpc3Qvb3V0X2Zvcl9kZWxpdmVyeQ==",
         "uri": "admin/orders/list/out_for_delivery",
         "uri_count": 4,
@@ -81,8 +63,8 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "delivered_Orders",
-        "page_title_value": "delivered_Orders",
+        "page_title": "orders_list_delivered",
+        "page_title_value": "orders_list_delivered",
         "key": "YWRtaW4vb3JkZXJzL2xpc3QvZGVsaXZlcmVk",
         "uri": "admin/orders/list/delivered",
         "uri_count": 4,
@@ -90,8 +72,8 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "returned_Orders",
-        "page_title_value": "returned_Orders",
+        "page_title": "orders_list_returned",
+        "page_title_value": "orders_list_returned",
         "key": "YWRtaW4vb3JkZXJzL2xpc3QvcmV0dXJuZWQ=",
         "uri": "admin/orders/list/returned",
         "uri_count": 4,
@@ -99,8 +81,8 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "failed_to_deliver_Orders",
-        "page_title_value": "failed_to_deliver_Orders",
+        "page_title": "orders_list_failed",
+        "page_title_value": "orders_list_failed",
         "key": "YWRtaW4vb3JkZXJzL2xpc3QvZmFpbGVk",
         "uri": "admin/orders/list/failed",
         "uri_count": 4,
@@ -108,8 +90,8 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "canceled_Orders",
-        "page_title_value": "canceled_Orders",
+        "page_title": "orders_list_canceled",
+        "page_title_value": "orders_list_canceled",
         "key": "YWRtaW4vb3JkZXJzL2xpc3QvY2FuY2VsZWQ=",
         "uri": "admin/orders/list/canceled",
         "uri_count": 4,
@@ -117,13 +99,40 @@
         "view": "admin-views.order.list"
     },
     {
-        "page_title": "canceled_Orders",
-        "page_title_value": "canceled_Orders",
+        "page_title": "refunds_that_wait_for_your_word",
+        "page_title_value": "refunds_that_wait_for_your_word",
         "key": "YWRtaW4vcmVmdW5kLXNlY3Rpb24vcmVmdW5kL2xpc3QvcGVuZGluZw==",
         "uri": "admin/refund-section/refund/list/pending",
         "uri_count": 5,
         "method": "GET",
-        "view": "admin-views.order.list"
+        "view": "admin-views.refund.list"
+    },
+    {
+        "page_title": "refunds_whose_money_still_has_to_go_back",
+        "page_title_value": "refunds_whose_money_still_has_to_go_back",
+        "key": "YWRtaW4vcmVmdW5kLXNlY3Rpb24vcmVmdW5kL2xpc3QvYXBwcm92ZWQ=",
+        "uri": "admin/refund-section/refund/list/approved",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views.refund.list"
+    },
+    {
+        "page_title": "refunds_that_were_given_back",
+        "page_title_value": "refunds_that_were_given_back",
+        "key": "YWRtaW4vcmVmdW5kLXNlY3Rpb24vcmVmdW5kL2xpc3QvcmVmdW5kZWQ=",
+        "uri": "admin/refund-section/refund/list/refunded",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views.refund.list"
+    },
+    {
+        "page_title": "refunds_that_were_refused",
+        "page_title_value": "refunds_that_were_refused",
+        "key": "YWRtaW4vcmVmdW5kLXNlY3Rpb24vcmVmdW5kL2xpc3QvcmVqZWN0ZWQ=",
+        "uri": "admin/refund-section/refund/list/rejected",
+        "uri_count": 5,
+        "method": "GET",
+        "view": "admin-views.refund.list"
     },
     {
         "page_title": "Manual_Message",
@@ -401,8 +410,8 @@
         "type": "page"
     },
     {
-        "page_title": "inhouse_product_sale, Report",
-        "page_title_value": "inhouse_product_sale, Report",
+        "page_title": "inhouse_product_sale_Report",
+        "page_title_value": "inhouse_product_sale_Report",
         "key": "YWRtaW4vcmVwb3J0L2luaG91c2UtcHJvZHVjdC1zYWxl",
         "uri": "admin/report/inhouse-product-sale",
         "uri_count": 3,
@@ -434,8 +443,8 @@
         "type": "page"
     },
     {
-        "page_title": "Withdraw_Request",
-        "page_title_value": "Withdraw_Request",
+        "page_title": "vendor_Withdraw_Request",
+        "page_title_value": "vendor_Withdraw_Request",
         "key": "YWRtaW4vdmVuZG9ycy93aXRoZHJhdy1saXN0",
         "uri": "admin/vendors/withdraw-list",
         "uri_count": 3,
@@ -456,8 +465,8 @@
         "type": "page"
     },
     {
-        "page_title": "employee, Add",
-        "page_title_value": "employee, Add",
+        "page_title": "employee_Add",
+        "page_title_value": "employee_Add",
         "key": "YWRtaW4vZW1wbG95ZWUvYWRk",
         "uri": "admin/employee/add",
         "uri_count": 3,
@@ -1083,8 +1092,8 @@
         "type": "page"
     },
     {
-        "page_title": "withdraw_Request",
-        "page_title_value": "withdraw_Request",
+        "page_title": "delivery_Man_Withdraw_Request_List",
+        "page_title_value": "delivery_Man_Withdraw_Request_List",
         "key": "YWRtaW4vZGVsaXZlcnktbWFuL3dpdGhkcmF3LWxpc3Q=",
         "uri": "admin/delivery-man/withdraw-list",
         "uri_count": 3,
@@ -1101,17 +1110,6 @@
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/delivery-man/emergency-contact",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "System_Addons",
-        "page_title_value": "System_Addons",
-        "key": "YWRtaW4vYWRkb24=",
-        "uri": "admin/addon",
-        "uri_count": 2,
-        "method": "GET",
-        "view": "admin-views/system-setup/addons/index",
         "priority": 2,
         "type": "page"
     },
@@ -1314,8 +1312,8 @@
         "type": "page"
     },
     {
-        "page_title": "Firebase_Auth",
-        "page_title_value": "Firebase_Auth",
+        "page_title": "Firebase_Configuration",
+        "page_title_value": "Firebase_Configuration",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvZmlyZWJhc2UtY29uZmlndXJhdGlvbi9zZXR1cA==",
         "uri": "admin/third-party/firebase-configuration/setup",
         "uri_count": 4,
@@ -1347,8 +1345,8 @@
         "type": "page"
     },
     {
-        "page_title": "social_Media",
-        "page_title_value": "social_Media",
+        "page_title": "Social_Media_Login",
+        "page_title_value": "Social_Media_Login",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvc29jaWFsLWxvZ2luL3ZpZXc=",
         "uri": "admin/third-party/social-login/view",
         "uri_count": 4,
@@ -1424,8 +1422,8 @@
         "type": "page"
     },
     {
-        "page_title": "Withdrawal_Methods",
-        "page_title_value": "Withdrawal_Methods",
+        "page_title": "Add_Withdraw_method",
+        "page_title_value": "Add_Withdraw_method",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvd2l0aGRyYXctbWV0aG9kL2FkZA==",
         "uri": "admin/third-party/withdraw-method/add",
         "uri_count": 4,
@@ -1567,8 +1565,8 @@
         "type": "page"
     },
     {
-        "page_title": "Edit",
-        "page_title_value": "Edit",
+        "page_title": "inhouse_shop",
+        "page_title_value": "inhouse_shop",
         "key": "YWRtaW4vYnVzaW5lc3Mtc2V0dGluZ3MvaW5ob3VzZS1zaG9w",
         "uri": "admin/business-settings/inhouse-shop",
         "uri_count": 3,
@@ -1578,8 +1576,8 @@
         "type": "page"
     },
     {
-        "page_title": "Others",
-        "page_title_value": "Others",
+        "page_title": "Shop_Settings",
+        "page_title_value": "Shop_Settings",
         "key": "YWRtaW4vYnVzaW5lc3Mtc2V0dGluZ3MvaW5ob3VzZS1zaG9wL3NldHVw",
         "uri": "admin/business-settings/inhouse-shop/setup",
         "uri_count": 4,
@@ -1754,8 +1752,8 @@
         "type": "page"
     },
     {
-        "page_title": "Robotstxt",
-        "page_title_value": "Robotstxt",
+        "page_title": "Robots.txt",
+        "page_title_value": "Robots.txt",
         "key": "YWRtaW4vc2VvLXNldHRpbmdzL3JvYm90LXR4dA==",
         "uri": "admin/seo-settings/robot-txt",
         "uri_count": 3,
@@ -1864,24 +1862,13 @@
         "type": "page"
     },
     {
-        "page_title": "Add",
-        "page_title_value": "Add",
+        "page_title": "Add_New_Page",
+        "page_title_value": "Add_New_Page",
         "key": "YWRtaW4vcGFnZXMtYW5kLW1lZGlhL2FkZA==",
         "uri": "admin/pages-and-media/add",
         "uri_count": 3,
         "method": "GET",
         "view": "admin-views/pages-and-media/add",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "Update",
-        "page_title_value": "Update",
-        "key": "YWRtaW4vcGFnZXMtYW5kLW1lZGlhL3VwZGF0ZQ==",
-        "uri": "admin/pages-and-media/update",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "admin-views/pages-and-media/update",
         "priority": 2,
         "type": "page"
     },
@@ -1908,8 +1895,8 @@
         "type": "page"
     },
     {
-        "page_title": "header",
-        "page_title_value": "header",
+        "page_title": "vendor_Registration",
+        "page_title_value": "vendor_Registration",
         "key": "YWRtaW4vcGFnZXMtYW5kLW1lZGlhL3ZlbmRvci1yZWdpc3RyYXRpb24tc2V0dGluZ3MvaW5kZXg=",
         "uri": "admin/pages-and-media/vendor-registration-settings/index",
         "uri_count": 4,
@@ -1919,8 +1906,8 @@
         "type": "page"
     },
     {
-        "page_title": "with_us",
-        "page_title_value": "with_us",
+        "page_title": "Why_Sell_With_Us",
+        "page_title_value": "Why_Sell_With_Us",
         "key": "YWRtaW4vcGFnZXMtYW5kLW1lZGlhL3ZlbmRvci1yZWdpc3RyYXRpb24tc2V0dGluZ3Mvd2l0aC11cw==",
         "uri": "admin/pages-and-media/vendor-registration-settings/with-us",
         "uri_count": 4,
@@ -1952,8 +1939,8 @@
         "type": "page"
     },
     {
-        "page_title": "FAQs",
-        "page_title_value": "FAQs",
+        "page_title": "questions_a_new_vendor_asks",
+        "page_title_value": "questions_a_new_vendor_asks",
         "key": "YWRtaW4vcGFnZXMtYW5kLW1lZGlhL3ZlbmRvci1yZWdpc3RyYXRpb24tc2V0dGluZ3MvZmFx",
         "uri": "admin/pages-and-media/vendor-registration-settings/faq",
         "uri_count": 4,
@@ -2216,8 +2203,8 @@
         "type": "page"
     },
     {
-        "page_title": "Products__Channels",
-        "page_title_value": "Products__Channels",
+        "page_title": "Products_&_Channels",
+        "page_title_value": "Products_&_Channels",
         "key": "YWRtaW4vc2FsZXMtY2hhbm5lbHMvcHJvZHVjdHM=",
         "uri": "admin/sales-channels/products",
         "uri_count": 3,
@@ -2387,46 +2374,46 @@
         "uri": "admin/accounting/odoo",
         "uri_count": 3,
         "method": "GET",
-        "view": "admin-views/accounting/odoo/not-migrated",
+        "view": "admin-views/accounting/odoo/connection",
         "priority": 2,
         "type": "page"
     },
     {
-        "page_title": "Odoo_Accounting",
-        "page_title_value": "Odoo_Accounting",
+        "page_title": "Odoo_Account_Mapping",
+        "page_title_value": "Odoo_Account_Mapping",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL21hcHBpbmc=",
         "uri": "admin/accounting/odoo/mapping",
         "uri_count": 4,
         "method": "GET",
-        "view": "admin-views/accounting/odoo/not-migrated",
+        "view": "admin-views/accounting/odoo/mapping",
         "priority": 2,
         "type": "page"
     },
     {
-        "page_title": "Odoo_Accounting",
-        "page_title_value": "Odoo_Accounting",
+        "page_title": "Odoo_Posting_Outbox",
+        "page_title_value": "Odoo_Posting_Outbox",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL291dGJveA==",
         "uri": "admin/accounting/odoo/outbox",
         "uri_count": 4,
         "method": "GET",
-        "view": "admin-views/accounting/odoo/not-migrated",
+        "view": "admin-views/accounting/odoo/outbox",
         "priority": 2,
         "type": "page"
     },
     {
-        "page_title": "Odoo_Accounting",
-        "page_title_value": "Odoo_Accounting",
+        "page_title": "Odoo_Three_Way_Reconciliation",
+        "page_title_value": "Odoo_Three_Way_Reconciliation",
         "key": "YWRtaW4vYWNjb3VudGluZy9vZG9vL3JlY29uY2lsaWF0aW9u",
         "uri": "admin/accounting/odoo/reconciliation",
         "uri_count": 4,
         "method": "GET",
-        "view": "admin-views/accounting/odoo/not-migrated",
+        "view": "admin-views/accounting/odoo/reconciliation",
         "priority": 2,
         "type": "page"
     },
     {
-        "page_title": "Ai Setting List",
-        "page_title_value": "Ai Setting List",
+        "page_title": "AI_Configuration",
+        "page_title_value": "AI_Configuration",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZw==",
         "uri": "admin/third-party/ai-setting",
         "uri_count": 3,
@@ -2436,8 +2423,8 @@
         "type": "page"
     },
     {
-        "page_title": "Ai Setting Vendors Usage Limits",
-        "page_title_value": "Ai Setting Vendors Usage Limits",
+        "page_title": "Setup_AI_Usage_Limit_For_Vendors",
+        "page_title_value": "Setup_AI_Usage_Limit_For_Vendors",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZy92ZW5kb3JzLXVzYWdlLWxpbWl0cw==",
         "uri": "admin/third-party/ai-setting/vendors-usage-limits",
         "uri_count": 4,
@@ -2447,8 +2434,8 @@
         "type": "page"
     },
     {
-        "page_title": "Ai Setting Customers Usage Limits",
-        "page_title_value": "Ai Setting Customers Usage Limits",
+        "page_title": "Setup_AI_Usage_Limit_For_Customers",
+        "page_title_value": "Setup_AI_Usage_Limit_For_Customers",
         "key": "YWRtaW4vdGhpcmQtcGFydHkvYWktc2V0dGluZy9jdXN0b21lcnMtdXNhZ2UtbGltaXRz",
         "uri": "admin/third-party/ai-setting/customers-usage-limits",
         "uri_count": 4,
@@ -2480,8 +2467,8 @@
         "type": "page"
     },
     {
-        "page_title": "Vat Tax List",
-        "page_title_value": "Vat Tax List",
+        "page_title": "All_VAT_TAX_List",
+        "page_title_value": "All_VAT_TAX_List",
         "key": "YWRtaW4vdmF0LXRheC9saXN0",
         "uri": "admin/vat-tax/list",
         "uri_count": 3,
@@ -2491,8 +2478,8 @@
         "type": "page"
     },
     {
-        "page_title": "Vat Tax SystemVatTax",
-        "page_title_value": "Vat Tax SystemVatTax",
+        "page_title": "Setup_Vat/Tax_Calculation",
+        "page_title_value": "Setup_Vat/Tax_Calculation",
         "key": "YWRtaW4vdmF0LXRheC9zeXN0ZW0tdmF0LXRheA==",
         "uri": "admin/vat-tax/system-vat-tax",
         "uri_count": 3,
@@ -2502,24 +2489,13 @@
         "type": "page"
     },
     {
-        "page_title": "Report Vendor Wise Taxes",
-        "page_title_value": "Report Vendor Wise Taxes",
+        "page_title": "Vendor_Vat_Report",
+        "page_title_value": "Vendor_Vat_Report",
         "key": "YWRtaW4vcmVwb3J0L3ZlbmRvci13aXNlLXRheGVz",
         "uri": "admin/report/vendor-wise-taxes",
         "uri_count": 3,
         "method": "GET",
         "view": "taxmodule::6valley/report/vendor-tax-report",
-        "priority": 2,
-        "type": "page"
-    },
-    {
-        "page_title": "Report VendorTax",
-        "page_title_value": "Report VendorTax",
-        "key": "YWRtaW4vcmVwb3J0L3ZlbmRvci10YXgtcmVwb3J0",
-        "uri": "admin/report/vendor-tax-report",
-        "uri_count": 3,
-        "method": "GET",
-        "view": "taxmodule::6valley/report/vendor-tax-report-details",
         "priority": 2,
         "type": "page"
     },

@@ -192,8 +192,8 @@ class AMarketsOwnTemplateScreenTest extends TestCase
         $platform = $this->openTheScreen()->assertOk()->getContent();
         $market = $this->openTheScreen(market: 'KW')->assertOk()->getContent();
 
-        self::assertStringContainsString(e(translate('enable_this_option_to_send_email_notifications.')), $platform);
-        self::assertStringNotContainsString(e(translate('enable_this_option_to_send_email_notifications.')), $market);
+        self::assertStringContainsString(e(translate('this_letter_is_sent')), $platform);
+        self::assertStringNotContainsString(e(translate('this_letter_is_sent')), $market);
         self::assertStringContainsString(e(translate('send_this_market_its_own_template')), $market);
     }
 

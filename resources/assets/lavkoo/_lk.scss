@@ -172,7 +172,6 @@ body.lk .lk-stage { position: relative; isolation: isolate; display: grid; align
   &.is-first { width: 100vw; margin: calc(var(--lk-top, 0px) * -1) calc(50% - 50vw) 0; padding: calc(var(--lk-top, 0px) + clamp(24px, 4vw, 56px)) max(24px, calc(50vw - var(--lk-container) / 2)) clamp(36px, 5vw, 72px); border-radius: 0 0 var(--lk-r-glass) var(--lk-r-glass); } }
 @media (min-width: 768px) { body.lk .lk-stage:has(> .lk-stage__scene) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
 body.lk .lk-scene { display: inline-block; max-width: 100%; background-repeat: no-repeat; vertical-align: top; } body.lk img.lk-scene { height: auto; } html[dir="rtl"] body.lk .lk-scene { background-position-x: 0; }
-@mixin arch { border-radius: 999px 999px calc(var(--lk-r-card) * .8) calc(var(--lk-r-card) * .8); }
 body.lk .lk-arch { position: relative; display: block; @include arch; background: var(--lk-pane); overflow: hidden; aspect-ratio: var(--lk-arch, 4 / 5); box-shadow: inset 0 0 0 1px var(--lk-side-edge); img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform calc(var(--lk-time) * 1.6) var(--lk-ease); } }
 @media (hover: hover) { body.lk a:hover > .lk-arch img, body.lk a.lk-arch:hover img { transform: scale(1.05); } }
 // Ivory in both lights: on it lie marks that were drawn for paper.

@@ -144,7 +144,7 @@ foreach (['held', 'failed'] as $at => $status) {
 $put('fulfillment_routing_rules', ['name' => 'Riyadh first', 'priority' => 1, 'is_active' => 1, 'action' => 'hold']);
 $put('seller_api_keys', ['seller_id' => $seller, 'name' => 'World key', 'prefix' => 'wrldkey', 'token_hash' => hash('sha256', uniqid()), 'scopes' => '[]']);
 $put('seller_webhooks', ['seller_id' => $seller, 'name' => 'World hook', 'url' => 'https://hooks.world.test/one', 'events' => '["order.created"]', 'secret' => encrypt('world'), 'status' => 'active']);
-$put('seller_automation_rules', ['seller_id' => $seller, 'name' => 'Low stock', 'trigger' => 'low_stock', 'action' => 'notify', 'trigger_settings' => '{"threshold":5}', 'action_settings' => '[]', 'scope' => '[]', 'status' => 'active']);
+$put('seller_automation_rules', ['seller_id' => $seller, 'name' => 'Low stock', 'trigger' => 'low_stock', 'action' => 'hide_listing', 'trigger_settings' => '{"threshold":5}', 'action_settings' => '[]', 'scope' => '[]', 'status' => 'active']);
 $put('wishlists', ['product_id' => $product->id, 'customer_id' => $customer], ['product_id' => $ownProduct->id, 'customer_id' => $customer]);
 $put('shop_followers', ['shop_id' => $shop, 'user_id' => $customer]);
 
@@ -248,7 +248,7 @@ $put('payment_routing_rules', ['name' => 'World rule', 'gateway_code' => 'cash_o
 $put('shipping_zones', ['name' => 'Riyadh', 'countries' => '["SA"]', 'regions' => '[]', 'base_cost' => 10, 'per_kg_cost' => 1, 'priority' => 1, 'status' => 'active', 'created_by' => $admin]);
 $put('return_shipments', ['reference' => 'RET-W-2', 'order_id' => $order->id, 'order_details_id' => $line?->id, 'product_id' => $line?->product_id, 'seller_id' => $seller, 'qty' => 1, 'reason' => 'Broken', 'status' => 'authorized']);
 $put('brand_claims', ['brand_id' => $ownProduct->brand_id ?: 2, 'seller_id' => $seller, 'status' => 'approved', 'submitted_at' => now(), 'claim_type' => 'owner', 'statement' => 'It is ours.']);
-$put('seller_automation_rules', ['seller_id' => $seller, 'name' => 'Stopped by the platform', 'trigger' => 'low_stock', 'action' => 'notify', 'trigger_settings' => '{"threshold":5}', 'action_settings' => '[]', 'scope' => '[]', 'status' => 'suspended', 'suspended_by' => 'marketplace']);
+$put('seller_automation_rules', ['seller_id' => $seller, 'name' => 'Stopped by the platform', 'trigger' => 'low_stock', 'action' => 'hide_listing', 'trigger_settings' => '{"threshold":5}', 'action_settings' => '[]', 'scope' => '[]', 'status' => 'suspended', 'suspended_by' => 'marketplace']);
 foreach (['approved', 'draft'] as $status) {
     $put('vendor_settlements', ['reference' => "SET-W-{$status}", 'seller_id' => $seller, 'seller_is' => 'seller', 'period_start' => now()->subMonth(), 'period_end' => now(), 'total_credits' => 100, 'total_debits' => 10, 'net_amount' => 90, 'closing_balance' => 90, 'entry_count' => 1, 'currency' => 'SAR', 'status' => $status]);
 }

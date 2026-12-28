@@ -1,179 +1,47 @@
-<div class="card mt-2 category-wise-product">
-    <div class="card-body">
-        <div class="mb-3 mb-sm-20">
-            <h3>{{ translate('Category_Wise_Product_List') }}</h3>
-            <p class="mb-0 fs-12">
-                {{ translate('category_or_subcategory_wise_product_list_is_for_displaying_the_products_which_are_mostly_ordered').', '.translate('_have_positive_reviews_&_ratings_and_in_alphabetical_order') }}
-            </p>
+<details class="k-firsts category-wise-product" name="what-comes-first" data-k-part="{{ translate('Category_Wise_Product_List') }}" data-k-row="category_wise_product_list_priority" data-k-by="most_order">
+    <summary>
+        <span class="k-wherein k-wherein--list" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <b>{{ translate('Category_Wise_Product_List') }}</b>
+        <span class="k-firsts__rule">
+            <span data-k-when="category_wise_product_list_priority[custom_sorting_status]=0">{{ translate('most_ordered_first') }}</span>
+            <span data-k-when="category_wise_product_list_priority[custom_sorting_status]=1" data-k-mirror="category_wise_product_list_priority[sort_by]"></span>
+        </span>
+        <x-k.icon name="chevron-down" :size="18" />
+    </summary>
+    <div class="k-firsts__inside">
+        <p class="k-firsts__what">{{ translate('category_or_subcategory_wise_product_list_is_for_displaying_the_products_which_are_mostly_ordered').', '.translate('_have_positive_reviews_&_ratings_and_in_alphabetical_order') }}</p>
+        <div class="k-segments k-segments--fields" data-k-segments role="radiogroup" aria-label="{{ translate('Category_Wise_Product_List') }}">
+            <label for="category-wise-product-default-sorting"><input id="category-wise-product-default-sorting" class="visually-hidden switcher-input-js" type="radio" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[custom_sorting_status]" value="0" data-parent-class="category-wise-product" data-from="default-sorting" {{ $categoryWiseProductListPriority?->custom_sorting_status == 1 ? '' : 'checked' }}>{{ translate('as_the_shop_does_it') }}</label>
+            <label for="category-wise-product-custom-sorting"><input id="category-wise-product-custom-sorting" class="visually-hidden switcher-input-js" type="radio" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[custom_sorting_status]" value="1" data-parent-class="category-wise-product" data-from="custom-sorting" {{ isset($categoryWiseProductListPriority?->custom_sorting_status) && $categoryWiseProductListPriority?->custom_sorting_status == 1 ? 'checked' : ''}}>{{ translate('as_i_choose') }}</label>
         </div>
-        <div class="p-12 p-sm-20 bg-section rounded">
-            <div class="d-flex flex-column gap-20">
-                <div class="bg-white p-3 rounded">
-                    <div class="row g-4">
-                        <div class="col-xl-6 col-md-6">
-                            <div class="form-check d-flex gap-2 gap-sm-3">
-                                <input class="form-check-input radio--input radio--input_lg switcher-input-js"
-                                       type="radio" name="category_wise_product_list_priority[custom_sorting_status]" value="0"
-                                       data-parent-class="category-wise-product" data-from="default-sorting"
-                                    {{ $categoryWiseProductListPriority?->custom_sorting_status == 1 ? '' : 'checked' }}>
-                                <div class="flex-grow-1">
-                                    <label for="" class="form-label text-dark fw-semibold mb-1">
-                                        {{ translate('use_Default_Sorting_List') }}
-                                    </label>
-                                    <p class="fs-12 mb-3">
-                                        {{ translate('currently_sorting_this_section_based_on_orders') }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xl-6 col-md-6">
-                            <div class="form-check d-flex gap-2 gap-sm-3">
-                                <input class="form-check-input radio--input radio--input_lg switcher-input-js"
-                                       type="radio" name="category_wise_product_list_priority[custom_sorting_status]" value="1"
-                                       data-parent-class="category-wise-product" data-from="custom-sorting"
-                                    {{ isset($categoryWiseProductListPriority?->custom_sorting_status) && $categoryWiseProductListPriority?->custom_sorting_status == 1 ? 'checked' : ''}}>
-                                <div class="flex-grow-1">
-                                    <label for="" class="form-label text-dark fw-semibold mb-1">
-                                        {{ translate('use_Custom_Sorting_List') }}
-                                    </label>
-                                    <p class="fs-12 mb-3">
-                                        {{ translate('you_can_sorting_this_section_by_others_way') }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="k-firsts__shelf" data-k-shelf-place></div>
+        <div class="k-firsts__own custom-sorting-radio-list" data-k-when="category_wise_product_list_priority[custom_sorting_status]=1"><div class="k-firsts__choices">
+            <fieldset class="k-firsts__ask">
+                <legend>{{ translate('who_stands_first') }}</legend>
+                <div class="k-chips">
+                    <label class="k-chipchoice" for="category-wise-product-sort-by-most-order"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('most_ordered_first') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[sort_by]" value="most_order" id="category-wise-product-sort-by-most-order" {{ isset($categoryWiseProductListPriority?->sort_by) ? ($categoryWiseProductListPriority?->sort_by == 'most_order' ? 'checked' : '') : 'checked'}}><span>{{ translate('most_ordered_first') }}</span></label>
+                    <label class="k-chipchoice" for="category-wise-product-sort-by-reviews-count"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('most_reviewed_first') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[sort_by]" value="reviews_count" id="category-wise-product-sort-by-reviews-count" {{ isset($categoryWiseProductListPriority?->sort_by) && $categoryWiseProductListPriority?->sort_by == 'reviews_count' ? 'checked' : ''}}><span>{{ translate('most_reviewed_first') }}</span></label>
+                    <label class="k-chipchoice" for="category-wise-product-sort-by-ratings"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('best_rated_first') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[sort_by]" value="rating" id="category-wise-product-sort-by-ratings" {{ isset($categoryWiseProductListPriority?->sort_by) && $categoryWiseProductListPriority?->sort_by == 'rating' ? 'checked' : ''}}><span>{{ translate('best_rated_first') }}</span></label>
+                    <label class="k-chipchoice" for="category-wise-product-alphabetic-order"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('from_a_to_z') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[sort_by]" value="a_to_z" id="category-wise-product-alphabetic-order" {{ isset($categoryWiseProductListPriority?->sort_by) && $categoryWiseProductListPriority?->sort_by == 'a_to_z' ? 'checked' : ''}}><span>{{ translate('from_a_to_z') }}</span></label>
+                    <label class="k-chipchoice" for="category-wise-product-alphabetic-order-reverse"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('from_z_to_a') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[sort_by]" value="z_to_a" id="category-wise-product-alphabetic-order-reverse" {{ isset($categoryWiseProductListPriority?->sort_by) && $categoryWiseProductListPriority?->sort_by == 'z_to_a' ? 'checked' : ''}}><span>{{ translate('from_z_to_a') }}</span></label>
                 </div>
-                <div
-                    class="custom-sorting-radio-list {{ isset($categoryWiseProductListPriority?->custom_sorting_status) && $categoryWiseProductListPriority?->custom_sorting_status == 1 ? '' : 'd--none'}}">
-                    <div class="d-flex flex-column gap-20">
-                        <div class="d-flex flex-column gap-3 gap-sm-4 border rounded-10 bg-white p-12 p-sm-20">
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[sort_by]" value="most_order"
-                                       id="category-wise-product-sort-by-most-order"
-                                    {{ isset($categoryWiseProductListPriority?->sort_by) ? ($categoryWiseProductListPriority?->sort_by == 'most_order' ? 'checked' : '') : 'checked'}}>
-                                <label class="form-check-label" for="category-wise-product-sort-by-most-order">
-                                    {{ translate('sort_By_Most_Order') }}
-                                </label>
-                            </div>
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[sort_by]" value="reviews_count"
-                                       id="category-wise-product-sort-by-reviews-count"
-                                    {{ isset($categoryWiseProductListPriority?->sort_by) && $categoryWiseProductListPriority?->sort_by == 'reviews_count' ? 'checked' : ''}}>
-                                <label class="form-check-label" for="category-wise-product-sort-by-reviews-count">
-                                    {{ translate('sort_By_Reviews_Count') }}
-                                </label>
-                            </div>
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[sort_by]" value="rating"
-                                       id="category-wise-product-sort-by-ratings"
-                                    {{ isset($categoryWiseProductListPriority?->sort_by) && $categoryWiseProductListPriority?->sort_by == 'rating' ? 'checked' : ''}}>
-                                <label class="form-check-label" for="category-wise-product-sort-by-ratings">
-                                    {{ translate('sort_By_Average_Ratings') }}
-                                </label>
-                            </div>
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[sort_by]" value="a_to_z"
-                                       id="category-wise-product-alphabetic-order"
-                                    {{ isset($categoryWiseProductListPriority?->sort_by) && $categoryWiseProductListPriority?->sort_by == 'a_to_z' ? 'checked' : ''}}>
-                                <label class="form-check-label" for="category-wise-product-alphabetic-order">
-                                    {{ translate('sort_By_Alphabetical') }} ({{'A '.translate('to').' Z' }})
-                                </label>
-                            </div>
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[sort_by]" value="z_to_a"
-                                       id="category-wise-product-alphabetic-order-reverse"
-                                    {{ isset($categoryWiseProductListPriority?->sort_by) && $categoryWiseProductListPriority?->sort_by == 'z_to_a' ? 'checked' : ''}}>
-                                <label class="form-check-label" for="category-wise-product-alphabetic-order-reverse">
-                                    {{ translate('sort_By_Alphabetical') }} ({{'Z '.translate('to').' A' }})
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="d-flex flex-column gap-3 gap-sm-4 border rounded-10 bg-white p-12 p-sm-20">
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[out_of_stock_product]" value="desc"
-                                       data-parent-class="category-wise-product"
-                                       id="category-wise-product-stock-out-remove"
-                                    {{ isset($categoryWiseProductListPriority?->out_of_stock_product) && $categoryWiseProductListPriority?->out_of_stock_product == 'desc' ? 'checked' : ''}}>
-                                <label class="form-check-label" for="category-wise-product-stock-out-remove">
-                                    {{ translate('show_Stock_Out_Products_In_The_Last') }}
-                                </label>
-                            </div>
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[out_of_stock_product]" value="hide"
-                                       data-parent-class="category-wise-product"
-                                       id="category-wise-product-stock-out-last"
-                                    {{ isset($categoryWiseProductListPriority?->out_of_stock_product) && $categoryWiseProductListPriority?->out_of_stock_product == 'hide' ? 'checked' : ''}}>
-                                <label class="form-check-label" for="category-wise-product-stock-out-last">
-                                    {{ translate('remove_Stock_Out_Products_From_The_List') }}
-                                </label>
-                            </div>
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[out_of_stock_product]" value="default"
-                                       data-parent-class="category-wise-product"
-                                       id="category-wise-product-stock-out-default"
-                                    {{ isset($categoryWiseProductListPriority?->out_of_stock_product) ? ($categoryWiseProductListPriority?->out_of_stock_product == 'default' ? 'checked' : '') :'checked'}}>
-                                <label class="form-check-label" for="category-wise-product-stock-out-default">
-                                    {{ translate('none') }}
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="d-flex flex-column gap-3 gap-sm-4 border rounded-10 bg-white p-12 p-sm-20">
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[temporary_close_sorting]" value="desc"
-                                       data-parent-class="category-wise-product"
-                                       id="category-wise-product-temporary-close-last"
-                                    {{ isset($categoryWiseProductListPriority?->temporary_close_sorting) && $categoryWiseProductListPriority?->temporary_close_sorting == 'desc' ? 'checked' : ''}}>
-                                <label class="form-check-label" for="category-wise-product-temporary-close-last">
-                                    {{ translate('show_Product_In_The_Last_If_Store_Is_Temporarily_Off') }}
-                                </label>
-                            </div>
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[temporary_close_sorting]" value="hide"
-                                       data-parent-class="category-wise-product"
-                                       id="category-wise-product-temporary-close-remove"
-                                    {{ isset($categoryWiseProductListPriority?->temporary_close_sorting) ? ($categoryWiseProductListPriority?->temporary_close_sorting == 'hide' ? 'checked' : '') :'checked'}}>
-                                <label class="form-check-label" for="category-wise-product-temporary-close-remove">
-                                    {{ translate('remove_Product_From_The_List_If_Store_Is_Temporarily_Off') }}
-                                </label>
-                            </div>
-
-                            <div class="form-check d-flex gap-1">
-                                <input type="radio" class="form-check-input radio--input show"
-                                       name="category_wise_product_list_priority[temporary_close_sorting]" value="default"
-                                       data-parent-class="category-wise-product"
-                                       id="category-wise-product-temporary-close-default"
-                                    {{ isset($categoryWiseProductListPriority?->temporary_close_sorting) ?($categoryWiseProductListPriority?->temporary_close_sorting == 'default' ? 'checked' : '' ) : 'checked'}}>
-                                <label class="form-check-label" for="category-wise-product-temporary-close-default">
-                                    {{ translate('none') }}
-                                </label>
-                            </div>
-                        </div>
-                    </div>
+            </fieldset>
+            <fieldset class="k-firsts__ask">
+                <legend>{{ translate('products_that_are_sold_out') }}</legend>
+                <div class="k-chips">
+                    <label class="k-chipchoice" for="category-wise-product-stock-out-remove"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('at_the_end_of_the_list') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[out_of_stock_product]" value="desc" data-parent-class="category-wise-product" id="category-wise-product-stock-out-remove" {{ isset($categoryWiseProductListPriority?->out_of_stock_product) && $categoryWiseProductListPriority?->out_of_stock_product == 'desc' ? 'checked' : ''}}><span>{{ translate('at_the_end_of_the_list') }}</span></label>
+                    <label class="k-chipchoice" for="category-wise-product-stock-out-last"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('left_out_of_the_list') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[out_of_stock_product]" value="hide" data-parent-class="category-wise-product" id="category-wise-product-stock-out-last" {{ isset($categoryWiseProductListPriority?->out_of_stock_product) && $categoryWiseProductListPriority?->out_of_stock_product == 'hide' ? 'checked' : ''}}><span>{{ translate('left_out_of_the_list') }}</span></label>
+                    <label class="k-chipchoice" for="category-wise-product-stock-out-default"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('in_their_place') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[out_of_stock_product]" value="default" data-parent-class="category-wise-product" id="category-wise-product-stock-out-default" {{ isset($categoryWiseProductListPriority?->out_of_stock_product) ? ($categoryWiseProductListPriority?->out_of_stock_product == 'default' ? 'checked' : '') :'checked'}}><span>{{ translate('in_their_place') }}</span></label>
                 </div>
-            </div>
-        </div>
+            </fieldset>
+            <fieldset class="k-firsts__ask">
+                <legend>{{ translate('products_of_a_shop_that_is_closed_for_a_while') }}</legend>
+                <div class="k-chips">
+                    <label class="k-chipchoice" for="category-wise-product-temporary-close-last"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('at_the_end_of_the_list') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[temporary_close_sorting]" value="desc" data-parent-class="category-wise-product" id="category-wise-product-temporary-close-last" {{ isset($categoryWiseProductListPriority?->temporary_close_sorting) && $categoryWiseProductListPriority?->temporary_close_sorting == 'desc' ? 'checked' : ''}}><span>{{ translate('at_the_end_of_the_list') }}</span></label>
+                    <label class="k-chipchoice" for="category-wise-product-temporary-close-remove"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('left_out_of_the_list') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[temporary_close_sorting]" value="hide" data-parent-class="category-wise-product" id="category-wise-product-temporary-close-remove" {{ isset($categoryWiseProductListPriority?->temporary_close_sorting) ? ($categoryWiseProductListPriority?->temporary_close_sorting == 'hide' ? 'checked' : '') :'checked'}}><span>{{ translate('left_out_of_the_list') }}</span></label>
+                    <label class="k-chipchoice" for="category-wise-product-temporary-close-default"><input class="visually-hidden show" type="radio" data-k-says="{{ translate('in_their_place') }}" data-k-name="{{ translate('Category_Wise_Product_List') }}" name="category_wise_product_list_priority[temporary_close_sorting]" value="default" data-parent-class="category-wise-product" id="category-wise-product-temporary-close-default" {{ isset($categoryWiseProductListPriority?->temporary_close_sorting) ?($categoryWiseProductListPriority?->temporary_close_sorting == 'default' ? 'checked' : '' ) : 'checked'}}><span>{{ translate('in_their_place') }}</span></label>
+                </div>
+            </fieldset>
+        </div></div>
     </div>
-</div>
+</details>
