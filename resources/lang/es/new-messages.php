@@ -19396,4 +19396,7 @@ return [
 	'once_you_choose_how_it_is_sent' => 'Cuando elija cómo se envía',
 	'name_of_who_receives_it' => 'Nombre del destinatario',
 	'every_shop_sends_its_own_order_so_each_has_its_number' => 'Cada tienda prepara y envía su propio pedido, por eso cada pedido tiene su número.',
+	'the_way_you_chose_cannot_be_used_right_now' => 'Ahora no se puede pagar de esta forma',
+	'nothing_was_taken_from_you' => 'No se te ha cobrado nada.',
+	'back_to_the_shop_to_pay_another_way' => 'Volver y pagar de otra forma',
 ];

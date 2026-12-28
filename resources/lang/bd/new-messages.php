@@ -12228,4 +12228,7 @@ return [
 	'once_you_choose_how_it_is_sent' => 'পাঠানোর উপায় বেছে নেওয়ার পর',
 	'name_of_who_receives_it' => 'প্রাপকের নাম',
 	'every_shop_sends_its_own_order_so_each_has_its_number' => 'প্রতিটি দোকান নিজের অর্ডার নিজে প্রস্তুত করে পাঠায়, তাই প্রতিটি অর্ডারের আলাদা নম্বর আছে।',
+	'the_way_you_chose_cannot_be_used_right_now' => 'এই পদ্ধতিতে এখন পেমেন্ট করা যাচ্ছে না',
+	'nothing_was_taken_from_you' => 'আপনার কাছ থেকে কোনো টাকা নেওয়া হয়নি।',
+	'back_to_the_shop_to_pay_another_way' => 'ফিরে গিয়ে অন্যভাবে পেমেন্ট করুন',
 ];

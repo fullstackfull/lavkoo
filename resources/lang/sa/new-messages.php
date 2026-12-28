@@ -20438,4 +20438,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'once_you_choose_how_it_is_sent' => 'بعد اختيار طريقة الشحن',
 	'name_of_who_receives_it' => 'اسم المستلم',
 	'every_shop_sends_its_own_order_so_each_has_its_number' => 'كل متجر يجهّز طلبه ويرسله وحده، ولكل طلب رقمه.',
+	'the_way_you_chose_cannot_be_used_right_now' => 'لا يمكن الدفع بهذه الطريقة الآن',
+	'nothing_was_taken_from_you' => 'لم يُخصم منك شيء.',
+	'back_to_the_shop_to_pay_another_way' => 'العودة لاختيار طريقة أخرى',
 ];

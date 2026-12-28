@@ -22963,4 +22963,7 @@ return [
 	'once_you_choose_how_it_is_sent' => 'Once you choose how it is sent',
 	'name_of_who_receives_it' => 'Name of the recipient',
 	'every_shop_sends_its_own_order_so_each_has_its_number' => 'Every shop gets its own order ready and sends it by itself, so each order has its number.',
+	'the_way_you_chose_cannot_be_used_right_now' => 'This way of paying cannot be used right now',
+	'nothing_was_taken_from_you' => 'Nothing was taken from you.',
+	'back_to_the_shop_to_pay_another_way' => 'Go back and pay another way',
 ];

@@ -12079,4 +12079,7 @@ return [
 	'once_you_choose_how_it_is_sent' => 'भेजने का तरीका चुनने के बाद',
 	'name_of_who_receives_it' => 'प्राप्तकर्ता का नाम',
 	'every_shop_sends_its_own_order_so_each_has_its_number' => 'हर दुकान अपना ऑर्डर ख़ुद तैयार करके भेजती है, इसलिए हर ऑर्डर का अपना नंबर है।',
+	'the_way_you_chose_cannot_be_used_right_now' => 'इस तरीके से अभी भुगतान नहीं हो सकता',
+	'nothing_was_taken_from_you' => 'आपसे कोई पैसा नहीं लिया गया।',
+	'back_to_the_shop_to_pay_another_way' => 'वापस जाकर दूसरे तरीके से भुगतान करें',
 ];
