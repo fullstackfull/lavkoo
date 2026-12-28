@@ -708,6 +708,10 @@ function submitStatusUpdateForm(formId) {
                     }, 2500);
                     break;
                 default:
+                    if (form.hasClass("reviews_status_form")) {
+                        // The address says what the switch will do, so once it did, it says the other.
+                        form.attr("action", (_, address) => address.replace(/[01]$/, (now) => String(1 - now)));
+                    }
                     if (data?.message?.toString() !== '') {
                         toastMagic.success(data.message);
                     } else {

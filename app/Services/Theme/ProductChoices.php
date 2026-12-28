@@ -2,6 +2,7 @@
 
 namespace App\Services\Theme;
 
+use App\Models\Attribute;
 use App\Models\Product;
 
 /**
@@ -61,6 +62,30 @@ final class ProductChoices
             'variants' => $variants,
             'any' => $variants === [] ? $this->priced(product: $product, price: (float) $product->unit_price, stock: (int) $product->current_stock, quantity: $quantity) : null,
         ];
+    }
+
+    /**
+     * What each kind of choice is called in the language of the reader, by the name the basket knows it by. The product keeps the title it was written with; the
+     * attribute it came from has it in the other languages, as long as it is still called the same.
+     *
+     * @return array<string, string>
+     */
+    public function namesOfKinds(Product $product): array
+    {
+        $titles = array_column(json_decode($product->choice_options ?? '[]') ?: [], 'title', 'name');
+        if ($titles === []) {
+            return [];
+        }
+
+        $numbers = array_map(static fn (string $kind): int => (int) str_replace('choice_', '', $kind), array_keys($titles));
+        $attributes = Attribute::query()->whereIn('id', $numbers)->get()->keyBy(static fn (Attribute $attribute): string => 'choice_' . $attribute->id);
+
+        foreach ($titles as $kind => $title) {
+            $attribute = $attributes->get($kind);
+            $titles[$kind] = $attribute?->name === $title ? ($attribute->translations->firstWhere('key', 'name')?->value ?: $title) : $title;
+        }
+
+        return $titles;
     }
 
     /** @return array<string, array{price: string, before: ?string, is_there: bool}> */

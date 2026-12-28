@@ -4,6 +4,13 @@
     $scDirection = Shell::direction();
     $scLocale = Shell::locale();
     $scDensity = Shell::density();
+    $scSays = [
+        'search' => route('seller.search'),
+        'noMatch' => translate('no_match_for'),
+        'searchHint' => translate('orders_and_shipments_search_by_full_reference_try_an_order_number_a_tracking_code_or_an_sku'),
+        'searchUnavailable' => translate('search_is_unavailable_retry'),
+        'seeAll' => translate('see_all'),
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $scLocale }}" dir="{{ $scDirection }}">
@@ -15,59 +22,57 @@
     <title>@yield('title', translate('seller_center'))</title>
     <link rel="shortcut icon" href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}">
 
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/seller-center/css/tokens.css') }}">
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/seller-center/css/sc.css') }}">
-    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/seller-center.css') }}">
+    {{-- The sheets of the shop's panel, in its order: whoever goes from one to the other stays in the same house. --}}
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/vendor-v2.css') }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/console.css') }}">
+    <link rel="expect" href="#k-page-stands" blocking="render">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
+    <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/areas/centre.css') }}">
     {{-- The light or dark chosen in the vendor panel, known before the first paint. --}}
     <script>(function(){try{document.documentElement.setAttribute('data-k-theme',localStorage.getItem('6v_vendor_v2_theme')==='"dark"'?'dark':'light');}catch(e){}})();</script>
     @stack('css')
 </head>
-{{-- `dir`, `lang` and the density are set once on the app root and read by every rule below. --}}
-<body class="sc" lang="{{ $scLocale }}" dir="{{ $scDirection }}" data-density="{{ $scDensity }}">
+@include('layouts.partials._panel-words')
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/panels.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/motion.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/charts.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/forms.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/side.js') }}"></script>
+{{-- `dir`, `lang` and the density are set once on the root of the page and read by every rule below. --}}
+<body class="k k-console v2-active k-centre" lang="{{ $scLocale }}" dir="{{ $scDirection }}" data-density="{{ $scDensity }}">
 
-@include('layouts.seller.partials._topbar')
-
-<div class="sc-body">
+<a class="v2-skip" href="#sc-main">{{ translate('skip_to_the_page') }}</a>
+<div class="app-v2" id="appV2">
+    @include('layouts.seller.partials._topbar')
     @include('layouts.seller.partials._rail')
     @include('layouts.seller.partials._panel')
 
-    <main class="sc-main" id="sc-main" role="main">
-        @yield('content')
+    <main class="v2-main" id="sc-main" role="main" tabindex="-1">
+        <div class="content">@yield('content')</div>
     </main>
 </div>
+<i id="k-page-stands" hidden></i>
 
 @include('layouts.seller.partials._mobile-nav')
 @include('layouts.seller.partials._palette')
-@include('layouts.seller.partials._notifications')
 
-<div class="sc-toasts" id="sc-toasts" aria-live="polite" aria-atomic="true">
-    @foreach (['success' => 'check-circle', 'error' => 'x-circle', 'warning' => 'warning', 'info' => 'info'] as $type => $glyph)
+{{-- What was done, or was not: one that failed stays until it is read. --}}
+<div class="k-toasts k-night" id="k-toasts" role="status" aria-live="polite" aria-atomic="false">
+    @foreach (['success' => 'success', 'error' => 'danger', 'warning' => 'warning', 'info' => 'info'] as $type => $tone)
         @if (session($type))
-            <div class="sc-toast sc-toast--{{ $type }}">
-                <span class="sc-toast__glyph"><x-sc.icon :name="$glyph" :size="14" /></span>
-                <div class="sc-toast__body">{{ session($type) }}</div>
+            <div class="k-toast k-toast--{{ $tone }}" @if ($type !== 'error') data-k-passes @endif>
+                <div class="k-toast__body"><div class="k-toast__title">{{ session($type) }}</div></div>
+                <button type="button" class="k-btn k-btn--ghost k-btn--icon k-btn--sm" data-k-read aria-label="{{ translate('close') }}"><x-k.icon name="close" :size="14" /></button>
             </div>
         @endif
     @endforeach
 </div>
 
-<script>
-    window.scConfig = {
-        densityUrl: @json(route('seller.preferences.density')),
-        directionUrl: @json(route('seller.preferences.direction')),
-        searchUrl: @json(route('seller.search')),
-        csrf: @json(csrf_token()),
-        rtl: @json(Shell::isRtl()),
-        strings: {
-            noMatch: @json(translate('no_match_for')),
-            searchHint: @json(translate('orders_and_shipments_search_by_full_reference_try_an_order_number_a_tracking_code_or_an_sku')),
-            searchUnavailable: @json(translate('search_is_unavailable_retry')),
-            selectionCleared: @json(translate('selection_cleared_filters_changed')),
-            seeAll: @json(translate('see_all')),
-        },
-    };
-</script>
-<script src="{{ dynamicAsset(path: 'public/assets/seller-center/js/sc.js') }}" defer></script>
+<script type="application/json" id="k-centre-says">{!! json_encode($scSays, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) !!}</script>
+<script src="{{ dynamicAsset(path: 'public/assets/kohl/js/kohl.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/back-end/js/vendor-v2.js') }}"></script>
+<script src="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/js/areas/centre.js') }}"></script>
 @stack('script')
 </body>
 </html>

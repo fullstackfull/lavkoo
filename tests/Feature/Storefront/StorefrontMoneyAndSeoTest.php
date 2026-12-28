@@ -177,13 +177,13 @@ class StorefrontMoneyAndSeoTest extends TestCase
         // guarded region is rendered, so the operator's currency model decides whether it is there at all -- under the single-currency
         // model the header offers no switcher, and that is as true today as it was before the markets existed.
         $this->assertSame($currencyModel === 'multi_currency' ? [
-            self::CURRENCY_SWITCHER_HEADERS[0] => '<span>SAR SAR</span> ' . self::SWITCHER_DROPDOWN_CURRENCIES,
+            self::CURRENCY_SWITCHER_HEADERS[0] => 'SAR SAR Currency ' . self::SWITCHER_DROPDOWN_CURRENCIES,
             self::CURRENCY_SWITCHER_HEADERS[1] => 'SAR SAR ' . self::SWITCHER_DROPDOWN_CURRENCIES,
         ] : [
             self::CURRENCY_SWITCHER_HEADERS[0] => '',
             self::CURRENCY_SWITCHER_HEADERS[1] => '',
         ], array_map(
-            static fn (string $switcher): string => trim(preg_replace('/\s+/', ' ', strip_tags($switcher, '<span>'))),
+            static fn (string $switcher): string => trim(preg_replace('/\s+/', ' ', strip_tags($switcher))),
             $snapshot['rendered_currency_switchers'],
         ));
 
@@ -1232,43 +1232,31 @@ class StorefrontMoneyAndSeoTest extends TestCase
         $switchers = [];
 
         foreach (self::CURRENCY_SWITCHER_HEADERS as $header) {
-            $lines = explode("\n", file_get_contents(base_path($header)));
-            $switchers[$header] = trim(Blade::render(implode("\n", [
-                ...preg_grep('/^@use\(/', $lines),
-                ...$this->guardedCurrencyRegionOf($header, $lines),
-            ])));
+            $imports = preg_grep('/^@use\(/', explode("\n", file_get_contents(base_path($header))));
+            $switchers[$header] = trim(Blade::render(implode("\n", [...$imports, $this->guardedCurrencyRegionsOf($header)])));
         }
 
         return $switchers;
     }
 
     /**
-     * The lines of one header from its currency-model assignment down to the matching `@endif`, inclusive.
-     *
-     * @param list<string> $lines
-     * @return list<string>
+     * What one header prints under its guard on the currency model: the assignment, and every `@if ($currency_model …)` down to its `@endif`. The header of the
+     * shop says the pick on its two buttons and offers the others in the window they open; the header of the auctions does both in one place.
      */
-    private function guardedCurrencyRegionOf(string $header, array $lines): array
+    private function guardedCurrencyRegionsOf(string $header): string
     {
-        $start = null;
-        foreach ($lines as $index => $line) {
-            if (str_contains($line, '@php($currency_model')) {
-                $start = $index;
+        $source = file_get_contents(base_path($header));
 
-                continue;
-            }
+        $this->assertSame(1, preg_match('/^\s*@php\(\$currency_model.*$/m', $source, $assignment), $header . ' asks for the currency model once');
+        $this->assertGreaterThan(0, preg_match_all('/@if\s*\(\$currency_model.*?@endif/s', $source, $regions), $header . ' guards its switcher on the currency model');
 
-            if ($start !== null && trim($line) === '@endif') {
-                $region = array_slice($lines, $start, $index - $start + 1);
-
-                $this->assertCount(1, preg_grep('/@if\(\$currency_model/', $region), $header . ' guards its switcher on the currency model');
-                $this->assertCount(1, preg_grep('/currency_symbol/', $region), $header . ' prints its currency switcher inside that guard');
-
-                return $region;
-            }
+        $guarded = implode("\n", $regions[0]);
+        $this->assertStringContainsString('get-currency-change-function', $guarded, $header . ' offers the other currencies inside that guard');
+        foreach (["session('currency_symbol')", "session('currency_code')", 'get-currency-change-function'] as $pick) {
+            $this->assertSame(substr_count($source, $pick), substr_count($guarded, $pick), "{$header} says {$pick} nowhere but inside that guard");
         }
 
-        $this->fail($header . ' has no guarded currency region');
+        return $assignment[0] . "\n" . $guarded;
     }
 
     /** The partial the product page includes, rendered through the real composer for the Saudi product. */

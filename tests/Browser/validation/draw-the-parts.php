@@ -29,16 +29,15 @@ echo Blade::render(<<<'BLADE'
     <!DOCTYPE html>
     <html lang="en" dir="ltr">
     <head><meta charset="utf-8"><title>parts</title></head>
-    <body class="sc">
-    <x-sc.toolbar :filters="['Order' => [['key' => 'status', 'label' => 'Status', 'type' => 'enum', 'options' => [['label' => 'Pending', 'href' => '#pending']]], ['key' => 'city', 'label' => 'City']]]" />
-    <x-sc.bulk-bar><input type="hidden" data-sc-bulk-ids></x-sc.bulk-bar>
-    <table class="sc-table"><tbody>
-        @foreach ([101, 102, 103] as $order)
-            <tr data-sc-row><td><input type="checkbox" data-sc-row-select value="{{ $order }}"></td><td>{{ $order }}</td></tr>
-        @endforeach
-    </tbody></table>
-    <button type="button" id="open-run" data-sc-drawer-open="run">open</button>
-    <x-sc.drawer title="A run of a rule" id="run">What it did</x-sc.drawer>
+    <body>
+    <x-k.data-view :searchable="false" :selectable="true">
+        <x-slot:bulk><input type="hidden" data-k-chosen><button type="button" data-k-choose-none>none</button></x-slot:bulk>
+        <table class="k-table"><thead><tr><th>+</th><th>Order</th></tr></thead><tbody>
+            @foreach ([101, 102, 103] as $order)
+                <tr data-k-row><td><input type="checkbox" data-k-row-select value="{{ $order }}"></td><td>{{ $order }}</td></tr>
+            @endforeach
+        </tbody></table>
+    </x-k.data-view>
     <button type="button" id="open-edit" data-k-drawer-open="edit">open</button>
     <x-k.drawer id="edit" title="Beside the page">What is edited</x-k.drawer>
     @include('partials.experience.mode-toggle')

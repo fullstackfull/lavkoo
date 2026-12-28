@@ -6941,7 +6941,7 @@ return [
 	"want_to_delete_this_account" => 'هل تريد حذف هذا الحساب؟',
 	"want_to_delete_this_account?" => "هل تريد حذف هذا الحساب؟",
 	"want_to_delete_this_address" => "تريد حذف هذا العنوان",
-	"want_to_delete_this_faq" => "هل تريد حذف هذا السؤال",
+	"want_to_delete_this_faq" => 'هل تريد حذف هذا السؤال',
 	"want_to_delete_this_item" => "تريد حذف هذا العنصر",
 	"want_to_delete_this_language" => "هل تريد حذف هذه اللغة",
 	"want_to_delete_this_method" => "هل تريد حذف هذه الطريقة",

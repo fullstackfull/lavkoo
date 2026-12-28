@@ -42,7 +42,8 @@ final class WhatIsInTheMagazine
             $either->where('title', 'like', "%{$words}%")
                 ->orWhere('writer', 'like', "%{$words}%")
                 ->orWhereHas('translations', fn (Builder $told) => $told->where('key', 'title')->where('value', 'like', "%{$words}%"))
-                ->orWhereHas('category', fn (Builder $category) => $category->where('name', 'like', "%{$words}%"));
+                ->orWhereHas('category', fn (Builder $category) => $category->where(fn (Builder $called) => $called->where('name', 'like', "%{$words}%")
+                    ->orWhereHas('translations', fn (Builder $told) => $told->where('key', 'name')->where('value', 'like', "%{$words}%"))));
         });
     }
 
