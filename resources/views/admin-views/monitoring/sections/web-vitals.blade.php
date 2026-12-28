@@ -1,324 +1,112 @@
 {{--
-    Web performance: what real shoppers experienced, measured in their own browsers.
-
-    Two things are said before any number is drawn, because both change what the numbers mean.
-
-    The first is whether a reading can arrive at all: nothing here is sampled on a timer, so an
-    empty page means nobody visited or the beacon is switched off — never "the shop was fast". The
-    banner says which, and carries the fix when there is one.
-
-    The second is which figure this is. The published way to read a Core Web Vital is a p75, and
-    this store keeps per-minute aggregates rather than one sample per visit, so a p75 cannot be
-    computed from it. The band shares ARE exact and are drawn largest; the average is drawn beside
-    them with its sample count and is called an average. Nothing on this page is labelled a p75.
+    Web vitals: what does a customer live through while a page comes? The page is drawn five times as it comes on a phone: the server answers, the
+    first sign, the picture, the finger, the calm. Under each stands how long it took and how many visits found it good. The share of good visits
+    is counted exactly; the time beside it is a mean and is called one.
 --}}
-
 @php
-    $window = $panel['window'];
-    $collection = $panel['collection'];
-    $figure = $panel['figure'];
-    $metrics = $panel['metrics'];
-    $timeline = $panel['timeline'];
+    use App\Services\Monitoring\InWords;
 
-    $stateTitle = static fn (?string $state) => match ($state) {
-        'failed' => translate('this_could_not_be_read'),
-        'not_configured' => translate('Not_Configured'),
-        'permission_denied' => translate('permission_denied'),
-        'not_supported' => translate('not_supported'),
-        'collector_offline' => translate('collector_offline'),
-        default => translate('no_data'),
-    };
-
-    $count = static fn ($value) => $value === null ? null : number_format((float) $value);
-
-    // Trailing zeros removed so a layout shift of exactly 0.1 is not printed as "0.100" — and
-    // only ever after the decimal point, because trimming a whole number turns 1,800 ms into 1,8.
-    $trim = static function (float $value, int $decimals) {
-        $formatted = number_format($value, $decimals, '.', ',');
-
-        return $decimals > 0 ? rtrim(rtrim($formatted, '0'), '.') : $formatted;
-    };
-
-    // A timing is milliseconds; CLS is a unitless score that was stored multiplied by a thousand
-    // and divided back in the panel. The unit is never guessed from the size of the number.
-    $figureOf = static function ($value, array $metric) use ($trim) {
-        if ($value === null) {
-            return null;
-        }
-
-        return $metric['unit'] === 'score'
-            ? $trim((float) $value, 3)
-            : $trim((float) $value, 0) . ' ms';
-    };
-
-    $share = static fn ($value) => $value === null ? null : rtrim(rtrim(number_format((float) $value, 1, '.', ','), '0'), '.') . '%';
-
-    // The three band colours are the console's own healthy / degraded / critical tones. They are
-    // borrowed from the status-class modifiers because those are the only three the shared bar
-    // defines, and a good LCP has to read the same green as every other healthy verdict here.
-    $bandPart = static fn (string $band) => match ($band) {
-        'good' => 'mon-split__part--2xx',
-        'needs_improvement' => 'mon-split__part--4xx',
-        default => 'mon-split__part--5xx',
-    };
-
-    $bandPill = static fn (string $band) => match ($band) {
-        'good' => 'mon-pill--healthy',
-        'needs_improvement' => 'mon-pill--warning',
-        default => 'mon-pill--critical',
-    };
-
-    $collectionTone = match ($collection['state']) {
-        'ok' => null,
-        'no_data' => 'mon-attention__item--info',
-        'failed' => 'mon-attention__item--warning',
-        default => 'mon-attention__item--critical',
-    };
+    ['window' => $window, 'collection' => $collection, 'metrics' => $metrics, 'timeline' => $timeline] = $panel;
+    $scenes = [
+        'ttfb' => [translate('the_server_answers'), translate('the_page_is_still_white')],
+        'fcp' => [translate('the_first_sign'), translate('something_can_be_seen')],
+        'lcp' => [translate('the_picture_is_there'), translate('now_the_page_looks_finished')],
+        'inp' => [translate('it_answers_the_finger'), translate('from_a_touch_until_something_happens')],
+        'cls' => [translate('it_stands_still'), translate('nothing_jumps_away_under_the_finger')],
+    ];
+    $rows = collect($metrics['rows'] ?? [])->keyBy('key');
+    $ordered = collect($scenes)->keys()->filter(fn (string $key) => $rows->has($key))->map(fn (string $key) => $rows[$key]);
+    $others = $rows->except(array_keys($scenes));
+    $nameOf = fn (array $row): string => $scenes[$row['key']][0] ?? $row['key'];
+    $value = fn ($number, array $row): ?string => $number === null ? null : ($row['unit'] === 'score' ? (string) round((float) $number, 3) : InWords::took(milliseconds: $number));
+    $bandOf = fn (string $band): array => match ($band) { 'good' => [translate('good'), 'well'], 'needs_improvement' => [translate('it_will_do'), 'warn'], default => [translate('too_slow_or_restless'), 'bad'] };
+    $goodOf = fn (array $row): ?float => collect($row['bands'])->firstWhere('band', 'good')['share_pct'] ?? null;
+    $weakest = $ordered->filter(fn (array $row) => $row['state'] === 'ok' && $goodOf($row) !== null)->sortBy($goodOf)->first();
+    $caveats = [
+        'not_a_p75' => translate('the_known_way_to_judge_is_the_visit_that_was_slower_than_three_in_four_and_here_only_sums_are_kept_so_there_is_a_mean_and_an_exact_share'),
+        'server_time_is_not_ttfb' => translate('the_answer_of_the_server_here_holds_the_way_through_the_net_the_room_of_the_requests_does_not'),
+        'storefront_only' => translate('only_pages_of_the_website_are_measured_not_the_apps_and_not_the_panels'),
+        'one_reading_per_load' => translate('a_page_tells_it_once_when_it_is_closed'),
+        'clamped' => translate('impossible_times_are_cut_at_a_ceiling'),
+    ];
 @endphp
 
-{{-- Whether a shopper's browser can report anything at all, and when one last did. A zero below
-     means something completely different depending on this block. --}}
-<div class="mon-attention">
-    @if ($collectionTone !== null)
-        <div class="mon-attention__item {{ $collectionTone }}">
-            <x-k.icon name="{{ $collection['state'] === 'no_data' ? 'info' : 'alert' }}" :size="16" />
-            <span class="mon-attention__body">
-                <strong>
-                    @if ($collection['state'] === 'no_data')
-                        {{ translate('no_browser_has_reported_a_web_vital_yet') }}
-                    @elseif ($collection['state'] === 'failed')
-                        {{ translate('the_stored_web_vitals_could_not_be_read') }}
+@if ($collection['state'] !== 'ok')
+    <x-mon.missing :state="$collection['state']" :title="$collection['state'] === 'no_data' ? translate('no_browser_has_told_anything_yet') : translate('the_browsers_cannot_reach_this_page')" :note="$collection['note'] ?? null" :remedy="$collection['remedy'] ?? null" />
+@endif
+
+@if ($ordered->isNotEmpty())
+    <section class="k-arrival k-pane k-night k-stage" aria-labelledby="k-arrival-title">
+        <header>
+            <h2 id="k-arrival-title">{{ $weakest ? strtr(translate('customers_wait_most_for_this_:what'), [':what' => $nameOf($weakest)]) : translate('nobody_has_told_yet_how_the_pages_come') }}</h2>
+            @if ($collection['readings_in_window'])<p>{{ strtr(translate('told_by_the_browsers_of_the_customers_:count_times'), [':count' => InWords::figure(value: $collection['readings_in_window'])]) }}@if ($collection['last_reading_age_minutes'] !== null) <span>{{ strtr(translate('last_seen_:time'), [':time' => InWords::ago(seconds: $collection['last_reading_age_minutes'] * 60)]) }}</span>@endif</p>@endif
+        </header>
+        <ol>
+            @foreach ($ordered as $row)
+                @php $good = $goodOf($row); @endphp
+                <li data-scene="{{ $row['key'] }}" data-tone="{{ $good === null ? 'none' : ($good >= 75 ? 'well' : ($good >= 50 ? 'warn' : 'bad')) }}">
+                    <span class="k-arrival__phone" aria-hidden="true"><i class="is-bar"></i><i class="is-picture"></i><i class="is-line"></i><i class="is-line is-short"></i><i class="is-button"></i></span>
+                    <h3>{{ $nameOf($row) }}</h3>
+                    <p>{{ $scenes[$row['key']][1] }}</p>
+                    @if ($row['state'] === 'ok')
+                        <b>{{ $value($row['average'], $row) ?? translate('not_measured_here') }}</b>
+                        <span class="k-arrival__bands" role="img" aria-label="{{ translate('good') }} {{ InWords::share(percent: $good ?? 0) }}">@foreach ($row['bands'] as $band)<i data-band="{{ $band['band'] }}" style="--k-share: {{ $band['share_pct'] ?? 0 }}%"></i>@endforeach</span>
+                        <small>{{ $good === null ? translate('not_measured_here') : strtr(translate('good_for_:share_of_the_visits'), [':share' => InWords::share(percent: $good)]) }}</small>
+                    @else<b class="is-word">{{ InWords::missing(state: $row['state']) }}</b>@endif
+                </li>
+            @endforeach
+        </ol>
+    </section>
+
+    <section aria-labelledby="k-pages-title">
+        <h2 class="k-title" id="k-pages-title">{{ translate('on_which_pages_people_wait') }}</h2>
+        <div class="k-mr-folds">
+            @foreach ($ordered->merge($others) as $row)
+                @php $pages = $row['pages']; @endphp
+                <x-mon.fold :title="$nameOf($row)" :said="$row['state'] === 'ok' ? strtr(translate('good_up_to_:good_and_too_slow_over_:poor'), [':good' => $value($row['thresholds']['good'], $row), ':poor' => $value($row['thresholds']['poor'], $row)]) : InWords::missing(state: $row['state'])" :open="$weakest && $weakest['key'] === $row['key']">
+                    @if ($row['state'] === 'ok')
+                        <ul class="k-mr-bars">
+                            @foreach ($row['bands'] as $band)<li data-tone="{{ $bandOf($band['band'])[1] }}"><span>{{ $bandOf($band['band'])[0] }}</span><i style="--k-share: {{ $band['share_pct'] ?? 0 }}%" aria-hidden="true"></i><b>{{ InWords::share(percent: $band['share_pct'] ?? 0) }} <small class="k-num">{{ InWords::figure(value: $band['count']) }}</small></b></li>@endforeach
+                        </ul>
+                        @if ($row['counts_agree'] === false)<p class="k-mr-lead">{{ translate('the_times_and_the_counts_of_this_time_do_not_agree') }}</p>@endif
+                        @if ($pages['state'] === 'ok' && !empty($pages['rows']))
+                            <x-mon.table :columns="[translate('page'), translate('too_slow_or_restless'), translate('on_average'), translate('good'), translate('it_will_do'), translate('visits_judged')]"
+                                         :rows="array_map(fn (array $page) => [
+                                             $page['path'],
+                                             $page['poor_share_pct'] === null ? null : ['text' => InWords::share(percent: $page['poor_share_pct']), 'share' => $page['poor_share_pct'], 'tone' => $page['poor_share_pct'] >= 50 ? 'bad' : null],
+                                             $value($page['average'], $row),
+                                             InWords::figure(value: $page['good']),
+                                             InWords::figure(value: $page['needs_improvement']),
+                                             InWords::figure(value: $page['rated']),
+                                         ], $pages['rows'])" />
+                            <p class="k-mr-lead">{{ $pages['any_poor'] ? translate('a_share_of_a_few_visits_moves_with_every_visit') : translate('no_page_was_too_slow_so_the_most_visited_come_first') }}@if ($pages['truncated']) {{ strtr(translate('only_the_first_:count_are_shown'), [':count' => $pages['limit']]) }}@endif</p>
+                        @else
+                            <x-mon.missing :state="$pages['state'] === 'ok' ? 'no_data' : $pages['state']" :note="$pages['note'] ?? null" />
+                        @endif
                     @else
-                        {{ translate('nothing_a_shopper_measures_can_reach_this_page_right_now') }}
+                        <x-mon.missing :state="$row['state']" :note="$row['note'] ?? null" />
                     @endif
-                </strong>
-                <small>{{ $collection['note'] ?? $stateTitle($collection['state']) }}</small>
-                @if (!empty($collection['remedy']))
-                    <code>{{ $collection['remedy'] }}</code>
-                @endif
-            </span>
-        </div>
-    @endif
-
-    {{-- Drawn whatever the state: it is the definition of every figure below, not a fault. --}}
-    <div class="mon-attention__item mon-attention__item--info">
-        <x-k.icon name="info" :size="16" />
-        <span class="mon-attention__body">
-            <strong>{{ translate('what_this_page_shows') }}</strong>
-            <small>{{ $figure['why'] }}</small>
-            <small>
-                {{ translate('measured_in_the_shoppers_own_browser_and_posted_back_once_as_the_page_closes') }}
-                — {{ translate('last_reading_received') }}:
-                {{ $collection['last_reading_at'] ?? translate('never') }}
-                @if ($collection['last_reading_at'])
-                    ({{ $window['timezone'] }})
-                @endif
-            </small>
-            <code>{{ $collection['beacon'] }} → {{ $collection['recorder'] }}</code>
-        </span>
-    </div>
-</div>
-
-{{-- The counts, each rendering its own state so a share nobody could read is never a zero. --}}
-<x-k.card :title="translate('what_shoppers_experienced')">
-    @if (!empty($panel['headline']))
-        <div class="mon-grid">
-            @foreach ($panel['headline'] as $name => $metric)
-                @include('admin-views.monitoring.partials._metric', ['metric' => $metric, 'label' => translate($name)])
+                </x-mon.fold>
             @endforeach
         </div>
-    @else
-        <x-k.empty icon="customers" :title="$stateTitle($metrics['state'])" :text="$metrics['note'] ?? ''" />
-    @endif
-
-    <p class="mon-note">
-        {{ translate('the_share_is_the_proportion_of_readings_that_landed_in_the_good_band_which_this_store_can_count_exactly') }}.
-        {{ translate('window') }}: {{ $window['since'] }} → {{ $window['until'] }} ({{ $window['timezone'] }}).
-    </p>
-</x-k.card>
-
-{{-- One card per metric: the band split first because it is the exact figure, the average beside it
-     with the number of readings it was taken from, then the pages that fared worst. --}}
-@if ($metrics['state'] === 'failed' || $metrics['rows'] === [])
-    <x-k.card :title="translate('web_vitals')">
-        <x-k.empty icon="trend-up" :title="$stateTitle($metrics['state'])" :text="$metrics['note'] ?? ''" />
-        @if (!empty($metrics['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ translate('how_to_enable_this') }}</summary>
-                <code>{{ $metrics['remedy'] }}</code>
-            </details>
-        @endif
-    </x-k.card>
-@else
-    @foreach ($metrics['rows'] as $metric)
-        @php
-            $pages = $metric['pages'];
-            // Translated only when this build has wording for the key: a metric the recorder grows
-            // arrives here as a stored column value, and translate() would mint a language entry
-            // from it. Such a metric is titled with its stored key instead.
-            $metricTitle = $metric['label_key']
-                ? translate($metric['label_key']) . ' (' . $metric['abbreviation'] . ')'
-                : $metric['key'];
-        @endphp
-        <x-k.card :title="$metricTitle">
-
-            @if ($metric['description'])
-                <p class="mon-note" style="margin-block-start:0">{{ $metric['description'] }}</p>
-            @endif
-
-            @if ($metric['state'] === 'ok')
-                <div class="mon-split" role="img" aria-label="{{ translate('share_of_readings_by_band') }}">
-                    @foreach ($metric['bands'] as $band)
-                        @if (($band['share_pct'] ?? 0) > 0)
-                            <span class="mon-split__part {{ $bandPart($band['band']) }}"
-                                  style="inline-size: {{ $band['share_pct'] }}%"
-                                  title="{{ translate($band['band']) }}: {{ $count($band['count']) }} ({{ $share($band['share_pct']) }})"></span>
-                        @endif
-                    @endforeach
-                </div>
-
-                <ul class="mon-split__legend">
-                    @foreach ($metric['bands'] as $band)
-                        <li class="mon-split__key">
-                            <span class="mon-split__swatch {{ $bandPart($band['band']) }}" aria-hidden="true"></span>
-                            <span>{{ translate($band['band']) }}</span>
-                            <span class="k-num">
-                                {{ $count($band['count']) ?? '—' }}<i>{{ $share($band['share_pct']) ?? translate('no_data') }}</i>
-                            </span>
-                        </li>
-                    @endforeach
-                </ul>
-
-                <p class="mon-note">
-                    {{-- The average is stated as an average every time it is drawn. Left unqualified
-                         beside a band share it would be read as the p75 the standard asks for. --}}
-                    {{ translate('average_of_the_readings_not_a_p75') }}:
-                    <strong class="k-num">{{ $figureOf($metric['average'], $metric) ?? translate('no_data') }}</strong>
-                    — {{ translate('readings') }}: {{ $count($metric['readings']) ?? translate('no_data') }},
-                    {{ translate('rated_into_a_band') }}: {{ $count($metric['rated']) ?? translate('no_data') }}.
-                    {{ translate('good_at_or_below') }} {{ $figureOf($metric['thresholds']['good'], $metric) }},
-                    {{ translate('poor_above') }} {{ $figureOf($metric['thresholds']['poor'], $metric) }}.
-                    @if ($metric['unit_note'])
-                        {{ $metric['unit_note'] }}
-                    @endif
-                    @if ($metric['counts_agree'] === false)
-                        {{ translate('the_timings_and_the_band_counters_disagree_for_this_window_both_are_shown_rather_than_reconciled') }}.
-                    @endif
-                </p>
-
-                @if ($pages['state'] === 'ok' && !empty($pages['rows']))
-                    <h3 class="mon-heading">{{ translate('pages_with_the_largest_share_of_poor_readings') }}</h3>
-
-                    @unless ($pages['any_poor'])
-                        <p class="mon-note">
-                            {{ translate('no_page_reported_a_poor_reading_in_this_window_so_the_list_is_ordered_by_volume_instead') }}.
-                        </p>
-                    @endunless
-
-                    <div class="k-table-wrap">
-                        <table class="k-table k-table--compact">
-                            <thead>
-                            <tr>
-                                <th>{{ translate('page') }}</th>
-                                <th class="k-table__num">{{ translate('rated') }}</th>
-                                <th class="k-table__num">{{ translate('good') }}</th>
-                                <th class="k-table__num">{{ translate('needs_improvement') }}</th>
-                                <th class="k-table__num">{{ translate('poor') }}</th>
-                                <th class="k-table__num">{{ translate('poor_share') }}</th>
-                                <th class="k-table__num">{{ translate('average') }}</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach ($pages['rows'] as $page)
-                                <tr class="{{ ($page['poor'] ?? 0) > 0 ? '' : 'mon-row--muted' }}">
-                                    {{-- A normalised path pattern read out of a column: printed, never translated. --}}
-                                    <td><code>{{ $page['path'] }}</code></td>
-                                    <td class="k-table__num k-num">{{ $count($page['rated']) ?? '—' }}</td>
-                                    <td class="k-table__num k-num">{{ $count($page['good']) ?? '—' }}</td>
-                                    <td class="k-table__num k-num">{{ $count($page['needs_improvement']) ?? '—' }}</td>
-                                    <td class="k-table__num k-num">{{ $count($page['poor']) ?? '—' }}</td>
-                                    <td class="k-table__num k-num">
-                                        @if ($page['poor_share_pct'] === null)
-                                            <span class="mon-metric__state">{{ translate('no_data') }}</span>
-                                        @else
-                                            <span class="mon-pill {{ $bandPill($page['poor_share_pct'] > 0 ? 'poor' : 'good') }}">{{ $share($page['poor_share_pct']) }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="k-table__num k-num">{{ $figureOf($page['average'], $metric) ?? '—' }}</td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <p class="mon-note">
-                        {{ translate('a_share_taken_from_a_handful_of_visits_moves_on_every_visit_the_count_beside_it_is_what_says_whether_it_means_anything') }}.
-                        @if ($pages['truncated'])
-                            {{ translate('more_pages_reported_this_metric_than_are_listed') }}: {{ $pages['limit'] }} {{ translate('shown') }}.
-                        @endif
-                    </p>
-                @else
-                    <p class="mon-note">{{ $pages['note'] ?? $stateTitle($pages['state']) }}</p>
-                @endif
-            @else
-                <x-k.empty icon="customers" :title="$stateTitle($metric['state'])" :text="$metric['note'] ?? ''" />
-                <p class="mon-note">
-                    {{ translate('good_at_or_below') }} {{ $figureOf($metric['thresholds']['good'], $metric) }},
-                    {{ translate('poor_above') }} {{ $figureOf($metric['thresholds']['poor'], $metric) }}
-                    — {{ translate('the_published_thresholds_this_metric_is_scored_against') }}.
-                    @if ($metric['unit_note'])
-                        {{ $metric['unit_note'] }}
-                    @endif
-                </p>
-            @endif
-        </x-k.card>
-    @endforeach
+    </section>
+@elseif ($collection['state'] === 'ok')
+    <x-mon.missing :state="$metrics['state'] === 'ok' ? 'no_data' : $metrics['state']" :title="translate('nobody_has_told_yet_how_the_pages_come')" :note="$metrics['note'] ?? null" :remedy="$metrics['remedy'] ?? null" />
 @endif
 
-{{-- Readings over the window. What a line is good for here is showing whether shoppers kept
-     arriving and whether what they got changed while they did. --}}
-<x-k.card :title="translate('readings_received_over_time')">
-    @if ($timeline['state'] === 'ok')
-        <div class="mon-chart" data-mon-chart='@json(['points' => $timeline['points']])'></div>
-        @if ($timeline['truncated'])
-            <p class="mon-note mon-note--critical">
-                {{ translate('this_window_holds_more_buckets_than_the_chart_reads_so_the_line_ends_before_the_window_does') }}
-            </p>
-        @endif
-        <p class="mon-note">
-            {{ translate('the_line_is_rated_readings_per_bucket_the_second_line_is_the_readings_that_landed_in_the_poor_band') }},
-            {{ translate('counted_across_every_metric') }} — <code>{{ $timeline['source'] }}</code>,
-            {{ translate('resolution') }}: {{ translate($window['resolution']) }}.
-        </p>
-    @else
-        <x-k.empty icon="trend-up" :title="$stateTitle($timeline['state'])" :text="$timeline['note'] ?? ''" />
-    @endif
-</x-k.card>
-
-{{-- The five things somebody could otherwise read into this page that are not true. Panel-authored
-     English, printed as written: they name files and settings, which no translation should touch. --}}
-<x-k.card :title="translate('what_these_numbers_are_not')">
-    <ul class="mon-note">
-        @foreach ($panel['caveats'] as $caveat)
-            <li>{{ $caveat['text'] }}</li>
-        @endforeach
-    </ul>
-</x-k.card>
-
-{{-- Normally empty. A series the recorder writes and this page draws nowhere is indistinguishable
-     from one nobody ever measured, so it is named rather than dropped. --}}
-@if (!empty($panel['unrendered']))
-    <p class="mon-note">
-        {{ translate('the_store_also_holds_web_vital_series_this_page_does_not_draw') }}:
-        @foreach ($panel['unrendered'] as $series)
-            <code>{{ $series['metric'] }}</code>{{ $loop->last ? '' : ',' }}
-        @endforeach
-    </p>
+@if ($timeline['state'] === 'ok')
+    <section aria-labelledby="k-told-title">
+        <h2 class="k-title" id="k-told-title">{{ translate('what_was_told_over_time') }}</h2>
+        <x-mon.sky :range="$range" :points="$timeline['points']" :name="translate('told')" back="errors" :back-name="translate('too_slow_or_restless')" :empty="translate('nobody_has_told_yet_how_the_pages_come')" />
+        @if ($timeline['truncated'])<p class="k-mr-lead">{{ translate('this_time_holds_more_than_the_drawing_reads_so_it_ends_early') }}</p>@endif
+    </section>
 @endif
 
-<p class="mon-note">
-    {{ translate('every_figure_on_this_page_is_read_from') }} <code>monitoring_series</code>
-    (<code>web.vitals.*</code>), {{ translate('written_only_by') }} <code>{{ $collection['recorder'] }}</code>
-    {{ translate('when_a_shoppers_browser_posts_to') }} <code>/{{ ltrim($collection['endpoint'], '/') }}</code>.
-    {{ translate('all_timestamps_are_shown_in') }} {{ $window['timezone'] }}.
-</p>
+<div class="k-mr-folds">
+    @if (!empty($panel['headline']))<x-mon.fold :title="translate('in_figures')"><x-mon.readings :metrics="$panel['headline']" /></x-mon.fold>@endif
+    <x-mon.fold :title="translate('how_to_read_these_figures')">
+        <ul class="k-mr-lines">@foreach ($panel['caveats'] as $caveat)<li><span>{{ $caveats[$caveat['key']] ?? $caveat['text'] }}</span></li>@endforeach</ul>
+        <x-mon.server-says :note="$panel['figure']['why'] ?? null" :source="$collection['source'] ?? null" />
+    </x-mon.fold>
+    @if (!empty($panel['unrendered']))<x-mon.fold :title="translate('measured_and_not_drawn')" :said="count($panel['unrendered'])"><ul class="k-mr-names" dir="ltr">@foreach ($panel['unrendered'] as $series)<li><code>{{ $series['metric'] }}</code></li>@endforeach</ul></x-mon.fold>@endif
+</div>

@@ -507,9 +507,11 @@
             event.preventDefault();
             go(seen + step * (isRtl(strip) ? -1 : 1));
         });
-        host.addEventListener('show.bs.modal', (event) => { asked = Number(event.relatedTarget?.dataset.index) || 0; });
-        host.addEventListener('shown.bs.modal', () => { go(asked, 'auto'); see(asked); strip.focus({ preventScroll: true }); });
-        host.addEventListener('hide.bs.modal', () => host.querySelectorAll('video').forEach((film) => film.pause()));
+        // The windows of the vendors' panel are Bootstrap's fourth, whose events only jQuery hears.
+        const when = (moment, act) => (window.jQuery?.fn.modal?.Constructor.VERSION?.startsWith('4') ? window.jQuery(host).on(moment, act) : host.addEventListener(moment, act));
+        when('show.bs.modal', (event) => { asked = Number(event.relatedTarget?.dataset.index) || 0; });
+        when('shown.bs.modal', () => { go(asked, 'auto'); see(asked); strip.focus({ preventScroll: true }); });
+        when('hide.bs.modal', () => host.querySelectorAll('video').forEach((film) => film.pause()));
         see(0);
     };
 

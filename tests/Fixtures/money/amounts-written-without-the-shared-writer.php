@@ -75,6 +75,9 @@ return [
             ],
         ],
         'a percentage' => [
+            'Modules/TaxModule/resources/views/6valley/vendor/partials/_taxed-orders.blade.php' => [
+                '$orderTransaction[\'order_amount\'] > 0 ? round(min(1, max(0, $tax / $orderTransaction[\'order_amount\'])) * 100, 1) : 0',
+            ],
             'resources/themes/default/web-views/users-profile/user-wallet.blade.php' => [
                 '$bonus->bonus_amount',
             ],
@@ -92,6 +95,9 @@ return [
             ],
             'resources/views/vendor-views/promotion/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
+            ],
+            'resources/views/vendor-views/transaction/partials/_settled.blade.php' => [
+                '$transaction[\'order_amount\'] > 0 ? round(min(1, max(0, $transaction[\'vendor_net_income\'] / $transaction[\'order_amount\'])) * 100, 1) : 0',
             ],
         ],
         'units of stock' => [
@@ -172,12 +178,6 @@ return [
             'resources/views/admin-views/monitoring/sections/alerts.blade.php' => [
                 'number_format($value, 3, \'.\', \',\')',
             ],
-            'resources/views/admin-views/monitoring/sections/apis.blade.php' => [
-                'number_format($milliseconds / 1000, 1)',
-                'number_format($value, 2)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 2, \'.\', \',\')',
-            ],
             'resources/views/admin-views/monitoring/sections/backups.blade.php' => [
                 'number_format($percent, 1)',
                 'number_format($value / 1024, 1)',
@@ -187,24 +187,6 @@ return [
             ],
             'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
                 'number_format($value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/live.blade.php' => [
-                'number_format((float) $value, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/logs.blade.php' => [
-                'number_format($value / 1024, 1)',
-                'number_format($value / 1048576, 1)',
-                'number_format($value / 1073741824, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/queues.blade.php' => [
-                'number_format($value, 2)',
-                'number_format((float) $value, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/scheduler.blade.php' => [
-                'number_format((int) $milliseconds / 1000, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/search.blade.php' => [
-                'number_format($task[\'age_hours\'], 1)',
             ],
             'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
                 'number_format($seconds / 3600, 1)',
@@ -222,13 +204,6 @@ return [
             ],
             'resources/views/admin-views/monitoring/sections/timeline.blade.php' => [
                 'number_format((int) $value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/traces.blade.php' => [
-                'number_format($trace[\'memory_peak_kb\'] / 1024, 1)',
-                'number_format((int) $value / 1000, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/web-vitals.blade.php' => [
-                'number_format((float) $value, 1, \'.\', \',\')',
             ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [
@@ -422,10 +397,7 @@ return [
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
             ],
-            'resources/views/vendor-views/product/view.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
-            ],
-            'resources/views/vendor-views/report/all-product.blade.php' => [
+            'resources/views/vendor-views/report/partials/_race.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
         ],
@@ -495,9 +467,6 @@ return [
             ],
             'public/assets/lavkoo/js/media.js' => [
                 '.toFixed(1)',
-            ],
-            'public/assets/lavkoo-panels/js/areas/delivery.js' => [
-                '.toFixed(4)',
             ],
             'public/assets/lavkoo/js/areas/story.js' => [
                 '.toFixed(2)',

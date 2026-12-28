@@ -1,57 +1,26 @@
+{{-- What the list of the returns is narrowed by. --}}
 <form action="{{ route('vendor.refund.index',['status' => request('status')])}}" method="GET">
-    <div class="offcanvas-sidebar" id="PendingRefundRequestFilter">
+    @if (requestString('search') !== '')<input type="hidden" name="search" value="{{ requestString('search') }}">@endif
+    <div class="offcanvas-sidebar k-sheet k-asks" id="PendingRefundRequestFilter">
         <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
-        <div class="offcanvas-content bg-white shadow d-flex flex-column">
-
-            <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
-                <h3 class="m-0">{{ translate('Filter') }}</h3>
-                <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="offcanvas-body p-3 overflow-auto flex-grow-1">
-
-                <div class="p-12 p-sm-20 bg-section rounded mb-3 overflow-wrap-anywhere">
-                    <h4 class="mb-3">{{ translate('Select_Date_Range') }}</h4>
-
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <label class="form-label fs-12 mb-2">{{ translate('From') }}</label>
-                            <input type="date"
-                                   name="from_date"
-                                   id="start-date-time"
-                                   class="form-control"
-                                   value="{{ requestString('from_date') }}"
-                                   title="{{ translate('from_date') }}">
-                        </div>
-
-                        <div class="col-sm-6">
-                            <label class="form-label fs-12 mb-2">{{ translate('To') }}</label>
-                            <input type="date"
-                                   name="to_date"
-                                   id="end-date-time"
-                                   class="form-control"
-                                   value="{{ requestString('to_date') }}"
-                                   title="{{ translate('to_date') }}">
-                        </div>
+        <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="k-returns-asks-name">
+            <header class="offcanvas-header">
+                <h2 id="k-returns-asks-name">{{ translate('which_returns_do_you_want') }}</h2>
+                <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="18" /></button>
+            </header>
+            <div class="offcanvas-body">
+                <section>
+                    <h3>{{ translate('when_was_it_asked_for') }}</h3>
+                    <div class="k-asks__period">
+                        <label class="k-day"><span>{{ translate('From') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="from_date" id="start-date-time" value="{{ requestString('from_date') }}" aria-label="{{ translate('from_date') }}"></label>
+                        <label class="k-day"><span>{{ translate('To') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="to_date" id="end-date-time" value="{{ requestString('to_date') }}" aria-label="{{ translate('to_date') }}"></label>
                     </div>
-
-                </div>
-
+                </section>
             </div>
-
-            <div class="offcanvas-footer offcanvas-footer-sticky shadow-popup">
-                <div class="d-flex justify-content-center gap-3 bg-white px-3 py-2">
-                    <a href="{{ route('vendor.refund.index',['status' => request('status')])}}" class="btn btn-secondary w-100">
-                        {{ translate('Clear_Filter') }}
-                    </a>
-                    <button type="submit" class="btn btn--primary w-100">
-                        {{ translate('Apply') }}
-                    </button>
-                </div>
-            </div>
-
+            <footer class="offcanvas-footer k-asks__end">
+                <a class="k-btn k-btn--ghost" href="{{ route('vendor.refund.index',['status' => request('status')])}}">{{ translate('clear_all') }}</a>
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('show_the_returns') }}</button>
+            </footer>
         </div>
     </div>
 </form>

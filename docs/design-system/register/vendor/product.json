@@ -32,9 +32,8 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 1,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/bulk-import.blade.php": {
@@ -47,7 +46,7 @@
         ],
         "fields": 1,
         "uploads": 1,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/edit.blade.php": {
@@ -97,9 +96,8 @@
     "resources/views/vendor-views/product/partials/_update-stock.blade.php": {
         "name": "Partials: update stock",
         "kind": "answer",
-        "tables": 2,
-        "fields": 9,
-        "old look": 3,
+        "fields": 4,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/product-gallery.blade.php": {
@@ -112,12 +110,10 @@
             "without a name"
         ],
         "forms": [
-            "to its own address",
             "vendor.products.product-gallery"
         ],
-        "tables": 6,
-        "fields": 13,
-        "old look": 23,
+        "fields": 12,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/request-restock-list.blade.php": {
@@ -126,17 +122,16 @@
         "address": "/vendor/products/request-restock-list",
         "seen by": "a vendor",
         "windows": [
-            "offcanvasRestockFilter",
-            "update-stock"
+            "$id",
+            "offcanvasRestockFilter"
         ],
         "forms": [
             "to its own address",
             "vendor.products.restock-delete",
             "vendor.products.update-quantity"
         ],
-        "tables": 1,
-        "fields": 3,
-        "old look": 10,
+        "fields": 4,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/stock-limit-list.blade.php": {
@@ -145,16 +140,15 @@
         "address": "/vendor/products/stock-limit-list",
         "seen by": "a vendor",
         "windows": [
-            "update-quantity"
+            "$id"
         ],
         "forms": [
             "vendor.products.delete",
             "vendor.products.status-update",
             "vendor.products.update-quantity"
         ],
-        "tables": 1,
-        "fields": 2,
-        "old look": 6,
+        "fields": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/product/view.blade.php": {
@@ -163,23 +157,22 @@
         "address": "/vendor/products/view/32",
         "seen by": "a vendor",
         "windows": [
+            "'review-view-for-' . $review['id']",
             "offcanvasEditImages",
             "offcanvasProductDetails",
-            "review-update-for-{{ $review['id'] }}",
-            "review-view-for-{{ $review['id'] }}",
             "video-view-modal"
         ],
         "forms": [
             "vendor.products.delete",
             "vendor.products.status-update",
             "vendor.products.update-product-images",
+            "vendor.products.update-quantity",
             "vendor.reviews.add-review-reply",
             "vendor.reviews.update-status"
         ],
-        "tables": 3,
-        "fields": 3,
+        "fields": 4,
         "uploads": 1,
-        "old look": 54,
+        "old look": 0,
         "state": "waits"
     }
 }

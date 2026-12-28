@@ -19,15 +19,16 @@ use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
 use App\Services\DiscountShares\DiscountTerms;
 use App\Services\DiscountShares\WhoBoreTheDiscounts;
+use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Reports\HowTheOrdersWerePaid;
+use App\Services\Reports\WhatStaysWithAShop;
+use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\BackEndHelper;
 use App\Utils\Helpers;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\View as ViewFacade;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -40,6 +41,8 @@ class TransactionReportController extends Controller
         private readonly TransactionReportService    $transactionReportService,
         private readonly ExpenseReportService        $expenseReportService,
         private readonly HowTheOrdersWerePaid        $payments,
+        private readonly WhatStaysWithAShop          $whatStays,
+        private readonly WhatWasSoldOverTime         $overTime,
     )
     {
     }
@@ -58,8 +61,6 @@ class TransactionReportController extends Controller
 
         $transactions = self::order_transaction_table_data_filter($request);
         $transactions = $transactions->latest('created_at')->latest('id')->paginate(Helpers::pagination_limit())->appends($query_param);
-
-        $order_transaction_chart = self::order_transaction_chart_filter($request);
 
         $active_products = Product::where([
             'user_id' => auth('seller')->id(),
@@ -90,19 +91,13 @@ class TransactionReportController extends Controller
         ];
 
         $payments = $this->payments->ofOrders(orders: self::order_transaction_piechart_query($request, Order::query()));
-        $payment_data = $payments['statistics'];
         $payment_blocks = $payments['statistics_blocks'];
         $transactionsTableData = $this->transactionReportService->getOrderTransactionListFormatedData($transactions);
-        $chartTransactionOrderLabel = array_values(collect(array_keys($order_transaction_chart['order_amount']))->map(function ($item) use ($request) {
-            if ($request['date_type'] == 'this_month') {
-                return $item . ' ' . date('M');
-            }
-            return $item;
-        })->toArray());
+        $period = $this->periodAsked(request: $request);
+        $kept = $this->whatStays->of(settlements: self::order_transaction_table_data_filter(new Request([...$request->query(), 'search' => null]))->get(), period: $period);
 
         return view('vendor-views.transaction.order-list', compact('transactionsTableData', 'customers', 'transactions', 'product_data', 'search',
-            'order_transaction_chart', 'payment_data', 'payment_blocks', 'status', 'date_type', 'from', 'to', 'customer_id',
-            'chartTransactionOrderLabel'));
+            'payment_blocks', 'kept', 'period', 'status', 'date_type', 'from', 'to', 'customer_id'));
     }
 
     public function orderTransactionExportExcel(Request $request): BinaryFileResponse
@@ -299,200 +294,6 @@ class TransactionReportController extends Controller
         return self::date_wise_common_filter($transaction_query, $date_type, $from, $to);
     }
 
-    public function order_transaction_chart_filter($request)
-    {
-        $from = $request['from'];
-        $to = $request['to'];
-        $date_type = ReportWindow::typeAsked(request: $request);
-
-        if ($date_type == 'this_year') {
-            $number = 12;
-            $default_inc = 1;
-            $current_start_year = date('Y-01-01');
-            $current_end_year = date('Y-12-31 23:59:59');
-            $from_year = date('Y');
-            return self::order_transaction_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
-        } elseif ($date_type == 'this_month') {
-            $current_month_start = date('Y-m-01');
-            $current_month_end = date('Y-m-t 23:59:59');
-            $inc = 1;
-            $month = date('m');
-            $number = date('d', strtotime($current_month_end));
-            return self::order_transaction_same_month($request, $current_month_start, $current_month_end, $month, $number, $inc);
-        } elseif ($date_type == 'this_week') {
-            return self::order_transaction_this_week($request);
-        } elseif ($date_type == 'today') {
-            return self::getOrderTransactionForToday($request);
-        } elseif ($date_type == 'custom_date' && !empty($from) && !empty($to)) {
-            $start_date = Carbon::parse($from)->format('Y-m-d 00:00:00');
-            $end_date = Carbon::parse($to)->format('Y-m-d 23:59:59');
-            $from_year = Carbon::parse($from)->format('Y');
-            $from_month = Carbon::parse($from)->format('m');
-            $from_day = Carbon::parse($from)->format('d');
-            $to_year = Carbon::parse($to)->format('Y');
-            $to_month = Carbon::parse($to)->format('m');
-            $to_day = Carbon::parse($to)->format('d');
-
-            if ($from_year != $to_year) {
-                return self::order_transaction_different_year($request, $start_date, $end_date, $from_year, $to_year);
-            } elseif ($from_month != $to_month) {
-                return self::order_transaction_same_year($request, $start_date, $end_date, $from_year, $to_month, $from_month);
-            } elseif ($from_month == $to_month) {
-                return self::order_transaction_same_month($request, $start_date, $end_date, $from_month, $to_day, $from_day);
-            }
-        }
-    }
-
-    public function order_transaction_same_year($request, $start_date, $end_date, $from_year, $number, $default_inc)
-    {
-
-        $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month")
-            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
-            ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
-
-        for ($inc = $default_inc; $inc <= $number; $inc++) {
-            $month = substr(date("F", strtotime("2023-$inc-01")), 0, 3);
-            $order_amount[$month] = 0;
-            foreach ($orders as $match) {
-                if ($match['month'] == $inc) {
-                    $order_amount[$month] = $match['order_amount'];
-                }
-            }
-        }
-
-        return array(
-            'order_amount' => $order_amount,
-        );
-    }
-
-    public function order_transaction_same_month($request, $start_date, $end_date, $month_date, $number, $default_inc)
-    {
-        $year_month = date('Y-m', strtotime($start_date));
-        $month = substr(date("F", strtotime("$year_month")), 0, 3);
-        $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day")
-            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
-            ->orderByRaw('max(created_at) desc')->get();
-
-        for ($inc = $default_inc; $inc <= $number; $inc++) {
-            $order_amount[$inc] = 0;
-            foreach ($orders as $match) {
-                if ($match['day'] == $inc) {
-                    $order_amount[$inc] = $match['order_amount'];
-                }
-            }
-        }
-
-        return array(
-            'order_amount' => $order_amount,
-        );
-    }
-
-    public function order_transaction_this_week($request)
-    {
-        $start_date = Carbon::now()->startOfWeek();
-        $end_date = Carbon::now()->endOfWeek();
-
-        $number = 6;
-        $period = CarbonPeriod::create(Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek());
-        $day_name = array();
-        foreach ($period as $date) {
-            array_push($day_name, $date->format('l'));
-        }
-
-        $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->select(
-                DB::raw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount"),
-                DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
-            )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
-            ->orderByRaw('max(created_at) desc')->get();
-
-        for ($inc = 0; $inc <= $number; $inc++) {
-            $order_amount[$day_name[$inc]] = 0;
-            foreach ($orders as $match) {
-                if ($match['day'] == $day_name[$inc]) {
-                    $order_amount[$day_name[$inc]] = $match['order_amount'];
-                }
-            }
-        }
-
-        return array(
-            'order_amount' => $order_amount,
-        );
-    }
-
-    public function getOrderTransactionForToday($request): array
-    {
-        $number = 1;
-        $dayName = [Carbon::today()->format('l')];
-        $orders = self::order_transaction_date_common_query($request, Carbon::now()->startOfDay(), Carbon::now()->endOfDay())
-            ->select(
-                DB::raw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount"),
-                DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
-            )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
-            ->orderByRaw('max(created_at) desc')->get();
-
-        for ($inc = 0; $inc < $number; $inc++) {
-            $orderAmount[$dayName[$inc]] = 0;
-            foreach ($orders as $match) {
-                if ($match['day'] == $dayName[$inc]) {
-                    $orderAmount[$dayName[$inc]] = $match['order_amount'];
-                }
-            }
-        }
-
-        return [
-            'order_amount' => $orderAmount ?? [],
-        ];
-    }
-
-    public function order_transaction_different_year($request, $start_date, $end_date, $from_year, $to_year)
-    {
-
-        $orders = self::order_transaction_date_common_query($request, $start_date, $end_date)
-            ->selectRaw("sum(CASE WHEN delivery_type='self_delivery' AND shipping_responsibility='sellerwise_shipping' AND seller_is='seller' THEN (order_amount - deliveryman_charge) ELSE order_amount END) as order_amount, YEAR(created_at) year")
-            ->groupBy(DB::raw('YEAR(created_at)'))
-            ->orderByRaw('YEAR(created_at) DESC')->get();
-
-        for ($inc = $from_year; $inc <= $to_year; $inc++) {
-            $order_amount[$inc] = 0;
-            foreach ($orders as $match) {
-                if ($match['year'] == $inc) {
-                    $order_amount[$inc] = $match['order_amount'];
-                }
-            }
-        }
-
-        return array(
-            'order_amount' => $order_amount,
-        );
-
-    }
-
-    public function order_transaction_date_common_query($request, $start_date, $end_date)
-    {
-        $customer_id = $request['customer_id'] ?? 'all';
-        $status = $request['status'] ?? 'all';
-
-        return Order::with('orderTransaction')
-            ->where('payment_status', 'paid')
-            ->when($status != 'all', function ($query) use ($status) {
-                $query->whereHas('orderTransaction', function ($query) use ($status) {
-                    $query->where(['status' => $status]);
-                });
-            })
-            ->when($customer_id != 'all', function ($query) use ($customer_id) {
-                // The PICKED customer's own orders (A2-10): `customer_id` alone also matched the guest orders filed under that
-                // integer, so the figure a vendor or an operator read for one customer carried a stranger's money.
-                $query->ownedByCustomer(customerId: $customer_id);
-            })
-            ->where(['seller_is' => 'seller', 'seller_id' => auth('seller')->id()])
-            ->whereBetween('created_at', [$start_date, $end_date]);
-    }
-
     public function order_transaction_count_query($query, $request)
     {
         $from = $request['from'];
@@ -541,8 +342,6 @@ class TransactionReportController extends Controller
         $to = $request['to'];
         $date_type = ReportWindow::typeAsked(request: $request);
         $query_param = ['search' => $search, 'date_type' => $date_type, 'from' => $from, 'to' => $to];
-
-        $expense_transaction_chart = self::expense_transaction_chart_filter($request);
 
         $expense_calculate_query = Order::with(['orderTransaction', 'coupon'])
             ->where([
@@ -613,222 +412,23 @@ class TransactionReportController extends Controller
         $expense_transactions_table = self::date_wise_common_filter($expense_transaction_query, $date_type, $from, $to);
         $expense_transactions_table = $expense_transactions_table->latest('created_at')->latest('id')->paginate(Helpers::pagination_limit())->appends($query_param);
 
-        $chartDataExpenseTransactionLabel = array_values(collect(array_keys($expense_transaction_chart['discount_amount']))->map(function ($item) use ($request) {
-            if ($request['date_type'] == 'this_month') {
-                return $item . ' ' . date('M');
-            }
-            return $item;
-        })->toArray());
+        $period = $this->periodAsked(request: $request);
+        $spent = $this->overTime->ofRead(orders: $expense_calculate, period: $period, amountOf: $this->borneByTheShop(...));
 
-        return view('vendor-views.transaction.expense-list', compact('expense_transactions_table', 'expense_transaction_chart',
-            'search', 'from', 'to', 'date_type', 'expense_blocks', 'chartDataExpenseTransactionLabel'));
+        return view('vendor-views.transaction.expense-list', compact('expense_transactions_table', 'spent', 'period',
+            'search', 'from', 'to', 'date_type', 'expense_blocks'));
     }
 
-    public function expense_transaction_chart_filter($request)
+    private function periodAsked(Request $request): DashboardPeriod
     {
-        $from = $request['from'];
-        $to = $request['to'];
-        $date_type = ReportWindow::typeAsked(request: $request);
+        $type = ReportWindow::typeAsked(request: $request);
 
-        if ($date_type == 'this_year') {
-            $number = 12;
-            $default_inc = 1;
-            $current_start_year = date('Y-01-01');
-            $current_end_year = date('Y-12-31 23:59:59');
-            $from_year = date('Y');
-            return self::expense_transaction_same_year($request, $current_start_year, $current_end_year, $from_year, $number, $default_inc);
-        } elseif ($date_type == 'this_month') {
-            $current_month_start = date('Y-m-01');
-            $current_month_end = date('Y-m-t 23:59:59');
-            $inc = 1;
-            $month = date('m');
-            $number = date('d', strtotime($current_month_end));
-            return self::expense_transaction_same_month($request, $current_month_start, $current_month_end, $month, $number, $inc);
-        } elseif ($date_type == 'this_week') {
-            return self::expense_transaction_this_week($request);
-        } elseif ($date_type == 'today') {
-            return self::getExpenseTransactionForToday($request);
-        } elseif ($date_type == 'custom_date' && !empty($from) && !empty($to)) {
-            $start_date = Carbon::parse($from)->format('Y-m-d 00:00:00');
-            $end_date = Carbon::parse($to)->format('Y-m-d 23:59:59');
-            $from_year = Carbon::parse($from)->format('Y');
-            $from_month = Carbon::parse($from)->format('m');
-            $from_day = Carbon::parse($from)->format('d');
-            $to_year = Carbon::parse($to)->format('Y');
-            $to_month = Carbon::parse($to)->format('m');
-            $to_day = Carbon::parse($to)->format('d');
-
-            if ($from_year != $to_year) {
-                return self::expense_transaction_different_year($request, $start_date, $end_date, $from_year, $to_year);
-            } elseif ($from_month != $to_month) {
-                return self::expense_transaction_same_year($request, $start_date, $end_date, $from_year, $to_month, $from_month);
-            } elseif ($from_month == $to_month) {
-                return self::expense_transaction_same_month($request, $start_date, $end_date, $from_month, $to_day, $from_day);
-            }
-        }
+        return new DashboardPeriod(type: $type, window: ReportWindow::make(type: $type, from: $request['from'], to: $request['to']));
     }
 
-    public function expense_transaction_same_year($request, $start_date, $end_date, $from_year, $number, $default_inc)
+    private function borneByTheShop(object $order): float
     {
-        $orders = self::expense_chart_common_query($request)
-            ->selectRaw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month")
-            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at)'))
-            ->orderByRaw('YEAR(created_at) DESC, MONTH(created_at) DESC')->get();
-
-        for ($inc = $default_inc; $inc <= $number; $inc++) {
-            $month = substr(date("F", strtotime("2023-$inc-01")), 0, 3);
-            $discount_amount[$month] = 0;
-            foreach ($orders as $match) {
-                if ($match['month'] == $inc) {
-                    $discount_amount[$month] = $match['discount_amount'];
-                }
-            }
-        }
-
-        return array(
-            'discount_amount' => $discount_amount ?? [],
-        );
-    }
-
-    public function expense_transaction_same_month($request, $start_date, $end_date, $month_date, $number, $default_inc)
-    {
-        $year_month = date('Y-m', strtotime($start_date));
-        $month = substr(date("F", strtotime("$year_month")), 0, 3);
-        $orders = self::expense_chart_common_query($request)
-            ->selectRaw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year, MONTH(created_at) month, DAY(created_at) day")
-            ->groupBy(DB::raw('YEAR(created_at), MONTH(created_at), DAY(created_at)'))
-            ->orderByRaw('max(created_at) desc')->get();
-
-        for ($inc = $default_inc; $inc <= $number; $inc++) {
-            $discount_amount[$inc] = 0;
-            foreach ($orders as $match) {
-                if ($match['day'] == $inc) {
-                    $discount_amount[$inc] = $match['discount_amount'];
-                }
-            }
-        }
-
-        return array(
-            'discount_amount' => $discount_amount,
-        );
-    }
-
-    public function expense_transaction_this_week($request)
-    {
-        $start_date = Carbon::now()->startOfWeek();
-        $end_date = Carbon::now()->endOfWeek();
-
-        $number = 6;
-        $period = CarbonPeriod::create(Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek());
-        $day_name = array();
-        foreach ($period as $date) {
-            array_push($day_name, $date->format('l'));
-        }
-
-        $orders = self::expense_chart_common_query($request)
-            ->select(
-                DB::raw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount"),
-                DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
-            )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
-            ->orderByRaw('max(created_at) desc')->get();
-
-        for ($inc = 0; $inc <= $number; $inc++) {
-            $discount_amount[$day_name[$inc]] = 0;
-            foreach ($orders as $match) {
-                if ($match['day'] == $day_name[$inc]) {
-                    $discount_amount[$day_name[$inc]] = $match['discount_amount'];
-                }
-            }
-        }
-
-        return array(
-            'discount_amount' => $discount_amount,
-        );
-    }
-
-    public function getExpenseTransactionForToday($request): array
-    {
-        $number = 1;
-        $dayName = [Carbon::today()->format('l')];
-
-        $orders = self::expense_chart_common_query($request)
-            ->select(
-                DB::raw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount"),
-                DB::raw("(DATE_FORMAT(created_at, '%W')) as day")
-            )
-            ->groupBy(DB::raw("DATE_FORMAT(created_at, '%W')"))
-            ->orderByRaw('max(created_at) desc')->get();
-
-        for ($inc = 0; $inc < $number; $inc++) {
-            $discount_amount[$dayName[$inc]] = 0;
-            foreach ($orders as $match) {
-                if ($match['day'] == $dayName[$inc]) {
-                    $discount_amount[$dayName[$inc]] = $match['discount_amount'];
-                }
-            }
-        }
-
-        return [
-            'discount_amount' => $discount_amount ?? [],
-        ];
-    }
-
-    public function expense_transaction_different_year($request, $start_date, $end_date, $from_year, $to_year)
-    {
-        $orders = self::expense_chart_common_query($request)
-            ->selectRaw("sum({$this->whatTheShopBore()} + (CASE WHEN free_delivery_bearer='seller' THEN extra_discount ELSE 0 END)) as discount_amount, YEAR(created_at) year")
-            ->groupBy(DB::raw('YEAR(created_at)'))
-            ->orderByRaw('YEAR(created_at) DESC')->get();
-
-        for ($inc = $from_year; $inc <= $to_year; $inc++) {
-            $discount_amount[$inc] = 0;
-            foreach ($orders as $match) {
-                if ($match['year'] == $inc) {
-                    $discount_amount[$inc] = $match['discount_amount'];
-                }
-            }
-        }
-
-        return array(
-            'discount_amount' => $discount_amount,
-        );
-
-    }
-
-    private function whatTheShopBore(): string
-    {
-        return WhoBoreTheDiscounts::borneBySql(DiscountTerms::SHOP);
-    }
-
-    public function expense_chart_common_query($request)
-    {
-        $from = $request['from'];
-        $to = $request['to'];
-        $date_type = ReportWindow::typeAsked(request: $request);
-
-        $order_query = Order::where([
-            'order_type' => 'default_type',
-            // 'coupon_discount_bearer' => 'seller',
-            'seller_is' => 'seller',
-            'seller_id' => auth('seller')->id(),
-            'order_status' => 'delivered'
-        ])
-            ->where(function ($query) {
-                $query->whereNotIn('coupon_code', ['0', 'NULL'])
-                    ->orWhere(function ($query) {
-                        $query->where([
-                            'extra_discount_type' => 'free_shipping_over_order_amount',
-                            'free_delivery_bearer' => 'seller'
-                        ]);
-                    });
-                WhoBoreTheDiscounts::orBorneInPartBy($query, DiscountTerms::SHOP);
-            })
-            ->whereHas('orderTransaction', function ($query) {
-                $query->where(['status' => 'disburse']);
-            });
-
-        return self::date_wise_common_filter($order_query, $date_type, $from, $to);
+        return $this->expenseReportService->expenseBorneBy(orders: [$order], couponBearer: 'seller')['total_expense'];
     }
 
     public function date_wise_common_filter($query, $date_type, $from, $to)

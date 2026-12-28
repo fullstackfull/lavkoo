@@ -127,8 +127,8 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
 
     /**
      * The page a claim is decided on, in both panels: the goods, their discount, the coupon, the referral's discount, the tax, what is left, and what
-     * the buyer would be given. The platform's page opens with the sum the claim holds, reads the rest as a receipt, and names that sum again in its
-     * two windows; the two panels work the sixth figure out differently, which is older than this.
+     * the buyer would be given. Both pages open with the sum the claim holds, read the rest as a receipt, and name that sum again in the window that
+     * answers, the platform's in two of them; the two panels work the sixth figure out differently, which is older than this.
      */
     public function test_a_claim_is_decided_on_the_figures_the_buyer_paid(): void
     {
@@ -138,12 +138,16 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
         ];
 
         foreach ($figures as $sale => $paid) {
-            $this->openThePanel(of: 'vendor');
-            $this->assertSame($paid, $this->amountsIn($this->servedAt('/vendor/refund/details/' . $sale)));
-
-            $this->openThePanel(of: 'admin');
             [$goods, $discount, $coupon, $referral, $tax, $left, $back] = $paid;
             $claimed = $sale === self::KUWAITS ? '35.600KD' : '133.50SAR';
+
+            $this->openThePanel(of: 'vendor');
+            $this->assertSame(
+                [$claimed, $goods, $discount, $tax, $left, $coupon, $referral, $back, $claimed],
+                $this->amountsIn($this->servedAt('/vendor/refund/details/' . $sale)),
+            );
+
+            $this->openThePanel(of: 'admin');
             $this->assertSame(
                 [$claimed, $goods, $discount, $tax, $left, $coupon, $referral, $back, $claimed, $claimed],
                 $this->amountsIn($this->servedAt('/admin/refund-section/refund/details/' . $sale)),
@@ -208,7 +212,7 @@ class ARowOfOneSalePrintsTheMoneyItWasSoldInTest extends ApiAddressTestCase
     /** @return list<string> every amount in the rows of the page's table, repeats and all */
     private function printedInTheTableOf(string $url): array
     {
-        $this->assertSame(1, preg_match('#<tbody.*?</tbody>|<(ul|div)[^>]*\sdata-k-rows.*?</\1>#s', $this->servedAt($url), $rows), "{$url} serves no list");
+        $this->assertSame(1, preg_match('#<tbody.*?</tbody>|<(ul|ol|div)[^>]*\sdata-k-rows.*?</\1>#s', $this->servedAt($url), $rows), "{$url} serves no list");
 
         return $this->amountsIn($rows[0]);
     }

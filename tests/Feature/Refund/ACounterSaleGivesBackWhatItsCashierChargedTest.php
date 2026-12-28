@@ -165,7 +165,7 @@ class ACounterSaleGivesBackWhatItsCashierChargedTest extends ApiAddressTestCase
         preg_match_all('/<li[^>]*>(.*?)<\/li>/s', $page, $rows);
 
         return collect($rows[1])
-            ->map(static fn (string $row): array => explode(' : ', trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($row)))), 2))
+            ->map(static fn (string $row): array => explode(' : ', trim((string) preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", '', html_entity_decode(strip_tags($row))))), 2))
             ->filter(static fn (array $row): bool => count($row) === 2)
             ->mapWithKeys(static fn (array $row): array => [trim($row[0]) => trim($row[1])])->all();
     }

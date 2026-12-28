@@ -220,19 +220,7 @@ class AnalyticsController extends BaseController
 
     private function window(Request $request): Window
     {
-        $from = $request->query('from');
-        $to = $request->query('to');
-
-        if (is_string($from) && is_string($to) && $from !== '' && $to !== '') {
-            return Window::between($from, $to);
-        }
-
-        $range = $request->query('range');
-
-        // Window::make is typed `?string`, so `?range[]=x` is an uncatchable TypeError rather than
-        // a warning — and this line runs for every section and for the CSV export. A range nobody
-        // can spell falls back to the default window.
-        return Window::make(is_string($range) ? $range : null);
+        return Window::askedBy(request: $request);
     }
 
     /**
