@@ -36,7 +36,7 @@
     <x-k.area name="shop-day" />
     <div class="k-one">
         <x-k.page-header :title="translate('order') . ' ' . $order->id" :back="route('seller.orders.index')" :backLabel="translate('nav_all_orders')"
-                         :subtitle="translate('placed') . ' ' . dateForItsReaders($order->created_at, 'l j F, H:i')">
+                         :subtitle="translate('placed') . ' ' . dateForItsReaders($order->created_at, 'l j F, g:i A')">
             <x-slot:actions>
                 @if ($isCancelled)
                     @include('vendor-views.order.partials._state', ['status' => $order->order_status])
@@ -107,7 +107,7 @@
                             @foreach ($moments as $event)
                                 @php $by = in_array($event['key'], $automatic, true) || ($event['actor'] ?? null) === 'system' ? 'system' : ($event['actor'] ?? null); @endphp
                                 <x-k.moment :name="translate($event['key'])" :icon="$icons[$event['key']] ?? 'info'" :state="in_array($event['key'], ['status_canceled', 'status_failed', 'status_returned'], true) ? 'bad' : ($loop->first ? 'now' : null)"
-                                            :when="dateForItsReaders(Carbon::parse($event['at']), 'j F, H:i') . ($by ? ' (' . translate($by) . ')' : '')">
+                                            :when="dateForItsReaders(Carbon::parse($event['at']), 'j F, g:i A') . ($by ? ' (' . translate($by) . ')' : '')">
                                     @if ($event['note'])<q dir="auto">{{ $event['note'] }}</q>@endif
                                 </x-k.moment>
                             @endforeach

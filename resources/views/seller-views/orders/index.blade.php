@@ -69,7 +69,6 @@
                     @foreach ($orders as $order)
                         @php
                             $sla = $list->slaFor($order);
-                            $isCod = ($order->payment_method ?? '') === 'cash_on_delivery';
                             $placedOn = $order->created_at;
                         @endphp
                         <tr data-k-goes="{{ route('seller.orders.show', $order->id) }}">
@@ -79,9 +78,9 @@
                                 @else<span class="k-hour-none">{{ translate($sla['state'] === 'met' ? 'has_left_the_shop' : 'nothing_to_send') }}</span>@endif
                             </td>
                             <td class="k-cell--key">
-                                <a class="k-table__key k-num" href="{{ route('seller.orders.show', $order->id) }}"><span>#{{ $order->id }}</span></a>
+                                <a class="k-table__key k-num" href="{{ route('seller.orders.show', $order->id) }}"><span>{{ $order->id }}</span></a>
                                 @if ($order->order_type === 'POS')<x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>@endif
-                                @if ($placedOn)<time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}">{{ dateForItsReaders($placedOn, $placedOn->isCurrentYear() ? 'j M, H:i' : 'j M Y') }}</time>@endif
+                                @if ($placedOn)<time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}">{{ dateForItsReaders($placedOn, $placedOn->isCurrentYear() ? 'j M, g:i A' : 'j M Y') }}</time>@endif
                             </td>
                             <td class="k-cell--goods">
                                 <span class="k-goods">
@@ -94,7 +93,7 @@
                                 @if ($city = $order->deliveryCity())<span class="k-table__under" dir="auto">{{ $city }}</span>@endif
                             </td>
                             <td class="k-cell--pay">
-                                <span @class(['k-pay', 'is-paid' => $order->payment_status === 'paid'])><i aria-hidden="true"></i><span class="k-pay__words"><span>{{ translate($order->payment_status === 'paid' ? 'paid' : 'unpaid') }}</span><small>{{ translate($isCod ? 'cash_on_delivery' : 'paid_online') }}</small></span></span>
+                                <span @class(['k-pay', 'is-paid' => $order->payment_status === 'paid'])><i aria-hidden="true"></i><span class="k-pay__words"><span>{{ translate($order->payment_status === 'paid' ? 'paid' : 'unpaid') }}</span><small>{{ translateIfKnown(str_replace('_', ' ', (string) $order->payment_method)) }}</small></span></span>
                             </td>
                             <td class="k-table__num"><span class="k-num">{{ orderMoney(order: $order, amount: $order->order_amount) }}</span></td>
                             <td class="k-cell--state">

@@ -12,7 +12,11 @@
 @section('content')
     <x-k.area name="offers" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('coupons')" />
+        <x-k.page-header :title="translate('coupons')">
+            @if ($coupons->total() > 0)
+                <x-slot:actions><a class="k-btn k-btn--secondary" href="#coupons-of-the-shop"><x-k.icon name="ticket" :size="16" /> {{ translate('the_coupons_of_your_shop') }} <span class="k-tab__count k-num">{{ $coupons->total() }}</span></a></x-slot:actions>
+            @endif
+        </x-k.page-header>
 
         <x-k.bench>
             <form action="{{ route('vendor.coupon.add') }}" method="post" class="k-pane k-sheet k-coupon-sheet">
@@ -28,7 +32,7 @@
             <x-slot:side>@include('vendor-views.coupon.partials._ticket')</x-slot:side>
         </x-k.bench>
 
-        <x-k.data-view class="k-purse" :title="translate('the_coupons_of_your_shop')" :count="$coupons->total()" searchName="searchValue" :searchValue="requestString('searchValue')"
+        <x-k.data-view class="k-purse" id="coupons-of-the-shop" :title="translate('the_coupons_of_your_shop')" :count="$coupons->total()" searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_Title_or_Code_or_Discount_Type')" :searchable="$coupons->total() > 0 || requestString('searchValue') !== ''">
             @if ($coupons->total() > 0)
                 <x-slot:actions>

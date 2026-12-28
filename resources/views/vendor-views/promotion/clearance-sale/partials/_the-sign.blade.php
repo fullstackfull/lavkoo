@@ -5,6 +5,7 @@
 
     $days = TheLastPieces::daysOf(sale: $clearanceConfig);
     $hours = TheLastPieces::hoursOf(sale: $clearanceConfig);
+    $isBare = !request()->filled('searchValue') && $stockClearanceProduct->total() === 0;
     $isPiecewise = $clearanceConfig?->discount_type === 'product_wise';
 @endphp
 <header class="k-front__head">
@@ -20,8 +21,6 @@
                        aria-label="{{ translate('Active_Offer') }}"
                        data-modal-id="toggle-status-modal"
                        data-toggle-id="clearance-sale-status"
-                       data-on-image="clearance-sale-on.png"
-                       data-off-image="clearance-sale-off.png"
                        data-on-title="{{ translate('begin_the_clearance') }}"
                        data-off-title="{{ translate('stop_the_clearance') }}"
                        data-on-message="<p>{{ translate('customers_buy_these_pieces_at_their_last_price_while_its_days_run') }}</p>"
@@ -31,7 +30,7 @@
         </form>
         <p>{{ match ($state) {
             null => translate('say_its_days_and_its_discount_first_then_put_the_goods_in'),
-            DealsByTheirDays::RUNNING => translate('customers_see_these_goods_at_their_last_price_now'),
+            DealsByTheirDays::RUNNING => translate($isBare ? 'it_is_open_and_nothing_stands_in_it_yet' : 'customers_see_these_goods_at_their_last_price_now'),
             DealsByTheirDays::COMING => translate('it_opens_by_itself_on_its_first_day'),
             DealsByTheirDays::OVER => translate('its_days_are_over_give_it_new_ones'),
             TheLastPieces::ASLEEP => translate('it_opens_again_when_its_hours_come'),

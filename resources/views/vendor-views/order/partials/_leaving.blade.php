@@ -20,7 +20,7 @@
                 <li @class(['k-ticket', 'is-late' => $isLate]) style="--k-left:{{ round($left, 3) }}">
                     <i class="k-ticket__time" aria-hidden="true"></i>
                     <a href="{{ route('vendor.orders.details', [$parcel['id']]) }}"><b class="k-num">{{ $parcel['id'] }}</b></a>
-                    <time datetime="{{ $before->toIso8601String() }}">{{ translate($isLate ? 'should_have_left_by' : 'leaves_before') }} <span>{{ dateForItsReaders($before, $before->isToday() ? 'g:i A' : 'j M g:i A') }}</span></time>
+                    <time datetime="{{ $before->toIso8601String() }}">{{ translate($isLate ? 'should_have_left_by' : 'leaves_before') }} <span>{{ dateForItsReaders($before, $before->isToday() ? 'g:i A' : 'j M, g:i A') }}</span></time>
                     <span class="k-goods">
                         @foreach ($parcel->details->take(3) as $line)<img src="{{ getStorageImages(path: $line->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="44" height="44" loading="lazy">@endforeach
                         <span class="k-goods__many k-num" title="{{ translate('quantity') }}">× {{ $parcel->details->sum('qty') }}</span>

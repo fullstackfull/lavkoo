@@ -35,9 +35,9 @@
                     ]);
                 @endphp
                 <tr>
-                    <td class="k-cell--place"><a class="k-num" href="{{ route('vendor.orders.details', ['id' => $transaction->id]) }}">#{{ $transaction->id }}</a></td>
+                    <td class="k-cell--place"><a class="k-num" href="{{ route('vendor.orders.details', ['id' => $transaction->id]) }}">{{ $transaction->id }}</a></td>
                     <td>{{ \App\Http\Controllers\Admin\OperationalCosts\CostLabels::listed($kinds) }}</td>
-                    <td><time class="k-quiet" datetime="{{ $transaction->updated_at?->toIso8601String() }}">{{ $transaction->updated_at ? dateForItsReaders($transaction->updated_at, 'j F Y H:i') : '' }}</time></td>
+                    <td><time class="k-quiet" datetime="{{ $transaction->updated_at?->toIso8601String() }}">{{ $transaction->updated_at ? dateForItsReaders($transaction->updated_at, 'j F Y, g:i A') : '' }}</time></td>
                     <td class="k-stubs__number"><span class="k-num">{{ $transaction->orderTransaction->transaction_id }}</span></td>
                     <td class="k-table__num k-cell--total">{{ orderMoney(order: $transaction, amount: $whoBore->borneBy(order: $transaction, party: 'shop') + ($transaction->free_delivery_bearer == 'seller' ? $transaction->extra_discount : 0)) }}</td>
                     <td class="k-cell--do"><a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" href="{{ route('vendor.transaction.pdf-order-wise-expense-transaction', ['id' => $transaction->id]) }}" aria-label="{{ translate('download_PDF') }}" data-k-tip="{{ translate('download_PDF') }}"><x-k.icon name="download" :size="15" /></a></td>
