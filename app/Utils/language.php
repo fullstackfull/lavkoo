@@ -69,7 +69,8 @@ if (!function_exists('translate')) {
             report($exception);
             $message = ucfirst(str_replace('_', ' ', removeSpecialCharacters(str_replace("\'", "'", $key))));
         }
-        return $local == 'en' ? ucfirst($message) : $message;
+        // A name that begins small on purpose (iPhone, cURL) stays as it is written.
+        return $local == 'en' && !preg_match('/^[a-z][A-Z]/', (string) $message) ? ucfirst($message) : $message;
     }
 }
 

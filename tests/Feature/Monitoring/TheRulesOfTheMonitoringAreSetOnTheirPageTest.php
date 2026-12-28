@@ -81,6 +81,16 @@ class TheRulesOfTheMonitoringAreSetOnTheirPageTest extends TestCase
         $this->assertSame(['saved' => [], 'refused' => []], app(MonitoringConfiguration::class)->save(values: ['thresholds.cpu_warning' => '75']));
     }
 
+    public function test_a_warning_above_its_danger_is_refused_and_both_may_move_together(): void
+    {
+        config(['monitoring.thresholds.cpu_critical' => 90]);
+        $save = fn (array $values): array => array_map(array_keys(...), app(MonitoringConfiguration::class)->save(values: $values));
+
+        $this->assertSame(['saved' => [], 'refused' => ['thresholds.cpu_warning']], $save(['thresholds.cpu_warning' => '95', 'thresholds.cpu_critical' => '90']));
+        $this->assertSame(['saved' => [], 'refused' => ['thresholds.cpu_warning', 'thresholds.cpu_critical']], $save(['thresholds.cpu_warning' => '95', 'thresholds.cpu_critical' => '400']));
+        $this->assertSame(['saved' => ['thresholds.cpu_warning', 'thresholds.cpu_critical'], 'refused' => []], $save(['thresholds.cpu_warning' => '95', 'thresholds.cpu_critical' => '97']));
+    }
+
     public function test_the_two_limits_of_a_measurement_are_one_pair(): void
     {
         $this->assertSame(['measured' => 'db_latency', 'limit' => 'critical'], RulesInWords::pairOf(path: 'thresholds.db_latency_critical_ms'));

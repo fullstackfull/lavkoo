@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Installation;
 
+use App\Http\Controllers\InstallController;
 use App\Services\Installation\OpeningWords;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +60,24 @@ class TheOpeningOfTheShopNeedsNoDatabaseTest extends TestCase
     {
         $this->assertStringContainsString(route('step2'), $this->drawn(view: 'installation.step1', language: 'en'));
         $this->assertStringNotContainsString(route('step2'), $this->drawn(view: 'installation.step1', language: 'en', data: ['permission' => ['curl_enabled' => 1, 'db_file_write_perm' => 0, 'routes_file_write_perm' => 1]]));
+    }
+
+    public function test_a_check_that_failed_never_reads_like_one_that_passed(): void
+    {
+        $html = $this->drawn(view: 'installation.step1', language: 'en', data: ['permission' => ['curl_enabled' => 1, 'db_file_write_perm' => 0, 'routes_file_write_perm' => 0]]);
+
+        $this->assertStringContainsString('The settings file cannot be written', $html);
+        $this->assertStringContainsString('The file of the addresses cannot be written', $html);
+        $this->assertStringNotContainsString('file can be written', $html);
+    }
+
+    public function test_details_that_open_no_database_are_kept_in_the_form_but_never_the_password(): void
+    {
+        $typed = ['DB_HOST' => '127.0.0.1:1', 'DB_DATABASE' => 'my_shop', 'DB_USERNAME' => 'shopkeeper', 'DB_PASSWORD' => 'only-for-this-test'];
+        $answer = app(InstallController::class)->databaseInstallation(Request::create(uri: '/database_installation', method: 'POST', parameters: $typed));
+
+        $this->assertStringEndsWith('/step3', $answer->getTargetUrl());
+        $this->assertSame(['DB_HOST' => '127.0.0.1:1', 'DB_DATABASE' => 'my_shop', 'DB_USERNAME' => 'shopkeeper'], session()->getOldInput());
     }
 
     public function test_a_full_database_is_only_emptied_by_the_button_that_says_so(): void

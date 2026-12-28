@@ -5777,7 +5777,7 @@ return [
 	"shipping_addresses" => "عناوين الشحن",
 	"shipping_charge" => "رسوم الشحن",
 	"shipping_cost" => "تكلفة الشحن",
-	"shipping_cost_is_required" => "مطلوب تكلفة الشحن",
+	"shipping_cost_is_required" => 'اكتب تكلفة الشحن',
 	"shipping_cost_is_required!" => "مطلوب تكلفة الشحن!",
 	"shipping_cost_multiply_with_quantity" => 'تكلفة الشحن على كل قطعة',
 	"shipping_cost_updates_require_admin_approval_before_going_live" => "تتطلب تحديثات تكلفة الشحن موافقة الإدارة قبل نشرها",

@@ -6,6 +6,7 @@
         <p data-k-when="shippingType=order_wise" @if ($shippingType !== 'order_wise') hidden @endif>{{ translate('one_price_for_the_whole_order_by_the_way_it_is_sent') }}</p>
         <p data-k-when="shippingType=category_wise" @if ($shippingType !== 'category_wise') hidden @endif>{{ translate('every_category_has_its_own_price_of_carrying') }}</p>
         <p data-k-when="shippingType=product_wise" @if ($shippingType !== 'product_wise') hidden @endif>{{ translate('every_product_has_its_own_price_of_carrying') }}</p>
+        <p class="k-carry__whose" data-k-when="shipping_method=sellerwise_shipping" @if ($shippingMethod !== 'sellerwise_shipping') hidden @endif><x-k.icon name="info" :size="17" />{{ translate('what_stands_below_counts_for_the_shop_of_the_platform_only') }}</p>
     </header>
 
     <div class="k-carry__picture" aria-hidden="true">
@@ -44,8 +45,8 @@
                             data-modal-type="input-change"
                             data-on-title="{{ translate('shall_the_platform_carry_every_order') }}"
                             data-off-title="{{ translate('shall_the_platform_carry_every_order') }}"
-                            data-on-message="<p>{{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('admin_will_handle_the_shipping_responsibilities_when_you_choose_inhouse_shipping_method') . '.' }}</p>">
+                            data-on-message="<p>{{ translate('every_order_goes_out_by_the_ways_and_prices_of_this_page') }}</p>"
+                            data-off-message="<p>{{ translate('every_order_goes_out_by_the_ways_and_prices_of_this_page') }}</p>">
                         <label for="inhouse-shipping">{{ translate('the_platform') }}</label>
                         <p>{{ translate('one_carrier_and_one_price_list_for_all_shops') }}</p>
                     </div>
@@ -58,8 +59,8 @@
                             data-modal-type="input-change"
                             data-on-title="{{ translate('shall_every_shop_carry_its_own_orders') }}"
                             data-off-title="{{ translate('shall_every_shop_carry_its_own_orders') }}"
-                            data-on-message="<p>{{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('vendors_will_handle_the_shipping_responsibilities_when_you_choose_vendor_wise_shipping_method') . '.' }}</p>">
+                            data-on-message="<p>{{ translate('every_shop_uses_the_ways_and_prices_of_its_own_panel_this_page_counts_for_the_shop_of_the_platform') }}</p>"
+                            data-off-message="<p>{{ translate('every_shop_uses_the_ways_and_prices_of_its_own_panel_this_page_counts_for_the_shop_of_the_platform') }}</p>">
                         <label for="seller-wise-shipping">{{ translate('each_shop') }}</label>
                         <p>{{ translate('a_shop_sets_its_own_ways_and_prices_in_its_panel') }}</p>
                     </div>
@@ -99,8 +100,8 @@
                             data-modal-form="#shipping-type-form"
                             data-on-title="{{ translate('shall_every_category_have_its_own_delivery_price') }}"
                             data-off-title="{{ translate('shall_every_category_have_its_own_delivery_price') }}"
-                            data-on-message="<p>{{ translate('When_change_shipping_method_to_category_wise_then_you_need_to_set_individual_shipping_cost_in_every_category') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('When_change_shipping_method_to_category_wise_then_you_need_to_set_individual_shipping_cost_in_every_category') . '.' }}</p>">
+                            data-on-message="<p>{{ translate('then_write_the_delivery_price_under_each_category_zero_is_free') }}</p>"
+                            data-off-message="<p>{{ translate('then_write_the_delivery_price_under_each_category_zero_is_free') }}</p>">
                         <label for="category_wise">{{ translate('the_category') }}</label>
                         <p>{{ translate('a_price_for_each_category') }}</p>
                     </div>
@@ -113,8 +114,8 @@
                             data-modal-form="#shipping-type-form"
                             data-on-title="{{ translate('shall_every_product_have_its_own_delivery_price') }}"
                             data-off-title="{{ translate('shall_every_product_have_its_own_delivery_price') }}"
-                            data-on-message="<p>{{ translate('When_change_shipping_method_to_product_wise_then_you_need_to_set_individual_shipping_cost_in_every_product') . '.' }}</p>"
-                            data-off-message="<p>{{ translate('When_change_shipping_method_to_product_wise_then_you_need_to_set_individual_shipping_cost_in_every_product') . '.' }}</p>">
+                            data-on-message="<p>{{ translate('the_delivery_price_is_written_on_the_page_of_each_product_zero_is_free') }}</p>"
+                            data-off-message="<p>{{ translate('the_delivery_price_is_written_on_the_page_of_each_product_zero_is_free') }}</p>">
                         <label for="product_wise">{{ translate('the_product') }}</label>
                         <p>{{ translate('the_price_stands_with_each_product') }}</p>
                     </div>

@@ -115,6 +115,11 @@ class MonitoringConfiguration
                 continue;
             }
 
+            if ($before != $value && !$this->warnsBeforeTheDanger(key: $key, values: $values)) {
+                $refused[$key] = 'the_warning_has_to_come_before_the_danger';
+                continue;
+            }
+
             // Kept as an int where the shipped default is one, so a millisecond threshold does not
             // come back as 250.0 and read like a measurement.
             $shipped = config('monitoring.' . $key);
@@ -246,6 +251,35 @@ class MonitoringConfiguration
         return str_starts_with($key, 'thresholds.')
             || str_starts_with($key, 'energy.')
             || str_starts_with($key, 'retention.');
+    }
+
+    /** A warning above its danger would never be given, so the two limits of one measurement are kept or refused with each other in view. */
+    private function warnsBeforeTheDanger(string $key, array $values): bool
+    {
+        if (preg_match('/_(warning|critical)(?=_|$)/', $key) !== 1) {
+            return true;
+        }
+
+        $limits = array_map(fn (string $limit): mixed => $this->limitAfterSaving(
+            key: preg_replace('/_(?:warning|critical)(?=_|$)/', '_' . $limit, $key),
+            values: $values,
+        ), ['warning', 'critical']);
+
+        return in_array(null, $limits, true) || $limits[0] <= $limits[1];
+    }
+
+    /** What the limit will be once the form is kept: the figure sent, what shipped where the field was emptied, else what is in force. */
+    private function limitAfterSaving(string $key, array $values): ?float
+    {
+        $sent = $values[$key] ?? null;
+        $bounds = self::boundsFor(key: $key);
+        $limit = match (true) {
+            array_key_exists($key, $values) && ($sent === null || $sent === '') => config('monitoring.' . $key),
+            is_numeric($sent) && $sent >= $bounds['min'] && $sent <= $bounds['max'] => $sent,
+            default => $this->settings->get($key),
+        };
+
+        return is_numeric($limit) ? (float) $limit : null;
     }
 
     private function isStored(string $key): bool
