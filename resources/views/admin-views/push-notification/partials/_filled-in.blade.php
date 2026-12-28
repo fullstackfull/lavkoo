@@ -6,6 +6,7 @@
         @foreach ($one['words'] as $brace => $word)
             <button type="button" class="k-stop__word" data-k-put="{{ $brace }}" data-k-sample="{{ $word['sample'] }}" title="{{ $brace }}"><x-k.icon name="plus" :size="13" />{{ $word['name'] }}</button>
         @endforeach
+        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" data-bs-toggle="modal" data-bs-target="#docsModal" title="{{ translate('what_can_be_filled_in') }}" aria-label="{{ translate('what_can_be_filled_in') }}"><x-k.icon name="help" :size="17" /></button>
     </div>
 @else
     <p class="k-stop__note">{{ translate('this_message_is_sent_word_for_word') }}</p>

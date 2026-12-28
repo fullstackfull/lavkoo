@@ -30,7 +30,7 @@
             <div class="k-spread__mean">
                 <strong class="k-num">{{ $total > 0 ? sprintf('%.1f', $mean) : '–' }}</strong>
                 @include('admin-views.reviews.partials._stars', ['rating' => $mean])
-                <small><span class="k-num">{{ number_format($total) }}</span> {{ translate('reviews') }}</small>
+                <small>{{ translate('reviews') }}: <span class="k-num">{{ number_format($total) }}</span></small>
             </div>
             <ol class="k-spread__bars">
                 @foreach ($stars as $star => $many)

@@ -73,7 +73,7 @@ $(document).ready(function () {
             dropFileLabel = `
                 <div class="drop-label text-center">
                     <p class="fs-12 text-body mb-0 mt-1">
-                        Add
+                        ${$('<i>').text($picker.data('add-label') || 'Add').html()}
                     </p>
                 </div>
             `;

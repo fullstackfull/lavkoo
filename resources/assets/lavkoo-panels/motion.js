@@ -7,7 +7,7 @@
     const panels = window.lavkooPanels;
     const root = document.documentElement;
     const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
-    const isStill = () => prefersStill.matches;
+    const isStill = () => prefersStill.matches || 'kStill' in root.dataset;
     const isRtl = (element = root) => getComputedStyle(element).direction === 'rtl';
     const clamp = (value, least, most) => Math.min(most, Math.max(least, value));
     const mix = (from, to, share) => from + (to - from) * share;
@@ -305,11 +305,14 @@
                 { transform: 'none' },
             ], { duration: 340, easing: panels.token('--p-spring') || 'ease-out' });
         };
+        // Where the choices are more than the width holds, what is chosen is the one that is seen.
+        const bringToSight = () => { if (place && group.scrollWidth > group.clientWidth) group.scrollLeft = place.left - (group.clientWidth - place.width) / 2; };
         travel(true);
+        bringToSight();
         new MutationObserver(() => travel(false)).observe(group, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed', 'aria-selected', 'class'] });
         group.addEventListener('change', () => travel(false));
         new ResizeObserver(() => travel(true)).observe(group);
-        document.fonts?.ready.then(() => travel(true));
+        document.fonts?.ready.then(() => { travel(true); bringToSight(); });
         keepDrawn(group, () => travel(true));
         group.addEventListener('keydown', (event) => {
             const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -477,6 +480,40 @@
 
     Object.assign(panels, { isStill, isRtl, clamp, mix, neat, create, keepDrawn, follow, writeFigure, count, turn, change, waits, rearrange, light, sweep, tip, untip, canvas, onStart, start });
 
+    // ---- pictures at their full size: the one that was pressed comes first, and the button keeps the one that is seen
+    const gallery = (host) => {
+        const strip = host.querySelector('.k-gallery__strip'), pictures = [...strip.children], at = host.querySelector('[data-k-gallery-at]'), keep = host.querySelector('[data-k-gallery-keep]');
+        const turns = [...host.querySelectorAll('[data-k-gallery-turn]')];
+        let seen = 0, asked = 0;
+        const see = (index) => {
+            seen = index;
+            if (at) at.textContent = index + 1;
+            keep.href = pictures[index].firstElementChild.src;
+            turns.forEach((button) => { button.disabled = !pictures[index + Number(button.dataset.kGalleryTurn)]; });
+        };
+        const go = (index, behavior = isStill() ? 'auto' : 'smooth') => {
+            const to = clamp(index, 0, pictures.length - 1), [one, frame] = [pictures[to].getBoundingClientRect(), strip.getBoundingClientRect()];
+            strip.scrollBy({ left: one.left + one.width / 2 - frame.left - frame.width / 2, behavior });
+        };
+        strip.addEventListener('scroll', () => {
+            const frame = strip.getBoundingClientRect(), middle = frame.left + frame.width / 2;
+            const far = pictures.map((picture) => { const box = picture.getBoundingClientRect(); return Math.abs(box.left + box.width / 2 - middle); });
+            see(far.indexOf(Math.min(...far)));
+        }, { passive: true });
+        turns.forEach((button) => button.addEventListener('click', () => go(seen + Number(button.dataset.kGalleryTurn))));
+        host.addEventListener('keydown', (event) => {
+            const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+            if (!step || event.target.matches('video')) return;
+            event.preventDefault();
+            go(seen + step * (isRtl(strip) ? -1 : 1));
+        });
+        host.addEventListener('show.bs.modal', (event) => { asked = Number(event.relatedTarget?.dataset.index) || 0; });
+        host.addEventListener('shown.bs.modal', () => { go(asked, 'auto'); see(asked); strip.focus({ preventScroll: true }); });
+        host.addEventListener('hide.bs.modal', () => host.querySelectorAll('video').forEach((film) => film.pause()));
+        see(0);
+    };
+
+    onStart('[data-k-gallery]', gallery);
     onStart('[data-k-cut]', cut);
     onStart('[data-k-segments]', segments);
     onStart('[data-k-deck]', deck);

@@ -12,6 +12,8 @@
 
     $v2ThemeRoutes = config('get_theme_routes') ?: [];
     $v2AddonAdminRoutes = config('addon_admin_routes') ?: [];
+    // The page of a shop's product stands where its list does: new, approved or denied.
+    $v2ReadsShopProduct = Request::is('admin/products/view/vendor/*') ? (int) data_get($product ?? null, 'request_status', 1) : null;
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
@@ -97,7 +99,7 @@
 
             <div class="v2-ctx-group">
                 <div class="v2-ctx-group-head"><span>{{ translate('vendor_Products') }}</span></div>
-                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'admin/products/list/vendor?request_status=0') ? 'v2-is-active' : '' }}" data-item="vendor-new-products" href="{{ route('admin.products.list', ['vendor', 'request_status' => '0']) }}">
+                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'admin/products/list/vendor?request_status=0') || $v2ReadsShopProduct === 0 ? 'v2-is-active' : '' }}" data-item="vendor-new-products" href="{{ route('admin.products.list', ['vendor', 'request_status' => '0']) }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('new_Products_Requests') }}</span></span>
                     <div class="v2-nav-right">
                         <span data-v2-tag="danger">{{ getVendorProductsCount(type: 'new-product', panel: 'admin') }}</span>
@@ -113,14 +115,14 @@
                         </div>
                     </a>
                 @endif
-                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'/admin/products/list/vendor?request_status=1') ? 'v2-is-active' : '' }}" data-item="vendor-approved" href="{{ route('admin.products.list', ['vendor', 'request_status' => '1']) }}">
+                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'/admin/products/list/vendor?request_status=1') || $v2ReadsShopProduct === 1 ? 'v2-is-active' : '' }}" data-item="vendor-approved" href="{{ route('admin.products.list', ['vendor', 'request_status' => '1']) }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('approved_Products') }}</span></span>
                     <div class="v2-nav-right">
                         <span data-v2-tag="success">{{ getVendorProductsCount(type: 'approved', panel: 'admin') }}</span>
                         <button class="v2-pin-btn" type="button" data-pin="vendor-approved" aria-label="{{ translate('pin') }}"></button>
                     </div>
                 </a>
-                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'/admin/products/list/vendor?request_status=2') ? 'v2-is-active' : '' }}" data-item="vendor-denied" href="{{ route('admin.products.list', ['vendor', 'request_status' => '2']) }}">
+                <a class="v2-nav-item {{ str_contains(url()->current().'?request_status='.request()->get('request_status'),'/admin/products/list/vendor?request_status=2') || $v2ReadsShopProduct === 2 ? 'v2-is-active' : '' }}" data-item="vendor-denied" href="{{ route('admin.products.list', ['vendor', 'request_status' => '2']) }}">
                     <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('denied_Products') }}</span></span>
                     <div class="v2-nav-right">
                         <span data-v2-tag="danger">{{ getVendorProductsCount(type: 'denied', panel: 'admin') }}</span>
@@ -1249,23 +1251,3 @@
 </aside>
 
 <aside class="v2-rail-flyout" id="v2-rail-flyout" aria-hidden="true"></aside>
-
-{{-- Command palette (⌘K) --}}
-<div class="v2-palette-scrim" id="v2-palette-scrim" hidden>
-    <div class="v2-palette">
-        <div class="v2-palette-head">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="9" cy="9" r="5"/><path d="m13 13 3.5 3.5"/>
-            </svg>
-            <input id="v2-palette-input" type="text" placeholder="{{ translate('Jump_to_anything') }} — {{ translate('orders_vendors_settings') }}…" autocomplete="off"/>
-            <span class="v2-kbd">esc</span>
-        </div>
-        <div class="v2-palette-list" id="v2-palette-list"></div>
-        <div class="v2-palette-foot">
-            <span class="v2-palette-hint"><span class="v2-kbd">↑</span><span class="v2-kbd">↓</span> {{ translate('navigate') }}</span>
-            <span class="v2-palette-hint"><span class="v2-kbd">↵</span> {{ translate('open') }}</span>
-            <span class="v2-palette-hint"><span class="v2-kbd">esc</span> {{ translate('close') }}</span>
-        </div>
-    </div>
-</div>

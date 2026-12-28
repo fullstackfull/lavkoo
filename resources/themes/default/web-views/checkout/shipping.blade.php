@@ -8,6 +8,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="buying" />
     @php($billingInputByCustomer=getWebConfig(name: 'billing_input_by_customer'))
 {{-- Whether customers are asked for a postcode at all (Delivery restriction settings). When the
      zip allow-list restriction is on the field is always shown — deliveries depend on it. --}}

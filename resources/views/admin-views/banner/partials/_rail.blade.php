@@ -34,7 +34,7 @@
                         <bdi>{{ $opens !== '' ? $opens : translate('opens_nothing') }}</bdi>
                     </p>
                     @if ($runsIn !== null)
-                        <p class="k-frame__markets" data-markets="{{ implode(', ', $runsIn) ?: translate('every_market') }}">{{ $runsIn ? implode(app()->getLocale() === 'en' ? ', ' : '، ', array_map(StorefrontChoice::nameOf(...), $runsIn)) : translate('every_market') }}</p>
+                        <p class="k-frame__markets" data-markets="{{ implode(', ', $runsIn) ?: translate('every_market') }}">{{ $runsIn ? implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $runsIn)) : translate('every_market') }}</p>
                     @endif
                     @if (count($__themePlaces))
                         <details class="k-frame__design">
@@ -67,7 +67,7 @@
                         </form>
                         @if ($mayChangeBanner)
                             <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('edit') }}" aria-label="{{ translate('edit') }}" href="{{ route('admin.banner.update', [$banner['id']]) }}"><x-k.icon name="edit" :size="16" /></a>
-                            <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon banner-delete-button" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}" id="{{ $banner['id'] }}"><x-k.icon name="trash" :size="16" /></button>
+                            <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon banner-delete-button" data-ask="{{ translate('take_this_banner_down_for_good') }}" data-picture="{{ $picture }}" data-yes="{{ translate('delete') }}" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}" id="{{ $banner['id'] }}"><x-k.icon name="trash" :size="16" /></button>
                         @endif
                     </div>
                 </div>

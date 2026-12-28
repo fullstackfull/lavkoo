@@ -28,7 +28,12 @@
         @endif
         @if(!$disableDeliveryType)
             @if (!$order->delivery_type)
-                <p class="k-order__nobody">{{ translate($order->order_status == 'delivered' ? 'it_was_not_noted_who_delivered_it' : 'nobody_carries_this_order_yet') }}</p>
+                <p class="k-order__nobody">{{ match ($order->order_status) {
+                    'delivered' => translate('it_was_not_noted_who_delivered_it'),
+                    'failed', 'returned' => translate('it_was_not_noted_who_carried_it'),
+                    'canceled' => translate('nobody_was_chosen_to_carry_it'),
+                    default => translate('nobody_carries_this_order_yet'),
+                } }}</p>
             @endif
             <div class="choose_delivery_man">
                 <div @class(['k-order__link', 'is-linked' => isset($order->deliveryMan)])>

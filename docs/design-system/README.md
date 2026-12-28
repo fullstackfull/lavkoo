@@ -2,7 +2,7 @@
 
 How the screens of LAVKOO are drawn, and with what. It covers the two panels of this repository (platform and vendor), their papers and letters, and the rules that the website and the two phone apps share. The apps keep their own page of parts in `docs/design-system.md` of `lavkooapp` and `lavkooappseller`; the references of the owner are in [`../design-references`](../design-references/README.md).
 
-Read it before you draw a screen. Every part named here is on show, in both lights and both directions, at `/admin/design-system`.
+Read it before you draw a screen. Every part named here is on show at `/admin/design-system`, the playground: each with its variants and the line that uses it, ready to copy, and with switches for the light, the direction and less motion.
 
 Why it is so: [what stood before](what-stood-before.md) keeps the review of the old design with its pictures and says which part answers each weak point ([in Arabic](what-stood-before.ar.md)), and [three directions](three-directions.md) shows the two that were not chosen.
 
@@ -72,7 +72,7 @@ What makes it LAVKOO and nobody else:
 | **Conversation** | three parts: who, what was said, what is known | |
 | **Machine room** | queues, jobs, health: a pulse line, meters, what failed first | |
 | **Door** | sign in, codes, new password: `<x-k.entry>` | |
-| **Paper** | what is printed or sent: `<x-paper.…>`, `<x-letter.…>`; black on white, no backgrounds, nothing cut | |
+| **Paper** | what is printed or sent: `<x-paper.…>`, `<x-letter.…>`; black on white, nothing cut, and no ground but the one band that carries the answer (`<x-paper.answer>`, one figure per currency). `<x-paper.rows :measures>` draws a thread under an amount, as long as its share of the largest | |
 
 ### The picture language of each section
 
@@ -120,6 +120,7 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `<x-k.choose for="selectId">` with `<x-k.choice value scene more>` | few answers, seen as pictures or words; the select keeps the answer |
 | `.k-choices > .k-choice(--pictured)`, `.k-segments--fields` | the same for raw radio buttons |
 | `.k-unit > input + .k-unit__of` | a figure with its unit inside the field |
+| `.k-day` round `<span>`, `.k-day__said`, an icon and `<input type="date">` | a day written in the language of the reader; the raw date field lies under it, so a press opens the calendar (`forms.js`) |
 | `<x-k.languages>` | the languages a text is asked for in, one tab each, with a bead that fills |
 | `<x-k.drop shape="2/1" :src>` | the place a picture is laid down in; the raw file field in the slot; `<x-media-guide for="…">` under it |
 | `<x-k.room most="100">` | how much of a text is used |
@@ -171,7 +172,7 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `goal(host)` | how far a goal is reached |
 | `table(host, {caption, heads, rows})` | the figures of any of them |
 
-Rules: choose the form by the question, the colour last. One axis. Colours in the order of `--p-chart-1…6`, a colour stays with its thing when the filter changes. Text is never written in the colour of a series. Bars at most 24 px wide with 2 px between them, lines 2 px, a point at least 8 px. More than six parts: the rest becomes "other". No ApexCharts in new code.
+Rules: choose the form by the question, the colour last. One axis. Colours in the order of `--p-chart-1…6`, a colour stays with its thing when the filter changes. Text is never written in the colour of a series. Bars at most 24 px wide with 2 px between them, lines 2 px, a point at least 8 px. More than six parts: the rest becomes "other". There is no chart library in the panels: a form that is missing is added to `charts.js`.
 
 ## 6. Movement
 
@@ -179,7 +180,7 @@ Rules: choose the form by the question, the colour last. One axis. Colours in th
 
 - A page turns into the next: the frame stands still, the lit place of the menu travels, the page changes (`_shell.scss`, `@view-transition`).
 - What is chosen travels, what opens grows out of what was pressed, what is saved closes the two rings.
-- Whoever asked for less motion (`prefers-reduced-motion`) sees the end state at once: ask `isStill()` in a script, and end every sheet with movement with the matching `@media` block.
+- Whoever asked for less motion (`prefers-reduced-motion`) sees the end state at once: ask `isStill()` in a script (it is also true while `<html>` carries `data-k-still`, which is the switch of the playground), and end every sheet with movement with the matching `@media` block.
 - Only `transform`, `opacity` and colours move. No endless animation, no blur that moves, no script that runs while nothing changes.
 
 ## 7. Words, figures, money
@@ -226,3 +227,73 @@ Rules: choose the form by the question, the colour last. One axis. Colours in th
 5. Every control was used once and does what it did.
 6. The guard of chapter 9, `php artisan audit:ui --path=<folder>`, the word tests and the page's own tests are green.
 7. Its row in [`register`](register/README.md) says what was composed there.
+
+## 12. The website
+
+The shop is the same garden by day and by night: warm light from above at one end, green from below at the other, panes of light on it, and one lamp for the thing a page asks for. Everything is written under `body.lk` and drawn from what Theme Studio has published; **no sheet of the shop holds a colour of its own**. All parts stand together at `/admin/design-system/shop`.
+
+### Tokens
+
+Written by `App\Services\Theme\Experience\ExperienceStyles` (what the merchant chose) and `GardenPalette` (what follows from it, for day and night). An element with `data-lk-scheme="dark"` is night inside, whatever the page is; its children need no rule for that.
+
+| Token | For |
+|---|---|
+| `--lk-background`, `--lk-ground`, `--lk-light-above`, `--lk-light-below` | the ground of a page, of a stage, and the two lights on it |
+| `--lk-pane`, `--lk-pane-over`, `--lk-surface`, `--lk-glass` | a pane on the page, one that lies over it and is read on, a plain body, live glass |
+| `--lk-lit-edge`, `--lk-side-edge`, `--lk-hair`, `--lk-hair-strong` | the edge the light falls on, the other three, lines inside |
+| `--lk-text`, `--lk-second-ink`, `--lk-muted-text` | three inks, no fourth |
+| `--lk-lamp`, `--lk-lamp-ink`, `--lk-lamp-card`, `--lk-lamp-card-ink` | the one thing to press, the one lit card |
+| `--lk-fill`, `--lk-fill-strong`, `--lk-rest` | a quiet button, the same under the pointer, what is not reached yet |
+| `--lk-sand`, `--lk-sand-bright`, `--lk-sand-text`, `--lk-before` | the champagne accent, brighter, as text, the price of before |
+| `--lk-good(-fill)`, `--lk-back(-fill)`, `--lk-warning(-fill)`, `--lk-error` | arrived, taken away, careful, wrong |
+| `--lk-r-card`, `--lk-r-glass`, `--lk-r-button`, `--lk-shadow-2`, `--lk-shade` | corners and depth |
+| `--lk-time`, `--lk-swift`, `--lk-press`, `--lk-ease` | times; all are nothing when movement is off |
+| `--lk-top`, `--lk-bars`, `--lk-container`, `--lk-section` | height of the header, of the bar at the foot, width of the page, space between two chapters |
+
+### Parts
+
+In `resources/views/components/lk`, dressed by `resources/assets/lavkoo/_lk.scss`. As in the panels they are frames: the raw field, form, `route()` and `@if` stay in the page.
+
+| Part | Use |
+|---|---|
+| `<x-lk.area name script here>` | the sheet (and script) of a family of pages, first thing in the content; `here` for an answer put into an open page |
+| `<x-lk.page-head :title :text :to>`, `<x-lk.trail :to>` | what this page is and the way back; the slot stands at the end of the line |
+| `<x-lk.stage :title :text first>` | night, for the one thing a page shows; slots `do`, `scene`. `first` lies under the header, which then wears the night, as the header and the bar at the foot of a phone do over a dark footer. Not on every page |
+| `<x-lk.pane :title lamp open>` | one subject on one pane; `lamp` is lit, one to a page |
+| `<x-lk.button kind icon href small wide>` | `main` (one to a view), `quiet`, `line`, `text`, `back`, `round` with `label` |
+| `<x-lk.field :label for :hint :error icon needed free>`, `<x-lk.select>` | the frame of a raw field, the arrow of a raw list |
+| `<x-lk.choice :title :text many plain>`, `<x-lk.chip on count href>`, `<x-lk.switch :label>`, `<x-lk.stepper :label>` | one of several, a short word to press, on or off, how many |
+| `<x-lk.tabs :label>` | links or buttons with one lit pill that travels |
+| `<x-lk.pager :pages>` | the pages of a paginator; a phone shows the ones beside this one and the last |
+| `<x-lk.window id kind :title>` | `dialog`, `drawer`, `near`; from below on a phone; `data-lk-open="id"`, `data-lk-shut` |
+| `<x-lk.price :now :before :saving>`, `<x-lk.receipt :lines :sum>` | amounts as the writer of money wrote them, and what they come to |
+| `<x-lk.ticket>`, `<x-lk.road :stations>`, `<x-lk.stars :value :count>` | something given (a button in its `stub` takes the ink of the paper), the way of an order, a rating |
+| `<x-lk.arch :src :href>`, `<x-lk.scene name>`, `<x-lk.icon name>`, `<x-lk.plate>` | a photograph in the niche, one of the shop's own pictures, a drawing, an ivory plate for marks drawn for paper |
+| `<x-lk.empty scene :title>`, `<x-lk.bones of count>`, `<x-lk.notice kind>` | nothing yet, in a moment, said beside what it is about |
+
+### An area
+
+`resources/assets/lavkoo/areas/<area>.scss` begins with `@import "../mixins";` (glass, `phone`, `narrow`, `wide`), and a script of the same name may stand beside it. `scripts/build-look.sh <area>` builds it into `public/assets/lavkoo`, which is committed. Areas: `product`, `browse`, `buying`, `orders`, `account`, `pages`. What stands in an area is worn by its pages only; what a second area needs moves into `_lk.scss`. A picture is named from there as `../../scene/…`.
+
+### Movement
+
+`window.lk`, there when `signature.js` has run (it is deferred: a script in a page's stack waits for `DOMContentLoaded`).
+
+| | |
+|---|---|
+| `lk.start(part)` | wakes the parts in what arrived later; tells it with the event `lk:start` |
+| `lk.roll(element, text)` | an amount turns into the new one and ends on exactly the text of the server |
+| `lk.count(element)`, `lk.follow(start, draw)` | a whole number runs to its value; a value follows its goal like something with weight |
+| `lk.say(text, { kind, action })`, `lk.tip(element)` | said once, small, at the foot; the note of `data-lk-tip` |
+| `lk.waits(button)`, `lk.done(button)`, `data-lk-waits` on a form | the button says itself that it is at work and that it has finished |
+| `lk.open(id)`, `lk.shut(id)` | a window |
+| `lk.can("reveal")`, `lk.still()` | whether the look allows a movement; ask before anything moves |
+
+"Off" in Theme Studio and `prefers-reduced-motion` end every movement at once, also one a page brought itself. Nothing moves for ever.
+
+### Speed
+
+- An area sheet stays under 40 KB; a test holds it. Live glass is for the header, the bar at the foot and an open menu.
+- What only some pages need is not sent to all: `lkNeeds("swiper")` (`on-demand.js`, its files in `<x-lk.on-demand>`) fetches it once and answers a promise. `owlCarousel` and `easyZoom` fetch themselves when they are called on something. An icon sheet comes only for an icon the look has not drawn, so draw it (`_icons.scss`, `$shell` in `_base.scss`) or use `<x-lk.icon>`.
+- `width` and `height` on every picture, one early picture on the first screen, everything below it lazy.
+- What a guest's browser fetches, sheets and scripts together (gzip): home 542 KB before the frame was drawn anew, 291 KB after; list 541 and 291; product 541 and 357, of which the gallery is 60. Measure before adding to it.

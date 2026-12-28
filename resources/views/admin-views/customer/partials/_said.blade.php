@@ -16,7 +16,7 @@
             @foreach ($said['last'] as ['kind' => $kind, 'when' => $when, 'row' => $row])
                 <li>
                     @if ($kind === 'review')
-                        <p class="k-said__what"><span class="k-stars" role="img" aria-label="{{ translate('rated_from_five') }}: {{ $row['rating'] }}">@for ($star = 1; $star <= 5; $star++)<x-k.icon name="star" :size="14" @class(['is-lit' => $star <= $row['rating']]) />@endfor</span></p>
+                        <p class="k-said__what">@include('admin-views.reviews.partials._stars', ['rating' => $row['rating']])</p>
                         @if ($row['comment'])<blockquote><bdi>{{ $row['comment'] }}</bdi></blockquote>@endif
                         @if ($row->product)<p class="k-said__on"><a href="{{ route('admin.products.view', ['addedBy' => $row->product['added_by'] === 'seller' ? 'vendor' : 'in-house', 'id' => $row->product['id']]) }}"><bdi>{{ $row->product['name'] }}</bdi></a></p>@endif
                     @elseif ($kind === 'ticket')

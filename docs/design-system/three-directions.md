@@ -1,6 +1,6 @@
 # Three directions, one chosen
 
-On 27 December 2026 three directions were built as working prototypes over the same data (one market, 60 days of sales, 14 orders, real photographs of the test shop) and judged by three reviewers who had not built them: one for the art, one for daily work, one for the making. Each prototype had the panel, the list of orders with its side panel, three phones of the management app, three phones of the shop, a page of parts, both lights and both directions of writing. This page keeps what was compared and why one of them became LAVKOO's look. The look itself is described in [README.md](README.md).
+On 27 December 2026 three directions were built as working prototypes over the same data (one market, 60 days of sales, 14 orders, real photographs of the test shop) and judged by three reviewers who had not built them: one for the art, one for daily work, one for the making. The reviewers were separate runs of the AI assistant that does this work, not human designers. Each prototype had the panel, the list of orders with its side panel, three phones of the management app, three phones of the shop, a page of parts, both lights and both directions of writing. This page keeps what was compared and why one of them became LAVKOO's look. The look itself is described in [README.md](README.md).
 
 ## A. The look-book
 

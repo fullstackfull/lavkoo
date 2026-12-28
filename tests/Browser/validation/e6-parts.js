@@ -145,7 +145,7 @@ const groups = {
     async phone(browser) {
         const page = await visitor(browser, { width: 390, height: 844 });
         await open(page, '/');
-        await page.locator('.navbar-toggler[data-target="#navbarCollapse"]:visible').first().click();
+        await page.locator('.lk-top [data-target="#navbarCollapse"]:visible').first().click();
         await page.waitForTimeout(700);
         const side = page.locator('.lk-phone-departments').first();
         const held = () => side.locator('[role="tabpanel"]:visible').first().getAttribute('id');

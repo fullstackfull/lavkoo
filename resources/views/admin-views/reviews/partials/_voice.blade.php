@@ -34,7 +34,7 @@
             @else
                 <span>{{ translate('customer_removed') }}</span>
             @endif
-            <time class="k-num" datetime="{{ $review->created_at }}">{{ date('d M Y', strtotime($review->created_at)) }}</time>
+            <time datetime="{{ $review->created_at }}">{{ dateForItsReaders(date: $review->created_at, format: 'd M Y') }}</time>
         </header>
 
         @if ($review->comment)
@@ -64,7 +64,7 @@
                         <textarea class="form-control k-textarea" rows="3" name="reply_text" dir="auto" data-maxlength="250" placeholder="{{ translate('Write_the_reply_of_the_product_review') }}">{{ $review?->reply?->reply_text ?? '' }}</textarea>
                         <span class="text-body-light k-field__hint k-num"></span>
                     </label>
-                    <button type="submit" class="k-btn k-btn--primary k-btn--sm">{{ $review?->reply?->reply_text ? translate('Update') : translate('submit') }}</button>
+                    <button type="submit" class="k-btn k-btn--primary">{{ $review?->reply?->reply_text ? translate('Update') : translate('submit') }}</button>
                 </form>
             </div>
         @endif
@@ -82,8 +82,8 @@
                        data-modal-form="#reviews-status{{ $review['id'] }}-form"
                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/customer-reviews-on.png') }}"
                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/customer-reviews-off.png') }}"
-                       data-on-title="{{ translate('Want_to_Turn_ON_Customer_Reviews') . '?' }}"
-                       data-off-title="{{ translate('Want_to_Turn_OFF_Customer_Reviews') . '?' }}"
+                       data-on-title="{{ translate('Want_to_Turn_ON_Customer_Reviews') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+                       data-off-title="{{ translate('Want_to_Turn_OFF_Customer_Reviews') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
                        data-on-message="<p>{{ translate('if_enabled_anyone_can_see_this_review_on_the_user_website_and_customer_app') }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_this_review_will_be_hidden_from_the_user_website_and_customer_app') }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"

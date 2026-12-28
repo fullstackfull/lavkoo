@@ -1,32 +1,20 @@
-<div class="modal fade" id="approveModal-{{ $refund['id'] }}">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form action="{{ route('admin.refund-section.refund.refund-status-update') }}" method="post"
-                  id="submit-approve-form-{{$refund['id']}}">
-                @csrf
-                <div class="modal-body">
-                    <input type="hidden" name="id" value="{{ $refund->id}}">
-                    <input type="hidden" name="refund_status" value="approved">
-                    <div class="text-center ">
-                        <img class="mb-3"
-                             src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/refund-approve.png') }}"
-                             alt="{{ translate('refund_approve') }}">
-                        <h4 class="mb-4 mx-auto max-w-283 text-capitalize">
-                            {{ translate('Approval_Note') }}
-                        </h4>
-                    </div>
-                    <textarea class="form-control text-area-max-min"
-                              placeholder="{{ translate('please_write_the_approve_reason').'...'}}"
-                              name="approved_note" rows="3"></textarea>
-                    <div class="d-flex flex-wrap justify-content-end gap-3 mt-3">
-                        <button type="button" class="btn btn-secondary px-3"
-                                data-bs-dismiss="modal">{{ translate('close') }}</button>
-                        <button type="button" class="btn btn-primary form-submit" data-form-id="submit-approve-form-{{$refund['id']}}"
-                                data-message="{{ translate('want_to_approve_this_refund_request').'?'}}"
-                                data-redirect-route="{{ route('admin.refund-section.refund.list',['status'=>$refund['status']]) }}">{{ translate('submit') }}</button>
-                    </div>
-                </div>
-            </form>
+{{-- Accept the request and keep the money for later. Expects $refund. --}}
+<x-k.dialog id="approveModal-{{ $refund['id'] }}" size="narrow" scene="parcel_open" :title="translate('accept_this_return')" :lead="translate('the_request_is_accepted_and_the_money_waits')">
+    <form action="{{ route('admin.refund-section.refund.refund-status-update') }}" method="post" id="submit-approve-form-{{$refund['id']}}">
+        @csrf
+        <input type="hidden" name="id" value="{{ $refund->id}}">
+        <input type="hidden" name="refund_status" value="approved">
+        <div class="modal-body k-return__fields">
+            <p class="k-return__asked"><b class="k-num">{{ orderMoney(order: $refund, amount: $refund->amount) }}</b></p>
+            <x-k.field :label="translate('Approval_Note')" :for="'k-approved-' . $refund['id']" required>
+                <textarea class="form-control" id="k-approved-{{ $refund['id'] }}" name="approved_note" rows="3" dir="auto" placeholder="{{ translate('please_write_the_approve_reason').'...'}}"></textarea>
+            </x-k.field>
         </div>
-    </div>
-</div>
+        <div class="modal-footer">
+            <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('close') }}</button>
+            <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="submit-approve-form-{{$refund['id']}}"
+                    data-message="{{ translate('want_to_approve_this_refund_request').'?'}}"
+                    data-redirect-route="{{ route('admin.refund-section.refund.list',['status'=>$refund['status']]) }}">{{ translate('approve') }}</button>
+        </div>
+    </form>
+</x-k.dialog>

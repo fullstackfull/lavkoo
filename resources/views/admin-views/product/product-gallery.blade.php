@@ -4,6 +4,8 @@
 
 @section('content')
     @php
+        use App\Services\Catalog\ProductCodeScope;
+        use App\Services\Storefront\StorefrontChoice;
         use Illuminate\Support\Arr;
 
         // What the wall is narrowed to. Each of it can be taken off by itself, and all of it goes along to the next page.
@@ -18,6 +20,8 @@
             'filter_shop_ids' => [translate('Store'), $say('filter_shop_ids', collect($productStores)->pluck('name', 'id')->all())],
             'filter_brand_ids' => [translate('Brand'), $say('filter_brand_ids', collect($productBrands)->pluck('default_name', 'id')->all())],
         ]), $asked);
+        // The market a product is priced for, where markets are told apart at all.
+        $marketOf = static fn ($product): string => ltrim(app(ProductCodeScope::class)->countryTag(product: $product), ' ·');
         $openCategories = array_map('strval', Arr::wrap(request('filter_category_ids', [])));
     @endphp
 
@@ -59,7 +63,7 @@
                         <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="400" height="400" loading="lazy">
                         <button type="button" class="k-hung__open" data-bs-toggle="offcanvas" data-bs-target="#offcanvasProductGalleryDetails{{ $product['id'] }}" aria-label="{{ translate('View_Details') }}: {{ $product['name'] }}"></button>
                         <div class="k-hung__said">
-                            <h3 dir="auto">{{ $product['name'] }}{{ app(\App\Services\Catalog\ProductCodeScope::class)->countryTag(product: $product) }}</h3>
+                            <h3><bdi title="{{ $product['name'] }}">{{ $product['name'] }}</bdi>@if ($market = $marketOf($product))<span class="k-hung__land" title="{{ StorefrontChoice::nameOf(country: $market) }}"><x-k.flag :market="$market" size="18" /><span class="visually-hidden">{{ StorefrontChoice::nameOf(country: $market) }}</span></span>@endif</h3>
                             <p>
                                 <span>{{ isset($product->category) ? $product->category->default_name : translate('category_not_available') }}</span>
                                 @if (!empty($product['variation']) && count(json_decode($product['variation'])) > 0)

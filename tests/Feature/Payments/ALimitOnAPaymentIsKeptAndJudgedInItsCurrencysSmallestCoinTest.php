@@ -209,8 +209,8 @@ class ALimitOnAPaymentIsKeptAndJudgedInItsCurrencysSmallestCoinTest extends Paym
 
         $page = $this->theRealPageOfTheRules();
 
-        $this->assertStringContainsStringIgnoringCase('on orders from 10.005 KWD up to 20.500 KWD', $page);
-        $this->assertMatchesRegularExpression('/on orders from 10\.05 SAR (?!up to)/i', $page);
+        $this->assertStringContainsString('On orders from 10.005 KWD Up to 20.500 KWD', $page);
+        $this->assertMatchesRegularExpression('/On orders from 10\.05 SAR (?!Up to)/', $page, 'a rule without an end names none');
     }
 
     // ---------------------------------------------------------------- one currency beside another
@@ -273,7 +273,7 @@ class ALimitOnAPaymentIsKeptAndJudgedInItsCurrencysSmallestCoinTest extends Paym
         $this->assertBothDoorsAgree(storefront: 'KW', basket: '10.004', ruleActs: false);
         $this->assertBothDoorsAgree(storefront: 'SA', basket: '499.99', ruleActs: false);
         $this->assertBothDoorsAgree(storefront: 'SA', basket: '500', ruleActs: true);
-        $this->assertMatchesRegularExpression('/on orders from 10\.005 KWD (?!up to)/i', $this->theRealPageOfTheRules());
+        $this->assertMatchesRegularExpression('/On orders from 10\.005 KWD (?!Up to)/', $this->theRealPageOfTheRules());
     }
 
     public function test_a_server_whose_migration_has_not_run_goes_on_judging_in_two_decimals(): void
@@ -285,7 +285,7 @@ class ALimitOnAPaymentIsKeptAndJudgedInItsCurrencysSmallestCoinTest extends Paym
         $this->assertSame([[null, '10.050', null, null]], $this->theRules());
         $this->assertBothDoorsAgree(storefront: 'SA', basket: '10.05', ruleActs: true);
         $this->assertBothDoorsAgree(storefront: 'SA', basket: '10.04', ruleActs: false);
-        $this->assertMatchesRegularExpression('/on orders from 10\.05 SAR (?!up to)/i', $this->theRealPageOfTheRules());
+        $this->assertMatchesRegularExpression('/On orders from 10\.05 SAR (?!Up to)/', $this->theRealPageOfTheRules());
     }
 
     public function test_the_migration_changes_no_limit_and_can_run_twice(): void
@@ -419,7 +419,7 @@ class ALimitOnAPaymentIsKeptAndJudgedInItsCurrencysSmallestCoinTest extends Paym
     }
 
     /** The panel's own page, compiled: the fixture of the payment page renders every view to nothing, which is right for a list and not for a sign. */
-    /** The words of the page as a reader meets them, one after the other: a limit is told in a sentence. */
+    /** The words of the page, one after another, as a reader meets them. */
     private function theRealPageOfTheRules(): string
     {
         $this->app->make('view.engine.resolver')->register('blade', fn (): CompilerEngine => new CompilerEngine($this->app->make('blade.compiler'), $this->app->make('files')));
@@ -427,6 +427,6 @@ class ALimitOnAPaymentIsKeptAndJudgedInItsCurrencysSmallestCoinTest extends Paym
 
         $page = $this->actingAs((new Admin())->forceFill(['id' => 1]), 'admin')->get(self::RULES)->assertOk()->getContent();
 
-        return (string) preg_replace('/\s+/', ' ', strip_tags($page));
+        return trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $page)))));
     }
 }

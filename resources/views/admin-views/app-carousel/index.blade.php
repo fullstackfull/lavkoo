@@ -39,7 +39,7 @@
                     </label>
                 </div>
                 <div class="k-turning__scene">
-                    <ol class="k-turning__strip" data-k-strip tabindex="0" aria-label="{{ translate('Carousel_Images') }}">
+                    <ol class="k-turning__strip" data-k-strip data-k-lost="{{ translate('this_picture_is_not_found') }}" data-k-none="{{ translate('No_carousel_images_configured.') }}" tabindex="0" aria-label="{{ translate('Carousel_Images') }}">
                         @foreach ($settings->images ?? [] as $image)
                             <li><img src="{{ $image }}" alt="{{ translate('Carousel_image') }}"></li>
                         @endforeach
@@ -80,7 +80,7 @@
                         <p class="k-field__hint">{{ translate('No_carousel_images_configured.') }}</p>
                     @endif
                     <div class="k-field">
-                        <input type="file" data-picture="app_carousel" id="carousel-images" name="images[]" class="visually-hidden" accept=".jpg,.jpeg,.png,.webp" multiple aria-label="{{ translate('Upload_Carousel_Images') }}" data-k-new="{{ translate('new') }}">
+                        <input type="file" data-picture="app_carousel" id="carousel-images" name="images[]" class="visually-hidden" accept=".jpg,.jpeg,.png,.webp" multiple aria-label="{{ translate('Upload_Carousel_Images') }}" data-k-new="{{ translate('new') }}" data-k-name="{{ translate('Carousel_Images') }}">
                         <x-media-guide for="app_carousel" />
                     </div>
                 </x-k.part>

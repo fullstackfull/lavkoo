@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Settings\MaskedCredentials;
 use App\Traits\FileManagerTrait;
 
 class SocialLoginService
@@ -19,7 +20,8 @@ class SocialLoginService
                     'client_secret' => $request['client_secret'],
                     'status' => 1,
                 ];
-                $credentialArray[] = $cred;
+                // A secret the form showed as a mask is the secret that is kept (G-16).
+                $credentialArray[] = app(MaskedCredentials::class)->restore(submitted: $cred, stored: $data);
             } else {
                 $credentialArray[] = $data;
             }

@@ -1,5 +1,4 @@
 @php
-    $people = ['customer' => 'customers', 'seller' => 'vendors', 'delivery_man' => 'delivery_men'][$userType];
     $written = collect($value['translations'])->where('key', $value['key'])->pluck('value', 'locale');
 @endphp
 {{-- One stop of the platform's own road. A language nobody wrote in stays empty, and what is sent instead stands behind it. --}}
@@ -16,12 +15,12 @@
                 aria-label="{{ $one['name'] }}"
                 data-modal-type="input-change"
                 data-modal-form="#{{ $formId }}"
-                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/notification-on.png') }}"
-                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/notification-off.png') }}"
-                data-on-title="{{ translate('Want_to_Turn_ON_Push_Notification') }}"
-                data-off-title="{{ translate('Want_to_Turn_OFF_Push_Notification') }}"
-                data-on-message="<p>{{ translate('if_enabled_' . $people . '_will_receive_notifications_on_their_devices') }}</p>"
-                data-off-message="<p>{{ translate('if_disabled_' . $people . '_will_not_receive_notifications_on_their_devices') }}</p>"
+                data-on-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/bell.webp') }}"
+                data-off-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/bell.webp') }}"
+                data-on-title="{{ translate('send_this_message_again_from_now_on') }}: {{ $one['name'] }}"
+                data-off-title="{{ translate('stop_this_message') }}: {{ $one['name'] }}"
+                data-on-message="<p>{{ translate('it_reaches_their_phones_at_this_stop_of_the_order') }}</p>"
+                data-off-message="<p>{{ translate('nothing_reaches_their_phones_at_this_stop') }}</p>"
                 data-on-button-text="{{ translate('turn_on') }}"
                 data-off-button-text="{{ translate('turn_off') }}">
             <span class="switcher_control"></span>
@@ -31,7 +30,7 @@
         @foreach (json_decode($language) as $lang)
             <div class="lang-form {{ $lang }}-form {{ $lang != $shownLanguage ? 'd-none' : '' }}" data-k-language="{{ $lang }}">
                 <input type="hidden" name="lang{{$value['id']}}[]" value="{{ $lang }}">
-                <textarea name="message{{$value['id']}}[]" rows="2" class="form-control" dir="auto" aria-label="{{ $one['name'] }}, {{ \App\Utils\Helpers::get_language_name($lang) }}"
+                <textarea name="message{{$value['id']}}[]" rows="2" class="form-control" dir="auto" aria-label="{{ $one['name'] }}, {{ languageNameForItsReaders(code: $lang, name: \App\Utils\Helpers::get_language_name($lang)) }}"
                           placeholder="{{ $lang === 'en' ? '' : $value['message'] }}">{{ $lang === 'en' ? $value['message'] : ($written[$lang] ?? '') }}</textarea>
             </div>
         @endforeach

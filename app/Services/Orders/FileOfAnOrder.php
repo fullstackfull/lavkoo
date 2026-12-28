@@ -86,9 +86,10 @@ final class FileOfAnOrder
         ]);
         $isWritten = $moves->contains(static fn (array $move): bool => $move['status'] === 'pending');
 
-        return $moves->values()->concat($edits)
-            ->when(!$isWritten, static fn (Collection $all): Collection => $all->push(['status' => 'pending', 'when' => $order['created_at'], 'by' => null, 'why' => null]))
-            ->reverse()->sortByDesc(static fn (array $moment): string => (string) $moment['when'])->values();
+        $placed = ['status' => 'pending', 'when' => $order['created_at'], 'by' => null, 'why' => null];
+
+        return collect($isWritten ? [] : [$placed])->concat($moves)->concat($edits)
+            ->sortBy(static fn (array $moment): string => (string) $moment['when'])->reverse()->values();
     }
 
     /**
@@ -116,6 +117,12 @@ final class FileOfAnOrder
         );
 
         return !empty((array) $one) && $read($one) === $read($other);
+    }
+
+    /** Whether an address says where it is on the map. A new address writes nothing, an old one 0. */
+    public static function hasAPlace(mixed $address): bool
+    {
+        return (float) data_get($address, 'latitude') !== 0.0 || (float) data_get($address, 'longitude') !== 0.0;
     }
 
     /** @return Collection<int, OrderStatusHistory> the first moment first */

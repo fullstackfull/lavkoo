@@ -5,7 +5,7 @@
 @section('content')
     <x-k.area name="windows" script />
     <div class="content container-fluid k-banners">
-        <x-k.page-header :title="translate('banner_update_form')" :subtitle="$bannerTypes[$banner['banner_type']] ?? null" :back="route('admin.banner.list')" :backLabel="translate('banners')">
+        <x-k.page-header :title="translate('edit_banner')" :subtitle="$bannerTypes[$banner['banner_type']] ?? null" :back="route('admin.banner.list')" :backLabel="translate('banners')">
             <x-slot:actions>
                 <x-k.badge :tone="$banner['published'] ? 'success' : 'neutral'">{{ $banner['published'] ? translate('published') : translate('hidden') }}</x-k.badge>
             </x-slot:actions>

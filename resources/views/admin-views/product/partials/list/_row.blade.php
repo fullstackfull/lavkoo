@@ -2,6 +2,7 @@
 @php
     use App\Services\Catalog\ProductShelf;
     use App\Services\Fulfillment\ProductSource;
+    use App\Services\Storefront\StorefrontChoice;
 
     $viewUrl = route('admin.products.view', [
         'addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house',
@@ -13,6 +14,7 @@
     $limit = $isPhysical ? ProductShelf::limitOf(product: $product) : 1;
     $left = (int) $product->current_stock;
     $stands = match (true) { $left <= 0 => 'gone', $left <= $limit => 'low', default => 'full' };
+    $soldIn = $tracksCountry && $product['storefront_country'] ? StorefrontChoice::nameOf(country: $product['storefront_country']) : null;
 @endphp
 <tr data-k-row="{{ $product['id'] }}" data-k-side="{{ route('admin.products.quick-view', ['id' => $product['id']]) }}" data-k-side-page="{{ $viewUrl }}" data-k-side-title="{{ translate('Product') }} {{ $product['id'] }}">
     <td class="k-cell--pick">
@@ -25,6 +27,7 @@
             <span class="k-ware__said">
                 <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</a>
                 <span class="k-table__under">
+                    @if ($soldIn)<i class="k-ware__land" title="{{ $soldIn }}"><x-k.flag :market="$product['storefront_country']" size="16" /><span class="visually-hidden">{{ $soldIn }}</span></i>@endif
                     <span class="k-num">{{ $product['id'] }}</span>
                     @if (!$isInHouse && $product->seller?->shop)<bdi>{{ $product->seller->shop->name }}</bdi>@elseif ($product->brand)<bdi>{{ $product->brand->default_name }}</bdi>@endif
                     @if ($product?->clearanceSale)<b>{{ translate('Clearance_Sale') }}</b>@endif
@@ -50,7 +53,7 @@
     </td>
 
     @if ($tracksCountry)
-        <td class="k-cell--land k-num">{{ $product['storefront_country'] }}</td>
+        <td class="k-cell--land">@if ($soldIn)<span class="k-land"><x-k.flag :market="$product['storefront_country']" size="20" /> {{ $soldIn }}</span>@endif</td>
     @endif
 
     <td class="k-table__num">
@@ -103,8 +106,8 @@
                        data-modal-form="#product-status{{ $product['id'] }}-form"
                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-on.png') }}"
                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-off.png') }}"
-                       data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . str_replace("'", '`', $product['name']) . ' ' . translate('status') }}"
-                       data-off-title="{{ translate('Want_to_Turn_OFF') . ' ' . str_replace("'", '`', $product['name']) . ' ' . translate('status') }}"
+                       data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . str_replace("'", '`', $product['name']) . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+                       data-off-title="{{ translate('Want_to_Turn_OFF') . ' ' . str_replace("'", '`', $product['name']) . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
                        data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>">
                 <span class="switcher_control"></span>

@@ -1,5 +1,4 @@
 {{-- Who the customer is. Expects `customer`, `bought`, `name`. --}}
-@php use App\Services\Address\AddressCountry; @endphp
 <header class="k-portrait">
     @include('admin-views.customer.partials._face')
     <h2 class="k-portrait__name" dir="auto">{{ $name }}</h2>
@@ -7,7 +6,7 @@
     @if ($customer['is_active'] != 1 || $customer['country'])
         <p class="k-portrait__tags">
             @if ($customer['is_active'] != 1)<x-k.badge tone="danger">{{ translate('blocked') }}</x-k.badge>@endif
-            @if ($customer['country'])<span>{{ AddressCountry::readable($customer['country']) }}</span>@endif
+            @if ($customer['country'])@include('admin-views.customer.partials._country', ['country' => $customer['country']])@endif
         </p>
     @endif
     <p class="k-portrait__reach">

@@ -16,7 +16,7 @@
     <dl class="k-fruit__sums">
         <div><dt>{{ translate('total_orders') }}</dt><dd class="k-num">{{ number_format($orderStatusArray['total_order']) }}</dd></div>
         @if ($bought->spent)<div><dt>{{ translate('spent_on_them') }}</dt><dd>@foreach ($bought->spent as $sum)<span class="k-num">{{ $sum }}</span>@endforeach</dd></div>@endif
-        @if ($bought->last)<div class="is-quiet"><dt>{{ translate('last_purchase') }}</dt><dd>{{ dateForItsReaders($bought->last, 'j F Y') }}</dd></div>@endif
+        @if ($bought->last)<div class="is-quiet"><dt>{{ translate('last_order_placed') }}</dt><dd>{{ dateForItsReaders($bought->last, 'j F Y') }}</dd></div>@endif
     </dl>
     <div class="k-fruit__line">
         <svg viewBox="0 0 {{ OrdersOnALine::WIDTH }} {{ OrdersOnALine::HEIGHT }}" role="group" aria-label="{{ translate('every_circle_is_an_order_as_large_as_its_sum') }}">
@@ -34,7 +34,7 @@
             @endforeach
         </svg>
         <p class="k-fruit__months" aria-hidden="true">
-            @foreach ($line['months'] as $month)<span style="--k-at: {{ $month['at'] }}">{{ dateForItsReaders($month['day'], 'F') }}</span>@endforeach
+            @foreach ($line['months'] as $month)<span style="--k-at: {{ $month['at'] }}">{{ dateForItsReaders($month['day'], 'M') }}</span>@endforeach
             <b>{{ translate('today') }}</b>
         </p>
     </div>

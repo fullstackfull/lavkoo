@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HoldsShippedPictures;
 use App\Services\Storefront\StorefrontVisibility;
 use App\Traits\HasStorefrontVisibility;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ use Illuminate\Support\Carbon;
 class ExperienceCampaign extends Model
 {
     use HasStorefrontVisibility;
+    use HoldsShippedPictures;
 
     public const STOREFRONT_ENTITY_TYPE = StorefrontVisibility::EXPERIENCE_CAMPAIGN;
 

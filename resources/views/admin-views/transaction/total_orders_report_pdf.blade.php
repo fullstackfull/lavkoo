@@ -10,7 +10,7 @@
     <x-paper.answer :figures="$answers" :says="$severalMonies ? translate('total_Ordered_Amount') : null"/>
     <x-paper.facts :facts="[
         translate('duration') => translateIfKnown(str_replace('_', ' ', $data['date_type'])),
-        translate('total_Order') => $data['total_orders'],
+        translate('total_Order') => number_format($data['total_orders']),
         translate('vendor_Info') => translateIfKnown($data['seller']),
         translate('type') => translateIfKnown($data['type']),
     ]"/>

@@ -17,6 +17,14 @@ $over: "body.v2-active";
 .k-dialog__head:not(:has(> .k-scene)) { grid-template-columns: minmax(0, 1fr); p { grid-column: 1; } }
 .k-dialog--narrow .modal-dialog { max-width: 440px; }
 .k-dialog--wide .modal-dialog { max-width: 860px; }
+
+// ---- pictures at their full size, in the dark
+.k-gallery .modal-content.k-night { position: relative; border-radius: 0; background: #020a07 !important; color: var(--p-text); }
+.k-gallery__head { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 18px 22px; background: linear-gradient(180deg, rgb(2 10 7 / .8), transparent); .k-btn { min-height: 44px; border-radius: 22px; } .k-round { width: 44px; height: 44px; } }
+.k-gallery__place { margin-inline-end: auto; font-size: 16px; font-weight: 500; color: var(--p-text-2); b { font-size: 26px; font-weight: 300; color: var(--p-text); } }
+.k-gallery__strip { display: flex; align-items: center; height: 100dvh; margin: 0; padding: 0; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; > li { flex: 0 0 100%; display: grid; place-items: center; height: 100%; margin: 0; padding: 84px max(20px, 7vw) 40px; scroll-snap-align: center; } :is(img, video) { max-width: 100%; max-height: calc(100dvh - 124px); border-radius: 14px; object-fit: contain; } &:focus-visible :is(img, video) { outline: 2px solid var(--p-focus); outline-offset: 5px; } }
+.k-gallery__turn { position: absolute; z-index: 2; top: calc(50% - 26px); &.is-back { inset-inline-start: 22px; } &.is-on { inset-inline-end: 22px; } &:disabled { opacity: .25; } }
+@media (max-width: 767px) { .k-gallery__turn { top: auto; bottom: 26px; } .k-gallery__strip > li { padding: 84px 14px 100px; } .k-gallery__strip :is(img, video) { max-height: calc(100dvh - 190px); } }
 @media (max-width: 575px) {
   #{$over} .modal .modal-dialog { display: flex; align-items: flex-end; min-height: 100%; max-width: none; margin: 0; }
   #{$over} .modal.fade:not(.show) .modal-dialog { transform: translateY(80px); }
@@ -55,10 +63,8 @@ $over: "body.v2-active";
 // The guide of a page is a small book of questions: one line to a question, its answer unfolds under it.
 #{$over} .offcanvas .bg-section:has(> div > .btn-collapse) { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: none !important; & + & { border-top: 1px solid var(--p-line); } > .d-flex { overflow: visible !important; } }
 #{$over} .offcanvas .btn-collapse { flex-direction: row-reverse; justify-content: space-between; width: 100%; min-height: 56px; color: var(--p-text); font-size: 15px; &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 10px; } }
-#{$over} .offcanvas .btn-collapse-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0 !important; border-radius: 50%; background: var(--p-fill) !important; color: var(--p-text) !important; > i { display: none; } &::before { content: ""; width: 9px; height: 9px; margin-top: -4px; border-inline-end: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; transition: rotate var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
-[dir="rtl"] #{$over} .offcanvas .btn-collapse-icon::before { rotate: -45deg; }
+#{$over} .offcanvas .btn-collapse .btn-collapse-icon { rotate: none; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border: 0 !important; border-radius: 50%; background: var(--p-fill) !important; color: var(--p-text) !important; > i { display: none; } &::before { content: ""; width: 9px; height: 9px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; transition: rotate var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
 #{$over} .offcanvas .btn-collapse:not(.collapsed) .btn-collapse-icon { background: var(--p-lamp) !important; color: var(--p-lamp-ink) !important; &::before { margin-top: 4px; rotate: 225deg; } }
-[dir="rtl"] #{$over} .offcanvas .btn-collapse:not(.collapsed) .btn-collapse-icon::before { rotate: 135deg; }
 #{$over} .offcanvas .collapse:has(> .card-body) { margin-top: 0 !important; }
 #{$over} .offcanvas .collapse > .card.card-body { padding: 0 0 20px; border: 0; border-radius: 0; background: none; box-shadow: none; :is(p, li) { margin-bottom: 8px; font-size: 14px !important; line-height: 1.75; color: var(--p-text-2); } strong { color: var(--p-text); } img { border-radius: 16px; } }
 

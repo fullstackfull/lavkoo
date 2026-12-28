@@ -25,7 +25,7 @@
                 line.append(create('b', '', known[label] ?? (label || '…')), create('i', '', hints[place]));
                 return line;
             }));
-            slip.querySelectorAll('dt, dd, b, i').forEach((part) => part.setAttribute('dir', 'auto'));
+            slip.querySelectorAll('dt, dd, b, i').forEach((part) => /\p{L}|\d/u.test(part.textContent) && part.setAttribute('dir', 'auto'));
             slip.querySelectorAll('.k-slip__none').forEach((word) => word.remove());
             const lines = [told.children.length, asked.children.length];
             if (stood) [told, asked].forEach((list, place) => list.children.length > stood[place] && list.lastElementChild.classList.add('is-new'));
@@ -50,6 +50,37 @@
             if (!isTaken) return;
             word.textContent = button.dataset.kCopied;
             setTimeout(() => { word.textContent = says; }, 1800);
+        });
+    });
+})();
+
+// In the words of a message the place of the code is drawn as four letters nobody can read.
+(() => {
+    'use strict';
+
+    const { onStart, create } = window.lavkooPanels;
+    const code = () => {
+        const drawn = create('span', 'k-code');
+        drawn.append(...Array.from({ length: 4 }, () => create('i')));
+        return drawn;
+    };
+    onStart('[data-k-code-in-words]', (words) => {
+        const show = () => words.replaceChildren(...words.textContent.split('#OTP#').flatMap((part, place) => (place ? [code(), part] : [part])));
+        words.closest('[data-k-bench]').addEventListener('k-bench:shown', show);
+        show();
+    });
+})();
+
+// What the mail server answered to the test letter is stamped on the envelope. The page itself asks it (mail.js) and says it in a toast that goes away.
+(() => {
+    'use strict';
+
+    window.lavkooPanels.onStart('.k-envelope', (envelope) => {
+        const address = document.getElementById('get-send-mail-route-text')?.dataset.action;
+        window.jQuery?.(document).on('ajaxComplete', (event, request, asked) => {
+            if (asked.url !== address) return;
+            const status = String(request.responseJSON?.status ?? 2);
+            envelope.querySelectorAll('[data-k-answer]').forEach((stamp) => { stamp.hidden = stamp.dataset.kAnswer !== status; });
         });
     });
 })();

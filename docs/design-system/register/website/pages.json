@@ -37,7 +37,7 @@
             "contact.store"
         ],
         "fields": 5,
-        "old look": 5,
+        "old look": 1,
         "state": "waits"
     },
     "resources/themes/default/web-views/pages/help-topics.blade.php": {

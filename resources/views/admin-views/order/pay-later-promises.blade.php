@@ -1,4 +1,7 @@
 {{-- The buy-now-pay-later payments nothing settles by itself. Expects $promises, a page of App\Models\BnplPaymentAttempt. --}}
+@php
+    use App\Services\Storefront\StorefrontChoice;
+@endphp
 @extends('layouts.admin.app')
 
 @section('title', translate('pay_later_payments_that_need_a_person'))
@@ -32,7 +35,7 @@
                     <li class="k-promise">
                         <header>
                             <p class="k-promise__asked k-num" dir="ltr">{{ $promise->requested_amount }} <small>{{ $promise->requested_currency }}</small></p>
-                            <p class="k-promise__whose"><b>{{ Str::headline($promise->provider) }}</b> <span>{{ $promise->storefront_country }}</span></p>
+                            <p class="k-promise__whose"><b>{{ Str::headline($promise->provider) }}</b> <span>{{ StorefrontChoice::nameOf(country: (string) $promise->storefront_country) }}</span></p>
                             @if ($promise->created_at)<time datetime="{{ $promise->created_at->toIso8601String() }}">{{ $promise->created_at->translatedFormat('j F Y') }}</time>@endif
                         </header>
 

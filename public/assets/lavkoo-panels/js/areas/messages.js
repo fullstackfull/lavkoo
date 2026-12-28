@@ -58,12 +58,23 @@
             const text = field.value.trim();
             const isOfAMarket = stop.dataset.kOfAMarket !== undefined;
             if (isOfAMarket) return text === '' ? road.dataset.kFollows : '';
-            if (languageOf(field) === 'en') return text === '' || text === stop.dataset.kDefault ? road.dataset.kUnwritten : '';
-            return text === '' || text === englishOf(stop) || text === stop.dataset.kDefault ? road.dataset.kUntold : '';
+            const isEnglish = languageOf(field) !== 'en' && text === englishOf(stop);
+            return text === '' || isEnglish || text === stop.dataset.kDefault ? road.dataset.kUnwritten : '';
         };
         const samples = (stop) => new Map([...stop.querySelectorAll('[data-k-put]')].map((word) => [word.dataset.kPut, word.dataset.kSample]));
 
+        /** How many messages have words of their own in the language that is open, and the way to the next one that has none. */
+        const written = form.querySelector('[data-k-written]');
+        const tally = () => {
+            if (!written) return;
+            const done = stops.filter((stop) => missing(stop) === '').length;
+            written.querySelector('[data-k-written-of]').textContent = `${done} / ${stops.length}`;
+            written.style.setProperty('--k-share', done / stops.length);
+            written.querySelectorAll('[data-k-written-else], [data-k-next-unwritten]').forEach((part) => { part.hidden = done === stops.length; });
+        };
+
         const show = () => {
+            tally();
             stops.forEach((stop) => {
                 const lacks = missing(stop);
                 const said = stop.querySelector('.k-stop__said');
@@ -119,6 +130,13 @@
                 field.focus();
                 field.dispatchEvent(new Event('input', { bubbles: true }));
             }));
+        });
+        written?.querySelector('[data-k-next-unwritten]').addEventListener('click', () => {
+            const from = stops.indexOf(open()) + (missing(open()) !== '' && fieldOf(open()) !== document.activeElement && !written.kWasUsed ? 0 : 1);
+            const next = [...stops.slice(from), ...stops.slice(0, from)].find((stop) => missing(stop) !== '');
+            written.kWasUsed = true;
+            go(next, true);
+            fieldOf(next).focus({ preventScroll: true });
         });
         form.querySelectorAll('.lang-link').forEach((link) => link.addEventListener('click', () => setTimeout(() => {
             show();
