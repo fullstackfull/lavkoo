@@ -40,4 +40,55 @@
         });
         count();
     });
+
+    // ---- a password cuts its own key, a tooth for each rule it keeps
+    const isKept = (key) => !key.querySelector('li:not(.is-cut)');
+    panels.onStart('[data-k-cutkey]', (key) => {
+        const form = key.closest('form');
+        const { password, confirm_password: again } = form.elements;
+        const rules = [...key.querySelectorAll('li')];
+        const teeth = key.querySelectorAll('.k-cutkey__tooth');
+        const cut = () => {
+            const isWritten = password.value !== '';
+            rules.forEach((rule, place) => {
+                const isCut = isWritten && new RegExp(rule.dataset.kIs).test(password.value);
+                rule.classList.toggle('is-cut', isCut);
+                teeth[place].classList.toggle('is-cut', isCut);
+            });
+            const isAlike = password.value === again.value;
+            key.querySelector('[data-k-differ]').hidden = isAlike || again.value === '';
+            key.querySelector('[data-k-fits]').hidden = !(isWritten && isAlike && isKept(key));
+            key.classList.toggle('is-fitting', isWritten && isAlike && isKept(key));
+        };
+        form.addEventListener('input', cut);
+        form.addEventListener('reset', () => setTimeout(cut));
+        cut();
+    });
+
+    // ---- what is missing or wrong is shown where it is, before anybody is asked whether they are sure
+    panels.onStart('[data-k-first-what-is-wrong]', (form) => {
+        const key = form.querySelector('[data-k-cutkey]');
+        const { password, confirm_password: again } = form.elements;
+        const wrongOf = (field) => {
+            if (field.required && field.value.trim() === '') return field.dataset.requiredMsg;
+            if (field.closest('.k-own-word') && field.value === '') return field.closest('.k-own-word').querySelector('label').textContent;
+            if (field.type === 'email' && !field.validity.valid) return field.validationMessage;
+            if (key && password.value !== '' && field === password && !isKept(key)) return key.querySelector('li:not(.is-cut)').textContent;
+            return key && field === again && again.value !== password.value ? key.querySelector('[data-k-differ]').textContent : '';
+        };
+        form.addEventListener('click', (event) => {
+            if (!event.target.closest('.form-submit, [type="submit"]')) return;
+            const fields = [...form.elements].filter((field) => field.name || field.type === 'tel');
+            fields.forEach((field) => field.removeAttribute('aria-invalid'));
+            const wrong = fields.filter((field) => wrongOf(field));
+            if (!wrong.length) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            wrong.forEach((field) => field.setAttribute('aria-invalid', 'true'));
+            wrong[0].closest('.k-field')?.scrollIntoView({ block: 'center' });
+            wrong[0].focus({ preventScroll: true });
+            window.toastMagic.error(wrongOf(wrong[0]));
+        }, true);
+        form.addEventListener('input', ({ target }) => wrongOf(target) || target.removeAttribute('aria-invalid'));
+    });
 })();

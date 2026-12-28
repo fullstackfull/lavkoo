@@ -84,8 +84,9 @@
         ],
         "fields": 9,
         "uploads": 1,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same sheet for a rider we know, with the papers that are kept on the desk and the pass they wear beside it"
     },
     "resources/views/admin-views/delivery-man/emergency-contact.blade.php": {
         "name": "Emergency Contact",
@@ -118,8 +119,9 @@
         ],
         "fields": 9,
         "uploads": 1,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Somebody new on the road: who they are, their papers laid on a desk, and a key that is cut while the password is typed; beside it their pass is printed with every key"
     },
     "resources/views/admin-views/delivery-man/list.blade.php": {
         "name": "Deliveryman List",

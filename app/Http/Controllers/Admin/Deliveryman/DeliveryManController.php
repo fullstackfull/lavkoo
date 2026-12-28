@@ -194,7 +194,7 @@ class DeliveryManController extends Controller
         $deliveryManExists = $this->deliveryManRepo->getFirstWhere(params: ['phone' => $request['phone'], 'country_code' => $request['country_code']]);
 
         if (isset($deliveryManExists) && $deliveryManExists['id'] != $deliveryMan['id']) {
-            return response()->json(['errors' => translate('this_phone_number_is_already_taken')]);
+            return response()->json(['errors' => [['code' => 'phone', 'message' => translate('this_phone_number_is_already_taken')]]]);
         }
         $dataArray = $deliveryManService->getDeliveryManUpdateData(
             request: $request,
