@@ -4,6 +4,7 @@
     $motif = $seed % 4;
     $tone = ['night', 'sand', 'sage'][(intdiv($seed, 4) + $seed) % 3];
 @endphp
+<x-lk.area name="drawn" />
 <svg {{ $attributes->class(['lk-drawn', 'is-' . $tone]) }} viewBox="{{ $wide ? '-340 92 1480 408' : '0 0 800 500' }}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" @if ($tone === 'night') data-lk-scheme="dark" @endif @if ($seed % 2) style="transform: scaleX(-1)" @endif>
     <rect class="is-ground" x="-700" width="2200" height="500"/>
     <circle cx="560" cy="150" r="190" class="is-light" opacity=".16"/><circle cx="560" cy="150" r="92" class="is-light" opacity=".5"/>

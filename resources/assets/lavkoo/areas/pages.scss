@@ -45,7 +45,6 @@ body.lk .lk-told__body:has(> .lk-told__contents[hidden]) { display: block; }
 body.lk .lk-told__contents { margin-bottom: 28px; b { display: block; margin-bottom: 8px; } ol { margin: 0; padding: 0; list-style: none; } a { display: block; padding: 10px 0; padding-inline-start: 18px; border-inline-start: 2px solid var(--lk-hair-strong); color: var(--lk-second-ink); line-height: 1.6; text-decoration: none; &:hover { color: var(--lk-text); } &.is-here { border-color: var(--lk-sand); color: var(--lk-text); font-weight: 700; } }
   @media (min-width: 992px) { position: sticky; top: calc(var(--lk-top, 120px) + 28px); align-self: start; max-height: calc(100vh - var(--lk-top, 120px) - 60px); overflow: auto; grid-row: 1; } }
 body.lk .lk-prose { @include prose; }
-body.lk .lk-told { @include drawn; }
 body.lk .lk-told__others { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; margin-top: clamp(40px, 6vw, 88px); padding-top: 22px; border-top: 1px solid var(--lk-hair-strong); a { display: inline-flex; align-items: center; min-height: 44px; color: var(--lk-text); text-decoration: underline; text-decoration-color: var(--lk-sand); text-underline-offset: 6px; } }
 
 // ---- as the editor arranges these pages ---------------------------------------------------------------------------------------------------------------------------
