@@ -22,7 +22,7 @@ use Tests\Support\BuildsReportScreenSales;
  *   2. With it ON, each figure is printed once per currency, in that currency, at its own decimals, with a caption naming it -- the recorded
  *      currencies first and the sales that record none last.
  *   3. The big figure in the ring keeps its abbreviation, 1.5K+, in both.
- *   4. The ring and the chart are drawn from the sum in both, which is the half of the decision that says a chart stays one series.
+ *   4. The ring and the chart of the vendor's screens are drawn from the sum in both. The platform's screens are drawn in the currency that is open.
  *   5. A period with nothing in it prints zeros, and a seller is never shown another seller's money.
  *
  * The sales are {@see aMarketSells()}: every amount is a multiple of one unit, so the totals can be worked out from that list by hand.
@@ -44,10 +44,15 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
         'the vendor product report' => ['vendor', '/vendor/report/all-product'],
     ];
 
-    /** The four of them that draw a payment ring. */
-    private const SCREENS_WITH_A_RING = [
+    /** The four of them that show how the orders were paid. */
+    private const SCREENS_WITH_THE_PAYMENTS = [
         'the admin order report',
         'the admin order transactions',
+        ...self::SCREENS_WITH_A_RING,
+    ];
+
+    /** The two that draw it as a ring, by a script, from hidden elements. The platform's draw it as they print it, a part for each currency. */
+    private const SCREENS_WITH_A_RING = [
         'the vendor order report',
         'the vendor order transactions',
     ];
@@ -183,7 +188,7 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
     {
         $this->aPeriodInTwoCurrencies();
 
-        foreach (['admin', 'vendor'] as $panel) {
+        foreach (['vendor'] as $panel) {
             $this->openThePanel(of: $panel);
 
             foreach (array_intersect_key($this->screensOf(panel: $panel), array_flip(self::SCREENS_WITH_A_RING)) as $screen => $url) {
@@ -210,7 +215,9 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
                 $asToday = $this->servedAt(url: $url);
                 $figures = $this->printedAboveTheTable($asToday);
 
-                $this->assertCount(count($this->inRiyals()[$screen]), $figures, "{$screen}: a card that disappears is a worse answer than a zero");
+                // A river without a sale has no arms to name and nobody leads: what the vendors earned and their four wallets stand at zero.
+                $printed = $screen === 'what the vendors earned' ? 5 : count($this->inRiyals()[$screen]);
+                $this->assertCount($printed, $figures, "{$screen}: a card that disappears is a worse answer than a zero");
                 $this->assertSame([], array_diff($figures, ['0.00SAR', 'SAR0.00']), $screen);
 
                 $this->printABlockPerCurrency();
@@ -259,7 +266,7 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
         foreach (['admin', 'vendor'] as $panel) {
             $this->openThePanel(of: $panel);
 
-            foreach (array_intersect_key($this->screensOf(panel: $panel), array_flip(self::SCREENS_WITH_A_RING)) as $screen => $url) {
+            foreach (array_intersect_key($this->screensOf(panel: $panel), array_flip(self::SCREENS_WITH_THE_PAYMENTS)) as $screen => $url) {
                 $this->printABlockPerCurrency(on: false);
                 $this->assertSame([4, 0], $this->sumsOfFirstPaymentsBehind(url: $url), "{$screen} is read as it always was");
 
@@ -321,13 +328,16 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
     {
         // total paid, cash, card, wallet, transfer, given back
         $panel = ['SAR4.5K+', '300.00SAR', '1,200.00SAR', '690.00SAR', '2,400.00SAR', '60.00SAR'];
+        // what stays; the orders, the delivery and the tax it came from; the commission, the discounts, the refunds and the couriers it went to
+        $river = ['5,220.00SAR', '5,340.00SAR', '330.00SAR', '0.00SAR', '0.00SAR', '450.00SAR', '0.00SAR', '0.00SAR'];
 
         return [
             'the admin order report' => ['9,270.00SAR', '4,800.00SAR', '4,500.00SAR', ...$panel],
-            'the admin order transactions' => $panel,
+            'the admin order transactions' => ['4,530.00SAR', ...array_slice($panel, 1)],
             'the admin expense list' => ['390.00SAR', '150.00SAR', '210.00SAR', '30.00SAR'],
             'the admin product report' => ['60.00SAR'],
-            'what the vendors earned' => ['5,220.00SAR', 'SAR0.00', '0.00SAR', '0.00SAR', '0.00SAR'],
+            // The river, the one vendor who leads, and the wallets, which hold nothing.
+            'what the vendors earned' => [...$river, '5,220.00SAR', 'SAR0.00', '0.00SAR', '0.00SAR', '0.00SAR'],
             'the vendor order report' => ['9,300.00SAR', '4,800.00SAR', '4,500.00SAR', ...$panel],
             'the vendor order transactions' => $panel,
             'the vendor expense list' => ['450.00SAR', '180.00SAR', '270.00SAR'],
@@ -342,11 +352,14 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
 
         return [
             'the admin order report' => ['21,015.09SAR', '10,881.60SAR', '10,201.50SAR', ...$panel],
-            'the admin order transactions' => $panel,
+            'the admin order transactions' => ['10,269.51SAR', ...array_slice($panel, 1)],
             'the admin expense list' => ['884.13SAR', '340.05SAR', '476.07SAR', '68.01SAR'],
             'the admin product report' => ['136.02SAR'],
-            // The one sum, and no figure of the wallets beside it: they add the two currencies too, and a balance that does names neither (d:144).
-            'what the vendors earned' => ['11,833.74SAR'],
+            // The river of the one sum, the leading vendor's line in each currency as its rows are, and no figure of the wallets beside them: they add
+            // the two currencies too, and a balance that does names neither (d:144).
+            'what the vendors earned' => [
+                '11,833.74SAR', '12,105.78SAR', '748.11SAR', '0.00SAR', '0.00SAR', '1,020.15SAR', '0.00SAR', '0.00SAR', '1,763.664KD', '5,220.00SAR',
+            ],
             'the vendor order report' => ['21,083.10SAR', '10,881.60SAR', '10,201.50SAR', ...$panel],
             'the vendor order transactions' => $panel,
             'the vendor expense list' => ['1,020.15SAR', '408.06SAR', '612.09SAR'],
@@ -369,15 +382,29 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
         return [
             'the admin order report' => [
                 ['3,132.024KD', '1,621.760KD', '1,520.400KD', '9,270.00SAR', '4,800.00SAR', '4,500.00SAR', ...$panel],
-                ['KWD', 'SAR', 'KWD', 'SAR'],
+                ['KWD', 'SAR'],
             ],
-            'the admin order transactions' => [$panel, ['KWD', 'SAR']],
+            // The composed screens hold one whole part for each currency, and the switch above them names what is open.
+            'the admin order transactions' => [
+                [
+                    '1,530.536KD', '101.360KD', '405.440KD', '233.128KD', '810.880KD', '20.272KD',
+                    '4,530.00SAR', '300.00SAR', '1,200.00SAR', '690.00SAR', '2,400.00SAR', '60.00SAR',
+                ],
+                ['KWD', 'SAR'],
+            ],
             'the admin expense list' => [
-                ['131.768KD', '390.00SAR', '50.680KD', '150.00SAR', '70.952KD', '210.00SAR', '10.136KD', '30.00SAR'],
-                ['KWD', 'SAR', 'KWD', 'SAR', 'KWD', 'SAR', 'KWD', 'SAR'],
+                ['131.768KD', '50.680KD', '70.952KD', '10.136KD', '390.00SAR', '150.00SAR', '210.00SAR', '30.00SAR'],
+                ['KWD', 'SAR'],
             ],
             'the admin product report' => [['20.272KD', '60.00SAR'], ['KWD', 'SAR']],
-            'what the vendors earned' => [['1,763.664KD', '5,220.00SAR'], ['KWD', 'SAR']],
+            'what the vendors earned' => [
+                [
+                    '1,763.664KD', '1,804.208KD', '111.496KD', '0.000KD', '0.000KD', '152.040KD', '0.000KD', '0.000KD',
+                    '5,220.00SAR', '5,340.00SAR', '330.00SAR', '0.00SAR', '0.00SAR', '450.00SAR', '0.00SAR', '0.00SAR',
+                    '1,763.664KD', '5,220.00SAR',
+                ],
+                ['KWD', 'SAR'],
+            ],
             'the vendor order report' => [
                 ['3,142.160KD', '1,621.760KD', '1,520.400KD', '9,300.00SAR', '4,800.00SAR', '4,500.00SAR', ...$panel],
                 ['KWD', 'SAR', 'KWD', 'SAR'],
@@ -411,8 +438,11 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
      */
     private function printedAboveTheTable(string $html): array
     {
-        $aboveTheTable = strstr($html, '<table', before_needle: true);
+        // A composed report of an empty period says so once and lays no empty table beneath it.
+        $aboveTheTable = strstr($html, '<table', before_needle: true) ?: (str_contains($html, 'data-k-report>') ? $html : false);
         $this->assertNotFalse($aboveTheTable, 'the page has no table to stop at');
+        // What a composed screen draws its line from is given to the script in the money it is printed in, and is no figure of its own.
+        $aboveTheTable = preg_replace('/ data-k-report-sky="[^"]*"/', '', $aboveTheTable);
         $aboveTheTable = preg_replace('#<h5>\s*<span>[^<]*:</span>\s*<span>[^<]*</span>\s*</h5>#', '', $aboveTheTable);
 
         preg_match_all('/(?:SAR|KD|AED)[\d,]+\.\d+(?:K\+|M\+)?|-?[\d,]+\.\d{2,3}(?:SAR|KD|AED)/', $aboveTheTable, $amounts);
@@ -420,10 +450,10 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
         return $amounts[0];
     }
 
-    /** @return list<string> the currencies the page names beside its totals */
+    /** @return list<string> the currencies the page names beside its totals, or the ones its reader opens one at a time */
     private function captionsIn(string $html): array
     {
-        preg_match_all('#<div class="fs-12 text-muted">([A-Z]{3})</div>#', $html, $captions);
+        preg_match_all('#<(?:div class="fs-12 text-muted"|button type="button" value="[^"]*" aria-pressed="(?:true|false)"|dt)>([A-Z]{3})</#', $html, $captions);
 
         return $captions[1];
     }

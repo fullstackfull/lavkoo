@@ -13,9 +13,5 @@
             </dl>
         </div>
     @endforeach
-    <div class="k-report-sky" data-k-report-sky="{{ json_encode($sold, JSON_UNESCAPED_UNICODE) }}"
-         data-k-words="{{ json_encode(['name' => translate('total_settled_amount'), 'orders' => translate('orders'), 'before' => translate('the_period_before'), 'nothing' => translate('nothing_was_settled_in_this_period')], JSON_UNESCAPED_UNICODE) }}">
-        <div data-k-sky-field role="group" aria-label="{{ translate('total_settled_amount') }}"></div>
-        <ul class="k-legend" data-k-sky-legend><li><i class="k-key" style="--p-key: var(--p-sand)"></i>{{ translate('total_settled_amount') }}</li><li data-k-sky-before><i class="k-key k-key--level"></i>{{ translate('the_period_before') }}@if ($sold['period']['before']): {{ $sold['period']['before'] }}@endif</li></ul>
-    </div>
+    @include('admin-views.report.partials._sky', ['called' => translate('total_settled_amount'), 'nothing' => translate('nothing_was_settled_in_this_period')])
 </section>

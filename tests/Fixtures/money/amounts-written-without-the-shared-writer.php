@@ -413,7 +413,7 @@ return [
             'resources/views/admin-views/marketplace/seller-scorecard.blade.php' => [
                 'number_format($c[\'avg_rating\'], 2)',
             ],
-            'resources/views/admin-views/report/all-product.blade.php' => [
+            'resources/views/admin-views/report/partials/_goods-lines.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
             'resources/views/admin-views/system/partials/_users.blade.php' => [

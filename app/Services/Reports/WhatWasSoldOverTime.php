@@ -3,6 +3,7 @@
 namespace App\Services\Reports;
 
 use App\Services\Dashboard\DashboardPeriod;
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -42,6 +43,33 @@ final class WhatWasSoldOverTime
         }
 
         return ['period' => $period->described(), 'blocks' => $blocks];
+    }
+
+    /**
+     * The same drawing from orders that were already read, for a sum the database cannot add up. The period before is not read for it.
+     *
+     * @param iterable<object> $orders
+     * @param Closure(object): float $amountOf what each of them counts for
+     */
+    public function ofRead(iterable $orders, DashboardPeriod $period, Closure $amountOf): array
+    {
+        $groups = $this->totals->areKeptApartIn(table: 'orders') ? TotalsInCurrencyBlocks::groupsOf(rows: $orders) : [['currency_code' => null, 'currency_rate' => null, 'rows' => $orders]];
+        $blocks = [];
+
+        foreach ($groups as $countedIn) {
+            $rows = collect($countedIn['rows'])->map(static fn (object $order): array => [
+                'moment' => $period->momentOf(at: Carbon::parse($order->created_at)), 'amount' => $amountOf($order), 'placed' => 1,
+            ]);
+            $blocks[MoneyOnThePage::keyOf(countedIn: $countedIn)] = [
+                'values' => self::inTheirMoney(line: $period->line(rows: $rows, column: 'amount'), countedIn: $countedIn),
+                'before' => [],
+                'orders' => $period->line(rows: $rows, column: 'placed'),
+                'orders_before' => [],
+                'text' => orderMoney(order: $countedIn, amount: $rows->sum('amount')),
+            ];
+        }
+
+        return ['period' => [...$period->described(), 'before' => null], 'blocks' => $blocks];
     }
 
     private function sold(Builder $orders, DashboardPeriod $period, string $column): Collection

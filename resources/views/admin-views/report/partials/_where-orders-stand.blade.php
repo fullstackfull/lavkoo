@@ -8,12 +8,12 @@
     $all = max(1, (int) $order_count['total_order']);
     $most = max(1, ...array_map(static fn (string $name): int => (int) $order_count[$name], array_keys($stands)));
 @endphp
-<section class="k-stands">
+<section class="k-where">
     <header class="k-pane__head"><h2 class="k-title">{{ translate('where_the_orders_stand') }}</h2><span class="k-note">{{ translate('total_Orders') }}: <b class="k-num">{{ number_format($order_count['total_order']) }}</b></span></header>
-    <ul class="k-stands__row">
+    <ul class="k-where__row">
         @foreach ($stands as $name => [$words, $mark, $counts])
             <li class="is-{{ $mark }}" style="--k-share: {{ round($order_count[$name] / $most * 100, 2) }}" data-k-tip="{{ $counts }}">
-                <i class="k-stands__share" aria-hidden="true"></i>
+                <i class="k-where__share" aria-hidden="true"></i>
                 <b class="k-num" data-k-count="{{ $order_count[$name] }}">{{ number_format($order_count[$name]) }}</b>
                 <span><i class="k-mark k-mark--{{ $mark }}" aria-hidden="true"></i>{{ translate($words) }}<small class="k-num">{{ round($order_count[$name] / $all * 100, 1) }}%</small></span>
             </li>
