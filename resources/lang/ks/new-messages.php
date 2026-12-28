@@ -20161,4 +20161,5 @@ return [
 	'the_first_rule_to_ring_was_:rule' => 'أول تنبيه رن: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'خُصم من طلبات السحب أكثر مما طُلب',
 	'the_last_counting_was_:time_ago' => 'آخر تجميع كان قبل :time',
+	'the_provider_did_not_answer_try_again_in_a_moment' => 'لم يردّ المزوّد. حاول مرة أخرى بعد قليل.',
 ];

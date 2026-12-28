@@ -23720,4 +23720,5 @@ return [
 	'the_first_rule_to_ring_was_:rule' => 'The first rule to ring: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Taken off their requests beyond what they asked for',
 	'the_last_counting_was_:time_ago' => 'The last counting was :time ago',
+	'the_provider_did_not_answer_try_again_in_a_moment' => 'The provider did not answer. Try again in a moment.',
 ];

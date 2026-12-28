@@ -12842,4 +12842,5 @@ return [
 	'the_first_rule_to_ring_was_:rule' => 'पहला नियम जो बजा: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'माँगी गई राशि से अधिक घटाया गया',
 	'the_last_counting_was_:time_ago' => 'आख़िरी गिनती :time पहले हुई',
+	'the_provider_did_not_answer_try_again_in_a_moment' => 'प्रदाता ने उत्तर नहीं दिया। थोड़ी देर बाद फिर कोशिश करें।',
 ];
