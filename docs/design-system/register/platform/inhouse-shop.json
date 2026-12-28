@@ -9,8 +9,9 @@
         ],
         "fields": 3,
         "uploads": 2,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The board and the window are written beside the front, which follows every letter and picture."
     },
     "resources/views/admin-views/inhouse-shop/index.blade.php": {
         "name": "Shop settings",
@@ -27,8 +28,9 @@
             "admin.business-settings.inhouse-shop-vacation-update"
         ],
         "fields": 8,
-        "old look": 18,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The front of our shop in the street: board, awning, window with the cover, and the sign in the door that says open, closed or on holiday; a closed shop has its shutter down."
     },
     "resources/views/admin-views/inhouse-shop/setup.blade.php": {
         "name": "Others",
@@ -39,7 +41,8 @@
             "admin.business-settings.inhouse-shop-setup"
         ],
         "fields": 2,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One line of the basket's amount with the two marks that decide whether it is ordered and whether its delivery is free."
     }
 }

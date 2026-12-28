@@ -500,10 +500,24 @@ function checkedPaidAmount() {
     return true;
 }
 
+// What is wrong with the one field of a window is said under that field, and the window stays open until it is right or closed by hand.
+function sayAtTheField(field, words) {
+    let place = field.closest(".k-field");
+    place.find(".k-field__error").remove();
+    field.attr("aria-invalid", Boolean(words)).off("input.said");
+    if (!words) {
+        return;
+    }
+    $("<span>", { class: "k-field__error", role: "alert", text: words }).appendTo(place);
+    field.trigger("select").one("input.said", () => sayAtTheField(field, ""));
+}
+$("#add-coupon-discount, #add-discount").on("hidden.bs.modal", function () {
+    sayAtTheField($(this).find("#coupon_code, #dis_amount"), "");
+});
 $(".action-coupon-discount").on("click", function (event) {
     let couponCode = $("#coupon_code").val();
     if (couponCode.length === 0) {
-        toastMagic.error($(this).data("error-message"));
+        sayAtTheField($("#coupon_code"), $(this).data("error-message"));
         event.preventDefault();
     } else {
         $.ajaxSetup({
@@ -520,6 +534,7 @@ $(".action-coupon-discount").on("click", function (event) {
                 $("#loading").fadeIn();
             },
             success: function (data) {
+                let refused = "";
                 if (data.coupon === "success") {
                     toastMagic.success(
                         $("#message-coupon-added-successfully").data("text"), '',
@@ -529,25 +544,32 @@ $(".action-coupon-discount").on("click", function (event) {
                         }
                     );
                 } else if (data.coupon === "amount_low") {
-                    toastMagic.warning($("#message-this-discount-is-not-applied-for-this-amount").data("text"));
+                    refused = $("#message-this-discount-is-not-applied-for-this-amount").data("text");
                 } else if (data.coupon === "cart_empty") {
-                    toastMagic.warning($("#message-cart-is-empty").data("text"));
+                    refused = $("#message-cart-is-empty").data("text");
                 } else if (data.cart === "empty") {
-                    toastMagic.warning($("#message-please-add-product-in-cart-before-applying-coupon").data("text"));
+                    refused = $("#message-please-add-product-in-cart-before-applying-coupon").data("text");
                 } else {
-                    toastMagic.warning($("#message-coupon-is-invalid").data("text"));
+                    refused = $("#message-coupon-is-invalid").data("text");
                 }
-                $("#add-coupon-discount").modal("hide");
+                sayAtTheField($("#coupon_code"), refused);
+                if (!refused) {
+                    $("#add-coupon-discount").modal("hide");
+                }
                 $("#cart-summary").empty().html(data.view);
                 reinitializeTooltips();
                 basicFunctionalityForCartSummary();
                 posUpdateQuantityFunctionality();
                 viewAllHoldOrders("keyup");
                 removeFromCart();
-                $("#search").focus();
+                if (!refused) {
+                    $("#search").focus();
+                }
             },
             complete: function () {
-                $(".modal-backdrop").addClass("d-none");
+                if ($(".modal.show").length === 0) {
+                    $(".modal-backdrop").addClass("d-none");
+                }
                 $(".footer-offset").removeClass("modal-open");
                 $("#loading").fadeOut();
             },
@@ -604,7 +626,7 @@ $(".action-extra-discount").on("click", function (event) {
     let discount = $("#dis_amount").val();
     let type = $("#type_ext_dis").val();
     if (discount.length === 0) {
-        toastMagic.error($(this).data("error-message"));
+        sayAtTheField($("#dis_amount"), $(this).data("error-message"));
         event.preventDefault();
     } else if (discount > 0) {
         $.ajaxSetup({
@@ -622,6 +644,7 @@ $(".action-extra-discount").on("click", function (event) {
                 $("#loading").fadeIn();
             },
             success: function (data) {
+                let refused = "";
                 if (data.extraDiscount === "success") {
                     toastMagic.success(
                         $("#message-extra-discount-added-successfully").data(
@@ -633,27 +656,17 @@ $(".action-extra-discount").on("click", function (event) {
                         }
                     );
                 } else if ((data.cart === "empty")) {
-                    toastMagic.warning(
-                        $("#message-please-add-product-in-cart-before-applying-discount").data("text"), '',
-                        {
-                            CloseButton: true,
-                            ProgressBar: true,
-                        }
-                    );
+                    refused = $("#message-please-add-product-in-cart-before-applying-discount").data("text");
                 }
                 else if (data.extraDiscount === "empty") {
-                    toastMagic.warning(
-                        $("#message-cart-is-empty").data("text"), '',
-                        {
-                            CloseButton: true,
-                            ProgressBar: true,
-                        }
-                    );
+                    refused = $("#message-cart-is-empty").data("text");
                 } else {
-                    toastMagic.warning($("#message-this-discount-is-not-applied-for-this-amount").data("text"));
+                    refused = $("#message-this-discount-is-not-applied-for-this-amount").data("text");
                 }
-                $("#add-discount").modal("hide");
-                $(".modal-backdrop").addClass("d-none");
+                sayAtTheField($("#dis_amount"), refused);
+                if (!refused) {
+                    $("#add-discount").modal("hide");
+                }
                 $("#cart-summary").empty().html(data.view);
                 if (data.extraDiscountAmount && parseFloat(data.extraDiscountAmount) > 0) {
                     $("#pos-extra-discount-remove-admin").removeClass("d-none");
@@ -664,16 +677,20 @@ $(".action-extra-discount").on("click", function (event) {
                 basicFunctionalityForCartSummary();
                 posUpdateQuantityFunctionality();
                 removeFromCart();
-                $("#search").focus();
+                if (!refused) {
+                    $("#search").focus();
+                }
             },
             complete: function () {
-                $(".modal-backdrop").addClass("d-none");
+                if ($(".modal.show").length === 0) {
+                    $(".modal-backdrop").addClass("d-none");
+                }
                 $(".footer-offset").removeClass("modal-open");
                 $("#loading").fadeOut();
             },
         });
     } else {
-        toastMagic.warning($("#message-amount-can-not-be-negative-or-zero").data("text"));
+        sayAtTheField($("#dis_amount"), $("#message-amount-can-not-be-negative-or-zero").data("text"));
     }
 });
 

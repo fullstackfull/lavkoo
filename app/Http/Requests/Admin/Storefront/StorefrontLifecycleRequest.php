@@ -15,6 +15,13 @@ use Illuminate\Validation\Rule;
  */
 class StorefrontLifecycleRequest extends FormRequest
 {
+    use ReadsAMomentOfACalendar;
+
+    protected function prepareForValidation(): void
+    {
+        $this->readTheMomentIn(field: 'until');
+    }
+
     public function authorize(): bool
     {
         return true;

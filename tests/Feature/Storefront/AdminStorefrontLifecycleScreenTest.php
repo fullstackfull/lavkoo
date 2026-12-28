@@ -364,7 +364,7 @@ class AdminStorefrontLifecycleScreenTest extends AdminStorefrontScreenTestCase
     {
         $this->post(route('admin.storefronts.ready', 'ZZ'), ['reason' => self::REASON]);
 
-        $this->assertToastContains('ZZ is not a configured storefront.');
+        $this->assertToastContains('Shop ZZ does not exist');
         $this->assertSame(0, DB::table('audit_logs')->count());
     }
 

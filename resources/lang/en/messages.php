@@ -5268,7 +5268,7 @@ return [
     "The_last_name_field_is_required" => "The last name field is required",
     "The_phone_field_is_required" => "The phone field is required",
     "please_ensure_your_phone_number_is_valid_and_does_not_exceed_20_characters" => "Please ensure your phone number is valid and does not exceed 20 characters",
-    "phone_number_with_a_minimum_length_requirement_of_4_characters" => "Phone number with a minimum length requirement of 4 characters",
+    "phone_number_with_a_minimum_length_requirement_of_4_characters" => 'The phone number is too short: write at least 4 digits',
     "The_email_has_already_been_taken" => "The email has already been taken",
     "The_country_code_field_is_required" => "The country code field is required",
     "delivery_man_updated_successfully" => "Delivery man updated successfully",

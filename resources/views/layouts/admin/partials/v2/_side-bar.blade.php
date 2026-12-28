@@ -457,6 +457,10 @@
                         <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="announcement" aria-label="{{ translate('pin') }}"></button></div>
                     </a>
                     @if (Helpers::module_permission_check('3rd_party_setup'))
+                        <a class="v2-nav-item {{ Request::is('admin/integrations/cart-marketing*') ? 'v2-is-active' : '' }}" data-item="cart-marketing" href="{{ route('admin.integrations.cart-marketing.index') }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('cart_marketing') }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="cart-marketing" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
                         <a class="v2-nav-item {{ Request::is('admin/integrations/manual-message*') ? 'v2-is-active' : '' }}" data-item="manual-message" href="{{ route('admin.integrations.manual-message.index') }}">
                             <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Manual_Message') }}</span></span>
                             <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="manual-message" aria-label="{{ translate('pin') }}"></button></div>

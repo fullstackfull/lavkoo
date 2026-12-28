@@ -1,97 +1,69 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Others'))
+@section('title', translate('what_a_basket_of_our_shop_needs'))
 
 @section('content')
+    <x-k.area name="delivery" script />
     <div class="content container-fluid">
-        <div class="row g-3 align-items-center mb-3">
-            <div class="col-md-12">
-                <h1 class="mb-3 sm-sm-20">
-                    {{ translate('In-house_Shop') }}
-                </h1>
-                @include("admin-views.inhouse-shop._inhouse-shop-menu")
-            </div>
-        </div>
+        <x-k.page-header :title="translate('what_a_basket_of_our_shop_needs')" :subtitle="translate('two_amounts_a_basket_passes_on_its_way_to_the_till')" />
+        @include("admin-views.inhouse-shop._inhouse-shop-menu")
 
         @if ($minimumOrderAmountStatus || $freeDeliveryStatus)
-            <div class="mt-3">
-                <form action="{{ route('admin.business-settings.inhouse-shop-setup') }}" method="POST"
-                      enctype="multipart/form-data" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
-                    @csrf
-
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <div class="mb-sm-20 mb-3">
-                                <h2>{{ translate('Order_Setup') }}</h2>
-                                <p class="fs-12 mb-0">
-                                    {{ translate('here_you_setup_order_amount_and_conditions_for_your_customer.') }}
-                                </p>
-                            </div>
-                            <div class="bg-section rounded-8 p-12 p-sm-20">
-                                <div class="row g-3">
-                                    @if ($minimumOrderAmountStatus)
-                                        <div class="col-lg-4 col-mg-6">
-                                            <div class="form-group">
-                                                <label class="form-label" for="minimum_order_amount">
-                                                    {{ translate('minimum_order_amount') }} {{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}
-                                                    <span class="tooltip-icon" data-bs-toggle="tooltip"
-                                                          data-bs-placement="top"
-                                                          aria-label="{{ translate('set_a_certain_amount_below_that_customer_can_not_place_any_order') }}"
-                                                          data-bs-title="{{ translate('set_a_certain_amount_below_that_customer_can_not_place_any_order') }}">
-                                                        <i class="fi fi-sr-info"></i>
-                                                    </span>
-                                                </label>
-                                                <input type="number" min="0" class="form-control" step="any"
-                                                       name="minimum_order_amount" id="minimum_order_amount"
-                                                       placeholder="{{ translate('ex') }}: {{ '10' }}"
-                                                       value="{{ usdToDefaultCurrency(amount: $minimumOrderAmount['value'] ?? 0) }}">
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    @if($freeDeliveryStatus)
-                                        <div class="col-lg-4 col-mg-6">
-                                            <div class="form-group">
-                                                <label class="form-label"
-                                                       for="free_delivery_over_amount">
-                                                    {{ translate('free_Delivery_Over_Amount') }}
-                                                    ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
-                                                    <span class="tooltip-icon" data-bs-toggle="tooltip"
-                                                          data-bs-placement="top"
-                                                          aria-label="{{ translate('set_the_minimum_order_value_required_for_free_delivery') }}"
-                                                          data-bs-title="{{ translate('set_the_minimum_order_value_required_for_free_delivery') }}">
-                                                    <i class="fi fi-sr-info"></i>
-                                                </span>
-                                                </label>
-                                                <input type="number" min="0" class="form-control" step="any"
-                                                       name="free_delivery_over_amount"
-                                                       id="free_delivery_over_amount"
-                                                       placeholder="{{ translate('ex') }}: 10"
-                                                       value="{{ usdToDefaultCurrency(amount: $freeDeliveryOverAmount['value'] ?? 0) }}">
-                                            </div>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="d-flex justify-content-end trans3 mt-4 action-btn-wrapper-container">
-                                <div
-                                    class="d-flex justify-content-sm-end justify-content-center gap-3 flex-grow-1 flex-grow-sm-0 bg-white action-btn-wrapper trans3">
-                                    <button type="reset"
-                                            class="btn btn-secondary px-3 px-sm-4 w-120">{{ translate('reset') }}</button>
-                                    <button type="submit" class="btn btn-primary px-3 px-sm-4">
-                                        <i class="fi fi-sr-disk"></i>
-                                        {{ translate('save_information') }}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+            <form action="{{ route('admin.business-settings.inhouse-shop-setup') }}" method="POST"
+                  enctype="multipart/form-data" class="k-fill form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate" data-k-fill>
+                @csrf
+                <div class="k-pane k-night k-stage k-fill__picture" aria-hidden="true">
+                    <div class="k-fill__line">
+                        <i class="k-fill__part is-below"></i><i class="k-fill__part is-paid"></i><i class="k-fill__part is-free"></i>
+                        <span class="k-fill__basket"><x-k.scene name="bag_full" :height="96" /></span>
                     </div>
-
-                </form>
-            </div>
+                    <ul>
+                        @if ($minimumOrderAmountStatus)
+                            <li class="is-below">{{ translate('too_small_to_be_ordered') }}</li>
+                        @endif
+                        <li class="is-paid">{{ translate('it_is_ordered_and_the_customer_pays_the_delivery') }}</li>
+                        @if ($freeDeliveryStatus)
+                            <li class="is-free">{{ translate('the_delivery_is_free') }}</li>
+                        @endif
+                    </ul>
+                </div>
+                <div class="k-pane k-sheet">
+                    <x-k.part :title="translate('Order_Setup')">
+                        <div class="k-fields k-part__fields">
+                            @if ($minimumOrderAmountStatus)
+                                <x-k.field :label="translate('minimum_order_amount')" for="minimum_order_amount" :hint="translate('set_a_certain_amount_below_that_customer_can_not_place_any_order')">
+                                    <div class="k-unit">
+                                        <input type="number" min="0" class="form-control" step="any"
+                                               name="minimum_order_amount" id="minimum_order_amount"
+                                               value="{{ usdToDefaultCurrency(amount: $minimumOrderAmount['value'] ?? 0) }}">
+                                        <span class="k-unit__of">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>
+                                    </div>
+                                </x-k.field>
+                            @endif
+                            @if($freeDeliveryStatus)
+                                <x-k.field :label="translate('free_Delivery_Over_Amount')" for="free_delivery_over_amount" :hint="translate('set_the_minimum_order_value_required_for_free_delivery')">
+                                    <div class="k-unit">
+                                        <input type="number" min="0" class="form-control" step="any"
+                                               name="free_delivery_over_amount"
+                                               id="free_delivery_over_amount"
+                                               value="{{ usdToDefaultCurrency(amount: $freeDeliveryOverAmount['value'] ?? 0) }}">
+                                        <span class="k-unit__of">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>
+                                    </div>
+                                </x-k.field>
+                            @endif
+                        </div>
+                    </x-k.part>
+                    <x-k.save>
+                        <x-k.button type="reset">{{ translate('reset') }}</x-k.button>
+                        <x-k.button type="submit" variant="primary">{{ translate('save_information') }}</x-k.button>
+                    </x-k.save>
+                </div>
+            </form>
+        @else
+            <x-k.empty scene="bag_full" :title="translate('a_basket_of_any_size_is_taken_and_its_delivery_is_paid')" :text="translate('switch_on_the_smallest_order_or_the_free_delivery_in_the_order_settings_and_set_their_amounts_here')">
+                <x-slot:action><x-k.button :href="route('admin.business-settings.order-settings.index')" variant="primary">{{ translate('order_settings') }}</x-k.button></x-slot:action>
+            </x-k.empty>
         @endif
-
     </div>
     @include("layouts.admin.partials.offcanvas._inhouse-shop-others-setup")
 @endsection

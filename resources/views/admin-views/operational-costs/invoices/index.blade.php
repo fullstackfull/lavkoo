@@ -58,7 +58,9 @@
             </details>
         </form>
 
-        @if ($invoices->isEmpty())
+        @if ($invoices->isEmpty() && ($filters->search || $filters->status || $filters->from || $filters->to || $narrowed))
+            <x-k.empty scene="search_none" :title="translate('nothing_here_matches_the_filters')" :text="translate('nothing_here_matches_the_filters_help')" />
+        @elseif ($invoices->isEmpty())
             <x-k.empty scene="receipt" :title="translate('no_invoices_yet')" :text="translate('no_invoices_yet_help')">
                 <x-slot:action>
                     <a class="k-btn k-btn--primary" href="{{ route('admin.operational-costs.invoices.create') }}">{{ translate('add_an_invoice') }}</a>
