@@ -10,7 +10,7 @@
             @php $payee = $withdraw->deliveryMan ? trim($withdraw->deliveryMan->f_name . ' ' . $withdraw->deliveryMan->l_name) : translate('this_rider_is_no_longer_here'); @endphp
             <li @class(['k-wage', 'is-nobodys' => !$withdraw->deliveryMan])>
                 <span class="k-wage__flap" aria-hidden="true"></span>
-                <time datetime="{{ $withdraw->created_at?->toIso8601String() }}" title="{{ dateForItsReaders($withdraw->created_at, 'j M Y g:i A') }}">{{ $withdraw->created_at?->diffForHumans() }}</time>
+                <time datetime="{{ $withdraw->created_at?->toIso8601String() }}" title="{{ dateForItsReaders($withdraw->created_at, 'j M Y, g:i A') }}">{{ $withdraw->created_at?->diffForHumans() }}</time>
                 <b class="k-wage__sum k-num">{{ riderMoney(currencyCode: $withdraw['currency_code'], amount: $withdraw['amount']) }}</b>
                 <span class="k-wage__to" dir="auto">{{ $payee }}</span>
                 @if (isset($withdraw->deliveryMan))
@@ -45,7 +45,7 @@
                             <span class="k-quiet">{{ translate('this_rider_is_no_longer_here') }}</span>
                         @endif
                     </td>
-                    <td><time class="k-quiet" datetime="{{ $withdraw->created_at?->toIso8601String() }}">{{ dateForItsReaders($withdraw->created_at, 'j M Y g:i A') }}</time></td>
+                    <td><time class="k-quiet" datetime="{{ $withdraw->created_at?->toIso8601String() }}">{{ dateForItsReaders($withdraw->created_at, 'j M Y, g:i A') }}</time></td>
                     <td class="k-cell--state">
                         @if($withdraw->approved==1)
                             <x-k.badge tone="success">{{translate('approved')}}</x-k.badge>

@@ -53,7 +53,7 @@
                 </article>
                 @foreach ($answers as $answer)
                     <article class="k-letter__answer">
-                        <p>{{ translate('our_answer') }}@if ($at = Letters::sentAt(answer: $answer))<time datetime="{{ $at->toIso8601String() }}">{{ dateForItsReaders($at, 'j F Y g:i A') }}</time>@endif</p>
+                        <p>{{ translate('our_answer') }}@if ($at = Letters::sentAt(answer: $answer))<time datetime="{{ $at->toIso8601String() }}">{{ dateForItsReaders($at, 'j F Y, g:i A') }}</time>@endif</p>
                         <h2 dir="auto">{{ $answer['subject'] }}</h2>
                         <div class="k-letter__words" dir="auto">{{ $answer['body'] }}</div>
                     </article>

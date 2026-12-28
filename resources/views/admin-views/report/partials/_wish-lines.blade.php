@@ -22,7 +22,7 @@
                         <span dir="auto">{{ $data['name'] }}</span>
                     </a>
                 </td>
-                <td><time class="k-quiet">{{ $data['created_at'] ? $data['created_at']->translatedFormat('j F Y') : '—' }}</time></td>
+                <td><time class="k-quiet">{{ $data['created_at'] ? dateForItsReaders($data['created_at'], 'j F Y') : '—' }}</time></td>
                 <td class="k-table__num k-cell--sum" @if (!$data->wish_list_count) data-k-nothing @endif>{{ number_format($data->wish_list_count) }}</td>
             </tr>
         @endforeach

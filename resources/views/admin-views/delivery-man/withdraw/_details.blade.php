@@ -16,7 +16,7 @@
             @else
                 <x-k.badge tone="danger">{{ translate('denied') }}</x-k.badge>
             @endif
-            <time datetime="{{ $details['created_at']?->toIso8601String() }}">{{ translate('request_time') }}: {{ dateForItsReaders($details['created_at'], 'j M Y g:i A') }}</time>
+            <time datetime="{{ $details['created_at']?->toIso8601String() }}">{{ translate('request_time') }}: {{ dateForItsReaders($details['created_at'], 'j M Y, g:i A') }}</time>
         </p>
     </div>
 

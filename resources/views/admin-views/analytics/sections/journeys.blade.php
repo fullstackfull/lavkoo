@@ -22,12 +22,12 @@
     @else
         @php($visitor = $data['journey']['visitor'])
         <x-k.facts :items="[
-            [translate('first_seen'), dateForItsReaders($visitor->first_seen_at, 'j F Y H:i')],
-            [translate('last_seen'), dateForItsReaders($visitor->last_seen_at, 'j F Y H:i')],
+            [translate('first_seen'), dateForItsReaders($visitor->first_seen_at, 'j F Y, H:i')],
+            [translate('last_seen'), dateForItsReaders($visitor->last_seen_at, 'j F Y, H:i')],
             [translate('first_touch'), collect([WordsOfTheVisits::of(dimension: 'source', key: (string) $visitor->first_source), WordsOfTheVisits::of(dimension: 'medium', key: (string) $visitor->first_medium)])->unique()->implode(' – ')],
             [translate('visits'), number_format($visitor->sessions)],
             [translate('orders'), number_format($visitor->orders)],
-            [translate('signed_in_first_on'), $visitor->identified_at ? dateForItsReaders($visitor->identified_at, 'j F Y H:i') : null],
+            [translate('signed_in_first_on'), $visitor->identified_at ? dateForItsReaders($visitor->identified_at, 'j F Y, H:i') : null],
         ]">
             <div><dt>{{ translate('lifetime_revenue') }}</dt><dd @if (!$data['has_one_money']) data-k-tip="{{ translate('totals_of_different_currencies_are_not_added') }}" @endif>{{ $data['has_one_money'] ? amountWithCode(amount: $visitor->revenue, currencyCode: $data['currency_code']) : '—' }}</dd></div>
         </x-k.facts>
@@ -38,7 +38,7 @@
     @foreach ($data['journey']['sessions'] as $session)
         <section class="k-pane k-walk">
             <header class="k-pane__head">
-                <h3 class="k-title">{{ translate('visit') }}: {{ dateForItsReaders($session->started_at, 'l j F H:i') }}</h3>
+                <h3 class="k-title">{{ translate('visit') }}: {{ dateForItsReaders($session->started_at, 'l j F, H:i') }}</h3>
                 <ul class="k-walk__of">
                     @foreach (collect([WordsOfTheVisits::of(dimension: 'source', key: (string) $session->source), WordsOfTheVisits::of(dimension: 'medium', key: (string) $session->medium), $session->campaign, WordsOfTheVisits::of(dimension: 'device', key: (string) $session->device)])->filter()->unique() as $said)<li><bdi>{{ $said }}</bdi></li>@endforeach
                     <li>{{ translate('pageviews') }}: <span class="k-num">{{ $session->pageviews }}</span></li>

@@ -96,7 +96,7 @@
                         </div>
                         <div class="k-parcels__when">
                             <p class="k-num">{{ $fulfillment->tracking_number ?? translate('no_number_yet') }}</p>
-                            @if ($fulfillment->updated_at)<p><time datetime="{{ $fulfillment->updated_at->toIso8601String() }}" title="{{ translate('updated') }}">{{ dateForItsReaders($fulfillment->updated_at, 'j M g:i A') }}</time></p>@endif
+                            @if ($fulfillment->updated_at)<p><time datetime="{{ $fulfillment->updated_at->toIso8601String() }}" title="{{ translate('updated') }}">{{ dateForItsReaders($fulfillment->updated_at, 'j M, g:i A') }}</time></p>@endif
                         </div>
                         <a class="k-round" href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" aria-label="{{ translate('view') }} {{ $fulfillment->reference }}"><x-k.icon name="chevron-end" directional :size="18" /></a>
                     </li>

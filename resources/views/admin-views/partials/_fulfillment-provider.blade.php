@@ -58,7 +58,7 @@
                 @foreach ($fulfillmentPanel['history'] as $change)
                     <li>
                         <span>{{ translate('from') }} <b>{{ $nameOfProvider($change->from_provider) }}</b> {{ translate('to') }} <b>{{ $nameOfProvider($change->to_provider) }}</b></span>
-                        <time datetime="{{ $change->created_at?->toIso8601String() }}">{{ $change->created_at?->translatedFormat('j F Y, H:i') }}</time>
+                        <time datetime="{{ $change->created_at?->toIso8601String() }}">{{ dateForItsReaders($change->created_at, 'j F Y, g:i A') }}</time>
                     </li>
                 @endforeach
             </ol>

@@ -18,7 +18,7 @@
                             <b class="k-num">{{ amountWithCode(amount: $refund->amount, currencyCode: $refund->currency) }}</b>
                             <span>{{ match (true) { $refund->isExecuted() => translate('given_back'), in_array($refund->status, ['failed', 'rejected'], true) => translate($refund->status), default => translate('waits_for_the_provider') } }}</span>
                             <small><code dir="ltr">{{ $refund->myfatoorah_reference ?? Str::limit($refund->external_identifier, 14, '…') }}</code></small>
-                            <small>{{ dateForItsReaders($refund->requested_at ?? $refund->created_at, 'j F g:i A') }}</small>
+                            <small>{{ dateForItsReaders($refund->requested_at ?? $refund->created_at, 'j F, g:i A') }}</small>
                             @if(!$refund->isExecuted() && !in_array($refund->status, ['failed','rejected'], true))
                                 <form action="{{ route('admin.third-party.payment-method.myfatoorah.refunds.executed', $refund->id) }}" method="POST">
                                     @csrf
