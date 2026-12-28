@@ -302,3 +302,5 @@
 @media (max-width: 575px) { .k-cabinet__hooks { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 28px 18px; } .k-hook:not(.is-empty) { grid-column: 1 / -1; } }
 @media (max-width: 420px) { .k-agreement__new { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .k-key-tag { transition: none; } }
+// Between the phone's rows and the whole table the acts of a payment stand under one another, so the table keeps inside the page.
+@container k-rows (max-width: 1000px) { .k-taken__table .k-taken__do { flex-wrap: wrap; } .k-taken__table .k-cell--grows { min-width: 148px; } .k-taken__table td.k-cell--do { padding-inline: 4px; } .k-taken__table :is(.k-cell--sum, .k-cell--stands, .k-cell--when) { padding-inline-end: 6px; } }
