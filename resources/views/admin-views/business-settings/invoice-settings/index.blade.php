@@ -26,7 +26,7 @@
                 <section class="k-invoice__part k-invoice__part--logo" data-k-part="{{ translate('logo_on_invoice') }}">
                     <div class="k-invoice__logo" data-k-follows="invoice_logo_status" aria-hidden="true">
                         <img data-k-when="invoice_logo_type=default" src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="">
-                        <span data-k-when="invoice_logo_type=custom"><img data-k-mirror-picture="image" src="{{ $ownLogo }}" alt="" @if (!$ownLogo) hidden @endif></span>
+                        <span data-k-when="invoice_logo_type=custom"><img data-k-mirror-picture="image" src="{{ $ownLogo }}" alt="" @if (!$ownLogo) hidden @endif><i class="k-invoice__nologo">{{ translate('Upload_Logo') }}</i></span>
                     </div>
                     <div class="k-invoice__set">
                         <x-k.line :label="translate('logo_on_invoice')" for="invoice-logo-status" kind="switch">
@@ -64,7 +64,7 @@
 
                 <section class="k-invoice__part k-invoice__part--who" data-k-part="{{ translate('Business_Identity') }}">
                     <p class="k-invoice__line" data-k-follows="business_identity_status" aria-hidden="true">
-                        <b><bdi class="identity-number">{{ $invoiceSettings['business_identity'] ?? 'Tax ID' }}</bdi>:</b>
+                        <b><bdi class="identity-number">{{ \App\Services\Storefront\OrderInvoiceIssuer::wordsOfIdentity($invoiceSettings['business_identity'] ?? 'Tax ID') }}</bdi>:</b>
                         <span class="k-num" data-k-mirror="business_identity_value" data-k-empty="—">{{ $invoiceSettings['business_identity_value'] ?? '' }}</span>
                     </p>
                     <div class="k-invoice__set">

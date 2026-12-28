@@ -7407,6 +7407,8 @@ return [
 	'times_it_was_asked_for' => 'माँगा गया',
 	'without_a_language' => 'बिना भाषा',
 	'days_since_the_addition' => 'जोड़े जाने के बाद दिन',
+	'from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_until_day' => 'ऑर्डर पहुँचने के दिन से ग्राहक पैसे वापस माँग सकता है, आखिरी दिन',
+	'if_enabled_the_zip_field_is_asked_for_in_every_address_form' => 'चालू करने पर हर पते के फ़ॉर्म में ज़िप या पोस्टल कोड माँगा जाएगा।',
 	'counted_seconds' => 'सेकंड',
 	'counted_minutes' => 'मिनट',
 	'counted_hours' => 'घंटे',

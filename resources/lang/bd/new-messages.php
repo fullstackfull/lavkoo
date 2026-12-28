@@ -7556,6 +7556,8 @@ return [
 	'times_it_was_asked_for' => 'চাওয়া হয়েছে',
 	'without_a_language' => 'ভাষা ছাড়া',
 	'days_since_the_addition' => 'যোগ করার পর কত দিন',
+	'from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_until_day' => 'অর্ডার পৌঁছানোর দিন থেকে গ্রাহক টাকা ফেরত চাইতে পারেন, শেষ দিন',
+	'if_enabled_the_zip_field_is_asked_for_in_every_address_form' => 'চালু করলে প্রতিটি ঠিকানার ফর্মে জিপ বা পোস্টাল কোড চাওয়া হবে।',
 	'counted_seconds' => 'সেকেন্ড',
 	'counted_minutes' => 'মিনিট',
 	'counted_hours' => 'ঘণ্টা',
