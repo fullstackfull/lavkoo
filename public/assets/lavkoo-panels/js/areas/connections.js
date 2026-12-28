@@ -35,3 +35,21 @@
         show();
     });
 })();
+
+// An address that has to be written somewhere else is taken along with one press.
+(() => {
+    'use strict';
+
+    window.lavkooPanels.onStart('[data-k-copy]', (button) => {
+        const word = button.querySelector('span');
+        const says = word.textContent;
+        button.addEventListener('click', async () => {
+            const field = document.querySelector(button.dataset.kCopy);
+            field.select();
+            const isTaken = await navigator.clipboard?.writeText(field.value).then(() => true, () => false) || document.execCommand('copy');
+            if (!isTaken) return;
+            word.textContent = button.dataset.kCopied;
+            setTimeout(() => { word.textContent = says; }, 1800);
+        });
+    });
+})();

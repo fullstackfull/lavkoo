@@ -95,6 +95,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_IS_A_TEMPLATE = 'the script lays down a line of the page itself, kept in a template beside the form, so it carries no words and no classes of its own; the box "required" bears the place of its line';
 
+    private const BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE = 'the test account and the live one are drawn by partials/_account-keys, which names its fields after the account (test_api_key, live_api_key …) and says for both of them whether a key is saved and what the last connection test answered';
+
+    private const ASKED_ONCE_BY_NAME = 'the same question stands once at the head of the list of payments (is in doubt, is stranded, may be applied again) and is asked by that name for the button and for its window';
+
+    private const ASKED_OF_THE_STATUS_ITSELF = 'the same question, asked of the status itself instead of its word';
+
     private const THE_HELP_IS_READ_IN_ONE = 'the three slides of the help are four steps under one another in the same window, read without turning a page';
 
     private const THE_TWO_ADDRESSES_ARE_ONE_PART = 'both drawers are written by one part that is given their names; PanelOrderDisplayTest reads every one of them on the page';
@@ -160,6 +166,19 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vendor/view/review.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/vendor/view/review.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/vendor/view/review.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: field live_api_key' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: field live_webhook_secret' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: field test_api_key' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: field test_webhook_secret' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $attempt->status === \'created\' && $attempt->payment_url === null && $attempt->live_slot !== null' => self::ASKED_ONCE_BY_NAME,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $attempt->status === \'paid\' && $attempt->hook_completed_at === null' => self::ASKED_ONCE_BY_NAME,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $attempt->status === \'paid\' && $attempt->hook_completed_at === null && $attempt->hook_started_at !== null' => self::ASKED_ONCE_BY_NAME,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $availability[\'status\']->value === \'disabled_in_admin\'' => self::ASKED_OF_THE_STATUS_ITSELF,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $config[\'has_api_key\'] && $config[\'mode\'] === \'live\'' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $config[\'has_api_key\'] && $config[\'mode\'] === \'test\'' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $config[\'has_webhook_secret\']' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $config[\'last_test_message\']' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
+        'resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php :: when $config[\'last_test_result\']' => self::BOTH_ACCOUNTS_ARE_DRAWN_BY_ONE_FILE,
         'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .delete' => self::A_LINE_IS_A_TEMPLATE,
         'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .instruction-carousel' => self::THE_HELP_IS_READ_IN_ONE,
         'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .instruction-pagination-custom' => self::THE_HELP_IS_READ_IN_ONE,
