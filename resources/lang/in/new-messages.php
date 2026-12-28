@@ -9329,4 +9329,11 @@ return [
 	'reading_tcp_in_segments_per_s' => 'कुल पहुँचा',
 	'reading_tcp_active_opens_per_s' => 'सर्वर ने शुरू किए कनेक्शन',
 	'reading_tcp_passive_opens_per_s' => 'सर्वर ने स्वीकारे कनेक्शन',
+	'enlarge_the_photo' => 'फ़ोटो बड़ी करें',
+	'previous_photo' => 'पिछली फ़ोटो',
+	'next_photo' => 'अगली फ़ोटो',
+	'return_within' => 'वापसी की अवधि',
+	'pay_online_or_on_delivery' => 'ऑनलाइन या डिलीवरी पर भुगतान',
+	'ask_the_shop' => 'दुकान से पूछें',
+	'your_message' => 'आपका संदेश',
 ];

@@ -20273,4 +20273,11 @@ return [
 	'reading_tcp_in_segments_per_s' => 'All that arrived',
 	'reading_tcp_active_opens_per_s' => 'Connections the server began',
 	'reading_tcp_passive_opens_per_s' => 'Connections the server accepted',
+	'enlarge_the_photo' => 'Enlarge the photo',
+	'previous_photo' => 'Previous photo',
+	'next_photo' => 'Next photo',
+	'return_within' => 'Return within',
+	'pay_online_or_on_delivery' => 'Pay online or on delivery',
+	'ask_the_shop' => 'Ask the shop',
+	'your_message' => 'Your message',
 ];

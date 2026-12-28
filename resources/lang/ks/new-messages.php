@@ -16710,4 +16710,11 @@ return [
 	'reading_tcp_in_segments_per_s' => 'كل ما وصل',
 	'reading_tcp_active_opens_per_s' => 'اتصالات بدأها الخادم',
 	'reading_tcp_passive_opens_per_s' => 'اتصالات قبلها الخادم',
+	'enlarge_the_photo' => 'تكبير الصورة',
+	'previous_photo' => 'الصورة السابقة',
+	'next_photo' => 'الصورة التالية',
+	'return_within' => 'الإرجاع خلال',
+	'pay_online_or_on_delivery' => 'الدفع إلكترونيًا أو عند الاستلام',
+	'ask_the_shop' => 'اسأل المتجر',
+	'your_message' => 'رسالتك',
 ];

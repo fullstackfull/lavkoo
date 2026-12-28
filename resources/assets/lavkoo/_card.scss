@@ -26,7 +26,7 @@ body.lk .lk-price.ml-price { display: flex; flex-wrap: wrap-reverse; align-items
 body.lk .ml-card .lk-price.ml-price { margin-top: auto; padding-top: 4px; }
 
 // ---- what lies on the photo
-body.lk :is(.for-discount-value, .ml-off, .pd-save) { top: 12px !important; inset-inline: 12px auto !important; z-index: 2; padding: 4px 11px !important; border-radius: 999px !important; background: var(--lk-lamp) !important; color: var(--lk-lamp-ink) !important; font-size: calc(13px * var(--lk-scale, 1)) !important; font-weight: 700; line-height: 1.5; &::before, &::after { display: none; } }
+body.lk :is(.for-discount-value, .ml-off) { top: 12px !important; inset-inline: 12px auto !important; z-index: 2; padding: 4px 11px !important; border-radius: 999px !important; background: var(--lk-lamp) !important; color: var(--lk-lamp-ink) !important; font-size: calc(13px * var(--lk-scale, 1)) !important; font-weight: 700; line-height: 1.5; &::before, &::after { display: none; } }
 body.lk .ml-card .ml-off { position: absolute; box-shadow: 0 0 0 1.5px var(--lk-pane-over); }
 body.lk[data-lk-badge="soft"] :is(.for-discount-value, .ml-off) { background: var(--lk-pane-over) !important; color: var(--lk-text) !important; box-shadow: inset 0 0 0 1.5px var(--lk-sand); }
 body.lk[data-lk-badge="corner"] :is(.for-discount-value, .ml-off) { top: 0 !important; inset-inline: 0 auto !important; border-radius: 0 !important; border-end-end-radius: 16px !important; padding: 7px 14px 7px 12px !important; }

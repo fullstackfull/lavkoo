@@ -9477,4 +9477,11 @@ return [
 	'reading_tcp_in_segments_per_s' => 'মোট পৌঁছানো',
 	'reading_tcp_active_opens_per_s' => 'সার্ভার শুরু করেছে',
 	'reading_tcp_passive_opens_per_s' => 'সার্ভার গ্রহণ করেছে',
+	'enlarge_the_photo' => 'ছবি বড় করে দেখুন',
+	'previous_photo' => 'আগের ছবি',
+	'next_photo' => 'পরের ছবি',
+	'return_within' => 'ফেরত দেওয়া যাবে',
+	'pay_online_or_on_delivery' => 'অনলাইনে বা ডেলিভারির সময় পেমেন্ট',
+	'ask_the_shop' => 'দোকানকে জিজ্ঞাসা করুন',
+	'your_message' => 'আপনার বার্তা',
 ];
