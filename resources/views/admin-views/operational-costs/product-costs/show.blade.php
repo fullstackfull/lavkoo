@@ -33,6 +33,7 @@
                     </ol>
                 </div>
                 <div class="k-layer__says">
+                    <img src="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="104" height="124" loading="lazy">
                     <h2 dir="auto">{{ $named }}</h2>
                     <p class="k-layer__state"><strong class="k-num">{{ $layer->quantity_remaining }} / {{ $layer->quantity_received }}</strong><span>{{ translate('quantity_remaining_of_received') }}</span></p>
                     <p @class(['k-layer__status', 'is-over' => $layer->status !== InventoryCostLayer::OPEN])>{{ CostLabels::of('layer_status', $layer->status) }}</p>
@@ -48,16 +49,16 @@
                     <h2 id="one-unit">{{ translate('one_unit') }}</h2>
                     @include('admin-views.operational-costs.partials._beside-price', ['beside' => $beside, 'currency' => $layer->currency])
                     @if ($layer->original_currency)
-                        <p>{{ translate('paid_in') }}: <span class="k-num">{{ CostFormat::amount($layer->original_unit_cost, $layer->original_currency) }}</span>, {{ translate('rate') }} {{ CostFormat::figure($layer->fx_rate) }}</p>
+                        <p>{{ translate('paid_in') }}: <span class="k-num">{{ CostFormat::amount($layer->original_unit_cost, $layer->original_currency) }}</span>, {{ translate('rate') }}: <span class="k-num">{{ CostFormat::figure($layer->fx_rate) }}</span></p>
                     @endif
                     @if ($beside->price !== null)<small>{{ translate('selling_price_before_any_discount') }}</small>@endif
                 </section>
 
                 <section class="k-layer__came" aria-labelledby="came-from">
                     <h2 id="came-from">{{ translate('where_the_layer_came_from') }}</h2>
-                    <p>{{ CostLabels::listed(array_filter([CostLabels::of('layer_source', $layer->source_type), $layer->source_ref, $layer->supplier_name])) }}</p>
+                    <p>{{ CostLabels::listed(array_filter([CostLabels::of('layer_source', $layer->source_type), $layer->source_ref ? CostLabels::layerReference($layer->source_ref) : null, $layer->supplier_name])) }}</p>
                     <dl>
-                        <div><dt>{{ translate('received') }}</dt><dd><time datetime="{{ $layer->received_at?->toDateString() }}">{{ dateForItsReaders($layer->received_at, 'j M Y, g:i a') }}</time></dd></div>
+                        <div><dt>{{ translate('received') }}</dt><dd><time datetime="{{ $layer->received_at?->toDateString() }}">{{ dateForItsReaders($layer->received_at, $layer->received_at?->format('H:i') === '00:00' ? 'j M Y' : 'j M Y, g:i a') }}</time></dd></div>
                         <div><dt>{{ translate('location') }}</dt><dd dir="auto">{{ $location?->name ?? '#' . $layer->inventory_location_id }}</dd></div>
                         <div><dt>{{ translate('product_id') }}</dt><dd class="k-num">#{{ $layer->product_id }}</dd></div>
                         @if ($layer->variant_key !== '')<div><dt>{{ translate('variant_key') }}</dt><dd dir="auto">{{ $layer->variant_key }}</dd></div>@endif

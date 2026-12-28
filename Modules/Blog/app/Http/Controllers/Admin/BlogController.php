@@ -16,6 +16,8 @@ use Modules\Blog\app\Http\Requests\BlogAddRequest;
 use Modules\Blog\app\Http\Requests\BlogUpdateRequest;
 use Modules\Blog\app\Models\BlogSeo;
 use Modules\Blog\app\Services\Frontend\FrontendBlogService;
+use Modules\Blog\app\Services\WhatIsInTheMagazine;
+use Modules\Blog\app\Services\WhatLiesOnTheDesk;
 use Modules\Blog\app\Traits\BlogTrait;
 use Modules\Blog\app\Traits\BlogTranslationTrait;
 use Modules\Blog\app\Models\BlogCategory;
@@ -23,6 +25,7 @@ use Modules\Blog\app\Models\Blog;
 use Illuminate\Support\Str;
 use App\Models\Storage as StorageModel;
 use App\Utils\DateRangeFilter;
+use App\Utils\RequestText;
 
 class BlogController extends Controller
 {
@@ -54,11 +57,13 @@ class BlogController extends Controller
     {
         $filters = [
             'category_id' => $request['category_id'],
-            'publish_date' => $request['publish_date'],
+            'publish_date' => DateRangeFilter::askedIn(request: $request, field: 'publish_date'),
         ];
+        $state = in_array($request['state'], WhatIsInTheMagazine::ALL, true) ? $request['state'] : null;
+        $sorting = WhatIsInTheMagazine::order(request: $request);
 
         $categories = $this->blogCategory->with('translations')->get();
-        $searchValue = $request['searchValue'];
+        $searchValue = RequestText::of($request['searchValue']);
         $languages = webConfigList(name: 'pnc_language');
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
 
@@ -73,20 +78,23 @@ class BlogController extends Controller
         $publishedBetween = DateRangeFilter::fromMDY(value: $filters['publish_date']);
         $blogs = $this->blog
             ->with('category')
-            ->when($searchValue, function ($query) use ($searchValue) {
-                $query->where(function ($query) use ($searchValue) {
-                    $query->where('title', 'like', "%{$searchValue}%")
-                        ->orWhereHas('category', function ($query) use ($searchValue) {
-                            return $query->where('name', 'like', "%{$searchValue}%");
-                        });
-                });
+            ->when($searchValue !== '', function ($query) use ($searchValue) {
+                WhatIsInTheMagazine::search(articles: $query, words: $searchValue);
+            })->when($state, function ($query) use ($state) {
+                WhatIsInTheMagazine::narrow(articles: $query, state: $state);
             })->when($publishedBetween, function ($query) use ($publishedBetween) {
                 $query->whereBetween('publish_date', $publishedBetween);
             })->when(!empty($filters['category_id']) && $filters['category_id'] != 'all', function ($query) use ($filters) {
                 return $query->where(['category_id' => $filters['category_id']]);
-            })->paginate(PagedList::sizeOrTheShopsDefault());
+            });
+        $blogs = $sorting->of(rows: $blogs)
+            ->when(!$sorting->isAsked(), fn ($query) => $query->orderByDesc('publish_date')->orderByDesc('id'))
+            ->paginate(PagedList::sizeOrTheShopsDefault())->withQueryString();
 
-        return view('blog::admin-views.blog.index', compact('blogs', 'categories', 'searchValue', 'titleData', 'subTitleData', 'languages', 'defaultLanguage', 'blogId'));
+        $counted = WhatIsInTheMagazine::count();
+        $opening = WhatIsInTheMagazine::newest();
+
+        return view('blog::admin-views.blog.index', compact('blogs', 'categories', 'searchValue', 'titleData', 'subTitleData', 'languages', 'defaultLanguage', 'blogId', 'filters', 'state', 'sorting', 'counted', 'opening'));
     }
 
     public function updateIntro(Request $request): RedirectResponse
@@ -101,11 +109,16 @@ class BlogController extends Controller
     {
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
+            ->withCount('blogs')
             ->orderBy('updated_at', 'desc')
             ->paginate(PagedList::sizeOrTheShopsDefault());
         $languages = webConfigList(name: 'pnc_language');
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
-        return view('blog::admin-views.blog.create', compact('categories', 'languages', 'defaultLanguage'));
+        return view('blog::admin-views.blog.create', [
+            ...compact('categories', 'languages', 'defaultLanguage'),
+            'desk' => WhatLiesOnTheDesk::of(blog: null, languages: $languages),
+            'topics' => WhatLiesOnTheDesk::categories(),
+        ]);
     }
 
     public function addBlog(BlogAddRequest $request): JsonResponse
@@ -206,9 +219,14 @@ class BlogController extends Controller
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
+            ->withCount('blogs')
             ->orderBy('updated_at', 'desc')
             ->paginate(PagedList::sizeOrTheShopsDefault());
-        return view('blog::admin-views.blog.edit', compact('categories', 'blog', 'languages', 'defaultLanguage'));
+        return view('blog::admin-views.blog.edit', [
+            ...compact('categories', 'blog', 'languages', 'defaultLanguage'),
+            'desk' => WhatLiesOnTheDesk::of(blog: $blog, languages: $languages),
+            'topics' => WhatLiesOnTheDesk::categories(),
+        ]);
     }
 
     public function update(BlogUpdateRequest $request)
@@ -393,9 +411,14 @@ class BlogController extends Controller
         $defaultLanguage = $languages[0] ?? getDefaultLanguage();
         $categories = $this->blogCategory->withoutGlobalScopes()
             ->with('translations')
+            ->withCount('blogs')
             ->orderBy('updated_at', 'desc')
             ->paginate(PagedList::sizeOrTheShopsDefault());
-        return view('blog::admin-views.blog.draft-edit', compact('blog', 'categories', 'languages', 'defaultLanguage'));
+        return view('blog::admin-views.blog.draft-edit', [
+            ...compact('blog', 'categories', 'languages', 'defaultLanguage'),
+            'desk' => WhatLiesOnTheDesk::of(blog: $blog, languages: $languages, asDraft: true),
+            'topics' => WhatLiesOnTheDesk::categories(),
+        ]);
     }
 
     public function draftPreview($blogId): View

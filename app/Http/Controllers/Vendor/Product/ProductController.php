@@ -30,12 +30,17 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
+use App\Services\Catalog\PriceAsItIsMet;
+use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\ShopWindow;
+use App\Services\Catalog\WhyItCameBack;
 use App\Services\DigitalProductFileService;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\InventoryService;
 use App\Services\Marketplace\SellerMarketScope;
 use App\Services\Marketplace\ShelfCountedByHand;
 use App\Services\Catalogue\ShelfQuantity;
+use App\Services\Panel\OrderOfAList;
 use App\Services\ProductBarcodeSheetService;
 use App\Services\ProductService;
 use App\Services\StockClearanceProductService;
@@ -52,6 +57,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\AI\app\Services\AIUsageManagerService;
 use Modules\TaxModule\app\Traits\VatTaxManagement;
@@ -115,6 +121,7 @@ class ProductController extends BaseController
             'filter_sub_category_ids' => $request['filter_sub_category_ids'] ?? [],
             'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
             'request_status' => $type == 'new-request' ? 0 : ($type == 'approved' ? '1' : ($type == 'denied' ? '2' : 'all')),
+            'window' => ShopWindow::asked(state: $request['stands']),
         ];
         $taxData = $this->getTaxSystemType();
         $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
@@ -123,9 +130,11 @@ class ProductController extends BaseController
         $searchValue = $request['searchValue'];
 
         $filterWhereIn = ProductManager::getSortFilterWhereInArrays(request: $request);
+        $sorting = $this->orderOfTheGoods(request: $request);
         $products = $this->productRepo->getWebListWithScope(
+            orderBy: $sorting->orderBy(otherwise: []),
             searchValue: $searchValue,
-            filters: $filters,
+            filters: $sorting->isAsked() ? Arr::except($filters, 'filter_sort_by') : $filters,
             whereIn: $filterWhereIn,
             relations: ['translations', 'seoInfo', 'clearanceSale' => function ($query) {
                 return $query->active();
@@ -139,8 +148,16 @@ class ProductController extends BaseController
         $brands = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], relations: ['childes.childes'], dataLimit: 'all');
 
+        $window = ShopWindow::of(sellerId: $vendorId);
+        $whyItCameBack = WhyItCameBack::of(products: $products->getCollection());
+
         return view('vendor-views.product.list', compact('products', 'type', 'searchValue', 'brands',
-            'categories', 'filters', 'productWiseTax'));
+            'categories', 'filters', 'productWiseTax', 'sorting', 'window', 'whyItCameBack'));
+    }
+
+    private function orderOfTheGoods(Request $request): OrderOfAList
+    {
+        return OrderOfAList::asked(request: $request, columns: ['stock' => ['current_stock', OrderOfAList::FIGURES]], insteadOf: ['filter_sort_by']);
     }
 
     public function getRequestRestockListView(Request $request): View|RedirectResponse
@@ -542,6 +559,19 @@ class ProductController extends BaseController
         return view('vendor-views.product.view', compact('product', 'reviews', 'productActive', 'productColors', 'isActive', 'totalSellerProducts', 'productWiseTax'));
     }
 
+    /** One of the shop's own products, read beside the list. It writes nothing. */
+    public function getQuickView(string|int $id, ProductAtAGlance $glance): JsonResponse
+    {
+        $product = $this->productRepo->getFirstWhereWithoutGlobalScope(params: ['id' => $id, 'user_id' => auth('seller')->id(), 'added_by' => 'seller'], relations: [...ProductAtAGlance::relations(), 'translations']);
+        abort_if(boolean: is_null($product), code: 404);
+
+        return response()->json([
+            'title' => translate('Product') . ' ' . $product['id'],
+            'href' => route('vendor.products.view', ['id' => $product['id']]),
+            'view' => view('vendor-views.product.partials._glance', $glance->of(product: $product) + ['whyItCameBack' => WhyItCameBack::of(products: collect([$product]))[$product->id] ?? null])->render(),
+        ]);
+    }
+
     public function exportList(Request $request, string $type): BinaryFileResponse
     {
         $vendorId = auth('seller')->id();
@@ -554,6 +584,7 @@ class ProductController extends BaseController
             'filter_sub_category_ids' => $request['filter_sub_category_ids'] ?? [],
             'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
             'request_status' => $type == 'new-request' ? 0 : ($type == 'approved' ? 1 : ($type == 'denied' ? 2 : 'all')),
+            'window' => ShopWindow::asked(state: $request['stands']),
         ];
         $taxData = $this->getTaxSystemType();
         $productWiseTax = $taxData['productWiseTax'] && !$taxData['is_included'];
@@ -570,9 +601,11 @@ class ProductController extends BaseController
 
         $searchValue = $request['searchValue'];
         $filterWhereIn = ProductManager::getSortFilterWhereInArrays(request: $request);
+        $sorting = $this->orderOfTheGoods(request: $request);
         $products = $this->productRepo->getWebListWithScope(
+            orderBy: $sorting->orderBy(otherwise: []),
             searchValue: $searchValue,
-            filters: $filters,
+            filters: $sorting->isAsked() ? Arr::except($filters, 'filter_sort_by') : $filters,
             whereIn: $filterWhereIn,
             relations: $relations,
             dataLimit: 'all'
@@ -642,6 +675,11 @@ class ProductController extends BaseController
             'endDate' => $endDate,
         ];
         return Excel::download(new RestockProductListExport($data), 'restock-product-list.xlsx');
+    }
+
+    public function getPriceAsMet(Request $request): JsonResponse
+    {
+        return response()->json(PriceAsItIsMet::askedBy(request: $request));
     }
 
     public function getSkuCombinationView(Request $request, ProductService $service): JsonResponse
@@ -734,6 +772,7 @@ class ProductController extends BaseController
 
         return response()->json([
             'success' => $success,
+            'status' => $success,
             'message' => $success ? translate("status_updated_successfully") : translate("status_updated_failed") . ' ' . translate("Product_must_be_approved"),
         ], 200);
     }

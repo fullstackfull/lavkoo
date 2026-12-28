@@ -103,7 +103,7 @@
 
         <section class="k-pane k-book" aria-label="{{ translate('cost_entries') }}">
             @if ($summary !== [])
-                <ul class="k-book__ribbons" aria-label="{{ translate('totals_of_the_entries_listed') }}">
+                <ul class="k-book__ribbons" style="--k-ribbons:{{ count($summary) }}" aria-label="{{ translate('totals_of_the_entries_listed') }}">
                     @foreach ($summary as $line)
                         <li class="is-{{ $line['state']->value }}">
                             @include('admin-views.operational-costs.partials._cost-state', ['state' => $line['state']])

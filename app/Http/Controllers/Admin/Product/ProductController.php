@@ -620,13 +620,7 @@ class ProductController extends BaseController
     /** What a customer will read as the price while the figures are still being typed. It writes nothing. */
     public function getPriceAsMet(Request $request): JsonResponse
     {
-        $figures = $request->validate([
-            'unit_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
-            'discount' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
-            'discount_type' => ['required', 'in:percent,flat'],
-        ]);
-
-        return response()->json(PriceAsItIsMet::of(unitPrice: (float) ($figures['unit_price'] ?? 0), discount: (float) ($figures['discount'] ?? 0), discountType: $figures['discount_type']));
+        return response()->json(PriceAsItIsMet::askedBy(request: $request));
     }
 
     public function getSkuCombinationView(Request $request, ProductService $service): JsonResponse

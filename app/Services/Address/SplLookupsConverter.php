@@ -16,6 +16,7 @@ namespace App\Services\Address;
 final class SplLookupsConverter
 {
     public const SOURCE = 'spl_lookups_v3_1';
+    public const ALIASES_SOURCE = 'curated_aliases';
 
     private const MINIMUM_CITIES = 1000;
 
@@ -63,7 +64,7 @@ final class SplLookupsConverter
             'regions' => ['_meta' => $meta + ['description' => 'The 13 administrative regions with their ISO 3166-2:SA codes.', 'rows' => count($regions)], 'regions' => $regions],
             'cities' => ['_meta' => $meta + ['description' => 'Every city, town and village of the National Address register, by region. `rank` is 1000 for the cities the curated spellings are about, 1 for the seat of a governorate, 0 otherwise.', 'rows' => count($cities)], 'cities' => $cities],
             'aliases' => [
-                '_meta' => ['source' => 'curated_aliases', 'city_source' => self::SOURCE, 'description' => 'Well-known alternative spellings of the largest places, kept only for the cities the service lists under the expected name.', 'prepared' => $date, 'rows' => count($aliases)],
+                '_meta' => ['source' => self::ALIASES_SOURCE, 'city_source' => self::SOURCE, 'description' => 'Well-known alternative spellings of the largest places, kept only for the cities the service lists under the expected name.', 'prepared' => $date, 'rows' => count($aliases)],
                 'aliases' => $aliases,
             ],
             'report' => ['regions' => count($regions), 'cities' => count($cities), 'english_name_missing' => $missingEnglish, 'arabic_name_missing' => $missingArabic, 'aliases' => count($aliases), 'aliases_skipped' => $skippedAliases],

@@ -133,7 +133,7 @@
             form.querySelectorAll('[data-k-place]').forEach((place) => { place.hidden = place.dataset.kPlace === left.kLeave; });
             send.textContent = asksWhere && has('products') ? send.dataset.kReady : send.dataset.kPlain;
             send.disabled = false;
-            if (!asksWhere) goTo(left.above, '');
+            if (!asksWhere) goTo(left.above, left.abovePicture);
             else if (has('products')) choose();
         });
         form.addEventListener('change', choose);

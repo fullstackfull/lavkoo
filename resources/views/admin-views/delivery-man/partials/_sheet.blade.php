@@ -71,13 +71,13 @@
         </x-k.field>
         <x-k.field :label="translate('password')" for="user_password" :required="$isNew">
             <div class="input-group" dir="ltr">
-                <input type="password" class="js-toggle-password form-control password-check" name="password" id="user_password" minlength="8" autocomplete="new-password" data-required-msg="{{ translate('password_field_is_required') }}" @required($isNew)>
+                <input type="password" class="js-toggle-password form-control password-check" name="password" id="user_password" data-hs-toggle-password-options='{"target": "#changePassTarget", "defaultClass": "is-hidden", "showClass": "is-shown", "classChangeTarget": "#changePassTarget"}' minlength="8" autocomplete="new-password" data-required-msg="{{ translate('password_field_is_required') }}" @required($isNew)>
                 <div id="changePassTarget" class="input-group-append changePassTarget"><a class="k-round k-round--small" href="javascript:" aria-label="{{ translate('show_password') }}"><x-k.icon name="eye" :size="17" /></a></div>
             </div>
         </x-k.field>
         <x-k.field :label="translate('confirm_password')" for="confirm_password" :required="$isNew">
             <div class="input-group" dir="ltr">
-                <input type="password" class="js-toggle-password form-control" name="confirm_password" id="confirm_password" autocomplete="new-password" data-required-msg="{{ translate('confirm_password_field_is_required') }}" @required($isNew)>
+                <input type="password" class="js-toggle-password form-control" name="confirm_password" id="confirm_password" data-hs-toggle-password-options='{"target": "#changeConfirmPassTarget", "defaultClass": "is-hidden", "showClass": "is-shown", "classChangeTarget": "#changeConfirmPassTarget"}' autocomplete="new-password" data-required-msg="{{ translate('confirm_password_field_is_required') }}" @required($isNew)>
                 <div id="changeConfirmPassTarget" class="input-group-append changePassTarget"><a class="k-round k-round--small" href="javascript:" aria-label="{{ translate('show_password') }}"><x-k.icon name="eye" :size="17" /></a></div>
             </div>
         </x-k.field>

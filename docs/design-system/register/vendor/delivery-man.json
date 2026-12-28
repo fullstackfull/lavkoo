@@ -6,7 +6,7 @@
             "vendor.delivery-man.emergency-contact.update"
         ],
         "fields": 2,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/emergency-contact/index.blade.php": {
@@ -20,9 +20,8 @@
         "forms": [
             "vendor.delivery-man.emergency-contact.index"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/index.blade.php": {
@@ -35,7 +34,7 @@
         ],
         "fields": 9,
         "uploads": 1,
-        "old look": 26,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/list.blade.php": {
@@ -44,12 +43,12 @@
         "address": "/vendor/delivery-man/list",
         "seen by": "a vendor",
         "forms": [
+            "to its own address",
             "vendor.delivery-man.delete",
             "vendor.delivery-man.update-status"
         ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 7,
+        "fields": 2,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/rating.blade.php": {
@@ -60,9 +59,8 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 18,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/update-view.blade.php": {
@@ -73,15 +71,15 @@
         "forms": [
             "vendor.delivery-man.update"
         ],
-        "fields": 10,
+        "fields": 9,
         "uploads": 1,
-        "old look": 28,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/wallet/_order-status-history.blade.php": {
         "name": "Wallet: order status history",
-        "kind": "window",
-        "old look": 2,
+        "kind": "answer",
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/wallet/cash-collect.blade.php": {
@@ -92,9 +90,8 @@
         "forms": [
             "vendor.delivery-man.wallet.cash-collect"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/wallet/earning.blade.php": {
@@ -102,8 +99,11 @@
         "kind": "page",
         "address": "/vendor/delivery-man/wallet/earning/25",
         "seen by": "a vendor",
-        "tables": 1,
-        "old look": 2,
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/wallet/index.blade.php": {
@@ -111,14 +111,7 @@
         "kind": "page",
         "address": "/vendor/delivery-man/wallet/index/25",
         "seen by": "a vendor",
-        "windows": [
-            "exampleModal"
-        ],
-        "forms": [
-            "to its own address"
-        ],
-        "fields": 1,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/wallet/order-history.blade.php": {
@@ -129,8 +122,11 @@
         "windows": [
             "exampleModalLong"
         ],
-        "tables": 1,
-        "old look": 1,
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/withdraw/_details.blade.php": {
@@ -140,7 +136,7 @@
             "vendor.delivery-man.withdraw.update-status"
         ],
         "fields": 4,
-        "old look": 14,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/delivery-man/withdraw/index.blade.php": {
@@ -151,9 +147,8 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 2,
-        "old look": 6,
+        "fields": 1,
+        "old look": 0,
         "state": "waits"
     }
 }

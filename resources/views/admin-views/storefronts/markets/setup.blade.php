@@ -39,7 +39,9 @@
                            href="{{ route('admin.storefronts.markets.setup', [$code, $one['key']]) }}">
                             <i class="k-num" aria-hidden="true">@if ($one['key'] === MarketSetup::REVIEW)<x-k.icon name="arch" :size="20" />@elseif ($one['unmet'] === [] && $one['prerequisites'] !== [])<x-k.icon name="check" :size="18" />@else{{ $index + 1 }}@endif</i>
                             <b>{{ $one['name'] }}</b>
-                            @if ($one['prerequisites'] !== [])
+                            @if ($one['prerequisites'] === [])
+                                <small>{{ translate('nothing_is_required_here') }}</small>
+                            @else
                                 <small>{{ $one['unmet'] === [] ? translate('is_complete') : translate('is_missing') }}@if ($one['unmet'] !== []): <span class="k-num">{{ count($one['unmet']) }}</span>@endif</small>
                             @endif
                         </a>
@@ -57,7 +59,7 @@
             <p class="k-toward__note" role="note"><x-k.icon name="info" :size="17" />{{ translate('the_company_the_tax_and_the_ways_to_pay_of_this_country_are_shared_with_its_first_shop_and_are_prepared_there') }}</p>
         @endif
 
-        <div class="k-stop">
+        <div @class(['k-stop', 'is-last' => $step === MarketSetup::REVIEW])>
             <div class="k-stop__work">
                 @include('admin-views.storefronts.markets.steps._' . str_replace('_', '-', $step))
             </div>

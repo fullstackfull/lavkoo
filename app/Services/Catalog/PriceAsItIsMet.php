@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Services\Checkout\WholeCoins;
+use Illuminate\Http\Request;
 
 /**
  * The price a customer will read for the figures that stand in a product form and are not saved yet, written by the writers of the shop.
@@ -11,6 +12,18 @@ use App\Services\Checkout\WholeCoins;
  */
 final class PriceAsItIsMet
 {
+    /** @return array{price: string, before: ?string, off: ?string, sign: string} for the figures a product form asks about while somebody is typing */
+    public static function askedBy(Request $request): array
+    {
+        $figures = $request->validate([
+            'unit_price' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'discount' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'discount_type' => ['required', 'in:percent,flat'],
+        ]);
+
+        return self::of(unitPrice: (float) ($figures['unit_price'] ?? 0), discount: (float) ($figures['discount'] ?? 0), discountType: $figures['discount_type']);
+    }
+
     /** @return array{price: string, before: ?string, off: ?string, sign: string} */
     public static function of(float $unitPrice, float $discount, string $discountType): array
     {

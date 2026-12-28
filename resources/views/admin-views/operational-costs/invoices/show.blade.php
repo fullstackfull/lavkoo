@@ -16,7 +16,7 @@
         $isApproved = $invoice->status === OperationalCostInvoice::STATUS_APPROVED;
     @endphp
     <div class="content container-fluid k-costs k-overview">
-        <x-k.page-header :title="translate('invoice') . ' ' . $invoice->invoice_number" :subtitle="CostLabels::listed([$invoice->party_name, CostLabels::of('invoice_kind', $invoice->kind)])" :back="route('admin.operational-costs.invoices.index')" :back-label="translate('invoices_and_reconciliation')" />
+        <x-k.page-header :title="translate('invoice') . ' ' . $invoice->invoice_number" :subtitle="CostLabels::listed([$invoice->party_name, CostLabels::invoiceKind($invoice->kind)])" :back="route('admin.operational-costs.invoices.index')" :back-label="translate('invoices_and_reconciliation')" />
 
         @include('admin-views.operational-costs.partials._module-state')
 
@@ -53,14 +53,14 @@
         @unless ($itemsAddUp)
             <div class="k-cost-word is-warning" role="alert"><x-k.icon name="alert" :size="17" /><div>
                 <strong>{{ translate('the_lines_do_not_add_up_to_the_invoice') }}</strong>
-                <p>{{ CostLabels::listed([translate('lines_add_up_to') . ' ' . CostFormat::amount($itemsTotal, $invoice->currency), translate('the_invoice_says') . ' ' . CostFormat::amount($invoice->subtotal ?? $invoice->total, $invoice->currency)]) }}</p></div>
+                <p>{{ CostLabels::listed([translate('lines_add_up_to') . ': ' . CostFormat::amount($itemsTotal, $invoice->currency), ($invoice->subtotal === null ? translate('invoice_total') : translate('subtotal')) . ': ' . CostFormat::amount($invoice->subtotal ?? $invoice->total, $invoice->currency)]) }}</p></div>
             </div>
         @endunless
 
         <div class="k-weigh">
             <div class="k-weigh__main">
                 @unless ($isPurchase)
-                    @include('admin-views.operational-costs.partials._scales', ['currency' => $invoice->currency, 'wait' => $isApproved ? translate('not_reconciled_yet') : translate('approve_the_invoice_first')])
+                    @include('admin-views.operational-costs.partials._scales', ['currency' => $invoice->currency, 'total' => $invoice->total, 'wait' => $isApproved ? translate('not_reconciled_yet') : translate('approve_the_invoice_first')])
                     <p class="k-cost-help">{{ $reconciliations->isNotEmpty() ? translate('reconciliation_explained') : ($isApproved ? translate('not_reconciled_yet_help') : translate('approve_the_invoice_first_help')) }} {{ translate('system_default_tolerance') }}: <span class="k-num">{{ $defaultTolerance }}%</span></p>
                 @endunless
 
@@ -130,7 +130,7 @@
                                 </li>
                             @endforeach
                         </ol>
-                        <p class="k-beside__sum">{{ translate('lines_add_up_to') }} <strong class="k-num">{{ CostFormat::amount($itemsTotal, $invoice->currency) }}</strong></p>
+                        <p class="k-beside__sum">{{ translate('lines_add_up_to') }}: <strong class="k-num">{{ CostFormat::amount($itemsTotal, $invoice->currency) }}</strong></p>
                     @endif
                 </section>
 
@@ -182,15 +182,15 @@
                     <dl>
                         <div><dt>{{ translate('invoice_number') }}</dt><dd><bdi>{{ $invoice->invoice_number }}</bdi></dd></div>
                         <div><dt>{{ translate('Invoice_Date') }}</dt><dd>{{ dateForItsReaders($invoice->invoice_date, 'j M Y') }}</dd></div>
-                        <div><dt>{{ translate('period') }}</dt><dd>@if ($invoice->period_start && $invoice->period_end)<span>{{ dateForItsReaders($invoice->period_start, 'j M Y') }} –</span> <span>{{ dateForItsReaders($invoice->period_end, 'j M Y') }}</span>@else—@endif</dd></div>
+                        @if ($invoice->period_start && $invoice->period_end)<div><dt>{{ translate('period') }}</dt><dd><span>{{ dateForItsReaders($invoice->period_start, 'j M Y') }} –</span> <span>{{ dateForItsReaders($invoice->period_end, 'j M Y') }}</span></dd></div>@endif
                         @if ($location)<div><dt>{{ translate('location_the_goods_arrived_at') }}</dt><dd><bdi>{{ $location->name }}</bdi></dd></div>@endif
                         <div><dt>{{ translate('books_of') }}</dt><dd>@include('admin-views.operational-costs.partials._seller', ['seller' => $invoice->seller_id])</dd></div>
                         <div><dt>{{ translate('source') }}</dt><dd>{{ CostLabels::of('entry_source', $invoice->source) }}</dd></div>
                         @if ($invoice->approved_at)<div><dt>{{ translate('approved') }}</dt><dd>{{ dateForItsReaders($invoice->approved_at, 'j M Y, H:i') }}</dd></div>@endif
                     </dl>
                     <dl class="k-letter__sum">
-                        <div><dt>{{ translate('subtotal') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->subtotal, $invoice->currency) }}</dd></div>
-                        <div><dt>{{ translate('tax_total') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->tax_total, $invoice->currency) }}</dd></div>
+                        @if ($invoice->subtotal !== null)<div><dt>{{ translate('subtotal') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->subtotal, $invoice->currency) }}</dd></div>@endif
+                        @if ($invoice->tax_total !== null)<div><dt>{{ translate('tax_total') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->tax_total, $invoice->currency) }}</dd></div>@endif
                         <div class="is-total"><dt>{{ translate('total') }}</dt><dd class="k-num">{{ CostFormat::amount($invoice->total, $invoice->currency) }}</dd></div>
                     </dl>
                     @if ($invoice->notes)<div class="k-letter__notes"><small>{{ translate('notes') }}</small><p><bdi>{{ $invoice->notes }}</bdi></p></div>@endif

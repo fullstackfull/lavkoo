@@ -1,211 +1,126 @@
 {{--
-    Overview: triage, not detail.
-
-    Every card either says "fine" or points at the section holding the evidence, so getting from
-    "something is wrong" to "this query on this route" is a sequence of clicks rather than a search.
+    The overview: what is not well first, in words and with the way there; then the house with a light on every door; then the road of one
+    request through the machines; and folded under it what the verdict is made of, what is open and what happened.
 --}}
-
-{{-- What to look at first. Empty when there is nothing to do, which is the point. --}}
-@if (!empty($panel['attention']))
-    <div class="mon-attention">
-        @foreach ($panel['attention'] as $item)
-            <a class="mon-attention__item mon-attention__item--{{ $item['severity'] }}"
-               href="{{ route('admin.monitoring.section', ['section' => $item['section'], 'range' => $range]) }}">
-                <x-k.icon :name="$item['severity'] === 'info' ? 'settings' : 'alert'" :size="16" />
-                <span class="mon-attention__body">
-                    <strong>{{ translate($item['title']) }}</strong>
-                    {{-- Composed at runtime from counts and collector notes, so it is rendered as-is:
-                         putting it through translate() minted a new language key per value. --}}
-                    <small>{{ $item['detail'] }}</small>
-                    @if (!empty($item['remedy']))
-                        <code>{{ \Illuminate\Support\Str::limit($item['remedy'], 150) }}</code>
-                    @endif
-                </span>
-            </a>
-        @endforeach
-    </div>
-@endif
-
-@if (!empty($panel['incidents']))
-    <x-k.card :title="translate('open_incidents')">
-        <div class="k-table-wrap">
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th>{{ translate('reference') }}</th>
-                    <th>{{ translate('title') }}</th>
-                    <th>{{ translate('severity') }}</th>
-                    <th>{{ translate('status') }}</th>
-                    <th>{{ translate('started') }}</th>
-                    <th>{{ translate('probable_cause') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($panel['incidents'] as $incident)
-                    <tr>
-                        <td class="k-num">{{ $incident['reference'] }}</td>
-                        <td>{{ $incident['title'] }}</td>
-                        <td><span class="mon-pill mon-pill--{{ $incident['severity'] }}">{{ translate($incident['severity']) }}</span></td>
-                        <td>{{ translate($incident['status']) }}</td>
-                        <td class="k-num">{{ $incident['started_at'] }}</td>
-                        <td>{{ $incident['probable_cause'] ?? '—' }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-    </x-k.card>
-@endif
-
-{{-- Traffic for the selected window, each figure against the same window before it. A number
-     without a baseline is not yet information. --}}
 @php
-    $traffic = $panel['traffic']['current'] ?? [];
-    $delta = $panel['traffic']['delta'] ?? [];
-    // With no previous window there is nothing to compare against, and a caption saying
-    // "vs previous window" beside no arrow reads as "unchanged" — a claim we cannot make.
-    $hasBaseline = collect($delta)->contains(fn ($value) => $value !== null);
-    $comparisonCaption = $hasBaseline ? translate('vs_previous_window') : null;
+    use App\Services\Monitoring\InWords;
+    use App\Services\Monitoring\WhatToDoFirst;
+    use App\Services\Monitoring\Support\Clock;
+
+    $attention = $panel['attention'] ?? [];
+    $roomNames = collect($groups)->flatten(1)->keyBy('key');
+    $moment = static fn (string $at): string => dateForItsReaders(date: $at, format: 'j M, H:i');
 @endphp
-<div class="k-stats mon-stats">
-    <x-k.stat :label="translate('requests')"
-              :value="($traffic['has_data'] ?? false) ? number_format($traffic['hits']) : translate('no_data')"
-              icon="trend-up" :delta="$delta['hits'] ?? null" :caption="$comparisonCaption" />
-    <x-k.stat :label="translate('error_rate')"
-              :value="($traffic['has_data'] ?? false) ? $traffic['error_rate'] . '%' : translate('no_data')"
-              icon="alert" :delta="$delta['error_rate'] ?? null" :caption="$comparisonCaption" />
-    <x-k.stat :label="translate('response_time') . ' p95'"
-              :value="($traffic['has_data'] ?? false) ? round($traffic['p95']) . ' ms' : translate('no_data')"
-              icon="clock" :delta="$delta['p95'] ?? null" :caption="$comparisonCaption" />
-    <x-k.stat :label="translate('response_time') . ' p99'"
-              :value="($traffic['has_data'] ?? false) ? round($traffic['p99']) . ' ms' : translate('no_data')"
-              icon="clock" :delta="$delta['p99'] ?? null" :caption="$comparisonCaption" />
-    <x-k.stat :label="translate('database_time_per_request')"
-              :value="($traffic['has_data'] ?? false) ? $traffic['db_ms_avg'] . ' ms' : translate('no_data')"
-              icon="reports" :delta="$delta['db_ms_avg'] ?? null" :caption="$comparisonCaption" />
-</div>
 
-<x-k.card :title="translate('requests_over_time')">
-    @if (!empty($panel['timeline']['points']))
-        {{-- Inline SVG rather than a charting library: this page auto-refreshes and the series is
-             already aggregated server-side, so there is nothing for a library to do that costs
-             less than loading it. --}}
-        <div class="mon-chart" data-mon-chart='@json($panel['timeline'])'></div>
-    @else
-        <x-k.empty icon="trend-up" :title="translate('no_requests_recorded_in_this_window')"
-                   :text="translate('traffic_appears_here_within_a_minute_of_the_first_request')" />
-    @endif
-</x-k.card>
+@include('admin-views.monitoring.partials._verdict')
 
-{{-- Service health. Each card carries its own state and links to the section that explains it. --}}
-<h3 class="mon-heading">{{ translate('services') }}</h3>
-<div class="mon-cards">
-    @foreach ($panel['services'] as $service)
-        <a class="mon-card mon-card--{{ $service['state'] }}"
-           href="{{ route('admin.monitoring.section', ['section' => $service['section'], 'range' => $range]) }}">
-            <span class="mon-card__head">
-                <span class="mon-card__label">{{ translate($service['label']) }}</span>
-                <span class="mon-card__state">{{ translate($service['state']) }}</span>
-            </span>
-
-            @if (isset($service['value']))
-                <span class="mon-card__value k-num">
-                    {{ is_numeric($service['value']) ? number_format($service['value'], is_float($service['value']) ? 1 : 0) : $service['value'] }}
-                    <i>{{ $service['unit'] ?? '' }}</i>
-                </span>
-                <span class="mon-card__metric">{{ $service['metric_label'] ?? '' }}</span>
-            @endif
-
-            <span class="mon-card__detail">{{ $service['detail'] ?? '' }}</span>
-
-            @if (!empty($service['last_healthy']))
-                <span class="mon-card__foot">{{ translate('last_healthy') }}: {{ $service['last_healthy'] }}</span>
-            @endif
-            @if (!empty($service['source']))
-                <span class="mon-card__source">{{ $service['source'] }}</span>
-            @endif
-        </a>
-    @endforeach
-</div>
-
-{{-- The dependency map. Knowing the checkout is failing is half an answer; seeing that the
-     application and database are fine and the gateway is red is the half that decides who to call. --}}
-<x-k.card :title="translate('service_map')">
-    <div class="mon-map">
-        @php($tiers = collect($panel['map']['nodes'])->groupBy('tier')->sortKeys())
-        @foreach ($tiers as $tier => $nodes)
-            <div class="mon-map__tier">
-                @foreach ($nodes as $node)
-                    <span class="mon-map__node mon-map__node--{{ $node['state'] }}"
-                          title="{{ $node['detail'] ?? translate($node['state']) }}">
-                        <span class="mon-map__dot" aria-hidden="true"></span>
-                        {{ translate($node['label']) }}
-                    </span>
-                @endforeach
-            </div>
-            @if (!$loop->last)
-                <span class="mon-map__arrow" aria-hidden="true"></span>
-            @endif
+@if ($attention)
+    <section class="k-first" aria-label="{{ translate('what_comes_first') }}">
+        @foreach ($attention as $item)
+            @php [$sentence, $follows] = WhatToDoFirst::of(item: $item); @endphp
+            <article class="k-first__item" data-severity="{{ $item['severity'] }}">
+                <span class="k-first__arch" aria-hidden="true"><x-k.icon :name="$roomNames[$item['section']]['icon'] ?? 'lock'" :size="$loop->first ? 26 : 18" /></span>
+                <div>
+                    <h2>{{ $sentence }}</h2>
+                    <p>{{ $follows }}</p>
+                    <x-mon.server-says :note="empty($item['remedy']) ? null : $item['detail']" :remedy="$item['remedy'] ?? null" />
+                </div>
+                @if ($item['section'] !== 'overview')
+                    <a class="k-btn {{ $loop->first ? 'k-btn--primary' : 'k-btn--quiet' }}" href="{{ route('admin.monitoring.section', ['section' => $item['section'], 'range' => $range]) }}">{{ strtr(translate('to_the_room_:room'), [':room' => translate($roomNames[$item['section']]['label'] ?? $item['section'])]) }}</a>
+                @endif
+            </article>
         @endforeach
-    </div>
-    <p class="mon-note">{{ translate('grey_means_this_deployment_does_not_use_that_component_not_that_it_is_broken') }}</p>
-</x-k.card>
+    </section>
+@else
+    <p class="k-first__calm"><x-k.icon name="check-circle" :size="22" />{{ translate('nothing_needs_you_now') }}</p>
+@endif
 
-{{-- The signals behind the score, so the number can always be argued with. --}}
-<x-k.card :title="translate('what_the_health_score_is_made_of')">
-    <div class="k-table-wrap">
-        <table class="k-table">
-            <thead>
-            <tr>
-                <th>{{ translate('signal') }}</th>
-                <th>{{ translate('reading') }}</th>
-                <th class="k-table__num">{{ translate('weight') }}</th>
-                <th class="k-table__num">{{ translate('score') }}</th>
-                <th>{{ translate('source') }}</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach ($panel['health']['signals'] as $signal)
-                <tr class="{{ $signal['measured'] ? '' : 'mon-row--muted' }}">
-                    <td>{{ translate($signal['label']) }}</td>
-                    <td>
-                        {{ $signal['display'] }}
-                        @if (!empty($signal['remedy']))
-                            <details class="mon-metric__remedy">
-                                <summary>{{ translate('how_to_enable_this') }}</summary>
-                                <code>{{ $signal['remedy'] }}</code>
-                            </details>
-                        @endif
-                    </td>
-                    <td class="k-table__num k-num">{{ $signal['weight'] }}</td>
-                    <td class="k-table__num k-num">
-                        @if ($signal['score'] === null)
-                            <span class="mon-metric__state">{{ translate('not_measured') }}</span>
-                        @else
-                            {{ $signal['score'] }}
-                        @endif
-                    </td>
-                    <td class="mon-metric__source">{{ $signal['source'] ?? '—' }}</td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
-    <p class="mon-note">
-        {{ translate('a_signal_that_cannot_be_measured_is_excluded_from_the_score_rather_than_counted_as_healthy') }}
-    </p>
-</x-k.card>
+@include('admin-views.monitoring.partials._house')
 
-@if (!empty($panel['events']))
-    <x-k.card :title="translate('recent_events')">
-        <ul class="mon-events">
-            @foreach ($panel['events'] as $event)
-                <li class="mon-events__item mon-events__item--{{ $event['severity'] }}">
-                    <span class="mon-events__time k-num">{{ $event['at'] }}</span>
-                    <span class="mon-events__type">{{ $event['type_known'] ? translate($event['type']) : $event['type'] }}</span>
-                    <span>{{ $event['title'] }}</span>
+{{-- The road of a request: it comes from a shopper and stops at every machine it needs. Hatched is what this shop does not have, dotted what nobody measured. --}}
+<section class="k-mr-road-of" aria-labelledby="k-mr-road-title">
+    <h2 class="k-title" id="k-mr-road-title">{{ translate('the_road_of_a_request_through_the_machines') }}</h2>
+    @php $figuresOf = collect($panel['services'])->keyBy('key'); $serviceOf = ['database' => 'database', 'redis' => 'redis_and_cache', 'queue' => 'queue', 'storage' => 'storage', 'payment' => 'payment', 'shipping' => 'shipping', 'sms' => 'sms', 'email' => 'email', 'push' => 'push_notifications', 'laravel' => 'web_store']; @endphp
+    <ol class="k-mr-road">
+        @foreach (collect($panel['map']['nodes'])->groupBy('tier')->sortKeys() as $tier => $nodes)
+            <li class="{{ $nodes->count() === 1 ? 'is-single' : '' }}">
+                @foreach ($nodes as $node)
+                    @php $service = $figuresOf[$serviceOf[$node['id']] ?? ''] ?? null; $goesTo = $service['section'] ?? ($node['id'] === 'webserver' ? 'webserver' : null); @endphp
+                    <{{ $goesTo ? 'a' : 'span' }} class="k-mr-stop" data-state="{{ $node['state'] }}" @if ($goesTo) href="{{ route('admin.monitoring.section', ['section' => $goesTo, 'range' => $range]) }}" @endif>
+                        <i aria-hidden="true"></i>
+                        <span><b>{{ translate($node['label']) }}</b>
+                        <small>{{ match (true) {
+                            $node['id'] === 'user' => translate('they_open_a_page'),
+                            isset($service['value']) && $service['unit'] === 'ms' => InWords::took(milliseconds: $service['value']),
+                            isset($service['value']) && $service['unit'] === 'seconds' => strtr(translate('waits_for_:time'), [':time' => InWords::lasting(seconds: $service['value'])]),
+                            isset($service['value']) && $service['unit'] === '%' => strtr(translate('full_:share'), [':share' => InWords::share(percent: $service['value'])]),
+                            $node['state'] === 'healthy' => translate('it_runs'),
+                            $node['state'] === 'unavailable' => translate('not_used_here'),
+                            default => translate('nobody_asked_it_in_the_last_hour'),
+                        } }}</small></span>
+                    </{{ $goesTo ? 'a' : 'span' }}>
+                @endforeach
+            </li>
+        @endforeach
+    </ol>
+</section>
+
+<div class="k-mr-folds">
+    @if (!empty($panel['incidents']))
+        <x-mon.fold :title="translate('open_incidents')" :said="count($panel['incidents'])" tone="bad">
+            <ol class="k-mr-lines">
+                @foreach ($panel['incidents'] as $incident)
+                    <li data-severity="{{ $incident['severity'] }}">
+                        <span class="k-mr-lines__what"><b dir="auto">{{ $incident['title'] }}</b><small>{{ $incident['reference'] }}</small></span>
+                        <span>{{ translate($incident['severity']) }}</span>
+                        <span>{{ $incident['status'] === 'open' ? translate('nobody_took_it_yet') : translate($incident['status']) }}</span>
+                        <time>{{ $moment($incident['started_at']) }}</time>
+                        @if ($incident['probable_cause'])<p dir="auto">{{ $incident['probable_cause'] }}</p>@endif
+                    </li>
+                @endforeach
+            </ol>
+            <a class="k-btn k-btn--quiet" href="{{ route('admin.monitoring.section', ['section' => 'incidents', 'range' => $range]) }}">{{ translate('to_the_incidents') }}</a>
+        </x-mon.fold>
+    @endif
+
+    <x-mon.fold :title="translate('what_the_verdict_is_made_of')" :said="($panel['health']['score'] ?? '—') . ' / 100'" :lead="translate('a_signal_that_cannot_be_measured_is_left_out_and_never_counted_as_healthy')">
+        <ul class="k-mr-scale">
+            @foreach (collect($panel['health']['signals'])->sortBy(fn ($signal) => $signal['measured'] ? $signal['score'] : 101) as $signal)
+                <li class="{{ $signal['measured'] ? '' : 'is-missing' }}" style="--k-weight: {{ $signal['weight'] }}; --k-score: {{ $signal['score'] ?? 0 }}">
+                    <span class="k-mr-scale__name">{{ translate($signal['label']) }}</span>
+                    <span class="k-mr-scale__bar" aria-hidden="true"></span>
+                    <span class="k-mr-scale__is">@if ($signal['score'] === null){{ translate('not_measured') }}@else<b class="k-num">{{ $signal['score'] }}</b>@endif</span>
+                    <x-mon.server-says :note="$signal['display']" :remedy="$signal['remedy'] ?? null" :source="$signal['source']" />
                 </li>
             @endforeach
         </ul>
-    </x-k.card>
-@endif
+        <p class="k-mr-lead">{{ translate('the_thicker_the_bar_the_more_it_counts') }}</p>
+    </x-mon.fold>
+
+    <x-mon.fold :title="translate('services')" :said="strtr(translate(':count_need_you'), [':count' => collect($panel['services'])->whereIn('state', ['critical', 'degraded'])->count()])">
+        <ul class="k-mr-services">
+            @foreach ($panel['services'] as $service)
+                <li data-state="{{ $service['state'] }}">
+                    <a href="{{ route('admin.monitoring.section', ['section' => $service['section'], 'range' => $range]) }}">{{ translate($service['label']) }}</a>
+                    <span>{{ match ($service['state']) { 'healthy' => translate('it_runs'), 'degraded' => translate('it_is_slowed_down'), 'critical' => translate('it_needs_you'), 'no_data' => translate('nobody_asked_it_in_the_last_hour'), 'not_configured' => translate('its_measuring_is_not_set_up_yet'), default => translate('it_is_not_measured_here') } }}</span>
+                    @if (!empty($service['last_healthy']))<span>{{ translate('it_last_answered_well') }}: {{ $moment(Clock::display($service['last_healthy'])->toDateTimeString()) }}</span>@endif
+                    <x-mon.server-says :note="$service['detail'] ?? null" :source="$service['source'] ?? null" />
+                </li>
+            @endforeach
+        </ul>
+    </x-mon.fold>
+
+    @if (!empty($panel['events']))
+        <x-mon.fold :title="translate('what_happened_lately')" :said="$moment($panel['events'][0]['at'])">
+            <ol class="k-mr-lines">
+                @foreach ($panel['events'] as $event)
+                    <li data-severity="{{ $event['severity'] }}">
+                        <span class="k-mr-lines__what"><b dir="auto">{{ $event['title'] }}</b></span>
+                        <span>{{ $event['type_known'] ? translate($event['type']) : $event['type'] }}</span>
+                        <time>{{ $moment($event['at']) }}</time>
+                    </li>
+                @endforeach
+            </ol>
+        </x-mon.fold>
+    @endif
+</div>

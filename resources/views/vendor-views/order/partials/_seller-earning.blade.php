@@ -1,124 +1,64 @@
 {{--
-    What this order is worth to the seller.
+    What this order is worth to the seller, as the foot of its receipt.
 
     The same two services the seller app reads, so the panel and the app cannot
     disagree about a margin. Where the marketplace has not booked the earning yet
-    this says so and shows no figure — a seller reads "you receive" as what will
+    this says so and shows no figure: a seller reads "you receive" as what will
     land in their account, so it may only come from the record that will pay them.
 --}}
 @if($sellerEarning)
-    <div class="card card-body">
-        <h4 class="fw-bold mb-3">{{ translate('Your_earning') }}</h4>
-
-        <div class="d-grid gap-2 fs-12">
-            <div class="d-flex justify-content-between">
-                <span>{{ translate('items_total') }}</span>
-                <span class="fw-semibold">{{ orderMoney(order: $order, amount: $sellerEarning['items']['price']) }}</span>
-            </div>
-
+    <section class="k-earns" aria-labelledby="k-earns-name">
+        <h3 id="k-earns-name">{{ translate('what_you_earn_from_it') }}</h3>
+        @if(!is_null($sellerEarning['seller_receives']))
+            <p class="k-earns__sum"><small>{{ translate('You_receive') }}</small> <b class="k-num">{{ orderMoney(order: $order, amount: $sellerEarning['seller_receives']) }}</b></p>
+        @else
+            <p class="k-earns__none">{{ translate('The_marketplace_has_not_recorded_the_earning_for_this_order_yet') }}</p>
+        @endif
+        <table class="k-order__sums">
+            <tbody>
+            <tr><td>{{ translate('items_total') }}</td><td>{{ orderMoney(order: $order, amount: $sellerEarning['items']['price']) }}</td></tr>
             @if($sellerEarning['items']['discount'] > 0)
-                <div class="d-flex justify-content-between">
-                    <span>{{ translate('Discount') }}</span>
-                    <span class="fw-semibold">- {{ orderMoney(order: $order, amount: $sellerEarning['items']['discount']) }}</span>
-                </div>
+                <tr><td>{{ translate('Discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sellerEarning['items']['discount']) }}</bdi></td></tr>
             @endif
-
             @if($sellerEarning['items']['tax'] > 0)
-                <div class="d-flex justify-content-between">
-                    <span>{{ translate('Tax') }}</span>
-                    <span class="fw-semibold">{{ orderMoney(order: $order, amount: $sellerEarning['items']['tax']) }}</span>
-                </div>
+                <tr><td>{{ translate('Tax') }}</td><td>{{ orderMoney(order: $order, amount: $sellerEarning['items']['tax']) }}</td></tr>
             @endif
-
             @if(!is_null($sellerEarning['commission_amount']))
-                <div class="d-flex justify-content-between text-danger">
-                    <span>{{ translate('Marketplace_commission') }}</span>
-                    <span class="fw-semibold">- {{ orderMoney(order: $order, amount: $sellerEarning['commission_amount']) }}</span>
-                </div>
-
-                {{-- The rule that charged, not just the amount it took. --}}
-                @foreach($sellerEarning['commission_rules'] as $rule)
-                    @if($rule['label'])
-                        <div class="text-muted ps-2">
-                            {{ $rule['label'] }}@if(!is_null($rule['percentage'])) · {{ rtrim(rtrim(number_format($rule['percentage'], 2), '0'), '.') }}%@endif
-                        </div>
-                    @endif
-                @endforeach
+                <tr>
+                    <td>{{ translate('Marketplace_commission') }}
+                        {{-- The rule that charged, not just the amount it took. --}}
+                        @foreach($sellerEarning['commission_rules'] as $rule)
+                            @if($rule['label'])<small>{{ $rule['label'] }} @if(!is_null($rule['percentage']))<bdi class="k-num" dir="ltr">{{ rtrim(rtrim(number_format($rule['percentage'], 2), '0'), '.') }}%</bdi>@endif</small>@endif
+                        @endforeach
+                    </td>
+                    <td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sellerEarning['commission_amount']) }}</bdi></td>
+                </tr>
             @endif
-
             @foreach($sellerEarning['discounts'] ?? [] as $discount)
                 @php($nameOfTheDiscount = translate($discount['source'] === 'set' ? 'set_discount' : 'coupon_Discount'))
                 @if($discount['paid_by_the_platform'] > 0)
-                    <div class="d-flex justify-content-between text-success">
-                        <span>{{ $nameOfTheDiscount }}: {{ translate('paid_by_the_platform') }}</span>
-                        <span class="fw-semibold">{{ orderMoney(order: $order, amount: $discount['paid_by_the_platform']) }}</span>
-                    </div>
+                    <tr class="is-good"><td>{{ $nameOfTheDiscount }}: {{ translate('paid_by_the_platform') }}</td><td>{{ orderMoney(order: $order, amount: $discount['paid_by_the_platform']) }}</td></tr>
                 @endif
                 @if($discount['paid_by_the_shop'] > 0)
-                    <div class="d-flex justify-content-between text-danger">
-                        <span>{{ $nameOfTheDiscount }}: {{ translate('paid_by_your_shop') }}</span>
-                        <span class="fw-semibold">{{ orderMoney(order: $order, amount: $discount['paid_by_the_shop']) }}</span>
-                    </div>
+                    <tr><td>{{ $nameOfTheDiscount }}: {{ translate('paid_by_your_shop') }}</td><td>{{ orderMoney(order: $order, amount: $discount['paid_by_the_shop']) }}</td></tr>
                 @endif
             @endforeach
-
-            <hr class="my-1">
-
-            @if(!is_null($sellerEarning['seller_receives']))
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="fw-bold">{{ translate('You_receive') }}</span>
-                    <span class="fw-bold fs-16 text--primary">{{ orderMoney(order: $order, amount: $sellerEarning['seller_receives']) }}</span>
-                </div>
-            @else
-                <div class="text-muted">{{ translate('The_marketplace_has_not_recorded_the_earning_for_this_order_yet') }}</div>
+            </tbody>
+            @if(count($sellerEarning['ledger']))
+                <tbody class="k-earns__booked">
+                @foreach($sellerEarning['ledger'] as $entry)
+                    <tr>
+                        <td>{{ translate($entry['entry_type']) }}
+                            @if($entry['status'] === 'pending' && $entry['available_at'])
+                                {{-- When a pending earning becomes withdrawable: the most asked question about a seller's balance. --}}
+                                <small>{{ translate('Available_on') }} {{ dateForItsReaders($entry['available_at'], 'j M Y') }}</small>
+                            @endif
+                        </td>
+                        <td><bdi dir="ltr">{{ $entry['credit'] > 0 ? '' : '- ' }}{{ orderMoney(order: $order, amount: $entry['credit'] > 0 ? $entry['credit'] : $entry['debit']) }}</bdi></td>
+                    </tr>
+                @endforeach
+                </tbody>
             @endif
-
-            @foreach($sellerEarning['ledger'] as $entry)
-                <div class="d-flex justify-content-between align-items-center">
-                    <span>{{ translate($entry['entry_type']) }}</span>
-                    <span class="d-flex gap-2 align-items-center">
-                        @if($entry['status'] === 'pending' && $entry['available_at'])
-                            {{-- When a pending earning becomes withdrawable: the most asked
-                                 question about a seller's balance. --}}
-                            <span class="text-muted">{{ translate('Available_on') }} {{ date('d M Y', strtotime($entry['available_at'])) }}</span>
-                        @endif
-                        <span class="fw-semibold {{ $entry['credit'] > 0 ? 'text-success' : 'text-danger' }}">
-                            {{ $entry['credit'] > 0 ? '' : '- ' }}{{ orderMoney(order: $order, amount: $entry['credit'] > 0 ? $entry['credit'] : $entry['debit']) }}
-                        </span>
-                    </span>
-                </div>
-            @endforeach
-        </div>
-    </div>
-@endif
-
-@if(!empty($sellerTimeline['events']))
-    <div class="card card-body">
-        <h4 class="fw-bold mb-3">{{ translate('Order_timeline') }}</h4>
-
-        @if($sellerTimeline['sla'])
-            {{-- The marketplace's own deadline, not a second and kinder clock. --}}
-            <div class="alert {{ $sellerTimeline['sla']['is_late'] ? 'alert-danger' : 'alert-info' }} py-2 px-3 fs-12">
-                @if($sellerTimeline['sla']['is_late'])
-                    {{ translate('This_order_is_late_by') }} {{ abs(round($sellerTimeline['sla']['hours_left'], 1)) }} {{ translate('hours') }}
-                @else
-                    {{ round($sellerTimeline['sla']['hours_left'], 1) }} {{ translate('hours_left_to_process_this_order') }}
-                @endif
-            </div>
-        @endif
-
-        <div class="d-grid gap-2 fs-12">
-            @foreach($sellerTimeline['events'] as $event)
-                <div class="d-flex gap-2">
-                    <span class="text-muted flex-shrink-0" style="width:130px">{{ date('d M Y H:i', strtotime($event['at'])) }}</span>
-                    <span>
-                        <span class="fw-semibold">{{ translate($event['key']) }}</span>
-                        @if($event['actor'] || $event['note'])
-                            <span class="text-muted d-block">{{ collect([$event['actor'] ? translate($event['actor']) : null, $event['note']])->filter()->implode(' · ') }}</span>
-                        @endif
-                    </span>
-                </div>
-            @endforeach
-        </div>
-    </div>
+        </table>
+    </section>
 @endif

@@ -621,7 +621,7 @@ $shop = Shop::where(['seller_id' => auth('seller')->id()])->first();
                                     </a>
                                 </li>
                                 <li
-                                    class="nav-item {{ Request::is('vendor/delivery-man/list') || Request::is('vendor/delivery-man/update') || Request::is('vendor/delivery-man/rating/*') || Request::is('vendor/delivery-man/wallet*') ? 'active' : '' }}">
+                                    class="nav-item {{ Request::is('vendor/delivery-man/list') || Request::is('vendor/delivery-man/update/*') || Request::is('vendor/delivery-man/rating/*') || Request::is('vendor/delivery-man/wallet*') ? 'active' : '' }}">
                                     <a class="nav-link" href="{{ route('vendor.delivery-man.list') }}">
                                         <span class="tio-circle nav-indicator-icon"></span>
                                         <span class="text-truncate">{{ translate('list') }}</span>

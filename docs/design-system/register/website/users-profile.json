@@ -37,7 +37,7 @@
             "refund_details_modal",
             "refund_request",
             "submitReviewModal",
-            "submitReviewModal{{$id}}"
+            "submitReviewModal{{ $id }}"
         ],
         "forms": [
             "messages",
@@ -46,9 +46,9 @@
             "submit-deliveryman-review"
         ],
         "tables": 1,
-        "fields": 13,
+        "fields": 12,
         "uploads": 2,
-        "old look": 38,
+        "old look": 35,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-details/reviews.blade.php": {
@@ -60,16 +60,16 @@
             "refundModal{{$id}}",
             "refund_details_modal",
             "refund_request",
-            "submitReviewModal{{$id}}"
+            "submitReviewModal{{ $id }}"
         ],
         "forms": [
             "refund-store",
             "review.store"
         ],
         "tables": 1,
-        "fields": 8,
+        "fields": 7,
         "uploads": 2,
-        "old look": 30,
+        "old look": 27,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php": {
@@ -82,7 +82,7 @@
             "refundModal{{$id}}",
             "refund_details_modal",
             "refund_request",
-            "submitReviewModal{{$id}}"
+            "submitReviewModal{{ $id }}"
         ],
         "forms": [
             "messages",
@@ -90,9 +90,9 @@
             "review.store"
         ],
         "tables": 1,
-        "fields": 10,
+        "fields": 8,
         "uploads": 2,
-        "old look": 33,
+        "old look": 30,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-details/track-order.blade.php": {
@@ -104,16 +104,16 @@
             "refundModal{{$id}}",
             "refund_details_modal",
             "refund_request",
-            "submitReviewModal{{$id}}"
+            "submitReviewModal{{ $id }}"
         ],
         "forms": [
             "refund-store",
             "review.store"
         ],
         "tables": 1,
-        "fields": 8,
+        "fields": 7,
         "uploads": 2,
-        "old look": 31,
+        "old look": 28,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-order-details.blade.php": {
@@ -127,7 +127,7 @@
             "refundModal{{$id}}",
             "refund_details_modal",
             "refund_request",
-            "submitReviewModal{{$id}}",
+            "submitReviewModal{{ $id }}",
             "verifyViewModal"
         ],
         "forms": [
@@ -136,9 +136,9 @@
             "review.store"
         ],
         "tables": 3,
-        "fields": 12,
+        "fields": 11,
         "uploads": 2,
-        "old look": 56,
+        "old look": 53,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/account-orders.blade.php": {
@@ -223,8 +223,7 @@
         "windows": [
             "social-share-modal"
         ],
-        "fields": 1,
-        "old look": 11,
+        "old look": 9,
         "state": "waits"
     },
     "resources/themes/default/web-views/users-profile/refund-details.blade.php": {

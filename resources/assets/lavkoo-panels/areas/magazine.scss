@@ -1,0 +1,8 @@
+// The magazine of the shop: lying open with its newest article, written on one sheet of paper, put in order like the contents of a book.
+@import "../mixins";
+@include asks;
+@import "magazine/open";
+@import "magazine/articles";
+@import "magazine/manuscript";
+@import "magazine/order";
+@import "magazine/invite";

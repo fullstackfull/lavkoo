@@ -33,9 +33,13 @@ final class ProductShelf
     /** The number of pieces from which on a product is running low; for a product that is only being made, the limit of the platform. */
     public static function limitOf(?Product $product): int
     {
-        $ofTheShop = $product?->added_by === 'seller' ? (int) $product->seller?->stock_limit : 0;
+        return self::limitOfTheShop(shopsOwn: $product?->added_by === 'seller' ? $product->seller?->stock_limit : null);
+    }
 
-        return $ofTheShop >= 1 ? $ofTheShop : self::limitOfThePlatform();
+    /** The limit a shop has set for itself, or that of the platform where it has set none. */
+    public static function limitOfTheShop(int|string|null $shopsOwn): int
+    {
+        return (int) $shopsOwn >= 1 ? (int) $shopsOwn : self::limitOfThePlatform();
     }
 
     public static function narrow(Builder $products, string $state): Builder

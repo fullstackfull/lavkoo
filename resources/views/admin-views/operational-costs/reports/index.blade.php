@@ -47,7 +47,7 @@
                                         @endforeach
                                     </select>
                                 </x-k.field>
-                                <x-k.field :label="translate('account')" for="profit-account">
+                                <x-k.field :label="translate('channel_account')" for="profit-account">
                                     <select class="k-select" id="profit-account" name="account">
                                         <option value="">{{ translate('all') }}</option>
                                         @foreach ($accounts as $accountId => $accountName)

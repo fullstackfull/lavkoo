@@ -7,7 +7,7 @@
     <x-k.area name="team" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('role') . ' ' . $role['name']" :subtitle="$people ? translate('a_change_reaches_everybody_with_this_role_at_once') . ': ' . $people : translate('nobody_has_this_role_yet')"
-                         :back="route('admin.custom-role.create')" :backLabel="translate('employee_Roles')" />
+                         :back="route('admin.custom-role.create')" :backLabel="translate('roles_and_permissions')" />
         <x-k.bench class="k-joining">
             <form id="submit-create-role" action="{{ route('admin.custom-role.update',[$role['id']]) }}" method="post" class="k-pane k-sheet" novalidate data-k-first-what-is-wrong data-k-rights>
                 @csrf

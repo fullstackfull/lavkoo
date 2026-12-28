@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Models\Product;
 use App\Services\Catalog\ProductShelf;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -82,6 +83,7 @@ class AdminProductCountryViewTest extends TestCase
             'products' => $products, 'sellers' => collect(), 'brands' => collect(), 'categories' => collect(),
             'subCategories' => collect(), 'subSubCategories' => collect(), 'filters' => [], 'type' => $type, 'productWiseTax' => false,
             'shelf' => array_fill_keys(ProductShelf::ALL, 0), 'requests' => [],
+            'sorting' => OrderOfAList::asked(request: request(), columns: ['stock' => ['current_stock', OrderOfAList::FIGURES]]),
         ])->render();
     }
 

@@ -275,6 +275,7 @@ class WebServerPanel implements Panel
                 self::COLLECTOR_ABSENT['php'],
             ),
             'gauges' => $this->gauges($range, $window['resolution'], $readings),
+            'answers' => $this->reader->requestSummary(range: $range),
             'elsewhere' => [
                 'section' => self::ELSEWHERE_SECTION,
                 'metrics' => self::RENDERED_ELSEWHERE['php'],

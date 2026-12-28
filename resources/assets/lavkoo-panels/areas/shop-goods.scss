@@ -1,0 +1,110 @@
+// The goods of one shop, seen from its own back room: what stands in the window, what waits behind it, and the places where a product is made, filled and labelled.
+@import "../mixins";
+
+// ---- the window of the shop. Behind the glass hang the goods a customer can buy; beside it, a place for each reason why something cannot be bought.
+.k-vitrine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 384px); gap: 26px; margin: 4px 0 30px; }
+.k-vitrine__glass {
+  position: relative; display: grid; grid-template: minmax(0, 1fr) 46px / auto minmax(0, 1fr); gap: 0 22px; min-height: 270px; padding: 44px 26px 0; border-radius: 10px 10px 22px 22px;
+  background: radial-gradient(70% 90% at 62% 8%, #fff3d6, transparent 72%), linear-gradient(180deg, #f6e6c6, #ecdcbd 78%, #dcc79e); box-shadow: inset 0 0 0 1px rgb(118 69 6 / .16), 0 34px 44px -34px rgb(118 69 6 / .75);
+  // the cloth over the window
+  &::before { content: ""; position: absolute; z-index: 3; inset: -4px -8px auto; height: 34px; border-radius: 9px 9px 0 0; background: linear-gradient(180deg, rgb(255 255 255 / .16), transparent 45%, rgb(0 0 0 / .16)), repeating-linear-gradient(90deg, #0b5a3e 0 23px, #f7f4ea 23px 46px); -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat, radial-gradient(12px 13px at 50% 0, #000 97%, transparent) 0 100% / 23px 13px repeat-x; mask: linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat, radial-gradient(12px 13px at 50% 0, #000 97%, transparent) 0 100% / 23px 13px repeat-x; filter: drop-shadow(0 6px 5px rgb(60 36 4 / .22)); }
+  // the glass itself: two strokes of the street in it
+  &::after { content: ""; position: absolute; z-index: 2; inset: 0 0 46px; pointer-events: none; background: linear-gradient(112deg, transparent 58%, rgb(255 255 255 / .34) 58.2%, rgb(255 255 255 / .1) 66%, transparent 66.2%, transparent 69%, rgb(255 255 255 / .22) 69.2%, transparent 73%); }
+}
+// The sign hangs on the glass, an enamel plate that says how many can be bought.
+.k-vitrine__sign { position: relative; z-index: 4; align-self: center; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 158px; min-height: 134px; padding: 14px 22px 12px; border-radius: 80px 80px 18px 18px; background: linear-gradient(150deg, #11704e, #08553a 48%, #053522); box-shadow: inset 0 0 0 3px #f7f4ea, inset 0 0 0 4.5px #0a5a3e, 0 0 0 1px #0a5a3e, 0 16px 22px -12px rgb(60 36 4 / .6); color: #f7f4ea; text-align: center; text-decoration: none; transition: transform var(--p-slow) var(--p-spring);
+  > b { font-size: clamp(42px, 1.6rem + 2vw, 58px); font-weight: 250; line-height: 1; letter-spacing: -.05em; } > span { font-size: 15px; font-weight: 700; }
+  &:hover { color: #fff; transform: rotate(-1.6deg) translateY(-2px); } &:focus-visible { outline: 3px solid var(--p-focus); outline-offset: 4px; } &[aria-current] { box-shadow: inset 0 0 0 3px #ecd0a6, inset 0 0 0 4.5px #0a5a3e, 0 0 0 3px #ecd0a6, 0 16px 22px -12px rgb(60 36 4 / .6); } }
+.k-vitrine__goods { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-evenly; gap: 10px; min-width: 0; height: 100%; margin: 0; padding: 0 0 2px; list-style: none;
+  > li { flex: 0 1 112px; min-width: 0; animation: k-stands-in var(--p-slow) calc(var(--k-i) * 55ms) var(--p-ease) both; &:nth-child(even) { flex-basis: 92px; } }
+  a { display: block; border-radius: 60px 60px 6px 6px; transition: transform var(--p-slow) var(--p-spring); &:hover { transform: translateY(-8px); } &:focus-visible { outline: 3px solid var(--p-focus); outline-offset: 3px; } }
+  img { display: block; width: 100%; max-width: none; height: auto; aspect-ratio: 5 / 7; object-fit: cover; border-radius: inherit; box-shadow: 0 0 0 1px rgb(118 69 6 / .22), 0 14px 12px -10px rgb(60 36 4 / .75); } }
+@keyframes k-stands-in { from { opacity: 0; transform: translateY(16px); } }
+.k-vitrine__sill { position: relative; z-index: 4; grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 0 -34px -10px; padding: 0 22px 4px; border-radius: 5px 5px 15px 15px; background: linear-gradient(180deg, #fffdf6, #efe3c9); box-shadow: 0 -1px 0 #fff, 0 24px 26px -20px rgb(60 36 4 / .7); font-size: 15px; font-weight: 600; color: #3c2a10; }
+.k-vitrine__low { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding-inline: 12px 16px; border-radius: 20px; color: #6b3e05; text-decoration: none; > i { width: 17px; height: 36px; margin-block-start: -14px; > svg { display: block; width: 100%; height: 100%; overflow: visible; } .k-bottle__pool { display: none; } } > b { font-size: 18px; } &:hover { background: rgb(118 69 6 / .1); color: #4a2a02; } &:focus-visible { outline: 2px solid var(--p-focus); } &[aria-current] { background: #6b3e05; color: #fff6e4; } }
+.k-vitrine__glass.is-bare { .k-vitrine__goods { display: none; } }
+// By night the lamp in the window is on and the street is dark.
+:root[data-k-theme="dark"] {
+  .k-vitrine__glass { background: radial-gradient(64% 96% at 60% 4%, rgb(236 200 140 / .5), transparent 74%), linear-gradient(180deg, #4a3a1d, #35290f 80%, #241c0b); box-shadow: inset 0 0 0 1px rgb(236 208 166 / .22), 0 40px 70px -30px rgb(236 200 140 / .4); &::before { background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / .3)), repeating-linear-gradient(90deg, #0a4631 0 23px, #cfc6ae 23px 46px); } &::after { opacity: .3; } }
+  .k-vitrine__sill { background: linear-gradient(180deg, #5b4723, #3a2d14); box-shadow: 0 -1px 0 rgb(236 208 166 / .5), 0 26px 30px -18px rgb(0 0 0 / .9); color: #f4e4c6; }
+  .k-vitrine__low { color: #f6d9a8; &:hover { background: rgb(236 208 166 / .16); color: #fff0d6; } &[aria-current] { background: #ecd0a6; color: #2c1c04; } }
+  .k-vitrine__goods img { filter: brightness(.92); }
+}
+
+.k-behind { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0; padding: 0; list-style: none; border-radius: 22px; background: var(--p-pane); box-shadow: inset 0 0 0 1px var(--p-line), var(--p-pane-shadow); overflow: hidden; > li { display: grid; &:nth-child(odd) { border-inline-end: 1px solid var(--p-line); } &:nth-child(-n+2) { border-block-end: 1px solid var(--p-line); } } }
+.k-behind__place { position: relative; display: grid; grid-template: 1fr auto / auto minmax(0, 1fr); align-items: end; gap: 0 12px; min-height: 130px; padding: 16px 18px 14px; color: var(--p-text-2); text-decoration: none; transition: background-color var(--p-base);
+  > b { justify-self: end; align-self: center; font-size: 34px; font-weight: 250; line-height: 1; letter-spacing: -.04em; color: var(--p-text); }
+  &:hover { background: var(--p-fill); color: var(--p-text); .k-behind__thing { transform: translateY(-4px); } } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: -4px; border-radius: 22px; }
+  &.is-none { .k-behind__thing { opacity: .4; filter: saturate(.3); } > b { color: var(--p-muted); } }
+  &.is-sent_back:not(.is-none) > b, &.is-sold_out:not(.is-none) > b { color: var(--p-bad); }
+  &[aria-current] { background: var(--p-lamp); color: var(--p-lamp-ink); > b.k-num { color: var(--p-lamp-ink); } } }
+.k-behind__thing { align-self: center; display: flex; align-items: flex-end; height: 60px; transition: transform var(--p-slow) var(--p-spring); > svg { width: 64px; height: 58px; overflow: visible; } > i { width: 28px; height: 58px; > svg { display: block; width: 100%; height: 100%; overflow: visible; } }
+  .is-body { fill: #d9b886; } .is-lid { fill: #e9cfa3; } .is-tape { fill: #0b5a3e; } .is-rings circle { fill: none; stroke: #8a6126; stroke-width: 1.6; } .is-paper { fill: #fffdf6; stroke: #8b2844; stroke-width: 1.5; } .is-back { fill: none; stroke: #8b2844; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .is-cloth { fill: var(--p-sage); } .is-fold { fill: none; stroke: rgb(6 53 34 / .3); stroke-width: 1.6; stroke-linecap: round; } }
+[dir="ltr"] .k-behind__thing .is-back { transform: none; }
+.k-behind__name { grid-column: 1 / -1; font-size: 15px; font-weight: 700; line-height: 1.35; }
+body.has-side .k-vitrine { @media (min-width: 1200px) { grid-template-columns: minmax(0, 1fr); .k-behind { grid-template-columns: repeat(4, 1fr); > li { border-block-end: 0; border-inline-end: 1px solid var(--p-line); &:last-child { border: 0; } } } .k-behind__place { min-height: 0; } } }
+@media (max-width: 1199px) { .k-vitrine { grid-template-columns: minmax(0, 1fr); } .k-behind { grid-template-columns: repeat(4, 1fr); > li:nth-child(n) { border-block-end: 0; border-inline-end: 1px solid var(--p-line); &:last-child { border: 0; } } } }
+@media (max-width: 767px) {
+  .k-vitrine { gap: 26px; margin-inline: 8px; }
+  .k-vitrine__glass { min-height: 214px; padding: 42px 16px 0; gap: 0 14px; }
+  .k-vitrine__sign { min-width: 116px; min-height: 116px; padding: 12px 12px 10px; > b { font-size: 40px; } > span { font-size: 14px; } }
+  .k-vitrine__goods > li:nth-child(n+4) { display: none; }
+  .k-vitrine__sill { margin-inline: -22px; padding-inline: 12px; }
+  .k-behind { grid-template-columns: 1fr 1fr; margin-inline: -8px; > li:nth-child(odd) { border-inline-end: 1px solid var(--p-line); } > li:nth-child(even) { border-inline-end: 0; } > li:nth-child(-n+2) { border-block-end: 1px solid var(--p-line); } }
+  .k-behind__place { min-height: 112px; padding: 12px 14px; > b { font-size: 30px; } }
+  .k-behind__name { font-size: 14px; }
+}
+
+// ---- the list of the shop's own goods
+.k-ware__niche.is-behind { opacity: .62; filter: saturate(.35) brightness(var(--p-photo)); }
+.k-waits { font-style: normal; font-weight: 600; color: var(--p-info); }
+.k-why { display: flex; align-items: flex-start; gap: 7px; margin-top: 3px; font-size: 13.5px; line-height: 1.55; color: var(--p-bad); > .k-icon { flex: none; margin-top: 3px; } > span { min-width: 0; } b { font-weight: 700; } q { color: var(--p-text-2); quotes: none; &::before, &::after { content: none; } } }
+.k-glance .k-why { q { display: block; } margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--p-bad-soft); font-size: 14.5px; }
+.k-glance .k-left > i { width: 17px; height: 36px; margin-block: -6px; }
+.k-table.k-mine { .k-cell--grows { width: 46%; } .k-ware__said { max-width: 560px; } .k-cell--do .k-table__actions { justify-content: flex-end; .k-btn--primary { width: auto; min-width: 84px; margin-inline-end: 8px; padding-inline: 14px; border-radius: 18px; color: var(--p-on-primary); } } }
+@container k-rows (max-width: 599px) {
+  .k-table-wrap:has(> .k-mine) > .k-sort-by--folded { margin-block-end: 4px; }
+  .k-table.k-wares.k-mine.k-mine tbody { .k-cell--grows { width: auto; } tr { grid-template-areas: "who who switch" "num stock stock" "do do do"; grid-template-columns: auto minmax(0, 1fr) 50px; column-gap: 18px; } .k-cell--stock { justify-content: flex-end; } .k-cell--do .k-table__actions { justify-content: flex-end; } .k-table__num { align-self: center; } }
+}
+@media (prefers-reduced-motion: reduce) { .k-vitrine__goods > li { animation: none; } .k-vitrine :is(a, .k-behind__thing) { transition: none; } }
+
+// ---- the bench: the card of the shop, written on as it hangs there, and beside it a sheet with everything a card does not show
+.k-own__parts { display: grid; grid-template-columns: minmax(300px, 372px) minmax(0, 1fr); gap: 26px; align-items: start; }
+.k-own__language { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-block-end: 18px; > span { font-size: 14px; font-weight: 600; color: var(--p-muted); } .k-langs { margin: 0; } }
+.k-own__writes-left { align-self: center; font-size: 14px; color: var(--p-muted); > b { color: var(--p-text); } }
+.k-own-card { position: sticky; top: calc(var(--p-top, 76px) + 14px); min-width: 0; > .media-guide { margin-block-start: 10px; } }
+.k-own-card__said { margin-block-end: 12px; > h2 { margin: 0; font-size: 19px; font-weight: 750; color: var(--p-text); } > p { margin: 2px 0 0; font-size: 14px; line-height: 1.55; color: var(--p-muted); } }
+// A paper card on a string, cut like the arch of the shop.
+.k-own-card__sheet { position: relative; display: grid; gap: 14px; padding: 12px 12px 18px; border-radius: 186px 186px 26px 26px; background: var(--p-pane); box-shadow: inset 0 0 0 1px var(--p-line), var(--p-pane-shadow);
+  &::before { content: ""; position: absolute; z-index: 2; top: -9px; inset-inline-start: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, var(--p-canvas) 0 4px, #c59a56 4.6px 7.6px, #8a6126 8.4px 9px); }
+  > :not(.k-own-card__photo) { margin-inline: 8px; } }
+.k-own-card__photo { position: relative; margin: 0; .k-drop.k-drop { max-width: none; .k-drop__place { max-height: none; border-radius: 176px 176px 18px 18px; } } }
+.k-own-card__off, .k-own-card__gone { position: absolute; z-index: 4; pointer-events: none; font-weight: 700; &[hidden] { display: none; } }
+.k-own-card__off { bottom: 16px; inset-inline-start: 14px; padding: 4px 14px; border-radius: 16px; background: #a4461f; color: #fff; font-size: 15.5px; }
+// a card without a picture is not sold out yet, it is not there yet
+.k-own-card__photo:has(.upload-file-img[src=""], .upload-file-img:not([src])) > .k-own-card__gone { display: none; }
+.k-own-card__gone { top: 44%; inset-inline: 0; padding: 7px; background: rgb(20 14 4 / .74); color: #fff; font-size: 15px; text-align: center; }
+.k-own-card__sheet .k-field { margin: 0; }
+body.v2-active .k-own-card__name[class] { min-height: 52px; font-size: 18px; font-weight: 700; }
+.k-own-card__price { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 10px; padding-block-start: 14px; border-block-start: 1px dashed var(--p-line-strong); .k-field__named { flex-wrap: wrap; } .k-segments { padding: 2px; > label { min-height: 26px; padding-inline: 10px; font-size: 13px; } } > .k-field { grid-template-rows: auto auto; align-content: space-between; } }
+body.v2-active .k-own-card #unit_price { min-height: 50px; font-size: 19px; font-weight: 800; }
+body.v2-active .k-own-card #discount { min-height: 50px; font-size: 17px; }
+.k-own-card__met { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; transition: opacity var(--p-fast); &[aria-busy="true"] { opacity: .5; } > span { font-size: 14px; color: var(--p-muted); } > b { font-size: 22px; font-weight: 800; color: var(--p-text); } > s { font-size: 15px; color: var(--p-muted); &[hidden] { display: none; } } }
+.k-own-card__left { display: flex; align-items: flex-end; gap: 14px; padding-block-start: 14px; border-block-start: 1px dashed var(--p-line-strong); > i { flex: none; width: 46px; height: 92px; > svg { display: block; width: 100%; height: 100%; } } > .k-field { flex: 1; min-width: 0; } }
+.k-own-card__state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 13.5px; color: var(--p-muted); > b { color: var(--p-good); } &[data-state="low"] > b { color: var(--p-warn); } &[data-state="gone"] > b { color: var(--p-bad); } }
+.k-market-of-it { max-width: 420px; margin-block-end: 18px; }
+.k-making > .k-why { max-width: 760px; margin-block: 0 20px; padding: 14px 18px; border-radius: 18px; background: var(--p-bad-soft); font-size: 15px; q { display: block; } }
+
+// ---- what becomes of it: from the hand of the shop to its window
+.k-then { margin-block-start: 8px; padding: 22px 0 8px; border-block-start: 1px solid var(--p-line); > h2 { margin: 0 0 16px; font-size: 17px; font-weight: 750; color: var(--p-text); } p { max-width: 62ch; margin: 14px 0 0; font-size: 14.5px; line-height: 1.65; color: var(--p-text-2); } [hidden] { display: none; } }
+.k-then__road { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none;
+  > li { position: relative; padding: 30px 12px 0 0; font-size: 14.5px; font-weight: 650; line-height: 1.4; color: var(--p-text);
+    &::before { content: ""; position: absolute; top: 9px; inset-inline: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--p-sand) 0 7px, transparent 7px 13px); }
+    &::after { content: ""; position: absolute; top: 0; inset-inline-start: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--p-lamp-flat); box-shadow: 0 0 0 5px var(--p-surface); }
+    &:last-child { &::before { display: none; } &::after { width: 24px; height: 24px; top: -3px; border-radius: 14px 14px 5px 5px; } }
+    &.is-theirs::after { background: var(--p-surface); box-shadow: inset 0 0 0 3px var(--p-sand), 0 0 0 5px var(--p-surface); } } }
+[dir="rtl"] .k-then__road > li { padding: 30px 0 0 12px; }
+.k-then__also { padding-inline-start: 14px; border-inline-start: 3px solid var(--p-sand); }
+@media (max-width: 1099px) { .k-own__parts { grid-template-columns: minmax(0, 1fr); } .k-own-card { position: static; max-width: 420px; margin-inline: auto; width: 100%; } }
+@media (max-width: 520px) { .k-then__road { grid-auto-flow: row; gap: 18px; > li, [dir="rtl"] & > li { padding: 0; padding-inline-start: 34px; &::before { inset: 22px auto -18px 9px; inset-inline: 9px auto; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--p-sand) 0 6px, transparent 6px 11px); } &:last-child::after { top: 0; } } } }
+@media (max-width: 520px) { .k-own__sheet .k-field > .k-segments:has([value="physical"]) { display: grid; border-radius: 22px; > label { justify-content: flex-start; } } }

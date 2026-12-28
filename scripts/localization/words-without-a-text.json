@@ -100,11 +100,11 @@
         },
         "es": {
             "customer": 915,
-            "seller": 1359,
+            "seller": 1172,
             "shared": 193,
             "staff": 3315,
             "developer": 1,
-            "not reached": 20
+            "not reached": 25
         },
         "in": {
             "customer": 2,

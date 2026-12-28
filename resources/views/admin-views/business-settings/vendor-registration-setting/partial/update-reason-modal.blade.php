@@ -32,6 +32,7 @@
                             <div class="d-flex gap-2 align-items-center">
                                 <span class="fw-semibold text-dark">{{translate('status')}}</span>
                                 <label class="switcher mx-auto">
+                                    <input type="hidden" name="status" value="0">
                                     <input type="checkbox" class="switcher_input" name="status" value="1" {{$vendorRegistrationReason['status'] == 1?'checked':'' }}>
                                     <span class="switcher_control"></span>
                                 </label>

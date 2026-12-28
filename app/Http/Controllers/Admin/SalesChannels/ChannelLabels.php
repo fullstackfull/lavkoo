@@ -336,6 +336,17 @@ final class ChannelLabels
         return $this->label('order_reason_', $code);
     }
 
+    /** The same for a reader who does not know our codes: a reason this version has no words for says only that a person decides. */
+    public function orderReasonInWords(?string $code): string
+    {
+        return $this->hasWordsForTheOrderReason($code) ? $this->orderReason($code) : translate('a_person_has_to_decide_here');
+    }
+
+    public function hasWordsForTheOrderReason(?string $code): bool
+    {
+        return $code === null || $code === '' || in_array($code, self::FAMILIES['order_reason_'], true);
+    }
+
     public function dispatchState(?string $state): string
     {
         return $this->label('dispatch_state_', $state);
@@ -426,6 +437,20 @@ final class ChannelLabels
     public function stockQuality(?string $quality): string
     {
         return $this->label('stock_quality_', $quality);
+    }
+
+    /** Whom a location may feed, by name. The shop itself is one of them; Amazon is two, by who keeps the goods. A code this version does not know is shown as stored. */
+    public function outlet(?string $code): string
+    {
+        return match ($code) {
+            'storefront' => translate('our_shop'),
+            'trendyol' => translate('sales_channel_trendyol'),
+            'noon' => translate('sales_channel_noon'),
+            'amazon_fbm' => translate('sales_channel_amazon') . ' (FBM)',
+            'amazon_fba' => translate('sales_channel_amazon') . ' (FBA)',
+            null, '' => translate('channel_not_recorded'),
+            default => $code,
+        };
     }
 
     public function locationType(?string $type): string

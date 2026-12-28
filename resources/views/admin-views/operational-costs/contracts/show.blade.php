@@ -43,7 +43,7 @@
 
                 <dl class="k-deed__facts">
                     <div><dt>{{ translate('version') }}</dt><dd>v{{ $contract->version }}</dd></div>
-                    <div><dt>{{ translate('contract_reference') }}</dt><dd><bdi>{{ $contract->reference ?? '—' }}</bdi></dd></div>
+                    @if ($contract->reference)<div><dt>{{ translate('contract_reference') }}</dt><dd><bdi>{{ $contract->reference }}</bdi></dd></div>@endif
                     <div><dt>{{ translate('company_code') }}</dt><dd dir="ltr">{{ $contract->provider_code }}</dd></div>
                     <div><dt>{{ translate('Currency') }}</dt><dd>{{ $contract->currency }}</dd></div>
                     <div><dt>{{ translate('books_of') }}</dt><dd>@include('admin-views.operational-costs.partials._seller', ['seller' => $contract->seller_id])</dd></div>
@@ -153,7 +153,7 @@
                             @endforeach
                         </ul>
                     @else
-                        <p class="k-cost-none">—</p>
+                        <p class="k-cost-none">{{ translate('no_expected_service_is_named') }}</p>
                     @endif
                     <p class="k-cost-help">{{ translate('expected_services_explained') }}</p>
                     <p class="k-expected__tolerance"><span>{{ translate('reconciliation_tolerance_percent') }}</span>
@@ -190,6 +190,7 @@
                 @endif
                 </x-k.pane>
 
+                @if (count($revisions) > 0)
                 <section class="k-deed-past">
                     <h2 class="k-title">{{ translate('revision_history') }}</h2>
                 <ol class="k-steps-taken">
@@ -205,6 +206,7 @@
                     @endforeach
                 </ol>
                 </section>
+                @endif
             </aside>
         </div>
     </div>

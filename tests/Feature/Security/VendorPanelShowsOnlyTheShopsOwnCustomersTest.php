@@ -157,6 +157,7 @@ final class VendorPanelShowsOnlyTheShopsOwnCustomersTest extends VendorPanelTest
         // What the report and the order list read beside the orders themselves.
         Schema::table('orders', static function (Blueprint $table): void {
             $table->boolean('checked')->default(false);
+            $table->string('currency_code', 8)->nullable();
             $table->string('transaction_ref', 30)->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->string('shipping_address')->nullable();
@@ -185,7 +186,9 @@ final class VendorPanelShowsOnlyTheShopsOwnCustomersTest extends VendorPanelTest
             $table->id();
             $table->unsignedBigInteger('order_id');
             $table->decimal('order_due_amount', 40, 20)->default(0);
+            $table->string('order_due_payment_status')->nullable();
             $table->decimal('order_return_amount', 40, 20)->default(0);
+            $table->string('order_return_payment_status')->nullable();
             $table->timestamps();
         });
         Schema::create('shipping_methods', static function (Blueprint $table): void {
@@ -514,7 +517,7 @@ final class VendorPanelShowsOnlyTheShopsOwnCustomersTest extends VendorPanelTest
     /** The page of one order keeps the customer's name and picture for its map, out of sight; the page here is a stub, so its source is read. */
     public function test_the_page_of_a_guests_order_keeps_no_registered_customers_name_for_its_map(): void
     {
-        $page = (string) file_get_contents(resource_path('views/vendor-views/order/order-details.blade.php'));
+        $page = (string) file_get_contents(resource_path('views/vendor-views/order/partials/details/_texts.blade.php'));
         preg_match_all('~<span id="customer-(?:name|image)".*?</span>~s', $page, $spans);
         $this->assertCount(2, $spans[0]);
         $customer = User::query()->findOrFail(self::THEIRS);

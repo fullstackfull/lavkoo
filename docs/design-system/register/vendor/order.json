@@ -20,9 +20,10 @@
             "vendor.orders.list"
         ],
         "tables": 1,
-        "fields": 20,
-        "old look": 29,
-        "state": "waits"
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the parcels that must leave today hang from a rail with their next step, the road of the shop's orders, the list with a look at the side"
     },
     "resources/views/vendor-views/order/order-details.blade.php": {
         "name": "Order Details",
@@ -30,19 +31,20 @@
         "address": "/vendor/orders/details/124029",
         "seen by": "a vendor",
         "windows": [
-            "billingAddressUpdateModal",
-            "changeOrderStatusModal",
+            "$window",
             "confirm-edit-order-modal",
+            "fileUploadModal-{{ $detail->id }}",
+            "k-riders",
             "locationModal",
             "markAsPaidModal-{{ $order['id'] }}",
             "offcanvasEditProducts",
             "orderNoteModal",
             "order_verification_modal",
+            "paymentNoteModal",
+            "paymentNoteModal-payment_note",
             "quick-view",
-            "shippingAddressUpdateModal",
             "switchToCODModal",
-            "third_party_delivery_service_modal",
-            "without a name"
+            "third_party_delivery_service_modal"
         ],
         "forms": [
             "vendor.orders.address-update",
@@ -52,11 +54,19 @@
             "vendor.orders.edit-order-generate",
             "vendor.orders.update-deliver-info"
         ],
-        "tables": 5,
-        "fields": 35,
+        "tables": 3,
+        "fields": 27,
         "uploads": 1,
-        "old look": 91,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "what has to be packed stands on wooden shelves with the note of the customer and a tick for each thing found; under it the label of the parcel, who carries it, what happened, and the receipt whose foot says what the shop earns"
+    },
+    "resources/views/vendor-views/order/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "the parcels that must leave today hang from a rail with their next step, the road of the shop's orders, the list with a look at the side"
     },
     "resources/views/vendor-views/order/partials/_quick-view.blade.php": {
         "name": "Quick view",
@@ -65,7 +75,8 @@
             "vendor.orders.edit-order-product-add"
         ],
         "fields": 4,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "one product taken in the hand before it goes into the order: picture, choices, price and stock"
     }
 }

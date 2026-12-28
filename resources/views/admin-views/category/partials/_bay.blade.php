@@ -26,7 +26,7 @@
         <div class="k-bay__ways">
             @include('admin-views.category.partials._switch', ['of' => 'home_status', 'word' => translate('seen_on_the_home_page')])
             <a class="k-round k-round--small" href="{{ route('admin.category.update', ['id' => $category['id']]) }}" aria-label="{{ translate('Edit') }}" data-k-tip="{{ translate('Edit') }}"><x-k.icon name="edit" :size="16" /></a>
-            @include('admin-views.category.partials._leave', ['products' => $category['product_count'], 'subs' => $category['childes_count'], 'thirds' => $thirdsUnder[$category['id']] ?? 0, 'picture' => $picture])
+            @include('admin-views.category.partials._leave', ['products' => $category['product_count'], 'subs' => $category['childes_count'], 'thirds' => $thirdsUnder[$category['id']] ?? 0, 'picture' => $picture, 'above' => null])
         </div>
         @if (getWebConfig(name: 'auction_feature_status'))
             <div class="k-bay__ways">@include('admin-views.category.partials._switch', ['of' => 'auction_home_status', 'word' => translate('Auction')])</div>

@@ -106,9 +106,7 @@ class InvoiceController extends Controller
         try {
             $result = $this->invoices->create($data, $items, auth('admin')->id(), sellerId: $this->sellerOf($data));
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         match ($result->result) {
@@ -162,7 +160,7 @@ class InvoiceController extends Controller
         try {
             $lines = $this->invoices->approve($record, auth('admin')->id());
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }
@@ -183,7 +181,7 @@ class InvoiceController extends Controller
         try {
             $this->invoices->void($this->find($invoice), auth('admin')->id(), $reason);
         } catch (InvalidContractChange $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }
@@ -232,7 +230,7 @@ class InvoiceController extends Controller
         try {
             $this->reconciliation->resolve($row, $validated['resolution'], auth('admin')->id(), $validated['note']);
         } catch (InvalidArgumentException $exception) {
-            SafeToast::error('', $exception->getMessage());
+            SafeToast::error('', RefusalInWords::of($exception));
 
             return back();
         }

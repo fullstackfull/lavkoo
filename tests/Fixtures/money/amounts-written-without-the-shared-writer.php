@@ -58,10 +58,6 @@ return [
                 'translate(\'total_Credit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'credit\']',
                 'translate(\'total_Debit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'debit\']',
             ],
-            'resources/views/vendor-views/partials/_dashboard-wallet-status.blade.php' => [
-                '$row[\'amount\']',
-                '$row[\'amount\']',
-            ],
         ],
         'loyalty points' => [
             'resources/views/admin-views/customer/loyalty/report.blade.php' => [
@@ -125,6 +121,9 @@ return [
             'resources/views/admin-views/product/making/_stage.blade.php' => [
                 '$met[\'price\']',
             ],
+            'resources/views/vendor-views/product/making/_card.blade.php' => [
+                '$met[\'price\']',
+            ],
         ],
         'what a payment page sends to its provider, not what it shows' => [
             'resources/views/payment/payment-view-marcedo-pogo.blade.php' => [
@@ -154,6 +153,9 @@ return [
             'app/Services/Monitoring/Alerting/AlertNotifier.php' => [
                 'number_format($value, 2, \'.\', \'\')',
             ],
+            'app/Services/Monitoring/InWords.php' => [
+                'number_format($value, 2)',
+            ],
             'app/Services/Monitoring/Panels/AlertsPanel.php' => [
                 'number_format((float) $value, 3, \'.\', \'\')',
             ],
@@ -166,9 +168,6 @@ return [
             ],
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
-            ],
-            'resources/views/admin-views/monitoring/partials/_metric.blade.php' => [
-                'number_format($metric->value, 2, \'.\', \',\')',
             ],
             'resources/views/admin-views/monitoring/sections/alerts.blade.php' => [
                 'number_format($value, 3, \'.\', \',\')',
@@ -186,10 +185,6 @@ return [
                 'number_format($value / 1073741824, 2)',
                 'number_format($value / 60, 1)',
             ],
-            'resources/views/admin-views/monitoring/sections/database.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
-                'number_format((float) $value, 1)',
-            ],
             'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
                 'number_format($value / 60, 1)',
             ],
@@ -205,24 +200,11 @@ return [
                 'number_format($value, 2)',
                 'number_format((float) $value, 1)',
             ],
-            'resources/views/admin-views/monitoring/sections/redis.blade.php' => [
-                'number_format($value / 1000, 1)',
-                'number_format($value, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/requests.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
-                'number_format((float) $value, 1)',
-            ],
             'resources/views/admin-views/monitoring/sections/scheduler.blade.php' => [
                 'number_format((int) $milliseconds / 1000, 1)',
             ],
             'resources/views/admin-views/monitoring/sections/search.blade.php' => [
                 'number_format($task[\'age_hours\'], 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/server.blade.php' => [
-                'number_format($core[\'usage_pct\'], 1)',
-                'number_format($cores[\'average_pct\'], 1)',
-                'number_format($cores[\'busiest_pct\'], 1)',
             ],
             'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
                 'number_format($seconds / 3600, 1)',
@@ -428,11 +410,11 @@ return [
             'resources/views/theme-sections/types/vendor_showcase.blade.php' => [
                 'number_format($shop->average_rating, 1)',
             ],
-            'resources/views/vendor-views/delivery-man/list.blade.php' => [
-                'number_format($deliveryMan->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/vendor-views/delivery-man/partials/_lane.blade.php' => [
+                'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRatting, 2, \'.\', \' \')',
+                'number_format((float) $averageRatting, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
                 'number_format($card[\'avg_rating\'], 2)',
@@ -513,6 +495,9 @@ return [
             ],
             'public/assets/lavkoo/js/media.js' => [
                 '.toFixed(1)',
+            ],
+            'public/assets/lavkoo-panels/js/areas/delivery.js' => [
+                '.toFixed(4)',
             ],
             'public/assets/lavkoo/js/areas/story.js' => [
                 '.toFixed(2)',

@@ -248,7 +248,10 @@ class CouponSpendOnTheAdminScreenTest extends TestCase
     /** The quick view as the screen really builds it: through the route, so the controller is what decides what the view is given. */
     private function quickViewOf(Coupon $coupon): string
     {
-        return (string) $this->getJson(route('admin.coupon.quick-view-details', ['id' => $coupon->id]))->assertOk()->json('view');
+        $view = (string) $this->getJson(route('admin.coupon.quick-view-details', ['id' => $coupon->id]))->assertOk()->json('view');
+
+        // Only an address of the panel puts a gap between an amount and its money, and the call this is compared with has no address.
+        return str_replace("\u{00A0}", '', $view);
     }
 
     /** The same view with no `spend` variable at all, which is the call the controller made before this change. */

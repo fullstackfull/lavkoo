@@ -118,7 +118,7 @@
                     </tbody>
                 </table>
                 <button class="k-btn k-ruled__add" type="button" data-add-row="items"><x-k.icon name="plus" :size="16" />{{ translate('add_a_line') }}</button>
-                <p class="k-sheetform__word">{{ translate('a_purchase_line_is_goods_with_a_quantity_and_a_product_id') }} {{ translate('purchase_order_line_help') }}</p>
+                <p class="k-sheetform__word" data-k-of-goods>{{ translate('a_purchase_line_is_goods_with_a_quantity_and_a_product_id') }} {{ translate('purchase_order_line_help') }}</p>
 
                 <details class="k-pasting" @if (old('pasted_lines') || $errors->has('pasted_lines')) open @endif>
                     <summary><x-k.icon name="copy" :size="16" />{{ translate('paste_lines_from_a_spreadsheet') }}</summary>

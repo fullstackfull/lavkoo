@@ -25,7 +25,7 @@ class ARefusalIsSaidInTheLanguageOfThePanelTest extends TestCase
             }
         }
 
-        $services .= file_get_contents(app_path('Services/ChatwootService.php')) . file_get_contents(app_path('Http/Controllers/Admin/CartMarketingController.php'));
+        $services .= file_get_contents(app_path('Services/ChatwootService.php')) . file_get_contents(app_path('Services/ManualWhatsAppMessageService.php')) . file_get_contents(app_path('Http/Controllers/Admin/CartMarketingController.php'));
         $services = stripslashes($services);
 
         foreach ((new ReflectionClassConstant(RefusalInWords::class, 'KNOWN'))->getValue() as $written => $key) {
