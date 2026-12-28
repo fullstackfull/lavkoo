@@ -145,9 +145,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/view.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
         'resources/views/admin-views/product/view.blade.php :: .imgView-slider' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
         'resources/views/admin-views/product/view.blade.php :: .key' => self::ONLY_AN_OLD_LOOK,
-        'resources/views/admin-views/product/view.blade.php :: .nav--tab' => self::ONLY_AN_OLD_LOOK,
-        'resources/views/admin-views/product/view.blade.php :: .nav--tab__next' => self::ONLY_AN_OLD_LOOK,
-        'resources/views/admin-views/product/view.blade.php :: .nav--tab__prev' => self::ONLY_AN_OLD_LOOK,
         'resources/views/admin-views/product/view.blade.php :: .quickviewSlider2' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
         'resources/views/admin-views/product/view.blade.php :: .quickviewSliderThumb2' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
         'resources/views/admin-views/product/view.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -620,15 +617,15 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
      * What a part of the design system does now on every page that draws it: the hook the old markup held on to => the part. Only a page that really draws the part is
      * excused, so the row of pages of a section or the bar with "save" can be drawn otherwise and cannot go.
      *
-     * @var array<string, string>
+     * @var array<string, list<string>>
      */
     private const TAKEN_OVER = [
-        '.nav--tab' => 'resources/views/components/k/way.blade.php',
-        '.nav--tab__next' => 'resources/views/components/k/way.blade.php',
-        '.nav--tab__prev' => 'resources/views/components/k/way.blade.php',
-        '.upload-file' => 'resources/views/components/k/drop.blade.php',
-        '.action-btn-wrapper' => 'resources/views/components/k/save.blade.php',
-        '.action-btn-wrapper-container' => 'resources/views/components/k/save.blade.php',
+        '.nav--tab' => ['resources/views/components/k/way.blade.php', 'resources/views/components/k/languages.blade.php'],
+        '.nav--tab__next' => ['resources/views/components/k/way.blade.php', 'resources/views/components/k/languages.blade.php'],
+        '.nav--tab__prev' => ['resources/views/components/k/way.blade.php', 'resources/views/components/k/languages.blade.php'],
+        '.upload-file' => ['resources/views/components/k/drop.blade.php'],
+        '.action-btn-wrapper' => ['resources/views/components/k/save.blade.php'],
+        '.action-btn-wrapper-container' => ['resources/views/components/k/save.blade.php'],
     ];
 
     /**
@@ -748,7 +745,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         $page = 'resources/views/admin-views/a.blade.php';
         $part = 'resources/views/admin-views/partials/b.blade.php';
-        $draws = [$page => ['in' => [$part], 'has' => []], $part => ['in' => [self::TAKEN_OVER['.nav--tab']], 'has' => []]];
+        $draws = [$page => ['in' => [$part], 'has' => []], $part => ['in' => [self::TAKEN_OVER['.nav--tab'][0]], 'has' => []]];
 
         $this->assertTrue(self::isTakenOver(line: $page . ' :: .nav--tab', now: $draws));
         $this->assertFalse(self::isTakenOver(line: $page . ' :: .action-btn-wrapper', now: $draws));
@@ -760,9 +757,11 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private static function isTakenOver(string $line, array $now): bool
     {
         [$page, $gone] = explode(' :: ', $line, 2);
-        $part = self::TAKEN_OVER[$gone] ?? null;
 
-        return $part !== null && PageInventory::draws(inventory: $now, page: $page, file: $part);
+        return array_any(
+            array: self::TAKEN_OVER[$gone] ?? [],
+            callback: static fn (string $part): bool => PageInventory::draws(inventory: $now, page: $page, file: $part),
+        );
     }
 
     public function test_no_route_is_lost_or_guarded_differently(): void

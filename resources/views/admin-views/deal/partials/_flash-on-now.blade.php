@@ -34,7 +34,7 @@
             @foreach ($clocks as $clock)
                 @php $deal = $clock['deal']; @endphp
                 <article class="k-poster k-night" data-k-poster="{{ $deal['id'] }}" @if (!$loop->first) hidden @endif
-                         style="{{ $deal['background_color'] ? '--k-own:' . e($deal['background_color']) . ';' : '' }}--k-gone:{{ round((1 - $clock['left'] / max(1, $clock['whole'])) * 100, 2) }}">
+                         style="--k-own:{{ $deal['background_color'] ?: '#0b3b2a' }};--k-gone:{{ round((1 - $clock['left'] / max(1, $clock['whole'])) * 100, 2) }}">
                     @if ($deal['banner'])<img class="k-poster__picture" src="{{ getStorageImages(path: $deal->banner_full_url, type: 'backend-banner') }}" alt="" @if (!$loop->first) loading="lazy" @endif>@endif
                     <div class="k-ring" role="timer" data-k-left="{{ $clock['left'] }}" data-k-whole="{{ $clock['whole'] }}">
                         <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="k-ring__hours" cx="100" cy="100" r="92" pathLength="120" /><circle class="k-ring__way" cx="100" cy="100" r="80" /><circle class="k-ring__left" cx="100" cy="100" r="80" pathLength="100" /></svg>

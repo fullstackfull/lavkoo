@@ -90,3 +90,14 @@
   label { display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 0; padding-inline: 10px; border-radius: 14px; font-size: 14px; font-weight: 500; color: var(--p-text-2); cursor: pointer; transition: background-color var(--p-fast); input { flex: none; margin: 0; } &:hover { background: var(--p-fill); } &:has(input:checked) { background: var(--p-fill-2); color: var(--p-text); font-weight: 600; } }
 }
 @media (max-width: 575px) { .k-order-of__own > div { grid-template-columns: minmax(0, 1fr); } }
+
+// ---- making a deal: the days with their length between them, the poster that grows beside the form
+.k-span.k-span { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; column-gap: 0; }
+.k-span__long { position: relative; display: grid; justify-items: center; align-content: center; min-width: 92px; height: 44px; margin: 0; &::before { content: ""; position: absolute; inset-block-start: 50%; inset-inline: 0; border-top: 2px dashed var(--p-sand); } > * { position: relative; padding-inline: 8px; background: var(--p-surface); line-height: 1.1; } > span { font-size: 12.5px; font-weight: 500; color: var(--p-muted); } > b { font-size: 21px; font-weight: 400; color: var(--p-text); } }
+.k-poster--made { --k-side: 50%; grid-template: "ring" auto "said" auto / minmax(0, 1fr); justify-items: center; gap: 18px; min-height: 0; padding: 30px 20px 26px; border-radius: 22px; text-align: center; box-shadow: 0 24px 34px -18px rgb(0 0 0 / .5); .k-ring { --k-ring: 186px; } }
+[dir="rtl"] .k-poster--made { --k-side: 50%; }
+.k-poster--made .k-poster__picture { inset: 0 0 auto; width: 100%; height: 52%; opacity: .74; &, [dir="rtl"] & { -webkit-mask-image: linear-gradient(#000 20%, transparent); mask-image: linear-gradient(#000 20%, transparent); } &[hidden] { display: none; } }
+.k-poster--made .k-poster__said { h2 { font-size: 27px; } h2, [dir="rtl"] & h2:dir(ltr) { text-align: center; } h2:empty::before { content: attr(data-k-empty); opacity: .5; } p { font-size: 13.5px; } }
+.k-shared { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 28px; .k-shared__words { display: grid; gap: 14px; align-content: start; } }
+@media (max-width: 575px) { .k-shared { grid-template-columns: minmax(0, 1fr); } .k-span.k-span { grid-template-columns: minmax(0, 1fr); row-gap: 8px; } .k-span__long { width: 100%; } }
+@media (max-width: 767px) { .k-wide-picture.k-wide-picture.k-wide-picture .k-drop__place { height: 118px; aspect-ratio: auto; } }

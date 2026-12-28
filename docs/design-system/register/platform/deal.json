@@ -152,8 +152,9 @@
         ],
         "fields": 7,
         "uploads": 2,
-        "old look": 19,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The poster of the flash deal grows beside its form: picture, title and the clock with the days that are chosen, whose length also stands between the two days."
     },
     "resources/views/admin-views/deal/flash-index.blade.php": {
         "name": "Flash Deal",
@@ -168,9 +169,10 @@
             "admin.deal.status-update"
         ],
         "tables": 1,
-        "fields": 16,
-        "old look": 3,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The flash deals that run now hang as posters in their own colour, one market at a time, with a clock that runs from the seconds the database gives; under them every deal is a bar on one strip of the calendar with today through all rows."
     },
     "resources/views/admin-views/deal/flash-update.blade.php": {
         "name": "Flash Deal Update",
@@ -182,7 +184,8 @@
         ],
         "fields": 7,
         "uploads": 2,
-        "old look": 19,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The poster of the flash deal grows beside its form: picture, title and the clock with the days that are chosen, whose length also stands between the two days."
     }
 }

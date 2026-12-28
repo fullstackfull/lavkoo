@@ -2,7 +2,7 @@
 (() => {
     'use strict';
 
-    const { onStart } = window.lavkooPanels;
+    const { onStart, valueOf, whenChanged } = window.lavkooPanels;
     const two = (figure) => String(Math.floor(figure)).padStart(2, '0');
 
     // ---- a clock runs from the seconds the server counted, not from the clock of the reader's computer
@@ -28,6 +28,17 @@
         }));
     };
 
+    // ---- the length between the two days that are chosen, both of them counted
+    const spans = (part) => {
+        const bench = part.closest('[data-k-bench]') || part.closest('form');
+        whenChanged(bench, () => {
+            const [from, to] = ['start_date', 'end_date'].map((name) => valueOf(name, part));
+            const long = from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : 0;
+            bench.querySelectorAll('[data-k-days-long]').forEach((said) => { said.textContent = long > 0 ? long : '–'; });
+        });
+    };
+
     onStart('[data-k-left]', run);
+    onStart('[data-k-span]', spans);
     onStart('[data-k-posters]', posters);
 })();
