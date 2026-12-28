@@ -6,7 +6,7 @@
             $addedAt = collect(session($key))->first(static fn ($value): bool => $value instanceof \Carbon\Carbon);
             $who = $singleCart['customerName'] === 'Walk-In Customer' ? translate('Walk-In-Customer') : $singleCart['customerName'];
             $goods = array_filter($singleCart['cartItemValue'], 'is_array');
-            $sum = cartMoney(cart: $singleCart, amount: asTheTillRoundsIt(cart: $singleCart, amount: $singleCart['total'] + $singleCart['totalTax']));
+            $sum = cartMoney(cart: $singleCart, amount: $singleCart['saleTotal']);
         @endphp
         <article class="k-held" data-k-held="{{ $key }}" data-k-who="{{ $who }}" data-k-many="{{ $singleCart['countItem'] }}" data-k-sum="{{ $sum }}">
             <header>
