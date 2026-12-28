@@ -23646,4 +23646,5 @@ return [
 	'a_longer_time_changes_nothing_on_this_page' => 'That is the longest this page shows, even where you choose a longer time.',
 	'orders_on_this_sheet' => 'Orders on this sheet',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'This price is removed, and orders between these two markets are no longer priced by it.',
+	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'Some products are about to run out. The list of limited stock names them.',
 ];

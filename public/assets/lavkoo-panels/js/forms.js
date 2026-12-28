@@ -197,11 +197,13 @@
         const stood = new Map();
         // A hidden field a picker writes into says so with data-k-counts.
         const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && (field.hasAttribute('data-k-counts') || !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type)));
+        const isBelow = ({ min, value }) => Boolean(min) && Number(value) < Number(min);
         // data-k-needs names a group of which one field has to be filled. A choice of pictures is seen for its select, so a field counts as asked for when its line can be seen.
         const missing = () => [...new Set(fields().filter((field) => {
             const line = field.closest(LINE);
             const isNeeded = field.required || line?.querySelector(':scope > .k-field__label .k-field__required, :scope > .k-field__named .k-field__required, .k-line__must');
-            return isNeeded && !field.disabled && (line || field).offsetParent !== null && !isTick(field) && String((field.tagName === 'SELECT' ? field.selectedOptions[0]?.disabled ? '' : field.value : field.value) ?? '').trim() === '';
+            if (!isNeeded || field.disabled || isTick(field) || (line || field).offsetParent === null) return false;
+            return String((field.tagName === 'SELECT' && field.selectedOptions[0]?.disabled ? '' : field.value) ?? '').trim() === '' || isBelow(field);
         }).map(nameOf).concat([...form.querySelectorAll('[data-k-needs]')].filter((group) => group.offsetParent !== null && ![...group.querySelectorAll('input')].some((field) => field.value !== '')).map((group) => group.dataset.kNeeds)))].filter(Boolean);
         const compare = () => {
             const changed = new Set();

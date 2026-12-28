@@ -279,6 +279,8 @@
         const notices = [...aside.querySelectorAll('.k-standing__notice')];
         const isWaiting = (notice) => notice.classList.contains('active') && notice.style.display !== 'none';
         const isOpen = () => aside.classList.contains('v2-is-open');
+        // Whoever stands on the page a notice leads to has been told already, and it would lie over the title of that page.
+        const isAlreadyThere = (notice) => { const way = notice.querySelector('.k-btn'); return new URL(way.dataset.link || way.href, location.href).pathname === location.pathname; };
         const tell = (text) => {
             let told = '';
             try { told = sessionStorage.getItem('k-told'); sessionStorage.setItem('k-told', text); } catch { told = text; }
@@ -291,7 +293,7 @@
             const waiting = notices.filter(isWaiting);
             if (waiting.length === 0) aside.classList.remove('v2-is-open');
             aside.hidden = waiting.length === 0;
-            if (waiting.length === 0) return;
+            if (waiting.every(isAlreadyThere)) return;
             const text = waiting.map((notice) => notice.querySelector('.title').textContent.trim() + notice.querySelector('.message').textContent.trim()).join('|');
             const soon = () => setTimeout(() => tell(text), 700);
             document.readyState === 'complete' ? soon() : window.addEventListener('load', soon, { once: true });

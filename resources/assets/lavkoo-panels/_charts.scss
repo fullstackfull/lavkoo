@@ -196,7 +196,6 @@ body.v2-active .k-sky__handle:focus-visible { outline: 0; }
 .k-bars > li:hover { background: var(--p-fill); }
 .k-bars__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--p-text); a { color: inherit; text-decoration: none; } a:hover { text-decoration: underline; } }
 .k-bars__value { font-size: 14px; font-weight: 600; color: var(--p-text); white-space: nowrap; }
-.k-bars__note { grid-column: 1 / -1; font-size: 13px; color: var(--p-muted); }
 .k-bars__track { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: repeating-linear-gradient(-45deg, var(--p-line-strong) 0 1.5px, transparent 1.5px 5px); overflow: hidden; }
 .k-bars__track > i { display: block; height: 100%; width: calc(var(--k-share, 0) * 100%); min-width: 6px; border-radius: 3px; background: linear-gradient(to left, var(--p-em-lo), var(--p-em)); transform-origin: 0 50%; }
 [dir="rtl"] .k-bars__track > i { background: linear-gradient(to right, var(--p-em-lo), var(--p-em)); }

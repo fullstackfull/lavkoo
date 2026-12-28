@@ -12768,4 +12768,5 @@ return [
 	'placed_to' => 'ऑर्डर की तारीख तक',
 	'orders_on_this_sheet' => 'इस शीट के ऑर्डर',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'यह कीमत हटा दी जाएगी और इन दो बाज़ारों के बीच के ऑर्डर पर अब लागू नहीं होगी।',
+	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'कुछ उत्पाद खत्म होने वाले हैं। सीमित स्टॉक की सूची में वे दिए गए हैं।',
 ];

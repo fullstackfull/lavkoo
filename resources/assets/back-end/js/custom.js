@@ -1622,8 +1622,7 @@ function productStockLimitStatus() {
                         .attr("src", response.thumbnail);
                     $(".product-limited-stock-alert .image").attr("width", 50);
                     $(".product-limited-stock-alert .title")
-                        .empty()
-                        .html(response.product.name);
+                        .text(response.product.name);
                     $(".product-limited-stock-alert .message")
                         .empty()
                         .html(getMessage.data("message-for-one-product"));
@@ -1841,9 +1840,9 @@ $(document).on("click", ".product-restock-request-alert-hide", function () {
 
 function productRestockStockLimitStatus(response) {
     let mainElement = $(".product-restock-stock-alert");
-    mainElement.find(".title").html(response?.title);
+    mainElement.find(".title").text(response?.title);
     mainElement.find(".image").attr("width", 50).attr("src", response?.image);
-    mainElement.find(".message").html(response?.body);
+    mainElement.find(".message").text(response?.body);
     mainElement.find(".product-link").attr("data-link", response?.route);
     mainElement.addClass("active");
 }

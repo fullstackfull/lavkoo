@@ -40,7 +40,7 @@
             </div>
             <div class="clearance-sale-discount-flat {{ $kindOfDiscount === 'product_wise' ? 'd--none' : '' }}">
                 <x-k.field :label="translate('discount')" for="clearance_discount_amount" :error="$errors->first('discount_amount')" required>
-                    <span class="k-share-field"><input type="text" inputmode="numeric" class="form-control" min="0" max="100" pattern="[0-9]*" id="clearance_discount_amount"
+                    <span class="k-share-field"><input type="text" inputmode="numeric" class="form-control" min="1" max="100" pattern="[0-9]*" id="clearance_discount_amount"
                            name="discount_amount" placeholder="{{ translate('ex') }}: 10"
                            value="{{ old('discount_amount', $clearanceConfig?->discount_amount) }}"><b>%</b></span>
                 </x-k.field>

@@ -15,7 +15,6 @@
 @keyframes k-ghost { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .k-ghost--line { height: 12px; }
 .k-ghost--figure { width: 46%; height: 34px; border-radius: 12px; }
-.k-ghost--round { width: 40px; height: 40px; border-radius: 50%; }
 .k-ghosts { display: flex; align-items: flex-end; gap: 6px; height: 100%; > .k-ghost { flex: 1; min-width: 2px; height: var(--k-tall, 50%); border-radius: 6px 6px 0 0; } }
 
 // A part whose figures did not come says so and offers to ask again.
