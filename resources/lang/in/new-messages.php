@@ -10636,4 +10636,5 @@ return [
 	'take_the_blog_out_of_the_shop' => 'दुकान से ब्लॉग हटाएँ?',
 	'delete_this_article' => 'यह लेख हटाएँ?',
 	'cannot_be_brought_back_once_it_is_deleted' => 'हटाने के बाद वापस नहीं लाया जा सकता।',
+	'booked_to_your_balance' => 'आपके बैलेंस में दर्ज',
 ];

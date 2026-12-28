@@ -19004,4 +19004,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'take_the_blog_out_of_the_shop' => 'إخفاء المدونة من المتجر؟',
 	'delete_this_article' => 'حذف هذا المقال؟',
 	'cannot_be_brought_back_once_it_is_deleted' => 'لا يمكن استعادته بعد الحذف.',
+	'booked_to_your_balance' => 'ما سُجّل في رصيدك',
 ];

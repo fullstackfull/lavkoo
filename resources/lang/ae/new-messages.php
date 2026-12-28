@@ -8793,7 +8793,7 @@ return [
 	'Edit_Re_Create_Auction' => 'Edit Re Create Auction',
 	'Edit_Sub_Sub_Category' => 'تحرير الفئة الفرعية الفرعية',
 	'edit_this_auction ' => 'Edit this auction ',
-	'Edit_this_order' => 'تحرير هذا الطلب',
+	'Edit_this_order' => 'تعديل هذا الطلب',
 	'Edit_Withdraw_Information' => 'تحرير معلومات السحب',
 	'Edit_Withdraw_method' => 'تعديل طريقة السحب',
 	'eg_ramadan_whatsapp_broadcast' => 'مثال: رسالة رمضان على واتساب',
@@ -28409,4 +28409,5 @@ return [
 	'take_the_blog_out_of_the_shop' => 'إخفاء المدونة من المتجر؟',
 	'delete_this_article' => 'حذف هذا المقال؟',
 	'cannot_be_brought_back_once_it_is_deleted' => 'لا يمكن استعادته بعد الحذف.',
+	'booked_to_your_balance' => 'ما سُجّل في رصيدك',
 ];

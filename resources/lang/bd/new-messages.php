@@ -10785,4 +10785,5 @@ return [
 	'take_the_blog_out_of_the_shop' => 'দোকান থেকে ব্লগটি সরাবেন?',
 	'delete_this_article' => 'এই নিবন্ধটি মুছবেন?',
 	'cannot_be_brought_back_once_it_is_deleted' => 'মুছে ফেলার পর আর ফেরানো যাবে না।',
+	'booked_to_your_balance' => 'আপনার ব্যালেন্সে নথিভুক্ত',
 ];

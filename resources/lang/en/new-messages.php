@@ -21530,4 +21530,5 @@ return [
 	'take_the_blog_out_of_the_shop' => 'Take the blog out of the shop?',
 	'delete_this_article' => 'Delete this article?',
 	'cannot_be_brought_back_once_it_is_deleted' => 'cannot be brought back once it is deleted.',
+	'booked_to_your_balance' => 'Booked to your balance',
 ];

@@ -17952,4 +17952,5 @@ return [
 	'take_the_blog_out_of_the_shop' => '¿Quitar el blog de la tienda?',
 	'delete_this_article' => '¿Eliminar este artículo?',
 	'cannot_be_brought_back_once_it_is_deleted' => 'no se puede recuperar una vez eliminado.',
+	'booked_to_your_balance' => 'Registrado en tu saldo',
 ];
