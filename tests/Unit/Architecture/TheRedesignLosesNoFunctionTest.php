@@ -392,7 +392,17 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_DAY_IS_A_DAY_FIELD_OF_THE_PANEL = 'the last day of the tax paper is a date field, which forms.js writes in the language of the reader; the picker of the old template and its picture went with it';
 
+    private const THE_CARD_CARRIES_ITS_KEYS = 'the menu of three dots is gone: what can be done with a card stands under it as buttons; the drawers and the fields of a card are in shop/partials/_payment-information-modals and shop/dynamic-payment-information';
+
+    private const THE_LINE_ABOUT_DECORATION_SPOKE_OF_ANOTHER_PAGE = 'a sentence about decorating the shop and adding a product stood over the payment cards by mistake; the menu leads to the new product';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/shop/payment-information.blade.php :: route vendor.products.add' => self::THE_LINE_ABOUT_DECORATION_SPOKE_OF_ANOTHER_PAGE,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: .dynamic_dropdown' => self::THE_CARD_CARRIES_ITS_KEYS,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: .dynamic_dropdown_btn' => self::THE_CARD_CARRIES_ITS_KEYS,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: .dynamic_dropdown_menu' => self::THE_CARD_CARRIES_ITS_KEYS,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: .edit-payment-offcanvas' => self::THE_CARD_CARRIES_ITS_KEYS,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: field method_info[{{ $methodFields[\'input_name\'] }}]' => self::THE_CARD_CARRIES_ITS_KEYS,
         'resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify-failed.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/themes/default/web-views/order/digital-product-download.blade.php :: data-toggle' => self::ASKED_BY_ONE_FORM_FOR_A_GUEST,
