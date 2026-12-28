@@ -254,7 +254,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             'vendor-views/product/partials/_update-stock' => 1,
             'vendor-views/product/request-restock-list' => 1,
             'vendor-views/product/stock-limit-list' => 1,
-            'vendor-views/report/all-product' => 3,
+            'vendor-views/report/partials/_race' => 3,
         ];
 
         foreach ($screens as $screen => $figures) {
