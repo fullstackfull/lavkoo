@@ -26,7 +26,7 @@
                 <p>{{ translate('it_looks_like_the_email') }} <bdi dir="ltr">{{ $maskedIdentity }}</bdi> {{ translate('you_entered_has_already_been_used_and_has_an_existing_account') }}</p>
                 <div class="lk-ask__do">
                     <button type="button" class="lk-btn is-quiet" data-dismiss="modal">{{ translate('No') }}</button>
-                    <button type="button" class="lk-btn is-main get-view-by-onclick" data-link="{{ route('customer.auth.social-login-confirmation', ['identity' => $identity, 'status' => 'approve']) }}">{{ translate('Yes') }}, {{ translate('It’s_Me') }}</button>
+                    <button type="button" class="lk-btn is-main get-view-by-onclick" data-link="{{ route('customer.auth.social-login-confirmation', ['identity' => $identity, 'status' => 'approve']) }}">{{ translate('It’s_Me') }}</button>
                 </div>
             </div>
         </div>

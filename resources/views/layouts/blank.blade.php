@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title')</title>
 
-    <link rel="shortcut icon" href="{{ dynamicAsset(path: 'public/assets/installation/assets/img/favicon.svg') }}">
+    <link rel="shortcut icon" href="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-green.svg') }}">
 
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/libs/fonts/inter/inter.css') }}">
 
@@ -20,11 +20,10 @@
 </head>
 
 <body>
-<section style="background-image: url('{{ dynamicAsset(path: 'public/assets/installation/assets/img/page-bg.png') }}')"
-         class="w-100 min-vh-100 bg-img position-relative py-5">
+<section class="set-up w-100 min-vh-100 position-relative py-5">
 
     <div class="logo">
-        <img src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/favicon.svg') }}" alt="">
+        <img src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-monogram-ivory.svg') }}" alt="LAVKOO">
     </div>
 
     <div class="custom-container">
@@ -32,7 +31,7 @@
         <footer class="footer py-3 mt-4">
             <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 align-items-center">
                 <div class="footer-logo">
-                    <img src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/logo.svg') }}" alt="">
+                    <img src="{{ dynamicAsset(path: 'public/assets/lavkoo/brand/lavkoo-logo-ivory.svg') }}" alt="LAVKOO">
                 </div>
                 <p class="copyright-text mb-0">© {{ date("Y") }} | {{'All Rights Reserved'}}</p>
             </div>

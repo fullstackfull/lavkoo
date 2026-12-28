@@ -1863,7 +1863,7 @@ return [
 	'Request_Sent' => 'Request Sent',
 	'go_to_checkout' => 'go to checkout',
 	'view_cart' => 'view cart',
-	'continue_shopping' => 'continue shopping',
+	'continue_shopping' => 'Seguir comprando',
 	'let_us_shopping_today' => 'let us shopping today',
 	'update_cart' => 'update cart',
 	'list_view' => 'list view',

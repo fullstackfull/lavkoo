@@ -2,8 +2,8 @@
 @import "../mixins";
 
 // Sign in and sign up
-body.lk .login-card img[src*="user-vector"] { width: 76px; height: 76px; padding: 0; content: url("../brand/lavkoo-monogram-green.svg"); object-fit: contain; }
-html[data-lk-mode="dark"] body.lk .login-card img[src*="user-vector"] { content: url("../brand/lavkoo-monogram-ivory.svg"); }
+body.lk .login-card img[src*="user-vector"] { width: 76px; height: 76px; padding: 0; content: url("../../brand/lavkoo-monogram-green.svg"); object-fit: contain; }
+html[data-lk-mode="dark"] body.lk .login-card img[src*="user-vector"] { content: url("../../brand/lavkoo-monogram-ivory.svg"); }
 body.lk .login-card, body.lk .__sign-up-form, body.lk :is(.container):has(> .login-card) > .login-card { border-radius: var(--lk-r-glass) !important; }
 body.lk .login-card img[src*="svg"], body.lk .login-card .mx-auto svg { max-height: 76px; }
 
@@ -86,7 +86,7 @@ body.lk .font-nameA { color: var(--lk-text) !important; }
 body.lk .donate-now li input[type="radio"]:checked + label { background: var(--lk-primary) !important; color: var(--lk-on-primary) !important; }
 
 // ---- the account ------------------------------------------------------------------------------------------------------------------------------------------
-body.lk .lk-me { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 16px; border-radius: calc(var(--lk-r-card) * .85); background: #053522 url("../scene/dark-wide.webp") center / cover; img { flex: none; width: 54px; height: 54px; border: 2px solid rgb(247 244 234 / .5); border-radius: 50%; object-fit: cover; } b, small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #F7F4EA !important; } small { color: #C7D3C2 !important; font-size: calc(13px * var(--lk-scale, 1)); } > div { min-width: 0; } }
+body.lk .lk-me { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 16px; border-radius: calc(var(--lk-r-card) * .85); background: #053522 url("../../scene/dark-wide.webp") center / cover; img { flex: none; width: 54px; height: 54px; border: 2px solid rgb(247 244 234 / .5); border-radius: 50%; object-fit: cover; } b, small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #F7F4EA !important; } small { color: #C7D3C2 !important; font-size: calc(13px * var(--lk-scale, 1)); } > div { min-width: 0; } }
 body.lk .lk-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 12px; margin-bottom: 20px; }
 body.lk .lk-door {
   display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; min-height: 84px; padding: 14px 16px; border: var(--lk-hairline); border-radius: var(--lk-r-card); background: var(--lk-surface); color: var(--lk-text); text-decoration: none; transition: transform var(--lk-swift) var(--lk-ease), border-color var(--lk-swift);
@@ -100,12 +100,12 @@ body.lk .lk-door {
 // The account: its pages have a title one can see, and stand clear of the list beside them
 @media (min-width: 992px) { body.lk .__customer-profile, body.lk .row > .col-lg-3:has(> .__customer-sidebar) + section { padding-inline-start: 22px !important; } body.lk .lk-screen[data-lk-side="end"] .row > .col-lg-3:has(> .__customer-sidebar) + section { padding-inline: 0 22px !important; } body.lk .__customer-sidebar { position: sticky; top: 100px; } }
 body.lk :is(.__customer-profile, .col-lg-3:has(> .__customer-sidebar) + section) :is(h1, h2, h3, h4, h5):is(.fs-16, .fs-18, .fs-20).font-bold:not(.text-capitalize.fs-16.font-bold:only-child) { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.65rem) !important; }
-@media (max-width: 767.98px) { body.lk .checkout_details .card, body.lk .user-profile-container > .row { margin-inline: 12px; } }
+@media (max-width: 767.98px) { body.lk .user-profile-container > .row { margin-inline: 12px; } }
 
 // ---- coming in: a calm picture beside the form --------------------------------------------------------------------------------------------------------------------
 @media (min-width: 992px) {
   body.lk .container > .login-card, body.lk .container > .row > .login-card { position: relative; max-width: 1080px !important; width: 100%; margin-inline: auto; padding: 56px clamp(36px, 4vw, 64px); padding-inline-start: calc(40% + clamp(36px, 4vw, 64px)); min-height: 560px; flex: 0 0 auto; align-content: center; box-shadow: var(--lk-shadow-2);
-    &::before { content: ""; position: absolute; inset-block: 14px; inset-inline-start: 14px; width: calc(40% - 14px); border-radius: calc(var(--lk-r-glass) - 8px); background: url("../brand/lavkoo-monogram-ivory.svg") center / 118px auto no-repeat, #053522 url("../scene/dark-tall.webp") center / cover no-repeat; }
+    &::before { content: ""; position: absolute; inset-block: 14px; inset-inline-start: 14px; width: calc(40% - 14px); border-radius: calc(var(--lk-r-glass) - 8px); background: url("../../brand/lavkoo-monogram-ivory.svg") center / 118px auto no-repeat, #053522 url("../../scene/dark-tall.webp") center / cover no-repeat; }
     form { max-width: none; } }
 }
 

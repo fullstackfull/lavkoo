@@ -164,7 +164,7 @@
 
     @if ($errors->any())
     @foreach($errors->all() as $error)
-    toastr.error('{{$error}}', Error, {
+    toastr.error(@js(e($error)), null, {
         CloseButton: true,
         ProgressBar: true
     });

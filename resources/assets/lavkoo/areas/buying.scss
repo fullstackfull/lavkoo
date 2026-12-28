@@ -22,6 +22,7 @@ body.lk .checkout-steps-custom {
 
 body.lk .checkout_details { padding-right: 0; }
 body.lk .checkout_details .card { overflow: hidden; > .card-body, > .card { border-radius: inherit; } }
+@media (max-width: 767.98px) { body.lk .checkout_details .card { margin-inline: 12px; } }
 body.lk .checkout_details .list-group-item { border-radius: inherit; background-color: transparent !important; color: var(--lk-text); }
 body.lk .bring_change_amount_details { border: var(--lk-hairline) !important; background-color: var(--lk-surface-alt) !important; .opacity-50 { opacity: .85 !important; } }
 body.lk .payment-card .bg-primary-light:not(:has(h5, label, input, img)), body.lk .checkout_details .bg-primary-light:not(:has(h5, label, input, img)) { display: none; }

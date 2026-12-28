@@ -76,6 +76,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const ONE_CHOICE_OF_THE_PERIOD = 'the period is chosen once, at the head of the page, in a row that shows every period there is, and also between two days; the old address still answers and remembers it';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/layouts/blank.blade.php :: address {{ dynamicAsset(path: ' => 'the picture behind the installer is drawn by its sheet now',
         'resources/themes/default/layouts/front-end/app.blade.php :: .category-menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
         'resources/themes/default/layouts/front-end/app.blade.php :: .mega_menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',
         'resources/themes/default/web-views/home.blade.php :: .category-menu' => 'the departments are the same list; no script looks for it any more, the sheet opens it',

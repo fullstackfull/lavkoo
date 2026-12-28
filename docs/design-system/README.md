@@ -224,3 +224,73 @@ Rules: choose the form by the question, the colour last. One axis. Colours in th
 5. Every control was used once and does what it did.
 6. The guard of chapter 9, `php artisan audit:ui --path=<folder>`, the word tests and the page's own tests are green.
 7. Its row in [`register`](register/README.md) says what was composed there.
+
+## 12. The website
+
+The shop is the same garden by day and by night: warm light from above at one end, green from below at the other, panes of light on it, and one lamp for the thing a page asks for. Everything is written under `body.lk` and drawn from what Theme Studio has published; **no sheet of the shop holds a colour of its own**. All parts stand together at `/admin/design-system/shop`.
+
+### Tokens
+
+Written by `App\Services\Theme\Experience\ExperienceStyles` (what the merchant chose) and `GardenPalette` (what follows from it, for day and night). An element with `data-lk-scheme="dark"` is night inside, whatever the page is; its children need no rule for that.
+
+| Token | For |
+|---|---|
+| `--lk-background`, `--lk-ground`, `--lk-light-above`, `--lk-light-below` | the ground of a page, of a stage, and the two lights on it |
+| `--lk-pane`, `--lk-pane-over`, `--lk-surface`, `--lk-glass` | a pane on the page, one that lies over it and is read on, a plain body, live glass |
+| `--lk-lit-edge`, `--lk-side-edge`, `--lk-hair`, `--lk-hair-strong` | the edge the light falls on, the other three, lines inside |
+| `--lk-text`, `--lk-second-ink`, `--lk-muted-text` | three inks, no fourth |
+| `--lk-lamp`, `--lk-lamp-ink`, `--lk-lamp-card`, `--lk-lamp-card-ink` | the one thing to press, the one lit card |
+| `--lk-fill`, `--lk-fill-strong`, `--lk-rest` | a quiet button, the same under the pointer, what is not reached yet |
+| `--lk-sand`, `--lk-sand-bright`, `--lk-sand-text`, `--lk-before` | the champagne accent, brighter, as text, the price of before |
+| `--lk-good(-fill)`, `--lk-back(-fill)`, `--lk-warning(-fill)`, `--lk-error` | arrived, taken away, careful, wrong |
+| `--lk-r-card`, `--lk-r-glass`, `--lk-r-button`, `--lk-shadow-2`, `--lk-shade` | corners and depth |
+| `--lk-time`, `--lk-swift`, `--lk-press`, `--lk-ease` | times; all are nothing when movement is off |
+| `--lk-top`, `--lk-bars`, `--lk-container`, `--lk-section` | height of the header, of the bar at the foot, width of the page, space between two chapters |
+
+### Parts
+
+In `resources/views/components/lk`, dressed by `resources/assets/lavkoo/_lk.scss`. As in the panels they are frames: the raw field, form, `route()` and `@if` stay in the page.
+
+| Part | Use |
+|---|---|
+| `<x-lk.area name script here>` | the sheet (and script) of a family of pages, first thing in the content; `here` for an answer put into an open page |
+| `<x-lk.page-head :title :text :to>`, `<x-lk.trail :to>` | what this page is and the way back; the slot stands at the end of the line |
+| `<x-lk.stage :title :text first>` | night, for the one thing a page shows; slots `do`, `scene`. `first` lies under the header, which then wears the night. Not on every page |
+| `<x-lk.pane :title lamp open>` | one subject on one pane; `lamp` is lit, one to a page |
+| `<x-lk.button kind icon href small wide>` | `main` (one to a view), `quiet`, `line`, `text`, `back`, `round` with `label` |
+| `<x-lk.field :label for :hint :error icon needed free>`, `<x-lk.select>` | the frame of a raw field, the arrow of a raw list |
+| `<x-lk.choice :title :text many plain>`, `<x-lk.chip on count href>`, `<x-lk.switch :label>`, `<x-lk.stepper :label>` | one of several, a short word to press, on or off, how many |
+| `<x-lk.tabs :label>` | links or buttons with one lit pill that travels |
+| `<x-lk.pager :pages>` | the pages of a paginator |
+| `<x-lk.window id kind :title>` | `dialog`, `drawer`, `near`; from below on a phone; `data-lk-open="id"`, `data-lk-shut` |
+| `<x-lk.price :now :before :saving>`, `<x-lk.receipt :lines :sum>` | amounts as the writer of money wrote them, and what they come to |
+| `<x-lk.ticket>`, `<x-lk.road :stations>`, `<x-lk.stars :value :count>` | something given, the way of an order, a rating |
+| `<x-lk.arch :src :href>`, `<x-lk.scene name>`, `<x-lk.icon name>`, `<x-lk.plate>` | a photograph in the niche, one of the shop's own pictures, a drawing, an ivory plate for marks drawn for paper |
+| `<x-lk.empty scene :title>`, `<x-lk.bones of count>`, `<x-lk.notice kind>` | nothing yet, in a moment, said beside what it is about |
+
+### An area
+
+`resources/assets/lavkoo/areas/<area>.scss` begins with `@import "../mixins";` (glass, `phone`, `narrow`, `wide`), and a script of the same name may stand beside it. `scripts/build-look.sh <area>` builds it into `public/assets/lavkoo`, which is committed. Areas: `product`, `browse`, `buying`, `orders`, `account`, `pages`. What stands in an area is worn by its pages only; what a second area needs moves into `_lk.scss`. A picture is named from there as `../../scene/…`.
+
+### Movement
+
+`window.lk`, there when `signature.js` has run (it is deferred: a script in a page's stack waits for `DOMContentLoaded`).
+
+| | |
+|---|---|
+| `lk.start(part)` | wakes the parts in what arrived later; tells it with the event `lk:start` |
+| `lk.roll(element, text)` | an amount turns into the new one and ends on exactly the text of the server |
+| `lk.count(element)`, `lk.follow(start, draw)` | a whole number runs to its value; a value follows its goal like something with weight |
+| `lk.say(text, { kind, action })`, `lk.tip(element)` | said once, small, at the foot; the note of `data-lk-tip` |
+| `lk.waits(button)`, `lk.done(button)`, `data-lk-waits` on a form | the button says itself that it is at work and that it has finished |
+| `lk.open(id)`, `lk.shut(id)` | a window |
+| `lk.can("reveal")`, `lk.still()` | whether the look allows a movement; ask before anything moves |
+
+"Off" in Theme Studio and `prefers-reduced-motion` end every movement at once, also one a page brought itself. Nothing moves for ever.
+
+### Speed
+
+- An area sheet stays under 40 KB; a test holds it. Live glass is for the header, the bar at the foot and an open menu.
+- What only some pages need is not sent to all: `lkNeeds("swiper")` (`on-demand.js`, its files in `<x-lk.on-demand>`) fetches it once and answers a promise. `owlCarousel` and `easyZoom` fetch themselves when they are called on something. An icon sheet comes only for an icon the look has not drawn, so draw it (`_icons.scss`, `$shell` in `_base.scss`) or use `<x-lk.icon>`.
+- `width` and `height` on every picture, one early picture on the first screen, everything below it lazy.
+- What a guest's browser fetches, sheets and scripts together (gzip): home 542 KB before the frame was drawn anew, 291 KB after; list 541 and 291; product 541 and 357, of which the gallery is 60. Measure before adding to it.

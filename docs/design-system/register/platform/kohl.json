@@ -15,5 +15,14 @@
         "uploads": 3,
         "old look": 13,
         "state": "waits"
+    },
+    "resources/views/admin-views/kohl/shop.blade.php": {
+        "name": "Shop",
+        "kind": "page",
+        "fields": 9,
+        "old look": 4,
+        "state": "composed",
+        "composed": "Every part the website is built from, in the published look, by day and by night, with the names a developer writes",
+        "keeps": "three sizes of the examples themselves"
     }
 }

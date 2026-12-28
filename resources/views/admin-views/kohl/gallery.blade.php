@@ -7,6 +7,7 @@
         <x-k.page-header :title="translate('Kohl_Design_System')"
                          :subtitle="translate('every_primitive_screens_are_built_from_verified_in_light_dark_ltr_and_rtl')">
             <x-slot:actions>
+                <x-k.button variant="secondary" icon="external" :href="route('admin.design-system.shop')">{{ translate('the_shop') }}</x-k.button>
                 <x-k.button variant="secondary" icon="refresh" onclick="Kohl.setTheme('light')">{{ translate('light') }}</x-k.button>
                 <x-k.button variant="secondary" icon="refresh" onclick="Kohl.setTheme('dark')">{{ translate('dark') }}</x-k.button>
                 <x-k.button variant="ghost" onclick="Kohl.setTheme('system')">{{ translate('system') }}</x-k.button>

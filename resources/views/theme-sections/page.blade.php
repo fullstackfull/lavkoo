@@ -21,11 +21,12 @@
     @if ($__composed !== '')
         {!! $__composed !!}
     @else
-        {{-- The page exists and has nothing on it yet. Saying so beats a blank screen that reads
-             as a broken shop. --}}
-        <div class="container py-5 text-center">
-            <h1 class="h4">{{ $pageTitle }}</h1>
-            <p class="text-muted mb-0">{{ translate('this_page_has_no_content_yet') }}</p>
+        {{-- The page exists and has nothing on it yet. Saying so beats a blank screen that reads as a broken shop. --}}
+        <div class="container">
+            <x-lk.page-head :title="$pageTitle" />
+            <x-lk.empty scene="shelf" :title="translate('this_page_has_no_content_yet')">
+                <x-lk.button :href="route('products')">{{ translate('continue_shopping') }}</x-lk.button>
+            </x-lk.empty>
         </div>
     @endif
 @endsection

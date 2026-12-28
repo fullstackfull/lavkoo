@@ -913,7 +913,10 @@ function addWishlist(product_id, modalId) {
                 $(".tooltip").html("");
                 $(`.wishlist_icon_${product_id}`)
                     .removeClass("fa fa-heart-o")
-                    .addClass("fa fa-heart");
+                    .addClass("fa fa-heart")
+                    .closest(".product-action-add-wishlist")
+                    .toggleClass("is-on", true)
+                    .attr("aria-pressed", "true");
                 $(".wishlist-tooltip").find(".remove").hide();
                 $(".wishlist-tooltip").find(".add").show();
                 $(".wishlist-tooltip").show();
@@ -933,7 +936,10 @@ function addWishlist(product_id, modalId) {
                 $(".countWishlist-" + product_id).text(data.product_count);
                 $(`.wishlist_icon_${product_id}`)
                     .removeClass("fa fa-heart")
-                    .addClass("fa fa-heart-o");
+                    .addClass("fa fa-heart-o")
+                    .closest(".product-action-add-wishlist")
+                    .toggleClass("is-on", false)
+                    .attr("aria-pressed", "false");
                 return () => clearTimeout(timer);
             } else {
                 $("#login-alert-modal").modal("show");
@@ -1225,7 +1231,7 @@ function addToCart(
     } else {
         Swal.fire({
             type: "info",
-            title: "Cart",
+            title: $("#message-cart").data("text"),
             text: $("#message-please-choose-all-options").data("text"),
         });
     }
@@ -1859,11 +1865,7 @@ function updateCartQuantity(cart_id, product_id, action, event) {
                         $(".amount-fill-up").addClass("d-none");
                         $(".amount-need-to-fill-up").removeClass("d-none");
                     }
-                    const progressBar = document.querySelector(".progress-bar");
-                    if (progressBar) {
-                        progressBar.style.width =
-                            response.free_delivery_status.percentage + "%";
-                    }
+                    $("#cart_items .progress-bar").css("width", response.free_delivery_status.percentage + "%");
                     if (response["qty"] == cart_quantity_of.data("min")) {
                         cart_quantity_of
                             .parent()

@@ -63,6 +63,26 @@ class TheShopWearsItsOwnSourcesTest extends TestCase
         }
     }
 
+    /** A family stands one folder deeper than the look, so a picture named as the look names it is not found. */
+    public function test_every_picture_a_sheet_names_is_there(): void
+    {
+        foreach (glob(public_path('assets/lavkoo/css/{,areas/}*.css'), GLOB_BRACE) as $sheet) {
+            preg_match_all('~url\(["\']?(?!data:|https?:|#|%23)([^"\')?#]+)~', (string) file_get_contents($sheet), $named);
+            foreach (array_unique($named[1]) as $picture) {
+                $this->assertFileExists(dirname($sheet) . '/' . $picture, basename($sheet));
+            }
+        }
+    }
+
+    /** `&__part` behind another word of a rule writes `body.lk` a second time, and such a rule meets nothing: the mark of a choice stayed empty that way. */
+    public function test_no_rule_looks_for_a_page_inside_a_page(): void
+    {
+        foreach (glob(public_path('assets/lavkoo/css/{,areas/}*.css'), GLOB_BRACE) as $sheet) {
+            preg_match_all('~(?:body\.lk[^{},]*[\s>+\~]|[>+\~]\s*)body\.lk[^{},]*~', (string) file_get_contents($sheet), $lost);
+            $this->assertSame([], $lost[0], basename($sheet));
+        }
+    }
+
     /** The families are written after the look, or a page would draw itself with the look alone. */
     public function test_the_frame_writes_the_sheet_of_the_page_last(): void
     {

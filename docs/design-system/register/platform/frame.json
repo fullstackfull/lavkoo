@@ -117,7 +117,8 @@
     "resources/views/layouts/blank.blade.php": {
         "name": "Blank",
         "kind": "frame",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The installer and the updater stand in the garden at night, one pane of light with the step on it; seen with stand-in routes, because an installed shop does not open them"
     }
 }

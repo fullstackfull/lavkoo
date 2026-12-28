@@ -313,6 +313,8 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
     // system is reviewable in the real admin shell — in light/dark and LTR/RTL —
     // rather than discovered later on a production screen.
     Route::view('design-system', 'admin-views.kohl.gallery')->name('design-system');
+    // The same for the website: its parts inside the shop's own frame, in the look that is published.
+    Route::view('design-system/shop', 'admin-views.kohl.shop')->name('design-system.shop');
 
     /*
     | Developer portal: the live API surface for the app teams, the vendor app and any outside

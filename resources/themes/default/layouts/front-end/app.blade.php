@@ -54,16 +54,6 @@
             --text-align-direction: {{ Session::get('direction') === "rtl" ? 'right' : 'left' }};
             --text-align-direction-alt: {{ Session::get('direction') === "rtl" ? 'left' : 'right'}};
         }
-
-        .dropdown-menu:not(.m-0) {
-            margin-{{ Session::get('direction') === "rtl" ? 'right' : 'left' }}: -8px !important;
-        }
-
-        @media (max-width: 767px) {
-            .navbar-expand-md .dropdown-menu > .dropdown > .dropdown-toggle {
-                padding-{{ Session::get('direction') === "rtl" ? 'left' : 'right'}}: 1.95rem;
-            }
-        }
     </style>
 
     {{-- Active published theme's design tokens override the legacy colours above (emitted only when a
@@ -116,18 +106,18 @@
         <button type="button" class="lk-app-banner__shut app-banner-close" aria-label="{{ translate('close') }}"><x-lk.icon name="close" size="18" /></button>
         <img width="48" height="48" src="{{ getStorageImages(path: $web_config['mob_logo'], type: 'logo') }}" alt="">
         <span class="lk-app-banner__said"><b>{{ getWebConfig(name: 'company_name') }} {{ translate('Mobile_App') }}</b><small>{{ translate('For_better_experience_download') }}</small></span>
-        <x-lk.button id="install-btn" kind="main" size="small">{{ translate('Download') }}</x-lk.button>
+        <x-lk.button id="install-btn" kind="main" small>{{ translate('Download') }}</x-lk.button>
     </div>
 @endif
 
 <span id="authentication-status" data-auth="{{ auth('customer')->check() ? 'true' : 'false' }}"></span>
 
 <div class="loading-parent d--none" id="loading" role="status" aria-label="{{ translate('Loader') }}">
-    <div class="loading-parent-first-div"><div class="lk-waits"><span></span></div></div>
+    <div class="loading-parent-first-div"><div class="lk-rings"><span></span></div></div>
 </div>
 
 <div id="global-loader" class="global-loader d-none">
-    <span class="loader"></span>
+    <div class="lk-rings"><span></span></div>
 </div>
 
 {!! $__screen['above'] !!}
@@ -317,7 +307,7 @@
 
     @if ($errors->any())
     @foreach($errors->all() as $error)
-    toastr.error('{{$error}}', Error, {
+    toastr.error(@js(e($error)), null, {
         CloseButton: true,
         ProgressBar: true
     });
