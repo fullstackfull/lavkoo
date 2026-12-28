@@ -5,15 +5,18 @@
         "address": "/admin/design-system",
         "seen by": "the head office",
         "windows": [
+            "k-demo-dialog",
             "k-demo-drawer"
         ],
         "forms": [
+            "#k-demo-form",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 13,
-        "uploads": 3,
-        "old look": 13,
-        "state": "waits"
+        "tables": 2,
+        "fields": 22,
+        "uploads": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The playground: a vitrine of six moving scenes turned by one hand, seven chapters with every part live and its one line to copy, and switches for the light, the side and less motion."
     }
 }
