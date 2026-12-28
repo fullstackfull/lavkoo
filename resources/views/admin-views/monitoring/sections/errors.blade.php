@@ -54,9 +54,9 @@
             <h2 id="k-fault-title">{{ FaultInWords::of(exception: $group['exception_class']) }}</h2>
             <p class="k-fault__message" dir="ltr" lang="en">{{ $group['message'] }}</p>
             <x-k.story>
-                <x-k.moment icon="flag" :name="translate('seen_for_the_first_time')" :when="$clock($group['first_seen'])">{{ $moment($group['first_seen']) }}@if ($group['release'])<span>{{ translate('release') }} <bdi>{{ $group['release'] }}</bdi></span>@endif</x-k.moment>
+                <x-k.moment icon="flag" :name="translate('seen_for_the_first_time')" :when="$clock($group['first_seen'])"><span>{{ $moment($group['first_seen']) }}</span>@if ($group['release'])<span>{{ translate('release') }} <bdi>{{ $group['release'] }}</bdi></span>@endif</x-k.moment>
                 <x-k.moment icon="repeat" :name="strtr(translate('since_then_:times'), [':times' => countOf(of: 'time', count: (int) $group['occurrences_all_time'])])">@if ($group['occurrences_in_window'] !== null)<span>{{ strtr(translate('in_this_time_:count'), [':count' => InWords::figure(value: $group['occurrences_in_window'])]) }}</span>@endif<span>{{ strtr(translate('signed_in_people_who_met_it_:count'), [':count' => InWords::figure(value: $group['affected_users_all_time'])]) }}</span></x-k.moment>
-                <x-k.moment icon="clock" :state="$group['status'] === 'open' ? 'bad' : null" :name="translate('seen_for_the_last_time')" :when="$clock($group['last_seen'])">{{ $moment($group['last_seen']) }}@if ($group['last_release'] && $group['last_release'] !== $group['release'])<span>{{ translate('release') }} <bdi>{{ $group['last_release'] }}</bdi></span>@endif</x-k.moment>
+                <x-k.moment icon="clock" :state="$group['status'] === 'open' ? 'bad' : null" :name="translate('seen_for_the_last_time')" :when="$clock($group['last_seen'])"><span>{{ $moment($group['last_seen']) }}</span>@if ($group['last_release'] && $group['last_release'] !== $group['release'])<span>{{ translate('release') }} <bdi>{{ $group['last_release'] }}</bdi></span>@endif</x-k.moment>
             </x-k.story>
             <dl class="k-fault__where">
                 <div><dt>{{ translate('state') }}</dt><dd>{{ $statuses[$group['status']] ?? $group['status'] }}</dd></div>
@@ -135,7 +135,7 @@
             </li>
         @endforeach
     </ol>
-    <p class="k-broken__scale" aria-hidden="true"><span>{{ InWords::ago(seconds: $whole) }}</span><span>{{ translate('right_now') }}</span></p>
+    <div class="k-broken__scale" aria-hidden="true"><span>{{ InWords::ago(seconds: $whole) }}</span><span>{{ translate('right_now') }}</span></div>
     @if ($pagination && $pagination['pages'] > 1)
         <nav class="k-pager" aria-label="{{ translate('pages') }}">
             <span class="k-pager__info">{{ strtr(translate(':from_to_:to_of_:all'), [':from' => InWords::figure(value: $pagination['from']), ':to' => InWords::figure(value: $pagination['to']), ':all' => InWords::figure(value: $pagination['total'])]) }}</span>

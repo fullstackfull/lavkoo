@@ -60,6 +60,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_KEY_IS_SHOWN_ONLY_WHERE_IT_IS_A_HEADER = 'the condition still stands, narrower: what is copied is a line of a request, so a session or a secret that is agreed on elsewhere is told in words and not in a box of code';
 
+    private const THE_FILTERS_OF_THE_ERRORS_ARE_WRITTEN_BY_A_LINE_FOR_EACH = 'the lists of severity, part and release and the hidden fields that carry the rest are written by one line for each of them, and the states stand over the list as links with ?status=; every field of the address is still kept from one choice to the next';
+
+    private const A_VERSION_IS_CHOSEN_ON_ITS_OWN_LAMPS = 'the field of lamps of a version is the link that narrows the page to it, with the same ?version= and ?range= a list was sent with before';
+
+    private const THE_ROOM_ASKS_IT_IN_OTHER_WORDS = 'the same state is still told apart and said; the condition is written once at the head of the page, as a match, or in the part that draws what is missing';
+
+    private const THE_PULSE_IS_DRAWN_BY_THE_PAGE = 'the minutes of the window are drawn by the page itself as a line, where a script drew a chart into an empty box';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -337,6 +345,29 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_REASONS_ARE_READ_TOGETHER = 'the reasons of a list are read together by WhyItCameBack, which asks for the table itself';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/monitoring/sections/live.blade.php :: data-mon-chart' => self::THE_PULSE_IS_DRAWN_BY_THE_PAGE,
+        'resources/views/admin-views/monitoring/sections/apis.blade.php :: when $row[\'auth_required\'] === null' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: when !empty($options[\'statuses\'])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: when ($capture[\'collection_enabled\'] ?? true) === false' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: when isset($options[\'statuses\'][$status])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/live.blade.php :: when !empty($statuses[\'remedy\'])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/live.blade.php :: when $measured($statuses)' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/logs.blade.php :: when $channel[\'state\'] === \'not_supported\' || $file[\'state\'] === \'permission_denied\' || $files[\'state\'] === \'permission_denied\'' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/logs.blade.php :: when $entries[\'state\'] === \'permission_denied\'' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/scheduler.blade.php :: when $task[\'last_status\'] && $task[\'last_status\'] !== $task[\'status\']' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/traces.blade.php :: when $trace[\'status\'] === null' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/traces.blade.php :: when ($capture[\'collection_enabled\'] ?? true) === false || ($capture[\'tracing_enabled\'] ?? true) === false' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/webserver.blade.php :: when !empty($statusMix[\'note\'])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/webserver.blade.php :: when !empty($statusMix[\'remedy\'])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
+        'resources/views/admin-views/monitoring/sections/apis.blade.php :: field range' => self::A_VERSION_IS_CHOSEN_ON_ITS_OWN_LAMPS,
+        'resources/views/admin-views/monitoring/sections/apis.blade.php :: field version' => self::A_VERSION_IS_CHOSEN_ON_ITS_OWN_LAMPS,
+        'resources/views/admin-views/monitoring/sections/apis.blade.php :: form GET the page itself' => self::A_VERSION_IS_CHOSEN_ON_ITS_OWN_LAMPS,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: field channel' => self::THE_FILTERS_OF_THE_ERRORS_ARE_WRITTEN_BY_A_LINE_FOR_EACH,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: field range' => self::THE_FILTERS_OF_THE_ERRORS_ARE_WRITTEN_BY_A_LINE_FOR_EACH,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: field release' => self::THE_FILTERS_OF_THE_ERRORS_ARE_WRITTEN_BY_A_LINE_FOR_EACH,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: field route' => self::THE_FILTERS_OF_THE_ERRORS_ARE_WRITTEN_BY_A_LINE_FOR_EACH,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: field severity' => self::THE_FILTERS_OF_THE_ERRORS_ARE_WRITTEN_BY_A_LINE_FOR_EACH,
+        'resources/views/admin-views/monitoring/sections/errors.blade.php :: field status' => self::THE_FILTERS_OF_THE_ERRORS_ARE_WRITTEN_BY_A_LINE_FOR_EACH,
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: data-placement' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when ($product->added_by == \'admin\' && (checkVendorAbility(type: \'inhouse\', status: \'temporary_close\') || checkVendorAbility(type: \'inhouse\', st…' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,

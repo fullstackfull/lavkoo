@@ -12,7 +12,7 @@
         <div class="k-tasks__more">
             @if ($row['last_error'])<q dir="ltr" lang="en">{{ $row['last_error'] }}</q>@endif
             <dl>
-                @if ($row['last_run_at'])<div><dt>{{ translate('last_run') }}</dt><dd>{{ dateForItsReaders(date: $row['last_run_at'], format: 'j M, H:i') }}</dd></div>@endif
+                @if ($row['last_run_at'])<div><dt>{{ translate('last_run') }}</dt><dd>{{ dateForItsReaders(date: $row['last_run_at'], format: 'j M, H:i') }}@if ($row['last_status'] && $row['last_status'] !== $row['status']) <small>{{ match ($row['last_status']) { 'success' => translate('went_well'), 'failed' => translate('failed'), 'running' => translate('running'), 'skipped' => translate('skipped'), default => $row['last_status'] } }}</small>@endif</dd></div>@endif
                 @if ($row['last_duration_ms'] !== null)<div><dt>{{ translate('it_took') }}</dt><dd>{{ InWords::took(milliseconds: $row['last_duration_ms']) }}</dd></div>@endif
                 @if ($row['next_due_at'])<div><dt>{{ translate('next_run') }}</dt><dd>{{ dateForItsReaders(date: $row['next_due_at'], format: 'j M, H:i') }}</dd></div>@endif
                 <div><dt>{{ translate('went_well_in_this_time') }}</dt><dd>@if ($row['success_rate'] !== null){{ InWords::share(percent: $row['success_rate']) }} <small>{{ strtr(translate(':some_of_:all'), [':some' => $row['successes'], ':all' => $row['settled']]) }}</small>@else{{ $ratesUnread ? translate('it_could_not_be_read') : translate('it_did_not_run_in_this_time') }}@endif</dd></div>

@@ -26,7 +26,7 @@
     <a class="k-btn k-btn--ghost k-btn--icon" href="{{ $closeUrl }}" aria-label="{{ translate('close') }}"><x-k.icon name="close" :size="18" /></a>
     <header>
         <h2 id="k-flight-title"><bdi dir="ltr">{{ $trace['method'] }} {{ $trace['route'] ?? '?' }}</bdi></h2>
-        <p>{{ InWords::ago(seconds: (int) ($trace['started_at']['age_seconds'] ?? 0)) }} {{ ReadingNames::sender(name: $trace['user_type']) }} {{ ReadingNames::sender(name: $trace['platform']) }}</p>
+        <p><span>{{ InWords::ago(seconds: (int) ($trace['started_at']['age_seconds'] ?? 0)) }}</span><span>{{ ReadingNames::sender(name: $trace['user_type']) }}</span><span>{{ ReadingNames::sender(name: $trace['platform']) }}</span></p>
     </header>
     <div class="k-flight__sky" dir="ltr" aria-hidden="true">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none">

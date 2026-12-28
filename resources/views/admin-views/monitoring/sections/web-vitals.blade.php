@@ -18,7 +18,7 @@
     $ordered = collect($scenes)->keys()->filter(fn (string $key) => $rows->has($key))->map(fn (string $key) => $rows[$key]);
     $others = $rows->except(array_keys($scenes));
     $nameOf = fn (array $row): string => $scenes[$row['key']][0] ?? $row['key'];
-    $value = fn ($number, array $row): ?string => $number === null ? null : ($row['unit'] === 'score' ? rtrim(rtrim(number_format((float) $number, 3), '0'), '.') : InWords::took(milliseconds: $number));
+    $value = fn ($number, array $row): ?string => $number === null ? null : ($row['unit'] === 'score' ? (string) round((float) $number, 3) : InWords::took(milliseconds: $number));
     $bandOf = fn (string $band): array => match ($band) { 'good' => [translate('good'), 'well'], 'needs_improvement' => [translate('it_will_do'), 'warn'], default => [translate('too_slow_or_restless'), 'bad'] };
     $goodOf = fn (array $row): ?float => collect($row['bands'])->firstWhere('band', 'good')['share_pct'] ?? null;
     $weakest = $ordered->filter(fn (array $row) => $row['state'] === 'ok' && $goodOf($row) !== null)->sortBy($goodOf)->first();

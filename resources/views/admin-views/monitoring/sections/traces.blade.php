@@ -52,7 +52,7 @@
     <form method="get" class="k-diary-ask" role="search">
         <input type="hidden" name="range" value="{{ $range }}">
         @if ($filters['captured'] !== 'all')<input type="hidden" name="captured" value="{{ $filters['captured'] }}">@endif
-        <select name="route" class="k-select" dir="ltr" aria-label="{{ translate('address') }}"><option value="">{{ translate('to_every_address') }}</option>@foreach ($routes as $route)<option value="{{ $route }}" @selected($filters['route'] === $route)>{{ $route }}</option>@endforeach</select>
+        <select name="route" class="k-select" aria-label="{{ translate('address') }}"><option value="">{{ translate('to_every_address') }}</option>@foreach ($routes as $route)<option value="{{ $route }}" dir="ltr" @selected($filters['route'] === $route)>{{ $route }}</option>@endforeach</select>
         <input type="number" name="min_ms" class="k-input" min="0" step="50" value="{{ $filters['min_ms'] > 0 ? $filters['min_ms'] : '' }}" placeholder="{{ translate('longer_than_so_many_milliseconds') }}" aria-label="{{ translate('longer_than_so_many_milliseconds') }}">
         <label class="k-search"><x-k.icon name="search" :size="17" /><input type="search" name="trace" class="k-input" dir="ltr" value="{{ $filters['trace'] }}" placeholder="{{ translate('the_number_of_a_flight') }}" aria-label="{{ translate('the_number_of_a_flight') }}"></label>
         <button type="submit" class="k-btn k-btn--primary">{{ translate('search') }}</button>
