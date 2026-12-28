@@ -34,9 +34,6 @@ return [
             'resources/views/admin-views/sales-channels/order.blade.php' => [
                 '$mapping->prices_include_tax ? translate(\'yes\') : translate(\'no\')',
             ],
-            'resources/views/admin-views/sales-channels/partials/_account-operations.blade.php' => [
-                '$publishing[\'price\']',
-            ],
             'resources/views/vendor-views/partials/_operational-kpis.blade.php' => [
                 '$revenueCurrency',
             ],

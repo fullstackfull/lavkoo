@@ -483,7 +483,7 @@ class AdminSalesChannelsHygieneTest extends AdminSalesChannelsTestCase
     {
         $labels = app(ChannelLabels::class);
 
-        $this->assertSame(translate('run_stat_created') . ': 2 · ' . translate('run_stat_skipped') . ': ' . translate('publish_skip_unchanged') . ' ×3', $labels->statsLine(['pages' => 0, 'created' => 2, 'updated' => 0, 'skipped' => ['unchanged' => 3], 'dry_run' => true]));
+        $this->assertSame(translate('run_stat_created') . ': 2. ' . translate('run_stat_skipped') . ': ' . translate('publish_skip_unchanged') . ' ×3', $labels->statsLine(['pages' => 0, 'created' => 2, 'updated' => 0, 'skipped' => ['unchanged' => 3], 'dry_run' => true]));
         $this->assertSame(translate('run_stats_none'), $labels->statsLine(['pages' => 0, 'created' => 0, 'dry_run' => false]));
     }
 
