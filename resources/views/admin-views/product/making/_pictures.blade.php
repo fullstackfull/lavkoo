@@ -16,7 +16,7 @@
         <x-k.field class="k-contact-sheet__first" :label="translate('the_first_picture')" for="product-thumbnail" :required="!$product">
             <x-k.drop shape="1/1" :src="$first" for="product-thumbnail">
                 <input type="file" data-picture="product" name="image" id="product-thumbnail" class="upload-file__input single_file_input action-upload-color-image"
-                       accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}" data-max-size="{{ getFileUploadMaxSize() }}" data-imgpreview="pre_img_viewer">
+                       accept="{{ getFileUploadFormats(skip: '.svg,.gif') }}" data-max-size="{{ getFileUploadMaxSize() }}" data-imgpreview="pre_img_viewer" data-k-counts>
             </x-k.drop>
         </x-k.field>
         <div class="k-contact-sheet__others" @unless ($product) data-k-needs="{{ translate('Product_Additional_Images') }}" @endunless>

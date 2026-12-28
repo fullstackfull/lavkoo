@@ -54,7 +54,7 @@
                             <x-slot:beside><x-k.writes class="auto_fill_description" id="description-{{ $code }}-action-btn" :asks="route('admin.product.description-auto-fill')" :lang="$code" :item="['description' => $details]" /></x-slot:beside>
                             <div class="outline-wrapper" id="editor-container-{{ $code }}">
                                 <div id="description-{{ $code }}-editor" class="quill-editor editor-min-h-80">{!! $details !!}</div>
-                                <textarea name="description[]" id="description-{{ $code }}" class="{{ $isTheFirst ? 'product-description-default-language' : '' }}" style="display:none;"
+                                <textarea name="description[]" id="description-{{ $code }}" class="{{ $isTheFirst ? 'product-description-default-language' : '' }}"
                                           data-required-msg="{{ translate('Description_field_is_required') }}" {{ $product ? 'required' : '' }}>{!! $details !!}</textarea>
                             </div>
                         </x-k.field>
