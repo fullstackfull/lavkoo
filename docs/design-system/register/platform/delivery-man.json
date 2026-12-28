@@ -131,8 +131,9 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A night road drawn from today's orders: one scooter per rider out with orders, its box as high as what they carry; the four figures over it (on the road, ready, off their shift, stopped) are the filters of the list. Under it the cash the riders have on them, a pouch per money, and rows where each rider's orders lie as parcels by how long they are out."
     },
     "resources/views/admin-views/delivery-man/partials/_update-emergency-contact.blade.php": {
         "name": "Partials: update emergency contact",

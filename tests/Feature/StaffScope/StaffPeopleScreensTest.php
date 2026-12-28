@@ -27,6 +27,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\AssertsNarrowedOrderReads;
 use Tests\Support\BuildsStaffReportWorld;
+use Tests\Support\BuildsTheBooksOfTheRiders;
 use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 use Tests\Support\RendersNoViews;
 use Tests\Support\RestoresLanguageFiles;
@@ -46,6 +47,7 @@ class StaffPeopleScreensTest extends TestCase
 {
     use AssertsNarrowedOrderReads;
     use BuildsStaffReportWorld;
+    use BuildsTheBooksOfTheRiders;
     use BuildsWhatACustomerSaidAndHolds;
     use RestoresLanguageFiles;
     use RendersNoViews;
@@ -73,6 +75,7 @@ class StaffPeopleScreensTest extends TestCase
         ]);
         $this->buildStaffReportTables();
         $this->buildWhatACustomerSaidAndHolds();
+        $this->buildTheBooksOfTheRiders();
         $this->primeTaxSystemCache();
         $this->answerNoCustomers();
 
