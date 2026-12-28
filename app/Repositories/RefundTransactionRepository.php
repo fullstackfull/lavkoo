@@ -4,9 +4,11 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\RefundTransactionRepositoryInterface;
 use App\Models\RefundTransaction;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as SumsByDay;
 
 class RefundTransactionRepository implements RefundTransactionRepositoryInterface
 {
@@ -38,7 +40,25 @@ class RefundTransactionRepository implements RefundTransactionRepositoryInterfac
 
     public function getListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
-        $query =  $this->refundTransaction->with($relations)
+        $query = $this->narrowed(searchValue: $searchValue, filters: $filters)->with($relations)
+            ->when(!empty($orderBy), function ($query) use ($orderBy) {
+                $query->orderBy(key($orderBy),current($orderBy));
+            });
+        $filters += ['searchValue' => $searchValue];
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
+    }
+
+    public function getSumsByDay(?string $searchValue = null, array $filters = []): SumsByDay
+    {
+        return $this->narrowed(searchValue: $searchValue, filters: $filters)
+            ->selectRaw('currency_code, currency_rate, payment_method, DATE(created_at) as day, SUM(amount) as amount, COUNT(*) as refunds')
+            ->groupBy('currency_code', 'currency_rate', 'payment_method', 'day')
+            ->toBase()->get();
+    }
+
+    private function narrowed(?string $searchValue, array $filters): Builder
+    {
+        return $this->refundTransaction->newQuery()
             ->when(isset($filters['payment_method']),function ($query)use($filters){
                 return $query->where('payment_method',$filters['payment_method']);
             })
@@ -55,12 +75,7 @@ class RefundTransactionRepository implements RefundTransactionRepositoryInterfac
                         }
                     });
                 });
-            })
-            ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(key($orderBy),current($orderBy));
             });
-        $filters += ['searchValue' => $searchValue];
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
     }
 
     public function getListWhereHas(array $orderBy = [], ?string $searchValue = null, array $filters = [], ?string $whereHas = null, array $whereHasFilters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
