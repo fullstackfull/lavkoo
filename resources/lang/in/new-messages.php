@@ -12741,4 +12741,12 @@ return [
 	'after_:time_or_a_second_page' => ':time या दूसरा पृष्ठ',
 	'and_:values_more' => 'और :values',
 	'the_pixel_of_x' => 'X (Twitter) पिक्सेल',
+	'write_this_first' => 'पहले यह लिखें',
+	'choose_this_first' => 'पहले यह चुनें',
+	'write_an_email_like' => 'name@example.com जैसा ईमेल लिखें',
+	'write_the_whole_link' => 'https से शुरू करके पूरा लिंक लिखें',
+	'the_least_here_is' => 'यहाँ न्यूनतम है',
+	'the_most_here_is' => 'यहाँ अधिकतम है',
+	'the_fewest_letters_here' => 'यहाँ न्यूनतम अक्षर',
+	'this_does_not_fit_here' => 'यह यहाँ ठीक नहीं बैठता',
 ];

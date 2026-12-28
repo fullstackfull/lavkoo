@@ -23621,4 +23621,12 @@ return [
 	'after_:time_or_a_second_page' => ':time or a second page',
 	'and_:values_more' => 'and :values more',
 	'the_pixel_of_x' => 'X (Twitter) pixel',
+	'write_this_first' => 'Write this first',
+	'choose_this_first' => 'Choose this first',
+	'write_an_email_like' => 'Write an email like name@example.com',
+	'write_the_whole_link' => 'Write the whole link, beginning with https',
+	'the_least_here_is' => 'The least here is',
+	'the_most_here_is' => 'The most here is',
+	'the_fewest_letters_here' => 'The fewest letters here',
+	'this_does_not_fit_here' => 'This does not fit here',
 ];

@@ -30502,4 +30502,12 @@ return [
 	'after_:time_or_a_second_page' => ':time أو صفحة ثانية',
 	'and_:values_more' => 'و:values أخرى',
 	'the_pixel_of_x' => 'بكسل إكس (تويتر)',
+	'write_this_first' => 'اكتب هذا أولًا',
+	'choose_this_first' => 'اختر هذا أولًا',
+	'write_an_email_like' => 'اكتب بريدًا صحيحًا مثل name@example.com',
+	'write_the_whole_link' => 'اكتب الرابط كاملًا، ويبدأ بـ https',
+	'the_least_here_is' => 'أقل ما يُقبل هنا',
+	'the_most_here_is' => 'أكثر ما يُقبل هنا',
+	'the_fewest_letters_here' => 'أقل عدد من الأحرف هنا',
+	'this_does_not_fit_here' => 'هذه القيمة لا تصلح هنا',
 ];

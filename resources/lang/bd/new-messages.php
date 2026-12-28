@@ -12890,4 +12890,12 @@ return [
 	'after_:time_or_a_second_page' => ':time বা দ্বিতীয় পৃষ্ঠা',
 	'and_:values_more' => 'আরও :values',
 	'the_pixel_of_x' => 'X (Twitter) পিক্সেল',
+	'write_this_first' => 'আগে এটি লিখুন',
+	'choose_this_first' => 'আগে এটি বেছে নিন',
+	'write_an_email_like' => 'name@example.com-এর মতো একটি ইমেল লিখুন',
+	'write_the_whole_link' => 'https দিয়ে শুরু করে পুরো লিংকটি লিখুন',
+	'the_least_here_is' => 'এখানে সর্বনিম্ন',
+	'the_most_here_is' => 'এখানে সর্বোচ্চ',
+	'the_fewest_letters_here' => 'এখানে সর্বনিম্ন অক্ষর',
+	'this_does_not_fit_here' => 'এটি এখানে খাপ খায় না',
 ];

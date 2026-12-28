@@ -20059,4 +20059,12 @@ return [
 	'after_:time_or_a_second_page' => ':time o una segunda página',
 	'and_:values_more' => 'y :values más',
 	'the_pixel_of_x' => 'Píxel de X (Twitter)',
+	'write_this_first' => 'Escribe esto primero',
+	'choose_this_first' => 'Elige esto primero',
+	'write_an_email_like' => 'Escribe un correo como name@example.com',
+	'write_the_whole_link' => 'Escribe el enlace completo, empezando por https',
+	'the_least_here_is' => 'Lo mínimo aquí es',
+	'the_most_here_is' => 'Lo máximo aquí es',
+	'the_fewest_letters_here' => 'El mínimo de letras aquí',
+	'this_does_not_fit_here' => 'Esto no encaja aquí',
 ];
