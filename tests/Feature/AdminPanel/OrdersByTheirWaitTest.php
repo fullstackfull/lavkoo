@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Orders;
+namespace Tests\Feature\AdminPanel;
 
 use App\Services\Orders\OrdersByTheirWait;
 use Illuminate\Support\Carbon;
