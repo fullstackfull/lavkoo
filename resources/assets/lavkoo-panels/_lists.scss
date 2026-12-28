@@ -122,7 +122,7 @@
     tbody td { grid-column: 2 / -1; display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; text-align: end; white-space: normal; }
     tbody td[data-k-name]::before { content: attr(data-k-name); flex: none; max-width: 46%; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--p-muted); text-align: start; }
     tbody td:not([data-k-name]):empty { display: none; }
-    tbody .k-cell--pick { grid-row: 1 / span 20; grid-column: 1; align-self: start; padding-block-start: 4px !important; }
+    tbody .k-cell--pick { grid-row: 1; grid-column: 1; align-self: start; padding-block-start: 4px !important; }
     tbody :is(.k-cell--key, .k-cell--grows) { grid-column: 2; display: block; text-align: start; &::before { display: none; } }
     tbody .k-cell--grows:where(:not(.k-cell--key ~ .k-cell--grows)) { grid-row: 1; }
     tbody :is(.k-cell--switch, .k-cell--state) { grid-row: 1; grid-column: 3; justify-self: end; &::before { display: none; } }
