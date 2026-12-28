@@ -40,8 +40,7 @@
     "resources/views/admin-views/monitoring/sections/application.blade.php": {
         "name": "Application",
         "kind": "answer",
-        "tables": 2,
-        "old look": 8,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/backups.blade.php": {
@@ -59,8 +58,7 @@
     "resources/views/admin-views/monitoring/sections/database.blade.php": {
         "name": "Database",
         "kind": "answer",
-        "tables": 4,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/deployments.blade.php": {
@@ -196,15 +194,13 @@
     "resources/views/admin-views/monitoring/sections/redis.blade.php": {
         "name": "Redis",
         "kind": "answer",
-        "tables": 6,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/requests.blade.php": {
         "name": "Requests",
         "kind": "answer",
-        "tables": 2,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/monitoring/sections/scheduler.blade.php": {
@@ -308,8 +304,7 @@
     "resources/views/admin-views/monitoring/sections/webserver.blade.php": {
         "name": "Webserver",
         "kind": "answer",
-        "tables": 1,
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     }
 }
