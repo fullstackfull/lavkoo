@@ -375,6 +375,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/pages/business_page.blade.php :: data-bg-img' => 'the picture of the page is a picture now, not the ground a script lays under its title',
         'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: form POST {{ route(\'customer.auth.login.verify-account.submit\') }}' => 'the addresses are chosen once above the page, by the same three cases',
         'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: when isset($otpFromType) && base64_decode($otpFromType) == \'password-reset\'' => 'the addresses are chosen once above the page, by the same three cases',
         'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: when isset($otpFromType) && base64_decode($otpFromType) == \'social-login-verify\'' => 'the addresses are chosen once above the page, by the same three cases',
