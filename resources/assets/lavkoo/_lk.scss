@@ -63,6 +63,7 @@ body.lk .lk-field :is(input:not([type="checkbox"], [type="radio"], [type="file"]
   &:disabled, &[readonly] { background: var(--lk-fill); color: var(--lk-muted-text); }
   &:is([aria-invalid="true"], .is-invalid, .error) { border-color: var(--lk-back); }
 }
+body.lk .lk-field [dir="auto"]:placeholder-shown { direction: inherit; }
 body.lk .lk-field textarea { min-height: 116px; resize: vertical; }
 body.lk .lk-field select { padding-inline-end: 44px; }
 body.lk .lk-select { position: relative; display: block; width: 100%; &::after { content: ""; position: absolute; top: 50%; inset-inline-end: 18px; width: 9px; height: 9px; margin-top: -7px; border: solid var(--lk-muted-text); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); pointer-events: none; }

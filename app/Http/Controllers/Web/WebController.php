@@ -269,7 +269,7 @@ class WebController extends Controller
                     $query->namedLike((string) $request['search']);
                 });
             $letters = app(BrandLetters::class)->all();
-            $letter = is_string($request['letter']) && $letters->has($request['letter']) ? $request['letter'] : null;
+            $letter = blank($request['search']) && is_string($request['letter']) && $letters->has($request['letter']) ? $request['letter'] : null;
             $brandList->when($letter !== null, static fn ($query) => $query->whereIn('id', $letters[$letter]));
 
             return view(VIEW_FILE_NAMES['all_brands'], [
