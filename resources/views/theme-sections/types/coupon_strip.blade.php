@@ -1,39 +1,33 @@
-{{-- Live coupons as cards the customer copies with one tap. Only codes anyone
-     can actually redeem are listed (see SectionDataResolver::coupons). --}}
-
-    @if (!empty($s['title']) || !empty($s['eyebrow']))
-        <div class="ml-sec-head ml-reveal">
-            <div>
-                @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
-                @if (!empty($s['title']))<h2>{{ $s['title'] }}</h2>@endif
-            </div>
-        </div>
-    @endif
-    @php $couponStyle = $s['style'] ?? 'tickets'; @endphp
-    <div class="{{ $couponStyle === 'strip' ? 'ml-coupon-strip' : 'ml-grid' }} ml-coupons--{{ $couponStyle }}">
-        @foreach ($coupons as $coupon)
-            <div class="ml-coupon ml-reveal" data-delay="{{ $loop->index % 6 }}">
-                <div class="ml-coupon__value">
+{{-- Live coupons as tickets whose stub is the code, copied with one tap. Only codes anyone can redeem are listed (see SectionDataResolver::coupons).
+     tickets: papers one tears. cards: a counter card with the figure large. strip: small tickets in a row one pushes on. --}}
+@php($couponStyle = $s['style'] ?? 'tickets')
+@include('theme-sections.partials.heading')
+<div class="{{ $couponStyle === 'strip' ? 'ml-rail ml-coupon-strip' : 'ml-grid' }} ml-coupons--{{ $couponStyle }}">
+    @foreach ($coupons as $coupon)
+        <div class="ml-coupon-place ml-reveal"><div class="ml-coupon lk-ticket {{ $couponStyle === 'tickets' && $loop->index % 2 === 1 ? 'is-quiet' : '' }}">
+            <div class="lk-ticket__said">
+                <b class="ml-coupon__value">
                     @if ($coupon->coupon_type === 'free_delivery')
                         {{ translate('free_delivery') }}
                     @elseif (in_array($coupon->discount_type, ['percent', 'percentage'], true))
-                        {{ (int) $coupon->discount }}%
+                        <bdi dir="ltr">{{ (int) $coupon->discount }}%</bdi>
                     @else
-                        {{ webCurrencyConverter(amount: $coupon->discount) }}
+                        <bdi>{{ webCurrencyConverter(amount: $coupon->discount) }}</bdi>
                     @endif
-                </div>
-                <div class="ml-coupon__body">
-                    <b>{{ $coupon->title }}</b>
-                    @if ($coupon->min_purchase > 0)
-                        <small>{{ translate('minimum_purchase') }}: {{ webCurrencyConverter(amount: $coupon->min_purchase) }}</small>
-                    @endif
-                    <small>{{ translate('valid_until') }} {{ \Carbon\Carbon::parse($coupon->expire_date)->translatedFormat('d M Y') }}</small>
-                </div>
-                <button type="button" class="ml-coupon__code" data-ml-copy="{{ $coupon->code }}"
-                        title="{{ translate('copy_code') }}">
-                    <span>{{ $coupon->code }}</span>
-                    <i class="fi fi-rr-copy"></i>
+                </b>
+                <span class="ml-coupon__title">{{ $coupon->title }}</span>
+                @if ($coupon->min_purchase > 0)
+                    <small>{{ translate('minimum_purchase') }}: {{ webCurrencyConverter(amount: $coupon->min_purchase) }}</small>
+                @endif
+                <small>{{ translate('valid_until') }} {{ dateForItsReaders(date: $coupon->expire_date, format: 'd M Y') }}</small>
+            </div>
+            <div class="lk-ticket__stub">
+                <button type="button" class="ml-coupon__code" data-ml-copy="{{ $coupon->code }}" data-lk-tip="{{ translate('copy_code') }}">
+                    <bdi>{{ $coupon->code }}</bdi>
+                    <span class="ml-coupon__copy"><x-lk.icon name="copy" /> {{ translate('copy_code') }}</span>
+                    <span class="ml-coupon__copied" role="status"><x-lk.icon name="check" /> <span data-said="{{ translate('copied') }}"></span></span>
                 </button>
             </div>
-        @endforeach
-    </div>
+        </div></div>
+    @endforeach
+</div>

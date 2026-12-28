@@ -1,0 +1,108 @@
+// The page a merchant composed: the band every section stands in, its heading, its row and its columns. What only sections that sell wear stands in
+// areas/home.scss, what only those that tell wear in areas/story.scss; the page asks for each where a section of the kind stands on it.
+@mixin section-colours {
+  --ml-primary: var(--lk-primary); --ml-secondary: var(--lk-accent); --ml-on-grad: var(--lk-on-primary); --ml-grad: linear-gradient(120deg, var(--lk-primary), color-mix(in srgb, var(--lk-primary) 72%, #1E5B4C)); --ml-dark: linear-gradient(140deg, #053522, #0B2E22);
+  --ml-ink: var(--lk-text); --ml-ink2: var(--lk-text); --ml-muted: var(--lk-muted-text); --ml-line: var(--lk-border); --ml-sand: var(--lk-surface-alt); --ml-paper: var(--lk-surface); --ml-gold: var(--lk-primary); --ml-gold-soft: var(--lk-accent); --ml-gold-dark: var(--lk-primary);
+  --ml-serif: var(--lk-font); --ml-shadow: var(--lk-shadow-1); --ml-shadow-lg: var(--lk-shadow-2); --ml-glow: var(--lk-shadow-1); --ml-ease: var(--lk-ease); --ml-spring: var(--lk-ease);
+}
+
+body.lk .ml-sections {
+  @include section-colours;
+  position: relative; color: var(--lk-text); font-family: var(--lk-font);
+  *, *::before, *::after { box-sizing: border-box; }
+  :is(h1, h2, h3, h4, h5, h6) { color: inherit; }
+  .tbs { position: relative; }
+  .tbs > :is(.container, .container-fluid) { position: relative; z-index: 1; }
+  .tbs > .container:not(.is-narrow) { max-width: calc(var(--lk-container) + 30px); }
+  .tbs > .is-narrow { max-width: 820px; }
+  .ml-grid { display: grid; gap: var(--tb-gap, var(--lk-gap)); grid-template-columns: repeat(var(--tb-cols, 4), minmax(0, 1fr)); }
+  @media (min-width: 768px) and (max-width: 991.98px) { .ml-grid:has(.ml-card) { --lk-one: calc((100% - (var(--tb-cols, 4) - 1) * var(--tb-gap, var(--lk-gap))) / var(--tb-cols, 4) - .1px); grid-template-columns: repeat(auto-fill, minmax(max(170px, var(--lk-one)), 1fr)); } }
+  @media (max-width: 767.98px) { .ml-grid { grid-template-columns: repeat(var(--tb-cols-sm, 2), minmax(0, 1fr)); } }
+  .tbs-align-center, .tbs-align-center .ml-sec-head { text-align: center; }
+  .tbs-align-end, .tbs-align-end .ml-sec-head { text-align: end; }
+
+  /* ---- the heading of a section: large words on the ground, and the way on across from them ---- */
+  .ml-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; margin-bottom: clamp(18px, 2.2vw, 30px); text-align: start;
+    > div:first-child, > .ml-brand-mark + div { min-width: min(100%, 180px); flex: 1; }
+    h2 { margin: 0; color: var(--lk-text); font-size: clamp(1.55rem, 1.1rem + 1.7vw, 2.5rem); font-weight: var(--lk-heading-weight); line-height: 1.22; text-wrap: balance; }
+    p { max-width: 58ch; margin: 8px 0 0; color: var(--lk-muted-text); font-size: calc(16px * var(--lk-scale, 1)); line-height: 1.75; } }
+  .ml-eyebrow { display: block; margin-bottom: 4px; color: var(--lk-second-ink); font-size: calc(14px * var(--lk-scale, 1)); font-weight: 600; line-height: 1.6; }
+  .ml-sec-head > .ml-eyebrow { flex-basis: 100%; margin-bottom: -6px; }
+  .ml-sec-head--center { flex-direction: column; align-items: center; text-align: center; }
+  .ml-rule { display: none; }
+  :is(.tbs-align-center, .tbs-align-end) .ml-sec-head { flex-direction: column; align-items: center; > div:first-child { flex: none; } p { margin-inline: auto; } }
+  .tbs-align-end .ml-sec-head { align-items: flex-end; p { margin-inline: auto 0; } }
+  .tbs-head-editorial .ml-sec-head { flex-direction: column; align-items: center; text-align: center; margin-bottom: clamp(24px, 3vw, 44px); > div:first-child { flex: none; } h2 { font-size: clamp(1.9rem, 1.2rem + 2.8vw, 3.4rem); } p { margin-inline: auto; } .ml-rule { display: block; width: 1px; height: 34px; margin: 0 auto 10px; background: var(--lk-sand); order: -1; } }
+  .tbs-head-compact .ml-sec-head { align-items: center; margin-bottom: 12px; h2 { font-size: calc(18px * var(--lk-scale, 1)); } p { display: none; } }
+  .tbs-head-compact .ml-eyebrow { display: none; }
+  .ml-viewall { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--lk-primary); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 700; text-decoration: none; white-space: nowrap;
+    &::after { content: ""; position: absolute; inset: auto 2px 9px; height: 1.5px; background: currentColor; opacity: .35; transition: opacity var(--lk-swift); } &:hover::after { opacity: 1; } }
+
+  /* ---- the way on, over the picture that is one itself ---- */
+  .ml-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+  .ml-stretch { position: absolute; inset: 0; z-index: 2; &:focus-visible { outline: 3px solid var(--lk-highlight); outline-offset: -5px; } }
+  .lk-picture { display: block; width: 100%; height: 100%; }
+
+  /* ---- a row that goes on beyond its place. On a phone it runs from one edge of the screen to the other ---- */
+  .ml-rail { display: flex; gap: var(--tb-gap, var(--lk-gap)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-behavior: smooth; margin-block: -14px -34px; padding-block: 20px 52px; scrollbar-width: none; &::-webkit-scrollbar { display: none; } > * { flex: 0 0 auto; scroll-snap-align: start; } }
+  .ml-rail .ml-card { width: 262px; min-width: 262px; height: auto; }
+  .ml-rail.is-peek { scroll-snap-type: x mandatory; > * { flex: 0 0 clamp(190px, 42vw, 260px); } }
+  // A finger pushes the row itself.
+  @media (max-width: 767.98px) { .ml-rail-btns { display: none; } .tbs > .container .ml-rail { margin-inline: calc(var(--lk-gutter, 12px) * -1); padding-inline: var(--lk-gutter, 12px); scroll-padding-inline: var(--lk-gutter, 12px); } .ml-rail .ml-card { width: min(212px, 56vw); min-width: min(212px, 56vw); } }
+  .ml-rail-btns { display: flex; gap: 8px; &[hidden] { display: none; } @media (hover: none) and (max-width: 767.98px) { display: none; } }
+  .ml-rail-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--lk-glass); color: var(--lk-text); box-shadow: inset 0 0 0 1px var(--lk-hair), inset 0 1px 0 var(--lk-lit-edge), 0 8px 18px -12px var(--lk-shade); cursor: pointer; transition: transform var(--lk-press) var(--lk-ease), background-color var(--lk-press);
+    &:active { transform: scale(.92); } &:hover { background: var(--lk-pane-over); } .lk-icon { font-size: 18px; } }
+  .ml-rail-dots { display: flex; gap: 2px; justify-content: center; button { position: relative; width: 24px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; &::after { content: ""; position: absolute; inset: 12px 5px; border-radius: 4px; background: var(--lk-hair-strong); transition: background-color var(--lk-swift), inset var(--lk-swift) var(--lk-ease); } &.is-active::after { inset-inline: 0; background: var(--lk-primary); } } }
+
+  /* ---- a dark pane other sections stand their points on ---- */
+  .ml-usp-dark { padding: clamp(20px, 3vw, 36px) clamp(18px, 4vw, 56px); border-radius: var(--lk-r-glass); background: radial-gradient(60% 120% at 50% -30%, var(--lk-light-above), transparent 72%), var(--lk-ground); box-shadow: inset 0 0 0 1px var(--lk-hair); color: var(--lk-text); }
+}
+html[data-lk-mode="dark"] body.lk .lk-in-light, html:not([data-lk-mode="dark"]) body.lk .lk-in-dark { display: none; }
+// A section somebody keeps for an empty basket goes as soon as there is something in it.
+body:has(#cart-summary):not(:has(.k-basket-is-empty)) .tbs[data-only-in-an-empty-basket] { display: none; }
+
+// Stops what goes on by itself, where the look asks for a way to.
+body.lk .lk-pause { display: none; }
+body.lk[data-lk-moves~="pause_button"] .lk-pause {
+  position: absolute; z-index: 5; inset-block-start: 14px; inset-inline-end: 14px; display: block; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--lk-glass); color: var(--lk-text); box-shadow: inset 0 0 0 1px var(--lk-hair), 0 8px 18px -12px var(--lk-shade); cursor: pointer;
+  &::before { content: ""; position: absolute; inset: 14px 15px; border-inline: 4px solid currentColor; }
+  &:is(.is-under, .is-beside) { position: relative; inset: auto; flex: none; } &.is-under { margin-block-start: 10px; margin-inline-start: auto; }
+  @media (prefers-reduced-motion: reduce) { display: none; }
+}
+body.lk[data-lk-moves~="pause_button"] .is-held .lk-pause::before { inset: 13px 12px 13px 16px; border: 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+// ---- one section may differ from the look of the shop
+@each $name, $ratio in (square: 1, portrait: "4 / 5", tall: "3 / 4", landscape: "4 / 3") { body.lk [data-lk-ratio="#{$name}"] { --lk-ratio: #{$ratio}; } }
+body.lk [data-lk-scheme] { @include made-colours; @include section-colours; background-color: var(--lk-background); color: var(--lk-text); }
+body.lk [data-lk-frame="box"] { background: none; > .container, > .container-fluid { padding: clamp(18px, 3vw, 44px); border-radius: var(--lk-r-frame, var(--lk-r-glass)); background: var(--tb-bg, var(--lk-surface)); } }
+body.lk [data-lk-border="line"] > div { border: max(1px, var(--lk-line-width)) solid var(--lk-border); }
+body.lk [data-lk-border="accent"] > div { border: 2px solid var(--lk-accent); }
+body.lk [data-lk-shadow="soft"] > div { box-shadow: var(--lk-shadow-1); }
+body.lk [data-lk-shadow="deep"] > div { box-shadow: 0 2px 6px rgb(5 53 34 / .1), 0 34px 60px -30px rgb(5 53 34 / .5); }
+body.lk [data-lk-frame="box"][data-lk-pane="glass"] > div { @include glass(var(--lk-r-frame, var(--lk-r-glass))); }
+body.lk [data-lk-pane="glass"] .ml-split__body { @include glass; }
+body.lk .ml-sections :is(.ml-split__body, .ml-news) :is(h2, h3, p, span) { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
+
+// The clock of whatever ends: each figure stands over the name of its unit, and none of them moves the others.
+body.lk .lk-count__clock { display: inline-flex; gap: 6px;
+  > span { display: grid; justify-items: center; min-width: 58px; padding: 8px 6px 7px; border-radius: 14px; background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
+  b { color: inherit; font-size: clamp(1.35rem, 1.1rem + .9vw, 1.9rem); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; } small { color: inherit; font-size: calc(12.5px * var(--lk-scale, 1)); line-height: 1.5; opacity: .82; } }
+
+/* ---- the ways across from a heading ---- */
+body.lk .ml-sec-head__across { display: flex; align-items: center; gap: 8px 18px; }
+body.lk .ml-brand-mark.ml-brand-mark { flex: none; width: 96px; height: 68px; padding: 8px 12px; border-radius: 16px; img { max-width: 100%; width: 100%; height: 100%; } }
+
+
+/* ---- words one touches: a category, a phrase that is searched for ---- */
+body.lk .ml-cat-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+body.lk .tbs-align-center .ml-cat-chips { justify-content: center; }
+body.lk .ml-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 5px 18px; border: 1px solid var(--lk-hair); border-radius: 999px; background: var(--lk-pane-over); color: var(--lk-text); font-size: calc(15px * var(--lk-scale, 1)); font-weight: 600; text-decoration: none; transition: background-color var(--lk-press), transform var(--lk-press) var(--lk-ease); &:hover { background: var(--lk-fill-strong); color: var(--lk-text); } &:active { transform: scale(.97); } img { width: 36px; height: 36px; margin-inline-start: -11px; border-radius: 50%; object-fit: cover; } }
+body.lk .ml-chips { margin-bottom: 20px; }
+body.lk[data-lk-glass~="chips"] .ml-chip { @include glass(999px); }
+
+/* ---- the mark of a brand: drawn for paper, it stands on ivory by day and by night ---- */
+body.lk .ml-brand { display: grid; place-items: center; flex: none; width: 138px; height: 118px; padding: 10px; border-radius: 24px; background: linear-gradient(180deg, #FFFDF7, #F3EEE2); box-shadow: inset 0 1px 0 #FFF, 0 18px 26px -22px var(--lk-shade); transition: transform var(--lk-swift) var(--lk-ease); img { display: block; width: 100%; height: 98px; border-radius: 15px; object-fit: contain; } }
+body.lk a.ml-brand:hover { transform: translateY(-3px); }
+
+// On a lit card the button is the dark thing, by day and by night.
+body.lk :is(.ml-flash--strip, .ml-dotd:not(.ml-dotd--banner), .ml-bundle__foot, .lk-count.is-strip) .ml-btn { --lk-primary: var(--lk-lamp-card-ink); --lk-on-primary: var(--lk-sand-bright); }

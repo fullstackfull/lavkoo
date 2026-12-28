@@ -131,6 +131,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE = 'Google, Facebook and Apple are drawn by one file, social-login/_house, which posts to the same two addresses and opens the same windows by the name of the house';
 
+    private const THE_CARD_SAYS_IT_ONCE = 'every card is drawn by one file, theme-sections/partials/product-card, which asks isSoldOut() for it and gives its stars a name a reader hears instead of a balloon of the old library';
+
+    private const MOVED_BY_THE_SCRIPT_OF_ITS_AREA = 'the mark stands there still: it is read by resources/assets/lavkoo/areas/home.js and signature.js now, which this list does not look into, and no longer by a script in the page';
+
+    private const THE_LETTERS_COME_WITH_THE_SHOP = 'the letters of the shop lie in public/assets/lavkoo/fonts; asking Google for others told it every visit and drew nothing';
+
+    private const THE_ADDRESS_WAS_A_PICTURE_BEHIND_THE_WORDS = 'the address of a picture that was written into a style stands in an image of its own now, asked for when it is near; the ways to the products are where they were';
+
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -642,6 +650,22 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/third-party/social-login/view.blade.php :: opens #{{ $appleLoginService[\'login_medium\'] }}-modal' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
         'resources/views/admin-views/third-party/social-login/view.blade.php :: opens #{{ $socialLoginService[\'login_medium\'] }}-modal' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
         'resources/views/admin-views/third-party/social-login/view.blade.php :: route home' => self::ONE_DRAWING_FOR_EVERY_SIGN_IN_HOUSE,
+        'resources/themes/default/web-views/products/details.blade.php :: when $product->product_type == \'physical\' && $product->current_stock <= 0' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: when $product->product_type == \'physical\' && $product->current_stock <= 0' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-placement' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/themes/default/web-views/products/flash-deals.blade.php :: data-toggle' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/themes/default/web-views/products/view.blade.php :: when $product->product_type == \'physical\' && $product->current_stock <= 0' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/themes/default/web-views/products/view.blade.php :: data-placement' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/themes/default/web-views/products/view.blade.php :: data-toggle' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: when $product->product_type == \'physical\' && $product->current_stock <= 0' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/themes/default/web-views/seller-view/shopview.blade.php :: data-placement' => self::THE_CARD_SAYS_IT_ONCE,
+        'resources/views/theme-sections/home.blade.php :: address https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@700;800;900&display=swap' => self::THE_LETTERS_COME_WITH_THE_SHOP,
+        'resources/views/theme-sections/types/flash_deal.blade.php :: address {{ $deal[' => self::THE_ADDRESS_WAS_A_PICTURE_BEHIND_THE_WORDS,
+        'resources/views/theme-sections/types/price_tiles.blade.php :: address {{ $band[' => self::THE_ADDRESS_WAS_A_PICTURE_BEHIND_THE_WORDS,
+        'resources/views/theme-sections/types/hero_banner.blade.php :: .ml-reveal' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
+        'resources/views/theme-sections/types/hero_banner.blade.php :: data-interval' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
+        'resources/views/theme-sections/types/store_banner.blade.php :: data-interval' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
+        'resources/views/theme-sections/types/product_tabs.blade.php :: data-ml-tab-panel' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
     ];
 
     /**
