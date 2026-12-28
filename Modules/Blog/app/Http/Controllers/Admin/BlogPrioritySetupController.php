@@ -10,6 +10,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Modules\Blog\app\Services\WhichArticleComesFirst;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class BlogPrioritySetupController extends Controller
@@ -30,7 +31,11 @@ class BlogPrioritySetupController extends Controller
     {
         $blogCategoryPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'blog_category_list_priority'])?->value ?? '', true);
         $blogPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'blog_list_priority'])?->value ?? '', true);
-        return view('blog::admin-views.blog._priority-setup', compact('blogCategoryPriority', 'blogPriority'));
+        return view('blog::admin-views.blog._priority-setup', [
+            ...compact('blogCategoryPriority', 'blogPriority'),
+            'articles' => WhichArticleComesFirst::articles(),
+            'categories' => WhichArticleComesFirst::categories(),
+        ]);
     }
 
     public function update(Request $request): RedirectResponse

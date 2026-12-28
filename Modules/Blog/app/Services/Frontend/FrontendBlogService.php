@@ -95,7 +95,7 @@ class FrontendBlogService
     /** The details page of one post as it is live. The public and the admin preview both render through here. */
     public function detailsView(Blog $blogData): View
     {
-        $popularBlogList = Blog::with(['category' => function ($query) {
+        $popularBlogList = Blog::active()->where('is_published', 1)->with(['category' => function ($query) {
             return $query->active();
         }, 'translations'])->latest()->paginate(3);
         $articleLinks = $this->getModifiedDescriptionLinks(description: $blogData['description']);
