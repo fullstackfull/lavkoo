@@ -55,7 +55,7 @@
         </div>
 
         @if ($addFundsToWalletStatus && count($addFundBonusList) > 0)
-            <section class="lk-offers" aria-label="{{ translate('bonus') }}">
+            <section class="lk-bonuses" aria-label="{{ translate('bonus') }}">
                 @foreach ($addFundBonusList as $bonus)
                     <x-lk.ticket>
                         <strong><bdi>{{ $bonus->title }}</bdi></strong>
