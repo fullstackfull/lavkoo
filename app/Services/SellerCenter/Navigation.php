@@ -138,7 +138,7 @@ class Navigation
                     ['key' => 'automation', 'label' => 'nav_automation_rules', 'route' => 'seller.automation.index', 'permission' => 'products.manage'],
                     ['key' => 'automation.scheduled', 'label' => 'nav_scheduled_ops', 'route' => 'seller.automation.scheduled', 'permission' => 'products.manage'],
                     ['key' => 'automation.history', 'label' => 'nav_automation_history', 'route' => 'seller.automation.history', 'permission' => 'products.manage'],
-                    ['key' => 'opportunities', 'label' => 'nav_opportunities', 'route' => 'seller.opportunities.index', 'badge' => 'opportunities'],
+                    ['key' => 'opportunities', 'label' => 'nav_opportunities', 'route' => 'seller.opportunities.index', 'permission' => 'products.view', 'badge' => 'opportunities'],
                 ],
             ],
             [
@@ -150,7 +150,7 @@ class Navigation
                     ['key' => 'campaigns', 'label' => 'clearance_sale', 'url' => 'vendor/clearance-sale', 'permission' => 'promotions.manage', 'legacy' => true],
                     ['key' => 'coupons', 'label' => 'nav_coupons', 'url' => 'vendor/coupon/index', 'permission' => 'promotions.manage', 'legacy' => true],
                     ['key' => 'advertising', 'label' => 'nav_advertising', 'route' => 'seller.advertising.index'],
-                    ['key' => 'growth.opportunities', 'label' => 'nav_opportunities', 'route' => 'seller.opportunities.index'],
+                    ['key' => 'growth.opportunities', 'label' => 'nav_opportunities', 'route' => 'seller.opportunities.index', 'permission' => 'products.view'],
                 ],
             ],
             [

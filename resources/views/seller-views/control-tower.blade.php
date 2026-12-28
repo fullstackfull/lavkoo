@@ -29,7 +29,7 @@
     $queueRows = $queue === null ? [] : [
         ['label' => translate('wait_to_be_packed_and_sent'), 'value' => $queue['awaiting_shipment'] ?? 0, 'href' => Shell::route('seller.orders.index', ['view' => 'ship_today'])],
         ['label' => translate('close_to_the_promised_hour'), 'value' => $queue['sla_at_risk'] ?? 0, 'href' => Shell::route('seller.orders.index', ['view' => 'sla_risk'])],
-        ['label' => translate('returns_wait_for_your_answer'), 'value' => $queue['returns_to_answer'] ?? 0, 'href' => Shell::route('seller.returns.index') ?? url('vendor/refund/index/pending')],
+        ['label' => translate('returns_wait_for_your_answer'), 'value' => $queue['returns_to_answer'] ?? 0, 'href' => Shell::route('seller.returns.index') ?? Shell::page('vendor/refund/index/pending')],
         ['label' => translate('goods_gone_or_running_out'), 'value' => $queue['low_stock_products'] ?? 0, 'href' => Shell::route('seller.inventory.index', ['view' => 'low_stock'])],
     ];
     $shown = 4;
@@ -64,10 +64,10 @@
                 @endforeach
             </section>
 
-            @if ($queueRows !== [])
+            @if ($queueRows = array_filter($queueRows, static fn (array $row): bool => $row['href'] !== null))
                 <nav class="k-tower__queue" aria-label="{{ translate('todays_queue') }}">
                     @foreach ($queueRows as $row)
-                        <a href="{{ $row['href'] ?? '#' }}" class="{{ $row['value'] > 0 ? '' : 'is-none' }}"><b class="k-num">{{ number_format($row['value']) }}</b><span>{{ $row['label'] }}</span></a>
+                        <a href="{{ $row['href'] }}" class="{{ $row['value'] > 0 ? '' : 'is-none' }}"><b class="k-num">{{ number_format($row['value']) }}</b><span>{{ $row['label'] }}</span></a>
                     @endforeach
                 </nav>
             @endif

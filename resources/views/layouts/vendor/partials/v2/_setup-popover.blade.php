@@ -1,7 +1,7 @@
 @php
     $v2SetupData = function_exists('checkSetupGuideRequirements') ? checkSetupGuideRequirements(panel: 'vendor') : ['steps' => [], 'completePercent' => 100, 'totalSteps' => 0];
     $v2SetupDone = ($v2SetupData['completePercent'] ?? 100) >= 100;
-    $v2SetupShow = !$v2SetupDone;
+    $v2SetupShow = !$v2SetupDone && app(\App\Services\Marketplace\OpenDoors::class)->may('shop_settings.manage');
     $v2FirstIncomplete = null;
     foreach ($v2SetupData['steps'] ?? [] as $_s) {
         if (empty($_s['checked'])) { $v2FirstIncomplete = $_s; break; }

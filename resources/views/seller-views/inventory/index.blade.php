@@ -13,6 +13,7 @@
         ['key' => 'out_of_stock', 'flask' => 0, 'value' => $summary['out_of_stock'], 'name' => translate('out_of_stock'), 'note' => translate('not_sellable_right_now')],
         ['key' => 'reserved', 'flask' => 62, 'value' => $summary['reserved'], 'name' => translate('reserved'), 'note' => translate('held_by_open_orders')],
     ];
+    $mayChange = app(\App\Services\Marketplace\OpenDoors::class)->may('products.manage');
 @endphp
 
 @section('content')
@@ -62,7 +63,7 @@
                             $standing = $list->stateFor($available, $cover, $summary['threshold'])['state'];
                             /* A bottle is full with a month of sales in it; one nobody buys is measured by the shop's own low mark. */
                             $full = $available <= 0 ? 0 : max(6, min(100, (int) round($cover === null ? $available / max(1, $summary['threshold'] * 4) * 100 : $cover / 30 * 100)));
-                            $editUrl = url('vendor/products/update/' . $product->id);
+                            $editUrl = $mayChange ? url('vendor/products/update/' . $product->id) : url('vendor/products/view/' . $product->id);
                         @endphp
                         <tr data-k-goes="{{ $editUrl }}">
                             <td class="k-cell--flask"><span class="k-cellar__face"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy"><i @class(['k-flask', 'is-low' => $standing !== 'healthy']) style="--k-full:{{ $full }}" aria-hidden="true"></i></span></td>
@@ -79,7 +80,7 @@
                                     @else<b>{{ dateForItsReaders(now()->addDays((int) floor($cover)), 'j F') }}</b><small>{{ $cover < 1 ? translate('less_than_a_day') : Copy::duration((int) floor($cover) * 1440) }}</small>@endif
                                 </span>
                             </td>
-                            <td class="k-cell--do"><div class="k-does"><a class="k-btn k-btn--secondary k-btn--sm" href="{{ $editUrl }}">{{ translate($available <= 0 ? 'restock' : 'adjust') }}</a><a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" href="{{ route('seller.inventory.movements', ['product_id' => $product->id]) }}" title="{{ translate('what_moved_it') }}" aria-label="{{ translate('what_moved_it') }}"><x-k.icon name="history" :size="16" /></a></div></td>
+                            <td class="k-cell--do"><div class="k-does">@if ($mayChange)<a class="k-btn k-btn--secondary k-btn--sm" href="{{ $editUrl }}">{{ translate($available <= 0 ? 'restock' : 'adjust') }}</a>@endif<a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" href="{{ route('seller.inventory.movements', ['product_id' => $product->id]) }}" title="{{ translate('what_moved_it') }}" aria-label="{{ translate('what_moved_it') }}"><x-k.icon name="history" :size="16" /></a></div></td>
                         </tr>
                     @endforeach
                     </tbody>
