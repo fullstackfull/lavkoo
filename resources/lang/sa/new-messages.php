@@ -20691,4 +20691,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'open_a_product_and_write_its_delivery_price_there' => 'افتح المنتج واكتب سعر توصيله في صفحته.',
 	'shall_customers_find_this_way_of_sending' => 'هل تعرض طريقة الشحن هذه على العميل؟',
 	'shall_customers_no_longer_find_this_way_of_sending' => 'هل تخفي طريقة الشحن هذه عن العميل؟',
+	'no_sign_in_page_draws_this_check_yet_so_nobody_could_sign_in_while_it_is_on' => 'لا تعرض أي صفحة دخول هذا الفحص بعد. إذا شغّلته فلن يستطيع أحد الدخول، حتى أنت.',
 ];
