@@ -12192,4 +12192,10 @@ return [
 	'the_products_that_were_chosen' => 'Los productos elegidos',
 	'customers_see_it_now' => 'Los clientes lo ven ahora',
 	'choose_a_product' => 'Elegir un producto',
+	'labels' => 'Etiquetas',
+	'how_many_labels' => '¿Cuántas etiquetas?',
+	'what_stands_on_a_label' => 'Lo que figura en cada etiqueta',
+	'full_sheets' => 'Hojas completas',
+	'sheets_of_A4' => 'Hojas A4',
+	'21_labels_fit_on_one_sheet' => 'En una hoja caben 21 etiquetas',
 ];

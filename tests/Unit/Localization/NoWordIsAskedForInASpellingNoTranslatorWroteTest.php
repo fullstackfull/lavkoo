@@ -99,12 +99,6 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     /** @var array<string, list<string>>|null */
     private static ?array $keysOfTheLanguageFiles = null;
 
-    /** @var array{asked: array<string, list<string>>, dynamic: array<string, string>}|null the tree is read once for all the questions of this class */
-    private static ?array $callsOfTheTree = null;
-
-    /** @var array<string, list<string>>|null */
-    private static ?array $keysOfTheLanguageFiles = null;
-
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.
      *

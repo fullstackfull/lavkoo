@@ -4877,4 +4877,10 @@ return [
 	'the_products_that_were_chosen' => 'चुने गए उत्पाद',
 	'customers_see_it_now' => 'ग्राहक इसे अभी देख रहे हैं',
 	'choose_a_product' => 'एक उत्पाद चुनें',
+	'labels' => 'लेबल',
+	'how_many_labels' => 'कितने लेबल?',
+	'what_stands_on_a_label' => 'लेबल पर क्या लिखा है',
+	'full_sheets' => 'पूरी शीट',
+	'sheets_of_A4' => 'A4 शीट',
+	'21_labels_fit_on_one_sheet' => 'एक शीट पर 21 लेबल आते हैं',
 ];

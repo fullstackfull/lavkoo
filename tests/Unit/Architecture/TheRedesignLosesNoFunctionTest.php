@@ -91,6 +91,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS = 'every photograph is there: on the page of a product areas/shelf.js turns them in the niche, in the gallery they lie side by side, and a press opens each large';
 
+    private const A_LINE_IS_A_TEMPLATE = 'the script lays down a line of the page itself, kept in a template beside the form, so it carries no words and no classes of its own; the box "required" bears the place of its line';
+
+    private const THE_HELP_IS_READ_IN_ONE = 'the three slides of the help are four steps under one another in the same window, read without turning a page';
+
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -140,11 +144,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vendor/view/review.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/vendor/view/review.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/vendor/view/review.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
-    private const A_LINE_IS_A_TEMPLATE = 'the script lays down a line of the page itself, kept in a template beside the form, so it carries no words and no classes of its own; the box "required" bears the place of its line';
-
-    private const THE_HELP_IS_READ_IN_ONE = 'the three slides of the help are four steps under one another in the same window, read without turning a page';
-
-    private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .delete' => self::A_LINE_IS_A_TEMPLATE,
         'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .instruction-carousel' => self::THE_HELP_IS_READ_IN_ONE,
         'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .instruction-pagination-custom' => self::THE_HELP_IS_READ_IN_ONE,

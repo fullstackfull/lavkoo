@@ -13205,4 +13205,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_products_that_were_chosen' => 'المنتجات المختارة',
 	'customers_see_it_now' => 'يراه العملاء الآن',
 	'choose_a_product' => 'اختيار منتج',
+	'labels' => 'ملصقات',
+	'how_many_labels' => 'كم ملصقًا؟',
+	'what_stands_on_a_label' => 'ما يُكتب على الملصق',
+	'full_sheets' => 'أوراق كاملة',
+	'sheets_of_A4' => 'أوراق A4',
+	'21_labels_fit_on_one_sheet' => 'تتسع الورقة الواحدة لـ 21 ملصقًا',
 ];

@@ -5027,4 +5027,10 @@ return [
 	'the_products_that_were_chosen' => 'বাছাই করা পণ্যগুলি',
 	'customers_see_it_now' => 'গ্রাহকরা এখন এটি দেখছেন',
 	'choose_a_product' => 'একটি পণ্য বাছাই করুন',
+	'labels' => 'লেবেল',
+	'how_many_labels' => 'কতটি লেবেল?',
+	'what_stands_on_a_label' => 'লেবেলে যা লেখা থাকে',
+	'full_sheets' => 'পূর্ণ পাতা',
+	'sheets_of_A4' => 'A4 পাতা',
+	'21_labels_fit_on_one_sheet' => 'এক পাতায় ২১টি লেবেল ধরে',
 ];

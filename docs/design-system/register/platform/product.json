@@ -38,10 +38,10 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The sheet of labels as it leaves the printer, and at its side one large number: the sheets follow while it is typed, with the words that stand on a label."
     },
     "resources/views/admin-views/product/bulk-import.blade.php": {
         "name": "Product Bulk Import",

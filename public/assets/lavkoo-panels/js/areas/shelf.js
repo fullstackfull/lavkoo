@@ -25,4 +25,33 @@
         field.addEventListener('input', compare);
         compare();
     });
+
+    // The sheets of labels follow the number while it is typed; what is printed is what stands there.
+    onStart('[data-k-labels]', (press) => {
+        const ON_ONE_SHEET = 21;
+        const many = press.querySelector('#limit');
+        const sheets = press.querySelector('#print-area');
+        const oneSheet = sheets.querySelector('.barcode-a4').cloneNode(false);
+        const oneLabel = sheets.querySelector('.item').cloneNode(true);
+        const presets = [...press.querySelectorAll('[data-k-many]')];
+        press.querySelector('[data-k-redraw]').hidden = true;
+
+        const draw = () => {
+            const labels = Number(many.value);
+            if (!many.checkValidity() || labels < 1) return;
+            sheets.replaceChildren(...Array.from({ length: Math.ceil(labels / ON_ONE_SHEET) }, (_, place) => {
+                const sheet = oneSheet.cloneNode(false);
+                const onThisOne = Math.min(ON_ONE_SHEET, labels - place * ON_ONE_SHEET);
+                sheet.append(...Array.from({ length: onThisOne }, () => oneLabel.cloneNode(true)));
+                return sheet;
+            }));
+            presets.forEach((preset) => preset.toggleAttribute('aria-current', Number(preset.dataset.kMany) === labels));
+        };
+        many.addEventListener('input', draw);
+        presets.forEach((preset) => preset.addEventListener('click', (event) => {
+            event.preventDefault();
+            many.value = preset.dataset.kMany;
+            draw();
+        }));
+    });
 })();

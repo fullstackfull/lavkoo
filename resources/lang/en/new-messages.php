@@ -15785,4 +15785,10 @@ return [
 	'the_products_that_were_chosen' => 'The products that were chosen',
 	'customers_see_it_now' => 'Customers see it now',
 	'choose_a_product' => 'Choose a product',
+	'labels' => 'Labels',
+	'how_many_labels' => 'How many labels?',
+	'what_stands_on_a_label' => 'What stands on a label',
+	'full_sheets' => 'Full sheets',
+	'sheets_of_A4' => 'A4 sheets',
+	'21_labels_fit_on_one_sheet' => '21 labels fit on one sheet',
 ];
