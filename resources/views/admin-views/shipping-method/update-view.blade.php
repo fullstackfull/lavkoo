@@ -25,17 +25,17 @@
             </header>
             @component('admin-views.shipping-method.partials._on-the-road')
                 @slot('door')
-                    <x-k.field :label="translate('Title')" for="title" required>
-                        <input type="text" name="title" id="title" value="{{$method['title']}}" class="form-control" dir="auto" maxlength="200" placeholder="{{translate('title')}}" required>
+                    <x-k.field :label="translate('Title')" for="title" :error="$errors->first('title')" required>
+                        <input type="text" name="title" id="title" value="{{ old('title', $method['title']) }}" class="form-control" dir="auto" maxlength="200" placeholder="{{translate('title')}}" required>
                     </x-k.field>
                 @endslot
                 @slot('road')
-                    <x-k.field :label="translate('Shipping_Duration')" for="duration" :hint="translate('Ex') . ': ' . translate('4_to_6_days')" required>
-                        <input type="text" name="duration" id="duration" value="{{$method['duration']}}" class="form-control" dir="auto" required>
+                    <x-k.field :label="translate('Shipping_Duration')" for="duration" :hint="translate('Ex') . ': ' . translate('4_to_6_days')" :error="$errors->first('duration')" required>
+                        <input type="text" name="duration" id="duration" value="{{ old('duration', $method['duration']) }}" class="form-control" dir="auto" required>
                     </x-k.field>
                 @endslot
                 @slot('sign')
-                    <x-k.field :label="translate('Shipping_Cost')" for="cost" :hint="translate('zero_means_the_customer_pays_nothing_for_it')" required>
+                    <x-k.field :label="translate('Shipping_Cost')" for="cost" :hint="translate('zero_means_the_customer_pays_nothing_for_it')" :error="$errors->first('cost')" required>
                         <span class="k-unit">
                             <input type="number" step="{{ $asItsCustomersPay(static fn (): string => smallestUnitOfTheDefaultCurrency()) }}" min="0" max="1000000" name="cost" id="cost"
                                    value="{{ $asItsCustomersPay(static fn (): float|int => usdToDefaultCurrency(amount: $method['cost'])) }}"

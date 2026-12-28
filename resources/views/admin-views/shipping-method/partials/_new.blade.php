@@ -27,17 +27,17 @@
 
         @component('admin-views.shipping-method.partials._on-the-road')
             @slot('door')
-                <x-k.field :label="translate('Title')" for="way-title" :hint="translate('Ex') . ': ' . translate('home_delivery')" required>
+                <x-k.field :label="translate('Title')" for="way-title" :hint="translate('Ex') . ': ' . translate('home_delivery')" :error="$errors->first('title')" required>
                     <input type="text" name="title" id="way-title" class="form-control" dir="auto" maxlength="200" value="{{ old('title') }}" data-required-msg="{{ translate('title_is_required') }}" required>
                 </x-k.field>
             @endslot
             @slot('road')
-                <x-k.field :label="translate('Shipping_Duration')" for="way-duration" :hint="translate('Ex') . ': ' . translate('4_to_6_days')" required>
+                <x-k.field :label="translate('Shipping_Duration')" for="way-duration" :hint="translate('Ex') . ': ' . translate('4_to_6_days')" :error="$errors->first('duration')" required>
                     <input type="text" class="form-control" name="duration" id="way-duration" dir="auto" value="{{ old('duration') }}" data-required-msg="{{ translate('shipping_duration_is_required') }}" required>
                 </x-k.field>
             @endslot
             @slot('sign')
-                <x-k.field :label="translate('Shipping_Cost')" for="way-cost" :hint="translate('zero_means_the_customer_pays_nothing_for_it')" required>
+                <x-k.field :label="translate('Shipping_Cost')" for="way-cost" :hint="translate('zero_means_the_customer_pays_nothing_for_it')" :error="$errors->first('cost')" required>
                     <span class="k-unit">
                         <input type="number" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" max="1000000" name="cost" id="way-cost" class="form-control" value="{{ old('cost') }}" data-required-msg="{{ translate('shipping_cost_is_required') }}" required="">
                         <span class="k-unit__of" data-k-unit-of-market>{{ getCurrencySymbol(type: 'default') }}</span>
