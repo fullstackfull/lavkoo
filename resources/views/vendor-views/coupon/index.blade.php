@@ -1,6 +1,6 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate('coupon_Add'))
+@section('title', translate('coupons'))
 
 @php
     use App\Services\Coupon\CouponsOfAShop;

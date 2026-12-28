@@ -30,7 +30,28 @@ final class GulfTexts
             }
         }
 
-        return $wanted;
+        return $wanted + $this->olderFor($language);
+    }
+
+    /**
+     * A text these readers read in other words than a Saudi does. The platform is written once in Arabic: a wording that was improved in the Saudi file
+     * alone leaves them with the words a machine once chose. A text that names Saudi Arabia is left as theirs stands.
+     *
+     * @return array<string, string> key => the Saudi text
+     */
+    public function olderFor(string $language): array
+    {
+        $theirs = $this->textsOf($language);
+        $older = [];
+        foreach ($this->textsOf('sa') as $key => $text) {
+            $key = (string) $key;
+            $isDecided = isset($this->decided['words_of_their_own'][$key]) || isset($this->decided['stays_in_latin'][$key]);
+            if (self::isArabic($text) && self::isArabic($theirs[$key] ?? '') && $theirs[$key] !== $text && !$isDecided && !$this->isUndecided(text: $text, key: $key)) {
+                $older[$key] = $text;
+            }
+        }
+
+        return $older;
     }
 
     /** @return array<string, string> the texts that name Saudi Arabia and about which nothing is decided */

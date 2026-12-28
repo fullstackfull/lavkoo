@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Withdraw_Request'))
+@section('title', translate('withdraws'))
 
 @section('content')
     @php

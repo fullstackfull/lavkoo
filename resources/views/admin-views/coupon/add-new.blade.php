@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('coupon_Add'))
+@section('title', translate('coupons'))
 
 @section('content')
     @php

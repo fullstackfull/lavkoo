@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('banner'))
+@section('title', translate('edit_banner'))
 
 @section('content')
     <x-k.area name="windows" script />

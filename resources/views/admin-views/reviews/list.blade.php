@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('review_List'))
+@section('title', translate('customer_reviews'))
 
 @section('content')
     @php

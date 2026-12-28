@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('banner'))
+@section('title', translate('banner_Setup'))
 
 @section('content')
     @php

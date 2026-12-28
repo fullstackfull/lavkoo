@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Withdrawal_Methods'))
+@section('title', translate('change_a_way_of_being_paid'))
 
 @section('content')
     <x-k.area name="shops" script />

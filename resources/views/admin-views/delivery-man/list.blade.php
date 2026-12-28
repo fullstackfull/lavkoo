@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('deliveryman_List'))
+@section('title', translate('delivery_men'))
 
 @section('content')
     @php

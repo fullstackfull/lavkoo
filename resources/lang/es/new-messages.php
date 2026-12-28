@@ -513,7 +513,7 @@ return [
 	'vendors' => 'vendors',
 	'add_New_Vendor' => 'add New Vendor',
 	'vendor_List' => 'vendor List',
-	'withdraws' => 'withdraws',
+	'withdraws' => 'Solicitudes de retiro',
 	'withdrawal_Methods' => 'withdrawal Methods',
 	'delivery_men' => 'delivery men',
 	'emergency_contact' => 'emergency contact',

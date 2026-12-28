@@ -1,6 +1,6 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate('coupon_Edit'))
+@section('title', translate('coupon_update'))
 
 @section('content')
     <x-k.area name="offers" script />
