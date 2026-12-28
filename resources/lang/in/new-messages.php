@@ -5703,6 +5703,7 @@ return [
 	'who_opens_the_vault_outside' => 'बाहर की तिजोरी कौन खोलता है',
 	'where_the_vault_outside_stands' => 'बाहर की तिजोरी कहाँ है',
 	'a_picture_is_reached_by_this_address_and_its_own_name' => 'इस पते और तस्वीर के नाम से तस्वीर खुलती है।',
+	'up_to' => 'तक',
 	'what_went_back_to_the_customers' => 'ग्राहकों को क्या लौटाया गया',
 	'how_much_went_back_in_each_currency' => 'हर मुद्रा में कितना लौटाया गया',
 	'no_refund_matches_what_you_asked' => 'आपकी खोज से कोई रिफंड नहीं मिला',
