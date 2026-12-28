@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use Throwable;
+
 /**
  * A refusal written by a service for its log and its command line, said to the person at the screen in the language of the panel. A text that
  * is not here (a provider's own answer, a file's own words) is returned as it came.
@@ -123,6 +125,18 @@ final class RefusalInWords
         ':1 already posts through the connection \':2\'. One company keeps one set of books.' => 'refusal_company_already_connected',
         '[:1] is not a way to pay that a storefront can switch off.' => 'refusal_payment_method_not_switchable',
     ];
+
+    /** For a page that shows only what it knows: a refusal without a sentence of its own is reported, and the page says $otherwise. */
+    public static function toSay(Throwable $refusal, string $otherwise): string
+    {
+        $said = self::of(refusal: $refusal->getMessage());
+        if ($said !== $refusal->getMessage()) {
+            return $said;
+        }
+        report($refusal);
+
+        return $otherwise;
+    }
 
     public static function of(string $refusal): string
     {

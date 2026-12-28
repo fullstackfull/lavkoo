@@ -609,7 +609,8 @@ class VendorController extends BaseController
 
     private function orderOfTheSales(Request $request, int|string $sellerId, bool $areSettlements = false): OrderOfAList
     {
-        $markets = $this->marketsOfTheReader->ofRows(rows: Order::query()->where(['seller_id' => $sellerId, 'seller_is' => 'seller']));
+        $ordersOfTheShop = Order::query()->where(['seller_id' => $sellerId, 'seller_is' => 'seller']);
+        $markets = $this->marketsOfTheReader->ofRows(rows: $ordersOfTheShop);
         $areOfOneMoney = $this->marketsOfTheReader->shareOneMoney(markets: $markets);
 
         return OrderOfAList::asked(request: $request, columns: [
