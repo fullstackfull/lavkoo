@@ -102,7 +102,7 @@ class SettlementScreensTest extends TestCase
     {
         preg_match_all($pattern, $page, $found);
 
-        return array_map(static fn (string $text): string => trim(html_entity_decode($text)), $found[1]);
+        return array_map(static fn (string $text): string => str_replace("\u{00A0}", ' ', trim(html_entity_decode($text))), $found[1]);
     }
 
     private function listPage(): string
@@ -137,13 +137,13 @@ class SettlementScreensTest extends TestCase
         $list = $this->listPage();
         $page = $this->pageOf($settlement);
 
-        $this->assertSame(['70.00SAR-symbol', '2'], $this->shown($list, self::WAITING));
-        $this->assertSame(['90.38SAR-symbol', '900.00SAR-symbol'], $this->shown($list, self::NET_OF_EACH_SETTLEMENT));
-        $this->assertSame(['900.00SAR-symbol', '100.50SAR-symbol', '10.12SAR-symbol', '90.38SAR-symbol', '990.38SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
-        $this->assertSame(['100.50SAR-symbol', '—'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
-        $this->assertSame(['—', '10.12SAR-symbol'], $this->shown($page, self::DEBIT_OF_EACH_ENTRY));
-        $this->assertSame(['1,000.50SAR-symbol', '990.38SAR-symbol'], $this->shown($page, self::BALANCE_AFTER_EACH_ENTRY));
-        $this->assertSame(['0.00SAR-symbol', '1,000.00SAR-symbol', '100.00SAR-symbol', '900.00SAR-symbol', '900.00SAR-symbol'], $this->shown($this->pageOf($earlier), self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['70.00 SAR-symbol', '2'], $this->shown($list, self::WAITING));
+        $this->assertSame(['90.38 SAR-symbol', '900.00 SAR-symbol'], $this->shown($list, self::NET_OF_EACH_SETTLEMENT));
+        $this->assertSame(['900.00 SAR-symbol', '100.50 SAR-symbol', '10.12 SAR-symbol', '90.38 SAR-symbol', '990.38 SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['100.50 SAR-symbol', '—'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
+        $this->assertSame(['—', '10.12 SAR-symbol'], $this->shown($page, self::DEBIT_OF_EACH_ENTRY));
+        $this->assertSame(['1,000.50 SAR-symbol', '990.38 SAR-symbol'], $this->shown($page, self::BALANCE_AFTER_EACH_ENTRY));
+        $this->assertSame(['0.00 SAR-symbol', '1,000.00 SAR-symbol', '100.00 SAR-symbol', '900.00 SAR-symbol', '900.00 SAR-symbol'], $this->shown($this->pageOf($earlier), self::FIGURES_OF_THE_SETTLEMENT));
     }
 
     #[DataProvider('switchPositions')]
@@ -151,7 +151,7 @@ class SettlementScreensTest extends TestCase
     {
         config(['gcc.settlements.one_currency' => $oneCurrency]);
 
-        $this->assertSame(['0.00SAR-symbol', '0'], $this->shown($this->listPage(), self::WAITING));
+        $this->assertSame(['0.00 SAR-symbol', '0'], $this->shown($this->listPage(), self::WAITING));
     }
 
     public function test_current_behaviour_with_the_switch_off_every_amount_is_printed_as_the_platform_currency_whatever_it_is_in(): void
@@ -166,12 +166,12 @@ class SettlementScreensTest extends TestCase
         $list = $this->listPage();
         $page = $this->pageOf($settlement);
 
-        $this->assertSame(['35.50SAR-symbol', '2'], $this->shown($list, self::WAITING));
-        $this->assertSame(['102.75SAR-symbol'], $this->shown($list, self::NET_OF_EACH_SETTLEMENT));
-        $this->assertSame(['0.00SAR-symbol', '112.75SAR-symbol', '10.00SAR-symbol', '102.75SAR-symbol', '102.75SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
-        $this->assertSame(['100.50SAR-symbol', '12.25SAR-symbol', '—'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
-        $this->assertSame(['—', '—', '10.00SAR-symbol'], $this->shown($page, self::DEBIT_OF_EACH_ENTRY));
-        $this->assertSame(['100.50SAR-symbol', '112.75SAR-symbol', '102.75SAR-symbol'], $this->shown($page, self::BALANCE_AFTER_EACH_ENTRY));
+        $this->assertSame(['35.50 SAR-symbol', '2'], $this->shown($list, self::WAITING));
+        $this->assertSame(['102.75 SAR-symbol'], $this->shown($list, self::NET_OF_EACH_SETTLEMENT));
+        $this->assertSame(['0.00 SAR-symbol', '112.75 SAR-symbol', '10.00 SAR-symbol', '102.75 SAR-symbol', '102.75 SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['100.50 SAR-symbol', '12.25 SAR-symbol', '—'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
+        $this->assertSame(['—', '—', '10.00 SAR-symbol'], $this->shown($page, self::DEBIT_OF_EACH_ENTRY));
+        $this->assertSame(['100.50 SAR-symbol', '112.75 SAR-symbol', '102.75 SAR-symbol'], $this->shown($page, self::BALANCE_AFTER_EACH_ENTRY));
     }
 
     public function test_current_behaviour_with_the_switch_off_the_button_draws_one_settlement_for_each_vendor(): void
@@ -224,8 +224,8 @@ class SettlementScreensTest extends TestCase
 
         $list = $this->listPage();
 
-        $this->assertSame(['6.505 KWD', '30.00SAR-symbol', '2'], $this->shown($list, self::WAITING));
-        $this->assertSame(['12.345 KWD', '90.38SAR-symbol'], $this->shown($list, self::NET_OF_EACH_SETTLEMENT));
+        $this->assertSame(['6.505 KWD', '30.00 SAR-symbol', '2'], $this->shown($list, self::WAITING));
+        $this->assertSame(['12.345 KWD', '90.38 SAR-symbol'], $this->shown($list, self::NET_OF_EACH_SETTLEMENT));
     }
 
     public function test_with_the_switch_on_a_settlement_is_printed_in_its_own_currency_and_a_balance_it_does_not_record_is_not_a_zero(): void
@@ -244,9 +244,9 @@ class SettlementScreensTest extends TestCase
         $this->assertSame(['12.345 KWD', '—'], $this->shown($dinars, self::CREDIT_OF_EACH_ENTRY));
         $this->assertSame(['—', '1.500 KWD'], $this->shown($dinars, self::DEBIT_OF_EACH_ENTRY));
         $this->assertSame(['—', '—'], $this->shown($dinars, self::BALANCE_AFTER_EACH_ENTRY));
-        $this->assertSame(['—', '100.50SAR-symbol', '10.12SAR-symbol', '90.38SAR-symbol', '—'], $this->shown($riyals, self::FIGURES_OF_THE_SETTLEMENT));
-        $this->assertSame(['100.50SAR-symbol', '—'], $this->shown($riyals, self::CREDIT_OF_EACH_ENTRY));
-        $this->assertSame(['—', '10.12SAR-symbol'], $this->shown($riyals, self::DEBIT_OF_EACH_ENTRY));
+        $this->assertSame(['—', '100.50 SAR-symbol', '10.12 SAR-symbol', '90.38 SAR-symbol', '—'], $this->shown($riyals, self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['100.50 SAR-symbol', '—'], $this->shown($riyals, self::CREDIT_OF_EACH_ENTRY));
+        $this->assertSame(['—', '10.12 SAR-symbol'], $this->shown($riyals, self::DEBIT_OF_EACH_ENTRY));
         $this->assertSame(['—', '—'], $this->shown($riyals, self::BALANCE_AFTER_EACH_ENTRY));
     }
 
@@ -275,9 +275,9 @@ class SettlementScreensTest extends TestCase
 
         $page = $this->pageOf($settlement);
 
-        $this->assertSame(['0.00SAR-symbol', '15.00SAR-symbol', '0.00SAR-symbol', '15.00SAR-symbol', '15.00SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
-        $this->assertSame(['5.00SAR-symbol', '10.00SAR-symbol'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
-        $this->assertSame(['5.00SAR-symbol', '15.00SAR-symbol'], $this->shown($page, self::BALANCE_AFTER_EACH_ENTRY));
+        $this->assertSame(['0.00 SAR-symbol', '15.00 SAR-symbol', '0.00 SAR-symbol', '15.00 SAR-symbol', '15.00 SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['5.00 SAR-symbol', '10.00 SAR-symbol'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
+        $this->assertSame(['5.00 SAR-symbol', '15.00 SAR-symbol'], $this->shown($page, self::BALANCE_AFTER_EACH_ENTRY));
     }
 
     public function test_a_settlement_that_added_two_currencies_before_the_switch_was_turned_on_shows_each_entry_in_its_own_currency_afterwards(): void
@@ -289,8 +289,8 @@ class SettlementScreensTest extends TestCase
 
         $page = $this->pageOf($drawnWhileOff);
 
-        $this->assertSame(['0.00SAR-symbol', '112.75SAR-symbol', '0.00SAR-symbol', '112.75SAR-symbol', '112.75SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
-        $this->assertSame(['100.50SAR-symbol', '12.250 KWD'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
+        $this->assertSame(['0.00 SAR-symbol', '112.75 SAR-symbol', '0.00 SAR-symbol', '112.75 SAR-symbol', '112.75 SAR-symbol'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['100.50 SAR-symbol', '12.250 KWD'], $this->shown($page, self::CREDIT_OF_EACH_ENTRY));
     }
 
     public function test_a_balance_a_settlement_does_not_record_is_a_dash_after_the_switch_is_turned_off_again(): void
@@ -303,7 +303,7 @@ class SettlementScreensTest extends TestCase
 
         $page = $this->pageOf($inDinars);
 
-        $this->assertSame(['—', '12.25SAR-symbol', '0.00SAR-symbol', '12.25SAR-symbol', '—'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
+        $this->assertSame(['—', '12.25 SAR-symbol', '0.00 SAR-symbol', '12.25 SAR-symbol', '—'], $this->shown($page, self::FIGURES_OF_THE_SETTLEMENT));
         $this->assertSame(['—'], $this->shown($page, self::BALANCE_AFTER_EACH_ENTRY));
     }
 
@@ -319,7 +319,7 @@ class SettlementScreensTest extends TestCase
         $this->earning(100, 'SAR');
         $this->earning(40, 'AED');
 
-        $this->assertSame(['40.00 AED', '100.00SAR-symbol', '1'], $this->shown($this->listPage(), self::WAITING));
+        $this->assertSame(['40.00 AED', '100.00 SAR-symbol', '1'], $this->shown($this->listPage(), self::WAITING));
     }
     public function test_with_the_switch_on_the_button_draws_a_settlement_for_each_currency_of_each_vendor(): void
     {

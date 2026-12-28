@@ -16,8 +16,9 @@
         @include('admin-views.marketplace.partials._shop', ['shop' => $shops[$payout->seller_id] ?? null, 'id' => $payout->seller_id, 'href' => route('admin.marketplace.ledger', $payout->seller_id)])
         <dl>
             <div><dt>{{ translate('method') }}</dt><dd>{{ translate($payout->method) }}</dd></div>
-            @foreach ($account as $label => $value)
-                <div><dt>{{ PayoutDestinations::nameOf(field: $label) }}</dt><dd><bdi>{{ $value }}</bdi></dd></div>
+            {{-- The end of a name, or a figure hidden from end to end, tells no account from another. --}}
+            @foreach (array_filter(\Illuminate\Support\Arr::except($account, ['Method name']), static fn (string $value): bool => trim($value, '•') !== '') as $label => $value)
+                <div><dt>{{ PayoutDestinations::nameOf(field: $label) }}</dt><dd><bdi dir="ltr">{{ $value }}</bdi></dd></div>
             @endforeach
         </dl>
         @if ($payout->review_note)<p class="k-slip__note" dir="auto">{{ $payout->review_note }}</p>@endif

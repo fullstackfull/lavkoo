@@ -1,9 +1,10 @@
 {{-- A hook for each country. What hangs on it are the accounts its own company opened; an empty hook takes its payments through the platform's account. --}}
 @php
+    use App\Services\Payments\NameOfAGateway;
     use App\Services\Storefront\StorefrontChoice;
 
     $hanging = collect($accounts)->groupBy('market');
-    $hooks = collect($countries)->merge($hanging->keys())->unique();
+    $hooks = collect($countries)->merge($hanging->keys())->unique()->sortByDesc(static fn (string $country): bool => $hanging->has($country));
 @endphp
 <section class="k-pane k-night k-cabinet {{ $whyThereAreNone === null ? '' : 'is-locked' }}" aria-labelledby="k-cabinet-name">
     <header class="k-cabinet__head">
@@ -14,7 +15,7 @@
         @foreach ($hooks as $country)
             <li class="k-hook {{ $hanging->has($country) ? '' : 'is-empty' }}">
                 <div class="k-hook__country">
-                    <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . strtolower(substr($country, 0, 2)) . '.png') }}" alt="" width="30" height="30">
+                    <x-k.flag :market="$country" :size="32" />
                     <h3>{{ StorefrontChoice::nameOf(country: $country) }}</h3>
                 </div>
                 <div class="k-hook__tags">
@@ -28,7 +29,7 @@
                             };
                         @endphp
                         <button type="button" class="k-key-tag {{ $tone }}" data-bs-toggle="offcanvas" data-bs-target="#gateway-account-file-{{ $account['id'] }}" aria-controls="gateway-account-file-{{ $account['id'] }}">
-                            <span class="k-key-tag__name">{{ translateIfKnown(str_replace('_', ' ', $account['gateway'])) }}</span>
+                            <span class="k-key-tag__name">{{ NameOfAGateway::shown(key: $account['gateway']) }}</span>
                             @if ($account['label'])<span class="k-key-tag__label" dir="auto">{{ $account['label'] }}</span>@endif
                             <span class="k-key-tag__state">{{ $word }} · {{ $account['environment'] === 'live' ? translate('live') : translate('test') }}</span>
                         </button>

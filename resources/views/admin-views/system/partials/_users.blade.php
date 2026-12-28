@@ -5,7 +5,7 @@
                     :image="getStorageImages(path: $customer->image_full_url, type: 'backend-profile')"
                     :name="$customer['f_name'].' '.$customer['l_name']">
             <x-slot:sub>{{ $customer['email'] ?? translate('not_exist') }}</x-slot:sub>
-            {{ count($customer['orders']) }} <small>{{ translate('orders') }}</small>
+            {{ count($customer['orders']) }}<small>{{ translate('orders') }}</small>
         </x-k.leader>
     @endforeach
 </x-k.leaders>

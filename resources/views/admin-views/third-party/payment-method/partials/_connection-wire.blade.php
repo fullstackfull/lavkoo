@@ -44,7 +44,7 @@
                 </a>
             @endforeach
         </div>
-        <div class="k-wire__end"><span class="k-wire__sign k-wire__sign--theirs" dir="ltr">MF</span><b dir="ltr">MyFatoorah</b></div>
+        <div class="k-wire__end"><span class="k-wire__sign k-wire__sign--theirs"><img src="{{ dynamicAsset(path: 'public/assets/back-end/img/modal/payment-methods/fatoorah.png') }}" alt=""></span><b>{{ \App\Services\Payments\NameOfAGateway::shown(key: 'myfatoorah') }}</b></div>
     </div>
 
     <ol class="k-wire__steps">

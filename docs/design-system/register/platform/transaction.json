@@ -17,7 +17,8 @@
         "name": "Transaction: expense transaction summary report pdf",
         "kind": "paper",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What was spent in every currency on one band, then where it went, one account a currency"
     },
     "resources/views/admin-views/transaction/order-list.blade.php": {
         "name": "Order Transactions",
@@ -37,25 +38,29 @@
         "name": "Transaction: order transaction summary report pdf",
         "kind": "paper",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The period's orders in every currency on one night green band, then an account per currency, each line with its thread of gold"
     },
     "resources/views/admin-views/transaction/order_wise_expense_pdf.blade.php": {
         "name": "Transaction: order wise expense pdf",
         "kind": "paper",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What one order cost the platform, large, and the three hands it went through, each with its thread of gold"
     },
     "resources/views/admin-views/transaction/order_wise_pdf.blade.php": {
         "name": "Transaction: order wise pdf",
         "kind": "paper",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The paper of one order: what was paid stands alone in ivory on night green, the lines beneath each with a thread of gold as long as its part"
     },
     "resources/views/admin-views/transaction/total_orders_report_pdf.blade.php": {
         "name": "Transaction: total orders report pdf",
         "kind": "paper",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The orders of the report in every currency on one band, then ten lines a currency with their threads of gold"
     },
     "resources/views/admin-views/transaction/wallet-bonus.blade.php": {
         "name": "Wallet bonus",
@@ -78,7 +83,8 @@
         "name": "Transaction: wallet bonus report pdf",
         "kind": "paper",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What was given on top, large, one figure a currency, then every gift with its person"
     }
 }

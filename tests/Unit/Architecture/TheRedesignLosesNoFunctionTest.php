@@ -65,11 +65,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LINES_OF_A_PAPER = 'the document hands the same facts and figures to components/paper, which writes them; the choice between them is made where they are handed over';
 
+    private const STEPS_THAT_ARE_ALL_SEEN = 'the three steps to the file stand beside each other in the same window, so nothing has to be turned over to read them';
+
     private const THE_NAME_ITS_LIBRARY_READS = 'the control opens as before; the attribute now has the name the library of this panel listens for, data-bs-*, where the old name opened nothing';
 
     private const THE_KEY_PRESSES_WHAT_IS_SHOWN = 'the shortcut of the till presses the same button by name, and only the one a person could press at that moment';
 
-    private const A_LANGUAGE_OPENED_BY_ITS_SCRIPT = 'the two languages of the page are opened by action-for-lang-tab-offcanvas; a second handler for the same press opened nothing';
+    private const A_LANGUAGE_OPENED_BY_ITS_SCRIPT = 'the languages of the page are opened by its own script (action-for-lang-tab-offcanvas, lang-link); a second handler for the same press opened nothing';
 
     private const THE_ACCOUNT_OF_THE_REQUEST = 'VendorWithdrawMethodInfo::namedIn() asks the same question and also finds the account of a request that names its method';
 
@@ -162,6 +164,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/view.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/view.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/product/view.blade.php :: when $product?->clearanceSale?->discount_type == \'percentage\' ? \'-\' : \'\'' => 'the condition stood around nothing; the discount is written as before, with the market of the product',
+        'resources/views/admin-views/reviews/list.blade.php :: .js-form-search' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/reviews/list.blade.php :: .search-bar-input' => self::ONLY_AN_OLD_LOOK,
         'resources/views/admin-views/reviews/list.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/reviews/list.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/reviews/list.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -292,6 +296,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/add/index.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'resources/views/admin-views/product/update/index.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'resources/views/vendor-views/product/view.blade.php :: opens javascript:' => self::A_LANGUAGE_OPENED_BY_ITS_SCRIPT,
+        'resources/views/admin-views/push-notification/index.blade.php :: opens javascript:' => self::A_LANGUAGE_OPENED_BY_ITS_SCRIPT,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .instruction-carousel' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .instruction-pagination' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .instruction-pagination-custom' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .swiper-button-next' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .swiper-button-prev' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .swiper-slide' => self::STEPS_THAT_ARE_ALL_SEEN,
         'resources/views/vendor-views/withdraw/index.blade.php :: when $withdrawRequest[\'request_method_type\'] == \'vendor\' && $withdrawRequest[\'withdrawal_method_id\'] != null' => self::THE_ACCOUNT_OF_THE_REQUEST,
         'resources/views/vendor-views/withdraw/index.blade.php :: when $withdrawRequest[\'request_method_type\'] == \'vendor\' && $withdrawRequest[\'withdrawal_method_id\'] != null && $vendorWithdrawMethod[\'id\'] == $…' => self::THE_ACCOUNT_OF_THE_REQUEST,
         'resources/views/admin-views/analytics/sections/settings.blade.php :: when !config(\'analytics.privacy.store_country\')' => 'the same line reads the rule the operator saved, not a file the platform does not have',
@@ -351,7 +362,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/partials/_most-rated-products.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-stock-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
-        'resources/views/layouts/admin/partials/_apexcharts.blade.php :: the whole page' => self::A_DRAWING_WITHOUT_ITS_LIBRARY,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
@@ -422,6 +432,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/system/dashboard.blade.php :: data-link' => 'the tile that sent the browser on by script is a real link to the same page, so it also opens in a new tab and answers the keyboard',
         'resources/views/admin-views/transaction/order-list.blade.php :: data-color' => 'the colours of the legend come from the stylesheet, so they follow light and dark',
         'resources/views/admin-views/app-builder/sections.blade.php :: #ab-filters' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
+        'resources/views/layouts/admin/app.blade.php :: .ppc-percents' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: .ppc-progress-fill' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: .progress-pie-chart' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
+        'resources/views/layouts/admin/app.blade.php :: data-percent' => 'the ring of the way to the first sale is drawn by the server as one SVG in layouts/admin/partials/v2/_setup-popover: the same percentage, no script to turn it',
         'resources/views/admin-views/app-builder/sections.blade.php :: #ab-search' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
         'resources/views/admin-views/app-builder/sections.blade.php :: .ab-card' => 'the catalogue is sifted by assets/lavkoo-panels/areas/studio.js, which reads this name from the data of the page; its place in the page is the same',
         'resources/views/admin-views/theme/builder.blade.php :: #tb-file' => 'the picture manager of the studio stands in partials/_studio-media, opened from every picture field; its own script takes the element by its id',

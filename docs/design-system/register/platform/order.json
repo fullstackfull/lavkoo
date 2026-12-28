@@ -67,7 +67,8 @@
         "fields": 34,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A file and not a dashboard: the night stage holds the number, the customer and the order's own road from the shop to the door, with the moment and the hand of every stop, the ways out as branches and the next step in the lamp of the corner; the goods lie on a table, the money is a torn receipt with its stamp, the address a parcel label, whoever carries it two linked rings, and what happened a story; every window has a shape of its own"
     },
     "resources/views/admin-views/order/partials/_glance.blade.php": {
         "name": "Glance",
@@ -84,7 +85,8 @@
         ],
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One product taken in the hand: its picture stands in the niche, its choices are words and colours to press, the number, the sum and the one button share one line"
     },
     "resources/views/admin-views/order/pay-later-promises.blade.php": {
         "name": "Pay later payments that need a person",
@@ -100,6 +102,7 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "An open list without a stage: what was asked for stands large, the reason in words beside it, a rail shows how much of it arrived; asking the provider is the one button, giving back and cancelling wait behind a fold"
     }
 }

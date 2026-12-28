@@ -16,8 +16,10 @@
     @foreach ($account ?: ['' => []] as $code => $figures)
         @php($whole = array_sum(array_map(static fn (string $place): float => max(0, $figures[$place] ?? 0), array_keys($places))))
         <div class="k-purse__row">
+            <span class="visually-hidden">{{ translate('total_balance') }}</span>
             <strong class="k-num">{{ accountMoney((string) $code, $figures['balance'] ?? 0) }}</strong>
             @foreach ($places as $place => $meaning)
+                <span class="visually-hidden">{{ translate($place) }}</span>
                 <span class="k-num {{ (float) ($figures[$place] ?? 0) === 0.0 ? 'is-nothing' : '' }}" data-k-name="{{ translate($place) }}">{{ accountMoney((string) $code, $figures[$place] ?? 0) }}</span>
             @endforeach
             @if ($whole > 0)

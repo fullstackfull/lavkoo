@@ -3,10 +3,11 @@
 @section('title', translate('brand_registry'))
 
 @section('content')
-    <x-k.area name="trade" />
+    <x-k.area name="trade" script />
     @php
         $asked = $claims->filter(static fn ($claim): bool => $claim->isPending());
         $answered = $claims->reject(static fn ($claim): bool => $claim->isPending());
+        [$asked, $forNoBrand] = $asked->partition(static fn ($claim): bool => $claim->brand !== null);
     @endphp
     <div class="content container-fluid">
         <x-k.page-header :title="translate('brand_registry')" :subtitle="translate('decide_who_may_sell_under_a_brand_and_on_what_evidence')">
@@ -34,7 +35,7 @@
             <button class="k-btn k-btn--secondary" data-k-sure="{{ translate('press_again_to_change_it_for_every_shop') }}">{{ translate('save_settings') }}</button>
         </form>
 
-        @if ($asked->isEmpty() && $answered->isEmpty())
+        @if ($claims->isEmpty())
             <x-k.empty scene="rings_link" :title="translate('no_brand_claims_yet')" />
         @endif
         @if ($asked->isNotEmpty())
@@ -44,6 +45,16 @@
                     @include('admin-views.marketplace.partials._claim', ['shop' => $shops[$claim->seller_id] ?? null, 'counted' => $exposure[$claim->id] ?? []])
                 @endforeach
             </div>
+        @endif
+        @if ($forNoBrand->isNotEmpty())
+            <details class="k-gone" @if ($asked->isEmpty()) open @endif>
+                <summary><b>{{ translate('claims_for_brands_that_are_no_longer_there') }}</b> <span class="k-num">{{ $forNoBrand->count() }}</span></summary>
+                <div class="k-asks">
+                    @foreach ($forNoBrand as $claim)
+                        @include('admin-views.marketplace.partials._claim', ['shop' => $shops[$claim->seller_id] ?? null, 'counted' => $exposure[$claim->id] ?? []])
+                    @endforeach
+                </div>
+            </details>
         @endif
         @if ($answered->isNotEmpty())
             <h2 class="k-title">{{ translate('already_decided') }}</h2>

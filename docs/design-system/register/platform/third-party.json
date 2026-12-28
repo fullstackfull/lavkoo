@@ -204,7 +204,7 @@
         "fields": 16,
         "old look": 0,
         "state": "composed",
-        "composed": "A cabinet of keys with a hook for each country: the accounts of its own company hang there as tags, an empty hook says that the platform's account is used; a tag opens the file of the account with its switch, keys, web hook and what the provider confirmed; also the state in which these accounts are switched off."
+        "composed": "A cabinet of keys with a hook for each country, those with an account first: the accounts of its own company hang there as tags, an empty hook says that the platform's account is used; a tag opens the file of the account with its switch, keys, web hook and what the provider confirmed; also the state in which these accounts are switched off."
     },
     "resources/views/admin-views/third-party/payment-method/index.blade.php": {
         "name": "Digital payment",
@@ -232,7 +232,7 @@
         "uploads": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "Asks what customers pay with today: a purse for every open market with exactly the ways that work there, then the gateways as plates and a drawer that draws the checkout while you type."
+        "composed": "Asks what customers pay with today: four doors that say in how many markets each really works, or that it only stands in test mode, a purse for every open market with exactly the ways that work there, then the gateways as plates and a drawer that draws the checkout while you type."
     },
     "resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php": {
         "name": "MyFatoorah Saudi Arabia",
@@ -261,7 +261,7 @@
         "fields": 10,
         "old look": 0,
         "state": "composed",
-        "composed": "The connection drawn as two cords between the shop and MyFatoorah, each plugged or not, with the four steps still to do; payments that need a person above the list; both accounts side by side with what is saved and when it was tested; refund, release and apply in windows; the address of the web hook with its last deliveries."
+        "composed": "The connection drawn as two cords between the shop and MyFatoorah, each plugged or not, with the four steps still to do; payments that need a person above the list, and why one failed told in the reader's words; both accounts side by side with what is saved and when it was tested; refund, release and apply in windows; the address of the web hook with its last deliveries."
     },
     "resources/views/admin-views/third-party/payment-method/payment-option.blade.php": {
         "name": "Payment options",

@@ -32,10 +32,57 @@
 .k-ringing__said { flex: 1; min-width: 0; }
 .k-sent .k-ringing__title { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .k-sent .k-ringing__text { margin: 2px 0 0; font-size: 14px; line-height: 1.55; color: var(--p-text-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.k-sent__facts { display: grid; grid-template-columns: repeat(3, auto) minmax(0, 1fr); gap: 6px 22px; margin: 0; > div { min-width: 0; &.is-wide { order: 1; } } dt { font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--p-muted); } dd { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.45; } }
-.k-sent__ways { display: flex; align-items: center; gap: 6px; > form { margin: 0; margin-inline-end: 8px; } }
+.k-sent__facts { display: grid; grid-template-columns: 82px 78px 98px minmax(0, 1fr); gap: 6px 14px; margin: 0; > div { min-width: 0; &.is-wide { order: 1; } } dt { white-space: nowrap; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--p-muted); } dd { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.45; } }
+.k-sent__ways { min-width: 190px; }
+.k-sent__heads { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 190px; gap: 26px; margin-bottom: -26px; font-size: 13px; line-height: 1.4; color: var(--p-muted); > .k-sent__facts { grid-column: 2; align-items: end; > .is-wide { order: 1; } } }
+@media (min-width: 1400px) { .k-sent__one dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.k-sent__ways { display: flex; align-items: center; gap: 6px; > form { display: flex; align-items: center; margin: 0; margin-inline-end: 8px; } }
 .k-sent__one:has(.switcher_input:not(:checked)) .k-ringing { background: var(--p-fill); box-shadow: none; .k-ringing__title { color: var(--p-text-2); } }
-@media (max-width: 1099px) { .k-sent .k-sent__one { grid-template-columns: minmax(0, 1fr) auto; > .k-ringing { grid-column: 1 / -1; } } }
-@media (max-width: 599px) { .k-sent { gap: 26px; } .k-sent__day > ol { gap: 24px; } .k-sent .k-sent__one { grid-template-columns: minmax(0, 1fr); } .k-sent__facts { grid-template-columns: repeat(3, auto); justify-content: space-between; > .is-wide { grid-column: 1 / -1; } } .k-sent__ways > form { margin-inline-end: auto; } }
+@media (max-width: 1399px) { .k-sent__heads { display: none; } .k-sent__day > ol { gap: 22px; } .k-sent .k-sent__one { grid-template-columns: minmax(0, 1fr) auto; > .k-ringing { grid-column: 1 / -1; } } }
+@media (max-width: 599px) { .k-sent { gap: 26px; } .k-sent__day > ol { gap: 24px; } .k-sent .k-sent__one { grid-template-columns: minmax(0, 1fr); } .k-sent__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); > div { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; } } .k-sent__ways > form { margin-inline-end: auto; } }
 
+// ---- the road of the order: a message at every stop
+.k-route__whose { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.k-route__market { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; > .form-label { margin: 0; } > :is(select, .select2) { width: auto; min-width: 230px; max-width: 100%; } }
+.k-sheet > .k-route__of.k-route__of { padding-top: 22px; }
+.k-route__of { margin: 0 0 6px; font-size: 14.5px; line-height: 1.7; color: var(--p-text-2); > strong { color: var(--p-text); } }
+.k-messages .k-sheet > .k-langs { margin-block: 14px 6px; }
+.k-route__written { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 16px; margin-top: 14px; padding: 14px 18px 0; overflow: hidden; border-radius: 18px; background: var(--p-fill); > b { font-size: 28px; font-weight: 300; line-height: 1.2; white-space: nowrap; } > p { display: grid; gap: 1px; margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.5; > small { font-size: 13px; font-weight: 400; color: var(--p-text-2); } } }
+.k-route__gauge { grid-column: 1 / -1; height: 4px; margin: 14px -18px 0; background: var(--p-fill-2); &::before { content: ""; display: block; height: 100%; background: var(--p-em); transform: scaleX(var(--k-share, 0)); transform-origin: 0 50%; transition: transform var(--p-slow) var(--p-ease); } }
+[dir="rtl"] .k-route__gauge::before { transform-origin: 100% 50%; }
+.k-route { --k-lane: 48px; position: relative; padding-bottom: 14px; }
+.k-route__parcel { position: absolute; z-index: 2; top: 0; inset-inline-start: 0; display: flex; align-items: center; justify-content: center; width: var(--k-lane); height: 0; transform: translateY(var(--k-at, 0)); pointer-events: none; .is-awake > & { transition: transform .5s var(--p-ease); } > * { flex: none; } }
+.k-route__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 22px 0 8px; padding-inline-start: var(--k-lane); > h2 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; } > p { margin: 0; font-size: 14px; color: var(--p-muted); } }
+.k-route__stops { margin: 0; padding: 0; list-style: none; }
+.k-route .k-stop.k-stop { position: relative; margin: 0; padding-inline-start: var(--k-lane); }
+// The road itself, from knot to knot. Off the road of a good day it is a path that not every order takes.
+.k-stop::before { content: ""; position: absolute; top: 34px; bottom: -34px; inset-inline-start: calc(var(--k-lane) / 2 - 1.5px); width: 3px; background: var(--p-accent); opacity: .5; }
+.k-route__chapter:not(.k-route__chapter--road) .k-stop::before { background: repeating-linear-gradient(180deg, var(--p-accent) 0 3px, transparent 3px 9px); opacity: .6; }
+.k-stop:last-child::before { display: none; }
+.k-stop__knot { position: absolute; z-index: 1; top: 27px; inset-inline-start: calc(var(--k-lane) / 2 - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--p-accent); box-shadow: 0 0 0 4px var(--p-surface); }
+.k-stop:has(.switcher_input:not(:checked)) .k-stop__knot { background: var(--p-surface); box-shadow: inset 0 0 0 2.5px var(--p-muted), 0 0 0 4px var(--p-surface); }
+.k-stop__line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 68px; }
+.k-stop__open { display: grid; gap: 1px; min-width: 0; min-height: 56px; align-content: center; margin-inline-start: -10px; padding: 6px 10px; border: 0; border-radius: 14px; background: none; color: inherit; text-align: start; transition: background-color .2s; &:hover { background: var(--p-fill); } &:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 1px; } > .k-line__name { font-size: 15.5px; } }
+.k-stop__said { overflow: hidden; font-size: 14px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; color: var(--p-text-2); &.is-missing { color: var(--p-muted); } }
+.k-stop:has(.switcher_input:not(:checked)) .k-line__name { color: var(--p-text-2); }
+.k-stop.is-open { .k-stop__open { &:hover { background: none; } } .k-stop__said:not(.is-missing) { display: none; } }
+.k-stop__body { display: grid; gap: 10px; max-width: 620px; padding: 2px 0 24px; textarea.form-control { min-height: 74px; field-sizing: content; } }
+.k-stop:not(.is-open) .k-stop__body { display: none; }
+.is-awake .k-stop.is-open .k-stop__body { animation: k-stop-opens .34s var(--p-ease) both; }
+@keyframes k-stop-opens { from { opacity: 0; transform: translateY(-8px); } }
+.k-stop__words { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--p-muted); > span { margin-inline-end: 4px; } }
+.k-stop__word { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: var(--p-accent-soft); color: var(--p-text); font-size: 14px; font-weight: 600; transition: transform .2s var(--p-ease); &:active { transform: scale(.95); } &:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; } }
+.k-stop__note, .k-stop__braces { margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-muted); }
+.k-stop__braces { color: var(--p-warn); > bdi { font-weight: 700; } }
+.k-lockscreen .k-ringing { transition: opacity .3s; }
+.k-lockscreen.is-silent .k-ringing { opacity: .26; }
+@media (pointer: coarse) { .k-stop__word { min-height: 42px; border-radius: 21px; } }
+@media (max-width: 599px) { .k-route { --k-lane: 40px; margin-inline-start: -10px; } .k-route__written { grid-template-columns: auto minmax(0, 1fr); > .k-btn { grid-column: 1 / -1; margin-top: 12px; min-height: 44px; } } .k-route__market { width: 100%; > :is(select, .select2) { flex: 1 1 220px; min-width: 0; } } .k-stop__line { gap: 10px; } }
+
+// ---- what the words in braces stand for, and the way to the file of the phones
+.k-braces { display: grid; gap: 0; margin: 0; > div { display: grid; grid-template-columns: minmax(0, 10.5em) minmax(0, 1fr); align-items: baseline; gap: 4px 18px; padding: 11px 0; border-bottom: 1px solid var(--p-line); &:last-child { border: 0; } } dt { font-weight: 400; } code { font-size: 14px; font-weight: 700; color: var(--p-text); background: none; } dd { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--p-text-2); } }
+.k-threes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin: 6px 0; padding: 0; list-style: none; h3 { margin: 12px 0 4px; font-size: 16px; font-weight: 700; } p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--p-text-2); } }
+
+@media (prefers-reduced-motion: reduce) { .k-route__parcel, .k-stop.is-open .k-stop__body { transition: none; animation: none; } }
 @media (prefers-reduced-motion: reduce) { .k-lockscreen .k-ringing.is-fresh { animation: none; } }
+

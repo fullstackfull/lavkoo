@@ -7,7 +7,7 @@
 
     <x-k.area name="shelf" />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('update_product')" :subtitle="translate('shipping_cost_the_shops_ask_for')" />
+        <x-k.page-header :title="translate('shipping_cost_the_shops_ask_for')" />
 
         <x-k.data-view class="k-shelf-list" :title="translate('Products')" :count="number_format($products->total())"
                        searchName="searchValue" :searchValue="$searchValue" :searchPlaceholder="translate('search_Product_Name')">
@@ -35,9 +35,9 @@
                         </dl>
 
                         <div class="k-shift__do">
-                            <button type="button" class="k-btn k-btn--secondary k-btn--sm update-status" data-id="{{ $product['id'] }}"
+                            <button type="button" class="k-btn k-btn--secondary update-status" data-id="{{ $product['id'] }}"
                                     data-message="{{ translate('want_to_deny_this_update_request').'?' }}" data-status="2">{{ translate('deny') }}</button>
-                            <button type="button" class="k-btn k-btn--primary k-btn--sm update-status" data-id="{{ $product['id'] }}"
+                            <button type="button" class="k-btn k-btn--primary update-status" data-id="{{ $product['id'] }}"
                                     data-message="{{ translate('want_to_approve_this_update_request').'?' }}" data-status="1">{{ translate('Approve') }}</button>
                         </div>
                     </li>

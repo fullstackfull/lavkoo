@@ -1381,7 +1381,7 @@ These screens were in neither survey, so a screen that hands an employee the pow
 It walks the real route table and fails for an admin controller that reads any of those and is not in `tests/Support/StaffGovernanceInventory.php` with a reason. Writing an
 audit line is NOT part of it -- forty controllers record one, and that is G1-08's business rather than a screen that shows one.
 
-**14 controllers: 2 master-only, 1 scoped, 9 not needed, 2 out.**
+**16 controllers: 2 master-only, 1 scoped, 11 not needed, 2 out.**
 
 | Controller | Admin routes | Routes that read it | Status |
 |---|---:|---:|---|
@@ -1389,6 +1389,8 @@ audit line is NOT part of it -- forty controllers record one, and that is G1-08'
 | `Admin\Employee\CustomRoleController` | 7 | 7 | master only |
 | `Admin\Marketplace\AuditLogController` | 1 | 1 | scoped |
 | `Admin\Marketplace\ApprovalController` | 3 | 1 | not needed |
+| `Admin\Marketplace\ExchangeRateController` | 2 | 1 | not needed |
+| `Admin\Marketplace\SettlementController` | 9 | 1 | not needed |
 | `Admin\ProfileController` | 3 | 3 | not needed |
 | `Admin\Vendor\VendorController` | 17 | 1 | not needed |
 | `Admin\Settings\InhouseShopController` | 6 | 1 | not needed |

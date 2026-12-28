@@ -6,7 +6,7 @@
         <div class="modal-body"><p class="k-order__sum k-num">{{ orderMoney(order: $order, amount: $order['edit_due_amount'] ?? 0) }}</p></div>
         <div class="modal-footer">
             <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('Cancel') }}</button>
-            <button type="submit" class="k-btn k-btn--primary" data-bs-dismiss="modal">{{ translate('Confirm') }}</button>
+            <button type="submit" class="k-btn k-btn--primary" data-bs-dismiss="modal">{{ translate('Switch_to_COD') }}</button>
         </div>
     </form>
 </x-k.dialog>

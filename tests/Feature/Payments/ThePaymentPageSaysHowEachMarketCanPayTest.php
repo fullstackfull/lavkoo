@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Payments;
 
+use App\Services\Marketplace\PaymentRoutingService;
+use App\Services\Marketplace\ThreadsOfPayment;
 use App\Services\Payments\CurrencyMinorUnit;
 use App\Services\Payments\WaysToPayInEachMarket;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +105,29 @@ class ThePaymentPageSaysHowEachMarketCanPayTest extends PaymentCurrencyTestCase
     public function test_only_open_markets_are_named_each_in_its_own_currency(): void
     {
         $this->assertSame(['SA' => 'SAR', 'KW' => 'KWD'], array_column($this->markets(), 'currency', 'market'));
+    }
+
+    /** The page of the routing rules draws the same answer as threads, and what a rule does to a thread. */
+    public function test_a_thread_runs_where_the_company_takes_the_money_and_a_rule_cuts_it_or_puts_it_first(): void
+    {
+        $this->theGatewayIs(gateway: 'paytabs', isOn: true);
+        $this->theGatewayIs(gateway: 'stripe', isOn: true);
+        $rules = [
+            ['name' => 'first', 'gateway_code' => 'stripe', 'action' => 'prefer', 'storefront' => 'SA', 'min_amount' => null],
+            ['name' => 'small sums', 'gateway_code' => 'paytabs', 'action' => 'hide', 'storefront' => 'SA', 'min_amount' => 10],
+            ['name' => 'not in Kuwait', 'gateway_code' => 'paytabs', 'action' => 'hide', 'storefront' => 'KW', 'min_amount' => null],
+            ['name' => 'resting', 'gateway_code' => 'stripe', 'action' => 'hide', 'storefront' => 'SA', 'min_amount' => null, 'status' => 'inactive'],
+        ];
+        foreach ($rules as $rule) {
+            DB::table('payment_routing_rules')->insert($rule + ['status' => 'active', 'priority' => 1]);
+        }
+
+        $drawn = app(ThreadsOfPayment::class)->seenBy(admin: null, gateways: ['paytabs', 'stripe'], rules: app(PaymentRoutingService::class)->rules());
+
+        $this->assertSame(
+            ['SA' => ['paytabs' => 'depends', 'stripe' => 'first'], 'KW' => ['paytabs' => 'cut']],
+            array_column($drawn, 'threads', 'market'),
+        );
     }
 
     private function theGatewayIs(string $gateway, bool $isOn, string $mode = 'live', string $key = 'a-test-key'): void

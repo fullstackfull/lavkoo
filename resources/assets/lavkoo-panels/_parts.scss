@@ -255,6 +255,8 @@ body.v2-active .v2-main :is(label, div):has(> .drop-label) { background-color: v
 // A phone number is read from its plus sign on, in Arabic too.
 body.v2-active .v2-main a[href^="tel:"] { unicode-bidi: isolate; direction: ltr; }
 // a figure is written from left to right and stands on the side its words stand on, also when it has a line of its own
+// A figure is an island in its line. Its first letter says which way the island reads, so "SAR 12.50" stays as it is and "13 يوليو 2026" is not turned round.
+:root .k-num { unicode-bidi: plaintext; }
 :where(.k-num) { text-align: -webkit-match-parent; text-align: match-parent; }
 @media (min-width: 768px) { .k-overview .k-page-head__actions { flex-wrap: nowrap; .custom-select { width: auto !important; } } }
 @media (max-width: 767px) {

@@ -242,7 +242,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $bothProducts = ['productIds' => [self::IN_KUWAIT, self::IN_SAUDI_ARABIA]];
         $boxes = $this->panel($screen, 'get', 'multiple-product-details', $bothProducts)->assertOk()->json('result');
 
-        foreach ([self::IN_KUWAIT => ['KD', 'KD7.500'], self::IN_SAUDI_ARABIA => ['SAR', 'SAR75.00']] as $productId => [$unit, $price]) {
+        foreach ([self::IN_KUWAIT => ['KD', "KD\u{00A0}7.500"], self::IN_SAUDI_ARABIA => ['SAR', "SAR\u{00A0}75.00"]] as $productId => [$unit, $price]) {
             $this->assertMatchesRegularExpression('~<strong>' . $price . '</strong>.*name="discount_type\[' . $productId . '\]"~s', $boxes);
             $this->assertSame(1, preg_match('~name="discount_type\[' . $productId . '\]".*?<option value="flat">(.*?)</option>~s', $boxes, $flat));
             $this->assertSame($unit, $flat[1], 'the box of product ' . $productId . ' names another market\'s unit');
@@ -257,7 +257,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $found = $this->panel($screen, 'get', 'search', ['searchValue' => 'Product'])->assertOk()->json('result');
 
-        foreach (['KD7.000', 'KD7.500', 'SAR75.00'] as $price) {
+        foreach (["KD\u{00A0}7.000", "KD\u{00A0}7.500", "SAR\u{00A0}75.00"] as $price) {
             $this->assertStringContainsString($price, $found);
         }
     }
@@ -284,7 +284,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $this->assertSame([7.5, 0.5, 7.0], $this->figuresIn($ofKuwait, 'KD'));
         $this->assertSame([75.0, 3.75, 71.25], $this->figuresIn($ofSaudiArabia, 'SAR'));
-        $this->assertStringContainsString('KD7.500', $ofKuwait, 'dinars are not written to the fils');
+        $this->assertStringContainsString("KD\u{00A0}7.500", $ofKuwait, 'dinars are not written to the fils');
         $this->assertStringNotContainsString('SAR', $ofKuwait);
         $this->assertPrintsNoMoneyIn('KD', $ofSaudiArabia);
         $this->assertStringNotContainsString('(SAR)', $page, 'one unit was named for a column that has two');
@@ -314,7 +314,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
 
         $page = $this->listOf($screen);
 
-        $opensWith = [self::IN_KUWAIT => ['0.5', 'KD', 'KD7.500'], self::IN_SAUDI_ARABIA => ['3.75', 'SAR', 'SAR75.00']];
+        $opensWith = [self::IN_KUWAIT => ['0.5', 'KD', "KD\u{00A0}7.500"], self::IN_SAUDI_ARABIA => ['3.75', 'SAR', "SAR\u{00A0}75.00"]];
         foreach ($opensWith as $productId => [$amount, $unit, $price]) {
             $row = $this->rowOf($page, $productId);
             $this->assertStringContainsString('data-discount-amount="' . $amount . '"', $row);
@@ -408,9 +408,9 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
         $this->assertSaved($this->adminPanel('post', 'deal/add-product/1', ['product_id' => [self::IN_KUWAIT, self::IN_SAUDI_ARABIA]]), by: 'the deal');
         $page = $this->adminPanel('get', 'deal/add-product/1')->assertOk()->getContent();
 
-        $this->assertStringContainsString('KD7.500', $this->rowOf($page, self::IN_KUWAIT));
+        $this->assertStringContainsString("KD\u{00A0}7.500", $this->rowOf($page, self::IN_KUWAIT));
         $this->assertStringNotContainsString('SAR', $this->rowOf($page, self::IN_KUWAIT));
-        $this->assertStringContainsString('SAR75.00', $this->rowOf($page, self::IN_SAUDI_ARABIA));
+        $this->assertStringContainsString("SAR\u{00A0}75.00", $this->rowOf($page, self::IN_SAUDI_ARABIA));
         $amountsOfTheDeal = DB::table('flash_deal_products')->pluck('discount')->map(floatval(...))->all();
         $this->assertSame([0.0, 0.0], $amountsOfTheDeal, 'a deal has an amount of its own, and nothing says its unit');
         $this->assertSame(['KD0.500', 'KD7.000'], $this->discountAndPriceShownIn('KW', self::IN_KUWAIT));
@@ -598,7 +598,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
             $product = Product::query()->with(['clearanceSale' => static fn ($query) => $query->active()])->findOrFail($productId);
 
             return array_map(
-                static fn (string $type): string => getProductPriceByType(product: $product, type: $type, result: 'string'),
+                static fn (string $type): string => str_replace("\u{00A0}", '', getProductPriceByType(product: $product, type: $type, result: 'string')),
                 ['discount', 'discounted_unit_price'],
             );
         });
@@ -628,7 +628,7 @@ class AFixedDealOrClearanceDiscountStatesItsUnitPerCountryTest extends TestCase
             static fn (array $box): string => '>' . $box[2] . $box[1] . '<',
             preg_replace('~data-[a-z-]+="[^"]*"~', '', $row),
         );
-        preg_match_all('~' . $symbol . '([0-9.]+)~', (string) $row, $figures);
+        preg_match_all('~' . $symbol . '\x{00A0}?([0-9.]+)~u', (string) $row, $figures);
 
         return array_map(floatval(...), $figures[1]);
     }

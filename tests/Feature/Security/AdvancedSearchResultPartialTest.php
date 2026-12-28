@@ -82,7 +82,7 @@ class AdvancedSearchResultPartialTest extends TestCase
         $html = $this->render(hits: ['zz_stored' => [$this->hit(title: 'Stored hit', uri: self::MARKUP)]], keyword: '');
 
         $this->assertStringNotContainsString(self::MARKUP, $html);
-        $this->assertMatchesRegularExpression('/<p class="text-muted fs-12 mb-0">\s*&lt;img src=x onerror=alert\(1\)&gt;\s*<\/p>/', $html);
+        $this->assertMatchesRegularExpression('/<small dir="ltr">\s*&lt;img src=x onerror=alert\(1\)&gt;\s*<\/small>/', $html);
     }
 
     public function test_the_address_of_a_hit_is_highlighted_where_the_keyword_is_in_it(): void

@@ -1,6 +1,7 @@
 {{-- What the vendors brought in this period, and how far the platform has read it. --}}
 @php
-    $answers = ['active_product' => ['approved', 1], 'pending_product' => ['pending_Request', 2], 'rejected_product' => ['denied', 3]];
+    $answers = ['active_product' => ['approved', 1], 'pending_product' => ['pending_Request', 2], 'rejected_product' => ['denied', 3], 'switched_off' => ['switched_off', 4]];
+    $data['switched_off'] = max(0, $data['all_product'] - $data['active_product'] - $data['pending_product'] - $data['rejected_product']);
     $answered = array_sum(array_map(static fn (string $answer): int => (int) $data[$answer], array_keys($answers)));
 @endphp
 <x-k.pane class="k-paid k-paid--short" :title="translate('total_Vendor_Products')">

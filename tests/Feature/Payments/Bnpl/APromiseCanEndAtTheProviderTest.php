@@ -308,7 +308,7 @@ class APromiseCanEndAtTheProviderTest extends ApiAddressTestCase
         $this->notify();
 
         $this->assertStringContainsString(self::NO_MONEY, $card());
-        $this->assertMatchesRegularExpression('~pay later · tabby</h4>.*?Expired~s', $card());
+        $this->assertMatchesRegularExpression('~pay later <small dir="auto">tabby</small></h2>.*?Expired~s', $card());
         $this->theOrderIsCancelled(101);
         $this->assertStringNotContainsString(self::NO_MONEY, $card(), 'a cancelled order goes nowhere');
     }

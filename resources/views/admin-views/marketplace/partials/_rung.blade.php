@@ -1,6 +1,6 @@
 {{-- One rule as a sentence: what it takes, of what, between which bounds and until when. $isTaken: the sale that was tried fell to it. --}}
 <li class="k-rung {{ $isTaken ? 'is-taken' : '' }}">
-    <span class="k-rung__place k-num" title="{{ translate('priority') }}"><small class="visually-hidden">{{ translate('priority') }}</small>{{ $rule->priority }}</span>
+    <span class="k-rung__place k-num" title="{{ translate('priority') }}"><small class="visually-hidden">{{ translate('priority') }}: </small>{{ $rule->priority }}</span>
     <div class="k-rung__said">
         <p class="k-rung__rate">
             @if ($rule->rate_type === 'fixed')
@@ -13,7 +13,7 @@
             @if ($rule->scope_type === 'global')
                 <span>{{ translate('in_every_shop') }}</span>
             @else
-                · <span>{{ translate($rule->scope_type) }}</span> <strong><bdi>{{ $names[$rule->id] ?? '' }}</bdi></strong> <small class="k-num">#{{ $rule->scope_id }}</small>
+                <span>{{ translate($rule->scope_type) }}</span> <strong><bdi>{{ $names[$rule->id] ?? '' }}</bdi></strong> <small class="k-num">#{{ $rule->scope_id }}</small>
             @endif
         </p>
         <p class="k-rung__more">

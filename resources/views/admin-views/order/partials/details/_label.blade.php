@@ -26,7 +26,7 @@
         @endif
         <tr>
             <td>{{translate('country')}}</td> <td>:</td>
-            <td>{{ AddressCountry::readable(country: $copy->country ?? null) }}</td>
+            <td>{{ AddressCountry::readable(country: $copy->country ?? null) ?: translate('empty') }}</td>
         </tr>
         @foreach(AddressSnapshotLines::location($copy) as $line)
             <tr>

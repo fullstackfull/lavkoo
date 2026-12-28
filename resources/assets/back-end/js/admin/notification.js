@@ -2,16 +2,17 @@
 $('.resend-notification').on('click',function (){
     let id = $(this).data('id');
     let resendNotification=$('#get-resend-notification-route-and-text');
-    let getText = $('#get-confirm-and-cancel-button-text');
     Swal.fire({
-        title: getText.data('sure'),
-        text: resendNotification.data('text'),
+        title: `${resendNotification.data('text')}: ${$(this).data('title')}`,
+        text: `${resendNotification.data('to')}: ${$(this).data('to')}. ${resendNotification.data('last')}`,
+        imageUrl: resendNotification.data('picture'),
+        imageHeight: 84,
         type: 'warning',
         showCancelButton: true,
         cancelButtonColor: '#dd3333',
         confirmButtonColor: '#161853',
-        cancelButtonText: getText.data('cancel'),
-        confirmButtonText: getText.data('confirm'),
+        cancelButtonText: resendNotification.data('no'),
+        confirmButtonText: resendNotification.data('yes'),
         reverseButtons: true
     }).then((result) => {
         if (result.value) {
@@ -30,6 +31,10 @@ $('.resend-notification').on('click',function (){
                     $('#loading').fadeIn();
                 },
                 success: function (response) {
+                    if (!response.success) {
+                        toastMagic.error(response.message);
+                        return;
+                    }
                     toastMagic.success(response.message);
                     let countId = $('#count-' + id) ;
                     countId.text(parseInt(countId.text()) + 1);
