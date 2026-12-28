@@ -195,6 +195,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
+    private const THE_CHOICE_IS_FOLLOWED_BY_THE_KIT = 'which logo is meant is followed by data-k-when of the kit, which shows and hides the same two parts';
+
     private const ONE_LINE_WRITTEN_ONCE = 'partials/supply/_order-line.blade.php writes the same field of every line, the first and the added ones, with the place of the line in its name';
 
     private const THE_DOOR_OF_A_SHOP = 'ShopsByTheirDoor says whether a shop closed itself or is on its holiday, for the list and for its file, and knows a holiday without an end';
@@ -736,6 +738,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/layouts/front-end/app.blade.php :: .close-icon' => 'the cross of the menu is drawn by the icon of the house; the scripts that look for the name belong to the blog',
         'resources/themes/default/layouts/front-end/app.blade.php :: setting loader_gif' => 'the rings of the shop turn while one waits; the uploaded picture already stood only on pages without the look, and stays in the auction',
         'resources/themes/default/layouts/front-end/app.blade.php :: when $data[\'status\'] == 1' => 'the languages that are not published are taken out before the list is drawn',
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: #business-identity-value' => 'the script wrote an English "Enter Tax ID" into the empty field at every choice; the field has a label now, and the name of the number stands in the line of the paper beside it',
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: #invoice-logo-type-custom' => self::THE_CHOICE_IS_FOLLOWED_BY_THE_KIT,
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: #invoice-logo-type-default' => self::THE_CHOICE_IS_FOLLOWED_BY_THE_KIT,
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: .card-disabled-wrapper' => self::THE_CHOICE_IS_FOLLOWED_BY_THE_KIT,
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: file ' => 'a second place for a picture without a name, whose picture was never sent: the current logo is shown on the paper instead',
+        'resources/views/admin-views/business-settings/invoice-settings/index.blade.php :: setting invoice_settings' => 'InvoiceSettingsController reads the same setting and hands it over as $invoiceSettings, which the page asks for both switches',
         'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
