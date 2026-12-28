@@ -19968,4 +19968,9 @@ return [
 	'yes_take_it_back' => 'Sí, cancelar la solicitud',
 	'leave_the_request' => 'Mantener la solicitud',
 	'you_took_it_back' => 'Lo cancelaste',
+	'it_is_open_and_nothing_stands_in_it_yet' => 'Está abierto y todavía no hay nada en él.',
+	'do_you_empty_the_window' => '¿Vaciar el escaparate?',
+	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'Todos los productos salen de él y vuelven a su precio habitual.',
+	'do_you_take_it_out_of_the_window' => '¿Sacar este producto del escaparate?',
+	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'Vuelve a su precio habitual y puedes ponerlo de nuevo cuando quieras.',
 ];

@@ -12649,4 +12649,9 @@ return [
 	'yes_take_it_back' => 'हाँ, अनुरोध रद्द करें',
 	'leave_the_request' => 'अनुरोध रहने दें',
 	'you_took_it_back' => 'आपने रद्द किया',
+	'it_is_open_and_nothing_stands_in_it_yet' => 'यह खुली है, और इसमें अभी कुछ नहीं रखा गया है।',
+	'do_you_empty_the_window' => 'क्या खिड़की खाली करें?',
+	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'सभी उत्पाद इससे निकल जाएँगे और अपनी सामान्य कीमत पर लौट आएँगे।',
+	'do_you_take_it_out_of_the_window' => 'क्या यह उत्पाद खिड़की से निकालें?',
+	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'यह अपनी सामान्य कीमत पर लौट आएगा, और आप इसे कभी भी फिर रख सकते हैं।',
 ];

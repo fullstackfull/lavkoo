@@ -23528,4 +23528,9 @@ return [
 	'yes_take_it_back' => 'Yes, cancel the request',
 	'leave_the_request' => 'Keep the request',
 	'you_took_it_back' => 'You cancelled it',
+	'it_is_open_and_nothing_stands_in_it_yet' => 'It is open, and nothing stands in it yet.',
+	'do_you_empty_the_window' => 'Empty the window?',
+	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'All goods leave it and go back to their usual price.',
+	'do_you_take_it_out_of_the_window' => 'Take this product out of the window?',
+	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'It goes back to its usual price, and you can put it in again at any time.',
 ];

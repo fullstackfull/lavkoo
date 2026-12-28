@@ -12798,4 +12798,9 @@ return [
 	'yes_take_it_back' => 'হ্যাঁ, অনুরোধ বাতিল করুন',
 	'leave_the_request' => 'অনুরোধ রাখুন',
 	'you_took_it_back' => 'আপনি বাতিল করেছেন',
+	'it_is_open_and_nothing_stands_in_it_yet' => 'এটি খোলা, কিন্তু এতে এখনও কিছু রাখা হয়নি।',
+	'do_you_empty_the_window' => 'প্রদর্শনী জানালাটি খালি করবেন?',
+	'all_goods_leave_it_and_go_back_to_their_usual_price' => 'সব পণ্য এখান থেকে বের হয়ে স্বাভাবিক দামে ফিরে যাবে।',
+	'do_you_take_it_out_of_the_window' => 'এই পণ্যটি প্রদর্শনী জানালা থেকে বের করবেন?',
+	'it_goes_back_to_its_usual_price_and_can_be_put_in_again' => 'এটি স্বাভাবিক দামে ফিরে যাবে, এবং আপনি যেকোনো সময় আবার রাখতে পারবেন।',
 ];

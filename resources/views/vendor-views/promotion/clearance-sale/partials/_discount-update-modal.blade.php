@@ -16,7 +16,7 @@
                 </div>
             </div>
             <div class="k-field">
-                <label class="k-field__label" for="clearance_one_discount">{{ translate('Discount Amount') }} <span id="discount-symbol" dir="ltr">(%)</span></label>
+                <label class="k-field__label" for="clearance_one_discount">{{ translate('discount') }} <span id="discount-symbol" dir="ltr">(%)</span></label>
                 <div class="k-off-field">
                     <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" id="clearance_one_discount" class="form-control" dir="ltr" placeholder="{{ translate('ex') }}: 10" name="discount_amount">
                     <input type="hidden" id="dynamic-currency-symbol" value="{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}">
