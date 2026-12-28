@@ -6,6 +6,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\CommissionRule;
 use App\Services\Marketplace\CommissionEngine;
+use App\Services\Marketplace\CommissionRulesInTheirOrder;
 use App\Services\AuditLogger;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -43,10 +44,10 @@ class CommissionRuleController extends BaseController
         // Optional resolution preview: what rule wins, and what commission it charges, for a sample line.
         $preview = null;
         if ($request?->filled('preview_amount')) {
-            $line = array_filter([
-                'product_id' => $request->input('preview_product_id') ?: null,
-                'seller_id' => $request->input('preview_seller_id') ?: null,
-                'category_id' => $request->input('preview_category_id') ?: null,
+            $line = CommissionRulesInTheirOrder::lineOf(asked: [
+                'product_id' => $request->integer('preview_product_id') ?: null,
+                'seller_id' => $request->integer('preview_seller_id') ?: null,
+                'category_id' => $request->integer('preview_category_id') ?: null,
             ]);
             $preview = [
                 'input' => $request->only('preview_amount', 'preview_product_id', 'preview_seller_id', 'preview_category_id'),
@@ -56,6 +57,7 @@ class CommissionRuleController extends BaseController
 
         return view('admin-views.marketplace.commission-rules', [
             'rules' => $rules,
+            ...CommissionRulesInTheirOrder::of(rules: $rules),
             'scopeTypes' => [CommissionEngine::SCOPE_GLOBAL, CommissionEngine::SCOPE_CATEGORY, CommissionEngine::SCOPE_VENDOR, CommissionEngine::SCOPE_PRODUCT],
             'rateTypes' => [CommissionEngine::RATE_PERCENTAGE, CommissionEngine::RATE_FIXED, CommissionEngine::RATE_PERCENTAGE_PLUS_FIXED],
             'preview' => $preview,
