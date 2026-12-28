@@ -7,12 +7,6 @@
     $window = max(1, $thresholds['processing_hours'] * 60);
     $red = min(1, $operations['ops_sla_closing_minutes'] / $window);
     $amber = min(1, $operations['ops_sla_soon_minutes'] / $window);
-    $asClock = static fn (int|float $minutes): string => $minutes >= 60 && fmod($minutes, 60) === 0.0 ? translate('hours') . ': ' . (int) ($minutes / 60) : translate('minutes') . ': ' . (int) $minutes;
-    $rules = [
-        ['sla_max_cancellation_rate', 'cancellation_rate', 'may_call_off_at_most'],
-        ['sla_max_return_rate', 'return_rate', 'may_get_back_at_most'],
-        ['sla_max_refund_rate', 'refund_rate', 'may_refund_at_most'],
-    ];
     $ofTheClock = ['ops_sla_soon_minutes', 'ops_sla_closing_minutes', 'ops_sla_urgent_fraction'];
     $sayings = ['cancellation_rate' => 'called_off', 'return_rate' => 'came_back', 'refund_rate' => 'refunded', 'avg_rating' => 'stars_from_customers'];
 @endphp
@@ -90,9 +84,9 @@
             <fieldset>
                 <legend>{{ translate('what_a_shop_may_not_cross') }}<small>{{ translate('of_all_its_orders') }}. {{ translate('0.10_means_10_in_a_hundred') }}</small></legend>
                 <div>
-                    @foreach ($rules as [$name, $metric, $word])
-                        <x-k.field :label="translate($word)" :for="$name" :hint="translate('now') . ': ' . $pct($thresholds[$metric])" :error="$errors->first($name)"><input type="number" step="0.01" min="0" max="1" name="{{ $name }}" id="{{ $name }}" value="{{ old($name, $thresholds[$metric]) }}" class="form-control" inputmode="decimal"></x-k.field>
-                    @endforeach
+                    <x-k.field :label="translate('may_call_off_at_most')" for="sla_max_cancellation_rate" :hint="translate('now') . ': ' . $pct($thresholds['cancellation_rate'])" :error="$errors->first('sla_max_cancellation_rate')"><input type="number" step="0.01" min="0" max="1" name="sla_max_cancellation_rate" id="sla_max_cancellation_rate" value="{{ old('sla_max_cancellation_rate', $thresholds['cancellation_rate']) }}" class="form-control" inputmode="decimal"></x-k.field>
+                    <x-k.field :label="translate('may_get_back_at_most')" for="sla_max_return_rate" :hint="translate('now') . ': ' . $pct($thresholds['return_rate'])" :error="$errors->first('sla_max_return_rate')"><input type="number" step="0.01" min="0" max="1" name="sla_max_return_rate" id="sla_max_return_rate" value="{{ old('sla_max_return_rate', $thresholds['return_rate']) }}" class="form-control" inputmode="decimal"></x-k.field>
+                    <x-k.field :label="translate('may_refund_at_most')" for="sla_max_refund_rate" :hint="translate('now') . ': ' . $pct($thresholds['refund_rate'])" :error="$errors->first('sla_max_refund_rate')"><input type="number" step="0.01" min="0" max="1" name="sla_max_refund_rate" id="sla_max_refund_rate" value="{{ old('sla_max_refund_rate', $thresholds['refund_rate']) }}" class="form-control" inputmode="decimal"></x-k.field>
                     <x-k.field :label="translate('must_have_at_least_stars')" for="sla_min_rating" :hint="translate('counts_from_the_fifth_review_on')" :error="$errors->first('sla_min_rating')"><input type="number" step="0.1" min="0" max="5" name="sla_min_rating" id="sla_min_rating" value="{{ old('sla_min_rating', $thresholds['avg_rating']) }}" class="form-control" inputmode="decimal"></x-k.field>
                 </div>
             </fieldset>

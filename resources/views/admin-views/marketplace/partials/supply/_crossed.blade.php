@@ -12,6 +12,7 @@
         <i style="--k-is: {{ round(min(100, (float) $b->actual_value / $longest * 100), 1) }}%; --k-may: {{ round(min(100, (float) $b->threshold / $longest * 100), 1) }}%" aria-hidden="true"><u></u></i>
     </div>
     <p class="k-crossed__when">
-        @if ($b->status === 'open'){{ translate('since') }}: {{ dateForItsReaders($b->created_at, 'j M Y') }}@else{{ translate('back_inside') }}@if ($b->cleared_at): {{ dateForItsReaders($b->cleared_at, 'j M Y') }}@endif @endif
+        {{ translate('since') }}: {{ dateForItsReaders($b->created_at, 'j M Y') }}
+        @if($b->status === 'cleared' && $b->cleared_at)<br>{{ translate('back_inside') }}: {{ dateForItsReaders($b->cleared_at, 'j M Y') }}@endif
     </p>
 </li>

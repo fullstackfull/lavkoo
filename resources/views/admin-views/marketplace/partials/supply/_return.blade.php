@@ -25,7 +25,7 @@
         @if ($r->tracking_number || $r->carrier)<small><bdi>{{ $r->carrier }}</bdi> <span class="k-num">{{ $r->tracking_number }}</span></small>@endif
     </div>
     <div class="k-back__do">
-        @if (in_array($r->status, ['authorized', 'in_transit']))
+        @if (in_array($r->status, ['authorized','in_transit']))
             <form action="{{ route('admin.marketplace.returns.receive', $r->id) }}" method="post">
                 @csrf <button class="k-btn k-btn--primary k-btn--sm" data-k-sure="{{ translate($r->restock && $r->product_id ? 'yes_put_it_on_the_shelf' : 'yes_it_is_here') }}">{{ translate('it_arrived') }}</button>
             </form>
