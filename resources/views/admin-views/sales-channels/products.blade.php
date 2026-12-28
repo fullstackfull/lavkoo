@@ -11,7 +11,7 @@
         <form method="GET" action="{{ route('admin.sales-channels.products.index') }}" class="k-sift k-sift--open">
             <div class="k-sift__first">
                 <label class="k-sift__find"><x-k.icon name="search" :size="19" /><input type="search" id="filter-q" name="q" value="{{ $filters['q'] }}" aria-label="{{ translate('search') }}" placeholder="{{ translate('sku_barcode_or_title') }}"></label>
-                <select class="form-select" id="filter-account" name="account" aria-label="{{ translate('account') }}">
+                <select class="form-select" id="filter-account" name="account" aria-label="{{ translate('channel_account') }}">
                     <option value="">{{ translate('all_accounts') }}</option>
                     @foreach ($accounts as $account)
                         <option value="{{ $account->id }}" @selected($filters['account'] === $account->id)>{{ $account->name }}</option>

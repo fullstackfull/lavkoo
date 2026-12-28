@@ -5,6 +5,11 @@
 @import "channels/arrivals";
 @import "channels/couples";
 @import "channels/doors";
+@import "channels/trays";
+@import "channels/shelves";
+@import "channels/fall";
+@import "channels/threads";
+@import "channels/wire";
 
 .content.container-fluid form > .k-save { margin-inline: 0; }
 [dir="rtl"] .content.container-fluid bdi { text-align: right; }
