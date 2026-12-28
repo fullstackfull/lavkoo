@@ -35,7 +35,8 @@
             const [from, to] = ['start_date', 'end_date'].map((name) => valueOf(name, part));
             const long = from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : 0;
             bench.querySelectorAll('[data-k-days-long]').forEach((said) => { said.textContent = long > 0 ? long : '–'; });
-            bench.querySelectorAll('[data-k-days-hung]').forEach((hung) => { hung.style.setProperty('--k-long', Math.max(1, long)); hung.classList.toggle('is-close', long > 62); hung.hidden = long < 1; });
+            const gone = from ? Math.floor((Date.now() - new Date(`${from.slice(0, 10)}T00:00`)) / 86400000) : 0;
+            bench.querySelectorAll('[data-k-days-hung]').forEach((hung) => { hung.style.setProperty('--k-long', Math.max(1, long)); hung.style.setProperty('--k-past', Math.min(Math.max(0, long), Math.max(0, gone))); hung.classList.toggle('is-close', long > 62); hung.hidden = long < 1; });
         });
     };
 
@@ -54,7 +55,13 @@
     const counter = (page) => {
         const [offered, chosen, tray, said, search] = ['.k-offered', '#selected-products', '[data-k-tray]', '[data-k-chosen]', '.k-search input'].map((part) => page.querySelector(part));
         const atFirst = offered.innerHTML;
+        const markets = (page.dataset.kMarketsOfTheDeal || '').split(' ').filter(Boolean);
         const mark = () => {
+            if (markets.length) offered.querySelectorAll('.select-product-item:not(.is-elsewhere) [data-market]').forEach((of) => {
+                if (markets.includes(of.dataset.market)) return;
+                of.closest('.select-product-item').classList.add('is-elsewhere');
+                of.after(Object.assign(document.createElement('em'), { textContent: page.dataset.kElsewhere }));
+            });
             const ids = new Set([...chosen.querySelectorAll('input:is([name="product_id[]"], [name="productIds[]"])')].map((field) => field.value));
             offered.querySelectorAll('.select-product-item').forEach((row) => {
                 row.classList.toggle('is-chosen', ids.has(idOf(row)));
@@ -72,6 +79,11 @@
             press.preventDefault();
             press.target.click();
         });
+        page.querySelector('#add-products-btn')?.addEventListener('click', () => {
+            const bare = [...chosen.querySelectorAll('.k-off-field input')].filter((field) => { field.classList.toggle('is-invalid', !field.value); return !field.value; });
+            bare[0]?.focus();
+        });
+        chosen.addEventListener('input', ({ target }) => target.classList.toggle('is-invalid', !target.value));
         search.addEventListener('input', () => { if (!search.value) setTimeout(() => { offered.innerHTML = atFirst; }); });
         // the list of the chosen is written anew with every product that joins it, so what was typed beside the others is put back
         const typed = new Map();
@@ -154,6 +166,70 @@
         mark();
     };
 
+    // ---- which piece comes first: the real last pieces take the places the shop gives them, and the shops queue before the counter
+    const lineUp = (form) => {
+        const shelf = form.querySelector('[data-k-ahead-shelf]');
+        if (!shelf) return;
+        const pieces = [...shelf.children].map((piece) => ({ piece, is: JSON.parse(piece.dataset.kPiece) }));
+        const chosen = (name) => form.querySelector(`[name="${name}"]:checked`);
+        const asTheyRead = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+        const between = (a, b) => (typeof a === 'string' ? asTheyRead.compare(a, b) : a - b);
+        const [none, more] = ['none', 'more'].map((said) => form.querySelector(`[data-k-ahead-${said}]`));
+        const follow = () => {
+            const isOwn = form.elements.custom_sorting_status.checked;
+            const order = isOwn ? chosen('sort_by') : form.querySelector('[data-k-by="-id"]');
+            const [soldOut, closed] = ['out_of_stock_product', 'temporary_close_sorting'].map((name) => (isOwn ? chosen(name).value : 'default'));
+            const [way, by] = [order.dataset.kBy.startsWith('-') ? -1 : 1, order.dataset.kBy.replace('-', '')];
+            const line = isOwn ? [...form.querySelectorAll('[data-k-queue-line] input')].map((shop) => Number(shop.value)) : [];
+            const place = ({ shop }) => (line.includes(shop) ? line.indexOf(shop) : line.length);
+            const last = (rule, isSo) => Number(rule === 'desc' && isSo);
+            const isAway = (is) => (soldOut === 'hide' && is.soldOut) || (closed === 'hide' && is.closed) || (by === 'ends' && is.isOver);
+            const inOrder = pieces.filter(({ is }) => !isAway(is))
+                .sort(({ is: a }, { is: b }) => last(closed, a.closed) - last(closed, b.closed) || last(soldOut, a.soldOut) - last(soldOut, b.soldOut) || place(a) - place(b) || way * between(a[by], b[by]) || a.id - b.id);
+            window.lavkooPanels.rearrange(shelf, () => {
+                pieces.forEach(({ piece, is }) => {
+                    piece.classList.toggle('is-away', isAway(is));
+                    piece.querySelector('[data-k-piece-says]').textContent = order.dataset.kSays ? is[order.dataset.kSays] : [...is.name.trim()][0]?.toUpperCase() ?? '';
+                });
+                shelf.append(...inOrder.map(({ piece }) => piece), ...pieces.filter(({ is }) => isAway(is)).map(({ piece }) => piece));
+            });
+            none.hidden = inOrder.length > 0;
+            form.querySelector('[data-k-ahead-figure]').textContent = order.dataset.kFigure;
+            const behind = inOrder.filter(({ piece }) => !piece.offsetParent).length;
+            more.hidden = behind === 0;
+            more.querySelector('b').textContent = behind;
+        };
+        form.addEventListener('change', () => setTimeout(follow));
+        window.matchMedia('(max-width: 767px)').addEventListener('change', follow);
+        follow();
+    };
+    const queue = (part) => {
+        const [line, beside, search] = ['line', 'beside', 'search'].map((one) => part.querySelector(`[data-k-queue-${one}]`));
+        const sift = () => {
+            const wanted = search.value.trim().toLowerCase();
+            [...beside.children].forEach((shop) => { shop.hidden = !shop.dataset.kShop.toLowerCase().includes(wanted); });
+        };
+        const go = (shop, change, next) => {
+            window.lavkooPanels.rearrange(line, change);
+            shop.querySelector('input').disabled = shop.parentElement !== line;
+            line.dispatchEvent(new Event('change', { bubbles: true }));
+            sift();
+            (next?.offsetParent ? next : search).focus({ preventScroll: true });
+        };
+        part.addEventListener('click', ({ target }) => {
+            const button = target.closest('button'), shop = button?.closest('[data-k-shop]');
+            if (!shop) return;
+            if (button.matches('[data-k-queue-in]')) go(shop, () => line.append(shop), null);
+            else if (button.matches('[data-k-queue-out]')) go(shop, () => beside.append(shop), null);
+            else if (button.dataset.kQueueMove === '-1') go(shop, () => shop.previousElementSibling?.before(shop), button);
+            else go(shop, () => shop.nextElementSibling?.after(shop), button);
+        });
+        search.addEventListener('input', sift);
+        search.addEventListener('keydown', (press) => { if (press.key === 'Enter') press.preventDefault(); });
+    };
+
+    onStart('[data-k-ahead]', lineUp);
+    onStart('[data-k-queue]', queue);
     onStart('[data-k-left]', run);
     onStart('[data-k-one-of]', oneOf);
     onStart('[data-k-counter]', counter);

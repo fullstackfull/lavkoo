@@ -141,20 +141,21 @@ class StaffScopeDocTest extends TestCase
         }
 
         $this->assertSame([], $missing);
-        // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}, 46 with a product read beside its list (F-062).
-        $this->assertStringContainsString('The rules of the 46 routes', $this->doc);
+        // 45 since the product-identity lane added POST admin/products/copy-to-country/{id}, 46 with a product read beside its list (F-062),
+        // 47 with the price a customer will read while a product is still being made, which names no product.
+        $this->assertStringContainsString('The rules of the 47 routes', $this->doc);
         // 52 since D2-09 put the three actions of an order paid later beside them, 54 with an order and a refund request read beside their lists (F-062).
         $this->assertStringContainsString('The rules of the 54 routes', $this->doc);
         $this->assertStringContainsString('The rules of the 145 routes', $this->doc);
         // 64 since the gateway routing rules came inside the regime (D2-06): the four stock screens' 17 actions, plus the reviews, the
         // returns, the fulfilments, the commission rules, the scorecard, the settlements and the brand registry that it settles by a
-        // refusal, the payouts screen's six, and the routing screen's four.
-        $this->assertStringContainsString('the rule of each of their 64 actions', $this->doc);
-        $this->assertSame(64, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        // refusal, the payouts screen's six, and the routing screen's four. 65 with the finder of the goods the forms of these screens name.
+        $this->assertStringContainsString('the rule of each of their 65 actions', $this->doc);
+        $this->assertSame(65, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         // And the count does not move with the money switch: with it on the payout actions take their own rules in place of `none`, so the
         // doc's figure describes the registry in either state.
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => true]);
-        $this->assertSame(64, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
+        $this->assertSame(65, array_sum(array_map(static fn (string $controller): int => count(StaffMarketplaceRoutes::rulesOf($controller)), StaffMarketplaceRoutes::controllers())));
         config([StaffOrderRoutes::MONEY_ACTIONS_SWITCH => false]);
         // Slice 6: the ten integration controllers and the four cost controllers, and the doc states both figures beside the registries.
         $integrations = array_sum(array_map(static fn (string $controller): int => count(StaffIntegrationRoutes::rulesOf($controller)), StaffIntegrationRoutes::controllers()));

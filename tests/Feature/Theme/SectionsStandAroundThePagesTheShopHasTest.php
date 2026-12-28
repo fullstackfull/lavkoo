@@ -221,6 +221,23 @@ class SectionsStandAroundThePagesTheShopHasTest extends TestCase
         $this->assertArrayNotHasKey('screens', $this->getJson('/api/v1/theme/home', ['X-UI-Engine' => '2'])->assertOk()->json());
     }
 
+    public function test_what_a_section_wears_is_asked_of_the_page_around_it_once(): void
+    {
+        $above = $this->builder->addSection(version: $this->draft, page: 'shop-products', type: 'usp_strip');
+        $this->builder->addSection(version: $this->draft, page: 'shop-products', type: 'usp_strip');
+        $this->builder->reorderSections($this->draft, 'shop-products', [$above->id, $this->coreOf('shop-products')->id]);
+        app(ThemeManager::class)->publish($this->draft->fresh());
+        app(StorefrontThemeRenderer::class)->flush();
+
+        $frame = $this->frameOf(route: 'products');
+
+        $this->assertNotSame('', $frame['above']);
+        $this->assertNotSame('', $frame['below']);
+        $this->assertSame(1, substr_count(View::yieldPushContent('look'), 'areas/home.css'), 'the section stands on the page without its sheet, or the sheet is loaded twice');
+        $this->assertSame(1, substr_count(View::yieldPushContent('script'), 'areas/home.js'));
+        View::flushState();
+    }
+
     public function test_a_section_that_fails_leaves_the_page_around_it_whole(): void
     {
         $this->builder->addSection(version: $this->draft, page: 'shop-products', type: 'spacer');

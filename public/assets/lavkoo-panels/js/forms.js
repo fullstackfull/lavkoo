@@ -87,8 +87,8 @@
     };
     const mirror = (bench) => {
         const show = () => {
-            bench.querySelectorAll('[data-k-mirror]').forEach((part) => {
-                const said = saidBy(part.dataset.kMirror, part, part.dataset.kMirrorAs);
+            // Everything is read before anything is written, so that a long form is laid out once for a key and not once for a field.
+            [...bench.querySelectorAll('[data-k-mirror]')].map((part) => [part, saidBy(part.dataset.kMirror, part, part.dataset.kMirrorAs)]).forEach(([part, said]) => {
                 if (part.textContent === said) return;
                 part.dataset.kMirrorAs === 'letters' ? spell(part, said) : part.textContent = said;
             });
@@ -127,6 +127,7 @@
         const buttons = [...select.options].map((option) => {
             const chip = create('button', 'k-markets__chip', option.dataset.kSays || option.textContent.trim());
             chip.type = 'button';
+            if (option.dataset.kPicture) chip.prepend(Object.assign(create('img', 'k-flag'), { src: option.dataset.kPicture, alt: '', width: 20, height: 20 }));
             chip.addEventListener('click', () => {
                 option.selected = !option.selected;
                 ['input', 'change'].forEach((name) => select.dispatchEvent(new Event(name, { bubbles: true })));
@@ -184,12 +185,12 @@
         const quiet = said.textContent;
         const stood = new Map();
         const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type));
-        // A choice of pictures is seen for its select, so a field counts as asked for when its line can be seen.
+        // data-k-needs names a group of which one field has to be filled. A choice of pictures is seen for its select, so a field counts as asked for when its line can be seen.
         const missing = () => [...new Set(fields().filter((field) => {
             const line = field.closest(LINE);
-            const isNeeded = field.required || line?.querySelector(':scope > .k-field__label .k-field__required, .k-line__must');
+            const isNeeded = field.required || line?.querySelector(':scope > .k-field__label .k-field__required, :scope > .k-field__named .k-field__required, .k-line__must');
             return isNeeded && !field.disabled && (line || field).offsetParent !== null && !isTick(field) && String((field.tagName === 'SELECT' ? field.selectedOptions[0]?.disabled ? '' : field.value : field.value) ?? '').trim() === '';
-        }).map(nameOf))].filter(Boolean);
+        }).map(nameOf).concat([...form.querySelectorAll('[data-k-needs]')].filter((group) => group.offsetParent !== null && ![...group.querySelectorAll('input')].some((field) => field.value !== '')).map((group) => group.dataset.kNeeds)))].filter(Boolean);
         const compare = () => {
             const changed = new Set();
             const lines = new Set();
@@ -207,11 +208,13 @@
             const names = isNew ? missing() : [...changed].filter(Boolean);
             bar.classList.toggle('is-ready', isNew && !names.length);
             if (isNew ? !names.length : !changed.size) { said.textContent = isNew ? bar.dataset.kReady : quiet; return; }
-            said.replaceChildren(`${isNew ? bar.dataset.kMissing : bar.dataset.kSaid} `, create('b', '', names.slice(0, NAMED_AT_MOST).join(isRtl() ? '، ' : ', ')), names.length > NAMED_AT_MOST ? ` +${names.length - NAMED_AT_MOST}` : '');
+            said.replaceChildren(`${isNew ? bar.dataset.kMissing : bar.dataset.kSaid} `, create('b', '', names.slice(0, NAMED_AT_MOST).join(isRtl() ? '، ' : ', ')), ...(names.length > NAMED_AT_MOST ? [' ', create('bdi', '', `+${names.length - NAMED_AT_MOST}`)] : []));
         };
         // The libraries of the page fill their fields after it has loaded; what they put there was not changed by anybody.
         const begin = () => setTimeout(() => { fields().forEach((field) => stood.set(field, stateOf(field))); whenChanged(form, compare); }, 400);
         document.readyState === 'complete' ? begin() : window.addEventListener('load', begin, { once: true });
+        // A list that arrived later from the server and shows what was stored tells it with `k-form:filled`.
+        form.addEventListener('k-form:filled', ({ target }) => { stood.set(target, stateOf(target)); compare(); });
     };
 
     // ---- how much of a text is used
@@ -332,7 +335,7 @@
                 string.hidden = chapters.size < 3;
                 beads.forEach((link, part) => read.observe(part));
             }
-            beads.forEach((link, part) => link.style.setProperty('--k-filled', filled(part)));
+            [...beads].map(([part, link]) => [link, filled(part)]).forEach(([link, share]) => link.style.setProperty('--k-filled', share));
         };
         whenChanged(page, () => { thread(); clearTimeout(string.kLater); string.kLater = setTimeout(thread, 450); });
     };

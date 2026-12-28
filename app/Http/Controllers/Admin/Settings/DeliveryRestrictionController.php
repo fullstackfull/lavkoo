@@ -11,6 +11,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\DeliveryCountryCodeAddRequest;
 use App\Http\Requests\Admin\DeliveryZipCodeAddRequest;
 use App\Models\DeliveryCountryCode;
+use App\Services\Address\AddressCountry;
 use App\Services\Address\DeliveryRestrictionNotice;
 use App\Services\Storefront\MarketOfASettingsRow;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -43,14 +44,14 @@ class DeliveryRestrictionController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $countries = COUNTRIES;
+        $countries = AddressCountry::inTheLanguageOfThePage(countries: COUNTRIES);
         $storedCountries = $this->deliveryCountryCodeRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
 
         if (request('search_country')) {
             $searchCountry = request('search_country');
             $storedCountries = $storedCountries->filter(function ($country) use ($searchCountry, $countries) {
                 foreach ($countries as $countryItem) {
-                    if (stripos($countryItem['name'], $searchCountry) !== false && $country['country_code'] == $countryItem['code']) {
+                    if ($country['country_code'] == $countryItem['code'] && (stripos($countryItem['name'], $searchCountry) !== false || mb_stripos($countryItem['label'], $searchCountry) !== false)) {
                         return true;
                     }
                 }

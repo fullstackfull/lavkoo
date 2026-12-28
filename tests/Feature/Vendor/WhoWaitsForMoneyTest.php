@@ -26,10 +26,10 @@ class WhoWaitsForMoneyTest extends TestCase
             foreach (['seller_id', 'delivery_man_id', 'withdrawal_method_id'] as $column) {
                 $table->unsignedBigInteger($column)->nullable();
             }
-            $table->decimal('amount', 24, 8);
+            $table->string('amount')->default('0.00');
             $table->tinyInteger('approved')->default(0);
             $table->string('currency_code')->nullable();
-            $table->text('withdrawal_method_fields')->nullable();
+            $table->json('withdrawal_method_fields')->nullable();
             $table->timestamps();
         });
         DB::table('sellers')->delete();

@@ -544,10 +544,17 @@ if (!function_exists('languageNameForItsReaders')) {
 }
 
 if (!function_exists('dateForItsReaders')) {
-    /** A date with its month and its half of the day in the words of the language the page is read in. */
+    /** A date with its month, its half of the day and its comma in the writing of the language the page is read in. */
     function dateForItsReaders(mixed $date, string $format): string
     {
-        return empty($date) ? '' : Carbon::parse($date)->locale(getLanguageCode(country_code: getDefaultLanguage()))->translatedFormat($format);
+        if (empty($date)) {
+            return '';
+        }
+
+        $locale = getLanguageCode(country_code: getDefaultLanguage());
+        $written = Carbon::parse($date)->locale($locale)->translatedFormat($format);
+
+        return $locale === 'ar' ? str_replace(',', '،', $written) : $written;
     }
 }
 

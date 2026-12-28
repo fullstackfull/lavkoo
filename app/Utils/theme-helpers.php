@@ -32,7 +32,7 @@ if (!function_exists('theme_section_breakpoint_css')) {
     function theme_section_breakpoint_css(array $settings, string $selector): string
     {
         $formats = [
-            'padding_top'    => fn ($value) => 'padding-top:' . max(0, (int) $value) . 'px;',
+            'padding_top'    => fn ($value) => 'padding-top:' . max(0, (int) $value) . 'px;--tb-pt:' . max(0, (int) $value) . 'px;',
             'padding_bottom' => fn ($value) => 'padding-bottom:' . max(0, (int) $value) . 'px;',
             // --tb-cols-sm carries the phone count, which the grid prefers over the desktop one.
             'columns'        => fn ($value) => '--tb-cols:' . max(1, (int) $value) . ';--tb-cols-sm:' . max(1, (int) $value) . ';',

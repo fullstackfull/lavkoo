@@ -124,9 +124,9 @@ return [
                 '$promise->requested_amount',
             ],
         ],
-        'the value of a box, without quotes' => [
-            'resources/views/admin-views/product/edit.blade.php' => [
-                'usdToDefaultCurrency($product->unit_price)',
+        'written by setCurrencySymbol() in App\\Services\\Catalog\\PriceAsItIsMet, for the figures that are not saved yet' => [
+            'resources/views/admin-views/product/making/_stage.blade.php' => [
+                '$met[\'price\']',
             ],
         ],
         'what a payment page sends to its provider, not what it shows' => [
@@ -293,14 +293,6 @@ return [
             'app/Services/Theme/Experience/ExperienceStyles.php' => [
                 'number_format($percent / 100, 2, \'.\', \'\')',
             ],
-            'resources/themes/default/web-views/partials/_flash-deal.blade.php' => [
-                'number_format($flashDealsPercentage, 2)',
-                'number_format($flashDealsPercentage, 2)',
-            ],
-            'resources/themes/default/web-views/partials/_top-sellers.blade.php' => [
-                'number_format($vendorData->products_count/1000 , 1)',
-                'number_format($vendorData->review_count/1000 , 1)',
-            ],
             'resources/themes/default/web-views/products/partials/_flash-deal-countdown.blade.php' => [
                 'number_format($flashDealsPercentage, 2)',
             ],
@@ -320,6 +312,8 @@ return [
             ],
             'resources/views/admin-views/marketplace/sla.blade.php' => [
                 'number_format(((float) $v) * 100, 1)',
+            ],
+            'resources/views/admin-views/marketplace/partials/supply/_crossed.blade.php' => [
                 'number_format((float) $b->actual_value, 2)',
                 'number_format((float) $b->threshold, 1)',
             ],
@@ -380,9 +374,6 @@ return [
             ],
             'app/Utils/product.php' => [
                 'number_format($rating / $totalRating, 2)',
-            ],
-            'resources/themes/default/web-views/partials/_top-sellers.blade.php' => [
-                'number_format($vendorData->average_rating,1)',
             ],
             'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
                 'number_format($vendorItem[\'average_rating\'],1)',
@@ -520,13 +511,13 @@ return [
             'public/assets/lavkoo/js/media.js' => [
                 '.toFixed(1)',
             ],
+            'public/assets/lavkoo/js/areas/story.js' => [
+                '.toFixed(2)',
+            ],
             'public/assets/lavkoo/js/signature.js' => [
                 '.toFixed(3)',
             ],
             'public/assets/new/back-end/js/translate.js' => [
-                '.toFixed(2)',
-            ],
-            'resources/views/theme-sections/home.blade.php' => [
                 '.toFixed(2)',
             ],
         ],

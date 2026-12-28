@@ -1,31 +1,31 @@
-{{-- One themed product card, shared by the rail and grid presentations of product_slider, the
-     flash-deal strip and the category showcase.
+{{-- The one card of a product: on every shelf of a composed page and, through <x-k.product-card>, in every list of the shop.
 
-     Everything on it is real store data: the price and discount come from the catalogue's own
-     helper (so a themed home charges what the rest of the shop charges), the stars are the
-     product's approved reviews, and the heart and cart buttons reuse the storefront's own wishlist
-     and cart flows — `.product-action-add-wishlist` and the `.addToCartDynamicForm` +
-     `.product-add-to-cart-button` pair that custom.js already binds. A product that needs a choice
-     (colour, size, any variation) opens the quick view instead of guessing a variant. --}}
+     Everything on it is real store data: the price and the saving come from the catalogue's own helper, the stars are the product's approved reviews, and the heart
+     and the basket use the storefront's own flows — `.product-action-add-wishlist` and `.product-add-to-cart-button`, which custom.js listens for. A product that
+     needs a choice (colour, size, any variation) opens the quick view instead of guessing a variant.
+
+     $product, $addToCart, $wishlisted; a list adds $inList (its own words for the page and its class), $quickView, $aboveTheFold and $nameThePicture. --}}
 @inject('__card', 'App\Services\Theme\ProductCard')
 @php
+    $__inList = $inList ?? false;
+    $__first = $aboveTheFold ?? false;
     $__further = $__card->furtherPictures(product: $product);
-    $__addToCart = $addToCart ?? false;
-    $__wishlisted = in_array($product->id, $wishlisted ?? [], true);
+    $__liked = in_array($product->id, $wishlisted ?? [], true);
+    $__address = route('product', $product->slug);
 
     $__unitPrice = (float) $product->unit_price;
     $__price = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'value');
     $__saved = max(0, $__unitPrice - (float) $__price);
-    // The percentage is computed from the two prices rather than read off the discount column, so
-    // a FLAT discount also reads as "-15%" instead of showing a currency amount as a badge.
+    // Told as a share, computed from the two prices, so that a saving of a fixed amount reads the same way.
     $__off = $__unitPrice > 0 && $__saved > 0 ? (int) round($__saved / $__unitPrice * 100) : 0;
+    $__shownPrice = webCurrencyConverter(amount: $__price);
 
     $__rating = getOverallRating($product->reviews);
-    $__reviewCount = count($product->reviews ?? []);
-
-    $__soldOut = $product->product_type === 'physical' && $product->current_stock <= 0;
+    // A list that did not ask for the brands of its products does not ask for them one by one.
+    $__brand = !$__inList || $product->relationLoaded('brand') ? $product->brand?->name : null;
+    $__soldOut = $__card::isSoldOut(product: $product);
 @endphp
-<article class="ml-card product-cart-option-container">
+<article class="ml-card product-cart-option-container{{ $__inList ? ' product-single-hover' : '' }}">
     <div class="ml-card__media">
         @if ($__off > 0)
             <span class="ml-off"><bdi dir="ltr">-{{ $__off }}%</bdi></span>
@@ -35,48 +35,43 @@
             <span class="ml-soldout">{{ translate('out_of_stock') }}</span>
         @endif
 
-        <button type="button" class="ml-fav product-action-add-wishlist {{ $__wishlisted ? 'is-on' : '' }}"
-                data-product-id="{{ $product->id }}"
-                aria-label="{{ translate('add_to_wishlist') }}" title="{{ translate('add_to_wishlist') }}">
-            <i class="fa {{ $__wishlisted ? 'fa-heart' : 'fa-heart-o' }} wishlist_icon_{{ $product->id }}"></i>
+        <button type="button" class="ml-fav product-action-add-wishlist {{ $__liked ? 'is-on' : '' }}"
+                data-product-id="{{ $product->id }}" aria-pressed="{{ $__liked ? 'true' : 'false' }}"
+                aria-label="{{ translate('add_to_wishlist') }}" data-lk-tip="{{ translate('add_to_wishlist') }}">
+            <i class="fa {{ $__liked ? 'fa-heart' : 'fa-heart-o' }} wishlist_icon_{{ $product->id }}"></i>
         </button>
+        @if ($quickView ?? false)
+            <button type="button" class="ml-look stopPropagation action-product-quick-view" data-product-id="{{ $product->id }}"
+                    aria-label="{{ translate('quick_view') }}" data-lk-tip="{{ translate('quick_view') }}"><x-lk.icon name="eye" /></button>
+        @endif
 
-        <a href="{{ route('product', $product->slug) }}" class="ml-card__thumb{{ $__further ? ' lk-pictures' : '' }}" tabindex="-1" aria-hidden="true">
-            <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}"
-                 alt="{{ $product->name }}" loading="lazy">
+        @if ($__first)
+            @push('first_pictures')
+                <link rel="preload" as="image" fetchpriority="high" href="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}">
+            @endpush
+        @endif
+        <a href="{{ $__address }}" class="ml-card__thumb{{ $__further ? ' lk-pictures' : '' }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="{{ $product->name }}" width="300" height="300"
+                 @if ($__first) fetchpriority="high" @else loading="lazy" @endif decoding="async">
             @include('theme-sections.partials.more-pictures', ['further' => $__further])
         </a>
         @if ($__further)<span class="lk-pictures__line" style="--lk-of:{{ count($__further) + 1 }}" aria-hidden="true"></span>@endif
         @include('theme-sections.partials.shades', ['product' => $product])
     </div>
 
-    <div class="ml-card__body">
-        {{-- The brand sits under the image in a quiet weight: it identifies the product without
-             competing with its name. Nothing is drawn for a product that carries no brand — a
-             placeholder line would read as a brand called "all products". --}}
-        @if ($product->brand?->name)
-            <span class="ml-brandline">{{ $product->brand->name }}</span>
-        @endif
+    <div class="ml-card__body{{ $__inList ? ' single-product-details' : '' }}">
+        {{-- The line stands there without a word too: the round button reaches down beside it, and the names of a row begin on one height. --}}
+        <div class="ml-card__line">
+            @if ($__brand)<span class="ml-brandline">{{ $__brand }}</span>@endif
+            @if ($__rating[0] > 0)
+                <span class="ml-stars"><span class="visually-hidden sr-only">{{ translate('rating') }}:</span><x-lk.icon name="star" size="14" /> {{ $__rating[0] }} <small>({{ count($product->reviews ?? []) }})</small></span>
+            @endif
+        </div>
 
-        <a href="{{ route('product', $product->slug) }}" class="ml-name">{{ $product->name }}</a>
+        <h3 class="ml-name"><a href="{{ $__address }}">{{ $product->name }}</a></h3>
 
-        @if ($__rating[0] > 0)
-            {{-- Half stars, like the rest of the storefront: a 4.6 average that draws five full
-                 stars overstates the product. --}}
-            <span class="ml-stars" aria-label="{{ $__rating[0] }} / 5">
-                @for ($star = 1; $star <= 5; $star++)
-                    @php
-                        $__starClass = $star <= floor($__rating[0])
-                            ? 'fa-star'
-                            : ($star - $__rating[0] < 1 ? 'fa-star-half-o' : 'fa-star-o');
-                    @endphp
-                    <i class="fa {{ $__starClass }}"></i>
-                @endfor
-                <small>({{ $__reviewCount }})</small>
-            </span>
-        @endif
+        @include('theme-sections.partials.shade-picker', ['product' => $product])
 
-        @php($__shownPrice = webCurrencyConverter(amount: $__price))
         <div @class(['ml-price', 'is-long' => mb_strlen($__shownPrice) > 12])>
             <b>{{ $__shownPrice }}</b>
             @if ($__saved > 0)
@@ -84,9 +79,7 @@
             @endif
         </div>
 
-        @include('theme-sections.partials.shade-picker', ['product' => $product])
-
-        @if ($__addToCart)
+        @if ($addToCart ?? false)
             @include('theme-sections.partials.cart-button', ['product' => $product])
         @endif
     </div>

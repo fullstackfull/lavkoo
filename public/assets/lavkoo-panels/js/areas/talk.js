@@ -27,6 +27,17 @@
         said.querySelectorAll('img').forEach((picture) => picture.addEventListener('load', () => toTheLastWord(said), { once: true }));
     };
 
+    /** The line of the list says the last word as well, and no longer waits for an answer. */
+    const sayInTheList = (parley, words) => {
+        const line = parley.querySelector('.k-parley__one.is-here'), first = line?.querySelector('.k-parley__first');
+        if (!first) return;
+        line.classList.remove('is-new');
+        first.querySelector('[data-k-ours]').hidden = false;
+        first.lastElementChild.textContent = words;
+        const at = [...parley.querySelectorAll('.k-turn__at')].pop(), when = line.querySelector('time');
+        if (at && when) { when.textContent = at.textContent; when.dateTime = at.dateTime; when.removeAttribute('title'); }
+    };
+
     // ---- a ticket is open or closed everywhere at once: in the list, on its sheet and among what is known
     const setState = (ticket, state) => {
         document.querySelectorAll(`[data-k-ticket="${ticket}"]`).forEach((part) => { part.dataset.kState = state; });
@@ -47,6 +58,7 @@
         const parley = form.closest('[data-k-parley]'), words = form.querySelector('textarea'), send = form.querySelector('[type="submit"]');
         const along = form.querySelector('[data-k-along]'), one = form.querySelector('template'), left = form.querySelector('[data-k-left]');
         const pickers = [...form.querySelectorAll('input[type="file"]')], chosen = new Map(pickers.map((picker) => [picker, []]));
+        const to = form.querySelector('#current-user-hidden-id'), begun = new Map();
         const isEmpty = () => !words.value.trim() && ![...chosen.values()].some((files) => files.length);
 
         const fit = () => {
@@ -102,10 +114,21 @@
             if (!send.disabled) form.requestSubmit();
         });
 
+        // What was begun for one person waits for them and never goes to another.
+        form.addEventListener('k:to', ({ detail }) => {
+            begun.set(to.value, { words: words.value, files: new Map(chosen) });
+            to.value = detail;
+            const draft = begun.get(detail);
+            words.value = draft?.words ?? '';
+            pickers.forEach((picker) => chosen.set(picker, draft?.files.get(picker) ?? []));
+            lay();
+        });
+
         form.addEventListener('submit', (event) => {
             event.preventDefault();
             if (isEmpty() || form.matches('.is-going')) return;
-            const post = new XMLHttpRequest();
+            const post = new XMLHttpRequest(), goesTo = to?.value;
+            const inShort = words.value.trim() || (pickers.some((picker) => picker.accept.includes('.jpg') && chosen.get(picker).length) ? form.dataset.kPictureSent : form.dataset.kFileSent);
             const refuse = (answer) => toast('warning', answer?.message || (post.status === 413 ? form.dataset.kTooLarge : form.dataset.kNotSent));
             post.upload.addEventListener('progress', (sent) => { if (sent.lengthComputable) form.style.setProperty('--k-gone', sent.loaded / sent.total); });
             post.addEventListener('loadend', () => {
@@ -117,7 +140,13 @@
                     fit();
                     return;
                 }
+                if (to?.value !== goesTo) {
+                    begun.delete(goesTo);
+                    fit();
+                    return;
+                }
                 say(parley, answer.chattingMessages, true);
+                sayInTheList(parley, inShort);
                 words.value = '';
                 pickers.forEach((picker) => chosen.set(picker, []));
                 lay();
@@ -171,9 +200,10 @@
                 sheet.querySelector('#profile_name').innerHTML = answer.userData.name;       // written as text by the server
                 sheet.querySelectorAll('.user-details-route').forEach((link) => { link.href = answer.userData.detailsRoute; });
                 parley.querySelector('[data-k-known]').innerHTML = answer.known;
-                sheet.querySelector('#current-user-hidden-id').value = person.dataset.userId;
+                sheet.querySelector('[data-k-answer]').dispatchEvent(new CustomEvent('k:to', { detail: person.dataset.userId }));
                 say(parley, answer.chattingMessages, false);
                 sheet.removeAttribute('aria-busy');
+                if (sheet.getBoundingClientRect().bottom > window.innerHeight) sheet.scrollIntoView({ block: 'end', behavior: isStill() ? 'auto' : 'smooth' });
             } catch (fault) {
                 if (fault.name === 'AbortError') return;
                 sheet.removeAttribute('aria-busy');

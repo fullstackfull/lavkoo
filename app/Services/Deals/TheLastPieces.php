@@ -71,4 +71,16 @@ final class TheLastPieces
 
         return $now >= $hours['from'] && $now <= $hours['from'] + $hours['long'];
     }
+
+    /**
+     * Where the pieces of a shop stand in the line the operator made. The shop of the house is 0, and a shop nobody put in the line comes after all of it.
+     *
+     * @param array<int, int|string|null> $line
+     */
+    public static function placeInTheLine(int|string|null $shopId, array $line): int
+    {
+        $place = array_search((int) $shopId, array_map(intval(...), array_values($line)), true);
+
+        return $place === false ? PHP_INT_MAX : $place;
+    }
 }

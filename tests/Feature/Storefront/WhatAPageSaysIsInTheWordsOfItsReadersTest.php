@@ -33,7 +33,7 @@ class WhatAPageSaysIsInTheWordsOfItsReadersTest extends TestCase
     public function test_a_date_is_written_in_the_language_of_the_page(): void
     {
         session()->put('local', 'sa');
-        $this->assertSame('26 ديسمبر, 2026 09:54 م', dateForItsReaders(date: '2026-12-26 21:54:00', format: 'd M, Y h:i A'));
+        $this->assertSame('26 ديسمبر، 2026 09:54 م', dateForItsReaders(date: '2026-12-26 21:54:00', format: 'd M, Y h:i A'));
 
         session()->put('local', 'en');
         $this->assertSame('26 Dec, 2026 09:54 PM', dateForItsReaders(date: '2026-12-26 21:54:00', format: 'd M, Y h:i A'));

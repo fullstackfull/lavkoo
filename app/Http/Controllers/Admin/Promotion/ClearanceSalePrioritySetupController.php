@@ -6,6 +6,7 @@ use App\Contracts\Repositories\BusinessSettingRepositoryInterface;
 use App\Contracts\Repositories\StockClearanceSetupRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopePromotionsToStaffCountries;
+use App\Services\Deals\TheShelfOfTheLastPieces;
 use App\Services\PrioritySetupService;
 use App\Services\Storefront\ClearanceSaleMarkets;
 use App\Traits\InHouseTrait;
@@ -48,6 +49,7 @@ class ClearanceSalePrioritySetupController extends BaseController
             'stockClearancePriority' => json_decode($stockClearancePriority, true),
             'stockClearanceVendors' => json_decode($stockClearanceVendors, true) ?? [],
             'availableVendors' => $availableVendors,
+            'pieces' => TheShelfOfTheLastPieces::pieces(),
             'promotionMarkets' => $this->clearanceSaleMarkets,
         ]);
     }

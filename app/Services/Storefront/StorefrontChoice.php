@@ -82,6 +82,14 @@ final class StorefrontChoice
         ], StorefrontResolver::fromConfig()->reachableCountries());
     }
 
+    /** The address of a country's round flag. The drawings of the old library still show the former flag of Syria, so that one is drawn anew. */
+    public static function flagOf(string $country): string
+    {
+        $code = strtolower(substr(trim($country), 0, 2));
+
+        return dynamicAsset(path: $code === 'sy' ? 'public/assets/lavkoo/flags/sy.svg' : "public/assets/back-end/vendor/flag-icon-css/flags/1x1/$code.svg");
+    }
+
     /**
      * The country's name as the platform already spells it (GlobalConstant::COUNTRIES), in the language the page is read in, or the code when it spells it nowhere. A second
      * shop in a country carries its own key beside that name, because two entries of one name in a list cannot be told apart. What the register

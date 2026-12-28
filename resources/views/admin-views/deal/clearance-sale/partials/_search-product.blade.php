@@ -1,14 +1,12 @@
 {{-- What the search of the add window finds. The scripts read .product-id of the touched one. --}}
-@php
-    use App\Services\Catalog\ProductCodeScope;
-@endphp
 @forelse ($products as $product)
     <div class="select-clearance-product-item select-product-item" data-id="{{ $product['id'] }}">
         <img src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}" alt="" loading="lazy">
         <div class="media-body">
             <span class="product-id" hidden>{{$product['id']}}</span>
-            <b class="product-name" dir="auto">{{ $product['name'] }}{{ app(ProductCodeScope::class)->countryTag(product: $product) }}</b>
+            <b class="product-name" dir="auto">{{ $product['name'] }}</b>
             <span class="k-offered__said">
+                @include('admin-views.partials._market-of-a-product')
                 <span class="k-num">{{ withinTheMarketOfProduct(
                     product: $product,
                     callback: fn () => webCurrencyConverter(amount: $product->unit_price - getProductDiscount(product: $product, price: $product->unit_price)),

@@ -22,7 +22,8 @@ final class OutOfAHundred
 
         while (($missing = 100 - array_sum($people)) !== 0) {
             $off = array_map(static fn (float $share, int $given): float => $share - $given, $exact, $people);
-            $next = array_search($missing > 0 ? max($off) : min($off), $off, true);
+            // Who has a place because he was there at all keeps it: one too many is taken from the largest.
+            $next = $missing > 0 ? array_search(max($off), $off, true) : array_search(max($people), $people, true);
             $people[$next] += $missing <=> 0;
         }
 

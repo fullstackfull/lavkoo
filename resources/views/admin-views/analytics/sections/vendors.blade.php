@@ -23,14 +23,14 @@
         </ol>
     @endif
 </section>
-@include('admin-views.analytics.sections._breakdown', ['breakdown' => $data['shops'], 'title' => translate('vendors'), 'label' => translate('vendor'), 'dimension' => 'vendor', 'counts' => 'orders', 'counted' => translate('orders'), 'showEngagement' => false, 'showOrders' => false])
+@includeWhen($shops->isNotEmpty(), 'admin-views.analytics.sections._breakdown', ['breakdown' => $data['shops'], 'title' => translate('vendors'), 'label' => translate('vendor'), 'dimension' => 'vendor', 'counts' => 'orders', 'counted' => translate('orders'), 'showEngagement' => false, 'showOrders' => false])
 
 @if (!empty($attention))
-    <section class="k-pane k-need" aria-label="{{ translate('shops_needing_attention') }}">
+    <section class="k-pane k-need" data-k-few aria-label="{{ translate('shops_needing_attention') }}">
         <header class="k-pane__head"><h2 class="k-title">{{ translate('shops_needing_attention') }}</h2><span class="k-note">{{ translate('operational_state_beside_the_traffic') }}</span></header>
         <ul>
             @foreach ($attention as $sellerId => $state)
-                <li>
+                <li @if ($loop->index >= 8) hidden @endif>
                     <strong><bdi>{{ $state['name'] ?? '#' . $sellerId }}</bdi></strong>
                     <span class="k-need__why">
                         @if ($state['critical'] > 0)<x-k.badge tone="danger">{{ translate('critical') }}: {{ $state['critical'] }}</x-k.badge>@endif
@@ -44,5 +44,6 @@
                 </li>
             @endforeach
         </ul>
+        @if (count($attention) > 8)<button type="button" class="k-btn k-btn--ghost" data-k-few-more>{{ translate('show_all') }}: {{ count($attention) }}</button>@endif
     </section>
 @endif

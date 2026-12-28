@@ -23,8 +23,8 @@ use Tests\TestCase;
 /**
  * C4, C5, C6: the pickers of the admin panel (the clearance sale, the flash deal and the deal of the day, the reviews filter, the product chips
  * they fill, and the order-edit picker) offer the products of every country, because a promotion has no country to narrow to. Two countries may
- * now hold products of one name and one SKU, so each row names its country in the text it already has, only while the switch is on. The layout
- * never changes, and the seller's own pickers (a seller's products are all in the table default country) are not touched.
+ * now hold products of one name and one SKU, so each row says which market it is of, only while the switch is on: by the flag and the name of
+ * the market, or, in the order-edit picker, by the code after the name. Nothing else changes, and the seller's own pickers (a seller's products are all in the table default country) are not touched.
  */
 class PickerCountryLabelTest extends TestCase
 {
@@ -99,6 +99,14 @@ class PickerCountryLabelTest extends TestCase
         return (new Order())->forceFill(['id' => 7]);
     }
 
+    /** What a picker says of a market: the code after the name in the order-edit picker, the flag and the name in every other one. */
+    private function saysOf(string $view, string $market): string
+    {
+        return $view === 'admin-views.order.partials._search-product'
+            ? ' · ' . $market
+            : trim(view('admin-views.partials._market-of-a-product', ['product' => (new Product)->forceFill(['storefront_country' => $market])])->render());
+    }
+
     #[DataProvider('adminPickerViews')]
     public function test_with_the_switch_off_no_row_names_a_country_and_the_markup_is_the_old_one(string $view, string $variable, string $oldName): void
     {
@@ -109,8 +117,8 @@ class PickerCountryLabelTest extends TestCase
         $on = $this->render($view, $variable);
 
         $this->assertStringNotContainsString(' · KW', $off);
-        $this->assertStringNotContainsString(' · SA', $off);
-        $this->assertSame($off, str_replace([' · KW', ' · SA'], '', $on), 'the only difference the switch makes is the country text');
+        $this->assertStringNotContainsString('data-market', $off);
+        $this->assertSame(self::squeezed($off), self::squeezed(str_replace([$this->saysOf($view, 'KW'), $this->saysOf($view, 'SA')], '', $on)), 'the only difference the switch makes is the market');
     }
 
     #[DataProvider('adminPickerViews')]
@@ -120,10 +128,9 @@ class PickerCountryLabelTest extends TestCase
 
         $html = $this->render($view, $variable);
 
-        $this->assertMatchesRegularExpression('/Serum · KW\s*</', $html, 'the Kuwaiti product');
-        $this->assertMatchesRegularExpression('/Serum · SA\s*</', $html, 'the Saudi product');
-        $this->assertSame(1, substr_count($html, 'Serum · KW'));
-        $this->assertSame(1, substr_count($html, 'Serum · SA'));
+        $this->assertSame(1, substr_count($html, $this->saysOf($view, 'KW')), 'the Kuwaiti product');
+        $this->assertSame(1, substr_count($html, $this->saysOf($view, 'SA')), 'the Saudi product');
+        $this->assertLessThan(strpos($html, $this->saysOf($view, 'SA')), strpos($html, $this->saysOf($view, 'KW')), 'each market stands with its own product');
     }
 
     #[DataProvider('adminPickerViews')]
@@ -144,8 +151,13 @@ class PickerCountryLabelTest extends TestCase
 
         $html = $this->render($view, $variable);
 
-        $this->assertStringNotContainsString('Serum · KW', $html);
-        $this->assertStringContainsString('Serum · SA', $html);
+        $this->assertStringNotContainsString($this->saysOf($view, 'KW'), $html);
+        $this->assertStringContainsString($this->saysOf($view, 'SA'), $html);
+    }
+
+    private static function squeezed(string $html): string
+    {
+        return preg_replace('/\s+/', ' ', $html);
     }
 
     #[DataProvider('vendorPickerViews')]
@@ -190,8 +202,8 @@ class PickerCountryLabelTest extends TestCase
         $on = $this->search($controller, $method);
 
         $this->assertStringContainsString('Serum', $off);
-        $this->assertStringNotContainsString(' · ', $off);
-        $this->assertStringContainsString('Serum · KW', $on);
-        $this->assertStringContainsString('Serum · SA', $on);
+        $this->assertStringNotContainsString('data-market', $off);
+        $this->assertStringContainsString('data-market="KW"', $on);
+        $this->assertStringContainsString('data-market="SA"', $on);
     }
 }

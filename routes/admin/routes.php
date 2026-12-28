@@ -462,6 +462,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('add', 'add')->name('store');
             Route::get('view/{addedBy}/{id}', 'getView')->name('view');
             Route::get('quick-view/{id}', 'getQuickView')->name('quick-view')->whereNumber('id');
+            Route::get('price-as-met', 'getPriceAsMet')->name('price-as-met');
             Route::post('sku-combination', 'getSkuCombinationView')->name('sku-combination');
             Route::post('digital-variation-combination', 'getDigitalVariationCombinationView')->name('digital-variation-combination');
             Route::post('digital-variation-file-delete', 'deleteDigitalVariationFile')->name('digital-variation-file-delete');

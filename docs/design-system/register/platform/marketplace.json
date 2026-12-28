@@ -249,6 +249,9 @@
         "kind": "page",
         "address": "/admin/marketplace/returns",
         "seen by": "the head office",
+        "windows": [
+            "new-return"
+        ],
         "forms": [
             "admin.marketplace.returns.receive",
             "admin.marketplace.returns.reject",
@@ -256,10 +259,10 @@
             "admin.marketplace.returns.transit",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 9,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way back as a lit road from the customer's door to the shelf, with how many returns stand at each place; below it each thing with its reason, how far it has come and what can be done with it."
     },
     "resources/views/admin-views/marketplace/seller-operations/automation.blade.php": {
         "name": "Seller automation",
@@ -271,10 +274,10 @@
             "admin.marketplace.seller-operations.suspend-rule",
             "to its own address"
         ],
-        "tables": 2,
         "fields": 1,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every rule is one sentence, when this then that, with how often it ran, what it changed and who stopped it; beside it runs the story of what the rules did, product by product."
     },
     "resources/views/admin-views/marketplace/seller-operations/bulk-jobs.blade.php": {
         "name": "Bulk operations",
@@ -284,19 +287,19 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each change of many products is a line with its real progress: what is done, what did not change and what is left."
     },
     "resources/views/admin-views/marketplace/seller-operations/index.blade.php": {
         "name": "Seller operations",
         "kind": "page",
         "address": "/admin/marketplace/seller-operations",
         "seen by": "the head office",
-        "tables": 1,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What waits for the marketplace stands as lit sentences with their numbers, each opening the page that can act; under it the shops, the one with the worst issue first, with how much of theirs cannot wait."
     },
     "resources/views/admin-views/marketplace/seller-operations/integrations.blade.php": {
         "name": "Keys and webhooks",
@@ -308,10 +311,10 @@
             "admin.marketplace.seller-operations.revoke-key",
             "to its own address"
         ],
-        "tables": 2,
         "fields": 1,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Keys and addresses are passes with their shop, what they may do or are told in words, when they were last used, and whether they still work."
     },
     "resources/views/admin-views/marketplace/seller-operations/issues.blade.php": {
         "name": "Open seller issues",
@@ -321,10 +324,10 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 1,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A mailroom: trays by what a letter is about, and the letters sorted by how long they can wait, each told in one sentence with its shop, its time and its weight."
     },
     "resources/views/admin-views/marketplace/seller-operations/team.blade.php": {
         "name": "Seller staff",
@@ -334,10 +337,10 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
         "fields": 1,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The people of each shop stand beside it with their first letter in a niche, a green light for who is signed in, and their role, or that they have none."
     },
     "resources/views/admin-views/marketplace/seller-scorecard.blade.php": {
         "name": "Seller scorecard",
@@ -442,10 +445,10 @@
             "admin.marketplace.sla.settings",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 12,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The clock of an order drawn with its green, amber and red hours, and beside it how many orders are in time, running out and late; the shops over a limit show how far past the mark they are."
     },
     "resources/views/admin-views/marketplace/suppliers.blade.php": {
         "name": "Suppliers",

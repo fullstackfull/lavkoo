@@ -53,49 +53,23 @@ function colorWiseImageFunctionality(t) {
             imagePath = colorItem?.image_name?.path;
         }
         let maxFileSizeLimit = Number($('#imageUploadMaxSize').data('max-size') || 20);
+        let colorName = $(`#colors-selector-input option[value="${colorCode}"]`).text().trim().replace(/[<>"&]/g, '');
+        let keptKey = colorItem?.image_name?.key;
+        // One print for each colour: its photograph, and under it the dot and the name it is bound to.
         let generateHtml =
-            `<div><div class="upload-file position-relative">
-                <label for="color-img-upload-${key}">
-                    <input type="file" name="${color}" class="single_file_input upload-file__input action-upload-color-image"
-                    id="color-img-upload-${key}" data-index="1" data-imgpreview="additional_Image_${key}"
-                     data-validation-error-msg="Only allowed extensions are: .jpg, .jpeg, .png, .webp"
-                    accept=".jpg, .webp, .png, .jpeg" data-max-size="${maxFileSizeLimit}" required>
+            `<div class="upload-file k-print k-print--of-colour" style="--k-colour: ${colorCode}">
+                <input type="file" name="${color}" class="single_file_input upload-file__input action-upload-color-image" aria-label="${colorName}"
+                    id="color-img-upload-${key}" data-index="1" data-imgpreview="additional_Image_${key}" data-k-name="${colorName}"
+                    data-validation-error-msg="${inTheirWords('Only these kinds of files are allowed:')} .jpg, .jpeg, .png, .webp"
+                    accept=".jpg, .webp, .png, .jpeg" data-max-size="${maxFileSizeLimit}" ${imagePath ? '' : 'required'}>
+                <label for="color-img-upload-${key}" class="upload-file__wrapper">
+                    <img id="additional_Image_${key}" alt="" class="upload-file-img ${imagePath ? 'd-block' : ''}" src="${imagePath}" data-default-src="${imagePath}">
+                    <span class="upload-file-textbox ${imagePath ? 'd-none' : ''}"><b>${clickToUpload}</b><span>${dragAndDrop}</span></span>
                 </label>
-
-                <div class="position-absolute start-0 z-10">
-                    <label for="color-img-upload-${key}" class="p-1">
-                            <div class="btn-circle shadow-lg" style="--size: 22px; background-color: ${colorCode}; border: 1.5px solid #fff;"></div>
-                    </label>
-                </div>
-
-                <div class="position-absolute end-0 d-flex gap-2 z-10 p-1">
-                    <label for="color-img-upload-${key}" class="btn btn-outline-info bg-white icon-btn position-relative fs-10 product-image-edit-icon ${imagePath ? '' : 'd-none'}" style="--size: 24px;">
-                        <i class="fi fi-sr-pencil"></i>
-                    </label>
-                    `+
-                    ( colorItem?.image_name?.key && productGalleryPage === false ?
-                        `<a data-by-post href="` + remove_url + `?id=${product_id}&name=${colorItem?.image_name?.key}&color=${key}"
-                           class="btn btn-danger cursor-pointer icon-btn fs-10" style="--size: 24px;"><i class="fi fi-rr-trash"></i></a>` : ``
-                    )
-                    + `
-                </div>
-                <div class="upload-file__wrapper">
-                    <img id="additional_Image_${key}" alt="" class="upload-file-img ${imagePath ? 'd-block' : '' }"
-                        src="${imagePath ?? 'img' }">
-                    `+
-                        (isCloneProductFromGallery && colorItem?.image_name?.key ?
-                        `<input type="text" name="color_image_${key}[]" value="${colorItem?.image_name?.key}" hidden>` : ``)
-                    +`
-                    <div class="upload-file-textbox text-center ${imagePath ? 'd-none' : '' }">
-                        <img width="34" height="34" class="svg" src="${$("#image-path-of-product-upload-icon").data("path")}"
-                        alt="image upload">
-                        <h6 class="mt-1 fw-medium lh-base text-center">
-                            <span class="text-info">${clickToUpload}</span>
-                            <br>${dragAndDrop}
-                        </h6>
-                    </div>
-                </div>
-                </div></div></div>`;
+                <span class="k-print__name"><i aria-hidden="true"></i><bdi>${colorName}</bdi></span>
+                ${isCloneProductFromGallery && keptKey ? `<input type="hidden" name="color_image_${key}[]" value="${keptKey}">` : ''}
+                ${keptKey && productGalleryPage === false ? `<a data-by-post href="${remove_url}?id=${product_id}&name=${keptKey}&color=${key}" class="k-round k-round--small k-print__away" aria-label="${inTheirWords('Remove the picture')}">&times;</a>` : ''}
+            </div>`;
         $("#color-wise-image-section").append(generateHtml);
         uploadColorImage();
     })
@@ -121,7 +95,7 @@ function uploadColorImage(thisData = null) {
             const allowedExtensions = acceptAttr.split(',').map(ext => ext.trim().toLowerCase());
             const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
             if (!allowedExtensions.includes(fileExtension)) {
-                const errorMsg = thisData.dataset.validationErrorMsg || `Only allowed extensions are: ${allowedExtensions.join(', ')}`;
+                const errorMsg = thisData.dataset.validationErrorMsg || `${inTheirWords('Only these kinds of files are allowed:')} ${allowedExtensions.join(', ')}`;
                 toastMagic.error(errorMsg);
                 thisData.value = '';
                 return;
@@ -131,7 +105,7 @@ function uploadColorImage(thisData = null) {
         let maxFileSizeLimitIAsByte = maxFileSizeLimit * 1024 * 1024;
 
         if (maxFileSizeLimitIAsByte && maxFileSizeLimitIAsByte < thisData.files[0]?.size) {
-            toastMagic.error(thisData.files[0]?.name + ` exceeds ${maxFileSizeLimit}MB`);
+            toastMagic.error(`${thisData.files[0]?.name}: ${inTheirWords('The file is larger than')} ${maxFileSizeLimit} MB`);
         } else {
             setTimeout(() => {
                 const previewImg = document.getElementById(thisData.dataset.imgpreview);
