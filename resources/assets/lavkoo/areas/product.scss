@@ -79,7 +79,7 @@ body.lk .lk-size { position: relative; min-width: 0; label { display: flex; flex
 body.lk[data-lk-option-prices="inside"] .lk-size label { min-height: 58px; border-radius: 22px; }
 body.lk .lk-costs { color: var(--lk-muted-text); font-size: calc(12.5px * var(--lk-scale, 1)); font-weight: 500; white-space: nowrap; &:empty { display: none; } }
 
-body.lk .lk-take { gap: 10px; > * { flex: 1 1 0; min-width: 0; min-height: 54px; padding-inline: 14px; } > .is-main { flex-grow: 1.5; } }
+body.lk .lk-take { display: flex; gap: 10px; &[hidden] { display: none; } > * { flex: 1 1 0; min-width: 0; min-height: 54px; padding-inline: 14px; } > .is-main { flex-grow: 1.5; } }
 body.lk .lk-buy:has(.product-restock-request-section[style*="block"]) .lk-buy__many { display: none; }
 body.lk .lk-item__buy .lk-take__refused, body.lk .lk-quick .lk-take__refused { margin-top: 14px; }
 body.lk .lk-take__refused { padding: 12px 18px; border-radius: 18px; background: var(--lk-back-fill); color: var(--lk-error); font-weight: 600; line-height: 1.6; }
