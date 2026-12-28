@@ -106,7 +106,7 @@ class AShopsCouponScreensHoldItsOwnCouponsTest extends TestCase
 
         $this->assertSame(array_keys(self::OF_THE_PLATFORM), $this->codesOf($page->viewData('platformCoupons')));
         foreach (self::OF_THE_PLATFORM as $code => $bearer) {
-            $this->assertMatchesRegularExpression('#' . $code . '</strong>(?:(?!</tr>).)*' . ($bearer === 'seller' ? translate('your_shop') : translate('admin')) . '</td>#s', $block);
+            $this->assertMatchesRegularExpression('#' . $code . '</code>(?:(?!</li>).)*: ' . ($bearer === 'seller' ? translate('your_shop') : translate('admin')) . '</span>\s*</li>#s', $block);
         }
         $this->assertStringNotContainsString('<button', $block);
         $this->assertStringNotContainsString('<a ', $block);
