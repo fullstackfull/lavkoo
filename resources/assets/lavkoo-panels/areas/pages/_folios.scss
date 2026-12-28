@@ -30,6 +30,8 @@
 .k-folio-sheet__guide { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px 16px; padding: 8px 8px 0; }
 .k-folio-sheet__words { display: grid; gap: 22px; padding: 26px clamp(18px, 6cqi, 56px) 44px; }
 .k-folio-sheet .k-folio-sheet__title.form-control { height: auto; min-height: 62px; padding-inline: 14px; font-size: clamp(21px, 1.1rem + .8vw, 29px); font-weight: 800; }
+// The tools lie on the head of the sheet they write on, without a gap and in one frame with it.
+.k-folio-sheet .quill-editor.ql-container.ql-snow { margin-top: -6px; }
 .k-folio-sheet .quill-editor .ql-editor { min-height: 420px; padding: 24px clamp(14px, 3cqi, 28px); font-size: 16px; line-height: 1.95; > * { unicode-bidi: plaintext; text-align: start; } }
 .k-folio-sheet .ql-toolbar.ql-snow { position: sticky; top: 0; z-index: 4; }
 .k-folio-side { display: grid; gap: 18px; padding: 22px; }
