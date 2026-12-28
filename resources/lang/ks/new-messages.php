@@ -11924,4 +11924,9 @@ return [
 	'all_that_is_needed_is_there' => 'كل المطلوب مكتمل',
 	'valid_now' => 'سارية الآن',
 	'add_the_coupon' => 'إضافة الكوبون',
+	'choose_a_picture' => 'اختر صورة',
+	'or_drop_it_here' => 'أو أفلتها هنا',
+	'look_at_the_picture' => 'عرض الصورة',
+	'change_the_picture' => 'تغيير الصورة',
+	'remove_the_picture' => 'إزالة الصورة',
 ];

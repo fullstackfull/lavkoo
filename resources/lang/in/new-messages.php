@@ -4624,4 +4624,9 @@ return [
 	'valid_now' => 'अभी मान्य',
 	'add_the_coupon' => 'कूपन जोड़ें',
 	'upcoming' => 'आगामी',
+	'choose_a_picture' => 'एक तस्वीर चुनें',
+	'or_drop_it_here' => 'या यहाँ छोड़ें',
+	'look_at_the_picture' => 'तस्वीर देखें',
+	'change_the_picture' => 'तस्वीर बदलें',
+	'remove_the_picture' => 'तस्वीर हटाएँ',
 ];

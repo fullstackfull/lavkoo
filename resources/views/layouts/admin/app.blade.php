@@ -23,6 +23,8 @@
          surface. It styles nothing that does not opt in with a .k- class, so adding it
          cannot change an existing page. Built by `npm run prod` from resources/css/kohl. --}}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/console.css') }}">
+    {{-- The first picture of a page is the whole page: until it stands, the page before stays on the screen. --}}
+    <link rel="expect" href="#k-page-stands" blocking="render">
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
 
     @stack('css_or_js')

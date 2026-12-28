@@ -358,3 +358,22 @@ body.v2-active:has(.app-v2.v2-is-open-mobile) :is(.alert--container, .alert--mes
 .app-v2 > .v2-header .v2-dropdown > .v2-dropdown-menu { visibility: hidden; transition: opacity 160ms ease, transform 160ms ease, visibility 160ms; }
 .app-v2 > .v2-header .v2-dropdown.v2-is-open > .v2-dropdown-menu { visibility: visible; }
 .v2-setup-popover:not(.v2-is-open), .v2-rail-flyout:not(.v2-is-open) { visibility: hidden; }
+
+// ---- from one page to the next. The frame stands still, the lit place in the menu travels to the one that was chosen, and only the page itself changes. A browser that
+// does not know this opens the next page as ever. The page has no name of its own: a name makes a layer, and a window inside the page would end up under the header.
+@media screen and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .app-v2 > .v2-rail { view-transition-name: k-rail; }
+  .app-v2 > .v2-ctxpanel { view-transition-name: k-places; }
+  .app-v2 > .v2-header { view-transition-name: k-head; }
+  .app-v2 > .v2-rail .v2-rail-btn.v2-is-active svg { view-transition-name: k-section; }
+  .app-v2 > .v2-ctxpanel .v2-nav-item.v2-is-active { view-transition-name: k-place; }
+  .app-v2 > .v2-ctxpanel .v2-nav-child.v2-is-on { view-transition-name: k-place-within; }
+  ::view-transition-group(*) { animation-duration: 340ms; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
+  ::view-transition-old(root) { animation: 120ms linear both k-page-goes; }
+  ::view-transition-new(root) { animation: 260ms cubic-bezier(.2, .9, .25, 1) 90ms both k-page-comes; }
+  ::view-transition-old(k-rail), ::view-transition-old(k-head) { display: none; }
+  ::view-transition-new(k-rail), ::view-transition-new(k-head) { animation: none; }
+}
+@keyframes k-page-goes { to { opacity: 0; } }
+@keyframes k-page-comes { from { opacity: 0; } }

@@ -4774,4 +4774,9 @@ return [
 	'valid_now' => 'এখন কার্যকর',
 	'add_the_coupon' => 'কুপন যোগ করুন',
 	'upcoming' => 'আসন্ন',
+	'choose_a_picture' => 'একটি ছবি বেছে নিন',
+	'or_drop_it_here' => 'অথবা এখানে ছেড়ে দিন',
+	'look_at_the_picture' => 'ছবিটি দেখুন',
+	'change_the_picture' => 'ছবিটি বদলান',
+	'remove_the_picture' => 'ছবিটি সরান',
 ];

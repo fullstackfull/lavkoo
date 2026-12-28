@@ -55,6 +55,14 @@
                 </p>
             </x-k.card>
 
+            <x-k.card :title="translate('choose_a_picture')">
+                <div class="row g-4">
+                    <div class="col-md-3"><x-k.drop><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="1"></x-k.drop></div>
+                    <div class="col-md-6"><x-k.drop shape="2/1" :src="dynamicAsset(path: 'public/assets/lavkoo/scenes/shelf.webp')" :can-be-removed="true"><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="2"></x-k.drop></div>
+                    <div class="col-md-3"><x-k.drop round><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="3"></x-k.drop></div>
+                </div>
+            </x-k.card>
+
             <x-k.card :title="translate('form_fields')">
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--k-size-4)">
                     <x-k.field :label="translate('product_name')" name="k-demo-name" :required="true"

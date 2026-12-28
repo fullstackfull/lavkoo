@@ -11931,4 +11931,9 @@ return [
 	'valid_now' => 'Vigentes ahora',
 	'add_the_coupon' => 'Añadir el cupón',
 	'upcoming' => 'Próximamente',
+	'choose_a_picture' => 'Elige una imagen',
+	'or_drop_it_here' => 'o suéltala aquí',
+	'look_at_the_picture' => 'Ver la imagen',
+	'change_the_picture' => 'Cambiar la imagen',
+	'remove_the_picture' => 'Quitar la imagen',
 ];

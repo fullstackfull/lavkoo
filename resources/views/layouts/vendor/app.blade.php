@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/vendor-v2.css') }}">
     {{-- Kohl console tokens + components, same layer the admin shell loads. --}}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/console.css') }}">
+    {{-- The first picture of a page is the whole page: until it stands, the page before stays on the screen. --}}
+    <link rel="expect" href="#k-page-stands" blocking="render">
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/panels.css') }}">
 
     @stack('css_or_js')

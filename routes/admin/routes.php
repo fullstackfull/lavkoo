@@ -122,6 +122,7 @@ use App\Http\Controllers\Admin\ManualMessageController;
 use App\Http\Controllers\Admin\AppCarouselController;
 use App\Http\Controllers\Admin\ZenderSettingController;
 use App\Http\Middleware\EnsureMasterAdmin;
+use App\Http\Middleware\LeavesTheSessionAsItStands;
 use App\Services\Approvals\ApprovalAccess;
 /*
 | Lynomia/Zender OTP gateway settings, app carousel, manual messages and cart marketing.
@@ -234,9 +235,11 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             });
         });
         Route::middleware('module:dashboard')->group(function () {
-            Route::get('sales', [DashboardFiguresController::class, 'sales'])->name('sales');
-            Route::get('goods', [DashboardFiguresController::class, 'goods'])->name('goods');
-            Route::get('earnings', [ReportController::class, 'earningFigures'])->name('earnings');
+            Route::middleware(LeavesTheSessionAsItStands::class)->group(function () {
+                Route::get('sales', [DashboardFiguresController::class, 'sales'])->name('sales');
+                Route::get('goods', [DashboardFiguresController::class, 'goods'])->name('goods');
+                Route::get('earnings', [ReportController::class, 'earningFigures'])->name('earnings');
+            });
             Route::post('goal', [DashboardFiguresController::class, 'setGoal'])->middleware('module:system_settings')->name('goal');
         });
     });

@@ -23,8 +23,8 @@
   tbody td { height: 74px; padding-block: 10px; }
   .k-cell--stub { width: 1%; }
   .k-stub { min-width: 112px; white-space: nowrap; }
-  .k-cell--grows { min-width: 232px; }
-  .k-table__num { width: 148px; min-width: 132px; white-space: normal; .k-table__under { white-space: normal; } }
+  .k-cell--grows { min-width: 196px; }
+  .k-table__num { width: 132px; min-width: 120px; white-space: normal; .k-table__under { white-space: normal; } }
   .k-cell--grows .k-table__under { display: flex; gap: 12px; width: auto; code { color: var(--p-accent-text); font: 700 13px/1.5 var(--p-font); direction: ltr; } .k-num { font-weight: 600; } }
   .k-cell--term { width: 190px; min-width: 176px; }
   .k-cell--payer { max-width: 150px; font-size: 13.5px; }

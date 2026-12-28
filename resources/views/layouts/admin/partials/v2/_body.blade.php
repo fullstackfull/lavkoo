@@ -40,6 +40,13 @@
         try {
             if (localStorage.getItem('6v_v2_collapsed') === 'true' || (shell.hasAttribute('data-starts-folded') && localStorage.getItem('6v_v2_collapsed_by_hand') !== 'true')) shell.classList.add('v2-collapsed');
         } catch (e) {}
+        // The places under the one that is open stand there before the first paint too, or the menu grows while it is being read.
+        document.querySelectorAll('#v2-ctxpanel .v2-nav-children').forEach(function (places) {
+            if (!places.querySelector('.v2-nav-child.v2-is-on')) return;
+            places.classList.remove('v2-is-collapsed');
+            var arrow = places.previousElementSibling ? places.previousElementSibling.querySelector('.v2-nav-chev') : null;
+            if (arrow) arrow.classList.add('v2-is-open');
+        });
         var path = window.location.pathname;
         var sections = document.querySelectorAll('#v2-ctxpanel .v2-ctx-section');
         if (!sections.length) return;
@@ -72,6 +79,7 @@
         @yield('content')
     </main>
 </div>
+<i id="k-page-stands" hidden></i>
 
 {{-- Re-use project modals (sign-out, image, toggle). v1 uses its own setup popover (below) instead of the v0 modal. --}}
 @include('layouts.admin.partials._toggle-modal')

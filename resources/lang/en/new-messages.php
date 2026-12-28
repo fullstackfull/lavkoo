@@ -15534,4 +15534,9 @@ return [
 	'all_that_is_needed_is_there' => 'Everything needed is there',
 	'valid_now' => 'Valid now',
 	'add_the_coupon' => 'Add the coupon',
+	'choose_a_picture' => 'Choose a picture',
+	'or_drop_it_here' => 'or drop it here',
+	'look_at_the_picture' => 'Look at the picture',
+	'change_the_picture' => 'Change the picture',
+	'remove_the_picture' => 'Remove the picture',
 ];
