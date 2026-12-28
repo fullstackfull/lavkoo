@@ -71,7 +71,7 @@
             <ol class="k-mr-lines">
                 @foreach ($panel['incidents'] as $incident)
                     <li data-severity="{{ $incident['severity'] }}">
-                        <span class="k-mr-lines__what"><b dir="auto">{{ $incident['title'] }}</b><small>{{ $incident['reference'] }}</small></span>
+                        <span class="k-mr-lines__what"><b><bdi>{{ \App\Services\Monitoring\AlarmsInWords::title(title: $incident['title'])[0] }}</bdi></b><small>{{ $incident['reference'] }}</small></span>
                         <span>{{ translate($incident['severity']) }}</span>
                         <span>{{ $incident['status'] === 'open' ? translate('nobody_took_it_yet') : translate($incident['status']) }}</span>
                         <time>{{ $moment($incident['started_at']) }}</time>
@@ -115,8 +115,8 @@
             <ol class="k-mr-lines">
                 @foreach ($panel['events'] as $event)
                     <li data-severity="{{ $event['severity'] }}">
-                        <span class="k-mr-lines__what"><b dir="auto">{{ $event['title'] }}</b></span>
-                        <span>{{ $event['type_known'] ? translate($event['type']) : $event['type'] }}</span>
+                        <span class="k-mr-lines__what"><b><bdi>{{ \App\Services\Monitoring\EventsInWords::said(title: $event['title']) }}</bdi></b></span>
+                        <span>{{ \App\Services\Monitoring\EventsInWords::kind(kind: $event['type']) }}</span>
                         <time>{{ $moment($event['at']) }}</time>
                     </li>
                 @endforeach
