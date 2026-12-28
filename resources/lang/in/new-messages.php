@@ -8863,4 +8863,12 @@ return [
 	'the_words_of_the_shop_itself_take_their_place' => 'पेज दुकान में अपने शीर्षक और विवरण पर लौट आता है',
 	'delete_the_pattern' => 'साँचा हटाएँ',
 	'what_is_written_in_it_cannot_be_brought_back' => 'इसमें जो लिखा है उसे वापस नहीं लाया जा सकता',
+	'in_the_file_of_the_server' => 'सर्वर की फ़ाइल में',
+	'no_cost_is_recorded_for_it' => 'इसकी कोई लागत दर्ज नहीं है',
+	'number_of_lines' => 'पंक्तियाँ',
+	'no_company_is_named' => 'किसी कंपनी का नाम नहीं है',
+	'not_from_a_contract' => 'किसी अनुबंध से नहीं',
+	'no_expected_service_is_named' => 'अभी कोई सेवा तय नहीं की गई है',
+	'claim' => 'दावा',
+	'can_be_put_back_from_here' => 'यहाँ से वापस रखा जा सकता है',
 ];

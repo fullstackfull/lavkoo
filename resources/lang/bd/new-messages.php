@@ -9011,4 +9011,12 @@ return [
 	'the_words_of_the_shop_itself_take_their_place' => 'পাতাটি দোকানে তার নিজের শিরোনাম ও বিবরণে ফিরে যায়',
 	'delete_the_pattern' => 'ছাঁচটি মুছুন',
 	'what_is_written_in_it_cannot_be_brought_back' => 'এতে যা লেখা আছে তা আর ফেরানো যাবে না',
+	'in_the_file_of_the_server' => 'সার্ভারের ফাইলে',
+	'no_cost_is_recorded_for_it' => 'এর কোনো খরচ লেখা নেই',
+	'number_of_lines' => 'লাইনের সংখ্যা',
+	'no_company_is_named' => 'কোনো কোম্পানির নাম নেই',
+	'not_from_a_contract' => 'কোনো চুক্তি থেকে নয়',
+	'no_expected_service_is_named' => 'এখনও কোনো সেবা নির্ধারিত হয়নি',
+	'claim' => 'দাবি',
+	'can_be_put_back_from_here' => 'এখান থেকে ফেরত রাখা যাবে',
 ];

@@ -149,9 +149,9 @@ class AdminOperationalCostsProfitTest extends AdminPagesTestCase
         $amazon = $this->rowWith($html, e(translate('sales_channel_amazon')));
 
         $this->assertStringContainsString(e(translate('complete')), $trendyol, 'Nothing is missing from Trendyol\'s estimated figure.');
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('sales')), $trendyol, 'Its actual figure still waits for the picking charge.');
+        $this->assertStringContainsString(e(translate('incomplete')) . ', ' . e(translate('sales')) . ': 1', $trendyol, 'Its actual figure still waits for the picking charge.');
         $this->assertStringNotContainsString(e(translate('complete')) . '<', $amazon, 'A sale with a cost nobody could determine is never complete.');
-        $this->assertSame(2, substr_count($amazon, e(translate('incomplete')) . ': 1 ' . e(translate('sales')) . ', 1 ' . e(translate('missing'))), 'Both of its figures name the missing cost.');
+        $this->assertSame(2, substr_count($amazon, e(translate('incomplete')) . ', ' . e(translate('sales')) . ': 1, ' . e(translate('missing')) . ': 1'), 'Both of its figures name the missing cost.');
     }
 
     public function test_the_page_states_what_the_total_is_made_of(): void
@@ -162,7 +162,7 @@ class AdminOperationalCostsProfitTest extends AdminPagesTestCase
 
         $this->assertStringContainsString(e(translate('estimated_cost_includes_estimates')), $html);
         $this->assertStringContainsString(e(translate('actual_cost_is_settled_charges_only')), $html);
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 2 ' . e(translate('sales')) . ', 1 ' . e(translate('missing')), $html);
+        $this->assertStringContainsString(e(translate('incomplete')) . ', ' . e(translate('sales')) . ': 2, ' . e(translate('missing')) . ': 1', $html);
     }
 
     public function test_a_disputed_cost_is_in_neither_profit_and_is_stated_on_its_own(): void
@@ -206,7 +206,7 @@ class AdminOperationalCostsProfitTest extends AdminPagesTestCase
         $this->assertStringContainsString(e(translate('costs_that_could_not_be_split_between_products')), $this->rowWith($html, e(translate('costs_that_could_not_be_split_between_products'))));
         $this->assertStringContainsString(CostFormat::amount($rows[ProductProfitability::UNALLOCATED]->actualCost), $this->rowWith($html, e(translate('costs_that_could_not_be_split_between_products'))));
         $this->assertStringContainsString(e(translate('product_profit_counts_the_costs_the_ledger_holds_note')), $html);
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('missing')), $this->rowWith($html, 'Panadol Extra'), 'A product whose sale has a missing cost says so.');
+        $this->assertStringContainsString(e(translate('incomplete')) . ', ' . e(translate('missing')) . ': 1', $this->rowWith($html, 'Panadol Extra'), 'A product whose sale has a missing cost says so.');
     }
 
     public function test_by_order_each_sale_is_a_line_with_a_link_to_its_costs(): void
@@ -221,8 +221,8 @@ class AdminOperationalCostsProfitTest extends AdminPagesTestCase
         }
         $this->assertStringContainsString('2026-11-05', $html);
         $this->assertStringContainsString(e(translate('sale_state_delivered')), $html);
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('missing')), $this->rowWith($html, $this->reference($sales['amazon'])), 'A single sale names the cost that is missing.');
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('pending')), $this->rowWith($html, $this->reference($sales['trendyol'])), 'And the one that still waits for the real charge.');
+        $this->assertStringContainsString(e(translate('incomplete')) . ', ' . e(translate('missing')) . ': 1', $this->rowWith($html, $this->reference($sales['amazon'])), 'A single sale names the cost that is missing.');
+        $this->assertStringContainsString(e(translate('incomplete')) . ', ' . e(translate('pending')) . ': 1', $this->rowWith($html, $this->reference($sales['trendyol'])), 'And the one that still waits for the real charge.');
     }
 
     public function test_the_order_lines_can_be_sorted_by_revenue_and_by_profit_either_way(): void
@@ -374,7 +374,7 @@ class AdminOperationalCostsProfitTest extends AdminPagesTestCase
         $this->assertStringContainsString(e(translate('cost_state_estimated')), $html);
         $this->assertStringContainsString('30.00 SAR', $html);
         $this->assertStringContainsString('12.00 SAR', $html);
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('pending')), $html);
+        $this->assertStringContainsString(e(translate('incomplete')) . ', ' . e(translate('pending')) . ': 1', $html);
         $this->assertSame(3, substr_count($html, '/admin/operational-costs/entries/'), 'All three entries of the sale (goods, shipping, picking) are linked.');
     }
 
@@ -463,7 +463,7 @@ class AdminOperationalCostsProfitTest extends AdminPagesTestCase
         $this->assertStringContainsString(e(translate('cost_state_missing')), $row);
         $this->assertStringContainsString(e(translate('missing_reason_no_contract')), $row);
         $this->assertStringNotContainsString('0.00', $row);
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('missing')), $html);
+        $this->assertStringContainsString(e(translate('incomplete')) . ', ' . e(translate('missing')) . ': 1', $html);
     }
 
     public function test_a_storefront_order_can_be_drilled_into_and_a_cancelled_sale_has_no_revenue(): void

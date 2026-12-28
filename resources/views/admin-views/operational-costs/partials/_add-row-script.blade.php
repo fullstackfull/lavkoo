@@ -1,10 +1,16 @@
-{{-- "Add a row" for a table of repeated inputs: a button with data-add-row="name" copies the last row of the table with data-repeat="name", empties it and numbers its fields. --}}
+{{-- "Add a row" for a table of repeated inputs: a button with data-add-row="name" shows the first empty row that is kept back (is-spare); when none is, it copies the last row of the table with data-repeat="name", empties it and numbers its fields. --}}
 @push('script')
     <script>
         (function () {
             document.querySelectorAll('[data-add-row]').forEach(function (button) {
                 button.addEventListener('click', function () {
                     var body = document.querySelector('[data-repeat="' + button.getAttribute('data-add-row') + '"] tbody');
+                    var spare = body.querySelector('.is-spare');
+                    if (spare) {
+                        spare.classList.remove('is-spare');
+                        spare.querySelector('input').focus();
+                        return;
+                    }
                     var next = body.children.length;
                     var row = body.lastElementChild.cloneNode(true);
                     row.querySelectorAll('input, select').forEach(function (field) {

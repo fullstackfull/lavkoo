@@ -16177,4 +16177,12 @@ return [
 	'the_words_of_the_shop_itself_take_their_place' => 'La página vuelve a su título y descripción de la tienda',
 	'delete_the_pattern' => 'Eliminar el patrón',
 	'what_is_written_in_it_cannot_be_brought_back' => 'Lo que está escrito en él no se puede recuperar',
+	'in_the_file_of_the_server' => 'En el archivo del servidor',
+	'no_cost_is_recorded_for_it' => 'No tiene ningún coste registrado',
+	'number_of_lines' => 'Líneas',
+	'no_company_is_named' => 'No se nombra ninguna empresa',
+	'not_from_a_contract' => 'No procede de un contrato',
+	'no_expected_service_is_named' => 'Todavía no se ha indicado ningún servicio',
+	'claim' => 'Reclamación',
+	'can_be_put_back_from_here' => 'Se puede devolver desde aquí',
 ];
