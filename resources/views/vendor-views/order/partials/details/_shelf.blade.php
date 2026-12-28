@@ -12,7 +12,7 @@
     $isPicked = $isStillInTheHouse && $physicalProduct;
     $toFind = 0;
 @endphp
-<section @class(['k-shelf k-pane k-night k-stage', 'is-gone' => !$isStillInTheHouse]) data-k-cut="top-end" @if ($isPicked) data-k-shelf="{{ $order['id'] }}" @endif aria-labelledby="k-shelf-name">
+<section @class(['k-shelf k-pane k-night k-stage', 'is-gone' => !$isStillInTheHouse]) @if ($isPicked) data-k-shelf="{{ $order['id'] }}" @endif aria-labelledby="k-shelf-name">
     <header class="k-shelf__head">
         <h2 id="k-shelf-name">{{ translate($isStillInTheHouse ? 'what_has_to_be_packed' : 'what_was_in_the_parcel') }}</h2>
         @if ($isPicked)<p>{{ translate('tick_what_you_found_it_is_only_for_your_eyes') }}</p>@endif

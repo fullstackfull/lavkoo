@@ -4,7 +4,7 @@
     @if ($data['products'] === [])
         <x-k.empty scene="shelf" :title="translate('no_product_activity_yet')" :text="translate('once_customers_start_viewing_your_products_they_appear_here_with_how_many_reached_a_cart')" />
     @else
-        <table class="k-table k-table--folds k-lines-table">
+        <div class="k-table-wrap"><table class="k-table k-table--folds k-lines-table">
             <thead><tr>
                 <th>{{ translate('product') }}</th>
                 <th class="k-table__num">{{ translate('visitors') }}</th>
@@ -20,7 +20,7 @@
                         @if ($product)
                             <a class="k-line-thing" href="{{ route('vendor.products.view', [$product->id]) }}" title="{{ $product->name }}"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy"><span dir="auto">{{ $product->name }}</span></a>
                         @else
-                            <span class="k-num">#{{ $line->entity_id }}</span>
+                            <span class="k-quiet">{{ translate('a_product_you_no_longer_have') }}: <span class="k-num">#{{ $line->entity_id }}</span></span>
                         @endif
                         <i class="k-looked-at__bar" aria-hidden="true"></i>
                     </td>
@@ -31,6 +31,6 @@
                 </tr>
             @endforeach
             </tbody>
-        </table>
+        </table></div>
     @endif
 </x-k.pane>

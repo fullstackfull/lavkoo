@@ -38,9 +38,14 @@
                 @php $from += $segment['share_pct']; @endphp
             @endforeach
         </svg>
+        @php $lastOnTheLine = null; @endphp
         @foreach ($stops as $number => $stop)
-            @php [$x, $y] = FlightPath::at(percent: $stop['left_pct']); @endphp
-            <span class="k-flight__stop {{ $stop['failed'] ? 'is-failed' : '' }}" style="--k-x: {{ $x }}%; --k-y: {{ $y }}%" data-k-tip="{{ $workOf($stop['kind']) }}  {{ InWords::took(milliseconds: $stop['duration_ms']) }}"><b class="k-num">{{ $number + 1 }}</b></span>
+            @php
+                [$x, $y] = FlightPath::at(percent: $stop['left_pct']);
+                $isCrowded = $lastOnTheLine !== null && $x - $lastOnTheLine < 9;
+                $lastOnTheLine = $isCrowded ? $lastOnTheLine : $x;
+            @endphp
+            <span class="k-flight__stop {{ $stop['failed'] ? 'is-failed' : '' }} {{ $isCrowded ? 'is-crowded' : '' }}" style="--k-x: {{ $x }}%; --k-y: {{ $y }}%" data-k-tip="{{ $workOf($stop['kind']) }}  {{ InWords::took(milliseconds: $stop['duration_ms']) }}"><b class="k-num">{{ $number + 1 }}</b></span>
         @endforeach
         <span class="k-flight__end is-start"><i></i></span><span class="k-flight__end"><i></i></span>
     </div>
@@ -71,11 +76,11 @@
 <div class="k-mr-folds">
     <x-mon.fold :title="translate('the_whole_way_step_by_step')" :said="$rows->isNotEmpty() ? $rows->count() . (!empty($spans['truncated']) ? '+' : '') : null">
         @if ($spans['state'] === 'ok')
-            <ol class="k-way" dir="ltr">
+            <ol class="k-by-step" dir="ltr">
                 @foreach ($rows as $row)
                     <li data-kind="{{ $row['kind'] }}" class="{{ $row['failed'] ? 'is-failed' : '' }}">
-                        <span class="k-way__name" style="padding-left: {{ min($row['depth'], 8) * 10 }}px"><b dir="auto">{{ $workOf($row['kind']) }}</b> <code>{{ \Illuminate\Support\Str::limit($row['name'], 220) }}</code>@foreach ($row['attributes'] as $attribute) <code>{{ $attribute['key'] }}: {{ $attribute['value'] }}</code>@endforeach</span>
-                        <span class="k-way__track"><i style="left: {{ $row['left_pct'] }}%; width: {{ $row['width_pct'] }}%"></i></span>
+                        <span class="k-by-step__name" style="--k-deep: {{ min($row['depth'], 8) }}"><b dir="auto">{{ $workOf($row['kind']) }}</b> <code>{{ \Illuminate\Support\Str::limit($row['name'], 220) }}</code>@foreach ($row['attributes'] as $attribute) <code>{{ $attribute['key'] }}: {{ $attribute['value'] }}</code>@endforeach</span>
+                        <span class="k-by-step__track"><i style="--k-from: {{ $row['left_pct'] }}%; --k-share: {{ $row['width_pct'] }}%"></i></span>
                         <span dir="auto">{{ InWords::took(milliseconds: $row['duration_ms']) ?? '0' }}</span>
                     </li>
                 @endforeach

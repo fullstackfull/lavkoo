@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Blog;
 
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Blog\app\Http\Controllers\Admin\BlogController;
@@ -129,6 +130,19 @@ class ADraftKeepsTheMetaItWasSavedWithTest extends TestCase
 
         $this->assertSame(1, DB::table('blog_seos')->where('blog_id', self::A_POST)->count());
         $this->assertSame('Second', $this->storedMetaTitle());
+    }
+
+    public function test_a_draft_that_is_not_complete_can_be_thrown_away_but_not_saved(): void
+    {
+        $asked = fn (array $payload) => tap(BlogUpdateRequest::create('/', 'POST', $payload + ['id' => self::A_POST, 'title' => ['en' => null]]), function (BlogUpdateRequest $request): void {
+            $request->setContainer(app())->setRedirector(app('redirect'));
+            $request->validateResolved();
+        });
+
+        $this->assertSame('1', $asked(['clear_draft' => '1'])->input('clear_draft'));
+
+        $this->expectException(HttpResponseException::class);
+        $asked(['clear_draft' => '0']);
     }
 
     private function storedMetaTitle(): ?string

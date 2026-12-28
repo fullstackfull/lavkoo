@@ -1,45 +1,25 @@
-@if($web_config['brand_setting'])
-    <div class="product-type-physical-section search-product-attribute-container">
-        <h6 class="font-semibold fs-13 mb-2">{{ translate('brands') }}</h6>
-        <div class="pb-2">
-            <div class="input-group-overlay input-group-sm">
-                <input placeholder="{{ translate('search_by_brands') }}"
-                       class="__inline-38 cz-filter-search form-control form-control-sm appended-form-control search-product-attribute"
-                       type="text">
-                <div class="input-group-append-overlay">
-                    <span class="input-group-text">
-                        <i class="czi-search"></i>
-                    </span>
-                </div>
-            </div>
-        </div>
-        <div class="__brands-cate-wrap attribute-list" data-simplebar
-            data-simplebar-auto-hide="false">
-            <div class="no-data-found text-muted" style="display:none;">{{ translate('No_Data_Found') }}</div>
-            @foreach($productBrands as $brand)
-                <?php
-                    if (isset($dataFrom) && $dataFrom == 'shop-view' && isset($shopSlug)) {
-                        $brandRoute = route('vendor-shop', ['slug' => $shopSlug, 'brand_id' => $brand['id'],'data_from' => 'brand', 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                    } else if (isset($dataFrom) && $dataFrom == 'flash-deals') {
-                        $brandRoute = route('flash-deals', ['id' => ($web_config['flash_deals']['id'] ?? 0), 'brand_id' => $brand['id'],'data_from'=>'brand', 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                    } else {
-                        $brandRoute = route('brand-products', ['slug' => $brand['slug'], 'offer_type' => ($data['offer_type'] ?? ''), 'page' => 1]);
-                    }
-                ?>
-                <ul class="brand mt-2 p-0 for-brand-hover {{ session('direction') === "rtl" ? 'mr-2' : ''}}" id="brand">
-                    <li class="flex-between get-view-by-onclick cursor-pointer {{ request('brand_id') == $brand['id'] ? 'text-primary' : '' }}"
-                        data-link="{{ $brandRoute }}">
-                        <div class="text-start">
-                            {{ $brand['name'] }}
-                        </div>
-                        <div class="__brands-cate-badge">
-                            <span>
-                                {{ $brand['brand_products_count'] }}
-                            </span>
-                        </div>
-                    </li>
-                </ul>
-            @endforeach
-        </div>
+@if($web_config['brand_setting'] && count($productBrands) > 0)
+    @php
+        $__ofABrand = !empty($brandPageHeader['brand']);
+        // How many a brand has is said of the whole shop, so it is written only where the whole shop is what stands here.
+        $__wholeShop = in_array($dataFrom ?? '', ['', 'default', 'shop-view', 'latest'], true) && !request()->hasAny(['name', 'category_id', 'sub_category_id', 'sub_sub_category_id', 'product_name', 'min_price', 'max_price']);
+        $__chosen = array_map('intval', array_filter((array) request('brand_ids', []), 'is_numeric'));
+        $__rows = [];
+        foreach ($productBrands as $brand) {
+            $__rows[] = [
+                'id' => $brand['id'],
+                'name' => $brand['name'],
+                'count' => $__wholeShop ? $brand['brand_products_count'] : null,
+                'on' => in_array((int) $brand['id'], $__chosen, true) || (int) request('brand_id') === (int) $brand['id'],
+                'href' => match (true) {
+                    ($dataFrom ?? '') === 'shop-view' && isset($shopSlug) => route('vendor-shop', ['slug' => $shopSlug, 'brand_ids' => [$brand['id']]] + array_filter(['offer_type' => $data['offer_type'] ?? ''])),
+                    ($dataFrom ?? '') === 'flash-deals' => route('flash-deals', ['id' => $deal['id'] ?? ($web_config['flash_deals']['id'] ?? 0), 'brand_ids' => [$brand['id']]]),
+                    default => route('brand-products', ['slug' => $brand['slug']] + array_filter(['offer_type' => $data['offer_type'] ?? ''])),
+                },
+            ];
+        }
+    @endphp
+    <div class="product-type-physical-section">
+        @include('web-views.products.partials._filter-names', ['title' => translate('brands'), 'rows' => $__rows, 'key' => $__ofABrand ? null : 'brand_ids', 'search' => translate('search_by_brands')])
     </div>
 @endif

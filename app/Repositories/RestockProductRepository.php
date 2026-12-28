@@ -111,6 +111,11 @@ class RestockProductRepository implements RestockProductRepositoryInterface
                     }]);
                 });
             })
+            // The kinds asked for of one product: `getListWhere()` always read this filter, and here it was passed and dropped, so the
+            // window of one product marked a kind as asked for because somebody asked for the same kind of another one.
+            ->when(isset($filters['product_id']), function ($query) use ($filters) {
+                return $query->where('product_id', $filters['product_id']);
+            })
             // The market bound of a table that carries no market: a restock request belongs to the market its product does, so
             // the caller names the products its grant reaches and `null` when it is not narrowed at all. Beside the shop clause
             // above because it answers the other half of the same question -- whose request is this (K-09).

@@ -180,6 +180,9 @@
 
   function pickActiveSectionFromURL() {
     const url = window.location.pathname;
+    // A place the server marked stands in one section, even when another section leads to it as well.
+    const marked = $root('.v2-ctx-section:not([data-section="home"]) .v2-nav-item[aria-current="page"]');
+    if (marked) return marked.closest('.v2-ctx-section').dataset.section;
     let best = null;
     $$root('.v2-ctx-section').forEach(sec => {
       const id = sec.dataset.section;

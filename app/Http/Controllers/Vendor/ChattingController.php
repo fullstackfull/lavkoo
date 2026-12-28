@@ -13,6 +13,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\ChattingRequest;
 use App\Services\ChattingService;
 use App\Services\Marketplace\CustomersASellerMayServe;
+use App\Services\Vendor\WhatLiesBetween;
 use App\Traits\PushNotificationTrait;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -41,6 +42,7 @@ class ChattingController extends BaseController
         private readonly VendorRepositoryInterface      $vendorRepo,
         private readonly DeliveryManRepositoryInterface $deliveryManRepo,
         private readonly CustomerRepositoryInterface    $customerRepo,
+        private readonly WhatLiesBetween                $between,
     )
     {
     }
@@ -102,7 +104,8 @@ class ChattingController extends BaseController
                     'allChattingUsers' => $allChattingUsers,
                     'lastChatUser' => $lastChatUser,
                     'chattingMessages' => $chattingMessages,
-                    'countUnreadMessages' => $countUnreadMessages
+                    'countUnreadMessages' => $countUnreadMessages,
+                    'between' => $this->between->andTheRider(riderId: $lastChatUser['id'], sellerId: $vendorId),
                 ]);
             }
         } elseif ($type == 'customer') {
@@ -146,7 +149,8 @@ class ChattingController extends BaseController
                     'allChattingUsers' => $allChattingUsers,
                     'lastChatUser' => $lastChatUser,
                     'chattingMessages' => $chattingMessages,
-                    'countUnreadMessages' => $countUnreadMessages
+                    'countUnreadMessages' => $countUnreadMessages,
+                    'between' => $this->between->andTheCustomer(customerId: $lastChatUser['id'], sellerId: $vendorId),
                 ]);
             }
         }
@@ -322,6 +326,13 @@ class ChattingController extends BaseController
                 'lastChatUser' => $user,
                 'userType' => $type,
                 'chattingMessages' => $message
+            ])->render(),
+            'known' => view('vendor-views.chatting.partials._between', [
+                'lastChatUser' => $user,
+                'userType' => $type,
+                'between' => $type == 'customer'
+                    ? $this->between->andTheCustomer(customerId: $user['id'], sellerId: auth('seller')->id())
+                    : $this->between->andTheRider(riderId: $user['id'], sellerId: auth('seller')->id()),
             ])->render(),
         ];
     }

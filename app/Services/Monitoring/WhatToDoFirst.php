@@ -32,7 +32,7 @@ final class WhatToDoFirst
             'redis' => [$said(translate('the_fast_memory_answers_after_:figure'), InWords::took(milliseconds: $value)), translate('every_page_waits_for_it')],
             'dependencies' => [$said(translate(':figure_of_the_calls_to_other_services_fail'), InWords::share(percent: $value)), translate('payment_shipping_and_messages_go_through_them')],
             'errors' => [$said(translate('errors_nobody_solved_yet_:figure'), InWords::figure(value: $value ?? 0)), translate('each_of_them_was_seen_within_the_last_hour')],
-            'ssl' => [$said(translate('the_certificate_ends_in_:figure'), countOf(of: 'day', count: (int) $value)), translate('after_that_browsers_warn_every_visitor')],
+            'ssl' => [$said(translate('the_certificate_ends_in_:figure'), InWords::counted(of: 'day', count: (int) $value)), translate('after_that_browsers_warn_every_visitor')],
             default => [translate($item['title']), $item['detail'] ?? ''],
         };
     }

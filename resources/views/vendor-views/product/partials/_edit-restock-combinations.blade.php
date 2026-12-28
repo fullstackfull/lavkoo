@@ -1,50 +1,38 @@
+{{--
+    Every kind of the product with the number that is left of it, one under the other as they stand in the drawer.
+    Opened for a request, the kinds that were asked for carry a mark and nothing but the number is asked; opened from the rack, price and SKU can be put right too.
+--}}
+@php
+    use App\Services\Catalog\ProductFormPrefill;
+
+    $prefill = $restockId ? null : ProductFormPrefill::ofASellersForm(source: $product);
+    $sign = getCurrencySymbol(currencyCode: getCurrencyCode());
+@endphp
 @if(count($combinations) > 0)
-    <table class="k-table physical_product_show">
-        <thead>
-            <tr>
-                <th class="py-2">
-                    <label for="" class="control-label">
-                        {{ translate('variations') }}
-                    </label>
-                </th>
-                <th class="py-2">
-                    <label for="" class="control-label">
-                        {{ translate('Stock') }}
-                    </label>
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-
-        @php
-            $serial = 1;
-        @endphp
-
-        @foreach ($combinations as $key => $combination)
-            <tr>
-                <td>
-                    <label for="" class="control-label">
-                        {{ $combination['type'] }}
-                        @if(isset($restockVariants) && in_array($combination['type'], $restockVariants))
-                            <span class="input-required-icon">*</span>
-                        @endif
-                    </label>
-                    <input value="{{ $combination['type'] }}" name="type[]" class="d-none">
-                </td>
-                    <input type="hidden" name="price_{{ $combination['type'] }}"
-                           value="{{ usdToDefaultCurrency(amount: $combination['price']) }}" min="0"
-                           step="{{ smallestUnitOfTheDefaultCurrency() }}"
-                           class="form-control" required placeholder="{{ translate('ex').': 100'}}">
-                    <input type="hidden" name="sku_{{ $combination['type'] }}" value="{{ $combination['sku'] }}"
-                           class="form-control store-keeping-unit" required>
-                <td>
-                    <input type="number" name="qty_{{ $combination['type'] }}"
-                           value="{{ $combination['qty'] }}" min="0" max="100000" step="1"
-                           class="form-control" placeholder="{{ translate('ex') }}: {{ translate('5') }}"
-                           required>
-                </td>
-            </tr>
+    <ul class="k-kinds-counted physical_product_show" data-k-kinds-counted>
+        @foreach ($combinations as $combination)
+            <li>
+                <label for="qty-of-{{ $loop->index }}" class="control-label">
+                    <bdi>{{ $combination['type'] }}</bdi>
+                    @if(isset($restockVariants) && in_array($combination['type'], $restockVariants))
+                        <span class="k-asked-again"><x-k.icon name="customers" :size="14" /> {{ translate('asked_for_again_by_customers') }}</span>
+                    @endif
+                </label>
+                <span class="k-tally__box">
+                    <button type="button" data-k-by="-1" aria-label="{{ translate('decrease') }}">−</button>
+                    <input class="k-num" type="number" id="qty-of-{{ $loop->index }}" name="qty_{{ $combination['type'] }}" value="{{ $combination['qty'] }}" min="0" max="100000" step="1" inputmode="numeric" required>
+                    <button type="button" data-k-by="1" aria-label="{{ translate('increase') }}">+</button>
+                </span>
+                @if ($restockId)
+                    @include('vendor-views.product.partials.file._kind-as-posted', ['kind' => $combination])
+                @else
+                    <input type="hidden" value="{{ $combination['type'] }}" name="type[]">
+                    <p>
+                        <label>{{ translate('Price') }} <span class="k-unit"><input type="number" name="price_{{ $combination['type'] }}" value="{{ $prefill->amount($combination['price']) }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" class="form-control" inputmode="decimal" required><span class="k-unit__of">{{ $sign }}</span></span></label>
+                        <label>{{ translate('SKU') }} <input type="text" name="sku_{{ $combination['type'] }}" value="{{ $combination['sku'] }}" class="form-control store-keeping-unit" dir="ltr" required></label>
+                    </p>
+                @endif
+            </li>
         @endforeach
-        </tbody>
-    </table>
+    </ul>
 @endif

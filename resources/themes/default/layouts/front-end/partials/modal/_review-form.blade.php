@@ -62,5 +62,5 @@
         </div>
         <x-media-guide for="review_photo" />
     </div>
-    <button type="submit" class="lk-btn is-main is-wide">{{ translate('submit') }}</button>
+    <button type="submit" class="lk-btn is-main is-wide">{{ translate($__written ? 'update_review' : 'submit_a_review') }}</button>
 </form>

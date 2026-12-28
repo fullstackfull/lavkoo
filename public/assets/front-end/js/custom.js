@@ -610,16 +610,34 @@ $(document).on("click", ".click-to-copy-data-value", function () {
 });
 
 
+// A form may say itself what the shop answered, beside the fields it is about (lavkoo/areas/doors.js): it takes the event "lk:answer" and nothing flies over the page.
+function isSaidAtTheForm(form, answer) {
+    return !form.dispatchEvent(new CustomEvent("lk:answer", { bubbles: true, cancelable: true, detail: answer || {} }));
+}
+
+function sayRefusal(form, xhr) {
+    const said = xhr.responseJSON || {}, words = $("#text-validate-translate").data() || {};
+    const errors = Array.isArray(said.errors) ? said.errors : Object.entries(said.errors || {}).map(([field, messages]) => ({ error_code: field, message: [].concat(messages)[0] }));
+    const answer = errors.length ? { errors: errors } : { error: (xhr.status < 500 && xhr.status !== 429 && said.message) || (xhr.status ? words.serverError : words.networkError) };
+    if (!isSaidAtTheForm(form, { ...answer, http: xhr.status })) {
+        (answer.errors || [{ message: answer.error }]).forEach(({ message }) => toastr.error(message));
+    }
+}
+
 $("#customer-register-form").on("submit", function (e) {
     e.preventDefault();
+    const form = this;
     $.ajax({
         type: "POST",
-        url: $(this).data("action"),
+        url: $(this).attr("action"),
         data: $(this).serialize(),
         beforeSend: function () {
             $("#loading").addClass("d-grid");
         },
         success: function (response) {
+            if (isSaidAtTheForm(form, response)) {
+                return;
+            }
             if (response.errors) {
                 for (let index = 0; index < response.errors.length; index++) {
                     toastr.error(response.errors[index].message);
@@ -634,8 +652,8 @@ $("#customer-register-form").on("submit", function (e) {
                 window.location.href = response.redirect_url;
             }
         },
-        error: function () {
-
+        error: function (xhr) {
+            sayRefusal(form, xhr);
         },
         complete: function () {
             $("#loading").removeClass("d-grid");
@@ -2188,12 +2206,12 @@ function updateProductDetailsBottomSection(formSelector, response) {
             ".product-restock-request-button"
         );
         if (response?.quantity <= 0) {
-            $(formSelector).find(".product-restock-request-section").show();
+            $(formSelector).find(".product-restock-request-section").prop("hidden", false);
             productRestockRequestButton.removeAttr("disabled");
-            $(formSelector).find(".product-add-and-buy-section").hide().removeClass("d-flex");
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", true);
         } else {
-            $(formSelector).find(".product-restock-request-section").hide();
-            $(formSelector).find(".product-add-and-buy-section").show().addClass("d-flex");
+            $(formSelector).find(".product-restock-request-section").prop("hidden", true);
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", false);
         }
         if (response?.restock_request_status) {
             putWord(productRestockRequestButton, productRestockRequestButton.data("requested"));
@@ -2214,12 +2232,12 @@ function updateProductDetailsTopSection(formSelector, response) {
     if (response?.product_type?.toString() === "physical") {
         let productRestockRequestButton = $(formSelector).find(".product-restock-request-button");
         if (response?.quantity <= 0) {
-            $(formSelector).find(".product-restock-request-section").show();
+            $(formSelector).find(".product-restock-request-section").prop("hidden", false);
             productRestockRequestButton.removeAttr("disabled");
-            $(formSelector).find(".product-add-and-buy-section").hide().removeClass("d-flex");
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", true);
         } else {
-            $(formSelector).find(".product-restock-request-section").hide();
-            $(formSelector).find(".product-add-and-buy-section").show().addClass("d-flex");
+            $(formSelector).find(".product-restock-request-section").prop("hidden", true);
+            $(formSelector).find(".product-add-and-buy-section").prop("hidden", false);
         }
         if (response?.restock_request_status) {
             putWord(productRestockRequestButton, productRestockRequestButton.data("requested"));
@@ -2772,6 +2790,7 @@ $(".manual-login-btn").on("click", function () {
 
 $(".customer-centralize-login-form").on("submit", async function (event) {
     event.preventDefault();
+    const form = this;
 
     $.ajax({
         url: $(this).attr("action"),
@@ -2781,7 +2800,12 @@ $(".customer-centralize-login-form").on("submit", async function (event) {
             $("#loading").show();
         },
         success: function (response) {
-            responseManager(response);
+            if (!isSaidAtTheForm(form, response)) {
+                responseManager(response);
+            }
+        },
+        error: function (xhr) {
+            sayRefusal(form, xhr);
         },
         complete: function () {
             $("#loading").hide();

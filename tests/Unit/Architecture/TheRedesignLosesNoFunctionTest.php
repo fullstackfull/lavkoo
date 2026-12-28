@@ -151,8 +151,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_NAME_ITS_LIBRARY_READS = 'the control opens as before; the attribute now has the name the library of this panel listens for, data-bs-*, where the old name opened nothing';
 
-    private const THE_KEY_PRESSES_WHAT_IS_SHOWN = 'the shortcut of the till presses the same button by name, and only the one a person could press at that moment';
-
     private const A_LANGUAGE_OPENED_BY_ITS_SCRIPT = 'the languages of the page are opened by its own script (action-for-lang-tab-offcanvas, lang-link); a second handler for the same press opened nothing';
 
     private const THE_ACCOUNT_OF_THE_REQUEST = 'VendorWithdrawMethodInfo::namedIn() asks the same question and also finds the account of a request that names its method';
@@ -173,11 +171,23 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_SEARCH_CARRIES_WHAT_WAS_ASKED = 'the search of the list surface sends along everything the page is narrowed to, these three among it, as often as they were asked for';
 
+    private const THE_TWO_DAYS_STAND_OPEN = 'the two days of the filter stand open in the drawer, so no list has to be turned to "custom" before they are seen';
+
+    private const THE_REVIEW_IS_READ_AND_ANSWERED_WHERE_IT_STANDS = 'the page prints the whole of a review, its photographs, its order and the answer of the shop, and the answer is written in a fold under it that posts to the same address, so no window repeats them';
+
     private const THE_WORDS_STAND_THERE_WHOLE = 'the whole text is shown, or opened in the drawer or fold beside it, so no script has to cut it and give it back';
 
     private const ONLY_AN_OLD_LOOK = 'a class of the old look of the same tab or line; the tabs are the languages of the panel now and scroll by themselves';
 
     private const THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS = 'every photograph is there: on the page of a product areas/shelf.js turns them in the niche, in the gallery they lie side by side, and a press opens each large';
+
+    private const THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE = 'every photograph is there: on the page of a shop\'s product areas/shop-goods.js changes the one in the arch, in its gallery they lie side by side, and a press opens each large';
+
+    private const NO_SCRIPT_CUTS_THE_WORDS_ANY_MORE = 'the words of the product stand under this class as before; the script of the shop\'s product pages that cut them at so many lines is gone, and nothing else looked for the name';
+
+    private const THE_LANGUAGES_ARE_OPENED_BY_THE_AREA = 'the name and the words of the product change together by data-k-tongue, read by areas/shop-goods.js; every language is there as before';
+
+    private const THE_DAYS_ARE_ASKED_AS_DAYS = 'the first and the last day are two fields that stand open, under the same names, so there is no choice of a kind of period that hides and shows them';
 
     private const A_REPORT_ASKS_ITSELF = 'the form of a report names its own address, and every choice of it is asked for as soon as it is made: there is no button to press any more';
 
@@ -200,6 +210,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const CHOSEN_FROM_WHAT_IS_SEEN = 'the answers stand on the page as words to press; the list behind them has its old name and values';
 
     private const A_PART_NOBODY_ASKED_FOR = 'no page and no controller named this part any more: the home page and the reports draw who sold, bought and delivered most themselves';
+
+    private const A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED = 'no page ever drew this part of the seller centre, also not before the redesign';
 
     private const A_DRAWING_WITHOUT_ITS_LIBRARY = 'the frame of the bought drawing library: every report draws its own lines now, so no page includes it';
 
@@ -299,8 +311,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_WINDOW_DELETES_AN_ATTRIBUTE = 'one window names the attribute and the products it is chosen on, and posts its id to the same address';
 
-    private const THE_GUIDE_UNFOLDS_BY_ITSELF = 'the parts of the guide are native details with the same ids: the summary unfolds what the button opened';
-
     private const THE_LIST_STANDS_OPEN = 'the products that can come in stand open on the page, with their search over them, so no button has to open a list first';
 
     private const THE_SHOPS_STAND_IN_A_LINE = 'the shops were chosen in a list whose own field nothing read; they stand in a line now that is put in order by hand, and `vendor_priorities_id[]` sends it as before';
@@ -376,6 +386,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
+    private const THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING = 'the way between the pages of the shop read four settings and asked nothing of them; other-setup, which asks them, still reads them';
+
+    private const THE_SHOP_SAYS_IT_IN_WORDS = 'what a little i told when it was pointed at stands in words on the page, where a thumb can read it too';
+
+    private const THE_DAY_IS_A_DAY_FIELD_OF_THE_PANEL = 'the last day of the tax paper is a date field, which forms.js writes in the language of the reader; the picker of the old template and its picture went with it';
+
     private const GONE_ON_PURPOSE = [
         'resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify-failed.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/themes/default/layouts/front-end/partials/_digital-product-order-otp-verify.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
@@ -401,6 +417,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/order/tracking.blade.php :: when $statusKey === \'order_failed\'' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/order/tracking.blade.php :: when $statusKey === \'order_is_on_the_way\' && $statusData[\'status\'] && !$trackOrderArray[\'is_digital_order\']' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/order/tracking.blade.php :: when $statusKey === \'order_returned\'' => self::THE_ROAD_OF_AN_ORDER,
+        'resources/themes/default/web-views/pages/business_page.blade.php :: data-bg-img' => 'the picture of the page is a picture now, not the ground a script lays under its title',
+        'resources/views/vendor-views/shop/other-setup.blade.php :: .icon-absolute-on-right' => self::THE_DAY_IS_A_DAY_FIELD_OF_THE_PANEL,
+        'resources/views/vendor-views/shop/other-setup.blade.php :: .js-daterangepicker_single-date-with-placeholder' => self::THE_DAY_IS_A_DAY_FIELD_OF_THE_PANEL,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'confirmed\' || $order[\'order_status\'] == \'delivered\' || $order[\'order_status\'] == \'processing\' ? \'badge-soft-succ…' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'failed\' || $order[\'order_status\'] == \'canceled\' || $order[\'order_status\'] == \'returned\' ? \'badge-soft-danger\':\'\'' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'pending\' || $order[\'order_status\'] == \'out_for_delivery\' ? \'badge-soft-primary\':\'\'' => self::THE_ROAD_OF_AN_ORDER,
@@ -471,6 +490,26 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/users-profile/refund-details.blade.php :: when isset($refund->product)' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
         'resources/themes/default/web-views/users-profile/refund-request.blade.php :: .coba' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/themes/default/web-views/users-profile/submit-review.blade.php :: .coba' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: form POST {{ route(\'customer.auth.login.verify-account.submit\') }}' => 'the addresses are chosen once above the page, by the same three cases',
+        'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: when isset($otpFromType) && base64_decode($otpFromType) == \'password-reset\'' => 'the addresses are chosen once above the page, by the same three cases',
+        'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: when isset($otpFromType) && base64_decode($otpFromType) == \'social-login-verify\'' => 'the addresses are chosen once above the page, by the same three cases',
+        'resources/themes/default/web-views/customer-views/auth/_otp-update-info.blade.php :: form POST {{ route(\'customer.auth.social-login-confirmation.update\') }}' => 'the address is chosen in one line between the same two places',
+        'resources/themes/default/web-views/customer-views/auth/login.blade.php :: .or-sign-in-with' => 'a script turned this line and measured it against the columns; the ways of signing in stand one under the other now',
+        'resources/themes/default/web-views/customer-views/auth/login.blade.php :: when $web_config[\'firebase_otp_verification_status\']' => 'it guarded only the script that measured the line between the columns',
+        'resources/themes/default/web-views/customer-views/auth/register.blade.php :: .password-error' => 'the shop\'s answer is written beside its field by areas/doors.js; no script wrote into this mark on this page',
+        'resources/themes/default/web-views/customer-views/auth/verify.blade.php :: when base64_decode(request(\'type\')) == \'email_verification\'' => 'the sentence is chosen by a match above the page, by the same types',
+        'resources/themes/default/web-views/customer-views/auth/verify.blade.php :: when base64_decode(request(\'type\')) == \'phone_verification\'' => 'the sentence is chosen by a match above the page, by the same types',
+        'resources/themes/default/web-views/customer-views/auth/verify-otp.blade.php :: form POST {{route(\'customer.auth.otp-verification\')}}' => 'the same address, written with spaces',
+        'resources/views/vendor-views/shop/index.blade.php :: data-placement' => self::THE_SHOP_SAYS_IT_IN_WORDS,
+        'resources/views/vendor-views/shop/index.blade.php :: data-title' => self::THE_SHOP_SAYS_IT_IN_WORDS,
+        'resources/views/vendor-views/shop/index.blade.php :: setting free_delivery_responsibility' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/index.blade.php :: setting free_delivery_status' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/index.blade.php :: setting minimum_order_amount_by_seller' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/index.blade.php :: setting minimum_order_amount_status' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: setting free_delivery_responsibility' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: setting free_delivery_status' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: setting minimum_order_amount_by_seller' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
+        'resources/views/vendor-views/shop/payment-information.blade.php :: setting minimum_order_amount_status' => self::THE_WAY_OF_THE_SHOP_READ_FOUR_SETTINGS_FOR_NOTHING,
         'resources/views/admin-views/monitoring/sections/live.blade.php :: data-mon-chart' => self::THE_PULSE_IS_DRAWN_BY_THE_PAGE,
         'resources/views/admin-views/monitoring/sections/apis.blade.php :: when $row[\'auth_required\'] === null' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
         'resources/views/admin-views/monitoring/sections/errors.blade.php :: when !empty($options[\'statuses\'])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
@@ -790,6 +829,59 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/update/index.blade.php :: #images' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
         'resources/views/admin-views/product/update/index.blade.php :: .call-update-sku' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
         'resources/views/admin-views/product/view.blade.php :: data-section-remove-id' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/themes/default/web-views/blogs/details.blade.php :: .rich-editor-html-content' => self::NO_SCRIPT_CUTS_THE_WORDS_ANY_MORE,
+        'resources/themes/default/web-views/products/details.blade.php :: .rich-editor-html-content' => self::NO_SCRIPT_CUTS_THE_WORDS_ANY_MORE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .rich-editor-html-content' => self::NO_SCRIPT_CUTS_THE_WORDS_ANY_MORE,
+        'resources/views/admin-views/product/view.blade.php :: .rich-editor-html-content' => self::NO_SCRIPT_CUTS_THE_WORDS_ANY_MORE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .rich-editor-html-content' => self::NO_SCRIPT_CUTS_THE_WORDS_ANY_MORE,
+        'resources/views/vendor-views/product/view.blade.php :: .rich-editor-html-content' => self::NO_SCRIPT_CUTS_THE_WORDS_ANY_MORE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .product-gallery-item' => 'the picture still carries it; the script of the shop\'s gallery, which alone looked for it, is gone',
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .expandable-btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .extra-tag' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .less' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .more' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .view--more' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .easyzoom' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .product-gallery-item' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .quickviewSlider2' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .quickviewSliderThumb2' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .swiper-button-next' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .swiper-button-prev' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: .swiper-slide' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: field brand_id' => self::THE_SEARCH_CARRIES_WHAT_WAS_ASKED,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: field category_id' => self::THE_SEARCH_CARRIES_WHAT_WAS_ASKED,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: field vendor_id' => self::THE_SEARCH_CARRIES_WHAT_WAS_ASKED,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: form GET {{url()->current()}}' => self::THE_SEARCH_CARRIES_WHAT_WAS_ASKED,
+        'resources/views/vendor-views/product/product-gallery.blade.php :: when !empty(request(\'filter_sort_by\')) || !empty(request(\'filter_product_types\')) || !empty(request(\'product_status\')) || !empty(request(\'filter…' => 'the button says how many filters are in force, counted from the same names',
+        'resources/views/vendor-views/product/request-restock-list.blade.php :: .custom-date-div' => self::THE_DAYS_ARE_ASKED_AS_DAYS,
+        'resources/views/vendor-views/product/request-restock-list.blade.php :: .date-filter-wrapper' => self::THE_DAYS_ARE_ASKED_AS_DAYS,
+        'resources/views/vendor-views/product/request-restock-list.blade.php :: .date-type-select' => self::THE_DAYS_ARE_ASKED_AS_DAYS,
+        'resources/views/vendor-views/product/stock-limit-list.blade.php :: data-onerror' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/product/stock-limit-list.blade.php :: when $product->request_status == 1' => 'nearly every product of the rack is approved, so only one that waits or was denied is marked',
+        'resources/views/vendor-views/product/view.blade.php :: .quickviewSlider2' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/view.blade.php :: .quickviewSliderThumb2' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/view.blade.php :: .swiper-button-next' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/view.blade.php :: .swiper-button-prev' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/view.blade.php :: .swiper-quickview-button-next' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/view.blade.php :: .swiper-quickview-button-prev' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/view.blade.php :: .swiper-slide' => self::THE_PHOTOGRAPHS_OF_A_SHOP_LIE_SIDE_BY_SIDE,
+        'resources/views/vendor-views/product/view.blade.php :: .blurry-div' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/view.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/view.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/view.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/view.blade.php :: .text_editor_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/view.blade.php :: data-maxlength' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/view.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/view.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/product/view.blade.php :: data-name' => self::THE_LANGUAGES_ARE_OPENED_BY_THE_AREA,
+        'resources/views/vendor-views/product/view.blade.php :: data-name-field' => self::THE_LANGUAGES_ARE_OPENED_BY_THE_AREA,
+        'resources/views/vendor-views/product/view.blade.php :: data-target-group' => self::THE_LANGUAGES_ARE_OPENED_BY_THE_AREA,
+        'resources/views/vendor-views/product/view.blade.php :: data-target-tab' => self::THE_LANGUAGES_ARE_OPENED_BY_THE_AREA,
+        'resources/views/vendor-views/product/view.blade.php :: .key' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/product/view.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/product/view.blade.php :: when $product[\'added_by\'] == \'seller\' && $product[\'request_status\'] == 2' => self::THE_REASONS_ARE_READ_TOGETHER,
         'resources/views/vendor-views/product/view.blade.php :: data-section-remove-id' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/vendor-views/product/add-new.blade.php :: #image-path-of-product-upload-icon-two' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
         'resources/views/vendor-views/product/add-new.blade.php :: #message-are-you-sure' => self::THE_PANEL_SAYS_IT,
@@ -1405,6 +1497,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/partials/_most-rated-products.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-stock-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
+        'resources/views/components/sc/activity.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/icon-button.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/modal.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/upload.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: field page_name' => self::A_NAME_THE_LIST_NEVER_READ,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: form GET ' => self::THE_SEARCH_OF_A_LIST,
@@ -1677,6 +1773,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/system-setup/language/index.blade.php :: form GET {{ route(\'admin.system-setup.language.delete\', [$language[\'code\']]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/coupon/index.blade.php :: form GET {{ route(\'vendor.coupon.update-status\',[$coupon[\'id\'],$coupon->status?0:1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/product/view.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/reviews/index.blade.php :: .js-form-search' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .offcanvasAddNewCustomer' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .search-bar-input' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-placeholder' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-maxlength' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .custom-date-div' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: .date-filter-wrapper' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: .date-type-select' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: opens #review-view-for-{{ $review[\'id\'] }}' => self::THE_REVIEW_IS_READ_AND_ANSWERED_WHERE_IT_STANDS,
         'resources/views/vendor-views/reviews/index.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.delete\', [$method[\'id\']]) }}' => self::ASKED_BY_POST,
         'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: form GET {{ route(\'admin.helpTopic.status\', [\'id\'=>$help[\'id\']])}}' => self::ONLY_ANSWERED_POST,
@@ -1707,6 +1817,48 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/layouts/admin/app.blade.php :: form POST {{ route(\'admin.logout\') }}' => 'the address has always answered GET alone, so the form of this dialog could only be refused; its button is the link the other sign-out dialog uses',
         'resources/views/admin-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
         'resources/views/admin-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
+        'resources/views/vendor-views/chatting/index.blade.php :: #bar' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: #chatting-post-url' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: #get-file-icon' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: #get-video-preview-icon' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: #message-media-error' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: #profile_image' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: #selected-files-container' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: #selected-media-container' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: .chat_ib' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: .chatting-messages-ajax-form' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: .circle-progress' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: .empty-state-for-chatting-msg' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: .file-array' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: .get-ajax-message-view' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: .image-array' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: .imgView-owl-next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: .imgView-owl-prev' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: .imgView-slider' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: .imgViewModal' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: .list_filter' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: .modal_video-play-btn' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: .notify-alert-' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: .pdf-file-name' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: .text' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: .uploaded-file-item' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: .zip-images' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: .zip-wrapper' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-default-icon' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-icon' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-name' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-phone' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-text' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-type' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-url' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
+        'resources/views/vendor-views/chatting/index.blade.php :: data-word-icon' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: field message' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: file select-file' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: file select-media' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/vendor-views/chatting/index.blade.php :: opens #imgViewModal{{ $message->id }}' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/vendor-views/chatting/index.blade.php :: .custom-select' => self::A_PANEL_NOTHING_OPENED,
         'resources/views/vendor-views/chatting/index.blade.php :: .offcanvas-sidebar' => self::A_PANEL_NOTHING_OPENED,
         'resources/views/vendor-views/chatting/index.blade.php :: data-placeholder' => self::A_PANEL_NOTHING_OPENED,
@@ -1870,23 +2022,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/third-party/firebase-configuration/config-validation.blade.php :: when $data[\'type\'] == \'firebase\'' => self::ONE_WORD_FOR_EVERY_WAY_TO_SIGN_IN,
         'resources/views/admin-views/third-party/meta-app/index.blade.php :: #app_type' => self::THE_PHONE_IS_CHOSEN_BY_A_WAY,
         'resources/views/admin-views/third-party/meta-app/index.blade.php :: #platform' => self::THE_PHONE_IS_CHOSEN_BY_A_WAY,
-        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapseAiFeatureEnableOpenAlConfigurationToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapseAiFeatureToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapsePurpose' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapseTip' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: opens #collapseVendorLimitsOnUsingAIToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
         'Modules/AI/resources/views/admin-views/ai-setting/index.blade.php :: .view-details-container' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
-        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapseAiFeatureEnableOpenAlConfigurationToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapseAiFeatureToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapsePurpose' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapseTip' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: opens #collapseVendorLimitsOnUsingAIToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
         'Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php :: .view-details-container' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
-        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapseAiFeatureEnableOpenAlConfigurationToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapseAiFeatureToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapsePurpose' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapseTip' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: opens #collapseVendorLimitsOnUsingAIToggle' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
         'Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php :: .view-details-container' => self::THE_FIELD_STANDS_BESIDE_THE_SWITCH,
         'resources/views/admin-views/category/category-edit.blade.php :: .error-wrapper' => self::A_CATEGORY_IS_CHANGED_ON_ITS_OWN_PAGE,
         'resources/views/admin-views/category/sub-category-view.blade.php :: #reset' => self::A_CATEGORY_IS_MADE_ABOVE_THE_LIST,
@@ -2058,21 +2195,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/category/view.blade.php :: data-off-button-text' => self::THE_QUESTION_OF_A_SWITCH_DRAWS_ITSELF,
         'resources/views/admin-views/category/view.blade.php :: data-on-button-text' => self::THE_QUESTION_OF_A_SWITCH_DRAWS_ITSELF,
         'resources/views/layouts/admin/component.blade.php :: data-product-count' => 'a page of samples: nothing there was ever counted, and the script that read the count from the list of the brands is gone',
-        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: opens #collapseFirebaseConfig_07' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: opens #collapseFirebaseConfig_08' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_03' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_04' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_05' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php :: opens #collapseFirebaseConfig_06' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_03' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_04' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php :: opens #collapseFirebaseConfig_05' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
         'Modules/TaxModule/resources/views/6valley/report/admin-tax-report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/TaxModule/resources/views/6valley/report/admin-tax-report.blade.php :: .js-daterangepicker_till_current' => 'the two days are two fields that write them out in the reader\'s language; delivery.js sends them in the same field',
         'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: .js-daterangepicker_till_current' => 'the same two days',
+        'Modules/TaxModule/resources/views/6valley/vendor/vendor-tax-report.blade.php :: .js-daterangepicker_till_current' => 'the same two days',
         'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/TaxModule/resources/views/6valley/report/admin-tax-report-details.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
         'Modules/TaxModule/resources/views/6valley/report/admin-tax-report-details.blade.php :: field {{ $key }}[]' => self::THE_SEARCH_OF_A_LIST,
@@ -2088,15 +2214,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/layouts/admin/app.blade.php :: .message-for-our-commitments-features' => self::THE_PROMISES_THEMSELVES_ARE_DRAWN,
         'resources/views/layouts/admin/app.blade.php :: data-click-to-upload' => self::THE_PROMISES_THEMSELVES_ARE_DRAWN,
         'resources/views/layouts/admin/app.blade.php :: data-drag-and-drop' => self::THE_PROMISES_THEMSELVES_ARE_DRAWN,
-        'resources/views/admin-views/pages-and-media/company-reliability/index.blade.php :: opens #collapseCompanyReliability_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/pages-and-media/company-reliability/index.blade.php :: opens #collapseCompanyReliability_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: opens #collapseFaqSetup_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: opens #collapseFaqSetup_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/pages-and-media/list.blade.php :: opens #collapsePageSetup_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/pages-and-media/list.blade.php :: opens #collapsePageSetup_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/pages-and-media/social-media/index.blade.php :: opens #collapseSocialMediaLinks_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/pages-and-media/social-media/index.blade.php :: opens #collapseSocialMediaLinks_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/pages-and-media/social-media/index.blade.php :: opens #collapseSocialMediaLinks_03' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
         'resources/views/admin-views/pages-and-media/features-section/view.blade.php :: #get-feature-section-append-translate-text' => self::A_CARD_IS_WRITTEN_WHERE_IT_STANDS,
         'resources/views/admin-views/pages-and-media/features-section/view.blade.php :: .custom-upload-input-file' => self::A_CARD_IS_WRITTEN_WHERE_IT_STANDS,
         'resources/views/admin-views/pages-and-media/features-section/view.blade.php :: .custom_upload_input' => self::A_CARD_IS_WRITTEN_WHERE_IT_STANDS,
@@ -2119,7 +2236,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: #update-form-submit' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
         'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: data-id' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
         'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: opens #deleteModal{{$help[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
-        'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: opens #offcanvasFaqEdit-{{ $help[\'id\'] }}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
         'resources/views/admin-views/pages-and-media/social-media/index.blade.php :: #dataTable' => self::A_MARK_OPENS_ITS_OWN_FORM,
         'resources/views/admin-views/pages-and-media/social-media/index.blade.php :: #id' => self::A_MARK_OPENS_ITS_OWN_FORM,
         'resources/views/admin-views/pages-and-media/social-media/index.blade.php :: .custom-select' => self::A_MARK_OPENS_ITS_OWN_FORM,
@@ -2146,13 +2262,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab' => self::THE_PAGE_IN_SMALL,
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab__next' => self::THE_PAGE_IN_SMALL,
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: .nav--tab__prev' => self::THE_PAGE_IN_SMALL,
-        'resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php :: opens #collapseVendorRegBusinessProcess_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: opens #collapseVendorRegDownloadApp_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #collapseVendorRegFaq_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php :: opens #collapseVendorRegFaq_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php :: opens #collapseVendorRegHeader_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #collapseVendorRegWithUs_01' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
-        'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #collapseVendorRegWithUs_02' => self::THE_GUIDE_UNFOLDS_BY_ITSELF,
         'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_apple_app' => self::BOTH_STORES_ARE_ONE_LINE,
         'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_apple_app_status' => self::BOTH_STORES_ARE_ONE_LINE,
         'resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php :: field download_google_app' => self::BOTH_STORES_ARE_ONE_LINE,
@@ -2305,6 +2414,28 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'PUT admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
     ];
 
+    /**
+     * The seller centre had a table, a drawer and rows of filters of its own. Its pages are drawn with the parts of the panels now: the list asks and searches by the
+     * part data-view and the drawer partials/_asks (the same names in the same address, each question named once by TableFilters), a drawer is closed by its own
+     * script, and what the old table could say about a role was never said by any page of the centre -- a page without the right is shut by its route and answered by
+     * seller-views/permission-denied. The diary asks what a line is about before the page is drawn (App\Services\SellerCenter\Diary), and the sheet of
+     * parts shows the parts and no longer the forms of the old ones.
+     *
+     * @var array<string, list<string>>
+     */
+    private const WHAT_THE_CENTRE_DRAWS_WITH_THE_PARTS_OF_THE_PANELS = [
+        'resources/views/seller-views/audit/index.blade.php' => ['when $entry[\'subject_type\']', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/history.blade.php' => ['data-sc-drawer-scrim', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/index.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/preview.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/foundation.blade.php' => ['address vendor/dashboard', 'field size', 'field {{ $name }}', 'form GET the page itself', 'route seller.home', 'field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/inventory/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/inventory/movements.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/issues/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/orders/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/products/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+    ];
+
     // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
     private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
 
@@ -2330,7 +2461,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         $lines = [];
 
-        foreach (self::MARKS_OF_THE_OLD_DRAWINGS as $page => $marks) {
+        foreach (array_merge_recursive(self::MARKS_OF_THE_OLD_DRAWINGS, self::WHAT_THE_CENTRE_DRAWS_WITH_THE_PARTS_OF_THE_PANELS) as $page => $marks) {
             array_push($lines, ...array_map(static fn (string $mark): string => $page . ' :: ' . $mark, $marks));
         }
 

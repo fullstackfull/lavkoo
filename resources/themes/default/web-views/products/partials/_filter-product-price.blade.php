@@ -3,153 +3,18 @@
     // A storefront that trades in its own currency (GCC-05) signs these bounds with its own sign, whatever a visitor picked on
     // another market. Everywhere else this field prints what it prints today, which on a cold session is no sign at all.
     $priceFilterSign = app(StorefrontCurrency::class)->symbolInForce() ?? session('currency_symbol');
+    $__most = getProductMaxUnitPriceRange(type: 'web');
 @endphp
-<div>
-    <h6 class="font-semibold fs-13 mb-1">{{ translate('price') }}</h6>
-    <div>
-        <div class="d-flex align-items-end gap-2 mt-1">
-            <div class="form-group mb-0">
-                <label for="min_price" class="mb-1 fs-12 fw-semibold">{{ translate('Min') }}</label>
-                <input type="number" step="any" id="min_price" name="min_price" class="form-control form-control--sm bg-black-09"
-                       placeholder="{{ $priceFilterSign }}{{ '0' }}">
-            </div>
-            <div class="mb-2">-</div>
-            <div class="form-group mb-0">
-                <label for="max_price" class="mb-1 fs-12 fw-semibold">{{ translate('Max') }}</label>
-                <input type="number" step="any" id="max_price" name="max_price" class="form-control form-control--sm bg-black-09"
-                       placeholder="{{ $priceFilterSign }}{{ getProductMaxUnitPriceRange(type: 'web') }}">
-            </div>
-            <button class="btn btn--primary py-1 px-2 fs-13 action-search-products-by-price" aria-label="{{ translate('apply') }}">
-                <i class="text-absolute-white czi-arrow-{{ session('direction') === "rtl" ? 'left' : 'right' }}"></i>
-            </button>
-        </div>
-
-        <div id="price_range_slider" class="my-3 rounded-10"
-             data-max-value="{{ getProductMaxUnitPriceRange(type: 'web') }}" data-min-value="0"
-        >
-            <div class="slider-range"></div>
-            <div class="slider-thumb" id="thumb_min"></div>
-            <div class="slider-thumb" id="thumb_max"></div>
-        </div>
+<fieldset class="lk-narrow__part lk-between">
+    <legend>{{ translate('price') }}</legend>
+    <div id="price_range_slider" class="lk-between__line" data-max-value="{{ $__most }}" data-min-value="0">
+        <span class="slider-range" aria-hidden="true"></span>
+        <input type="range" id="thumb_min" min="0" max="{{ $__most }}" step="1" value="{{ is_numeric(request('min_price')) ? request('min_price') : 0 }}" aria-label="{{ translate('Min') }}">
+        <input type="range" id="thumb_max" min="0" max="{{ $__most }}" step="1" value="{{ is_numeric(request('max_price')) ? request('max_price') : $__most }}" aria-label="{{ translate('Max') }}">
     </div>
-</div>
-
-@push('script')
-    <script>
-        $(function () {
-            let slider = $("#price_range_slider");
-            let minThumb = $("#thumb_min");
-            let maxThumb = $("#thumb_max");
-            let range = $(".slider-range");
-            let minInput = $("#min_price");
-            let maxInput = $("#max_price");
-
-            let sliderMin = slider?.data('min-value') ?? 0;
-            let sliderMax = slider?.data('max-value') ?? 100000000;
-
-            let minValue = sliderMin;
-            let maxValue = sliderMax;
-
-            let isRtl = $('html').attr('dir') === 'rtl';
-
-            function updateSlider() {
-                let sliderWidth = slider.width();
-
-                let minLeft = (((minValue - sliderMin) / (sliderMax - sliderMin)) * sliderWidth);
-                let maxLeft = ((maxValue - sliderMin) / (sliderMax - sliderMin)) * sliderWidth;
-
-                if (isRtl) {
-                    minLeft = sliderWidth - minLeft;
-                    maxLeft = sliderWidth - maxLeft;
-                }
-
-                minThumb.css(isRtl ? "insetInlineEnd" : "insetInlineStart", minLeft + "px");
-                maxThumb.css(isRtl ? "insetInlineEnd" : "insetInlineStart", maxLeft + "px");
-
-                range.css({
-                    [isRtl ? 'insetInlineEnd' : 'insetInlineStart']: Math.min(minLeft, maxLeft) + "px",
-                    width: Math.abs(maxLeft - minLeft) + "px",
-                });
-
-                minInput.val(minValue !== null ? minValue : minInput.attr('placeholder'));
-                maxInput.val(maxValue !== null ? maxValue : maxInput.attr('placeholder'));
-            }
-
-            function clamp(value, min, max) {
-                return Math.min(Math.max(value, min), max);
-            }
-
-            function handleDrag(thumb, isMinThumb) {
-                function startDrag(startX, startValue) {
-                    let sliderWidth = slider.width();
-
-                    function moveHandler(e) {
-                        let pageX = e.pageX || (e.originalEvent.touches && e.originalEvent.touches[0].pageX);
-                        if (!pageX) return;
-
-                        let deltaX = isRtl ? (startX - pageX) : (pageX - startX);
-                        let valueChange = (deltaX / sliderWidth) * (sliderMax - sliderMin);
-                        let newValue = clamp(startValue + valueChange, sliderMin, sliderMax);
-
-                        newValue = Math.round(newValue);
-
-                        if (isMinThumb) {
-                            minValue = Math.min(newValue, maxValue || sliderMax);
-                        } else {
-                            maxValue = Math.max(newValue, minValue || sliderMin);
-                        }
-
-                        updateSlider();
-                    }
-
-                    function stopHandler() {
-                        $(document).off(".slider");
-                    }
-
-                    $(document).on("mousemove.slider touchmove.slider", moveHandler);
-                    $(document).on("mouseup.slider touchend.slider touchcancel.slider", stopHandler);
-                }
-
-                thumb.on("mousedown touchstart", function (e) {
-                    e.preventDefault();
-                    let pageX = e.pageX || (e.originalEvent.touches && e.originalEvent.touches[0].pageX);
-                    if (!pageX) return;
-
-                    console.log("drag start", this.id, pageX);
-
-                    let startValue = isMinThumb ? minValue : maxValue;
-                    startDrag(pageX, startValue);
-                });
-            }
-
-            minInput.on("input", function () {
-                let inputValue = parseInt($(this).val(), 10);
-                if (!isNaN(inputValue)) {
-                    minValue = clamp(inputValue, sliderMin, maxValue || sliderMax);
-                } else {
-                    minValue = null;
-                }
-                updateSlider();
-            });
-
-            maxInput.on("input", function () {
-                let inputValue = parseInt($(this).val(), 10);
-                if (!isNaN(inputValue)) {
-                    maxValue = clamp(inputValue, minValue || sliderMin, sliderMax);
-                } else {
-                    maxValue = null;
-                }
-                updateSlider();
-            });
-
-            handleDrag(minThumb, true);
-            handleDrag(maxThumb, false);
-
-            updateSlider();
-
-            $(window).on("resize", function () {
-                updateSlider();
-            });
-        });
-    </script>
-@endpush
+    <div class="lk-between__ends">
+        <x-lk.field :label="translate('Min')" for="min_price"><input type="number" inputmode="decimal" step="any" min="0" id="min_price" name="min_price" value="{{ is_numeric(request('min_price')) ? request('min_price') : '' }}" placeholder="{{ $priceFilterSign }}{{ '0' }}"></x-lk.field>
+        <x-lk.field :label="translate('Max')" for="max_price"><input type="number" inputmode="decimal" step="any" min="0" id="max_price" name="max_price" value="{{ is_numeric(request('max_price')) ? request('max_price') : '' }}" placeholder="{{ $priceFilterSign }}{{ getProductMaxUnitPriceRange(type: 'web') }}"></x-lk.field>
+        <x-lk.button kind="round" icon="check" type="submit" class="action-search-products-by-price" :label="translate('apply')" />
+    </div>
+</fieldset>

@@ -109,6 +109,7 @@ class ShopViewController extends Controller
 
         if ($request->ajax()) {
             return response()->json([
+                'total_product' => $products->total(),
                 'html_products' => view(VIEW_FILE_NAMES['products__ajax_partials'], compact('products', 'categories'))->render()
             ], 200);
         }

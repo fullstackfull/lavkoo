@@ -54,7 +54,7 @@
     @if ($filters['file_rejected'])<p class="k-mr-warns" data-tone="warn">{{ translate('this_diary_is_not_here_so_the_newest_one_is_read') }}</p>@endif
 
     @if ($entries['state'] === 'ok' && $lines)
-        <article class="k-diary">
+        <article class="k-diary k-pane">
             @foreach ($days as $day => $ofDay)
                 <section>
                     <h2>{{ $day ? dateForItsReaders(date: $day, format: 'l j F') : translate('without_a_date') }}</h2>
@@ -66,7 +66,7 @@
                                     <p dir="ltr" lang="en">{{ $entry['message'] ?? translate('this_line_is_empty') }}</p>
                                     <small>
                                         <b>{{ $nameOf($entry['level']) }}</b>
-                                        @if (count($entry['times']) > 1)<span data-k-tip="{{ implode('  ', array_slice($entry['times'], 0, 12)) }}">{{ strtr(translate('written_:times'), [':times' => countOf(of: 'time', count: count($entry['times']))]) }}</span>@endif
+                                        @if (count($entry['times']) > 1)<span data-k-tip="{{ implode('  ', array_slice($entry['times'], 0, 12)) }}">{{ strtr(translate('written_:times'), [':times' => InWords::counted(of: 'time', count: count($entry['times']))]) }}</span>@endif
                                         @if ($entry['correlation_id'])<span>{{ translate('belongs_to_request') }} <code dir="ltr">{{ $entry['correlation_id'] }}</code></span>@endif
                                         @if ($entry['request_id'] && $entry['request_id'] !== $entry['correlation_id'])<code dir="ltr">{{ $entry['request_id'] }}</code>@endif
                                     </small>
@@ -112,7 +112,7 @@
             <dl class="k-mr-facts">
                 @if (($file['state'] ?? null) === 'ok')<div><dt>{{ translate('last_written') }}</dt><dd>{{ InWords::ago(seconds: (int) round($file['age_minutes'] * 60)) }}</dd></div>@endif
                 @if ($channel['state'] === 'ok')
-                    <div><dt>{{ translate('kept_for') }}</dt><dd>{{ empty($channel['retention_days']) ? translate('ever') : countOf(of: 'day', count: (int) $channel['retention_days']) }}</dd></div>
+                    <div><dt>{{ translate('kept_for') }}</dt><dd>{{ empty($channel['retention_days']) ? translate('ever') : InWords::counted(of: 'day', count: (int) $channel['retention_days']) }}</dd></div>
                     <div><dt>{{ translate('channel') }}</dt><dd><bdi>{{ $channel['name'] }}</bdi></dd></div>
                 @endif
             </dl>

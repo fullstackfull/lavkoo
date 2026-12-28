@@ -43,8 +43,12 @@
     <table class="k-order__sums">
         <tbody>
         <tr><td>{{ translate('item_price') }}</td><td>{{ orderMoney(order: $order, amount: $sums['itemPrice']) }}</td></tr>
-        <tr><td>{{ translate('item_discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['itemDiscount']) }}</bdi></td></tr>
+        {{-- A deduction of nothing is no line of a receipt. --}}
+        @if($sums['itemDiscount'] > 0)
+            <tr><td>{{ translate('item_discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['itemDiscount']) }}</bdi></td></tr>
+        @endif
         <tr><td>{{ translate('sub_total') }}</td><td>{{ orderMoney(order: $order, amount: $sums['subTotal']) }}</td></tr>
+        @if($sums['couponDiscount'] > 0 || !in_array($order['coupon_code'], [0, NULL]))
         <tr>
             <td>{{ translate('coupon_Discount') }}
                 @if (!in_array($order['coupon_code'], [0, NULL]))
@@ -53,11 +57,12 @@
             </td>
             <td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['couponDiscount']) }}</bdi></td>
         </tr>
+        @endif
         @include('partials.order._who-paid-for-the-discounts')
         @if($sums['referAndEarnDiscount'] > 0)
             <tr><td>{{ translate('referral_discount') }}</td><td><bdi dir="ltr">- {{ orderMoney(order: $order, amount: $sums['referAndEarnDiscount']) }}</bdi></td></tr>
         @endif
-        <tr><td>{{ translate('vat') }}/{{ translate('tax') }}</td><td>{{ orderMoney(order: $order, amount: $sums['totalTaxAmount']) }}</td></tr>
+        <tr><td>{{ translate('tax') }}</td><td>{{ orderMoney(order: $order, amount: $sums['totalTaxAmount']) }}</td></tr>
         @include('partials.order._kept-tax-row', ['order' => $order])
         <tr>
             <td>{{ translate('shipping_fee') }}

@@ -32,8 +32,9 @@
         ],
         "fields": 6,
         "uploads": 1,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Up to three questions a shopkeeper answers, each beside its thing (the basket, the van, the bottle that runs low), and the tax paper with its number, its last day, its stamp and the certificate clipped to it."
     },
     "resources/views/vendor-views/shop/payment-information.blade.php": {
         "name": "Payment Information",
@@ -68,7 +69,8 @@
         ],
         "fields": 3,
         "uploads": 2,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same shop front with the ladder at it: the cover, the picture in the arch and the name are changed where they stand; below, how the shop is reached beside the label customers read on the parcel."
     }
 }

@@ -291,6 +291,7 @@ body.v2-active::before {
 }
 @media (max-width: 767px) {
   .app-v2:not(.v2-is-open-mobile) > .v2-rail { visibility: hidden; }
+  .app-v2.v2-is-open-mobile > .v2-rail, [dir="rtl"] .app-v2.v2-is-open-mobile > .v2-rail { margin-block: 0; margin-inline-start: 0; padding: var(--p-frame) 4px 10px; background: var(--p-canvas); box-shadow: 0 0 0 24px var(--p-canvas); }
 }
 @media (min-width: 768px) and (max-width: 991px) {
   .app-v2 { grid-template-columns: var(--v2-rail-w) minmax(0, 1fr) !important; grid-template-areas: "rail header" "rail main" !important; }

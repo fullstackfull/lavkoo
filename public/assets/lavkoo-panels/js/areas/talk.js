@@ -22,7 +22,7 @@
         const said = parley.querySelector('[data-k-said]');
         said.innerHTML = html;
         panels.start(said);
-        if (hasJustGone) said.querySelector('.k-said-day:last-of-type .k-turn:last-child')?.classList.add('has-gone');
+        if (hasJustGone) said.querySelector('.k-said-day:last-of-type .k-spoke:last-child')?.classList.add('has-gone');
         toTheLastWord(said, hasJustGone && !isStill() ? 'smooth' : 'auto');
         said.querySelectorAll('img').forEach((picture) => picture.addEventListener('load', () => toTheLastWord(said), { once: true }));
     };
@@ -32,9 +32,10 @@
         const line = parley.querySelector('.k-parley__one.is-here'), first = line?.querySelector('.k-parley__first');
         if (!first) return;
         line.classList.remove('is-new');
+        parley.querySelector('[data-k-answered]')?.prepend(line);     // a shop keeps those who still wait apart from those it answered
         first.querySelector('[data-k-ours]').hidden = false;
         first.lastElementChild.textContent = words;
-        const at = [...parley.querySelectorAll('.k-turn__at')].pop(), when = line.querySelector('time');
+        const at = [...parley.querySelectorAll('.k-spoke__at')].pop(), when = line.querySelector('time');
         if (at && when) { when.textContent = at.textContent; when.dateTime = at.dateTime; when.removeAttribute('title'); }
     };
 

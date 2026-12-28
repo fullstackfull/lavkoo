@@ -24,6 +24,6 @@
         <li><x-lk.icon name="shield-check" />{{ $__authenticity }}</li>
     @endif
     @if ($__offEnds)
-        <li><x-lk.icon name="hourglass" />{{ translate('limited_time_discount_do_not_miss_it') }}</li>
+        <li><x-lk.icon name="hourglass" />{{ translate('discount_for_a_limited_time') }}</li>
     @endif
 </ul>

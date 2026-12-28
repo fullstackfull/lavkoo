@@ -50,8 +50,9 @@
             "to its own address"
         ],
         "fields": 4,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The product page in small: stage beside sheet on the desk, sheet over the stage on the phone. However much a product comes in, its photograph and its two buttons stay in sight."
     },
     "resources/themes/default/web-views/partials/_robotsMetaContentData.blade.php": {
         "name": "RobotsMetaContentData",

@@ -36,5 +36,3 @@
 @media (max-width: 1279px) { .k-booklet { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .k-booklet__leaf { width: min(100%, 260px); } }
 @media (max-width: 767px) { .k-booklets__two { grid-template-columns: minmax(0, 1fr); gap: 44px; } }
 
-// ---- the drawer that tells how it is set up: one heading unfolds at a time
-@import "../../tells";

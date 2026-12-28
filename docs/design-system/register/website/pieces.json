@@ -407,7 +407,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A small sheet with the shipping ways as rows to choose, each with its days and price, and one button that leads on; on a phone it rises from the foot."
     },
     "resources/themes/default/layouts/front-end/partials/modal/_social-media-user-modal.blade.php": {
         "name": "Social media user modal",
