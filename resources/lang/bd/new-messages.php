@@ -5890,4 +5890,11 @@ return [
 	'lines_that_do_not_agree' => 'যেসব লাইন মেলে না',
 	'facts_without_an_account' => 'হিসাব ছাড়া খরচ',
 	'no_difference_but_a_book_is_silent' => 'কোনো পার্থক্য দেখা যায়নি, তবে একটি খাতা এখনও তার অঙ্ক দেয়নি',
+	'the_customer_writes_a_number' => 'গ্রাহক তার ফোন নম্বর লেখেন',
+	'firebase_sends_the_code' => 'Firebase সেই ফোনে কোড পাঠায়',
+	'the_door_of_the_shop_opens' => 'দোকানের দরজা খুলে যায়',
+	'signing_in_by_code_is_switched_off' => 'ফোনে কোড দিয়ে সাইন ইন বন্ধ আছে',
+	'signing_in_by_code_waits_for_its_key' => 'কোড দিয়ে সাইন ইন চালু, কিন্তু এর কী নেই',
+	'a_booklet_for_each_customer' => 'প্রতিটি গ্রাহকের জন্য একটি বই',
+	'one_leaf_is_torn_off_each_time_the_ai_writes' => 'এআই গ্রাহকের জন্য প্রতিবার লিখলে একটি পাতা ছেঁড়া হয়; পাতা শেষ হলে এটি থেমে যায়।',
 ];

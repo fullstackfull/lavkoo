@@ -5741,4 +5741,11 @@ return [
 	'lines_that_do_not_agree' => 'जो पंक्तियाँ मेल नहीं खातीं',
 	'facts_without_an_account' => 'बिना खाते की लागतें',
 	'no_difference_but_a_book_is_silent' => 'कोई अंतर नहीं दिखा, पर एक बही ने अभी अपना आँकड़ा नहीं दिया',
+	'the_customer_writes_a_number' => 'ग्राहक अपना फ़ोन नंबर लिखता है',
+	'firebase_sends_the_code' => 'Firebase उस फ़ोन पर कोड भेजता है',
+	'the_door_of_the_shop_opens' => 'दुकान का दरवाज़ा खुल जाता है',
+	'signing_in_by_code_is_switched_off' => 'फ़ोन पर कोड से साइन इन बंद है',
+	'signing_in_by_code_waits_for_its_key' => 'कोड से साइन इन चालू है, लेकिन इसकी कुंजी नहीं है',
+	'a_booklet_for_each_customer' => 'हर ग्राहक के लिए एक पुस्तिका',
+	'one_leaf_is_torn_off_each_time_the_ai_writes' => 'एआई ग्राहक के लिए जब भी लिखता है, एक पन्ना फटता है; पन्ने ख़त्म होने पर वह रुक जाता है।',
 ];

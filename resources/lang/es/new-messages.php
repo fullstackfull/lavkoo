@@ -13056,4 +13056,11 @@ return [
 	'lines_that_do_not_agree' => 'Líneas que no coinciden',
 	'facts_without_an_account' => 'Costes sin cuenta',
 	'no_difference_but_a_book_is_silent' => 'No se ve diferencia, pero un libro aún no ha dado su cifra',
+	'the_customer_writes_a_number' => 'El cliente escribe su número de móvil',
+	'firebase_sends_the_code' => 'Firebase envía el código a ese móvil',
+	'the_door_of_the_shop_opens' => 'Se abre la puerta de la tienda',
+	'signing_in_by_code_is_switched_off' => 'La entrada con un código al móvil está apagada',
+	'signing_in_by_code_waits_for_its_key' => 'La entrada con código está encendida, pero falta su clave',
+	'a_booklet_for_each_customer' => 'Un cuadernillo para cada cliente',
+	'one_leaf_is_torn_off_each_time_the_ai_writes' => 'Cada vez que la IA escribe para el cliente se arranca una hoja; cuando no queda ninguna, se detiene.',
 ];

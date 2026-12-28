@@ -57,7 +57,7 @@
                     <li @class(['k-leaflet', $stops[$row->state]['look'] ?? ''])>
                         <span class="k-leaflet__mark"><x-k.icon :name="$stops[$row->state]['icon'] ?? 'file-text'" :size="20" /></span>
                         <div class="k-leaflet__said">
-                            <b>{{ $sources[$row->source_type] ?? str_replace('_', ' ', $row->source_type) }} <span class="k-num">#{{ $row->source_id }}</span></b>
+                            <b>{{ $sources[$row->source_type] ?? str_replace('_', ' ', $row->source_type) }} <bdi dir="ltr" class="k-num">#{{ $row->source_id }}</bdi></b>
                             <p>{{ translate('odoo_posting_state_' . $row->state) }}</p>
                             {{-- A failure code is shown as it came: handing an unknown code to translate() would write it into the language files. --}}
                             @if ($row->failure_code || $row->failure_detail)<p>{{ translate('reason') }}: @if ($row->failure_code)<code dir="ltr">{{ $row->failure_code }}</code>@endif @if ($row->failure_detail)<bdi>{{ \Illuminate\Support\Str::limit($row->failure_detail, 160) }}</bdi>@endif</p>@endif

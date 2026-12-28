@@ -28,15 +28,14 @@
         <section class="k-pane k-night k-stage k-loom" aria-labelledby="k-loom-name">
             <x-k.scene :name="$tied > 0 ? 'rings' : 'rings_apart'" :height="104" />
             <div>
-                <h2 id="k-loom-name">{{ translate('odoo_mapping_subtitle') }}</h2>
-                <p>{{ translate('tied_facts') }}: <b class="k-num" dir="ltr">{{ $tied }} / {{ count($facts) }}</b></p>
-                <p>
-                    @if ($chart['read_at'])
-                        {{ translate('odoo_chart_read_at') }}: {{ dateForItsReaders($chart['read_at'], 'j M Y, H:i') }} · {{ translate('odoo_accounts_read') }}: {{ count($chart['accounts']) }} · {{ translate('odoo_journals_read') }}: {{ count($chart['journals']) }} · {{ translate('odoo_taxes_read') }}: {{ count($chart['taxes']) }}
-                    @else
-                        {{ translate('odoo_chart_not_read_yet') }}
-                    @endif
-                </p>
+                <h2 id="k-loom-name">{{ rtrim(translate('odoo_mapping_subtitle'), '.') }}</h2>
+                <p>{{ translate('tied_facts') }}: <b class="k-num">{{ $tied }}</b> {{ translate('of') }} <b class="k-num">{{ count($facts) }}</b></p>
+                @if ($chart['read_at'])
+                    <p>{{ translate('odoo_chart_read_at') }}: {{ dateForItsReaders($chart['read_at'], 'j M Y, H:i') }}</p>
+                    <p class="k-loom__read">@foreach (['odoo_accounts_read' => 'accounts', 'odoo_journals_read' => 'journals', 'odoo_taxes_read' => 'taxes'] as $word => $list)<span>{{ translate($word) }}: <span class="k-num">{{ count($chart[$list]) }}</span></span>@endforeach</p>
+                @else
+                    <p>{{ translate('odoo_chart_not_read_yet') }}</p>
+                @endif
                 <small>{{ translate('odoo_the_chart_as_read_help') }}</small>
                 @if ($companyId < 1)<p class="is-warned"><x-k.icon name="alert" :size="16" />{{ translate('odoo_choose_a_company_first_help') }} <a href="{{ route('admin.accounting.odoo.index', $books) }}#company_id">{{ translate('odoo_choose_a_company_first') }}</a></p>@endif
             </div>
@@ -60,7 +59,7 @@
                                         <div class="k-threads__theirs">
                                             <b><bdi>{{ trim(($row->odoo_account_code ?: ($accountOf[$row->odoo_account_id]['code'] ?? $row->odoo_account_id)) . ' ' . ($accountOf[$row->odoo_account_id]['name'] ?? '')) }}</bdi></b>
                                             <small>{{ translate('odoo_journal') }}: {{ $row->odoo_journal_code ?: ($journalOf[$row->odoo_journal_id]['name'] ?? $row->odoo_journal_id) }}</small>
-                                            <small>{{ $row->sales_channel === '' ? translate('odoo_every_channel') : $row->sales_channel }} · {{ $row->currency === '' ? translate('odoo_every_currency') : $row->currency }}{{ isset($companyOfARow[$row->id]) ? ' · ' . $companyOfARow[$row->id] : '' }}</small>
+                                            <small class="k-threads__where"><span>{{ $row->sales_channel === '' ? translate('odoo_every_channel') : $row->sales_channel }}</span><span>{{ $row->currency === '' ? translate('odoo_every_currency') : $row->currency }}</span>@isset($companyOfARow[$row->id])<span>{{ $companyOfARow[$row->id] }}</span>@endisset</small>
                                         </div>
                                         <x-k.badge :tone="$row->isApproved() ? 'success' : 'warning'">{{ translate($row->isApproved() ? 'odoo_approved' : 'odoo_awaiting_approval') }}</x-k.badge>
                                         <form method="POST" action="{{ route($row->isApproved() ? 'admin.accounting.odoo.mapping.unapprove' : 'admin.accounting.odoo.mapping.approve', $row->id) }}">

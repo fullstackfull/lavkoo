@@ -99,3 +99,18 @@
         });
     });
 })();
+
+// A house that counts visits asks to be saved only once its number has been changed.
+(() => {
+    'use strict';
+
+    window.lavkooPanels.onStart('.k-tool', (tool) => {
+        const [field, button] = [tool.querySelector('textarea'), tool.querySelector(':scope > .k-btn')];
+        field.addEventListener('input', () => {
+            const isChanged = field.value !== field.defaultValue;
+            tool.classList.toggle('is-changed', isChanged);
+            button.classList.toggle('k-btn--primary', isChanged);
+            button.classList.toggle('k-btn--secondary', !isChanged);
+        });
+    });
+})();

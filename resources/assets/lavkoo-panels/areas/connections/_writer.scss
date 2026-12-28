@@ -22,5 +22,19 @@
 @media (max-width: 1199px) { .k-lots { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 575px) { .k-lot { grid-template-columns: 72px minmax(0, 1fr); gap: 18px; } .k-lot__glass { height: 212px; border-radius: 0 0 34px 34px; } .k-lots .k-lot__number input.form-control.form-control.form-control { width: 100%; } }
 
+// ---- a customer's booklet: the limit is written on its first leaf, and without a leaf nothing is written
+.k-booklets { margin-bottom: 26px; padding: clamp(24px, 3.2vw, 46px); > header { max-width: 66ch; h2 { margin: 0; font-size: clamp(24px, 1.2rem + 1vw, 34px); font-weight: 700; line-height: 1.4; color: var(--p-text); } p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.85; color: var(--p-text-2); } } }
+.k-booklets__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px clamp(28px, 5vw, 72px); margin-top: 34px; }
+.k-booklet { display: grid; grid-template-columns: minmax(210px, 248px) minmax(0, 1fr); align-items: center; gap: 22px 30px; }
+.k-booklet__leaf { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; min-height: 262px; padding: 46px 18px 20px; border-radius: 8px 8px 30px 8px; background: linear-gradient(180deg, #17402f 0 24px, #fbf8ef 24px); box-shadow: 0 5px 0 -1px #e6dfcb, 0 6px 0 -1px #cdc4aa, 0 11px 0 -2px #e6dfcb, 0 12px 0 -2px #cdc4aa, 0 17px 0 -3px #e6dfcb, 0 40px 40px -20px rgb(0 0 0 / .8); color: #06291b; text-align: center; transition: box-shadow var(--p-slow) var(--p-ease); [dir="rtl"] & { border-radius: 8px 8px 8px 30px; }
+  &:has([data-k-when^="!"]:not([hidden])) { box-shadow: 0 3px 0 -1px #cdc4aa, 0 24px 26px -20px rgb(0 0 0 / .7); }
+  h3 { --p-text: #0d4a34; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16.5px; font-weight: 700; line-height: 1.5; } > span:not(.k-booklet__staple) { font-size: 14px; font-weight: 600; line-height: 1.6; color: #3f5a4c; &.is-bad { color: #9d2231; } }
+  input.form-control.form-control.form-control.form-control { width: 100%; height: 92px; padding: 0 6px; border: 0; border-bottom: 2px solid #d9a566; border-radius: 0; background: none; box-shadow: none; font-size: 58px; font-weight: 300; line-height: 1; text-align: center; color: #06291b; &:focus-visible { outline: 3px solid #0d4a34; outline-offset: 3px; border-radius: 12px; } } }
+.k-booklet__staple { position: absolute; top: 24px; inset-inline: 10px; border-top: 2px dotted rgb(6 41 27 / .32); }
+.k-booklet__said { label { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--p-text); } p { margin: 6px 0 0; font-size: 14px; line-height: 1.8; color: var(--p-text-2); } }
+.k-booklets ~ .k-save { margin-inline: 0; }
+@media (max-width: 1279px) { .k-booklet { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .k-booklet__leaf { width: min(100%, 260px); } }
+@media (max-width: 767px) { .k-booklets__two { grid-template-columns: minmax(0, 1fr); gap: 44px; } }
+
 // ---- the drawer that tells how it is set up: one heading unfolds at a time
 .k-tells { .offcanvas-header h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.45; color: var(--p-text); } details { border-top: 1px solid var(--p-line); &:first-child { border-top: 0; } } summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 58px; font-size: 16px; font-weight: 700; color: var(--p-text); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } svg { flex: none; color: var(--p-muted); transition: rotate var(--p-base); } } details[open] > summary > svg { rotate: 180deg; } h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 700; color: var(--p-text); } p, li { font-size: 14.5px; line-height: 1.85; color: var(--p-text-2); } p { margin: 0 0 14px; } ul { margin: 0 0 14px; padding-inline-start: 18px; } }

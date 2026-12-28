@@ -16666,4 +16666,11 @@ return [
 	'lines_that_do_not_agree' => 'Lines that do not agree',
 	'facts_without_an_account' => 'Costs without an account',
 	'no_difference_but_a_book_is_silent' => 'No difference seen, but one book has not given its figure yet',
+	'the_customer_writes_a_number' => 'The customer types a phone number',
+	'firebase_sends_the_code' => 'Firebase sends the code to that phone',
+	'the_door_of_the_shop_opens' => 'The door of the shop opens',
+	'signing_in_by_code_is_switched_off' => 'Signing in by a code on the phone is off',
+	'signing_in_by_code_waits_for_its_key' => 'Signing in by code is on, but its key is missing',
+	'a_booklet_for_each_customer' => 'A booklet for every customer',
+	'one_leaf_is_torn_off_each_time_the_ai_writes' => 'One leaf is torn off each time the AI writes for the customer; when none is left, it stops.',
 ];
