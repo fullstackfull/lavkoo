@@ -16402,4 +16402,13 @@ return [
 	'every_part_at_work_with_its_code_to_take_away' => 'Every part at work, with its code to take away',
 	'a_message_the_page_brings_in_itself' => 'A message the page brings in itself',
 	'one_part_with_its_page_its_look_and_its_script' => 'One part with its markup, its look and its script',
+	'take_this_banner_down_for_good' => 'Delete this banner for good?',
+	'send_this_message_again_from_now_on' => 'Turn the message on',
+	'stop_this_message' => 'Turn the message off',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'Phones will get it at this step again.',
+	'nothing_reaches_their_phones_at_this_stop' => 'Phones get nothing at this step. The text is kept.',
+	'not_written_yet' => 'Not written yet',
+	'messages_written_in_this_language' => 'Messages written in this language',
+	'until_then_the_phone_shows_the_stopgap_text' => 'What is not written arrives with the placeholder text you see on the phone.',
+	'write_the_next_one' => 'Write the next one',
 ];

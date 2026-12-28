@@ -5476,4 +5476,13 @@ return [
 	'every_part_at_work_with_its_code_to_take_away' => 'हर हिस्सा काम करता हुआ, साथ में कॉपी करने का कोड',
 	'a_message_the_page_brings_in_itself' => 'संदेश जो पेज खुद लाता है',
 	'one_part_with_its_page_its_look_and_its_script' => 'एक हिस्सा, उसके मार्कअप, रूप और स्क्रिप्ट के साथ',
+	'take_this_banner_down_for_good' => 'इस बैनर को हमेशा के लिए हटाएँ?',
+	'send_this_message_again_from_now_on' => 'संदेश चालू करें',
+	'stop_this_message' => 'संदेश बंद करें',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'इस चरण पर फ़ोन को यह फिर से मिलेगा।',
+	'nothing_reaches_their_phones_at_this_stop' => 'इस चरण पर फ़ोन को कुछ नहीं मिलेगा। लेख सुरक्षित रहेगा।',
+	'not_written_yet' => 'अभी नहीं लिखा गया',
+	'messages_written_in_this_language' => 'इस भाषा में लिखे संदेश',
+	'until_then_the_phone_shows_the_stopgap_text' => 'जो नहीं लिखा गया, वह फ़ोन पर दिख रहे अस्थायी लेख के साथ पहुँचता है।',
+	'write_the_next_one' => 'अगला लिखें',
 ];

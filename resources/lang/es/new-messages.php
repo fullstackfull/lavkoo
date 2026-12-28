@@ -12791,4 +12791,13 @@ return [
 	'every_part_at_work_with_its_code_to_take_away' => 'Cada pieza en marcha, con su código para llevar',
 	'a_message_the_page_brings_in_itself' => 'Un mensaje que la página muestra por sí misma',
 	'one_part_with_its_page_its_look_and_its_script' => 'Una pieza con su marcado, su aspecto y su script',
+	'take_this_banner_down_for_good' => '¿Eliminar este banner para siempre?',
+	'send_this_message_again_from_now_on' => 'Activar el mensaje',
+	'stop_this_message' => 'Desactivar el mensaje',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'Los teléfonos volverán a recibirlo en este paso.',
+	'nothing_reaches_their_phones_at_this_stop' => 'Los teléfonos no recibirán nada en este paso. El texto se conserva.',
+	'not_written_yet' => 'Sin escribir todavía',
+	'messages_written_in_this_language' => 'Mensajes escritos en este idioma',
+	'until_then_the_phone_shows_the_stopgap_text' => 'Lo que falta llega con el texto provisional que ve en el teléfono.',
+	'write_the_next_one' => 'Escribir el siguiente',
 ];

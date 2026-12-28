@@ -13820,4 +13820,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'every_part_at_work_with_its_code_to_take_away' => 'كل قطعة تعمل أمامك، ومعها شيفرتها لتنسخها',
 	'a_message_the_page_brings_in_itself' => 'رسالة تُدخلها الصفحة بنفسها',
 	'one_part_with_its_page_its_look_and_its_script' => 'قطعة واحدة بصفحتها ومظهرها وبرمجتها',
+	'take_this_banner_down_for_good' => 'حذف هذا البانر نهائيًا؟',
+	'send_this_message_again_from_now_on' => 'تفعيل الرسالة',
+	'stop_this_message' => 'إيقاف الرسالة',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'ستصل إلى الهواتف في هذه المحطة من جديد.',
+	'nothing_reaches_their_phones_at_this_stop' => 'لن يصل شيء إلى الهواتف في هذه المحطة، ويبقى النص محفوظًا.',
+	'not_written_yet' => 'لم تُكتب بعد',
+	'messages_written_in_this_language' => 'رسائل كُتبت بهذه اللغة',
+	'until_then_the_phone_shows_the_stopgap_text' => 'ما لم يُكتب يصل بالنص المؤقت كما تراه على الهاتف.',
+	'write_the_next_one' => 'اكتب التالية',
 ];

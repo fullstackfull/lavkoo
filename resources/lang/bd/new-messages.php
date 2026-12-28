@@ -5625,4 +5625,13 @@ return [
 	'every_part_at_work_with_its_code_to_take_away' => 'প্রতিটি অংশ চালু অবস্থায়, সাথে কপি করার কোড',
 	'a_message_the_page_brings_in_itself' => 'পাতা নিজে যে বার্তা আনে',
 	'one_part_with_its_page_its_look_and_its_script' => 'একটি অংশ, তার মার্কআপ, চেহারা ও স্ক্রিপ্টসহ',
+	'take_this_banner_down_for_good' => 'এই ব্যানারটি স্থায়ীভাবে মুছবেন?',
+	'send_this_message_again_from_now_on' => 'বার্তাটি চালু করুন',
+	'stop_this_message' => 'বার্তাটি বন্ধ করুন',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'এই ধাপে ফোনে আবার এটি পৌঁছাবে।',
+	'nothing_reaches_their_phones_at_this_stop' => 'এই ধাপে ফোনে কিছুই পৌঁছাবে না। লেখাটি থাকবে।',
+	'not_written_yet' => 'এখনও লেখা হয়নি',
+	'messages_written_in_this_language' => 'এই ভাষায় লেখা বার্তা',
+	'until_then_the_phone_shows_the_stopgap_text' => 'যা লেখা হয়নি তা ফোনে দেখানো অস্থায়ী লেখায় পৌঁছায়।',
+	'write_the_next_one' => 'পরেরটি লিখুন',
 ];
