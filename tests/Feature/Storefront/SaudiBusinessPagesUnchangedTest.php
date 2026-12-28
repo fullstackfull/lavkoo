@@ -130,16 +130,12 @@ class SaudiBusinessPagesUnchangedTest extends TestCase
     {
         $this->serve($storefrontsOn);
 
-        $response = $this->get($this->withQuery('/business-page/terms-and-conditions', $query), $headers)->assertOk();
+        $page = preg_replace('/\s+/', ' ', $this->get($this->withQuery('/business-page/terms-and-conditions', $query), $headers)->assertOk()->getContent());
 
-        $this->assertSame(
-            '<!doctype html> <html lang="en" dir="ltr"> <head><title>Terms And Conditions</title></head> <body> <div class="container for-container">'
-            . ' <div class="business-pages-banner-section mt-4 " >'
-            . ' <div class="container"> <h1 class="text-center text-capitalize font-semi-bold fs-24">Terms And Conditions</h1> </div> </div>'
-            . ' <div class="card my-4"> <div class="card-body"> <div class="for-padding"> <p>Saudi terms-and-conditions text</p> </div> </div> </div>'
-            . ' </div> </body> </html>',
-            preg_replace('/\s+/', ' ', trim($response->getContent())),
-        );
+        $this->assertStringContainsString('<html lang="en" dir="ltr"> <head><title>Terms And Conditions</title></head>', $page);
+        $this->assertSame(1, substr_count($page, '<h1>Terms And Conditions</h1>'));
+        $this->assertMatchesRegularExpression('#<div class="lk-prose" id="told"[^>]*><p>Saudi terms-and-conditions text</p></div>#', $page);
+        $this->assertStringNotContainsString('business-pages/', $page, 'a page without a picture of its own shows none of a file');
     }
 
     /** A page without a picture of its own no longer wears the stock one; the picture an administrator gave it stays where it was. */
@@ -155,7 +151,7 @@ class SaudiBusinessPagesUnchangedTest extends TestCase
         ]);
         Cache::flush();
 
-        $this->assertMatchesRegularExpression('#business-pages-banner-section[^>]*data-bg-img="[^"]*business-pages/terms\.webp"#', $this->get('/business-page/terms-and-conditions')->assertOk()->getContent());
+        $this->assertMatchesRegularExpression('#lk-told__picture">\s*<img src="[^"]*business-pages/terms\.webp"#', $this->get('/business-page/terms-and-conditions')->assertOk()->getContent());
     }
 
     #[DataProvider('requestsOfTheDefaultStorefront')]

@@ -23,6 +23,16 @@ class CustomerProfileUpdateRequest extends FormRequest
         return true;
     }
 
+    /** A number that was verified stands on the page as a closed field, which no browser sends: it is the number the account has. */
+    protected function prepareForValidation(): void
+    {
+        $customer = auth('customer')->user();
+
+        if ($customer && $customer['is_phone_verified']) {
+            $this->merge(['phone' => $customer['phone']]);
+        }
+    }
+
     public function rules(): array
     {
         return [

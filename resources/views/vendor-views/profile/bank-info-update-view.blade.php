@@ -6,6 +6,7 @@
     <x-k.area name="shop-self" />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('change_the_account')" :subtitle="translate('the_account_your_money_is_sent_to')" :back="route('vendor.profile.index')" :backLabel="translate('bank_Information')" />
+        @includeUnless($isOpenToMe, 'vendor-views.partials._for-the-whole-shop')
         <form action="{{route('vendor.profile.update-bank-info',[$vendor->id])}}" method="post" enctype="multipart/form-data" class="k-mybank k-mybank--written" data-k-bench>
             @csrf
             <div class="k-mybank__stage">
@@ -25,9 +26,9 @@
                 <x-k.field :label="translate('branch_Name')" for="branch" required>
                     <input type="text" name="branch" value="{{ $vendor->branch }}" class="form-control" id="branch" dir="auto" required>
                 </x-k.field>
-                <x-k.save>
+                <x-k.save :said="$isOpenToMe ? null : translate('nothing_can_be_changed_here_with_your_account')">
                     <a class="k-btn k-btn--ghost" href="{{route('vendor.profile.index')}}">{{ translate('cancel') }}</a>
-                    <button type="submit" class="k-btn k-btn--primary" id="btn_update">{{ translate('save_Changes') }}</button>
+                    <button type="submit" class="k-btn k-btn--primary" id="btn_update" @disabled(!$isOpenToMe)>{{ translate('save_Changes') }}</button>
                 </x-k.save>
             </div>
         </form>

@@ -167,7 +167,7 @@ class WhatTheShopShowsAndOffersFollowsItsSettingsTest extends TestCase
         $this->signIn();
         foreach ([1, 0] as $value) {
             $this->operatingRule(key: 'zip_code_field_status', value: $value);
-            preg_match('~form-group col-md-6 (d-none|)"(?=(?:(?!form-group).)*name="zip")~s', (string) $this->get('/account-address')->assertOk()->getContent(), $found);
+            preg_match('~lk-address__zip (d-none|)"(?=(?:(?!lk-address__zip).)*?name="zip")~s', (string) $this->get('/account-address')->assertOk()->getContent(), $found);
             $hidden[] = $found[1] ?? 'no such field';
         }
 

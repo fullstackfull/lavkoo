@@ -61,9 +61,6 @@ return [
                 'PointsOnStrings::says($transaction[\'credit\'])',
                 'PointsOnStrings::says($transaction[\'debit\'])',
             ],
-            'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
-                '$item[\'debit\'] != 0 ? \' - \'.$item[\'debit\'] : \' + \'.$item[\'credit\']',
-            ],
             'resources/views/file-exports/customer-transactions.blade.php' => [
                 '$item->balance',
                 '$item->credit',
@@ -346,9 +343,6 @@ return [
             ],
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
                 'number_format((float) $averageRatting, 1, \'.\', \' \')',
-            ],
-            'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
-                'number_format($card[\'avg_rating\'], 2)',
             ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',

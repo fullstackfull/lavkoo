@@ -369,7 +369,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_COUNTER_ASKS_ONCE = 'the part is drawn once, at the head of its template or by a part of the design system, and the same question is answered there: which goods, which kind, which price, whose book; the mark itself was read by no script';
 
-    private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
+    private const THE_WINDOW_NOBODY_OPENED = 'no button of the till opened this window; a new customer is written in the drawer, which the button of the page opens, and the receipt of a sale is shown and printed in the other one, both with every field and key they had';
 
     private const ONLY_THIS_RECEIPT_IS_EMPTIED = 'the button asked and emptied in one press, every held sale with it; now it asks, and empties the receipt that lies on the counter';
 
@@ -456,7 +456,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const MY_CARD_FOLLOWS_WHAT_IS_WRITTEN = 'The picture is laid down in the shared field, which shows it on the card at once; what the bubbles said stands under the fields; the rules of the password are the teeth of its key, which says itself what is missing.';
 
+    private const THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS = 'The four pages the windows lead to are routes of this repository itself; whether a paper is missing decides at the head of the page if the window is lit, and the state of the last payout is written in words there.';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === false' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === true' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled_detail\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled_source\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/inventory.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/inventory.blade.php :: when $type[\'known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/orders.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/payments.blade.php :: when !empty($gateways[\'test_active\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'module\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
@@ -471,6 +482,11 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $check[\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $freshness[\'newest\'][\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/backups.blade.php :: when in_array($status, [\'ok\', \'degraded\', \'failing\', \'unknown\', \'not_configured\', \'not_supported\'], true)' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when $f[\'recent_payout_status\']' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when $v[\'required_for_payout\'] && !in_array($v[\'status\'], [\'verified\', \'not_required\'])' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.payouts.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.seller-scorecard.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
+        'resources/views/vendor-views/marketplace/seller-center.blade.php :: when Route::has(\'vendor.business-settings.seller-verification.index\')' => self::THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS,
         'resources/views/vendor-views/profile/update-view.blade.php :: #general-div' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
         'resources/views/vendor-views/profile/update-view.blade.php :: #viewer' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
         'resources/views/vendor-views/profile/update-view.blade.php :: .confirm-password-error' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
@@ -671,7 +687,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order->order_status==\'delivered\'' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order->order_type != \'default_type\'' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order->order_type == \'POS\'' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
-        'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order->order_type == \'POS\' || $order->order_type == \'pos\'' => self::THE_FILE_OF_AN_ORDER_ASKS_ONCE,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order[\'order_status\'] == \'confirmed\' || $order[\'order_status\'] == \'delivered\' || $order[\'order_status\'] == \'processing\' ? \'badge-soft-succ…' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order[\'order_status\'] == \'failed\' || $order[\'order_status\'] == \'canceled\' || $order[\'order_status\'] == \'returned\' ? \'badge-soft-danger\':\'\'' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php :: when $order[\'order_status\'] == \'pending\' || $order[\'order_status\'] == \'out_for_delivery\' ? \'badge-soft-primary\':\'\'' => self::THE_ROAD_OF_AN_ORDER,
@@ -929,7 +944,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pos/index.blade.php :: when !empty(request(\'filter_sort_by\')) || !empty(request(\'filter_product_types\')) || !empty(request(\'product_status\')) || !empty(request(\'filter…' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/vendor-views/pos/index.blade.php :: when ($detail->product->product_type ?? \'\') == \'physical\' && $detailVariationCount > 0' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
         'resources/views/vendor-views/pos/index.blade.php :: when ($systemTaxConfig[\'SystemTaxVat\'][\'is_active\'] ?? false) && !($systemTaxConfig[\'is_included\'] ?? false)' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/index.blade.php :: when getProductPriceByType(product: $product, type: \'discount\', result: \'value\') > 0' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/vendor-views/pos/index.blade.php :: when in_array(strtolower($order->order_type ?? \'\'), [\'pos\'])' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
+        'resources/views/vendor-views/pos/index.blade.php :: when request()->query(\'product_type\') && request()->query(\'product_type\') == \'digital\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: .alert--message' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: data-placement' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: data-toggle' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when !empty($selectedAuthorNames)' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when !empty($selectedPublisherNames)' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product->discount_type === \'percent\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product->product_type == \'digital\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product->product_type == \'physical\' && $product?->brand' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product->product_type === \'physical\'' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product[\'product_type\'] == \'digital\' && $product[\'digital_product_file_types\'] && count($product[\'digital_product_file_types\']) > 0 && $pr…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/_search-product.blade.php :: .product-id' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: the whole page' => self::THE_WINDOW_NOBODY_OPENED,
         'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when ($detail->product->product_type ?? \'\') == \'physical\' && $detailVariationCount > 0' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
         'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when ($systemTaxConfig[\'SystemTaxVat\'][\'is_active\'] ?? false) && !($systemTaxConfig[\'is_included\'] ?? false)' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
         'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when in_array(strtolower($order->order_type ?? \'\'), [\'pos\'])' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
@@ -948,6 +977,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/pos/partials/_quick-view.blade.php :: when $product[\'product_type\'] == \'digital\' && $product[\'digital_product_file_types\'] && count($product[\'digital_product_file_types\']) > 0 && $pr…' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/partials/_search-product.blade.php :: .product-id' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/partials/modals/_print-invoice.blade.php :: the whole page' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/admin-views/pos/index.blade.php :: #offcanvasAddNewCustomer' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/vendor-views/pos/index.blade.php :: #offcanvasAddNewCustomer' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/vendor-views/pos/index.blade.php :: .offcanvasAddNewCustomer' => self::THE_WINDOW_NOBODY_OPENED,
+        'resources/views/vendor-views/pos/index.blade.php :: .action-clear-cart' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
+        'resources/views/vendor-views/pos/index.blade.php :: form GET {{ route(\'vendor.pos.clear-cart-ids\') }}' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
+        'resources/views/vendor-views/pos/index.blade.php :: .js-form-search' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: .nav--tab' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: .phone-input-with-country-picker' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: .search-with-icon' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: data-title' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: when !empty(request(\'filter_sort_by\')) || !empty(request(\'product_status\')) || !empty(request(\'filter_shop_ids\')) || !empty(request(\'filter_bran…' => self::THE_COUNTER_ASKS_ONCE,
+        'resources/views/vendor-views/pos/index.blade.php :: when $product->product_type === \'physical\' && max(0, $product->current_stock) > 0' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_SWITCH_FOR_ALL_THE_SHEETS,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[cancellation_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[contact_us]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,

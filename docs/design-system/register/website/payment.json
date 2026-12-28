@@ -53,7 +53,7 @@
         "forms": [
             "#form"
         ],
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/payment/stripe.blade.php": {

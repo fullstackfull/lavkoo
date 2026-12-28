@@ -36,7 +36,7 @@ class InvoiceNumberConcurrencyTest extends TestCase
     /** What every copy of an invoice prints its number with, and what the two receipts of the till do. */
     private const LINE_OF_AN_INVOICE = 'components.paper.invoice-number';
 
-    private const LINE_OF_A_RECEIPT = 'partials.invoice._receipt-series-number';
+    private const LINE_OF_A_RECEIPT = 'partials.till._number';
 
     /** @var array<string, int> the company that numbers its invoices in each series */
     private array $companyOf = [];

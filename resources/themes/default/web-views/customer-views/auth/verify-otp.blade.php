@@ -3,7 +3,7 @@
 @section('title', translate('OTP_verification'))
 
 @section('content')
-    <x-lk.door object="chat" :title="translate('write_the_code')"
+    <x-lk.door object="lock" :title="translate('write_the_code')"
                :steps="[[translate('your_phone'), 'phone'], [translate('the_code'), 'message'], [translate('new_password'), 'lock']]" :at="1">
         <p class="lk-door__text">{{ translate('we_have_sent_it_to') }} <bdi dir="ltr">{{ '******' . substr((string) request('identity'), -4) }}</bdi></p>
         <form class="otp-form" action="{{ route('customer.auth.otp-verification') }}" method="post" data-lk-waits>
