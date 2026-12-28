@@ -21,17 +21,18 @@
     <title>{{ $title }}</title>
     @include('partials.plain-page.look')
     <style>
-        .amount { margin: 16px 0; color: #053522; font-size: 22px; font-weight: 700; }
-        .ref { margin-top: 18px; color: #4F6B60; font-size: 12px; word-break: break-all; }
+        .lk-sand { display: block; margin: 0 auto 14px; }
+        .amount { margin: 18px 0 4px; padding: 12px 18px; border-radius: 18px; background: var(--fill); color: var(--strong); font-size: 24px; font-weight: 700; }
+        .ref { margin-top: 18px; color: var(--soft); font-size: 13px; word-break: break-all; }
     </style>
 </head>
 <body>
     <div class="lk-card">
-        <div class="lk-wait" role="status" aria-live="polite"></div>
+        <img class="lk-sand" src="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/hourglass.webp') }}" alt="" height="120">
 
         <h1>{{ translate('we_are_confirming_your_payment') }}</h1>
 
-        <p>
+        <p role="status">
             {{ translate('your_bank_or_wallet_has_not_finished_telling_us_the_result_yet_this_page_will_update_by_itself') }}.
         </p>
         <p>
@@ -43,7 +44,7 @@
 
         <a class="lk-button" href="{{ $retryUrl }}">{{ translate('check_again') }}</a>
 
-        <div class="ref">{{ translate('reference') }}: {{ $reference }}</div>
+        <div class="ref">{{ translate('reference') }}: <bdi>{{ $reference }}</bdi></div>
     </div>
 
     <script>

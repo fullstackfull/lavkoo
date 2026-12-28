@@ -80,10 +80,12 @@
                     @endif
                 @endif
             @endif
-            @if (in_array($order->order_type, ['POS', 'pos']) && $orderTotalPriceSummary['paidAmount'] > 0)
-                <div class="lk-receipt__line"><dt>{{translate('paid_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['paidAmount']) }}</dd></div>
-                @if (round($orderTotalPriceSummary['changeAmount'], 2) > 0)
-                    <div class="lk-receipt__line"><dt>{{translate('change_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['changeAmount']) }}</dd></div>
+            @if ($order->order_type == 'POS' || $order->order_type == 'pos')
+                @if ($orderTotalPriceSummary['paidAmount'] > 0)
+                    <div class="lk-receipt__line"><dt>{{translate('paid_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['paidAmount']) }}</dd></div>
+                    @if (round($orderTotalPriceSummary['changeAmount'], 2) > 0)
+                        <div class="lk-receipt__line"><dt>{{translate('change_amount')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['changeAmount']) }}</dd></div>
+                    @endif
                 @endif
             @endif
         </dl>

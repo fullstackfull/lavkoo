@@ -70,7 +70,7 @@
                         </div>
                     </section>
                 @elseif ($review_count == 0)
-                    <x-lk.empty scene="star" :title="translate('you_have_not_said_anything_of_this_order_yet')" :text="$order->order_status === 'delivered' ? null : translate('you_can_rate_the_pieces_once_they_have_arrived')">
+                    <x-lk.empty scene="star" :title="translate('you_have_not_said_anything_of_this_order_yet')" :text="translate($order->order_status === 'delivered' ? 'a_product_that_is_no_longer_sold_can_not_be_rated' : 'you_can_rate_the_pieces_once_they_have_arrived')">
                         <x-lk.button :href="route('account-order-details', ['id' => $order->id])">{{ translate('order_summary') }}</x-lk.button>
                     </x-lk.empty>
                 @endif

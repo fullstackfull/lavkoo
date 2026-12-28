@@ -305,6 +305,7 @@ Route::group(['namespace' => 'Web', 'middleware' => ['maintenance_mode', 'guestC
 
     Route::controller(UserProfileController::class)->group(function () {
         Route::redirect('user-profile', '/user-account')->name('user-profile');
+        Route::get('my-account', 'accountHall')->name('my-account')->middleware('customer');
         Route::get('user-account', 'user_account')->name('user-account')->middleware('customer');
         Route::post('user-account-update', 'getUserProfileUpdate')->name('user-update')->middleware('customer');
         Route::get('account-address-add', 'account_address_add')->name('account-address-add')->middleware('theme.has:account_address_add');

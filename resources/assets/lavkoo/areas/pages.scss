@@ -5,6 +5,9 @@
 body.lk .lk-reach { display: grid; gap: 36px; padding-block: clamp(28px, 4vw, 64px) clamp(48px, 6vw, 96px); > * { min-width: 0; }
   @media (min-width: 992px) { grid-template: "head letter" auto "ways letter" 1fr / minmax(0, 6fr) minmax(0, 7fr); gap: 40px clamp(48px, 7vw, 112px); .lk-letter { grid-area: letter; } } }
 body.lk .lk-reach__head { h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); line-height: 1.25; text-wrap: balance; } p { max-width: 38ch; margin: 14px 0 0; color: var(--lk-second-ink); font-size: calc(17px * var(--lk-scale, 1)); line-height: 1.8; } }
+// A banner of the editor that already says it stands over the page: its words are the head, and the page's own title stays for whoever listens.
+body.lk .ml-sections:has(.tbs:last-child :is(.ml-strip, .ml-hero, .ml-split) h2) ~ .lk-screen .lk-reach, body.lk .ml-sections:has(.tbs:last-child :is(.ml-strip, .ml-hero, .ml-split) h2) ~ .lk-reach { padding-top: 12px; .lk-reach__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } @media (min-width: 992px) { grid-template: "ways letter" auto / minmax(0, 6fr) minmax(0, 7fr); } }
+@media (max-width: 767.98px) { body.lk .ml-sections:has(~ .lk-screen .lk-reach, ~ .lk-reach) .ml-strip.ml-strip:not(.is-placed-center) { padding-top: 84px; } }
 body.lk .lk-reach__ways { margin: 0; padding: 0; list-style: none; li + li { border-top: 1px solid var(--lk-hair-strong); } }
 body.lk .lk-reach__way { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 20px; padding: 18px 0; color: var(--lk-text); text-decoration: none;
   > :first-child { display: grid; place-items: center; width: 52px; height: 66px; padding: 14px; border-radius: 999px 999px 15px 15px; background: var(--lk-lamp) 50% 100% / 100% var(--lit, 0%) no-repeat, var(--lk-fill-strong); color: var(--lk-text); font-size: 24px; line-height: 1; transition: background-size .45s var(--lk-ease, ease), color .3s; }

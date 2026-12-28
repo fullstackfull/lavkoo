@@ -61,9 +61,6 @@ return [
                 'PointsOnStrings::says($transaction[\'credit\'])',
                 'PointsOnStrings::says($transaction[\'debit\'])',
             ],
-            'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
-                '$item[\'debit\'] != 0 ? \' - \'.$item[\'debit\'] : \' + \'.$item[\'credit\']',
-            ],
             'resources/views/file-exports/customer-transactions.blade.php' => [
                 '$item->balance',
                 '$item->credit',

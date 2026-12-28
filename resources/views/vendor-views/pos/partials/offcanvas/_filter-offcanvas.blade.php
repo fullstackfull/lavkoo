@@ -1,32 +1,23 @@
 <form action="{{ route('vendor.pos.index') }}" method="GET">
-    <div class="offcanvas-sidebar" id="offcanvasPosFilter">
+    <div class="offcanvas-sidebar k-sheet k-asks" id="offcanvasPosFilter">
         <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
-
-        <div class="offcanvas-content bg-white shadow d-flex flex-column">
-            <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
-                <h3 class="text-capitalize m-0">{{ translate('Filter') }}</h3>
-                <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="offcanvas-body p-3 overflow-auto flex-grow-1">
+        <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="offcanvasPosFilterLabel">
+            <header class="offcanvas-header">
+                <h2 id="offcanvasPosFilterLabel">{{ translate('what_do_you_look_for_on_the_shelf') }}</h2>
+                <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
+            </header>
+            <div class="offcanvas-body">
                 <input type="hidden" name="product_type" value="{{ requestString('product_type') }}">
-                @include("vendor-views.partials._product-filters-sections", [
+                @include('vendor-views.partials._product-filters-sections', [
                     'filterSection' => ['sorting', 'brand', 'category'],
                     'productBrands' => $productBrands,
-                    'productCategories' => $productCategories
+                    'productCategories' => $productCategories,
                 ])
             </div>
-
-            <div class="offcanvas-footer offcanvas-footer-sticky shadow-popup d-flex gap-3 bg-white px-3 px-sm-4 py-3">
-                <a class="btn btn-secondary w-100" href="{{ route('vendor.pos.index') }}">
-                    {{ translate('Clear_Filter') }}
-                </a>
-                <button type="submit" class="btn btn--primary w-100">
-                    {{ translate('Apply') }}
-                </button>
-            </div>
+            <footer class="offcanvas-footer k-asks__foot">
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
+                <a class="k-btn k-btn--secondary" href="{{ route('vendor.pos.index') }}">{{ translate('Clear_Filter') }}</a>
+            </footer>
         </div>
     </div>
 </form>

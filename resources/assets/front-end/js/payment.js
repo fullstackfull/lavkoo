@@ -114,12 +114,9 @@ function pay_offline_method_field(method_id, edit_due_amount = null, isModalShow
     });
 }
 
-$("#bring_change_amount").on("shown.bs.collapse", function () {
-    $("#bring_change_amount_btn").text($(this).data("less"));
-});
-
-$("#bring_change_amount").on("hidden.bs.collapse", function () {
-    $("#bring_change_amount_btn").text($(this).data("more"));
+// Every order on the page has a window of its own with this in it, so each speaks to its own button.
+$(document).on("shown.bs.collapse hidden.bs.collapse", ".bring_change_amount_section .collapse", function (event) {
+    $(this).closest(".bring_change_amount_section").find("[data-toggle=collapse]").text($(this).data(event.type === "shown" ? "less" : "more"));
 });
 
 $(document).ready(function () {

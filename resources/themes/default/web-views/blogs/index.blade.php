@@ -49,7 +49,7 @@
                             <h2>{{ translate('Recent_Posts') }}</h2>
                             <ol>
                                 @foreach ($recentBlogList as $blogItem)
-                                    <li><a href="{{ route($blogDetailsRoute, ['slug' => $blogItem?->slug, ...$blogKeeps]) }}">{{ $blogItem?->title }}</a><time datetime="{{ $blogItem->publish_date->toDateString() }}">{{ $blogItem->publish_date->diffForHumans() }}</time></li>
+                                    <li><a href="{{ route($blogDetailsRoute, ['slug' => $blogItem?->slug, ...$blogKeeps]) }}"><bdi dir="{{ directionOfWords(words: $blogItem?->title) }}">{{ $blogItem?->title }}</bdi></a><time datetime="{{ $blogItem->publish_date->toDateString() }}">{{ $blogItem->publish_date->diffForHumans() }}</time></li>
                                 @endforeach
                             </ol>
                             <x-lk.button kind="text" :href="route($popularBlogListRoute, $blogKeeps)">{{ translate('what_is_read_most') }}</x-lk.button>

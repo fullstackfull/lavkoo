@@ -114,23 +114,23 @@
         "name": "Integrations",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
-        "tables": 4,
         "fields": 1,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every house the code can call is an ivory plate beside the door, with a lamp for switched on and the last answer it gave; whose answers nobody writes down says so"
     },
     "resources/views/admin-views/monitoring/sections/inventory.blade.php": {
         "name": "Inventory",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
-        "tables": 4,
         "fields": 1,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Book and shelf hang on a pair of scales that tips when products disagree, beside the last movements by kind; every disagreement unfolds with advice and its products"
     },
     "resources/views/admin-views/monitoring/sections/ios.blade.php": {
         "name": "Ios",
@@ -168,12 +168,12 @@
         "name": "Orders",
         "kind": "answer",
         "forms": [
-            "to its own address"
+            "admin.monitoring.section"
         ],
-        "tables": 3,
         "fields": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The road from the order to the door with a heap on every stop, what left the road beside it, and the orders that contradict themselves, the money of each currency on its own"
     },
     "resources/views/admin-views/monitoring/sections/overview.blade.php": {
         "name": "Overview",
@@ -185,9 +185,9 @@
     "resources/views/admin-views/monitoring/sections/payments.blade.php": {
         "name": "Payments",
         "kind": "answer",
-        "tables": 6,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The money's road of tried, answered and booked with a lane for every way of paying, and under it where the books of the money disagree, each with what to do"
     },
     "resources/views/admin-views/monitoring/sections/queues.blade.php": {
         "name": "Queues",

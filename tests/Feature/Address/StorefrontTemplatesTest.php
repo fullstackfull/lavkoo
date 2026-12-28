@@ -30,6 +30,8 @@ class StorefrontTemplatesTest extends TestCase
         'resources/themes/default/web-views/users-profile/account-address-edit.blade.php',
         'resources/themes/default/web-views/users-profile/account-order-details.blade.php',
         'resources/themes/default/web-views/order/invoice.blade.php',
+        'resources/themes/default/web-views/partials/address/_account-address-form.blade.php',
+        'resources/themes/default/web-views/partials/address/_account-address-map.blade.php',
         'resources/themes/default/web-views/partials/address/_checkout-address-prefill.blade.php',
         'resources/themes/default/web-views/partials/address/_storefront-address-guard.blade.php',
     ];

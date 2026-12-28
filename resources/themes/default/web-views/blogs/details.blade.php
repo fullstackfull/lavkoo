@@ -28,8 +28,8 @@
             <h1>{{ $blogData['title'] ?? null }}</h1>
             <p class="lk-tale__by">
                 @if ($blogData->writer)<a href="{{ route($blogListRoute, ['writer' => $blogData['writer'], ...$blogKeeps]) }}">{{ $blogData['writer'] }}</a>@endif
-                <time>{{ dateForItsReaders(date: $blogData['publish_date'] ?? null, format: 'M d, Y') }}</time>
-                <span>{{ \Modules\Blog\app\Services\Frontend\FrontendBlogService::minutesToRead($blogData['description']) }} {{ translate('min_read') }}</span>
+                <time>{{ dateForItsReaders(date: $blogData['publish_date'] ?? null, format: 'j F Y') }}</time>
+                <span>{{ translate('it_is_read_in') }} {{ countOf(of: 'minute', count: \Modules\Blog\app\Services\Frontend\FrontendBlogService::minutesToRead($blogData['description'])) }}</span>
                 <span>{{ translate('times_it_was_read') }} {{ $blogData['click_count'] ?? 0 }}</span>
             </p>
         </header>
@@ -52,7 +52,7 @@
                     </ol>
                 </details>
             @endif
-            <div class="lk-article__text">{!! $updatedDescription !!}</div>
+            <div class="lk-article__text" dir="{{ directionOfWords(words: strip_tags((string) $updatedDescription)) }}">{!! $updatedDescription !!}</div>
             <div class="lk-article__share">
                 <b>{{ translate('Share_this_article') }}</b>
                 @foreach ($networks as $network => $share)

@@ -22,6 +22,7 @@
             @include('web-views.partials._profile-aside')
 
             <section class="col-lg-9 lk-orders">
+                @include('web-views.partials._account-back')
                 <x-lk.page-head :title="translate('My_Order')" class="lk-orders__head">
                     <x-slot:text>@if($orders->count() > 0){{ \App\Services\Monitoring\InWords::counted('order', $orders->total()) }}@endif</x-slot:text>
                     @if(!empty($marketsToOffer))
@@ -34,13 +35,14 @@
                             </select>
                         </x-lk.select>
                     @endif
+                    @if($orders->total() > 1)
                     <x-lk.select class="lk-orders__pick">
                         <select name="filter" id="orderFilter" aria-label="{{ translate('sort_by') }}">
-                            <option value="{{ route('account-oder', ['order_by' => 'desc']) }}" {{ $currentOrder === 'desc' ? 'selected' : '' }}>{{ translate('sort_by_latest') }}</option>
-                            <option value="{{ route('account-oder', ['order_by' => 'asc']) }}" {{ $currentOrder === 'asc' ? 'selected' : '' }}>{{ translate('sort_by_oldest') }}</option>
+                            <option value="{{ route('account-oder', array_filter(['order_by' => 'desc', 'storefront' => $pickedMarket])) }}" {{ $currentOrder === 'desc' ? 'selected' : '' }}>{{ translate('sort_by_latest') }}</option>
+                            <option value="{{ route('account-oder', array_filter(['order_by' => 'asc', 'storefront' => $pickedMarket])) }}" {{ $currentOrder === 'asc' ? 'selected' : '' }}>{{ translate('sort_by_oldest') }}</option>
                         </select>
                     </x-lk.select>
-                    <x-lk.button kind="round" icon="list" class="profile-aside-btn d-lg-none" :label="translate('menu')" />
+                    @endif
                 </x-lk.page-head>
 
                 @if($orders->count()>0)

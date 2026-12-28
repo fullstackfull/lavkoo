@@ -46,7 +46,6 @@
             <x-lk.button kind="line" small icon="undo" data-toggle="modal" data-target="#refund_request">{{translate('refund')}}</x-lk.button>
         @endif
         <x-lk.button kind="round" icon="download" class="lk-order__invoice" :label="translate('download_invoice')" :href="route('generate-invoice',[$order->id])" />
-        <x-lk.button kind="round" icon="list" class="profile-aside-btn d-lg-none" :label="translate('menu')" />
     </div>
 </header>
 
@@ -64,7 +63,7 @@
     @endif
 </x-lk.tabs>
 
-<div class="modal fade" id="refund_details_modal" data-not-there="{{ translate('the_shop_keeps_no_request_for_this_item') }}" tabindex="-1" aria-labelledby="refund_details_title" aria-hidden="true">
+<div class="modal fade" id="refund_details_modal" data-not-there="{{ translate('the_shop_keeps_no_request_for_this_item') }}" data-went-wrong="{{ translate('something_went_wrong') }}" tabindex="-1" aria-labelledby="refund_details_title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="lk-window__head">

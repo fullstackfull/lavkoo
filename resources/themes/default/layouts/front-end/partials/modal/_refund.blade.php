@@ -2,7 +2,7 @@
 @php($refundDetailsSummery = \App\Utils\OrderManager::getRefundDetailsForSingleOrderDetails(orderDetailsId: $order_details['id']))
 <div class="modal fade" id="refundModal{{$id}}" tabindex="-1" aria-labelledby="refundRequestModalLabel{{ $id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-        <form action="{{route('refund-store')}}" method="post" enctype="multipart/form-data" class="modal-content form-advance-validation  form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
+        <form action="{{route('refund-store')}}" method="post" enctype="multipart/form-data" class="modal-content lk-gives-back form-advance-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
             @csrf
             <input type="hidden" name="order_details_id" value="{{ $order_details->id }}">
             <input type="hidden" name="amount" value="{{ $refundDetailsSummery['total_refundable_amount'] }}">

@@ -2,8 +2,8 @@
 
 @section('content')
     <div class="lk-card">
-        <div class="lk-wait" role="status"></div>
-        <h1>{{ translate('please_do_not_refresh_this_page') }}</h1>
+        @include('payment.layouts._on-the-way', ['provider' => 'Paystack', 'payment' => $data])
+        <p class="lk-later"><button type="button" onclick="document.getElementById('pay-button').click()" class="lk-button lk-button--quiet">{{ translate('go_on_if_nothing_happens') }}</button></p>
     </div>
 
     <form method="POST" action="{!! route('paystack.payment',['token'=>$data->id]) !!}" accept-charset="UTF-8"
