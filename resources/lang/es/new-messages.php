@@ -17661,4 +17661,10 @@ return [
 	'written_:times' => 'Escrito :times',
 	'written_on' => 'Escrito el',
 	'Just_now' => 'Ahora mismo',
+	'publish_this_article' => '¿Publicar este artículo?',
+	'readers_find_it_in_the_blog_at_once' => 'Los lectores lo encuentran enseguida en el blog.',
+	'show_the_blog_in_the_shop' => '¿Mostrar el blog en la tienda?',
+	'take_the_blog_out_of_the_shop' => '¿Quitar el blog de la tienda?',
+	'delete_this_article' => '¿Eliminar este artículo?',
+	'cannot_be_brought_back_once_it_is_deleted' => 'no se puede recuperar una vez eliminado.',
 ];

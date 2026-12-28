@@ -26,5 +26,5 @@
     @if($blog->is_published)
         <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" href="{{ route('admin.blog.edit', ['id' => $blog->id]) }}" data-k-tip="{{ translate('edit') }}" aria-label="{{ translate('edit') }}: {{ $title }}"><x-k.icon name="edit" :size="16" /></a>
     @endif
-    <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete-data-without-form" data-id="{{ $blog->id }}" data-action="{{ route('admin.blog.delete') }}" data-k-tip="{{ translate('delete') }}" aria-label="{{ translate('delete') }}: {{ $title }}"><x-k.icon name="trash" :size="16" /></button>
+    <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete-data-without-form" data-id="{{ $blog->id }}" data-action="{{ route('admin.blog.delete') }}" data-sure="{{ translate('delete_this_article') }}" data-text="“{{ $title }}” {{ translate('cannot_be_brought_back_once_it_is_deleted') }}" data-k-tip="{{ translate('delete') }}" aria-label="{{ translate('delete') }}: {{ $title }}"><x-k.icon name="trash" :size="16" /></button>
 </div>

@@ -25,7 +25,7 @@
                 <div class="k-asks__chips">
                     <label><input type="radio" name="category_id" value="" @checked(!is_numeric($filters['category_id']))><span>{{ translate('every_category') }}</span></label>
                     @foreach($categories as $category)
-                        <label><input type="radio" name="category_id" value="{{ $category->id }}" {{request('category_id')==$category->id ? 'checked' :''}}><span dir="auto">{{ $category->name }}</span></label>
+                        <label><input type="radio" name="category_id" value="{{ $category->id }}" {{request('category_id')==$category->id ? 'checked' :''}}><span dir="auto">{{ $category->nameForItsReaders() }}</span></label>
                     @endforeach
                 </div>
             </section>

@@ -10345,4 +10345,10 @@ return [
 	'work_put_into_the_line' => 'कतार में डाला गया काम',
 	'written_:times' => ':times लिखा',
 	'written_on' => 'लिखा गया',
+	'publish_this_article' => 'यह लेख प्रकाशित करें?',
+	'readers_find_it_in_the_blog_at_once' => 'पाठकों को यह तुरंत ब्लॉग में मिल जाएगा।',
+	'show_the_blog_in_the_shop' => 'दुकान में ब्लॉग दिखाएँ?',
+	'take_the_blog_out_of_the_shop' => 'दुकान से ब्लॉग हटाएँ?',
+	'delete_this_article' => 'यह लेख हटाएँ?',
+	'cannot_be_brought_back_once_it_is_deleted' => 'हटाने के बाद वापस नहीं लाया जा सकता।',
 ];

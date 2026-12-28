@@ -18762,4 +18762,10 @@ ____________________________________________________on_search_engines_and_see_th
 	'written_:times' => 'كُتب :times',
 	'written_on' => 'كُتب في',
 	'reading_readings_received_in_this_window' => 'Reading readings received in this window',
+	'publish_this_article' => 'نشر هذا المقال؟',
+	'readers_find_it_in_the_blog_at_once' => 'يجده القراء في المدونة فورًا.',
+	'show_the_blog_in_the_shop' => 'إظهار المدونة في المتجر؟',
+	'take_the_blog_out_of_the_shop' => 'إخفاء المدونة من المتجر؟',
+	'delete_this_article' => 'حذف هذا المقال؟',
+	'cannot_be_brought_back_once_it_is_deleted' => 'لا يمكن استعادته بعد الحذف.',
 ];
