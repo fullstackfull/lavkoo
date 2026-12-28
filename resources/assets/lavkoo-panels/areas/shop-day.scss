@@ -72,7 +72,7 @@
 
 .k-purse { display: grid; align-content: start; gap: 18px; padding: 20px 24px; }
 .is-many .k-purse { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 24px 34px; }
-.k-purse__one { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 20px; }
+.k-purse__one { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 20px; .k-purse__said dl .is-within { padding-inline-start: 18px; font-size: 12.5px; color: var(--p-text-2); dt::before { width: 7px; height: 7px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.5px var(--p-text-2); } } }
 .k-jar { display: block; width: 100%; height: auto; overflow: visible; }
 .k-jar__glass { fill: rgb(255 255 255 / .14); stroke: var(--p-line-strong); stroke-width: 1.6; }
 .k-jar__shine { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; opacity: .45; }

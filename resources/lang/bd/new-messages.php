@@ -9054,4 +9054,6 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'ফোনে যেভাবে বলতেন সেভাবে দুই-তিন লাইনে উত্তর দিন',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'প্রত্যেক বিক্রেতা যা জিজ্ঞেস করেন তা দিয়ে শুরু করুন: খরচ কত, টাকা কখন পাব?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => '১ নম্বর প্রথমে পড়া হয়। একই নম্বরের দুটি লেখার ক্রমে থাকে।',
+	'it_will_be_taken_from_what_you_earn_next' => 'এটি আপনার পরবর্তী আয় থেকে কাটা হবে, যেমন শেষ হিসাব নিষ্পত্তির পরে আসা কোনো ফেরত',
+	'in_a_settlement_being_prepared' => 'প্রস্তুত হতে থাকা নিষ্পত্তিতে',
 ];

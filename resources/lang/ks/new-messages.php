@@ -16293,4 +16293,6 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'أجب عنه كما تجيب في الهاتف، في سطرين أو ثلاثة',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'ابدأ بما يسأل عنه كل بائع: كم يكلّفني؟ ومتى أستلم مستحقاتي؟',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => 'رقم 1 يُقرأ أولًا. إن تساوى رقمان ظهرا بترتيب كتابتهما.',
+	'it_will_be_taken_from_what_you_earn_next' => 'يُخصم هذا المبلغ من مستحقاتك القادمة، مثل مرتجع وصل بعد آخر تسوية',
+	'in_a_settlement_being_prepared' => 'في تسوية قيد الإعداد',
 ];

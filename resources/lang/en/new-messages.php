@@ -19856,4 +19856,6 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'Answer it as you would on the telephone, in two or three lines',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'Begin with what every seller asks: what does it cost, and when do I get my money?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => 'Place 1 is read first. Two of one place stand in the order they were written.',
+	'it_will_be_taken_from_what_you_earn_next' => 'This is taken from what you earn next, such as a return that came after the last settlement',
+	'in_a_settlement_being_prepared' => 'In a settlement being prepared',
 ];

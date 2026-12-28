@@ -6356,7 +6356,7 @@ return [
 	'You_can_easily_filter_the_vendor_VAT_report_to_view_only_the_data_you_need._Select_an_individual_vendor_to_see_their_specific_VAT_records,_and_apply_a_date_range_to_narrow_the_report_to_a_particular_period.' => 'يمكنك بسهولة تصفية تقرير ضريبة القيمة المضافة للبائعين لعرض البيانات التي تحتاجها فقط. اختر بائعًا لرؤية سجلاته الضريبية، وحدد نطاقًا زمنيًا لحصر التقرير في فترة معينة.',
 	'go_to_Email_configuration' => 'انتقل إلى تكوين البريد الإلكتروني',
 	'to_enable_the_mail_service_please_set_up_the_mail_configuration_first' => 'لتمكين خدمة البريد، يرجى إعداد تكوين البريد أولاً',
-	'Logo and Cover' => 'Logo and Cover',
+	'Logo and Cover' => 'الشعار والغلاف',
 	'delivered_Orders' => 'الطلبات المسلّمة',
 	'Basic_shop_details_provide_below' => 'أدخل بيانات المتجر الأساسية أدناه',
 	'click_to_view_the_file' => 'انقر لعرض الملف',
@@ -26735,4 +26735,6 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'أجب عنه كما تجيب في الهاتف، في سطرين أو ثلاثة',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'ابدأ بما يسأل عنه كل بائع: كم يكلّفني؟ ومتى أستلم مستحقاتي؟',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => 'رقم 1 يُقرأ أولًا. إن تساوى رقمان ظهرا بترتيب كتابتهما.',
+	'it_will_be_taken_from_what_you_earn_next' => 'يُخصم هذا المبلغ من مستحقاتك القادمة، مثل مرتجع وصل بعد آخر تسوية',
+	'in_a_settlement_being_prepared' => 'في تسوية قيد الإعداد',
 ];

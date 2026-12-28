@@ -8906,4 +8906,6 @@ return [
 	'answer_it_as_you_would_on_the_telephone_in_two_or_three_lines' => 'जैसे फ़ोन पर बताते, वैसे दो-तीन पंक्तियों में उत्तर दें',
 	'begin_with_what_every_seller_asks_what_does_it_cost_and_when_do_i_get_my_money' => 'जो हर विक्रेता पूछता है उससे शुरू करें: खर्च कितना है और पैसा कब मिलेगा?',
 	'place_1_is_read_first_two_of_one_place_stand_in_the_order_they_were_written' => 'स्थान 1 पहले पढ़ा जाता है। एक ही स्थान के दो, लिखे जाने के क्रम में आते हैं।',
+	'it_will_be_taken_from_what_you_earn_next' => 'यह आपकी अगली कमाई से काटा जाएगा, जैसे पिछले निपटान के बाद आई कोई वापसी',
+	'in_a_settlement_being_prepared' => 'तैयार हो रहे निपटान में',
 ];
