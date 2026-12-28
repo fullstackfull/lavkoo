@@ -13,6 +13,12 @@
         "state": "composed",
         "composed": "The shop's own picture and name stand at the head of its places with a lamp for open, closed or on holiday; the way through the set-up is a ring, and what runs low is told once and then waits behind a button."
     },
+    "resources/views/layouts/vendor/partials/_empty-state.blade.php": {
+        "name": "Empty state",
+        "kind": "frame",
+        "old look": 1,
+        "state": "waits"
+    },
     "resources/views/layouts/vendor/partials/_footer.blade.php": {
         "name": "Footer",
         "kind": "frame",
