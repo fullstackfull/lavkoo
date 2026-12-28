@@ -12126,4 +12126,8 @@ return [
 	'and_writes_the_code_there' => 'साइन अप करते समय कोड लिखता है।',
 	'the_first_order_arrives' => 'पहला ऑर्डर पहुँचता है',
 	'so_much_off' => ':part की छूट',
+	'for_each_shop' => 'प्रत्येक दुकान के लिए',
+	'once_you_choose_how_it_is_sent' => 'भेजने का तरीका चुनने के बाद',
+	'name_of_who_receives_it' => 'प्राप्तकर्ता का नाम',
+	'every_shop_sends_its_own_order_so_each_has_its_number' => 'हर दुकान अपना ऑर्डर ख़ुद तैयार करके भेजती है, इसलिए हर ऑर्डर का अपना नंबर है।',
 ];

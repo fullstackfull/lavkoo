@@ -1363,7 +1363,7 @@ function checkoutFromCartList(button) {
                 });
                 // Most often it is the way of sending that was not chosen yet, and that stands further up.
                 const open = [...document.querySelectorAll(".lk-ways")].find((ways) => !ways.querySelector("[aria-pressed=true]"));
-                open?.scrollIntoView({ block: "center", behavior: "smooth" });
+                open?.scrollIntoView({ block: "center", behavior: window.lk?.still() ? "auto" : "smooth" });
                 open?.querySelector("button").focus({ preventScroll: true });
             } else {
                 location.href = response.redirect

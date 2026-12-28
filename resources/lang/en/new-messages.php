@@ -23009,4 +23009,8 @@ return [
 	'and_writes_the_code_there' => 'They enter the code when signing up.',
 	'the_first_order_arrives' => 'The first order arrives',
 	'so_much_off' => ':part off',
+	'for_each_shop' => 'for each shop',
+	'once_you_choose_how_it_is_sent' => 'Once you choose how it is sent',
+	'name_of_who_receives_it' => 'Name of the recipient',
+	'every_shop_sends_its_own_order_so_each_has_its_number' => 'Every shop gets its own order ready and sends it by itself, so each order has its number.',
 ];

@@ -20484,4 +20484,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'and_writes_the_code_there' => 'ويكتب الرمز عند التسجيل.',
 	'the_first_order_arrives' => 'يصل أول طلب',
 	'so_much_off' => 'خصم :part',
+	'for_each_shop' => 'لكل متجر',
+	'once_you_choose_how_it_is_sent' => 'بعد اختيار طريقة الشحن',
+	'name_of_who_receives_it' => 'اسم المستلم',
+	'every_shop_sends_its_own_order_so_each_has_its_number' => 'كل متجر يجهّز طلبه ويرسله وحده، ولكل طلب رقمه.',
 ];
