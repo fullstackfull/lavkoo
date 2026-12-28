@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Http\Controllers\Admin\ChattingController;
 use App\Http\Controllers\Admin\Customer\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DashboardFiguresController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Admin\Fulfillment\ProviderFulfillmentController;
 use App\Http\Controllers\Admin\Marketplace\FulfillmentController;
 use App\Http\Controllers\Admin\Marketplace\PurchaseOrderController;
 use App\Http\Controllers\Admin\Marketplace\ReturnLogisticsController;
+use App\Http\Controllers\Admin\Marketplace\SlaController;
 use App\Http\Controllers\Admin\MyFatoorah\SettingsController as MyFatoorahSettingsController;
 use App\Http\Controllers\Admin\OperationalCosts\ProfitabilityController;
 use App\Http\Controllers\Admin\Order\DeliverySyriaDispatchController;
@@ -53,8 +55,9 @@ use Modules\TaxModule\app\Http\Controllers\Admin\Reports\VendorTaxReportControll
  * `scoped`: a slice narrows it (App\Services\Staff\StaffOrderRoutes holds the rules): slice 2 for the order, POS and refund screens, slice 3 for the screens that read orders.
  * `not_needed`: it must keep seeing every order, or it holds no order row. `out`: it still shows every country's orders to a restricted employee; the slice that takes it is
  * named, or `owner` when what it shows cannot be told apart by country and the owner has to decide what an employee may see. `by` names what narrows a controller whose
- * rules are NOT in StaffOrderRoutes: the header search, which narrows what it hands back rather than its query, and the promotion screens, whose own registry carries the
- * order subject for the one page of slice 4 that counts orders.
+ * rules are NOT in StaffOrderRoutes: the header search, which narrows what it hands back rather than its query, the promotion screens, whose own registry carries the
+ * order subject for the one page of slice 4 that counts orders, and `the page itself`, which is about something else and counts some orders beside it: it asks for the
+ * employee's countries right before it reads them (StaffCountryScope::readAsTheEmployee).
  */
 final class StaffOrderInventory
 {
@@ -231,6 +234,14 @@ final class StaffOrderInventory
             'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the cost screens',
             'reason' => 'The profit page of ONE sale names an order of ours or a channel order and is judged by whichever it names. The LIST and its export are read by SaleDocumentReader with the query builder and the rollup has no market dimension, so both are refused together rather than narrowing a page whose export hands over every market. Every action has a rule in StaffCostRoutes.',
         ],
+        ChattingController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the page itself',
+            'reason' => 'Beside a conversation stand the figures of the person who writes: the orders a delivery man has on the way, what he delivered and his last orders, and a customer\'s own. WhatIsKnownOfWhoWrites reads them in the employee\'s countries, and only for an employee who may read orders at all; the conversations carry no country and are not narrowed.',
+        ],
+        SlaController::class => [
+            'class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the page itself',
+            'reason' => 'The page of the deadlines counts the orders that still wait for their shop, by the time they have left. OrdersAgainstTheClock counts them in the employee\'s countries; the deadlines are one setting of the marketplace and the breaches are the shops\' own.',
+        ],
         MyFatoorahSettingsController::class => [
             'class' => self::SCOPED, 'slice' => 'slice 6', 'by' => 'the integration screens',
             'reason' => 'A payment ATTEMPT names a payment_request_id and not an order -- the order does not exist yet when the attempt is made -- so no row of this monitor can be told apart by market, while its actions refund money and re-run webhooks. Settled in slice 6 by a REFUSAL: every action is `unavailable` in StaffIntegrationRoutes.',
@@ -249,6 +260,7 @@ final class StaffOrderInventory
         'App\Http\Controllers\Admin\InhouseProductSaleController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The in-house sales report counts the sales of the order lines of the employee\'s countries through the product repository, for their products. Every action has a rule in StaffOrderRoutes.'],
         'App\Http\Controllers\Admin\Customer\CustomerWalletController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'The wallet report and a customer\'s wallet movements. The reason they were the owner\'s to decide -- "they carry no order and no country" -- stopped being true when wallet_transactions gained storefront_country: each row records its own market, so a restricted employee is shown the movements of their markets through StaffCountryLedgerScope. The bonus setup is the platform\'s own configuration and lists nothing. Every action has a rule in StaffOrderRoutes.'],
         'App\Http\Controllers\Admin\Customer\CustomerLoyaltyController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'reason' => 'A customer\'s loyalty movements, narrowed the same way through loyalty_point_transactions.storefront_country. Every action has a rule in StaffOrderRoutes.'],
+        'App\Http\Controllers\Admin\HelpAndSupport\SupportTicketController' => ['class' => self::SCOPED, 'slice' => 'slice 3', 'by' => 'the page itself', 'reason' => 'Beside a support ticket stand the orders, the refunds and the money of the customer who wrote it (WhatIsKnownOfWhoWrites through CustomerAtAGlance), read in the employee\'s countries as in the customer\'s own file; the tickets carry no country and are not narrowed.'],
         'App\Http\Controllers\Admin\Marketplace\SellerScorecardController' => ['class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens', 'reason' => 'The scorecard of a seller is made of its orders of every country, through SellerScorecardService, which reads them with the QUERY BUILDER so no scope reaches them -- and which market\'s orders count towards a seller\'s tier is a question nobody has answered. Settled in slice 5 by a REFUSAL: `unavailable` in StaffMarketplaceRoutes, so a restricted employee is answered like for a page that does not exist rather than shown a platform total.'],
         'App\Http\Controllers\Admin\Marketplace\SettlementController' => ['class' => self::SCOPED, 'slice' => 'slice 5', 'by' => 'the marketplace screens', 'reason' => 'The settlements of the sellers are made of their orders of every country, through a vendor ledger keyed by seller, currency and legal entity and not by market (E-17.2 ships off), so a settlement cannot be split by country at all; and the separation of duties and the payment terms on that page change what happens in every market. Settled in slice 5 by a REFUSAL: every action is `unavailable` in StaffMarketplaceRoutes.'],
         'App\Http\Controllers\Admin\OperationalCosts\OverviewController' => ['class' => self::SCOPED, 'slice' => 'slice 6', 'reason' => 'The overview of the operational costs aggregates the profit of the orders of every country, and the rollup has no market dimension to narrow. Settled in slice 6 by a REFUSAL: `unavailable` in StaffCostRoutes, so an employee of one market is not shown a platform total as though it were theirs.'],

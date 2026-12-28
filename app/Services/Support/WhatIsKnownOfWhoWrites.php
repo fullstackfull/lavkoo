@@ -52,10 +52,8 @@ final readonly class WhatIsKnownOfWhoWrites
 
     private function readForTheEmployee(): void
     {
-        if ($this->scope->bind(request: $this->request, admin: auth('admin')->user()) !== null) {
-            $this->scope->narrowTo(request: $this->request, subjects: [
-                StaffCountryScope::SUBJECT_ORDERS, StaffCountryScope::SUBJECT_REFUNDS, StaffCountryScope::SUBJECT_WALLET_TRANSACTIONS, StaffCountryScope::SUBJECT_LOYALTY_TRANSACTIONS,
-            ]);
-        }
+        $this->scope->readAsTheEmployee(request: $this->request, admin: auth('admin')->user(), subjects: [
+            StaffCountryScope::SUBJECT_ORDERS, StaffCountryScope::SUBJECT_REFUNDS, StaffCountryScope::SUBJECT_WALLET_TRANSACTIONS, StaffCountryScope::SUBJECT_LOYALTY_TRANSACTIONS,
+        ]);
     }
 }
