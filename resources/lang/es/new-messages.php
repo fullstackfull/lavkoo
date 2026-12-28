@@ -5335,7 +5335,7 @@ return [
 	'total_Discounted_Amount' => 'Total Discounted Amount',
 	'total_Delivery_Charge' => 'Total Delivery Charge',
 	'total_Deliveryman_incentive' => 'Total Deliveryman incentive',
-	'total_Order_Amount' => 'Total Order Amount',
+	'total_Order_Amount' => 'Importe total de los pedidos',
 	'additional_information' => 'Additional information',
 	'totals' => 'Totales',
 	'admin_Discount' => 'Admin Discount',
@@ -20082,4 +20082,7 @@ return [
 	'give_these_lines_to_whoever_looks_after_the_server' => 'Entregue estas líneas a quien administra el servidor.',
 	'no_error_is_kept_here' => 'Aquí no hay ningún error guardado',
 	'a_longer_time_changes_nothing_on_this_page' => 'Es lo máximo que muestra esta página, aunque elija un tiempo más largo.',
+	'placed_from' => 'Pedido desde',
+	'placed_to' => 'Pedido hasta',
+	'orders_on_this_sheet' => 'Pedidos en esta hoja',
 ];

@@ -23644,4 +23644,5 @@ return [
 	'give_these_lines_to_whoever_looks_after_the_server' => 'Give these lines to whoever looks after the server.',
 	'no_error_is_kept_here' => 'No error is kept here',
 	'a_longer_time_changes_nothing_on_this_page' => 'That is the longest this page shows, even where you choose a longer time.',
+	'orders_on_this_sheet' => 'Orders on this sheet',
 ];

@@ -12764,4 +12764,7 @@ return [
 	'give_these_lines_to_whoever_looks_after_the_server' => 'ये पंक्तियाँ सर्वर सँभालने वाले को दें।',
 	'no_error_is_kept_here' => 'यहाँ कोई त्रुटि दर्ज नहीं है',
 	'a_longer_time_changes_nothing_on_this_page' => 'यह पेज इससे लंबी अवधि नहीं दिखाता, भले ही आप लंबी चुनें।',
+	'placed_from' => 'ऑर्डर की तारीख से',
+	'placed_to' => 'ऑर्डर की तारीख तक',
+	'orders_on_this_sheet' => 'इस शीट के ऑर्डर',
 ];

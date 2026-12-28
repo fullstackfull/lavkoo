@@ -1,7 +1,9 @@
 @use('App\Services\Documents\SheetFacts')
 @php
     $inWords = fn (string $status): string => translate($status === 'failed' ? 'failed_to_deliver' : $status);
-    $hasOwnDays = ($data['date_type'] ?? null) === 'custom_date';
+    $hasOwnDays = ($data['date_type'] ?? null) === 'custom_date' && filled($data['from'] ?? null) && filled($data['to'] ?? null);
+    // Own days of which one is missing narrow nothing, and a span the list does not follow is not named.
+    $period = in_array($data['date_type'] ?? null, ['today', 'this_week', 'this_month', 'this_year'], true) || $hasOwnDays ? $data['date_type'] : 'all';
     $facts = [
         translate('filter_criteria') => [
             translate('order_Status') => $data['order_status'] === 'all' ? null : $inWords($data['order_status']),
@@ -12,7 +14,7 @@
             }),
             translate('store') => $data['seller']?->shop?->name ?? translate('all'),
             translate('customer_Name') => SheetFacts::person(person: $data['customer'] ?? null) ?: translate('All_Customers'),
-            ...SheetFacts::period(type: ($data['date_type'] ?? null) ?: 'all', from: $hasOwnDays ? $data['from'] : null, to: $hasOwnDays ? $data['to'] : null),
+            ...SheetFacts::period(type: $period, from: $hasOwnDays ? $data['from'] : null, to: $hasOwnDays ? $data['to'] : null),
             translate('search') => $data['searchValue'] ?? null,
         ],
         ...$data['order_status'] === 'all' ? [translate('order_Status') => SheetFacts::side(counts: collect($data['status_array'])->mapWithKeys(fn (int|string $count, string $status): array => [$inWords($status) => $count])->all())] : [],

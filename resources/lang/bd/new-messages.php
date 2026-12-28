@@ -12913,4 +12913,7 @@ return [
 	'give_these_lines_to_whoever_looks_after_the_server' => 'এই লাইনগুলো সার্ভারের দায়িত্বপ্রাপ্তকে দিন।',
 	'no_error_is_kept_here' => 'এখানে কোনো ত্রুটি রাখা নেই',
 	'a_longer_time_changes_nothing_on_this_page' => 'এই পাতা এর বেশি সময় দেখায় না, আরও দীর্ঘ সময় বাছলেও।',
+	'placed_from' => 'অর্ডারের তারিখ থেকে',
+	'placed_to' => 'অর্ডারের তারিখ পর্যন্ত',
+	'orders_on_this_sheet' => 'এই শিটের অর্ডার',
 ];

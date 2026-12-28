@@ -6472,7 +6472,7 @@ return [
 	"total_In_House_Products" => "कुल घरेलू उत्पाद",
 	"total_Item_Price" => "कुल वस्तु मूल्य",
 	"total_Order" => "कुल ऑर्डर",
-	"total_Order_Amount" => "कुल ऑर्डर राशि",
+	"total_Order_Amount" => 'कुल ऑर्डर राशि',
 	"total_Order_Commission" => "कुल ऑर्डर कमीशन",
 	"total_Ordered_Amount" => "कुल आदेशित राशि",
 	"total_Ordered_Product_Price" => "ऑर्डर किए गए उत्पाद की कुल कीमत",

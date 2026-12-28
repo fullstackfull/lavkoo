@@ -5323,7 +5323,7 @@ return [
     "total_Discounted_Amount" => "Total Discounted Amount",
     "total_Delivery_Charge" => "Total Delivery Charge",
     "total_Deliveryman_incentive" => "Total Deliveryman incentive",
-    "total_Order_Amount" => "Total Order Amount",
+    "total_Order_Amount" => 'Total order amount',
     "additional_information" => "Additional information",
     "totals" => "Totals",
     "admin_Discount" => "Admin Discount",

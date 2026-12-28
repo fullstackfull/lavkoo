@@ -47,7 +47,7 @@
             @if(isset($data['data-from']) && $data['data-from'] == 'admin')
             <td> {{ucwords($item?->order?->seller_is == 'seller' ? ($item?->order?->seller?->shop?->name ?? translate('not_found')) : translate('inhouse'))}}</td>
             @endif
-            <td> {{ucwords($item?->order?->delivery_type == 'self_delivery' ? (isset($item?->order?->deliveryMan) ? $item?->order?->deliveryMan?->f_name.' '.$item?->order?->deliveryMan?->l_name : translate('not_found')) : ($item?->order?->delivery_service_name ??translate('not_found')."\n".$item?->order?->third_party_delivery_tracking_id ?? translate('not_found')))}}    </td>
+            <td> {{ucwords($item?->order?->delivery_type == 'self_delivery' ? (isset($item?->order?->deliveryMan) ? $item?->order?->deliveryMan?->f_name.' '.$item?->order?->deliveryMan?->l_name : translate('not_found')) : ($item?->order?->delivery_service_name ?: translate('not_found')))}}@if ($item?->order?->delivery_type !== 'self_delivery' && filled($item?->order?->third_party_delivery_tracking_id))<br>{{ translate('tracking_number') }}: {{ $item->order->third_party_delivery_tracking_id }}@endif    </td>
             <td> {{translate($item->refund_reason)}}</td>
         </tr>
     @endforeach

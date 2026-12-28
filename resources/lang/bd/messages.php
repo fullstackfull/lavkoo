@@ -6472,7 +6472,7 @@ return [
 	"total_In_House_Products" => "মোট ইন হাউস পণ্য",
 	"total_Item_Price" => "মোট আইটেম মূল্য",
 	"total_Order" => "মোট অর্ডার",
-	"total_Order_Amount" => "মোট অর্ডার পরিমাণ",
+	"total_Order_Amount" => 'মোট অর্ডারের পরিমাণ',
 	"total_Order_Commission" => "মোট অর্ডার কমিশন",
 	"total_Ordered_Amount" => "মোট অর্ডার করা পরিমাণ",
 	"total_Ordered_Product_Price" => "মোট অর্ডারকৃত পণ্যের মূল্য",

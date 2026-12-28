@@ -21120,4 +21120,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'give_these_lines_to_whoever_looks_after_the_server' => 'أعطِ السطور التالية لمن يدير الخادم.',
 	'no_error_is_kept_here' => 'لا خطأ محفوظ هنا',
 	'a_longer_time_changes_nothing_on_this_page' => 'وهي أطول مدة تعرضها هذه الصفحة، حتى لو اخترت أطول منها.',
+	'orders_on_this_sheet' => 'الطلبات في هذه الورقة',
 ];
