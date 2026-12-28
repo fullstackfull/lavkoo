@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('general_Settings'))
+@section('title', translate('a_message_the_page_brings_in_itself'))
 
 @push('css_or_js')
 <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/admin/css/component-snippets.css') }}">
@@ -8,12 +8,13 @@
 @endpush
 
 @section('content')
+    <x-k.area name="studio" script />
 
-    <div class="container-fluid">
-        <h2 class="text-primary mb-3">Dropdown</h2>
-        <div class="d-flex flex-column gap-4">
+    <x-k.page-header :title="translate('a_message_the_page_brings_in_itself')" :subtitle="translate('one_part_with_its_page_its_look_and_its_script')" />
 
-            <div class="card mb-3 p-4">
+    <div class="k-parts k-parts--one">
+        <div class="k-parts__open">
+            <section class="k-parts__family">
                 <div class="component-snippets-container">
                     <div class="component-snippets-preview">
                         <div id="liveAlertPlaceholder">
@@ -75,22 +76,24 @@
                         </div>
                     </div>
                 </div>
-            </div>
-
-
+            </section>
         </div>
     </div>
-    </div>
-
 @endsection
 
 @push('script')
     <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/libs/highlight/highlight.min.js') }}"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            hljs.initHighlightingOnLoad();
+            // The code is coloured when it comes into sight: all of it at once stands the page still for half a minute.
+            const inSight = new IntersectionObserver((entries) => entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
+                inSight.unobserve(entry.target);
+                hljs.highlightBlock(entry.target);
+            }));
             document.querySelectorAll(".component-snippets-code-container code").forEach((block) => {
                 block.textContent = block.innerHTML.trim();
+                block.classList.add('language-html');
+                inSight.observe(block);
             });
 
             // Add copy functionality
