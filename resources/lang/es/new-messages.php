@@ -3177,7 +3177,7 @@ return [
 	'Header_Image' => 'Header Image',
 	'upload_your_header_image' => 'Upload your header image',
 	'please_make_sure_the_provided_links_are_correct_otherwise_buttons_are_redirect_to_wrong_direction' => 'Please make sure the provided links are correct otherwise buttons are redirect to wrong direction',
-	'For_android' => 'For android',
+	'For_android' => 'Para Android',
 	'download_link' => 'Download link',
 	'if_enabled_the_Google_Play_Store_will_be_visible_in_the_website_footer_section' => 'If enabled the Google Play Store will be visible in the website footer section',
 	'Ex: https://play.google.com/store/apps' => 'Ex: https://play.google.com/store/apps',
@@ -17682,4 +17682,6 @@ return [
 	'written_:times' => 'Escrito :times',
 	'written_on' => 'Escrito el',
 	'Just_now' => 'Ahora mismo',
+	'any_value' => 'Cualquier valor',
+	'this_price_is_never_charged_the_market_sells_in_another_money' => 'Este precio no se cobra nunca: los pedidos de :market se cobran ahora en :money. Añade un precio en esa moneda.',
 ];

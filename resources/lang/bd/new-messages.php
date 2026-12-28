@@ -10515,4 +10515,6 @@ return [
 	'written_:times' => ':times লেখা',
 	'written_on' => 'লেখা হয়েছে',
 	'Just_now' => 'এইমাত্র',
+	'any_value' => 'যেকোনো মূল্য',
+	'this_price_is_never_charged_the_market_sells_in_another_money' => 'এই মূল্য কখনো নেওয়া হয় না: :market-এর অর্ডারের মূল্য এখন :money-এ। সেই মুদ্রায় একটি মূল্য যোগ করুন।',
 ];

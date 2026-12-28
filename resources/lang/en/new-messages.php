@@ -21308,4 +21308,6 @@ return [
 	'work_put_into_the_line' => 'Work put into the queue',
 	'written_:times' => 'Written :times',
 	'written_on' => 'Written on',
+	'any_value' => 'Any value',
+	'this_price_is_never_charged_the_market_sells_in_another_money' => 'This price is never charged: orders in :market are now priced in :money. Add a price in it.',
 ];

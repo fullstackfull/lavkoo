@@ -18783,4 +18783,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'written_:times' => 'كُتب :times',
 	'written_on' => 'كُتب في',
 	'reading_readings_received_in_this_window' => 'Reading readings received in this window',
+	'any_value' => 'أي قيمة',
+	'this_price_is_never_charged_the_market_sells_in_another_money' => 'لا يُطبَّق هذا السعر: طلبات :market تُسعَّر الآن بعملة :money. أضف سعرًا بها.',
 ];

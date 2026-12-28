@@ -28187,4 +28187,6 @@ return [
 	'work_put_into_the_line' => 'أعمال أُضيفت إلى الطابور',
 	'written_:times' => 'كُتب :times',
 	'written_on' => 'كُتب في',
+	'any_value' => 'أي قيمة',
+	'this_price_is_never_charged_the_market_sells_in_another_money' => 'لا يُطبَّق هذا السعر: طلبات :market تُسعَّر الآن بعملة :money. أضف سعرًا بها.',
 ];

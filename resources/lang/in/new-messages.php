@@ -10366,4 +10366,6 @@ return [
 	'work_put_into_the_line' => 'कतार में डाला गया काम',
 	'written_:times' => ':times लिखा',
 	'written_on' => 'लिखा गया',
+	'any_value' => 'कोई भी मूल्य',
+	'this_price_is_never_charged_the_market_sells_in_another_money' => 'यह मूल्य कभी नहीं लिया जाता: :market के ऑर्डर का मूल्य अब :money में है। उसी मुद्रा में मूल्य जोड़ें।',
 ];
