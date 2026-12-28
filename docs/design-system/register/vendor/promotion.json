@@ -35,9 +35,9 @@
             "vendor.platform-offers.answer",
             "vendor.platform-offers.end-the-agreement"
         ],
-        "tables": 2,
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A letter of the platform to the shop: what customers get, what is asked, until when, and who pays which part of one sale; answered letters closed under a seal, an agreement of three clauses to sign or to end, and the post book of every answer"
     }
 }

@@ -3974,7 +3974,7 @@ return [
 	"iOS_bundle_id_for" => "iOS बंडल आईडी के लिए",
 	"iOS_team_id_for" => "iOS टीम आईडी के लिए",
 	"i_Accept" => "मैं स्वीकार करता हूँ",
-	"i_agree_to_Your" => "मैं आपकी बात से सहमत हूं",
+	"i_agree_to_Your" => 'मैं सहमत हूँ:',
 	"i_agree_with_the" => "मैं इससे सहमत हूं",
 	"i_need_product_details_for_men’s_converse_shoes" => "मुझे पुरुषों के कॉनवर्स जूतों के लिए उत्पाद विवरण चाहिए",
 	"i_want_to_add_a_men’s_t-shirt" => "मैं एक पुरुष टी-शर्ट जोड़ना चाहता हूँ",

@@ -3974,7 +3974,7 @@ return [
 	"iOS_bundle_id_for" => "জন্য iOS বান্ডেল আইডি",
 	"iOS_team_id_for" => "iOS টিম আইডি এর জন্য",
 	"i_Accept" => "আমি স্বীকার করি",
-	"i_agree_to_Your" => "আমি আপনার সাথে একমত",
+	"i_agree_to_Your" => 'আমি সম্মত:',
 	"i_agree_with_the" => "আমি এর সাথে একমত",
 	"i_need_product_details_for_men’s_converse_shoes" => "পুরুষদের কনভার্স জুতার জন্য আমার পণ্যের বিবরণ দরকার",
 	"i_want_to_add_a_men’s_t-shirt" => "আমি পুরুষদের টি-শার্ট যোগ করতে চাই",
