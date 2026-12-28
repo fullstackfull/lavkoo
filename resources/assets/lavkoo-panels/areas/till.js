@@ -229,6 +229,8 @@
     onStart('#search', scan);
     onStart('#quick-view-modal', inHand);
     onStart('[data-k-sends]', sends);
+    // ---- the paper of a sale goes to the printer alone
+    onStart('[data-k-prints]', (button) => button.addEventListener('click', () => window.jQuery(button.dataset.kPrints).printThis()));
     onStart('[data-k-empties]', empties);
     onStart('[data-k-arches]', arches);
 })();

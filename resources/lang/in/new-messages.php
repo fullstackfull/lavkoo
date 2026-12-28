@@ -7548,4 +7548,13 @@ return [
 	'no_goods_are_written_on_this_parcel' => 'इस पार्सल पर कोई उत्पाद नहीं लिखा है।',
 	'city_method_exact_name' => 'वही नाम',
 	'city_method_discovery' => 'शहर लाते समय मिला',
+	'sale_at_the_till' => 'काउंटर बिक्री',
+	'the_a4_invoice' => 'A4 चालान',
+	'what_was_taken' => 'ग्राहक ने क्या लिया',
+	'where_the_sale_stands' => 'बिक्री की स्थिति',
+	'earlier_sale' => 'पिछली बिक्री',
+	'later_sale' => 'अगली बिक्री',
+	'take_it_home_with_a_rider' => 'राइडर या कूरियर से भेजें',
+	'bought_at_the_till_before' => 'अब तक काउंटर खरीद',
+	'a_sale_without_a_name_keeps_its_status' => 'यह बिक्री बिना ग्राहक के नाम के लिखी गई, इसलिए इसकी स्थिति और भुगतान वैसे ही रहते हैं।',
 ];

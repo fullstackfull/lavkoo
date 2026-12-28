@@ -301,6 +301,21 @@ final class TheTillsReceiptNamesTheCompanyAndItsNumberTest extends ApiAddressTes
         $this->assertSame(1, DB::table(self::NUMBERS)->count());
     }
 
+    /** The page of a sale lays its receipt out to be read. Reading gives no number: the paper that is printed does. */
+    public function test_a_receipt_that_is_only_read_takes_no_number_and_shows_the_one_the_sale_has(): void
+    {
+        $this->eachMarketHasItsCompany();
+        $this->theSeriesIsOn();
+        $order = $this->aCounterSaleOf(writer: AdminOrderWriter::class, country: 'KW');
+        $read = fn (): string => $this->readAboveTheGoods(view('admin-views.pos.order.invoice', ['order' => $order, 'isOnlyRead' => true])->render());
+
+        $this->assertStringNotContainsString('Invoice number', $read());
+        $this->assertSame(0, DB::table(self::NUMBERS)->count());
+
+        $given = app(InvoiceNumberAllocator::class)->allocate($order);
+        $this->assertStringContainsString("Invoice number {$given} ", $read());
+    }
+
     /** @param class-string $writer */
     #[DataProvider('counterSales')]
     public function test_a_sale_that_records_no_company_prints_the_receipt_it_always_printed(string $writer, string $panel, string $country): void

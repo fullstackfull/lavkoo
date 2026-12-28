@@ -18436,4 +18436,13 @@ return [
 	'no_goods_are_written_on_this_parcel' => 'No goods are written on this parcel.',
 	'city_method_exact_name' => 'The same name',
 	'city_method_discovery' => 'Found when the cities were fetched',
+	'sale_at_the_till' => 'Counter sale',
+	'the_a4_invoice' => 'A4 invoice',
+	'what_was_taken' => 'What the customer took',
+	'where_the_sale_stands' => 'Where the sale stands',
+	'earlier_sale' => 'The sale before',
+	'later_sale' => 'The sale after',
+	'take_it_home_with_a_rider' => 'Send it with a rider or a courier',
+	'bought_at_the_till_before' => 'Counter sales so far',
+	'a_sale_without_a_name_keeps_its_status' => 'This sale was written without a customer\'s name, so its status and payment stay as they were recorded.',
 ];

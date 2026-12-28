@@ -14863,4 +14863,13 @@ return [
 	'no_goods_are_written_on_this_parcel' => 'En este paquete no hay productos anotados.',
 	'city_method_exact_name' => 'El mismo nombre',
 	'city_method_discovery' => 'Encontrada al traer las ciudades',
+	'sale_at_the_till' => 'Venta en caja',
+	'the_a4_invoice' => 'Factura A4',
+	'what_was_taken' => 'Lo que se llevó el cliente',
+	'where_the_sale_stands' => 'Estado de la venta',
+	'earlier_sale' => 'Venta anterior',
+	'later_sale' => 'Venta siguiente',
+	'take_it_home_with_a_rider' => 'Envíalo con un repartidor o una mensajería',
+	'bought_at_the_till_before' => 'Compras en caja',
+	'a_sale_without_a_name_keeps_its_status' => 'Esta venta se registró sin nombre de cliente, así que su estado y su pago quedan como se anotaron.',
 ];

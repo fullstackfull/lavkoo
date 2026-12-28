@@ -7697,4 +7697,13 @@ return [
 	'no_goods_are_written_on_this_parcel' => 'এই পার্সেলে কোনো পণ্য লেখা নেই।',
 	'city_method_exact_name' => 'একই নাম',
 	'city_method_discovery' => 'শহর আনার সময় পাওয়া গেছে',
+	'sale_at_the_till' => 'কাউন্টার বিক্রয়',
+	'the_a4_invoice' => 'A4 চালান',
+	'what_was_taken' => 'গ্রাহক যা নিয়েছেন',
+	'where_the_sale_stands' => 'বিক্রয়ের অবস্থা',
+	'earlier_sale' => 'আগের বিক্রয়',
+	'later_sale' => 'পরের বিক্রয়',
+	'take_it_home_with_a_rider' => 'রাইডার বা কুরিয়ারে পাঠান',
+	'bought_at_the_till_before' => 'এ পর্যন্ত কাউন্টার ক্রয়',
+	'a_sale_without_a_name_keeps_its_status' => 'এই বিক্রয়ে গ্রাহকের নাম নেই, তাই এর অবস্থা ও পেমেন্ট যেমন লেখা হয়েছে তেমনই থাকে।',
 ];

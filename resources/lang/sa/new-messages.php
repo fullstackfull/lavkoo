@@ -15884,4 +15884,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'no_goods_are_written_on_this_parcel' => 'لم تُكتب منتجات على هذه الشحنة.',
 	'city_method_exact_name' => 'الاسم نفسه',
 	'city_method_discovery' => 'وُجدت عند جلب المدن',
+	'sale_at_the_till' => 'بيع مباشر',
+	'the_a4_invoice' => 'فاتورة A4',
+	'what_was_taken' => 'ما أخذه العميل',
+	'where_the_sale_stands' => 'وضع البيع',
+	'earlier_sale' => 'البيع السابق',
+	'later_sale' => 'البيع التالي',
+	'take_it_home_with_a_rider' => 'أرسله مع مندوب أو شركة شحن',
+	'bought_at_the_till_before' => 'مشترياته من نقطة البيع',
+	'a_sale_without_a_name_keeps_its_status' => 'كُتب هذا البيع بلا اسم عميل، فتبقى حالته ودفعه كما سُجّلا.',
 ];
