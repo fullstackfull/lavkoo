@@ -8,7 +8,7 @@
         @foreach ($__pairs as $pairBlock)
             @php $pair = $pairBlock['settings']; @endphp
             <figure class="ml-ba ml-reveal" data-delay="{{ $loop->index % 6 }}">
-                <div class="ml-ba__photo" style="height:var(--tb-h,360px)">
+                <div class="ml-ba__photo">
                     <img class="ml-ba__before" src="{{ $pair['image'] }}" alt="{{ translate('before') }}" width="1200" height="800" loading="lazy" decoding="async">
                     <img class="ml-ba__after" src="{{ $pair['after'] }}" alt="{{ translate('after') }}" width="1200" height="800" loading="lazy" decoding="async">
                     <span class="ml-ba__tag ml-ba__tag--before">{{ translate('before') }}</span>

@@ -47,21 +47,26 @@
     "resources/views/theme-sections/types/banner_mosaic.blade.php": {
         "name": "Banner mosaic",
         "kind": "answer",
-        "old look": 9,
-        "state": "waits"
+        "old look": 7,
+        "state": "composed",
+        "composed": "Tiles of different weight; words on the photograph's own colour or under the picture, one of them first on a phone, the row to swipe and the locked picture kept.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/banner_strip.blade.php": {
         "name": "Banner strip",
         "kind": "answer",
-        "old look": 6,
-        "state": "waits"
+        "old look": 4,
+        "state": "composed",
+        "composed": "One photograph across the page with its words on the side where it is calm, under an arch in the middle, and under the whole photograph on a phone.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/before_after.blade.php": {
         "name": "Before after",
         "kind": "answer",
         "fields": 1,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One photograph with a seam to take hold of, by finger, pointer or arrow keys; the share seen is said aloud."
     },
     "resources/views/theme-sections/types/blog_posts.blade.php": {
         "name": "Blog posts",
@@ -106,7 +111,9 @@
         "name": "Brand story",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The brand's mark sits on the seam between its photograph and its words, with air round it.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/bundle.blade.php": {
         "name": "Bundle",
@@ -129,8 +136,10 @@
     "resources/views/theme-sections/types/campaign_takeover.blade.php": {
         "name": "Campaign takeover",
         "kind": "answer",
-        "old look": 4,
-        "state": "waits"
+        "old look": 3,
+        "state": "composed",
+        "composed": "A night of its own: the photograph whole on its lower edge, the words in the air above it, on glass or on a panel, with the hours left.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/category_grid.blade.php": {
         "name": "Category grid",
@@ -161,7 +170,9 @@
         "kind": "answer",
         "tables": 1,
         "old look": 2,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Products as columns of one table with stars and availability, the names of the rows staying in sight on a phone.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/container.blade.php": {
         "name": "Container",
@@ -175,7 +186,9 @@
         "name": "Content columns",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Columns with an arch, a card or a line above them, and a colour of their own where one was chosen.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/content_tabs.blade.php": {
         "name": "Content tabs",
@@ -226,8 +239,10 @@
     "resources/views/theme-sections/types/editorial_collection.blade.php": {
         "name": "Editorial collection",
         "kind": "answer",
-        "old look": 5,
-        "state": "waits"
+        "old look": 6,
+        "state": "composed",
+        "composed": "One story and its products: beside each other, laid over the photograph's foot, or the photograph going over into the page.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/faq.blade.php": {
         "name": "Faq",
@@ -257,7 +272,9 @@
         "name": "Floating strip",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One piece of glass above the foot of the page with one way and a button to close it.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/hero_banner.blade.php": {
         "name": "Hero banner",
@@ -271,13 +288,17 @@
         "name": "Image gallery",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Photographs as a wall, a build of different heights or a row to swipe, captions under or on them.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/interest_tiles.blade.php": {
         "name": "Interest tiles",
         "kind": "answer",
-        "old look": 6,
-        "state": "waits"
+        "old look": 4,
+        "state": "composed",
+        "composed": "Doors of the house: arches with the words at their foot, or round lamps in a row.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/newsletter.blade.php": {
         "name": "Newsletter",
@@ -334,13 +355,17 @@
         "name": "Promotional banner",
         "kind": "answer",
         "old look": 6,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Photographs to their edges; the ground of the words takes the photograph's own colour, so no shade lies over it and the ink is always the one that can be read.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/quote.blade.php": {
         "name": "Quote",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Words large with their name; on a night, plain, or on the merchant's colour.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/recently_viewed.blade.php": {
         "name": "Recently viewed",
@@ -361,7 +386,9 @@
         "name": "Routine",
         "kind": "answer",
         "old look": 5,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Steps along one line, each numbered by a lamp, with the product of the step at hand.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/section_heading.blade.php": {
         "name": "Section heading",
@@ -383,7 +410,9 @@
         "name": "Shop the look",
         "kind": "answer",
         "old look": 6,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Lamps on the photograph; each opens a plate with its product and price, Escape puts it out.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/social_links.blade.php": {
         "name": "Social links",
@@ -404,7 +433,9 @@
         "name": "Split banner",
         "kind": "answer",
         "old look": 5,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A half circle of photograph in the merchant's own colour, words in the ink that is read on it.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/stats_bar.blade.php": {
         "name": "Stats bar",
@@ -426,7 +457,9 @@
         "name": "Stories",
         "kind": "answer",
         "old look": 3,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Arches with a ring; opened, lines show the time, a button holds it, swipe and arrow keys follow the direction of the language, and nothing runs under less motion.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/testimonials.blade.php": {
         "name": "Testimonials",
@@ -479,6 +512,8 @@
         "name": "Video banner",
         "kind": "answer",
         "old look": 5,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The film stands to its edges in the tone of its poster; the lamp plays and stops it and its ring shows how far it is.",
+        "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
     }
 }

@@ -9,7 +9,7 @@ $quiet: var(--lk-second-ink, var(--lk-muted-text));
 /* ---- before and after, with a seam one takes hold of ---- */
 body.lk .ml-sections .ml-ba {
   --lk-at: 50%; margin: 0; max-height: none !important;
-  &__photo { position: relative; direction: ltr; overflow: hidden; border-radius: var(--lk-r-card); background: var(--lk-surface-alt); user-select: none; touch-action: pan-y; }
+  &__photo { position: relative; height: var(--tb-h, 360px); direction: ltr; overflow: hidden; border-radius: var(--lk-r-card); background: var(--lk-surface-alt); user-select: none; touch-action: pan-y; }
   img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; } &__after { clip-path: inset(0 calc(100% - var(--lk-at)) 0 0); [dir="ltr"] & { clip-path: inset(0 0 0 var(--lk-at)); } }
   &__range { position: absolute; z-index: 2; inset: 0; direction: ltr; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
   &__seam { position: absolute; z-index: 1; inset-block: 0; left: var(--lk-at); width: 2px; margin-left: -1px; background: linear-gradient(transparent, #EBCB9C 12%, #EBCB9C 88%, transparent); pointer-events: none;
