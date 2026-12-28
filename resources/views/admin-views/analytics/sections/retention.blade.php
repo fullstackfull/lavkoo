@@ -43,8 +43,8 @@
                             @php($stone = $row['retention'][$week] ?? null)
                             <td>
                                 @if ($week <= $row['old'])
-                                    <span @class(['k-wall__stone', 'is-open' => $week === $row['old'], 'is-dense' => ($stone['pct'] ?? 0) / $most > .55]) style="--k-dense: {{ round(100 * ($stone['pct'] ?? 0) / $most) }}%; --k-turn: {{ $week }}"
-                                        data-k-tip="{{ translate('visitors') }}: {{ number_format($stone['visitors'] ?? 0) }}{{ $week === $row['old'] ? ' · ' . translate('this_week_is_not_over_yet') : '' }}">{{ ($stone['pct'] ?? 0) . '%' }}</span>
+                                    <span @class(['k-wall__stone', 'is-open' => $week === $row['old'], 'is-dense' => ($stone['pct'] ?? 0) / $most > .55]) style="--k-dense: {{ max($week === $row['old'] ? 22 : 0, round(100 * ($stone['pct'] ?? 0) / $most)) }}%; --k-turn: {{ $week }}"
+                                        data-k-tip="{{ translate('visitors') }}: {{ number_format($stone['visitors'] ?? 0) }}" @if ($week === $row['old']) data-k-tip-note="{{ translate('this_week_is_not_over_yet') }}" @endif>{{ ($stone['pct'] ?? 0) . '%' }}</span>
                                 @endif
                             </td>
                         @endfor

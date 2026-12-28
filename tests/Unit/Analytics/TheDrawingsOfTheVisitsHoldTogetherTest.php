@@ -52,7 +52,7 @@ class TheDrawingsOfTheVisitsHoldTogetherTest extends TestCase
     public function test_every_visit_of_a_river_reaches_one_mouth(): void
     {
         $rows = array_map(static fn (int $place): array => ['key' => "source-{$place}", 'sessions' => 100 - 10 * $place, 'bounce_rate' => 40, 'orders' => 5], range(0, 8));
-        $drawn = VisitsAsRivers::drawn([...$rows, ['key' => 'nobody', 'sessions' => 0, 'bounce_rate' => null, 'orders' => 0]]);
+        $drawn = VisitsAsRivers::drawn(rows: [...$rows, ['key' => 'nobody', 'sessions' => 0, 'bounce_rate' => null, 'orders' => 0]], bought: array_fill_keys(array_column($rows, 'key'), 5));
         $visits = array_sum(array_column($rows, 'sessions'));
 
         $this->assertCount(7, $drawn['springs'], 'the six largest, and the others together');

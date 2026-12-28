@@ -6,6 +6,8 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Shop;
+use App\Models\ThemeSection;
+use App\Services\Theme\SectionRegistry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -15,6 +17,8 @@ use Illuminate\Support\Collection;
  */
 final class ThingsOfTheVisits
 {
+    private const KINDS_WITH_A_NAME = ['product', 'category', 'brand', 'theme_section'];
+
     /**
      * @param array<string, mixed> $breakdown of AnalyticsReporting::breakdown()
      * @return array<string, mixed> the same, each line with name, deleted, picture and, for a product, whose it is (null where it has none)
@@ -45,13 +49,27 @@ final class ThingsOfTheVisits
 
     /**
      * @param iterable<object> $events with entity_type and entity_id
-     * @return array<int, string> the names of the goods among them, by their numbers
+     * @return array<string, array<int, string>> kind => number => the name it has now, of the kinds that have one
      */
-    public function goodsOf(iterable $events): array
+    public function namesIn(iterable $events): array
     {
-        $numbers = collect($events)->where('entity_type', 'product')->pluck('entity_id')->map(static fn (mixed $number): int => (int) $number)->unique()->values()->all();
+        return collect($events)->whereIn('entity_type', self::KINDS_WITH_A_NAME)->groupBy('entity_type')
+            ->map(function (Collection $ofOneKind, string $kind): array {
+                $numbers = $ofOneKind->pluck('entity_id')->map(static fn (mixed $number): int => (int) $number)->unique()->values()->all();
 
-        return $numbers === [] ? [] : $this->things(dimension: 'product', numbers: $numbers)->map($this->nameOf(...))->all();
+                return $kind === 'theme_section' ? $this->partsOfThePages($numbers) : $this->things(dimension: $kind, numbers: $numbers)->map($this->nameOf(...))->all();
+            })->all();
+    }
+
+    /**
+     * @param list<int> $numbers
+     * @return array<int, string>
+     */
+    private function partsOfThePages(array $numbers): array
+    {
+        $types = app(SectionRegistry::class)->types();
+
+        return ThemeSection::query()->whereIn('id', $numbers)->pluck('type', 'id')->map(static fn (string $type): string => translate($types[$type]['label'] ?? $type))->all();
     }
 
     /** @param list<int> $numbers */

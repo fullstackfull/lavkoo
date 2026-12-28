@@ -16,16 +16,17 @@
                 $change = $till['before'] > 0 ? round(100 * ($till['revenue'] - $till['before']) / $till['before'], 1) : null;
             @endphp
             <li @class(['k-pane k-tills__till', 'k-night k-stage' => $loop->first])>
-                <span class="k-tills__of">@if ($market)<x-k.flag :market="$market" :size="26" />{{ StorefrontChoice::nameOf(country: $market) }}@else<x-k.icon name="coins" :size="22" />{{ $code }}@endif</span>
+                <span class="k-tills__of">@if ($market)<x-k.flag :market="$market" :size="26" />{{ StorefrontChoice::nameOf(country: $market) }}@else<x-k.icon name="coins" :size="22" />{{ $code }}@endif
+                    @if ($change !== null)<bdi @class(['k-tills__moved k-num', 'is-more' => $change > 0, 'is-less' => $change < 0]) tabindex="0" data-k-tip="{{ translate('the_period_before') }}: {{ amountWithCode(amount: $till['before'], currencyCode: $code) }}">{{ ($change > 0 ? '+' : '') . $change }}%</bdi>@endif
+                </span>
                 <strong dir="ltr">{{ amountWithCode(amount: $till['revenue'], currencyCode: $code) }}</strong>
                 <span class="k-tills__more">
                     @if ($till['orders'])
                         <span>{{ translate('orders') }}: <b class="k-num">{{ number_format($till['orders']) }}</b></span>
-                        <span>{{ translate('average_order_value') }}: <b class="k-num" dir="ltr">{{ amountWithoutCode(amount: $till['revenue'] / $till['orders'], currencyCode: $code) }}</b></span>
+                        <span>{{ translate('average_order_value') }}: <b class="k-num" dir="ltr">{{ amountWithCode(amount: $till['revenue'] / $till['orders'], currencyCode: $code) }}</b></span>
                     @endif
-                    @if ($change !== null)<span @class(['is-more' => $change > 0, 'is-less' => $change < 0]) data-k-tip="{{ translate('the_period_before') }}: {{ amountWithCode(amount: $till['before'], currencyCode: $code) }}"><bdi>{{ ($change > 0 ? '+' : '') . $change }}%</bdi></span>@endif
                 </span>
-                @if (count($till['days']) > 1)<span class="k-tills__days" aria-hidden="true" data-k-spark="{{ json_encode($till['days']) }}" data-k-kind="line"></span>@endif
+                @if (count($till['days']) > 1)<span class="k-tills__days" aria-hidden="true" data-k-spark="{{ json_encode($till['days']) }}" data-k-colour="{{ $loop->first ? '--p-sand-hi' : '--p-em' }}"></span>@endif
             </li>
         @endforeach
     </ol>
