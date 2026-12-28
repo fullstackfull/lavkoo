@@ -1,8 +1,10 @@
-{{-- Following one order: the whole garden, and beside it a sheet with what one needs while waiting. For the customer in the account and for a guest who looked it up. --}}
+{{-- Following one order: the whole garden, and beside it a sheet with what one needs while waiting. For the customer in the account and for a guest who looked it up.
+     What a page pushes to `beside-the-road` stands under the sheet. --}}
 <div class="lk-follow">
     <section class="lk-stage lk-follow__road" data-lk-scheme="dark" aria-label="{{ translate('track_order') }}">
         @include('web-views.users-profile.orders._road', ['tallOnly' => true])
     </section>
+    <div class="lk-follow__side">
     <section class="lk-pane lk-follow__sheet">
         @include('web-views.users-profile.orders._where')
         @if ($order->order_status === 'out_for_delivery' && !$road->left)
@@ -24,8 +26,10 @@
         </div>
         <div class="lk-follow__do">
             @foreach ($ways as $way => $address)
-                <x-lk.button :kind="$loop->first ? 'main' : 'quiet'" :href="$address">{{ $way }}</x-lk.button>
+                <x-lk.button :kind="$loop->first ? 'main' : 'quiet'" :href="$address" :data-toggle="str_starts_with($address, '#') ? 'modal' : null">{{ $way }}</x-lk.button>
             @endforeach
         </div>
     </section>
+    @stack('beside-the-road')
+    </div>
 </div>

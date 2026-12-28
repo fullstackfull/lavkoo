@@ -1,5 +1,24 @@
 "use strict";
 
+let secondsUntilAnotherCode;
+
+/* Only the newest counter writes: one that was started for an earlier code would give the button free too soon. */
+function countDownToAnotherCode(seconds) {
+    clearTimeout(secondsUntilAnotherCode);
+    $(".verifyCounter").html(Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"));
+    $(".resend-otp-button").attr("disabled", seconds > 0);
+    if (seconds > 0) {
+        $(".resend_otp_custom").show();
+        secondsUntilAnotherCode = setTimeout(() => countDownToAnotherCode(seconds - 1), 1000);
+    } else {
+        $(".resend_otp_custom").slideUp();
+    }
+}
+
+function sayItWentWrong() {
+    toastr.error($("#route-digital-product-download-otp-reset").data("went-wrong"));
+}
+
 $('.action-digital-product-download-track-order').on('click', function (){
     let link = $(this).data('link');
     digitalProductDownloadFormTrackOrder(link);
@@ -21,26 +40,7 @@ function digitalProductDownloadFormTrackOrder(link) {
                 $('#digital_product_order_otp_verify .modal-body').empty().html(data.view);
                 $('#digital_product_order_otp_verify').modal('show');
 
-                let new_counter = $(".verifyCounter");
-                let new_seconds = new_counter.data('second');
-
-                function new_tick() {
-                    let m = Math.floor(new_seconds / 60);
-                    let s = new_seconds % 60;
-                    new_seconds--;
-                    new_counter.html(m + ":" + (s < 10 ? "0" : "") + String(s));
-                    if (new_seconds > 0) {
-                        setTimeout(new_tick, 1000);
-                        $('.resend-otp-button').attr('disabled', true);
-                        $(".resend_otp_custom").slideDown();
-                    } else {
-                        $('.resend-otp-button').removeAttr('disabled');
-                        $(".verifyCounter").html("0:00");
-                        $(".resend_otp_custom").slideUp();
-                    }
-                }
-
-                new_tick();
+                countDownToAnotherCode(Number($('.verifyCounter').data('second')) || 0);
                 otp_verify_events();
                 digitalProductResendOtpResendAndSubmit();
             } else if (data.status == 0) {
@@ -48,9 +48,7 @@ function digitalProductDownloadFormTrackOrder(link) {
                 $('#digital_product_order_otp_verify').modal('hide');
             }
         },
-        error: function () {
-
-        },
+        error: sayItWentWrong,
         complete: function () {
             $("#loading").removeClass("d-grid");
         },
@@ -94,6 +92,8 @@ function otp_verify_events() {
             $.each(paste_data_splitted, function (index, value) {
                 otp_fields.eq(index).val(value);
             });
+            e.preventDefault();
+            otp_fields.first().trigger("input");
         });
 }
 
@@ -125,9 +125,7 @@ function downloadProductOtpVerify() {
             }
             $('.verify-message').html(data.message).fadeIn();
         },
-        error: function (error) {
-
-        },
+        error: sayItWentWrong,
         complete: function () {
             $("#loading").removeClass("d-grid");
         },
@@ -151,26 +149,10 @@ function digitalProductResendOtpResendAndSubmit() {
             beforeSend: function () {
                 $("#loading").addClass("d-grid");
             },
+            error: sayItWentWrong,
             success: function (data) {
                 if (data.status) {
-                    let new_counter = $(".verifyCounter");
-                    let new_seconds = data.new_time;
-                    function new_tick() {
-                        let m = Math.floor(new_seconds / 60);
-                        let s = new_seconds % 60;
-                        new_seconds--;
-                        new_counter.html(m + ":" + (s < 10 ? "0" : "") + String(s));
-                        if (new_seconds > 0) {
-                            setTimeout(new_tick, 1000);
-                            $('.resend-otp-button').attr('disabled', true);
-                            $(".resend_otp_custom").slideDown();
-                        } else {
-                            $('.resend-otp-button').removeAttr('disabled');
-                            new_counter.html("0:00");
-                            $(".resend_otp_custom").slideUp();
-                        }
-                    }
-                    new_tick();
+                    countDownToAnotherCode(Number(data.new_time) || 0);
                     toastr.success(data.message);
                 } else {
                     toastr.error(data.message);
