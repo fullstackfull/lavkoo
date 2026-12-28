@@ -108,3 +108,5 @@ body.lk:is([data-lk-product-card="minimal"], [data-lk-product-card="framed"]) .m
   body.lk .ml-fav, body.lk .ml-look { background: none; box-shadow: none; &::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: 50%; background: var(--lk-pane-over); box-shadow: inset 0 0 0 1px var(--lk-hair); } }
   body.lk .ml-fav { top: 4px; inset-inline-end: 4px; } body.lk .ml-look { top: 46px; inset-inline-end: 4px; }
 }
+body.lk:is([data-lk-product-card="minimal"], [data-lk-product-card="framed"]) .ml-card__line:not(:has(*)) { display: none; }
+@media (max-width: 767.98px) { body.lk .ml-card__line small { display: none; } }

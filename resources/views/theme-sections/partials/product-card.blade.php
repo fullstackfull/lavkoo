@@ -60,14 +60,13 @@
     </div>
 
     <div class="ml-card__body{{ $__inList ? ' single-product-details' : '' }}">
-        @if ($__brand || $__rating[0] > 0)
-            <div class="ml-card__line">
-                @if ($__brand)<span class="ml-brandline">{{ $__brand }}</span>@endif
-                @if ($__rating[0] > 0)
-                    <span class="ml-stars"><span class="visually-hidden sr-only">{{ translate('rating') }}:</span><x-lk.icon name="star" size="14" /> {{ $__rating[0] }} <small>({{ count($product->reviews ?? []) }})</small></span>
-                @endif
-            </div>
-        @endif
+        {{-- The line stands there without a word too: the round button reaches down beside it, and the names of a row begin on one height. --}}
+        <div class="ml-card__line">
+            @if ($__brand)<span class="ml-brandline">{{ $__brand }}</span>@endif
+            @if ($__rating[0] > 0)
+                <span class="ml-stars"><span class="visually-hidden sr-only">{{ translate('rating') }}:</span><x-lk.icon name="star" size="14" /> {{ $__rating[0] }} <small>({{ count($product->reviews ?? []) }})</small></span>
+            @endif
+        </div>
 
         <h3 class="ml-name"><a href="{{ $__address }}">{{ $product->name }}</a></h3>
 

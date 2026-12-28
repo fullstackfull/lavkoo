@@ -66,6 +66,8 @@ final class ShopScreenFrame
         $apart = clone $this->views;
         $apart->flushState();
         $apart->share('__env', $apart);
+        // A factory whose last view is drawn throws away what that view asked the page for; this one is asked for it afterwards.
+        $apart->incrementRender();
 
         try {
             $drawn = trim($apart->make('theme-sections.home', ['__pageSlug' => $slug, '__sections' => $sections, '__opens' => $opens])->render());

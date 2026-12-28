@@ -133,7 +133,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_CARD_SAYS_IT_ONCE = 'every card is drawn by one file, theme-sections/partials/product-card, which asks isSoldOut() for it and gives its stars a name a reader hears instead of a balloon of the old library';
 
-    private const MOVED_BY_THE_SCRIPT_OF_ITS_AREA = 'the mark stands there still: it is read by resources/assets/lavkoo/areas/home.js and signature.js now, which this list does not look into, and no longer by a script in the page';
+    private const MOVED_BY_THE_SCRIPT_OF_ITS_AREA = 'the mark, or data-lk-count in its place, stands there still: it is read by resources/assets/lavkoo/areas/home.js and signature.js now, which this list does not look into, and no longer by a script in the page';
 
     private const THE_LETTERS_COME_WITH_THE_SHOP = 'the letters of the shop lie in public/assets/lavkoo/fonts; asking Google for others told it every visit and drew nothing';
 
@@ -665,6 +665,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/theme-sections/types/hero_banner.blade.php :: .ml-reveal' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
         'resources/views/theme-sections/types/hero_banner.blade.php :: data-interval' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
         'resources/views/theme-sections/types/store_banner.blade.php :: data-interval' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
+        'resources/views/theme-sections/types/stats_bar.blade.php :: data-ml-count' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
         'resources/views/theme-sections/types/product_tabs.blade.php :: data-ml-tab-panel' => self::MOVED_BY_THE_SCRIPT_OF_ITS_AREA,
     ];
 
