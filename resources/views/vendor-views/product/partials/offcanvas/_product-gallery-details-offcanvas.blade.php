@@ -31,7 +31,7 @@
             <strong class="k-pattern__price k-num">{{ productMoney(product: $product, amount: $product->unit_price) }}</strong>
 
             @if (trim(strip_tags((string) $product['details'])) !== '')
-                <details class="k-pattern__words"><summary>{{ translate('description') }}</summary><div class="rich-editor-html-content" dir="auto">{!! $product['details'] !!}</div></details>
+                <details class="k-pattern__words"><summary>{{ translate('description') }} <x-k.icon name="chevron-down" :size="16" /></summary><div class="rich-editor-html-content" dir="auto">{!! $product['details'] !!}</div></details>
             @endif
 
             <x-k.facts lines>
@@ -88,7 +88,7 @@
             @endif
         </div>
         <div class="offcanvas-footer k-asks__foot">
-            <button type="reset" class="k-btn k-btn--secondary" data-dismiss="offcanvas">{{ translate('Cancel') }}</button>
+            <button type="reset" class="k-btn k-btn--secondary" data-dismiss="offcanvas">{{ translate('close') }}</button>
             <a href="{{ route('vendor.products.update', ['id' => $product['id'], 'product-gallery' => 1])}}" class="k-btn k-btn--primary">{{ translate('make_one_like_it') }}</a>
         </div>
     </div>
