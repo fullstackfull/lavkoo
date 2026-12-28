@@ -10532,4 +10532,7 @@ return [
 	'kind' => 'ধরন',
 	'increase' => 'বাড়ান',
 	'decrease' => 'কমান',
+	'settled_already' => 'নিষ্পত্তি হয়েছে',
+	'still_to_be_settled' => 'এখনও নিষ্পত্তি হয়নি',
+	'a_product_you_no_longer_have' => 'আপনার দোকানে আর নেই এমন পণ্য',
 ];

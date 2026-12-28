@@ -10383,4 +10383,7 @@ return [
 	'kind' => 'प्रकार',
 	'increase' => 'बढ़ाएँ',
 	'decrease' => 'घटाएँ',
+	'settled_already' => 'निपटान हो गया',
+	'still_to_be_settled' => 'अभी निपटान बाकी',
+	'a_product_you_no_longer_have' => 'वह उत्पाद जो अब आपकी दुकान में नहीं',
 ];

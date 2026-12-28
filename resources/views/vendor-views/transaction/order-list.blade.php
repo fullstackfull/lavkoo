@@ -4,14 +4,14 @@
 @php
     $money = \App\Services\Reports\MoneyOnThePage::of(blocks: [...$kept['blocks'], ...$payment_blocks]);
     $sold = $kept['overTime'];
-    $statuses = ['all' => translate('all_status'), 'disburse' => translate('disburse'), 'hold' => translate('hold')];
+    $statuses = ['all' => translate('all_status'), 'disburse' => translate('settled_already'), 'hold' => translate('still_to_be_settled')];
 @endphp
 
 @section('content')
     <x-k.area name="reports" script />
     <x-k.area name="shop-books" />
     <div class="content container-fluid k-report-page" data-k-report>
-        <x-k.page-header :title="translate('order_Transactions')" :subtitle="translate('what_stays_with_you_of_what_your_customers_paid') . ', ' . $period->inWords()">
+        <x-k.page-header :title="translate('order_Transactions')" :subtitle="\App\Http\Controllers\Admin\OperationalCosts\CostLabels::listed([translate('what_stays_with_you_of_what_your_customers_paid'), $period->inWords()])">
             <x-slot:actions>@include('vendor-views.transaction.transaction-report-inline-menu')</x-slot:actions>
         </x-k.page-header>
 
@@ -42,7 +42,7 @@
                 @include('admin-views.report.partials._sky', ['called' => translate('what_stays_with_you'), 'nothing' => translate('nothing_was_settled_in_this_period')])
             </section>
             <div class="k-report-side">
-                @include('admin-views.report.partials._how-it-was-paid')
+                @include('admin-views.report.partials._how-it-was-paid', ['isWrittenOut' => true])
                 @include('vendor-views.transaction.partials._goods-behind-it')
             </div>
         </div>

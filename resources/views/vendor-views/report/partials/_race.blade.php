@@ -8,7 +8,7 @@
         <table class="k-table k-table--folds k-race">
             <thead>
             <tr>
-                <x-k.sort :order="$sorting" by="sold">{{ translate('product_Name') }}, {{ translate('total_Quantity_Sold') }}</x-k.sort>
+                <x-k.sort :order="$sorting" by="sold">{{ \App\Http\Controllers\Admin\OperationalCosts\CostLabels::listed([translate('product_Name'), translate('total_Quantity_Sold')]) }}</x-k.sort>
                 <th class="k-table__num">{{ translate('total_Amount_Sold') }}</th>
                 <th class="k-table__num">{{ translate('product_Unit_Price') }}</th>
                 <x-k.sort :order="$sorting" by="stock" class="k-table__num">{{ translate('current_stock') }}</x-k.sort>
@@ -22,7 +22,7 @@
                     $pieces = (int) ($sums?->product_quantity ?? 0);
                     $soldFor = $sums?->total_sold_amount ?? 0;
                     $isDigital = $product->product_type == 'digital';
-                    $stars = count($product->rating) > 0 ? number_format($product->rating[0]->average, 2, '.', ' ') : 0;
+                    $stars = count($product->rating) > 0 ? number_format($product->rating[0]->average, 1) : 0;
                 @endphp
                 <tr @class(['is-still' => !$pieces]) style="--k-share: {{ round($pieces / max(1, $most_pieces) * 100, 1) }}">
                     <td class="k-race__run">
@@ -38,7 +38,7 @@
                     <td class="k-table__num">{{ productMoney(product: $product, amount: $product->unit_price) }}
                         @if ($pieces)<small>{{ translate('average_Product_Value') }}: {{ productMoney(product: $product, amount: $soldFor / $pieces) }}</small>@endif</td>
                     <td class="k-table__num">@if ($isDigital){{ $product->status == 1 ? translate('available') : translate('not_available') }}@else<span @class(['k-num', 'k-is-out' => $product->current_stock <= 0])>{{ number_format($product->current_stock) }}</span>@endif</td>
-                    <td class="k-cell--stars" @if (!(float) $stars) data-k-nothing @endif><span class="k-num"><x-k.icon name="star" :size="13" /> {{ $stars }}</span> <small class="k-num">({{ $product->reviews->count() }})</small></td>
+                    <td class="k-cell--stars" @if (!(float) $stars) data-k-nothing @endif>@if ((float) $stars)<span class="k-num"><x-k.icon name="star" :size="13" /> {{ $stars }}</span> <small class="k-num">({{ $product->reviews->count() }})</small>@else{{ translate('not_rated_yet') }}@endif</td>
                 </tr>
             @endforeach
             </tbody>

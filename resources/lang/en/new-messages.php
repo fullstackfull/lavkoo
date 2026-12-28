@@ -21322,4 +21322,7 @@ return [
 	'reading_largest_contentful_paint_good_share' => 'Visits whose picture came in good time',
 	'reading_interaction_to_next_paint_good_share' => 'Visits that answered the finger in good time',
 	'reading_cumulative_layout_shift_good_share' => 'Visits whose page stood still',
+	'settled_already' => 'Settled',
+	'still_to_be_settled' => 'Not settled yet',
+	'a_product_you_no_longer_have' => 'A product no longer in your shop',
 ];

@@ -1,4 +1,4 @@
-{{-- paidWords: what the sum of the ribbon is called where it is not the amount of the payments.
+{{-- isWrittenOut: the sum of all payments to its last decimal. paidWords: what the sum of the ribbon is called where it is not the amount of the payments.
      How the orders were paid: one ribbon cut into the ways of paying, and each way with its sum. What went back to the customers is hatched. --}}
 @php
     $ways = ['cash_payment' => ['cash_payments', 2], 'digital_payment' => ['digital_payments', 1], 'wallet_payment' => ['wallet', 3], 'offline_payment' => ['offline_payments', 4], 'return_amount' => ['Returned_Amount', 5]];
@@ -6,7 +6,7 @@
 <x-k.pane class="k-paid" :title="translate('payment_Statistics')">
     <div class="k-paid__all" data-k-paid-total>
         @foreach ($payment_blocks as $block)
-            <div {{ $money->marks($block) }}><b dir="ltr">{{ orderMoneyAbbreviated(order: $block, amount: $block['statistics']['total_payment'] ?? 0) }}</b>@if (count($payment_blocks) > 1)<span class="visually-hidden">{{ orderCurrencyCode(order: $block) }}</span>@endif</div>
+            <div {{ $money->marks($block) }}><b dir="ltr">{{ ($isWrittenOut ?? false) ? orderMoney(order: $block, amount: $block['statistics']['total_payment'] ?? 0) : orderMoneyAbbreviated(order: $block, amount: $block['statistics']['total_payment'] ?? 0) }}</b>@if (count($payment_blocks) > 1)<span class="visually-hidden">{{ orderCurrencyCode(order: $block) }}</span>@endif</div>
         @endforeach
         <span>{{ translate($paidWords ?? 'payments_Amount') }}</span>
     </div>

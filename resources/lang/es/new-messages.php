@@ -17699,4 +17699,7 @@ return [
 	'kind' => 'Tipo',
 	'increase' => 'Aumentar',
 	'decrease' => 'Disminuir',
+	'settled_already' => 'Liquidado',
+	'still_to_be_settled' => 'Aún sin liquidar',
+	'a_product_you_no_longer_have' => 'Un producto que ya no está en tu tienda',
 ];
