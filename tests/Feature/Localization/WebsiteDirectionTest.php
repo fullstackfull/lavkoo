@@ -350,7 +350,6 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             'resources/themes/default/layouts/front-end/app.blade.php',
             'resources/themes/default/web-views/blogs/blog-layouts.blade.php',
             'resources/themes/default/web-views/maintenance-mode.blade.php',
-            'resources/themes/default/web-views/order/invoice.blade.php',
             'resources/views/errors/503.blade.php',
             'resources/views/errors/illustrated-layout.blade.php',
             'resources/views/errors/layout.blade.php',
@@ -359,6 +358,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
             'resources/views/payment/myfatoorah-pending.blade.php',
             'resources/views/web-views/marketing/unsubscribed.blade.php',
         ], array_keys($templates), 'a template of the website opens a page that this list does not know');
+        $this->assertStringContainsString("(session('direction') ?? 'ltr') === 'rtl'", (string) file_get_contents(resource_path('views/components/paper/invoice.blade.php')), 'the invoice, which every one who opens it shares, reads the same session');
 
         foreach ($templates as $file => $source) {
             $this->assertSame(1, preg_match('/<html\b[^\n]*?\sdir="\{\{\s*(?<expression>.+?)\s*\}\}"/', $source, $match), "{$file} has no dir written from the session");
