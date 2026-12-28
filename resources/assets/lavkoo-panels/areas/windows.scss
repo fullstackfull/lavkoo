@@ -98,6 +98,8 @@
 .k-banners .k-table-wrap { overflow: visible; }
 .k-rails { display: flex; flex-wrap: wrap; gap: 0 44px; }
 .k-banners__place .form-select { min-width: 190px; }
+.k-banners .k-view__toolbar > .k-card__title { white-space: nowrap; }
+@media (min-width: 768px) and (max-width: 1239px) { .k-banners .k-view__toolbar { flex-wrap: wrap; > .k-view__toolbar-grow { flex: 1 1 300px; } > .k-view__quick { flex: 1 1 100%; order: 1; } } }
 @media (max-width: 599px) { .k-banners__place { flex: 1 0 100%; width: 100%; .form-select { width: 100%; } } }
 .k-rail { --k-hang: 300px; flex: 0 1 calc(var(--k-many) * (var(--k-hang) + 22px)); min-width: 0; max-width: 100%; padding-block: 6px 30px; }
 .k-rail:is(.is-main-section-banner, .is-home-promo-banner, .is-category-section-banner, .is-category-banner, .is-brand-banner) { --k-hang: 400px; }
