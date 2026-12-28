@@ -4,11 +4,13 @@ namespace Tests\Feature\Marketplace;
 
 use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
 use App\Http\Controllers\Admin\Marketplace\CommissionRuleController;
+use App\Models\AuditLog;
 use App\Models\Product;
 use App\Services\Marketplace\ExchangeRateService;
 use App\Services\Marketplace\ProductModerationService;
 use App\Services\Marketplace\ProductsToLookAt;
 use App\Services\Marketplace\ShopsByName;
+use App\Services\Marketplace\TheTrailAsAStory;
 use App\Services\Staff\StaffCountryScope;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -187,6 +189,32 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
 
         $this->assertSame('2026-02-01', $seen['since'][3]->toDateString());
         $this->assertSame([3 => '0,22 50,2 100,12'], $seen['trails'], 'up to three and half the way back');
+    }
+
+    public function test_the_trail_tells_each_day_once_what_one_hand_did_and_which_field_became_what(): void
+    {
+        $line = static fn (int $id, string $at, string $action, int $who, array $extra = []): AuditLog => (new AuditLog())->forceFill($extra + [
+            'id' => $id, 'action' => $action, 'actor_type' => 'admin', 'actor_id' => $who, 'actor_name' => 'Test hand', 'subject_type' => null, 'subject_id' => null, 'created_at' => $at,
+        ]);
+
+        $days = TheTrailAsAStory::of(lines: [
+            $line(5, '2026-03-02 09:03:00', 'theme.section_reordered', 1),
+            $line(4, '2026-03-02 09:02:00', 'auth.signed_in', 1),
+            $line(3, '2026-03-02 09:01:00', 'auth.signed_in', 1),
+            $line(2, '2026-03-02 09:00:00', 'auth.signed_in', 2),
+            $line(1, '2026-03-01 09:00:00', 'settings.business_updated', 2, [
+                'subject_type' => 'App\\Models\\BusinessSetting', 'subject_id' => 7,
+                'before' => ['value' => '{"status":1,"note":[redacted]}'], 'after' => ['value' => '{"status":0,"note":[redacted]}'],
+            ]),
+        ]);
+
+        $this->assertSame(['2026-03-02' => [[5, 0], [4, 1], [2, 0]], '2026-03-01' => [[1, 0]]], array_map(
+            static fn (array $told): array => array_map(static fn (array $deed): array => [$deed['first']['line']->id, count($deed['more'])], $told),
+            $days,
+        ));
+        $this->assertSame(['value.status' => ['before' => 1, 'after' => 0]], $days['2026-03-01'][0]['first']['changes'], 'the field inside the setting, and not the whole setting');
+        $this->assertSame('#7', $days['2026-03-01'][0]['first']['thing']);
+        $this->assertNull($days['2026-03-02'][1]['first']['kind'], 'whoever signs in does it to nothing');
     }
 
     public function test_a_shop_is_called_by_its_name_then_by_its_owner_then_by_its_number(): void
