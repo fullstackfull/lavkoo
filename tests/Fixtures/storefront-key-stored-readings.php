@@ -407,7 +407,7 @@ return [
     'resources/views/admin-views/coupon/add-new.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/coupon/partials/_storefront-country.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/customer/subscriber-list.blade.php' => ['STOREFRONT' => ['-' => 1]],
-    'resources/views/admin-views/fulfillment/partials/_storefront-country-field.blade.php' => ['STOREFRONT' => ['-' => 2]],
+    'resources/views/admin-views/fulfillment/partials/_storefront-country-field.blade.php' => ['STOREFRONT' => ['-' => 3]],
     'resources/views/admin-views/marketplace/partials/_deed.blade.php' => ['STOREFRONT' => ['-' => 2]],
     'resources/views/admin-views/notification-accounts/index.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/order/_fulfillments-card.blade.php' => ['STOREFRONT' => ['-' => 1]],
