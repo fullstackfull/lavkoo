@@ -1,7 +1,7 @@
 // A list of a panel: its bar, its filters, its rows and its pages. It stands on the open ground without a box, and light falls on two rows only: the one under the hand and the one that is read beside the list.
 .k-view { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .k-view__toolbar { gap: 10px; padding: 4px 0 12px; border: 0; }
-.k-card__title { font-size: 16px; font-weight: 700; }
+.k-card__title { flex: none; max-width: 100%; font-size: 16px; font-weight: 700; }
 .k-view__toolbar:has(> .k-view__quick) { flex-wrap: nowrap; }
 .k-view__toolbar-grow { flex: 0 1 340px; min-width: 210px; }
 .k-view__quick { flex: 1 1 200px; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; > * { flex: none; } }
@@ -114,6 +114,8 @@
 thead .k-sort { margin-block: -6px; }
 .k-table__num > .k-sort { flex-direction: row-reverse; padding-inline: 7px 10px; }
 .k-sort__way { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; opacity: 0; transition: opacity var(--p-fast); > svg { rotate: 90deg; } }
+// Over a column of figures the arrow stands before the word, so the word ends where the figures end.
+.k-table__num > .k-sort { flex-direction: row-reverse; padding-inline: 7px 10px; }
 .k-sort:is(:hover, :focus-visible) .k-sort__way { opacity: .55; }
 [aria-sort="ascending"] > .k-sort .k-sort__way > svg { rotate: -90deg; }
 [aria-sort]:not([aria-sort="none"]) > .k-sort .k-sort__way { opacity: 1; background: var(--p-sand); color: var(--p-canvas); > svg { animation: k-way-turns 420ms cubic-bezier(.22, 1, .36, 1) backwards; } }
@@ -129,6 +131,8 @@ thead .k-sort { margin-block: -6px; }
 }
 .k-sort-by--folded { display: none; }
 @container k-rows (max-width: 599px) { .k-sort-by--folded { display: flex; width: fit-content; max-width: calc(100% - 60px); min-height: 44px; margin: 0 6px -44px auto; margin-inline: auto 6px; border-radius: 22px; z-index: 1; > select { height: 42px; } } }
+// A number to call under a name keeps the room of a finger and still stands close to the name it belongs to.
+@media (max-width: 767px) { .k-table--folds .k-cell--grows > .k-table__key + a.k-table__under { margin-block-start: -16px; } }
 // it stands beside "choose all"; in a list without one it has a line of its own
 @container k-rows (max-width: 599px) { .k-sort-by--folded:not(:has(~ .k-table thead .k-cell--pick)) { margin-block-end: 8px; } }
 

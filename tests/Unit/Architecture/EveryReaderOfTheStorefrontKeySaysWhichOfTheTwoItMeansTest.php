@@ -403,6 +403,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/SalesChannels/Support/ChannelAccountMarketStop.php' => 'an account stops when the shop it sells for does',
         'app/Services/SalesChannels/Support/ChannelMoney.php' => 'a listing is priced in the money of its shop',
         'app/Services/SalesChannels/Support/ChannelSettings.php' => 'an account names the shop it sells for',
+        'app/Services/SellerCenter/Diary.php' => 'a change of the shop a row belongs to is said by the name of that shop',
         'app/Services/SellerIntelligence/InsightMoney.php' => 'an amount in a sentence is written in the money of the shop its rows were sold in',
         'app/Services/SellerIntelligence/Producers/FinanceIntegrityProducer.php' => 'an amount in a sentence is written in the money of the shop its rows were sold in',
         'app/Services/SellerIntelligence/Producers/InventoryRiskProducer.php' => 'the figure beside a warning is in the money of the shop its row was sold in',

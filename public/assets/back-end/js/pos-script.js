@@ -742,7 +742,7 @@ function posUpdateQuantityFunctionality() {
         let oldValue = parseInt($input.val()) || 1;
         let action = $btn.data("action");
         let min = parseInt($input.attr("min")) || 1;
-        let max = parseInt($input.attr("max")) || 1000;
+        let max = parseInt($input.attr("max")) || Infinity;
         let newValue = oldValue;
 
         if (action === "minus") {
@@ -780,7 +780,7 @@ function posUpdateQuantityFunctionality() {
             let $input = $group.find(".product-qty");
             let value = parseInt($input.val()) || 1;
             let min = parseInt($input.attr("min")) || 1;
-            let max = parseInt($input.attr("max")) || 100;
+            let max = parseInt($input.attr("max")) || Infinity;
 
             const $minusBtn = $group.find('[data-action="minus"]');
             const $plusBtn = $group.find('[data-action="plus"]');
@@ -1115,11 +1115,11 @@ function cartQuantityInitialize() {
 function sanitizeAndValidateQuantityInput(inputElement) {
     inputElement.value = inputElement.value.replace(/[^0-9]/g, '').replace(/^0+/, '');
     const min = parseInt(inputElement.getAttribute("min")) || 1;
-    const max = parseInt(inputElement.getAttribute("max")) || 100;
+    const max = parseInt(inputElement.getAttribute("max")) || Infinity;
     const val = parseInt(inputElement.value);
 
     if (inputElement.value !== '' && (val < min || val > max)) {
-        inputElement.value = min;
+        inputElement.value = val < min ? min : max;
     }
 }
 function updateProductDetailsTopSection(response) {
@@ -1170,7 +1170,6 @@ function getVariantPrice(type = null) {
             success: function (response) {
                 if (response.quantity !== 0 && response.quantity !== undefined) {
                     $('input[name="quantity"]').attr('max', response.quantity);
-                    $('input[name="product-qty"]').attr('max', response.quantity);
                     $(".current-stock-qty").text(response.quantity);
                 }
                 updateProductDetailsTopSection(response);

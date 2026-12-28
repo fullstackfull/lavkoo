@@ -9,7 +9,6 @@ use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Utils\CartManager;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
-use Carbon\CarbonInterval;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -78,11 +77,11 @@ class LoginController extends Controller
             if ($request->ajax()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans(),
+                    'message' => translate('please_try_again_after_') . waitingTime(seconds: $time),
                     'redirect_url' => ''
                 ]);
             } else {
-                Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                Toastr::error(translate('please_try_again_after_') . waitingTime(seconds: $time));
                 return back()->withInput();
             }
         }
@@ -140,10 +139,10 @@ class LoginController extends Controller
 
                 $ajax_message = [
                     'status' => 'error',
-                    'message' => translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans(),
+                    'message' => translate('please_try_again_after_') . waitingTime(seconds: $time),
                     'redirect_url' => ''
                 ];
-                Toastr::error(translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                Toastr::error(translate('please_try_again_after_') . waitingTime(seconds: $time));
 
             } elseif ($user->is_temp_blocked == 1 && Carbon::parse($user->temp_block_time)->diffInSeconds() >= $temp_block_time) {
 
@@ -170,10 +169,10 @@ class LoginController extends Controller
 
                 $ajax_message = [
                     'status' => 'error',
-                    'message' => translate('too_many_attempts._please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans(),
+                    'message' => translate('too_many_attempts._please_try_again_after_') . waitingTime(seconds: $time),
                     'redirect_url' => ''
                 ];
-                Toastr::error(translate('too_many_attempts._please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans());
+                Toastr::error(translate('too_many_attempts._please_try_again_after_') . waitingTime(seconds: $time));
             } else {
                 $ajax_message = [
                     'status' => 'error',

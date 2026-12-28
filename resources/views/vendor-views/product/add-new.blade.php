@@ -9,6 +9,7 @@
 
 @section('content')
     <x-k.area name="making" script />
+    <x-k.area name="matrix" script />
     <x-k.area name="shop-goods" script />
     @php $product = null; @endphp
     <div class="content container-fluid k-making" data-k-making data-k-needed="{{ translate('this_field_is_required') }}">

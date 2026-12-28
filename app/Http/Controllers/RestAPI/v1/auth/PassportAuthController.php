@@ -14,7 +14,6 @@ use App\Services\Identity\PasswordOfAProviderAccount;
 use App\Utils\CartManager;
 use App\Utils\Helpers;
 use Carbon\Carbon;
-use Carbon\CarbonInterval;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -124,7 +123,7 @@ class PassportAuthController extends Controller
 
                 $errors = [];
                 $errors[] = ['code' => 'login_block_time',
-                    'message' => translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans()
+                    'message' => translate('please_try_again_after_') . waitingTime(seconds: $time)
                 ];
                 return response()->json(['errors' => $errors], 403);
             }
@@ -158,7 +157,7 @@ class PassportAuthController extends Controller
                     $errors = [];
                     $errors[] = [
                         'code' => 'login_block_time',
-                        'message' => translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans()
+                        'message' => translate('please_try_again_after_') . waitingTime(seconds: $time)
                     ];
                     return response()->json([
                         'errors' => $errors
@@ -185,7 +184,7 @@ class PassportAuthController extends Controller
                     $errors = [];
                     $errors[] = [
                         'code' => 'login_temp_blocked',
-                        'message' => translate('Too_many_attempts. please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans()
+                        'message' => translate('Too_many_attempts. please_try_again_after_') . waitingTime(seconds: $time)
                     ];
                     return response()->json([
                         'errors' => $errors

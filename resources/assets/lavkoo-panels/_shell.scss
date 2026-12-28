@@ -264,7 +264,7 @@ body.v2-active::before {
   scrollbar-width: thin;
   scrollbar-color: var(--p-line-strong) transparent;
 }
-[dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) 16px calc(32px + var(--p-notice, 0px)) var(--p-frame) !important; }
+[dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) 16px calc(32px + var(--p-notice, 0px) + var(--p-thumbs, 0px)) var(--p-frame) !important; }
 .app-v2 > .v2-main > .content { padding: 4px 4px 0; max-width: 1760px; margin-inline: auto; }
 .v2-tooltip, .v2-tooltip::before { background: #053522; }
 .v2-tooltip { font-family: var(--p-font); color: #f7f4ea; }
@@ -279,7 +279,7 @@ body.v2-active::before {
   .app-v2 { --p-frame: 8px; --v2-header-h: 56px; --v2-ctx-w: 256px; grid-template-rows: calc(var(--v2-header-h) + var(--p-frame)) minmax(0, 1fr); }
   .app-v2, [dir="rtl"] .app-v2 { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: "header" "main" !important; }
   .app-v2 > .v2-header, [dir="rtl"] .app-v2 > .v2-header { margin: var(--p-frame) var(--p-frame) 0; padding: 0 8px; gap: 4px; }
-  .app-v2 > .v2-main, [dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) var(--p-frame) calc(max(32px, env(safe-area-inset-bottom) + 16px) + var(--p-notice, 0px)) !important; }
+  .app-v2 > .v2-main, [dir="rtl"] .app-v2 > .v2-main { padding: var(--p-under-bar) var(--p-frame) calc(max(32px, env(safe-area-inset-bottom) + 16px) + var(--p-notice, 0px) + var(--p-thumbs, 0px)) !important; }
   .app-v2 > .v2-ctxpanel, [dir="rtl"] .app-v2 > .v2-ctxpanel, .app-v2 > .v2-rail, [dir="rtl"] .app-v2 > .v2-rail { top: 0; margin-block: 0; margin-inline: 0; border-radius: 0; transition: transform .28s var(--p-ease), visibility .28s; }
   .app-v2 > .v2-ctxpanel, [dir="rtl"] .app-v2 > .v2-ctxpanel { background: var(--p-glass-solid); border: 0; border-start-end-radius: var(--p-r-lg); border-end-end-radius: var(--p-r-lg); }
   .app-v2:not(.v2-is-open-mobile) > .v2-ctxpanel { visibility: hidden; }
@@ -317,7 +317,7 @@ body.v2-active::before {
 
 // What has just happened, said in a corner and not over the page.
 // A notice is one line of night at the foot of the page: what it is about, the way there, and the way to be rid of it. The page keeps that much room under itself, and a bar with actions stays above it.
-body.v2-active .alert--container, [dir="rtl"] body.v2-active .alert--container { position: fixed; z-index: 1040; inset: auto auto calc(var(--p-bar, 0px) + 16px) auto; inset-inline-start: var(--p-notice-start, 20px); display: grid; gap: 8px; width: fit-content; max-width: min(860px, calc(100vw - var(--p-notice-start, 20px) - 24px)); }
+body.v2-active .alert--container, [dir="rtl"] body.v2-active .alert--container { position: fixed; z-index: 1040; inset: auto auto calc(var(--p-bar, 0px) + var(--p-thumbs, 0px) + 16px) auto; inset-inline-start: var(--p-notice-start, 20px); display: grid; gap: 8px; width: fit-content; max-width: min(860px, calc(100vw - var(--p-notice-start, 20px) - 24px)); }
 body.v2-active.has-side .alert--container { @media (min-width: 1200px) { max-width: calc(100vw - var(--p-notice-start, 20px) - var(--k-side-w) - var(--k-side-gap) - 28px); } }
 body.v2-active :is(.alert--message-2, .alert--message-3) { position: static !important; transform: none !important; display: flex; align-items: center; gap: 12px; width: 100% !important; max-width: none; min-height: 48px; margin: 0; padding: 6px 14px; border: 0; border-radius: 24px; background: var(--p-notice-ground); color: var(--p-text-2); font-size: 14px; line-height: 1.5; box-shadow: var(--p-float), inset 0 1px 0 var(--p-edge-lamp); animation: k-comes-up var(--p-slow) var(--p-spring); }
 body.v2-active .alert--container .alert:not(.active) { display: none; }
@@ -450,3 +450,16 @@ body.v2-active .k-outset .k-outset__close { position: absolute; top: 16px; inset
   a { display: flex; align-items: center; gap: 13px; min-height: 42px; padding: 0 8px; border-radius: 14px; font-size: 14.5px; font-weight: 600; color: var(--p-text); &:is(:hover, :focus-visible) { background: var(--p-accent-soft); } } i { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--p-line-strong); border-radius: 50%; background: var(--p-surface); } }
 @media (prefers-reduced-motion: reduce) { .k-ask__runs::after { width: 100%; animation: none; } .k-fresh__goods > * { transition: none; } }
 @media (max-width: 575px) { #advanceSearchModal { .modal-dialog { display: flex; min-height: 100%; margin: 0; } .modal-content { max-height: 88dvh; height: 88dvh; } } .k-ask__line { padding-top: 20px; } }
+
+// ---- the bar under the thumb of a shop: four places and the rest of the house
+.k-thumbs { display: none; }
+@media (max-width: 991px) {
+  .k-thumbs { position: fixed; z-index: 30; inset: auto 12px calc(10px + env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 6px; border-radius: 30px; background: var(--p-glass-solid); box-shadow: var(--p-float);
+    > * { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 48px; padding: 0 2px; border: 0; border-radius: 24px; background: none; color: var(--p-text-2); font-size: 12px; font-weight: 700; line-height: 1.4; text-decoration: none; > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } &[aria-current] { background: var(--p-lamp); color: var(--p-lamp-ink); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; } } }
+  body:has(> .k-thumbs) { --p-thumbs: calc(76px + env(safe-area-inset-bottom)); }
+  // away while the menu is open or something is being written: a keyboard leaves no room for both
+  body:has(.v2-is-open-mobile, .v2-main :is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):focus) > .k-thumbs { display: none; }
+}
+
+// A group of the menu whose doors are all closed to the reader leaves no heading behind.
+.v2-ctxpanel .v2-ctx-group:not(.v2-is-pinned):not(:has(a, button)) { display: none; }

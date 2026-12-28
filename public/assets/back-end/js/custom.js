@@ -2067,8 +2067,8 @@ $("#payment-methods-settings-form").on("submit", function (event) {
                 location.reload();
             } else if (response?.status === "warning") {
                 let modal = $("#minimum-one-digital-payment");
-                modal.find(".modal-title").html(response?.title);
-                modal.find(".modal-message").html(response?.message);
+                modal.find(".modal-title").text(response?.title);
+                modal.find(".modal-message").text(response?.message);
 
                 if (response?.error_type === "minimum-one-digital-payment") {
                     $(".minimum-one-digital-payment").show();

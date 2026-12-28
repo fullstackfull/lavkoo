@@ -41,7 +41,7 @@
         @endif
     </form>
     <x-slot:footer>
+        <a class="k-btn k-btn--secondary" href="{{ $filters->urlClearAll() }}">{{ translate('clear_all') }}</a>
         <button type="submit" form="k-asks-form" class="k-btn k-btn--primary">{{ translate('show_them') }}</button>
-        <a class="k-btn k-btn--ghost" href="{{ $filters->urlClearAll() }}">{{ translate('clear_all') }}</a>
     </x-slot:footer>
 </x-k.drawer>

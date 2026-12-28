@@ -94,7 +94,6 @@ return [
     'email_banner' => ['for' => 'wide_picture_in_an_email', 'size' => [1200, 400], 'least' => [600, 200], 'largest' => 'picture', 'aim' => 150, 'formats' => ['jpg', 'jpeg', 'png']],
     'notification' => ['for' => 'picture_in_a_message_sent_to_phones', 'size' => [1024, 512], 'least' => [512, 256], 'largest' => 'picture', 'aim' => 120, 'formats' => $photo, 'safe' => [80, 80]],
     'page_banner' => ['for' => 'banner_across_the_top_of_a_page_of_text', 'size' => [1680, 240], 'least' => [1190, 170], 'largest' => 'picture', 'aim' => 200, 'formats' => $photo, 'safe' => [70, 70]],
-    'new_page_banner' => ['for' => 'banner_across_the_top_of_a_page_of_text', 'size' => [1680, 240], 'least' => [1190, 170], 'largest' => 'picture', 'aim' => 200, 'formats' => ['jpg', 'jpeg', 'png'], 'safe' => [70, 70]],
     'promise_icon' => ['for' => 'small_icon_beside_a_promise_to_customers', 'size' => [200, 200], 'least' => [64, 64], 'largest' => 'picture', 'aim' => 30, 'formats' => ['png', 'webp', 'jpg', 'jpeg', 'gif'], 'fit' => 'contain', 'transparent' => 'welcome'],
     'join_picture' => ['for' => 'picture_on_the_page_that_invites_vendors', 'size' => [930, 720], 'least' => [465, 360], 'largest' => 'picture', 'aim' => 150, 'formats' => $photo, 'fit' => 'contain', 'transparent' => 'welcome'],
     'join_step' => ['for' => 'small_picture_beside_a_step_of_joining', 'size' => [400, 400], 'least' => [160, 160], 'largest' => 'picture', 'aim' => 60, 'formats' => $photo, 'fit' => 'contain', 'transparent' => 'welcome'],

@@ -3,6 +3,21 @@
 @section('title', translate('provider_fulfillments'))
 
 @section('content')
+    @php
+        use App\Services\Fulfillment\RoadOfAParcel;
+
+        $kept = array_diff_key($filters, ['stop' => true, 'status' => true, 'attention' => true, 'q' => true]);
+        $list = static fn (array $asked = []): string => route('admin.fulfillment-providers.fulfillments.index', $asked + $kept);
+        $stops = $exits = [];
+        foreach (RoadOfAParcel::STOPS as $place => $name) {
+            $stops[] = ['key' => "stop-$place", 'label' => translate($name), 'count' => $counts['stops'][$place], 'href' => $list(['stop' => $place])];
+        }
+        foreach (['cancelled' => 1, 'returned' => 4] as $left => $after) {
+            $exits[] = ['key' => $left, 'label' => translate("fulfillment_status_$left"), 'count' => $counts[$left], 'href' => $list(['status' => $left]), 'after' => $after];
+        }
+        $stands = isset($filters['stop']) ? "stop-{$filters['stop']}" : (($filters['status'] ?? '') ?: 'all');
+        $isAsked = array_filter($filters, static fn (mixed $value): bool => filled($value)) !== [];
+    @endphp
     <x-k.area name="supply" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('provider_fulfillments')" :subtitle="translate('provider_fulfillments_subtitle')" :back="route('admin.fulfillment-providers.index')">
@@ -11,8 +26,13 @@
             </x-slot:actions>
         </x-k.page-header>
 
+        @if ($counts['all'] > 0)
+            <x-k.journey class="k-parcels__roads" :all="['label' => translate('all'), 'count' => $counts['all'], 'href' => $list()]" :at="$stands" :steps="$stops" :exits="$exits" aria-label="{{ translate('where_the_parcels_are') }}" />
+        @endif
+
         <form method="GET" action="{{ route('admin.fulfillment-providers.fulfillments.index') }}" class="k-parcels__ask" role="search">
             @if (!empty($filters['account']))<input type="hidden" name="account" value="{{ $filters['account'] }}">@endif
+            @isset($filters['stop'])<input type="hidden" name="stop" value="{{ $filters['stop'] }}">@endisset
             <div class="k-parcels__find">
                 <label class="visually-hidden" for="filter-q">{{ translate('search') }}</label>
                 <input class="form-control" id="filter-q" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ translate('reference_order_or_tracking') }}">
@@ -36,11 +56,11 @@
                 @endforeach
             </select>
             <label class="k-parcels__only" for="filter-attention"><input class="k-switch" type="checkbox" id="filter-attention" name="attention" value="1" @checked(!empty($filters['attention'])) onchange="this.form.requestSubmit()">{{ translate('needs_attention_only') }}</label>
-            @if (array_filter($filters))<a class="k-btn k-btn--quiet k-btn--sm" href="{{ route('admin.fulfillment-providers.fulfillments.index') }}"><x-k.icon name="close" :size="15" />{{ translate('reset') }}</a>@endif
+            @if ($isAsked)<a class="k-btn k-btn--quiet k-btn--sm" href="{{ route('admin.fulfillment-providers.fulfillments.index') }}"><x-k.icon name="close" :size="15" />{{ translate('reset') }}</a>@endif
         </form>
 
         @if ($fulfillments->isEmpty())
-            <x-k.empty scene="van_drive" :title="translate(array_filter($filters) ? 'no_parcel_like_this' : 'no_provider_fulfillments')" :text="translate(array_filter($filters) ? 'try_another_reference_or_take_a_filter_away' : 'no_provider_fulfillments_help')" />
+            <x-k.empty scene="van_drive" :title="translate($isAsked ? 'no_parcel_like_this' : 'no_provider_fulfillments')" :text="translate($isAsked ? 'try_another_reference_or_take_a_filter_away' : 'no_provider_fulfillments_help')" />
         @else
             <ul class="k-parcels">
                 @foreach ($fulfillments as $fulfillment)
@@ -48,6 +68,10 @@
                         $country = $fulfillment->accountCountry();
                     @endphp
                     <li>
+                        <a class="k-goods k-parcels__goods" href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" tabindex="-1" aria-hidden="true">
+                            @forelse ($fulfillment->items->take(2) as $item)<img src="{{ getStorageImages(path: $item->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="62" loading="lazy">@empty<x-k.scene name="parcel" :height="56" />@endforelse
+                            @if (($units = $fulfillment->items->sum('quantity')) > 1)<b class="k-num" dir="ltr">×{{ $units }}</b>@endif
+                        </a>
                         <div class="k-parcels__who">
                             <h2><a href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" class="k-num">{{ $fulfillment->reference }}</a></h2>
                             <p><a href="{{ route('admin.orders.details', ['id' => $fulfillment->order_id]) }}">{{ translate('order') }} <span class="k-num">#{{ $fulfillment->order_id }}</span></a><span><bdi>{{ config("fulfillment.providers.{$fulfillment->provider}.label", $fulfillment->provider) }}</bdi>@if ($country !== '')<x-k.flag :market="$country" />@endif</span></p>
@@ -72,7 +96,7 @@
                         </div>
                         <div class="k-parcels__when">
                             <p class="k-num">{{ $fulfillment->tracking_number ?? translate('no_number_yet') }}</p>
-                            <p>{{ translate('updated') }}: {{ $fulfillment->updated_at ? dateForItsReaders($fulfillment->updated_at, 'j M, h:i A') : '—' }}</p>
+                            @if ($fulfillment->updated_at)<p><time datetime="{{ $fulfillment->updated_at->toIso8601String() }}" title="{{ translate('updated') }}">{{ dateForItsReaders($fulfillment->updated_at, 'j M g:i A') }}</time></p>@endif
                         </div>
                         <a class="k-round" href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" aria-label="{{ translate('view') }} {{ $fulfillment->reference }}"><x-k.icon name="chevron-end" directional :size="18" /></a>
                     </li>

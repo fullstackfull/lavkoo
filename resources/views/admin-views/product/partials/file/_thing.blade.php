@@ -45,7 +45,7 @@
 
         <div class="tab-content">
             @foreach ($languages as $language)
-                <div class="tab-pane fade {{ $language == $defaultLanguage ? 'show active' : '' }} language-wise-details" id="{{ $language }}-page-form" aria-labelledby="{{ $language }}-link">
+                <div class="tab-pane fade {{ $language == $openLanguage ? 'show active' : '' }} language-wise-details" id="{{ $language }}-page-form" aria-labelledby="{{ $language }}-link">
                     <h2 class="k-file__name" dir="auto">{{ $nameIn($language) }}</h2>
                     @if (trim(strip_tags($toldIn($language))) !== '')
                         <p class="k-file__words" dir="auto">{{ Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $toldIn($language)))))), 260) }}</p>
@@ -58,7 +58,7 @@
         <div class="k-file__tongues">
             <x-k.languages>
                 @foreach ($languages as $language)
-                    <a class="nav-link action-for-lang-tab {{ $language == $defaultLanguage ? 'active' : '' }}" href="javascript:" data-bs-toggle="pill" role="tab"
+                    <a class="nav-link action-for-lang-tab {{ $language == $openLanguage ? 'active' : '' }}" href="javascript:" data-bs-toggle="pill" role="tab"
                        data-target-tab="#{{ $language }}-page-form" data-target-group=".language-wise-details" id="{{ $language }}-link">{{ languageNameForItsReaders(code: $language, name: ucfirst(getLanguageName($language))) }}</a>
                 @endforeach
             </x-k.languages>

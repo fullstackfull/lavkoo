@@ -52,13 +52,7 @@
     localStorage.getItem('aside-mini') === 'true' ? document.body.classList.add('aside-mini') : document.body.classList.remove('aside-mini');
 </script>
 
-<div class="row">
-    <div class="col-12 position-fixed loader-container mt-10rem">
-        <div id="loading" class="d--none">
-            <div id="loader"></div>
-        </div>
-    </div>
-</div>
+<div id="loading" class="k-page-waits d--none"><x-k.waiting /></div>
 
 @include('layouts.admin.partials.v2._body')
 

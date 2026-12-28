@@ -50,7 +50,7 @@
         </div>
     </div>
     <div class="k-handset__told">
-        <h2 id="k-handset-title">{{ match (true) { $traffic['totals']['requests'] === 0 && $starts === 0 => strtr(translate(':app_was_not_heard_of_in_this_time'), [':app' => lcfirst($name)]), $whole === null => strtr(translate(':app_does_not_say_whether_it_falls_down'), [':app' => $name]), $fell === 0 => strtr(translate(':app_did_not_fall_down_once'), [':app' => $name]), default => strtr(translate(':app_fell_down_:count'), [':app' => $name, ':count' => InWords::figure(value: $fell)]) } }}</h2>
+        <h2 id="k-handset-title">{{ match (true) { $traffic['state'] === 'failed' && $starts === 0 => strtr(translate('what_:app_asked_for_could_not_be_read'), [':app' => lcfirst($name)]), $asked === 0 && $starts === 0 => strtr(translate(':app_was_not_heard_of_in_this_time'), [':app' => lcfirst($name)]), $whole === null => strtr(translate(':app_does_not_say_whether_it_falls_down'), [':app' => $name]), $fell === 0 => strtr(translate(':app_did_not_fall_down_once'), [':app' => $name]), default => strtr(translate(':app_fell_down_:count'), [':app' => $name, ':count' => InWords::figure(value: $fell)]) } }}</h2>
         <p>{{ InWords::lately(range: $range) }}</p>
         @if ($starts > 0 || $asked > 0)
             <dl>

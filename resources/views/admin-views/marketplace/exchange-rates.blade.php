@@ -20,7 +20,7 @@
             <x-k.empty scene="search_none" :title="translate('no_currencies')" />
         @else
             <div class="k-bureau">
-                <form class="k-bureau__rates" action="{{ route('admin.marketplace.exchange-rates.bulk-update') }}" method="post">
+                <form class="k-bureau__rates" action="{{ route('admin.marketplace.exchange-rates.bulk-update') }}" method="post" data-k-save-bar>
                     @csrf
                     @if ($base)
                         <p class="k-bureau__one"><span>{{ translate('every_rate_is_for_one') }}</span><b><bdi>{{ $base->code }}</bdi></b><span><bdi>{{ $nameOf($base) }}</bdi></span></p>
@@ -49,6 +49,7 @@
                         @endforeach
                     </ul>
                     <button class="k-btn k-btn--primary">{{ translate('update_rates') }}</button>
+                    <x-k.save-bar />
                 </form>
 
                 <section class="k-bureau__told">

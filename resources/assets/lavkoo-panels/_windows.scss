@@ -98,6 +98,15 @@ $over: "body.v2-active";
   &.active .offcanvas-content { inset-inline-end: 12px; } .offcanvas-header { display: flex; align-items: center; justify-content: space-between; } .offcanvas-body { flex: 1; min-height: 0; overflow-y: auto; } }
 @media (max-width: 575px) { #{$over} .offcanvas-sidebar:is(.k-asks, .k-tells) { .offcanvas-content { inset: auto 0 0; width: auto; max-height: 90dvh; border-radius: 28px 28px 0 0; transform: translateY(100%); transition: transform var(--p-slow) var(--p-ease), visibility var(--p-slow); } &.active .offcanvas-content { inset-inline-end: 0; transform: none; } } }
 
+// The drawer of the two centres (`x-k.drawer`) is the same sheet again: what asks a question looks alike in every house.
+#{$over} .k-drawer-backdrop { background: var(--p-veil); }
+#{$over} .k-drawer { inset-block: 12px; border: 0; border-radius: var(--p-r-stage); background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text-2); overflow: hidden; visibility: hidden; transition: transform var(--p-slow) var(--p-ease), visibility var(--p-slow); &.is-open { inset-inline-end: 12px; visibility: visible; } }
+#{$over} .k-drawer__head { min-height: 68px; padding: 14px 24px; border: 0; > .k-btn { flex: none; width: 40px; height: 40px; min-height: 0; padding: 0; border-radius: 50%; background: var(--p-fill); transition: background-color var(--p-fast), rotate var(--p-slow) var(--p-spring); &:hover { background: var(--p-fill-2); rotate: 90deg; } } }
+#{$over} .k-drawer__title { margin: 0; font-size: 20px; font-weight: 800; color: var(--p-text); }
+#{$over} .k-drawer__body { padding: 4px 24px 24px; scrollbar-width: thin; }
+#{$over} .k-drawer__foot { gap: 10px; padding: 12px 24px 20px; border: 0; background: none; > .k-btn--primary { flex: 1; } }
+@media (max-width: 639px) { #{$over} .k-drawer { inset: auto 0 0; block-size: auto; max-block-size: 90dvh; border-radius: 28px 28px 0 0; &.is-open { inset-inline-end: 0; } } }
+
 // ---- where a picture is laid down: a niche with a shelf that lights up while something is held over it
 #{$over} .upload-file { max-width: 100%; }
 #{$over} .upload-file__wrapper { min-width: 128px; height: 128px; border: 0; border-radius: 20px; background: var(--p-well); box-shadow: inset 0 -1.5px 0 var(--p-shelf); color: var(--p-text-2); transition: background-color var(--p-base), box-shadow var(--p-base); }

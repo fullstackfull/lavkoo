@@ -53,7 +53,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "The shop's riders as people on its own shelf: each with face, rounds, stars, and the way to his papers; a row opens in the sheet, folded cards on a phone"
+        "composed": "The shop's riders as people on its own shelf: each with face, rounds, stars, and the way to his papers; a row opens in the sheet, folded cards on a phone; the riders' requests to be paid are offered only to whoever may answer them"
     },
     "resources/views/vendor-views/delivery-man/rating.blade.php": {
         "name": "Delivery man Review",
@@ -122,7 +122,7 @@
         "seen by": "a vendor",
         "old look": 0,
         "state": "composed",
-        "composed": "One rider's wallet as a wallet: what he holds, what he earned and what he may take out, a block for each currency"
+        "composed": "One rider's wallet as a wallet: what he holds, what he earned and what he may take out, a block for each currency; the riders' requests to be paid are offered only to whoever may answer them"
     },
     "resources/views/vendor-views/delivery-man/wallet/order-history.blade.php": {
         "name": "Earning statement",

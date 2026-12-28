@@ -1,3 +1,4 @@
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
 {{-- One product of the wall, taken out of its niche and read before another is made like it. --}}
 @php
     $imageSources = ($product->product_type === 'physical' && !empty($product->color_image) && count($product->color_images_full_url) > 0)
@@ -31,7 +32,7 @@
             <strong class="k-pattern__price k-num">{{ productMoney(product: $product, amount: $product->unit_price) }}</strong>
 
             @if (trim(strip_tags((string) $product['details'])) !== '')
-                <details class="k-pattern__words"><summary>{{ translate('description') }} <x-k.icon name="chevron-down" :size="16" /></summary><div class="rich-editor-html-content" dir="auto">{!! $product['details'] !!}</div></details>
+                <details class="k-pattern__words"><summary>{{ translate('description') }} <x-k.icon name="chevron-down" :size="16" /></summary><div class="rich-editor-html-content" dir="auto">{!! HtmlSanitizer::ofAnEditor($product['details']) !!}</div></details>
             @endif
 
             <x-k.facts lines>

@@ -13,7 +13,8 @@ trait BuildsMonitoringStore
         config(['monitoring.connection' => null]);
         foreach ($this->monitoringStructure() as $name => $table) {
             Schema::dropIfExists($name);
-            Schema::create($name, static function (Blueprint $blueprint) use ($name, $table): void {
+            $keys = array_merge(...$table['unique']);
+            Schema::create($name, static function (Blueprint $blueprint) use ($name, $table, $keys): void {
                 foreach ($table['columns'] as $column => $type) {
                     [$kind, $default] = array_pad(explode('=', $type, 2), 2, null);
                     $definition = match (rtrim($kind, '?')) {
@@ -21,7 +22,8 @@ trait BuildsMonitoringStore
                         'integer' => $blueprint->bigInteger($column),
                         'double' => $blueprint->double($column),
                         'moment' => $blueprint->dateTime($column),
-                        'text' => $blueprint->string($column, 1000),
+                        // MySQL refuses a key over 3072 bytes, and the longest of these holds four words.
+                        'text' => $blueprint->string($column, in_array($column, $keys, true) ? 180 : 1000),
                     };
                     str_ends_with($kind, '?') && $definition->nullable();
                     $default !== null && $definition->default($default);

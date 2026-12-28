@@ -44,7 +44,7 @@
         <img src="{{ getStorageImages(path: ($refund->product ? $refund->product->thumbnail_full_url : ''),type: 'backend-product') }}" alt="" width="84" height="84">
         <div>
             @if ($refund->product!=null)
-                <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'),'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->name }}</a>
+                <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'),'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->nameForItsReader() }}</a>
             @else
                 <b dir="auto">{{ $written['name'] ?? translate('product_not_found') }}</b>
                 <small>{{ translate('Product_has_been_deleted') }}</small>

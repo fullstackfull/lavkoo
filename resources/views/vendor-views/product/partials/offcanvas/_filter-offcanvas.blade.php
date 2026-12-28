@@ -23,8 +23,8 @@
                 ])
             </div>
             <div class="offcanvas-footer k-asks__foot">
-                <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
                 <a class="k-btn k-btn--secondary" href="{{ route('vendor.products.list', ['type' => request('type')]) }}">{{ translate('Clear_Filter') }}</a>
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
             </div>
         </div>
     </div>

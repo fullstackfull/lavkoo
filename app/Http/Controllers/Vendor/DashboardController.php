@@ -15,6 +15,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\WithdrawRequest;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Marketplace\OpenDoors;
+use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\Money\MoneyOfABalance;
@@ -53,6 +55,7 @@ class DashboardController extends BaseController
         private readonly WhatABalanceIsCountedIn                     $countedIn,
         private readonly VendorLedger                                $ledger,
         private readonly ParcelsOnTheTable                           $parcels,
+        private readonly PayoutService                               $payouts,
     )
     {
     }
@@ -157,6 +160,7 @@ class DashboardController extends BaseController
             'vendorWallet' => $vendorWallet,
             'walletMoney' => $walletMoney,
             'account' => $walletMoney->addsSeveralCurrencies() ? $this->ledger->account(sellerId: $vendorId) : [],
+            'whyClosed' => $this->payouts->whyTheOldWithdrawalIsClosed(sellerId: $vendorId),
             'withdrawRequests' => $withdrawRequests,
             'vendorWithdrawMethods' => $vendorWithdrawMethods,
 
@@ -192,6 +196,8 @@ class DashboardController extends BaseController
      */
     public function getEarningStatistics(Request $request): JsonResponse
     {
+        abort_unless(app(OpenDoors::class)->may('finance.view'), 403, translate('you_do_not_have_permission_for_this_action'));
+
         $dateType = $request->input('type', 'yearEarn');
         $dateTypeArray = $this->dashboardService->getDateTypeData(dateType: $dateType);
         $from = $dateTypeArray['from'];

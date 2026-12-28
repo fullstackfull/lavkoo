@@ -7,12 +7,15 @@ use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
 use App\Models\Currency;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
+use App\Models\Scopes\StaffCountryProductRowScope;
 use App\Models\Supplier;
 use App\Services\Marketplace\GoodsByNumber;
 use App\Services\Marketplace\GoodsOnTheirWay;
 use App\Services\Marketplace\PurchaseOrderService;
+use App\Services\Staff\StaffCountryScope;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -23,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class PurchaseOrderController extends BaseController
 {
-    public function __construct(private readonly PurchaseOrderService $service, private readonly GoodsOnTheirWay $onTheirWay)
+    public function __construct(private readonly PurchaseOrderService $service, private readonly GoodsOnTheirWay $onTheirWay, private readonly StaffCountryScope $staffScope)
     {
         // Slice 5 of the staff country scopes (GCC-14c): these four screens MOVE stock, so a restricted employee reaches only the
         // products of their own countries on them -- the lists and the balances, and every write that names a product, a batch or a
@@ -38,6 +41,9 @@ class PurchaseOrderController extends BaseController
 
         if (Schema::hasTable('purchase_orders')) {
             $query = PurchaseOrder::ownedBy(null)->with(['supplier', 'items'])->orderByDesc('id');
+            if ($this->staffScope->restricts()) {
+                $this->onlyThoseTheEmployeeMayOpen($query);
+            }
             if ($status = $request?->input('status')) {
                 $query->where('status', $status);
             }
@@ -54,6 +60,14 @@ class PurchaseOrderController extends BaseController
             'paginator' => $paginator,
             'status' => $request?->input('status'),
         ]);
+    }
+
+    /** The orders `show()` opens for an employee of some countries: at least one line, and every line about a product of theirs. */
+    private function onlyThoseTheEmployeeMayOpen(Builder $orders): void
+    {
+        $orders->whereHas('items')->whereDoesntHave('items', static fn (Builder $lines) => $lines
+            ->withoutGlobalScope(StaffCountryProductRowScope::class)
+            ->whereNotIn('purchase_order_items.id', PurchaseOrderItem::query()->select('purchase_order_items.id')));
     }
 
     public function create(Request|null $request, ?string $type = null): View

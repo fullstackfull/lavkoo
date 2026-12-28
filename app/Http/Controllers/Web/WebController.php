@@ -70,7 +70,6 @@ use App\Utils\ProductManager;
 use App\Utils\SMSModule;
 use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
-use Carbon\CarbonInterval;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
@@ -1625,8 +1624,8 @@ class WebController extends Controller
 
             return response()->json([
                 'status' => 0,
-                'time_count' => CarbonInterval::seconds($timeCount)->cascade()->forHumans(),
-                'message' => translate('please_try_again_after') . ' ' . CarbonInterval::seconds($timeCount)->cascade()->forHumans()
+                'time_count' => waitingTime(seconds: $timeCount),
+                'message' => translate('please_try_again_after') . ' ' . waitingTime(seconds: $timeCount)
             ]);
         } else {
             $guestEmail = '';

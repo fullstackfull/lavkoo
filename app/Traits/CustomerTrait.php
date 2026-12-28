@@ -6,7 +6,6 @@ use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Contracts\Repositories\LoyaltyPointTransactionRepositoryInterface;
 use App\Contracts\Repositories\OrderDetailRepositoryInterface;
 use App\Contracts\Repositories\PhoneOrEmailVerificationRepositoryInterface;
-use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
 use App\Services\Identity\OneTimeCodeResendInterval;
 use App\Services\Storefront\LedgerOrigin;
@@ -76,7 +75,7 @@ trait CustomerTrait
                 $time = $tempBlockTime - Carbon::parse($verificationData->temp_block_time)->DiffInSeconds();
                 $status = 1;
                 $code = 'otp_block_time';
-                $message = translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $message = translate('please_try_again_after_') . waitingTime(seconds: $time);
             } else if ($verificationData['is_temp_blocked'] == 1 && Carbon::parse($verificationData['created_at'])->DiffInSeconds() >= $tempBlockTime) {
                 $this->phoneOrEmailVerificationRepo->updateOrCreate(params: ['phone_or_email' => $identity], value: [
                     'otp_hit_count' => 0,
@@ -95,7 +94,7 @@ trait CustomerTrait
                 $time = $tempBlockTime - Carbon::parse($verificationData['temp_block_time'])->DiffInSeconds();
                 $status = 1;
                 $code = 'otp_temp_blocked';
-                $message = translate('Too_many_attempts.') . ' ' . translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $message = translate('Too_many_attempts.') . ' ' . translate('please_try_again_after_') . waitingTime(seconds: $time);
             }
 
             $verificationNewData = $this->phoneOrEmailVerificationRepo->getFirstWhere(params: ['phone_or_email' => $identity]);
@@ -130,7 +129,7 @@ trait CustomerTrait
                 $time = $tempBlockTime - Carbon::parse($verificationData->temp_block_time)->DiffInSeconds();
                 $status = 1;
                 $code = 'otp_block_time';
-                $message = translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $message = translate('please_try_again_after_') . waitingTime(seconds: $time);
             } else if ($verificationData['is_temp_blocked'] == 1 && Carbon::parse($verificationData['created_at'])->DiffInSeconds() >= $tempBlockTime) {
                 $this->passwordResetRepo->updateOrCreate(params: ['identity' => $identity], value: [
                     'otp_hit_count' => 0,
@@ -147,7 +146,7 @@ trait CustomerTrait
                 $time = $tempBlockTime - Carbon::parse($verificationData['temp_block_time'])->DiffInSeconds();
                 $status = 1;
                 $code = 'otp_temp_blocked';
-                $message = translate('Too_many_attempts.') . ' ' . translate(' please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                $message = translate('Too_many_attempts.') . ' ' . translate(' please_try_again_after_') . waitingTime(seconds: $time);
             }
             $verificationNewData = $this->passwordResetRepo->getFirstWhere(params: ['identity' => $identity]);
             $this->passwordResetRepo->updateOrCreate(params: ['identity' => $identity], value: [

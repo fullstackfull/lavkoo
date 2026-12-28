@@ -14,6 +14,8 @@
 @php($shippingAddress = $order['shipping_address_data'] ?? null)
 @php($billing = $order['billing_address_data'])
 @php($unifiedAddress = AddressSchema::enabled())
+{{-- Who may only look at the orders reads this page and is offered nothing that would be refused. --}}
+@php($mayWork = app(\App\Services\Marketplace\OpenDoors::class)->may('orders.manage'))
 <x-k.area name="orders" script />
 <x-k.area name="shop-day" script />
 <div class="content container-fluid k-order k-packs" data-k-order>

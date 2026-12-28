@@ -9,7 +9,7 @@
             @foreach ($products as $product)
                 @php([$state, $words] = match (true) { $product->current_stock <= 0 => ['out', translate('out_of_Stock')], $product->current_stock < $stockLimit => ['soon', translate('soon_Stock_Out')], default => ['in', translate('in_stock')] })
                 <li class="is-{{ $state }}" style="--k-level: {{ round(min(1, max(0, $product->current_stock) / max(1, $stockLimit * 3)), 3) }}">
-                    <a href="{{ route('vendor.products.view', [$product['id']]) }}" title="{{ $product->name }}">
+                    <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$product['id']]) }}" @endif title="{{ $product->name }}">
                         <span class="k-shelves__place">
                             <i class="k-vial" aria-hidden="true"></i>
                             <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">

@@ -1,6 +1,8 @@
 {{-- The open book of the platform: on one page what came in, way by way, on the other what went back, and over both what is left of it. --}}
 @php
-    $ways = ['cash_payment' => [translate('cash_payments'), 'var(--p-sand)'], 'digital_payment' => [translate('digital_payments'), 'var(--p-em)'], 'wallet_payment' => [translate('wallet'), 'var(--p-fall)'], 'offline_payment' => [translate('offline_payments'), 'var(--p-info)']];
+    use App\Enums\SliceOfAWayOfPaying;
+
+    $ways = ['cash_payment' => 'cash_payments', 'digital_payment' => 'digital_payments', 'wallet_payment' => 'wallet', 'offline_payment' => 'offline_payments'];
 @endphp
 <section class="k-pane k-night k-stage k-open-book">
     @foreach ($payment_blocks as $block)
@@ -19,8 +21,8 @@
                 <div class="k-open-book__page">
                     <h3>{{ translate('what_came_in') }}</h3>
                     <dl>
-                        @foreach ($ways as $way => [$words, $colour])
-                            <div style="--k-share: {{ $shares[$way] }}; --p-key: {{ $colour }}"><dt>{{ $words }}</dt><dd dir="ltr">{{ orderMoney(order: $block, amount: $block['statistics'][$way]) }}</dd></div>
+                        @foreach ($ways as $way => $words)
+                            <div style="--k-share: {{ $shares[$way] }}; --p-key: var(--p-chart-{{ SliceOfAWayOfPaying::OF[$way] }})"><dt>{{ translate($words) }}</dt><dd dir="ltr">{{ orderMoney(order: $block, amount: $block['statistics'][$way]) }}</dd></div>
                         @endforeach
                     </dl>
                 </div>

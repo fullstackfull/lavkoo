@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Seller;
 
 use App\Models\Product;
 use App\Models\SellerInsight;
+use App\Services\Marketplace\SellerPrincipal;
 use App\Services\SellerCenter\IssuePiles;
 use App\Services\SellerCenter\IssueSubjects;
 use App\Services\SellerCenter\Lists\IssueList;
@@ -54,22 +55,23 @@ class IssueController extends SellerCenterController
 
         abort_if($issue === null, 404);
 
-        return view('seller-views.issues.show', ['issue' => $issue, 'touched' => $this->touched($issue)]);
+        return view('seller-views.issues.show', ['issue' => $issue, 'touched' => $this->touched(issue: $issue, reader: $this->principal($request))]);
     }
 
     /**
-     * What an issue touches, so that it is read by name and face and not by number.
+     * What an issue touches, so that it is read by name and face and not by number. Whoever may not read the products of the shop is told of none.
      *
      * @return array{products: Collection<int, Product>, pictures: array<int, mixed>, orders: list<int>}
      */
-    private function touched(SellerInsight $issue): array
+    private function touched(SellerInsight $issue, SellerPrincipal $reader): array
     {
         $params = $issue->action_params ?? [];
         $idsOf = static fn (string $one, string $many): array => array_values(array_unique(array_filter(array_map('intval', [
             ...(array) ($params[$many] ?? []), $params[$one] ?? 0, $issue->entity_type === substr($one, 0, -3) ? $issue->entity_id : 0,
         ]))));
 
-        $products = Product::withoutGlobalScope('translate')
+        $mayReadProducts = $reader->can('products.view') || $reader->can('products.manage');
+        $products = !$mayReadProducts ? collect() : Product::withoutGlobalScope('translate')
             ->where(['added_by' => 'seller', 'user_id' => $issue->seller_id])
             ->whereIn('id', $idsOf('product_id', 'product_ids'))
             ->limit(self::TOUCHED)

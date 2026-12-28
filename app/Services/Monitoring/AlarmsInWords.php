@@ -62,8 +62,16 @@ final class AlarmsInWords
         return isset(self::NAMES[$name]) ? translate(self::NAMES[$name]) : $name;
     }
 
+    /** What stands under a rule or under an event of one. A sentence of this build is said in the language of the reader, what somebody wrote by hand stays as it was written. */
     public static function about(?string $description): ?string
     {
+        if (preg_match('/^First signal: (.+)$/', (string) $description, $first)) {
+            return strtr(translate('the_first_rule_to_ring_was_:rule'), [':rule' => $first[1]]);
+        }
+        if (preg_match('/^([a-z][\w.]+) (>=?|<=?|==) (-?[\d.]+)$/', (string) $description, $limit)) {
+            return Str::ucfirst(self::watched(metric: $limit[1])) . ' ' . self::beyond(metric: $limit[1], operator: $limit[2], limit: $limit[3]);
+        }
+
         return isset(self::ABOUT[$description]) ? translate(self::ABOUT[$description]) : $description;
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\SellerCenter;
 
+use App\Services\Marketplace\OpenDoors;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -67,7 +68,7 @@ class Shell
     }
 
     /**
-     * A URL for a named route, or null while that screen has not shipped.
+     * A URL for a named route, or null while that screen has not shipped or while it is closed to the person signed in.
      *
      * The shell is built once and filled in over eight waves, so it must render correctly with
      * half its destinations missing. Returning null lets a partial omit the control entirely
@@ -75,7 +76,13 @@ class Shell
      */
     public static function route(string $name, array|int|string $parameters = []): ?string
     {
-        return Route::has($name) ? route($name, $parameters) : null;
+        return Route::has($name) && app(OpenDoors::class)->named($name) ? route($name, $parameters) : null;
+    }
+
+    /** The same for a page of the older house, which is known by its address. */
+    public static function page(string $path): ?string
+    {
+        return app(OpenDoors::class)->open(url($path)) ? url($path) : null;
     }
 
     /** The glyph for "back", which is the one arrow that must flip with the reading direction. */

@@ -27,7 +27,7 @@
     </x-k.dialog>
     @if ($digitalPaymentStatus && $currency->must_required_for_gateway == 1)
         <x-k.dialog :id="'currency-modal' . $currency->id" :title="translate('this_currency_has_to_stay_on') . ': ' . $currency->name"
-                    :lead="translate('a_way_to_pay_that_is_on_takes_no_other_currency_that_is_on') . ': ' . implode('، ', array_map(static fn (string $way): string => ucwords(str_replace('_', ' ', $way)), $currency->supported_gateway)) . '.'" scene="lock">
+                    :lead="translate('a_way_to_pay_that_is_on_takes_no_other_currency_that_is_on') . ': ' . implode('، ', array_map(static fn (string $way): string => \App\Services\Payments\NameOfAGateway::shown(key: $way), $currency->supported_gateway)) . '.'" scene="lock">
             <div class="modal-footer">
                 <button type="button" class="k-btn k-btn--secondary" data-bs-dismiss="modal">{{ translate('Close') }}</button>
                 <a class="k-btn k-btn--primary" href="{{ route('admin.third-party.payment-method.index') }}">{{ translate('open_the_ways_to_pay') }}</a>

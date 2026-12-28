@@ -44,7 +44,18 @@
         </x-k.facts>
     @endif
     <footer class="k-purse__end">
-        <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#balance-modal">{{ translate('draw_your_balance') }}</button>
+        @if (app(\App\Services\Marketplace\OpenDoors::class)->may('payouts.request'))
+            <div class="k-purse__ask">
+                @if ($whyClosed !== null)
+                    <p class="k-note">{{ $whyClosed }}</p>
+                    <a class="k-btn k-btn--primary" href="{{ route('vendor.business-settings.payouts.index') }}">{{ translate('ask_for_your_money') }}</a>
+                @elseif ($dashboardData['totalEarning'] <= 0)
+                    <span data-k-tip="{{ translate('due_to_no_balance_this_button_is_disable') }}"><button type="button" class="k-btn k-btn--primary" disabled>{{ translate('draw_your_balance') }}</button></span>
+                @else
+                    <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#balance-modal">{{ translate('draw_your_balance') }}</button>
+                @endif
+            </div>
+        @endif
         @unless ($isOneCurrency)
             <details class="k-purse__old">
                 <summary>{{ translate('the_wallet_with_all_currencies_added') }}</summary>

@@ -87,9 +87,9 @@
                     @if(($currentVariation['has_variations'] && $currentVariation['stock_out_status']) || ($currentVariation['current_stock'] < 1) || ($currentVariation['current_stock'] < $product['minimum_order_qty']))
                         {{  translate('Out_of_Stock') }}
                     @elseif($currentVariation['already_in_cart'])
-                        {{ translate("Update_to_cart") }}
+                        {{ translate('Update_to_cart') }}
                     @else
-                        {{ translate("Add_to_cart") }}
+                        {{ translate('add_to_the_order') }}
                     @endif
                 </span>
             </button>

@@ -31,7 +31,7 @@
                     $left = max(0, (int) $product?->current_stock);
                 @endphp
                 <li @class(['k-ware', 'is-resting' => $clearanceProduct->is_active != 1])>
-                    <a class="k-ware__stand" href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" tabindex="-1" aria-hidden="true">
+                    <a class="k-ware__stand" @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" @endif tabindex="-1" aria-hidden="true">
                         <img src="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
                     </a>
                     <div class="k-ware__ticket">
@@ -48,7 +48,7 @@
                             <del class="k-num">{{ productMoney(product: $product, amount: $product?->unit_price) }}</del>
                         @endif
                     </div>
-                    <h4 class="k-ware__name"><a href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" dir="auto">{{ $product?->name ?? translate('not_found') }}</a></h4>
+                    <h4 class="k-ware__name"><a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" @endif dir="auto">{{ $product?->name ?? translate('not_found') }}</a></h4>
                     <p class="k-ware__left">
                         @if ($product?->product_type === 'digital')
                             {{ translate('digital') }}

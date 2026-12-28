@@ -18,7 +18,7 @@
     <div class="k-trust__said">
         <h2>{{ match (true) { !$isHealthy => translate('not_entirely'), $failed > 0 => translate('it_is_written_down_now_but_some_was_lost'), default => translate('yes_everything_is_being_written_down') } }}</h2>
         @isset($health['message_key'])<p>{{ translate($health['message_key']) }}</p>@endisset
-        @if (!empty($health['detail']))<p><code dir="ltr">{{ $health['detail'] }}</code></p>@endif
+        @if ($health['state'] === 'rollup_stale')<p>{{ strtr(translate('the_last_counting_was_:time_ago'), [':time' => $health['detail']]) }}</p>@elseif (!empty($health['detail']))<p><code dir="ltr">{{ $health['detail'] }}</code></p>@endif
     </div>
     <x-k.facts>
         @isset($health['last_event_at'])<div><dt>{{ translate('last_event') }}</dt><dd data-k-tip="{{ dateForItsReaders($health['last_event_at'], 'j F Y') }}" data-k-tip-note="{{ dateForItsReaders($health['last_event_at'], 'H:i:s') }}">{{ WordsOfTheVisits::howLongAgo($health['last_event_at']) }}</dd></div>@endisset

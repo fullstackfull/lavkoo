@@ -41,7 +41,7 @@
     <div class="k-front__offer">
         <p data-k-off-for="flat" @if ($isPiecewise) hidden @endif><b class="k-num" dir="ltr"><span data-k-off>{{ $clearanceConfig?->discount_amount ?? 0 }}</span>%</b> <span>{{ translate('off_every_piece') }}</span></p>
         <p data-k-off-for="product_wise" @if (!$isPiecewise) hidden @endif><strong>{{ translate('every_piece_has_its_own_discount') }}</strong></p>
-        <p class="k-front__hours"><x-k.icon name="clock" :size="15" /><span data-k-hours-whole @if ($hours !== null) hidden @endif>{{ translate('the_whole_day') }}</span><span data-k-hours-some class="k-num" dir="ltr" @if ($hours === null) hidden @endif>{{ $hours !== null ? $clearanceConfig->offer_active_range_start->format('H:i') . ' – ' . $clearanceConfig->offer_active_range_end->format('H:i') : '' }}</span></p>
+        <p class="k-front__hours"><x-k.icon name="clock" :size="15" /><span data-k-hours-whole @if ($hours !== null) hidden @endif>{{ translate('the_whole_day') }}</span><span data-k-hours-some class="k-num" @if ($hours === null) hidden @endif>{{ $hours !== null ? dateForItsReaders($clearanceConfig->offer_active_range_start, 'g:i A') . ' – ' . dateForItsReaders($clearanceConfig->offer_active_range_end, 'g:i A') : '' }}</span></p>
     </div>
 
     <figure @class(['k-ribbon', 'is-bare' => !$days]) data-k-ribbon style="--k-gone: {{ $days ? round($days['passed'] / $days['long'] * 100, 2) : 0 }}">

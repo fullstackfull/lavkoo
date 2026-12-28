@@ -1,4 +1,5 @@
 @php
+    $doors = app(\App\Services\Marketplace\OpenDoors::class);
     $v2Seller = auth('seller')->user();
     $v2SellerPOS = getWebConfig('seller_pos');
     $v2HasPOS = ($v2SellerPOS == 1 && ($v2Seller['pos_status'] ?? 0) == 1);
@@ -28,24 +29,28 @@
 
         {{-- CATALOG (Products + Product Reviews) — sits directly under Home,
              matching the admin v2 rail ordering. --}}
-        <button class="v2-rail-btn" type="button" data-section="products" data-label="{{ translate('catalog') }}" aria-label="{{ translate('catalog') }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/>
-                <path d="M3 7.5 12 12l9-4.5M12 12v9"/>
-            </svg>
-            <span class="v2-rail-label">{{ translate('catalog') }}</span>
-        </button>
+        @if ($doors->anyOpen(route('vendor.products.list', ['type' => 'all']), route('vendor.reviews.index')))
+            <button class="v2-rail-btn" type="button" data-section="products" data-label="{{ translate('catalog') }}" aria-label="{{ translate('catalog') }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/>
+                    <path d="M3 7.5 12 12l9-4.5M12 12v9"/>
+                </svg>
+                <span class="v2-rail-label">{{ translate('catalog') }}</span>
+            </button>
+        @endif
 
         {{-- ORDERS (Orders + Refund Requests) --}}
-        <button class="v2-rail-btn" type="button" data-section="orders" data-label="{{ translate('orders') }}" aria-label="{{ translate('orders') }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 8h12l-1 11.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/>
-                <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
-            </svg>
-            <span class="v2-rail-label">{{ translate('orders') }}</span>
-        </button>
+        @if ($doors->anyOpen(route('vendor.orders.list', ['all']), route('vendor.refund.index', ['pending'])))
+            <button class="v2-rail-btn" type="button" data-section="orders" data-label="{{ translate('orders') }}" aria-label="{{ translate('orders') }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 8h12l-1 11.2a1 1 0 0 1-1 .8H8a1 1 0 0 1-1-.8L6 8Z"/>
+                    <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+                </svg>
+                <span class="v2-rail-label">{{ translate('orders') }}</span>
+            </button>
+        @endif
 
         @if ($v2HasAuction)
             {{-- AUCTION --}}
@@ -61,25 +66,29 @@
         @endif
 
         {{-- MARKETING (Coupons + Clearance Sale) — short label matching admin v2. --}}
-        <button class="v2-rail-btn" type="button" data-section="marketing" data-label="{{ translate('marketing') }}" aria-label="{{ translate('marketing') }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 13V9l13-5v16L3 15Z"/>
-                <path d="M16 9v6"/>
-                <path d="M7 15v2a2 2 0 0 0 4 0v-1"/>
-            </svg>
-            <span class="v2-rail-label">{{ translate('marketing') }}</span>
-        </button>
+        @if ($doors->anyOpen(route('vendor.coupon.index')))
+            <button class="v2-rail-btn" type="button" data-section="marketing" data-label="{{ translate('marketing') }}" aria-label="{{ translate('marketing') }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 13V9l13-5v16L3 15Z"/>
+                    <path d="M16 9v6"/>
+                    <path d="M7 15v2a2 2 0 0 0 4 0v-1"/>
+                </svg>
+                <span class="v2-rail-label">{{ translate('marketing') }}</span>
+            </button>
+        @endif
 
         {{-- REPORTS --}}
-        <button class="v2-rail-btn" type="button" data-section="reports" data-label="{{ translate('reports') }}" aria-label="{{ translate('reports') }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 20V11M11 20V5M17 20v-6"/>
-                <path d="M3 20h18"/>
-            </svg>
-            <span class="v2-rail-label">{{ translate('reports') }}</span>
-        </button>
+        @if ($doors->anyOpen(route('vendor.transaction.order-list')))
+            <button class="v2-rail-btn" type="button" data-section="reports" data-label="{{ translate('reports') }}" aria-label="{{ translate('reports') }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 20V11M11 20V5M17 20v-6"/>
+                    <path d="M3 20h18"/>
+                </svg>
+                <span class="v2-rail-label">{{ translate('reports') }}</span>
+            </button>
+        @endif
 
         {{-- PEOPLE (Delivery Man + Support) — merged single rail entry,
              matching admin v2's people section pattern. --}}
@@ -111,7 +120,7 @@
     @php
         $v2SetupRail = function_exists('checkSetupGuideRequirements') ? checkSetupGuideRequirements(panel: 'vendor') : ['completePercent' => 100];
     @endphp
-    @if (($v2SetupRail['completePercent'] ?? 100) < 100)
+    @if (($v2SetupRail['completePercent'] ?? 100) < 100 && $doors->may('shop_settings.manage'))
         <div class="v2-rail-foot">
             <button type="button" class="v2-rail-setup"
                     data-v2-setup-trigger

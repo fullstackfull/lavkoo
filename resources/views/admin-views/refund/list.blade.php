@@ -86,7 +86,7 @@
                             <q dir="auto"><bdi>{{ $refund->refund_reason }}</bdi></q>
                             <p @class(['is-gone' => $refund->product === null])>
                                 @if($refund->product !== null)
-                                    <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'), 'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->name }}</a>
+                                    <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'), 'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->nameForItsReader() }}</a>
                                 @else
                                     <bdi dir="auto" data-k-tip="{{ translate('Product_has_been_deleted') }}">{{ $written['name'] ?? translate('product_name_not_found') }}</bdi>
                                 @endif
