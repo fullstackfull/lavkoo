@@ -25,6 +25,7 @@ for pass in desktop tablet mobile dark app motion arrangements footer; do node t
 node tests/Browser/theme-builder/behaviours.js
 node tests/Browser/theme-builder/journey.js
 node tests/Browser/theme-builder/journey.js publish
+node tests/Browser/theme-builder/plan.js
 node tests/Browser/theme-builder/edges.js
 node tests/Browser/theme-builder/attacks.js
 AXE=path/to/axe.min.js node tests/Browser/theme-builder/a11y.js
@@ -45,6 +46,7 @@ On four cores the journey takes about a minute for each component and a pass bet
 | `effects.js` | draws a component with and without each value of each setting, and compares what a shopper sees |
 | `context.json` | what must be chosen first for a setting to have something to act on, where its own `depends_on` does not say it |
 | `journey.js` | adds a component by hand of the mouse and keyboard, changes everything, saves, reopens, copies, moves, hides, deletes, undoes, looks at it in every size, language, palette and surface; then publishes and restores |
+| `plan.js` | after `journey.js`: a draft gets a day and an hour, the day is taken back, one that has passed is refused, and when the hour strikes the version is published while the shop goes on showing its own theme. `STUDIO_MARKET` names the market |
 | `edges.js` | values outside their bounds, bad addresses, a second window, no network, leaving in the middle, files that are no pictures and very large ones |
 | `attacks.js` | script, markup and style sent as the value of every setting; nothing of it may come to life |
 | `a11y.js` | the screens of the studio read by axe in both languages, and the editor used without a mouse |
