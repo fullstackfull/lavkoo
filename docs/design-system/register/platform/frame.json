@@ -11,7 +11,7 @@
         "kind": "frame",
         "address": "/admin/component-snippets",
         "seen by": "the head office",
-        "old look": 2,
+        "old look": 1,
         "state": "waits"
     },
     "resources/views/layouts/admin/component.blade.php": {
