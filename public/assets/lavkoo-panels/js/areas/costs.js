@@ -175,8 +175,13 @@
             const term = search.value.trim();
             if (term.length < 2) { found.hidden = true; return; }
             waiting = setTimeout(async () => {
-                const products = await (await fetch(`${search.dataset.url}?q=${encodeURIComponent(term)}`, { headers: { Accept: 'application/json' } })).json();
+                const products = await fetch(`${search.dataset.url}?q=${encodeURIComponent(term)}`, { headers: { Accept: 'application/json' } }).then((answer) => (answer.ok ? answer.json() : null)).catch(() => null);
                 if (search.value.trim() !== term) { return; }
+                if (!products) {
+                    found.replaceChildren(Object.assign(document.createElement('li'), { textContent: window.inTheirWords('An unexpected error occurred. Please try again.') }));
+                    found.hidden = false;
+                    return;
+                }
                 found.replaceChildren(...products.map((product) => {
                     const row = document.createElement('li'), button = document.createElement('button');
                     button.type = 'button';

@@ -157,6 +157,7 @@ class ExpenseTransactionReportController extends Controller
         $baseQuery = self::getFormatDateWiseQueryFilter(query: $baseQuery, dateType: $dateType, from: $from, to: $to);
 
         $orders = $baseQuery->get();
+        $this->whoBoreTheDiscountsOf(orders: $orders);
         $sorting = $this->orderOfTheExpenses(request: $request);
         $expenseTransactionsTable = self::getExpenseTransactionTable(request: $request, query: $this->inOrder(orders: $orders, sorting: $sorting));
 
@@ -232,6 +233,8 @@ class ExpenseTransactionReportController extends Controller
 
         $baseQuery = self::getBaseQueryForExpenseTransactionQuery(request: $request);
         $transactions = self::getFormatDateWiseQueryFilter(query: $baseQuery, dateType: $dateType, from: $from, to: $to)->get();
+
+        $this->whoBoreTheDiscountsOf(orders: $transactions);
 
         $data = [
             'search' => $search,

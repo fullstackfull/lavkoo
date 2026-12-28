@@ -18955,7 +18955,7 @@ return [
 	'where_they_are_paid' => 'Where they are paid',
 	'they_wrote_this_account_in_their_app_themselves' => 'The rider wrote this account in their own app.',
 	'they_have_not_written_an_account_in_their_app_yet' => 'The rider has not written an account in their app yet.',
-	'requests_to_be_paid' => 'Requests to be paid',
+	'requests_to_be_paid' => 'Withdrawal requests',
 	'no_bank_yet' => 'No bank yet',
 	'the_rider_hands_over_the_cash' => 'The rider hands over the cash',
 	'count_it_first_then_write_the_sum' => 'Count it first, then write the sum',
@@ -23721,4 +23721,5 @@ return [
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Taken off their requests beyond what they asked for',
 	'the_last_counting_was_:time_ago' => 'The last counting was :time ago',
 	'the_provider_did_not_answer_try_again_in_a_moment' => 'The provider did not answer. Try again in a moment.',
+	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'The requests you sent from your wallet, and what became of each',
 ];

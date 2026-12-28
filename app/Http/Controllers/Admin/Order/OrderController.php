@@ -673,7 +673,7 @@ class OrderController extends BaseController
         ]);
         $sellerId = ($order['seller_is'] === 'seller' && $order['shipping_responsibility'] === 'sellerwise_shipping') ? $order['seller_id'] : 0;
 
-        $deliveryMen = $this->deliveryManRepo->getListWhere(filters: ['is_active' => 1, 'seller_id' => $sellerId], dataLimit: 'all');
+        $deliveryMen = $this->deliveryManRepo->getListWhere(filters: ['is_active' => 1, 'seller_id' => $sellerId], dataLimit: 'all')->loadMissing('storage');
         $isOrderOnlyDigital = $orderService->getCheckIsOrderOnlyDigital(order: $order);
         $previousOrder = $this->orderRepo->getPreviousFirstOrderWhere(id: $id);
         $nextOrder = $this->orderRepo->getNextFirstOrderWhere(id: $id);

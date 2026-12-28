@@ -18,6 +18,7 @@ use App\Services\OperationalCosts\Sales\SaleLine;
 use App\Services\OperationalCosts\Support\Money;
 use Carbon\CarbonImmutable;
 use Tests\Support\BuildsSalesChannelSchema;
+use Tests\Support\CountsQueries;
 use Tests\Support\FakeCurrencyRates;
 use Tests\TestCase;
 
@@ -25,6 +26,7 @@ use Tests\TestCase;
 class ProfitabilityTest extends TestCase
 {
     use BuildsSalesChannelSchema;
+    use CountsQueries;
 
     private CostLedger $ledger;
 
@@ -270,5 +272,19 @@ class ProfitabilityTest extends TestCase
         $rows = app(ProductProfitability::class)->rows([$document]);
 
         $this->assertSame('8.000000', $rows[ProductProfitability::UNALLOCATED]->actualCost->toStorage());
+    }
+
+    public function test_the_products_of_many_sales_are_added_up_with_as_many_questions_as_those_of_two(): void
+    {
+        $sales = [];
+        foreach (range(1, 12) as $id) {
+            $sales[] = $sale = $this->document([$this->line($id, '60', productId: 50 + $id % 2)], id: $id);
+            $this->cost($sale, CostComponent::Cogs, CostState::Actual, '20', 'cogs-' . $id, productId: 50 + $id % 2, serviceRef: 'cogs:' . $id);
+        }
+        $products = app(ProductProfitability::class);
+        $products->rows([$sales[0]]);
+
+        $this->assertSame($this->queriesOf(static fn (): array => $products->rows(array_slice($sales, 0, 2))), $this->queriesOf(static fn (): array => $products->rows($sales)));
+        $this->assertSame(['360.000000', '120.000000'], [$products->rows($sales)['50']->revenue->toStorage(), $products->rows($sales)['50']->actualCost->toStorage()]);
     }
 }

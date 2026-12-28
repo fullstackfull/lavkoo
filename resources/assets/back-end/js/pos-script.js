@@ -150,7 +150,7 @@ function disableOrderPlaceButton() {
     }
 }
 $(document).on("click", ".action-customer-change", function () {
-    $.post({
+    inTurnAtTheTill(() => $.post({
         url: $("#route-admin-pos-change-customer, #route-vendor-pos-change-customer").data("url"),
         data: {
             _token: $('meta[name="_token"]').attr("content"),
@@ -172,7 +172,7 @@ $(document).on("click", ".action-customer-change", function () {
         complete: function () {
             $("#loading").fadeOut();
         },
-    });
+    }));
 });
 
 /*
@@ -331,14 +331,14 @@ function askForANewOrder() {
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {
-            document.location.href = $("#route-admin-pos-new-cart-id, #route-vendor-pos-new-cart-id").data("url");
+            leaveTheTillFor($("#route-admin-pos-new-cart-id, #route-vendor-pos-new-cart-id").data("url"));
         }
     });
 }
 
 function basicFunctionalityForCartSummary() {
     $(".action-clear-cart").on("click", () => {
-        document.location.href = $("#route-admin-pos-clear-cart-ids, #route-vendor-pos-clear-cart-ids").data("url");
+        leaveTheTillFor($("#route-admin-pos-clear-cart-ids, #route-vendor-pos-clear-cart-ids").data("url"));
     });
 
     $(".action-new-order").off("click").on("click", askForANewOrder);
@@ -347,7 +347,7 @@ function basicFunctionalityForCartSummary() {
         let value = $(this).data("cart");
         let dynamicUrl = $("#route-admin-pos-change-cart-editable, #route-vendor-pos-change-cart-editable").data("url");
         dynamicUrl = dynamicUrl.replace(":value", `${value}`);
-        window.location.href = dynamicUrl;
+        leaveTheTillFor(dynamicUrl);
     });
 
     $(".action-empty-cart").on("click", function () {
@@ -365,7 +365,7 @@ function basicFunctionalityForCartSummary() {
             reverseButtons: true,
         }).then((result) => {
             if (result.value) {
-                $.post(
+                inTurnAtTheTill(() => $.post(
                     $("#route-admin-pos-empty-cart, #route-vendor-pos-empty-cart").data("url"),
                     {
                         _token: $('meta[name="_token"]').attr("content"),
@@ -378,13 +378,14 @@ function basicFunctionalityForCartSummary() {
                             )
                         );
                     }
-                );
+                ));
             }
         });
     });
 
     $(".action-form-submit").off("click").on("click", function () {
         if (checkedPaidAmount()) {
+            const failedBefore = failedAtTheTill;
             Swal.fire({
                 title: messageAreYouSure,
                 icon: "warning",
@@ -396,8 +397,15 @@ function basicFunctionalityForCartSummary() {
                 cancelButtonText: getNoWord,
                 confirmButtonText: getYesWord,
                 reverseButtons: true,
-            }).then(function (result) {
-                if (result.value) {
+            }).then(async function (result) {
+                if (result.value && !isAnOrderGoing) {
+                    isAnOrderGoing = true;
+                    $("#loading").fadeIn();     // the receipt is closed from here on, also while a number is still on its way
+                    await theTillRests;
+                    if (failedAtTheTill !== failedBefore || !checkedPaidAmount()) {
+                        isAnOrderGoing = false;
+                        return $("#loading").fadeOut();
+                    }
                     let formData = new FormData(
                         document.getElementById("order-place")
                     );
@@ -430,6 +438,7 @@ function basicFunctionalityForCartSummary() {
                             }
                         },
                         complete: function () {
+                            isAnOrderGoing = false;
                             $("#loading").fadeOut();
                         },
                     });
@@ -558,7 +567,7 @@ $(".action-coupon-discount").on("click", function (event) {
                 "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
             },
         });
-        $.post({
+        inTurnAtTheTill(() => $.post({
             url: $("#route-admin-pos-coupon-discount, #route-vendor-pos-coupon-discount").data("url"),
             data: {
                 coupon_code: couponCode,
@@ -606,7 +615,7 @@ $(".action-coupon-discount").on("click", function (event) {
                 $(".footer-offset").removeClass("modal-open");
                 $("#loading").fadeOut();
             },
-        });
+        }));
     }
 });
 $(document).on("click", "#pos-extra-discount-remove-admin, #pos-extra-discount-remove-vendor", function (event) {
@@ -619,7 +628,7 @@ $(document).on("click", "#pos-extra-discount-remove-admin, #pos-extra-discount-r
                 "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
             },
         });
-        $.post({
+        inTurnAtTheTill(() => $.post({
             url: $("#route-admin-pos-update-discount, #route-vendor-pos-update-discount").data("url"),
             data: {
                 discount: 0,
@@ -649,7 +658,7 @@ $(document).on("click", "#pos-extra-discount-remove-admin, #pos-extra-discount-r
                 $(".footer-offset").removeClass("modal-open");
                 $("#loading").fadeOut();
             }
-        });
+        }));
     } else {
         $("#dis_amount").val(0);
     }
@@ -667,7 +676,7 @@ $(".action-extra-discount").on("click", function (event) {
                 "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
             },
         });
-        $.post({
+        inTurnAtTheTill(() => $.post({
             url: $("#route-admin-pos-update-discount, #route-vendor-pos-update-discount").data("url"),
             data: {
                 discount: discount,
@@ -721,7 +730,7 @@ $(".action-extra-discount").on("click", function (event) {
                 $(".footer-offset").removeClass("modal-open");
                 $("#loading").fadeOut();
             },
-        });
+        }));
     } else {
         sayAtTheField($("#dis_amount"), $("#message-amount-can-not-be-negative-or-zero").data("text"));
     }
@@ -797,34 +806,72 @@ document.addEventListener('input', function (event) {
         sanitizeAndValidateQuantityInput(event.target);
     }
 });
+
+/*
+ * What changes the receipt goes to the server one after the other, and of several numbers only the last answer is written: two answers that crossed would leave a former number on the receipt.
+ * When the last one fails, the receipt is read anew from the server. An order that was asked for meanwhile waits for `theTillRests` and is not placed when a number was not taken.
+ */
+let theTillRests = Promise.resolve();
+let toldToTheTill = 0;
+let failedAtTheTill = 0;
+let isAnOrderGoing = false;
+
+function tellTheTill(route, words, write, isTaken = () => true) {
+    const turn = ++toldToTheTill;
+    const isTheLast = () => turn === toldToTheTill;
+    theTillRests = theTillRests.then(() => $.post({
+        url: route,
+        data: {_token: $('meta[name="_token"]').attr("content"), ...words},
+    })).then(function (data) {
+        if (!isTaken(data)) failedAtTheTill++;
+        if (isTheLast()) write(data);
+    }, function () {
+        failedAtTheTill++;
+        if (isTheLast()) return readTheReceiptAnew();
+    }).catch((fault) => console.error(fault));
+}
+
+/* Everything else that writes on the receipt draws its own answer, and waits here until the numbers before it are told. */
+function inTurnAtTheTill(ask) {
+    $("#loading").fadeIn();
+    theTillRests = theTillRests.then(ask).catch(() => {});
+}
+
+/* A page that is opened from the till takes the last number with it. */
+function leaveTheTillFor(address) {
+    theTillRests.then(() => { document.location.href = address; });
+}
+
+function readTheReceiptAnew() {
+    return $.get(document.location.href).then(function (page) {
+        const receipt = new DOMParser().parseFromString(page, "text/html").getElementById("cart-summary");
+        if (!receipt) return showWhatTheReceiptHeld();
+        $("#cart-summary").empty().html(receipt.innerHTML);
+        freshTooltips();
+        basicFunctionalityForCartSummary();
+        posUpdateQuantityFunctionality();
+        removeFromCart();
+    }, showWhatTheReceiptHeld);
+}
+
+function showWhatTheReceiptHeld() {
+    $("#cart-summary .action-pos-update-quantity").each(function () {
+        this.value = this.defaultValue;
+        const buttons = $(this).closest(".qty-input-group");
+        buttons.find('[data-action="minus"]').prop("disabled", Number(this.value) <= (parseInt(this.min) || 1));
+        buttons.find('[data-action="plus"]').prop("disabled", Number(this.value) >= (parseInt(this.max) || Infinity));
+    });
+}
+
 function getPOSUpdateQuantity(key, qty, e, variant = null) {
-    if (qty !== "") {
-        $.post(
-            $("#route-admin-pos-update-quantity, #route-vendor-pos-update-quantity").data("url"),
-            {
-                _token: $('meta[name="_token"]').attr("content"),
-                key: key,
-                quantity: qty,
-                variant: variant,
-            },
-            function (data) {
-                updateQuantityResponseProcess(data);
-            }
-        );
+    if (qty === "") {
+        e.target.value = e.target.defaultValue;
     } else {
-        let element = $(e.target);
-        let minValue = parseInt(element.attr("min"));
-        $.post(
+        tellTheTill(
             $("#route-admin-pos-update-quantity, #route-vendor-pos-update-quantity").data("url"),
-            {
-                _token: $('meta[name="_token"]').attr("content"),
-                key: key,
-                quantity: minValue,
-                variant: variant,
-            },
-            function (data) {
-                updateQuantityResponseProcess(data);
-            }
+            {key: key, quantity: qty, variant: variant},
+            updateQuantityResponseProcess,
+            (data) => data.quantityUpdate == 1
         );
     }
 
@@ -1113,7 +1160,8 @@ function cartQuantityInitialize() {
     });
 }
 function sanitizeAndValidateQuantityInput(inputElement) {
-    inputElement.value = inputElement.value.replace(/[^0-9]/g, '').replace(/^0+/, '');
+    // Arabic and Persian digits are numbers like the others.
+    inputElement.value = inputElement.value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => digit.charCodeAt(0) & 15).replace(/[^0-9]/g, '').replace(/^0+/, '');
     const min = parseInt(inputElement.getAttribute("min")) || 1;
     const max = parseInt(inputElement.getAttribute("max")) || Infinity;
     const val = parseInt(inputElement.value);
@@ -1262,7 +1310,7 @@ function addToCart(form_id = "add-to-cart-form") {
                 "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
             },
         });
-        $.post({
+        inTurnAtTheTill(() => $.post({
             url: $("#route-admin-pos-add-to-cart, #route-vendor-pos-add-to-cart").data("url"),
             data: $("#" + form_id).serializeArray(),
             beforeSend: function () {
@@ -1336,7 +1384,7 @@ function addToCart(form_id = "add-to-cart-form") {
             complete: function () {
                 $("#loading").fadeOut();
             },
-        });
+        }));
     } else {
         Swal.fire({
             type: "info",
@@ -1349,13 +1397,9 @@ function removeFromCart() {
     $(".remove-from-cart").on("click", function () {
         let id = $(this).data("id");
         let variant = $(this).data("variant");
-        $.post(
+        tellTheTill(
             $("#route-admin-pos-remove-cart, #route-vendor-pos-remove-cart").data("url"),
-            {
-                _token: $('meta[name="_token"]').attr("content"),
-                id: id,
-                variant: variant,
-            },
+            {id: id, variant: variant},
             function (data) {
                 $("#cart-summary").empty().html(data.view);
                 freshTooltips();

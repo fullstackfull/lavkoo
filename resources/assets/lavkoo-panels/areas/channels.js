@@ -56,9 +56,15 @@
             clearTimeout(waiting);
             waiting = setTimeout(async () => {
                 const asked = search.value;
-                const answer = await fetch(`${picker.dataset.url}?q=${encodeURIComponent(asked)}`, { headers: { Accept: 'application/json' } });
-                const products = await answer.json();
-                if (asked === search.value) results.replaceChildren(...products.map(choiceOf));
+                let shown;
+                try {
+                    const answer = await fetch(`${picker.dataset.url}?q=${encodeURIComponent(asked)}`, { headers: { Accept: 'application/json' } });
+                    if (!answer.ok) throw new Error(String(answer.status));
+                    shown = (await answer.json()).map(choiceOf);
+                } catch {
+                    shown = [Object.assign(document.createElement('p'), { textContent: window.inTheirWords('An unexpected error occurred. Please try again.') })];
+                }
+                if (asked === search.value) results.replaceChildren(...shown);
             }, 250);
         });
     });

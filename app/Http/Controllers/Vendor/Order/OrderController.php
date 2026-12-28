@@ -599,7 +599,7 @@ class OrderController extends BaseController
             'is_active' => 1,
             'seller_id' => $this->getDeliveryManPoolOwnerId(order: $order),
         ];
-        $deliveryMen = $this->deliveryManRepo->getListWhere(filters: $filters, dataLimit: 'all');
+        $deliveryMen = $this->deliveryManRepo->getListWhere(filters: $filters, dataLimit: 'all')->loadMissing('storage');
         $isOrderOnlyDigital = $orderService->getCheckIsOrderOnlyDigital(order: $order);
         $previousOrder = $this->orderRepo->getPreviousFirstOrderWhere(id: $id, params: ['seller_id' => $vendorId, 'seller_is' => 'seller']);
         $nextOrder = $this->orderRepo->getNextFirstOrderWhere(id: $id, params: ['seller_id' => $vendorId, 'seller_is' => 'seller']);

@@ -7081,7 +7081,7 @@ return [
 	"withdrawal_Methods" => "প্রত্যাহারের পদ্ধতি",
 	"withdrawal_methods" => "প্রত্যাহারের পদ্ধতি",
 	"withdrawble_Balance" => "প্রত্যাহারযোগ্য ব্যালেন্স",
-	"withdraws" => "প্রত্যাহার করে",
+	"withdraws" => 'উত্তোলনের অনুরোধ',
 	"within_this_login_section,_you_can_specify_the_login_methods_available_to_customers." => "এই লগইন বিভাগের মধ্যে, আপনি গ্রাহকদের জন্য উপলব্ধ লগইন পদ্ধতি নির্দিষ্ট করতে পারেন।",
 	"without_a_proper_payment_info,you_cannot_change_the_Refund_Status" => "সঠিক অর্থপ্রদানের তথ্য ছাড়া, আপনি ফেরতের স্থিতি পরিবর্তন করতে পারবেন না",
 	"without_click_upload_the_items_are_not_uploaded_to_your_server_and_can_not_see_the_items_in_your_gallery." => "আপলোড ক্লিক না করে আইটেমগুলি আপনার সার্ভারে আপলোড করা হয় না এবং আপনার গ্যালারিতে আইটেমগুলি দেখতে পায় না।",

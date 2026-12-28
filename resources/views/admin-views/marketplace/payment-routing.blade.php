@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('payment_routing'))
+@section('title', translate('payment_orchestration'))
 
 @php
     use App\Services\Payments\NameOfAGateway;

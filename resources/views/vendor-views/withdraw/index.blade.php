@@ -19,7 +19,7 @@
     <x-k.area name="shop-day" />
     <x-k.area name="shop-self" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('withdraws')" :subtitle="translate('how_much_is_yours_and_how_far_each_request_has_come')">
+        <x-k.page-header :title="translate('withdraws')" :subtitle="translate('the_requests_you_sent_from_your_wallet_and_what_became_of_each')">
             @if (Route::has('vendor.business-settings.withdraw.export-withdraw-list'))
                 <x-slot:actions>
                     <x-k.button :href="route('vendor.business-settings.withdraw.export-withdraw-list')" icon="download">{{ translate('export') }}</x-k.button>

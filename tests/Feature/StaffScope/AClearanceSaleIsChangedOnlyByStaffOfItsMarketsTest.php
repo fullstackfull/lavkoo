@@ -354,6 +354,26 @@ class AClearanceSaleIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         $this->assertSame(1, $this->page($uri)->query($control)->length);
     }
 
+    #[DataProvider('theDealsWhoseProductsStandInAnOrder')]
+    public function test_the_page_of_a_deal_opens_while_the_order_of_its_products_was_never_chosen(string $uri, string $setting, string $form): void
+    {
+        $this->asTheMarketerOf(...self::EVERY_MARKET);
+
+        foreach (['', '[]', '{}'] as $kept) {
+            DB::table('business_settings')->where('type', $setting)->update(['value' => $kept]);
+            $this->assertSame(1, $this->page($uri)->query($form)->length, 'kept as "' . $kept . '"');
+        }
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function theDealsWhoseProductsStandInAnOrder(): array
+    {
+        return [
+            'flash deals' => ['/admin/deal/flash', 'flash_deal_priority', '//form[contains(@action, "update-by-type")]'],
+            'featured deals' => ['/admin/deal/feature', 'feature_deal_priority', '//form[contains(@action, "update-by-type")]'],
+        ];
+    }
+
     public function test_the_page_of_the_clearance_order_is_opened_only_by_an_employee_of_every_market(): void
     {
         $this->asTheMarketerOf('KW');

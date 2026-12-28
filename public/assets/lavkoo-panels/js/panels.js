@@ -377,7 +377,18 @@
         drawersAnswerToTheKeyboard();
         menusAnswerToTheKeyboard();
         windowsHearAQuickAnswer();
+        sayWhatFailed();
     };
+
+    // Most of the older scripts ask the server without a word for the case that it does not answer: the page then stood there as if it had been done, or waited for ever.
+    // Whoever asks and does not listen for a failure is spoken for here. What is asked in the background, without a sign that somebody waits, stays quiet.
+    const sayWhatFailed = () => window.jQuery?.(document).on('ajaxError', (event, request, asked) => {
+        const waiting = window.jQuery('#loading:visible');
+        if (asked.error || request.statusText === 'abort' || ((asked.type || 'GET').toUpperCase() === 'GET' && !waiting.length)) return;
+        waiting.stop(true, true).fadeOut();
+        const said = [400, 403, 409, 422].includes(request.status) && request.responseJSON?.message;
+        window.toastMagic?.error(said || window.inTheirWords('An unexpected error occurred. Please try again.'));
+    });
 
     // The notices `toastMagic` writes stand on the dark ground of every other notice of the panels.
     const darkenNotices = () => document.querySelector('body > .toast-container')?.classList.add('k-night');

@@ -45,7 +45,8 @@
         var many = form.elements.point, says = form.querySelector("[data-lk-worth-now]"), wait, last;
         var ask = function () {
             var typed = last = many.value;
-            $.get(form.dataset.lkWorth, { amount: typed }).done(function (worth) { if (typed === last) { says.textContent = worth; } });
+            $.get(form.dataset.lkWorth, { amount: typed }).done(function (worth) { if (typed === last) { says.textContent = worth; } })
+                .fail(function () { if (typed === last) { says.textContent = "—"; } });
         };
         many.addEventListener("input", function () { clearTimeout(wait); wait = setTimeout(ask, 250); });
         all("[data-points]", form).forEach(function (chip) {

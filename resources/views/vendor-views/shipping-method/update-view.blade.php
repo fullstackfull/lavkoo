@@ -1,6 +1,6 @@
 @extends('layouts.vendor.app')
 
-@section('title', translate('edit_Shipping'))
+@section('title', translate('change_this_delivery'))
 
 @section('content')
     <x-k.area name="shop-self" />

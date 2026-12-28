@@ -105,11 +105,12 @@ class ProfitReportBuilder
         $storefrontOnly = $filters->channel === SalesChannel::Storefront->value;
         $channelOrdersOnly = $filters->accountId !== null || ($filters->channel !== null && !$storefrontOnly);
 
+        $documents = $this->documents->forAReport();
         if (!$channelOrdersOnly) {
-            yield from $this->documents->storeOrders($filters->from, $filters->to);
+            yield from $documents->storeOrders($filters->from, $filters->to);
         }
         if (!$storefrontOnly) {
-            yield from $this->documents->channelOrders($filters->from, $filters->to, $filters->channel, $filters->accountId);
+            yield from $documents->channelOrders($filters->from, $filters->to, $filters->channel, $filters->accountId);
         }
     }
 

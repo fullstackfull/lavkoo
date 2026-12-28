@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('withdraw_method_list'))
+@section('title', translate('how_a_shop_can_be_paid'))
 
 @section('content')
     @php

@@ -4,6 +4,7 @@ namespace App\Services\OperationalCosts\Support;
 
 use App\Services\Fulfillment\Support\CurrencyCode;
 use App\Services\Fulfillment\Support\CurrencyRateSource;
+use App\Services\Fulfillment\Support\RatesReadOnce;
 
 /**
  * Converts an amount between two currencies with the store's own rates, or says it cannot.
@@ -16,6 +17,12 @@ class FxConverter
 {
     public function __construct(private readonly CurrencyRateSource $rates)
     {
+    }
+
+    /** A converter that asks for each rate once, for one report over many sales; this one goes on asking every time. */
+    public function forOneReading(): self
+    {
+        return new self(rates: new RatesReadOnce(source: $this->rates));
     }
 
     /** @return array{rate: Money, amount: Money}|null */

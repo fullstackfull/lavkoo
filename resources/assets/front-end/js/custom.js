@@ -138,6 +138,7 @@ function currencyChangeFunction(currency_code) {
             toastr.success(data.message);
             location.reload();
         },
+        error: sayItFailed,
     });
 }
 
@@ -157,6 +158,7 @@ $(".change-language").on("click", function () {
             toastr.success(data.message);
             location.reload();
         },
+        error: sayItFailed,
     });
 });
 
@@ -445,6 +447,7 @@ $("#shop-view-chat-form").on("submit", function (e) {
             });
             $("#shop-view-chat-form").trigger("reset");
         },
+        error: sayItFailed,
     });
 });
 
@@ -491,6 +494,7 @@ $("#seller-chat-form").on("submit", function (e) {
             });
             $("#seller-chat-form").trigger("reset");
         },
+        error: sayItFailed,
     });
 });
 
@@ -512,6 +516,7 @@ $("#deliveryman-chat-form").on("submit", function (e) {
             });
             $("#deliveryman-chat-form").trigger("reset");
         },
+        error: sayItFailed,
     });
 });
 
@@ -682,6 +687,7 @@ $(".remove-img-row-by-key").on("click", function () {
             }
             $(".img_row" + key).remove();
         },
+        error: sayItFailed,
     });
 });
 
@@ -721,7 +727,10 @@ $(document).on("click", "#apply-coupon-code", function () {
             toastr.success(data.messages);
             drawTheBasketAgain();
         },
-        error: () => window.lk?.waits(button, false),
+        error(answer) {
+            window.lk?.waits(button, false);
+            sayItFailed(answer);
+        },
     });
 });
 
@@ -737,6 +746,9 @@ $(document).on("click", "[data-lk-uncoupon]", function () {
     $.get(this.dataset.link, function (data) {
         toastr.success(data.messages);
         drawTheBasketAgain();
+    }).fail((answer) => {
+        window.lk?.waits(this, false);
+        sayItFailed(answer);
     });
 });
 
@@ -811,6 +823,7 @@ function order_again(orderId) {
                 return false;
             }
         },
+        error: sayItFailed,
         complete: function () {
             $("#loading").hide();
         },
@@ -972,6 +985,7 @@ function addWishlist(product_id, modalId) {
                 $("#login-alert-modal").modal("show");
             }
         },
+        error: sayItFailed,
     });
 }
 
@@ -1002,6 +1016,7 @@ function removeWishlist(productId, modalId) {
             );
             $(".tooltip").html("");
         },
+        error: sayItFailed,
         complete: function () {
             $("#loading").hide();
         },
@@ -1037,6 +1052,7 @@ function productQuickView(product_id, color, pressed) {
             commonFunctionalityForProductView();
             $("#quick-view").modal("show");
         },
+        error: sayItFailed,
         complete: function () {
             waiting ? window.lk.waits(waiting, false) : $("#loading").hide();
         },
@@ -1111,7 +1127,7 @@ $(".product-details-sticky-collapse-btn").on("click", function () {
 
 function hideProductDetailsStickySection() {
     if (document.querySelector("[data-lk-show]")) return;
-    $("html, body").animate({ scrollTop: 0 }, "slow");
+    $("html, body").animate({ scrollTop: 0 }, window.lk?.still() ? 0 : "slow");
     setTimeout(() => {
         $(".product-details-sticky-section").removeClass("active");
     });
@@ -1144,7 +1160,7 @@ function addToCart(
             formActionUrl = $("#route-cart-updateQuantity-guest").data("url");
         }
 
-        $.post({
+        const putIn = () => $.post({
             url: formActionUrl,
             data: $(formSelector)
                 .serializeArray()
@@ -1170,6 +1186,7 @@ function addToCart(
                     }
                 }
                 if (response.status == 1) {
+                    tellTheOtherWindows();
                     // Open the cart drawer once the refreshed cart is in the DOM,
                     // so the added item is visible — unless this add is about to
                     // redirect to checkout, where a drawer would only flash. When
@@ -1182,7 +1199,7 @@ function addToCart(
                         if (drawerWillOpen) {
                             window.openCartDrawer();
                         }
-                    });
+                    }).fail(() => drawerWillOpen && toastr.success(response.message));
                     if (!drawerWillOpen) {
                         toastr.success(response.message, {
                             CloseButton: true,
@@ -1236,10 +1253,14 @@ function addToCart(
                     }
                 }
             },
+            error: sayItFailed,
             complete: function () {
                 pressed ? window.lk.waits(pressed, false) : $("#loading").hide();
             },
         });
+        if (!isTheBasketBusy()) return void putIn();
+        if (pressed) window.lk.waits(pressed);
+        whenTheBasketRests().then(putIn);
     } else {
         Swal.fire({
             type: "info",
@@ -1331,6 +1352,7 @@ function requestProductRestock(fields, button) {
                 console.log(e);
             }
         },
+        error: sayItFailed,
         complete: function () {
             onItself ? button.each((index, one) => window.lk.waits(one, false)) : $("#loading").hide();
         },
@@ -1371,7 +1393,10 @@ function checkoutFromCartList(button) {
                     : $("#route-checkout-details").data("url");
             }
         },
-        error: () => window.lk?.waits(button, false),
+        error(answer) {
+            window.lk?.waits(button, false);
+            sayItFailed(answer);
+        },
     });
 }
 
@@ -1404,8 +1429,10 @@ $(document).on("change", "input.action-update-cart-quantity", function () {
     updateCartQuantity(this.dataset.cartId, this.dataset.productId, 0, "");
 });
 
-$(document).on("input", ".cart-qty-input, .qty_input", function () {
-    this.value = this.value.replace(/[^0-9]/g, "");
+/* A number is a number on every keyboard: Arabic and Persian digits are read like the others. */
+$(document).on("input", ".cart-qty-input, .qty_input, .product-details-cart-qty", function () {
+    const digits = this.value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => digit.charCodeAt(0) & 15).replace(/[^0-9]/g, "");
+    if (this.value !== digits) this.value = digits;
 });
 
 $(document).on("click", ".action-update-cart-quantity-list", function () {
@@ -1415,6 +1442,263 @@ $(document).on("click", ".action-update-cart-quantity-list", function () {
 $(document).on("change", ".action-change-update-cart-quantity-list", function () {
     updateCartQuantityList(this.dataset.minimumOrder, this.dataset.cartId, 0, "");
 });
+
+/*
+ * What is changed in the basket goes to the server one thing after the other, so the last word of the customer is the last one the server hears. A newer word about the same thing takes the
+ * place of the one that still waits. The page is drawn anew only when nothing is on its way any more: until then it shows what was asked for, and after a failure what the server holds.
+ */
+const PIECES = ".cart-qty-input, .qty_input";
+const theBasket = { words: new Map(), underWay: null, changes: 0, isStale: false, drawings: 0, readings: 0, drawer: 0, page: 0, isReloading: false, wentWell: true, whenItRests: [] };
+
+function isTheBasketBusy() {
+    return !!theBasket.underWay || theBasket.words.size > 0 || theBasket.isReloading;
+}
+
+/** `rest` waits for the finger: several presses are one word. */
+function tellTheBasket(word, rest = 0) {
+    clearTimeout(theBasket.words.get(word.about)?.timer);
+    theBasket.words.delete(word.about);
+    theBasket.words.set(word.about, word);
+    theBasket.changes++;
+    word.isDue = !rest;
+    if (rest) word.timer = setTimeout(() => { word.isDue = true; tellTheNextWord(); }, rest);
+    tellTheNextWord();
+}
+
+function forgetTheWord(about) {
+    clearTimeout(theBasket.words.get(about)?.timer);
+    if (theBasket.words.delete(about)) tellTheNextWord();
+}
+
+function tellTheNextWord() {
+    if (theBasket.underWay) return;
+    const word = [...theBasket.words.values()].find((one) => one.isDue);
+    if (!word) return theBasket.words.size ? undefined : theBasketRests();
+    theBasket.words.delete(word.about);
+    theBasket.underWay = word;
+    $("[data-lk-sums]").addClass("is-counting");
+    const isHeard = () => theBasket.underWay === word && !(theBasket.underWay = null);
+    $.ajax({ url: word.url, type: word.type || "POST", data: { ...whoAsks(word), ...word.data }, timeout: 30000 })
+        .always(() => setTimeout(tellTheNextWord))
+        .done((response) => {
+            if (!isHeard()) return;
+            word.heard(response);
+            tellTheOtherWindows();
+        })
+        .fail((answer) => {
+            if (!isHeard()) return;
+            theBasket.wentWell = false;
+            theBasket.isStale = true;
+            word.failed?.();
+            sayItFailed(answer);
+        });
+}
+
+/** The shop is often open in two windows: what is changed in one is read anew in the other, at the latest when it is looked at again. */
+const CHANGED = "lk-basket-changed";
+
+function tellTheOtherWindows() {
+    localStorage.setItem(CHANGED, `${Date.now()}-${Math.random()}`);
+}
+
+addEventListener("storage", ({ key }) => {
+    if (key !== CHANGED) return;
+    theBasket.isStale = true;
+    if (!document.hidden) readTheBasketAnew();
+});
+document.addEventListener("visibilitychange", () => document.hidden || readTheBasketAnew());
+
+function whoAsks(word) {
+    return word.type === "GET" ? {} : { _token: $('meta[name="_token"]').attr("content") };
+}
+
+function theBasketRests() {
+    const wentWell = theBasket.wentWell;
+    if (!theBasket.drawings) $("[data-lk-sums]").removeClass("is-counting");
+    theBasket.wentWell = true;
+    theBasket.whenItRests.splice(0).forEach((goOn) => goOn(wentWell));
+    readTheBasketAnew();
+}
+
+/** Goes on when everything has been told, and says whether all of it was taken. */
+function whenTheBasketRests() {
+    if (!isTheBasketBusy()) return Promise.resolve(true);
+    theBasket.words.forEach((word) => { clearTimeout(word.timer); word.isDue = true; });
+    const rested = new Promise((goOn) => theBasket.whenItRests.push(goOn));
+    tellTheNextWord();
+    return rested;
+}
+
+/** Somebody is writing a number that was not told yet: the field is not taken away under their hands. */
+function isANumberBeingWritten() {
+    const field = document.activeElement;
+    return !!field?.matches(PIECES) && field.value !== field.defaultValue;
+}
+
+/** Draws at once, or, where something else is on its way, once everything has been heard. */
+function drawWhenNothingWaits(draw, asOf = theBasket.changes) {
+    if (!isTheBasketBusy() && !isANumberBeingWritten() && asOf === theBasket.changes) return draw();
+    theBasket.isStale = true;
+    readTheBasketAnew();
+}
+
+function readTheBasketAnew() {
+    if (!theBasket.isStale || isTheBasketBusy() || isANumberBeingWritten()) return;
+    theBasket.isStale = false;
+    updateNavCart();
+    drawTheBasketAgain(true);
+}
+
+/**
+ * Who leaves the page before the last word was told: it is told all the same. The page that comes next may have been drawn before that was heard, so it says these words once more, which changes
+ * nothing where they were taken, and reads the basket after them.
+ */
+const UNTOLD = "lk-basket-untold";
+
+addEventListener("pagehide", () => {
+    const { underWay, words } = theBasket, untold = [...(underWay && !words.has(underWay.about) ? [underWay] : []), ...words.values()];
+    untold.forEach((word) => {
+        const said = $.param({ ...whoAsks(word), ...word.data }), headers = { "X-Requested-With": "XMLHttpRequest" };
+        clearTimeout(word.timer);
+        if (word.type === "GET") return fetch(`${word.url}?${said}`, { keepalive: true, headers }).catch(() => {});
+        fetch(word.url, { method: "POST", keepalive: true, headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" }, body: said }).catch(() => {});
+    });
+    words.clear();
+    theBasket.underWay = null;
+    theBasket.whenItRests = [];
+    if (untold.length) sessionStorage.setItem(UNTOLD, JSON.stringify({ at: Date.now(), words: untold.map(({ about, url, type, data }) => ({ about, url, type, data })) }));
+});
+
+function sayTheUntoldAgain() {
+    const { at = 0, words = [] } = JSON.parse(sessionStorage.getItem(UNTOLD) || "{}");
+    sessionStorage.removeItem(UNTOLD);
+    if (Date.now() - at > 60000) return;
+    words.forEach((word) => {
+        if (word.data.quantity) showPieces(word.data.key, word.data.quantity);
+        tellTheBasket({
+            ...word,
+            heard({ status }) {
+                if (status == 0) theBasket.wentWell = false;
+                theBasket.isStale = true;
+            },
+        });
+    });
+}
+
+$(sayTheUntoldAgain);
+
+/** A page out of the memory of the browser shows the basket of an earlier hour. */
+addEventListener("pageshow", ({ persisted }) => {
+    if (!persisted) return;
+    theBasket.isStale = true;
+    theBasket.isReloading = false;
+    theBasket.changes++;
+    sayTheUntoldAgain();
+    tellTheNextWord();
+});
+
+/** A page that is opened while a number is still on its way would be drawn with the former one: it is opened when the basket rests, the checkout only when everything was taken. */
+addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !theBasket.words.size && !theBasket.underWay) return;
+    if ((link.target && link.target !== "_self") || link.hasAttribute("download") || link.origin !== location.origin || (link.href.includes("#") && link.pathname === location.pathname && link.search === location.search)) return;
+    const address = link.href, isToOrder = /\/checkout-/.test(link.pathname);
+    event.preventDefault();
+    window.lk?.waits(link, true);
+    Promise.race([whenTheBasketRests(), ...(isToOrder ? [] : [new Promise((goOn) => setTimeout(goOn, 2000, true))])]).then((wentWell) => {
+        if (wentWell || !isToOrder) location.assign(address);
+        // A file that is kept leaves the page where it is.
+        setTimeout(() => window.lk?.waits(link, false), wentWell || !isToOrder ? 4000 : 0);
+    });
+});
+
+function sayItFailed(answer) {
+    if (answer?.statusText !== "abort") toastr.error(inTheirWords("An unexpected error occurred. Please try again."));
+}
+
+/** The number stands in the drawer and on the page of the basket. At the least quantity the button that takes one away takes the line away, and says so with a bin. */
+function showPieces(key, quantity, isStored = false) {
+    $(`.cartQuantity${key}`).each((at, field) => {
+        if (isStored) field.defaultValue = quantity;
+        field.value = quantity;
+        field.closest(".lk-stepper")?.classList.toggle("is-the-least", quantity <= (Number(field.dataset.min) || 1) || quantity > Number(field.dataset.currentStock));
+    });
+}
+
+function storedPieces(key) {
+    return $(`.cartQuantity${key}`).prop("defaultValue");
+}
+
+/** The finger that takes away one after the other does not take the line with it. */
+function isStillPressed(key) {
+    const word = theBasket.words.get(`line-${key}`);
+    return !!word && !word.isDue;
+}
+
+/** A typed number (a step of 0) is told at once, a pressed one when the finger rests. A field that was left without a number says again what it said before. */
+function wantPieces(key, field, step, { url, data, draw, taken }) {
+    const about = `line-${key}`, onItsWay = theBasket.words.get(about) || (theBasket.underWay?.about === about ? theBasket.underWay : null);
+    const least = Number(field.data("min")) || 1, shown = parseInt(field.val());
+    if (Number.isNaN(shown)) {
+        showPieces(key, onItsWay?.data.quantity ?? storedPieces(key));
+        return readTheBasketAnew();
+    }
+    let quantity = shown + Number(step);
+    if (quantity < least) {
+        toastr.error($("#message-minimum-order-quantity-cannot-less-than").data("text").trim() + " " + least);
+        quantity = least;
+    }
+    showPieces(key, quantity);
+    if (quantity === Number(storedPieces(key)) && theBasket.underWay?.about !== about) {
+        forgetTheWord(about);
+        return readTheBasketAnew();
+    }
+    tellTheBasket({
+        about,
+        url,
+        data: { ...data, key, quantity },
+        heard(response) {
+            const isRefused = response.status == 0, isNewerWanted = theBasket.words.has(about);
+            const stored = isRefused ? response.qty : quantity, at = document.activeElement;
+            if (!isNewerWanted && at?.matches(`.cartQuantity${key}`) && at.value !== String(quantity)) $(`.cartQuantity${key}`).prop("defaultValue", stored).not(at).val(stored);
+            else if (isNewerWanted) $(`.cartQuantity${key}`).prop("defaultValue", stored).each((at, one) => { one.value = theBasket.words.get(about).data.quantity ?? stored; });
+            else showPieces(key, stored, true);
+            if (isRefused) {
+                theBasket.wentWell = false;
+                theBasket.isStale = true;
+                return toastr.error(response.message);
+            }
+            taken?.(response);
+            drawWhenNothingWaits(() => draw(response));
+        },
+        failed: () => { if (!theBasket.words.has(about)) showPieces(key, storedPieces(key)); },
+    }, Number(step) ? 320 : 0);
+}
+
+/** A number that was written and left without the browser telling of a change: it is told, or, where it is the stored one, the page is read that waited for it. */
+$(document).on("focusout", PIECES, function () {
+    const isTold = [theBasket.underWay, ...theBasket.words.values()].some((word) => word?.about === `line-${this.dataset.cartId}`);
+    if (this.value !== this.defaultValue && !isTold) return $(this).trigger("change");
+    setTimeout(readTheBasketAnew);
+});
+
+function takeOutOfTheBasket(key, line, draw) {
+    const quantity = storedPieces(key) || 1;
+    line?.classList.add("is-leaving");
+    tellTheBasket({
+        about: `line-${key}`,
+        url: $("#route-cart-remove").data("url"),
+        data: { key },
+        heard(response) {
+            sayItIsGone(line, quantity);
+            drawWhenNothingWaits(() => {
+                updateNavCart().fail(() => line?.remove());
+                draw(response);
+            });
+        },
+        failed: () => line?.classList.remove("is-leaving"),
+    });
+}
 
 $(document).on("change", ".shop-head-check", function () {
     $(this).closest(".cart_information").find(".shop-item-check").prop("checked", this.checked);
@@ -1439,17 +1723,23 @@ function cartListQuantityUpdateInit() {
 cartListQuantityUpdateInit();
 
 function sendWhatIsTicked() {
-    $("[data-lk-sums]").addClass("is-counting");
-    $.ajax({
+    const ids = $(".cart_information .shop-item-check:checked").map((at, one) => one.value).get(), ticks = () => $(".cart_information .shop-item-check");
+    tellTheBasket({
+        about: "ticks",
         url: $("#get-cart-select-cart-items").data("route"),
-        type: "POST",
-        headers: { "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content") },
-        data: { ids: $(".cart_information .shop-item-check:checked").map((at, one) => one.value).get() },
-        success: function (response) {
-            putTheBasket(response.htmlView);
-            updateNavCart();
+        data: { ids },
+        heard(response) {
+            ticks().each((at, one) => { one.defaultChecked = ids.includes(one.value); });
+            drawWhenNothingWaits(() => {
+                putTheBasket(response.htmlView);
+                updateNavCart();
+            });
         },
-        complete: () => $("[data-lk-sums]").removeClass("is-counting"),
+        failed() {
+            if (theBasket.words.has("ticks")) return;
+            ticks().each((at, one) => { one.checked = one.defaultChecked; });
+            cartListQuantityUpdateInit();
+        },
     });
 }
 
@@ -1477,12 +1767,20 @@ function rollTheSums(place, before) {
     });
 }
 
+function howToFindAgain(at) {
+    if (!at) return null;
+    if (at.id) return "#" + CSS.escape(at.id);
+    if (at.matches(".shop-item-check")) return `.shop-item-check[value="${at.value}"]`;
+    if (at.dataset.cartId) return `.${at.classList[0]}[data-cart-id="${at.dataset.cartId}"]`;
+    return at.dataset.id ? `[data-cart-group="${at.dataset.cartGroup}"][data-id="${at.dataset.id}"]` : null;
+}
+
 /** The basket as the server has drawn it, in the place of the one that was there: what is written, where one stands and what was read stay. */
 function putTheBasket(html) {
     const place = document.getElementById("cart-summary");
     if (!place) return;
     const before = sumsOf(place), at = place.contains(document.activeElement) ? document.activeElement : null, note = place.querySelector("#order_note"), code = place.querySelector("#coupon-code-ajax [name=code]");
-    const again = !at ? null : at.id ? "#" + CSS.escape(at.id) : at.matches(".shop-item-check") ? `.shop-item-check[value="${at.value}"]` : at.dataset.cartId ? `.${at.classList.contains("qty_minus") ? "qty_minus" : "qty_plus"}[data-cart-id="${at.dataset.cartId}"]` : at.dataset.id ? `[data-cart-group="${at.dataset.cartGroup}"][data-id="${at.dataset.id}"]` : null;
+    const again = howToFindAgain(at);
     place.innerHTML = html;
     if (note && place.querySelector("#order_note")) place.querySelector("#order_note").value = note.value;
     if (code && place.querySelector("#coupon-code-ajax [name=code]")) place.querySelector("#coupon-code-ajax [name=code]").value = code.value;
@@ -1494,25 +1792,34 @@ function putTheBasket(html) {
 
 /**
  * Asks for the page once more and puts in only what was counted anew. Where this is another page by now (nothing is left to buy) that one is opened; the page one pays on has the sum in
- * every way to pay, so it is loaded whole.
+ * every way to pay, so it is loaded whole, after a failure only where the sum is another one. `isQuiet`: the customer was told already that something failed, and the page stays with them although it cannot be read just now.
  */
-function drawTheBasketAgain() {
+function drawTheBasketAgain(isQuiet = false) {
     const basket = document.getElementById("cart-summary"), sums = document.querySelector("[data-lk-sums]");
     if (!basket && !sums) return;
-    if (/checkout-payment\/?$/.test(location.pathname)) return location.reload();
+    const openAnew = () => { theBasket.isReloading = true; location.reload(); }, asOf = theBasket.changes, turn = ++theBasket.readings;
+    const isPaying = /checkout-payment\/?$/.test(location.pathname), sum = (page) => page.querySelector("[data-lk-sums]")?.textContent.replace(/\s+/g, "");
+    if (isPaying && !isQuiet) return openAnew();
     $("[data-lk-sums]").addClass("is-counting");
+    theBasket.drawings++;
     fetch(location.href, { credentials: "same-origin" }).then((answer) => {
+        if (!answer.ok) throw new Error(answer.status);
         if (new URL(answer.url).pathname !== location.pathname) return location.assign(answer.url);
-        return answer.text().then((text) => {
+        return answer.text().then((text) => turn > theBasket.page && drawWhenNothingWaits(() => {
+            theBasket.page = turn;
             const page = new DOMParser().parseFromString(text, "text/html"), there = page.getElementById("cart-summary");
+            if (isPaying) return sum(page) === sum(document) ? undefined : openAnew();
             if (basket && there) return putTheBasket(there.innerHTML);
-            if ((page.getElementById("physical_product") || {}).value !== (document.getElementById("physical_product") || {}).value) return location.reload();
+            if ((page.getElementById("physical_product") || {}).value !== (document.getElementById("physical_product") || {}).value) return openAnew();
             const before = sumsOf(document);
             ["[data-lk-sums]", "[data-lk-thumb]"].forEach((part) => { const fresh = page.querySelector(part), old = document.querySelector(part); if (fresh && old) old.replaceWith(fresh); });
             orderSummaryStickyFunction();
             rollTheSums(document, before);
-        });
-    }).catch(() => location.reload());
+        }, asOf));
+    }).catch(() => isQuiet || openAnew()).finally(() => {
+        theBasket.drawings--;
+        if (!theBasket.drawings && !isTheBasketBusy()) $("[data-lk-sums]").removeClass("is-counting");
+    });
 }
 
 /** What was taken out can be put back for as long as the message stands there: by the same address and with the same choice as from the page of the product. */
@@ -1524,9 +1831,10 @@ function sayItIsGone(line, quantity) {
             text: inTheirWords("Undo"),
             run: () => $.post($("#route-cart-add").data("url"), Object.assign(JSON.parse(again), { quantity, buy_now: 0, _token: $('meta[name="_token"]').attr("content") }), function (response) {
                 if (response.status != 1) toastr.error(response.message);
+                tellTheOtherWindows();
                 updateNavCart();
                 drawTheBasketAgain();
-            }),
+            }).fail(sayItFailed),
         },
     });
 }
@@ -1537,32 +1845,43 @@ function actionCheckoutFunctionInit() {}
 $(document).on("click", ".action-checkout-function", function () {
     const page = String($("#route-action-checkout-function").data("route") || "");
     if (this.classList.contains("custom-disabled")) return toastr.info(inTheirWords("Tick what you want to order first."));
-    if (page === "shop-cart") {
-        checkoutFromCartList(this);
-    } else if (page === "checkout-details") {
-        checkoutFromShipping(this);
-    } else if (page === "checkout-payment") {
-        checkoutFromPayment(this);
+    if (isTheBasketBusy()) {
+        // What was changed a moment ago is told first. On the page one pays on the sum is another one then, and is read before it is paid.
+        window.lk?.waits(this, true);
+        return whenTheBasketRests().then((wentWell) => {
+            window.lk?.waits(this, false);
+            if (wentWell && page !== "checkout-payment") goOnWithTheOrder(page, this.isConnected ? this : [...document.querySelectorAll(".action-checkout-function")].find((button) => button.offsetParent) || this);
+        });
     }
+    goOnWithTheOrder(page, this);
 });
+
+function goOnWithTheOrder(page, button) {
+    if (page === "shop-cart") {
+        checkoutFromCartList(button);
+    } else if (page === "checkout-details") {
+        checkoutFromShipping(button);
+    } else if (page === "checkout-payment") {
+        checkoutFromPayment(button);
+    }
+}
 
 $(document).on("change", ".action-set-shipping-id", function () {
     setShippingId($(this).val(), $(this).data("product-id"));
 });
 
 function updateNavCart(afterUpdate) {
-    $.post(
-        $("#route-cart-nav-cart").data("url"),
-        {
-            _token: $('meta[name="_token"]').attr("content"),
-        },
-        function (response) {
-            $("#cart_items").html(response.data);
-            if (typeof afterUpdate === "function") {
-                afterUpdate();
-            }
-        }
-    );
+    const asOf = theBasket.changes, turn = ++theBasket.readings;
+    return $.post($("#route-cart-nav-cart").data("url"), { _token: $('meta[name="_token"]').attr("content") }, function (response) {
+        // An answer that was overtaken by a later one tells of a former basket.
+        if (turn > theBasket.drawer) drawWhenNothingWaits(() => {
+            theBasket.drawer = turn;
+            const drawer = document.getElementById("cart_items"), again = drawer?.contains(document.activeElement) ? howToFindAgain(document.activeElement) : null;
+            $(drawer).html(response.data);
+            if (again) drawer.querySelector(again)?.focus({ preventScroll: true });
+        }, asOf);
+        if (typeof afterUpdate === "function") afterUpdate();
+    });
 }
 
 /* Said beside the button where the page keeps a place for it, in a window where it does not. */
@@ -1707,53 +2026,36 @@ $(".add-to-cart-sticky-form input").on("input change", () => {
 
 
 
-/* How many of a line are wanted is told to the server once, when the finger rests. */
-const wantedPieces = new Map();
-
+/* How many of a line are wanted: read from where it was changed, and told to the server. */
 function updateCartQuantity(cart_id, product_id, action, event) {
-    const field = $(`#cart_items .cartQuantity${cart_id}`), least = Number(field.data("min")) || 1, shown = parseInt(field.val());
-    if (event === "minus" && (!field.length || shown <= least || shown > field.data("current-stock"))) {
-        return wantedPieces.has(cart_id) ? undefined : cartItemRemoveFunction(cart_id);
+    const field = $(`#cart_items .cartQuantity${cart_id}`), shown = parseInt(field.val());
+    if (event === "minus" && (!field.length || shown <= (Number(field.data("min")) || 1) || shown > field.data("current-stock"))) {
+        return isStillPressed(cart_id) ? undefined : cartItemRemoveFunction(cart_id);
     }
-    let wanted = (shown || 0) + parseInt(action);
-    if (wanted < least) {
-        wanted ? toastr.error($("#message-minimum-order-quantity-cannot-less-than").data("text") + " " + least) : toastr.info($(".cannot_use_zero").data("text"));
-        wanted = least;
-    }
-    field.val(wanted);
-    clearTimeout(wantedPieces.get(cart_id));
-    wantedPieces.set(cart_id, setTimeout(() => sendThePieces(cart_id, product_id, wanted), 320));
-}
-
-function sendThePieces(cart_id, product_id, quantity) {
-    wantedPieces.delete(cart_id);
-    $.post($("#route-cart-updateQuantity-guest").data("url"), { _token: $('meta[name="_token"]').attr("content"), key: cart_id, product_id: product_id, quantity: quantity }, function (response) {
-        if (wantedPieces.has(cart_id)) return;
-        const drawer = $("#cart_items"), field = drawer.find(`.cartQuantity${cart_id}`), write = (selector, text) => drawer.find(selector).each((at, one) => window.lk ? window.lk.roll(one, text) : $(one).text(text));
-        field.val(response["qty"]);
-        field.closest(".lk-stepper").toggleClass("is-the-least", Number(response["qty"]) <= (Number(field.data("min")) || 1));
-        if (response["status"] == 0) return toastr.error(response["message"]);
-        $('.product-exist-in-cart-list[name="key"]').val(response.in_cart_key);
-        write(".cart_total_amount, .cart-total-price", response.total_price);
-        Object.entries(response["price_of_each_line"] || { [cart_id]: response["discount_price"] }).forEach(([line, price]) => write(`.discount_price_of_${line}`, price));
-        write(".total_discount", response["total_discount_price"]);
-        const way = drawer.find("[data-lk-freight]"), isFree = response.free_delivery_status.amount_need <= 0;
-        way.toggleClass("is-there", isFree).css("--way", isFree ? 100 : response.free_delivery_status.percentage);
-        write(".free_delivery_amount_need", response.free_delivery_status.amount_need_written);
-        drawTheBasketAgain();
+    wantPieces(cart_id, field, action, {
+        url: $("#route-cart-updateQuantity-guest").data("url"),
+        data: { product_id },
+        draw(response) {
+            const drawer = $("#cart_items"), write = (selector, text) => drawer.find(selector).each((at, one) => window.lk ? window.lk.roll(one, text) : $(one).text(text));
+            write(".cart_total_amount, .cart-total-price", response.total_price);
+            Object.entries(response["price_of_each_line"] || { [cart_id]: response["discount_price"] }).forEach(([line, price]) => write(`.discount_price_of_${line}`, price));
+            write(".total_discount", response["total_discount_price"]);
+            const way = drawer.find("[data-lk-freight]"), isFree = response.free_delivery_status.amount_need <= 0;
+            way.toggleClass("is-there", isFree).css("--way", isFree ? 100 : response.free_delivery_status.percentage);
+            write(".free_delivery_amount_need", response.free_delivery_status.amount_need_written);
+            drawTheBasketAgain();
+        },
+        taken: (response) => $('.product-exist-in-cart-list[name="key"]').val(response.in_cart_key),
     });
 }
 
 function cartItemRemoveFunction(key) {
-    const line = document.querySelector(`#cart_items [data-lk-line="${key}"]`), quantity = $(`#cart_items .cartQuantity${key}`).val() || 1;
-    line?.classList.add("is-leaving");
-    $.post($("#route-cart-remove").data("url"), { _token: $('meta[name="_token"]').attr("content"), key: key }, function (response) {
-        updateNavCart();
-        sayItIsGone(line, quantity);
+    takeOutOfTheBasket(key, document.querySelector(`#cart_items [data-lk-line="${key}"]`), (response) => {
         getUpdateProductAddUpdateCartBtn(response);
         drawTheBasketAgain();
     });
 }
+
 function getUpdateProductAddUpdateCartBtn(response) {
     try {
         let productInfo = $(".product-generated-variation-code");
@@ -2537,7 +2839,10 @@ $(window).on("load", function () {
 
 function downloadFileUsingFileUrl(url) {
     fetch(url)
-        .then((response) => response.blob())
+        .then((response) => {
+            if (!response.ok) throw new Error(response.status);
+            return response.blob();
+        })
         .then((blob) => {
             const filename = url.split("?")[0].split("/").pop();
             const blobUrl = window.URL.createObjectURL(new Blob([blob]));
@@ -2548,7 +2853,7 @@ function downloadFileUsingFileUrl(url) {
             link.click();
             link.parentNode.removeChild(link);
         })
-        .catch((error) => console.error("Error downloading file:", error));
+        .catch(sayItFailed);
 }
 
 $(".getDownloadFileUsingFileUrl").on("click", function () {
@@ -2682,6 +2987,10 @@ $('.form-loading-button-form').on('submit', function () {
     $(this).find('[type="submit"]').addClass('active-loading').attr('disabled', true);
     $(this).find('.form-cancel-button').attr('disabled', true);
 });
+// The page comes back from the memory of the browser as it was left.
+addEventListener("pageshow", ({ persisted }) => {
+    if (persisted) $('.form-loading-button-form').find('[type="submit"], .form-cancel-button').removeClass('active-loading').attr('disabled', false);
+});
 
 //  ---- tooltip control fr chatting
 function isElementVisibleInContainer($el, $container) {
@@ -2783,7 +3092,7 @@ function showPhotographs(main, thumbs, next, previous) {
         const line = small[at] && small[at].closest(".quickviewSliderThumb2");
         if (line) {
             const own = small[at].getBoundingClientRect(), all = line.getBoundingClientRect();
-            line.scrollBy({ top: own.top + own.height / 2 - all.top - all.height / 2, left: own.left + own.width / 2 - all.left - all.width / 2, behavior: "smooth" });
+            line.scrollBy({ top: own.top + own.height / 2 - all.top - all.height / 2, left: own.left + own.width / 2 - all.left - all.width / 2, behavior: window.lk?.still() ? "auto" : "smooth" });
         }
     };
     const pictures = new Swiper(main, {

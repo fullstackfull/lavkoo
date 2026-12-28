@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('stock_limit_products'))
+@section('title', translate('limited_Stocked_Products_List'))
 
 @section('content')
     @php

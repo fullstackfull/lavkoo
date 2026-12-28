@@ -369,7 +369,7 @@
         var target = doc.querySelector('[data-tb-section="' + state.sectionId + '"]');
         if (!target) return;
         target.classList.add('tb-selected');
-        if (scrollTo) target.scrollIntoView({behavior: 'smooth', block: 'start'});
+        if (scrollTo) target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
     }
 
     if (frame) {

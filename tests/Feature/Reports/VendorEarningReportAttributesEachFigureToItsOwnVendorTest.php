@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ReportController;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\CountsQueries;
 use Tests\TestCase;
 
 /**
@@ -29,6 +30,8 @@ use Tests\TestCase;
  */
 class VendorEarningReportAttributesEachFigureToItsOwnVendorTest extends TestCase
 {
+    use CountsQueries;
+
     private const FIRST_VENDOR = 11;
 
     private const SECOND_VENDOR = 22;
@@ -361,6 +364,23 @@ class VendorEarningReportAttributesEachFigureToItsOwnVendorTest extends TestCase
     }
 
     /** @return array<string, array<int|string, array<string, mixed>>> */
+    public function test_the_report_asks_no_more_for_many_vendors_than_for_two(): void
+    {
+        foreach ([self::FIRST_VENDOR, self::SECOND_VENDOR] as $vendor) {
+            $this->aVendorOrderExercisingEveryColumn(vendor: $vendor);
+        }
+        $this->theVendorEarningTables();
+        $ofTwo = $this->queriesOf(fn (): array => $this->theVendorEarningTables());
+
+        foreach (range(31, 42) as $vendor) {
+            DB::table('sellers')->insert(['id' => $vendor, 'f_name' => 'Vendor', 'l_name' => (string) $vendor, 'status' => 'approved']);
+            $this->aVendorOrderExercisingEveryColumn(vendor: $vendor);
+        }
+
+        $this->assertSame($ofTwo, $this->queriesOf(fn (): array => $this->theVendorEarningTables()));
+        $this->assertCount(14, $this->vendorEarningRows());
+    }
+
     private function theVendorEarningTables(): array
     {
         return app(ReportController::class)->seller_earning_query_table(

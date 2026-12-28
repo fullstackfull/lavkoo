@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('contact_List'))
+@section('title', translate('letters_of_the_contact_page'))
 
 @php
     use App\Services\Support\Letters;

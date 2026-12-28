@@ -12,6 +12,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsStaffReportWorld;
 use Tests\Support\BuildsWhatACustomerSaidAndHolds;
+use Tests\Support\CountsQueries;
 use Tests\Support\RendersNoViews;
 use Tests\TestCase;
 
@@ -20,6 +21,7 @@ class TheBooksOfTheCustomersTest extends TestCase
 {
     use BuildsStaffReportWorld;
     use BuildsWhatACustomerSaidAndHolds;
+    use CountsQueries;
     use RendersNoViews;
 
     private const NOTHING_ASKED = ['from' => null, 'to' => null, 'transaction_type' => null, 'customer_id' => null];
@@ -84,6 +86,21 @@ class TheBooksOfTheCustomersTest extends TestCase
         $this->assertNull($riyals['columns'][1], 'a day without a movement holds nothing');
         $this->assertNotNull($riyals['columns'][2]);
         $this->assertNull($dinars['columns'][2]);
+    }
+
+    public function test_what_flowed_is_told_with_as_many_questions_for_many_movements_as_for_four(): void
+    {
+        $told = static fn (): array => WhatFlowedThroughTheWallets::of(filters: self::NOTHING_ASKED);
+        $told();
+        $ofFour = $this->queriesOf($told);
+
+        foreach (range(1, 9) as $day) {
+            foreach (['SA' => 'SAR', 'KW' => 'KWD'] as $country => $currency) {
+                $this->movements(book: 'wallet_transactions', rows: [[3, 'add_fund', $country, $currency, 10, 0, "2026-12-0$day 12:00:00"], [4, 'order_place', $country, $currency, 0, 5, "2026-12-0$day 13:00:00"]]);
+            }
+        }
+
+        $this->assertLessThanOrEqual($ofFour, $this->queriesOf($told));
     }
 
     public function test_the_highest_stack_is_never_a_tower(): void

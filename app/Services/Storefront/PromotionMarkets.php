@@ -29,6 +29,12 @@ abstract class PromotionMarkets
     /** The field every promotion form posts its markets in. */
     public const FIELD = 'storefront_countries';
 
+    /** @var array<int|string, list<string>>|null by the id of the promotion, only in a copy {@see forTheList()} made */
+    private ?array $readAhead = null;
+
+    /** @var array{0: list<string>|null}|null only in such a copy */
+    private ?array $scopeRead = null;
+
     /** The entity type of {@see StorefrontVisibility} this kind of promotion is mapped to its markets by. */
     abstract protected function entityType(): string;
 
@@ -108,13 +114,41 @@ abstract class PromotionMarkets
     }
 
     /**
+     * A copy of this service that answers for a list which is only shown: the markets of all its promotions are read at once, and what the copy has read once it does not
+     * read again. The service itself keeps nothing and is the one to ask before anything is written.
+     *
+     * @param iterable<Model> $promotions
+     */
+    public function forTheList(iterable $promotions): static
+    {
+        $forTheList = clone $this;
+        $forTheList->readAhead = [];
+        $forTheList->read(promotions: $promotions);
+
+        return $forTheList;
+    }
+
+    /** @param iterable<Model> $promotions */
+    protected function read(iterable $promotions): void
+    {
+        $unread = collect($promotions)->map(static fn (Model $promotion): int|string => $promotion->getKey())->unique()
+            ->reject(fn (int|string $id): bool => isset($this->readAhead[$id]))->values()->all();
+        $this->readAhead += StorefrontVisibility::storefrontsOfEach(entityType: $this->entityType(), entityIds: $unread);
+    }
+
+    protected function isForAList(): bool
+    {
+        return $this->readAhead !== null;
+    }
+
+    /**
      * The markets a stored promotion runs in.
      *
      * @return list<string> empty for every market
      */
     public function of(Model $promotion): array
     {
-        return StorefrontVisibility::storefrontsOf(entityType: $this->entityType(), entityId: $promotion->getKey());
+        return $this->readAhead[$promotion->getKey()] ?? StorefrontVisibility::storefrontsOf(entityType: $this->entityType(), entityId: $promotion->getKey());
     }
 
     /**
@@ -131,6 +165,7 @@ abstract class PromotionMarkets
 
         $before = $this->of($promotion);
         StorefrontVisibility::set(entityType: $this->entityType(), entityId: $promotion->getKey(), countries: $markets);
+        unset($this->readAhead[$promotion->getKey()]);
         $after = $this->of($promotion);
 
         if (array_diff($before, $after) !== [] || array_diff($after, $before) !== []) {
@@ -166,7 +201,9 @@ abstract class PromotionMarkets
             return $promotions;
         }
 
-        return $promotions->filter(fn (Model $promotion): bool => $this->runsInAnyOf($promotion, $allowed))->values();
+        $markets = $this->isForAList() ? $this : $this->forTheList(promotions: $promotions);
+
+        return $promotions->filter(fn (Model $promotion): bool => $allowed !== [] && $this->shareAMarket(markets: $markets->of($promotion), others: $allowed))->values();
     }
 
     /**
@@ -179,7 +216,7 @@ abstract class PromotionMarkets
     public function mayChange(Model $promotion): bool
     {
         return !$this->applies()
-            || $this->holdsEveryOneOf(StorefrontVisibility::reachOf(entityType: $this->entityType(), entityId: $promotion->getKey()));
+            || $this->holdsEveryOneOf($this->reachOf($promotion));
     }
 
     /**
@@ -194,10 +231,13 @@ abstract class PromotionMarkets
     /** Whether a promotion runs in every market this employee works with, which is every market there is for an employee who is not restricted. */
     public function runsInAllOfTheirs(Model $promotion): bool
     {
-        return array_diff(
-            $this->choices(),
-            StorefrontVisibility::reachOf(entityType: $this->entityType(), entityId: $promotion->getKey()),
-        ) === [];
+        return array_diff($this->choices(), $this->reachOf($promotion)) === [];
+    }
+
+    /** @return list<string> */
+    private function reachOf(Model $promotion): array
+    {
+        return StorefrontVisibility::reachOfWhatIsNamed(entityType: $this->entityType(), named: $this->of($promotion));
     }
 
     /**
@@ -225,18 +265,6 @@ abstract class PromotionMarkets
         return $allowed === null || array_diff($markets, $allowed) === [];
     }
 
-    /** @param list<string> $allowed */
-    private function runsInAnyOf(Model $promotion, array $allowed): bool
-    {
-        foreach ($allowed as $country) {
-            if (StorefrontVisibility::isVisible(entityType: $this->entityType(), entityId: $promotion->getKey(), country: $country)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /** @return list<string> */
     private function everyMarket(): array
     {
@@ -246,6 +274,13 @@ abstract class PromotionMarkets
     /** @return list<string>|null null when the employee is not restricted */
     private function scope(): ?array
     {
-        return app(StaffCountryScope::class)->countriesOf(admin: auth('admin')->user());
+        if ($this->scopeRead !== null) {
+            return $this->scopeRead[0];
+        }
+
+        $scope = app(StaffCountryScope::class)->countriesOf(admin: auth('admin')->user());
+        $this->scopeRead = $this->isForAList() ? [$scope] : null;
+
+        return $scope;
     }
 }

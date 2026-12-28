@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('updated_product_list'))
+@section('title', translate('shipping_cost_the_shops_ask_for'))
 
 @section('content')
     @php($asked = array_filter(request()->except(['page', '_token']), static fn ($value) => !in_array($value, [null, '', []], true)))

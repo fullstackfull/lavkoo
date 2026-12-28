@@ -20,6 +20,7 @@ function shippingType(shippingTypeValue){
     }
 }
 $('.shipping-type').on('change',function (){
+    const field = this;
     let shippingTypeValue = $(this).val();
     shippingType(shippingTypeValue);
     let shippingTypeData = $('#get-shipping-type-data');
@@ -35,7 +36,14 @@ $('.shipping-type').on('change',function (){
             shippingType: shippingTypeValue
         },
         success: function () {
+            $('#get-shipping-type-value').data('value', shippingTypeValue);
             toastMagic.success(shippingTypeData.data('success'));
+        },
+        error: function () {
+            const kept = $('#get-shipping-type-value').data('value');
+            field.value = kept;
+            shippingType(kept);
+            toastMagic.error(inTheirWords('An unexpected error occurred. Please try again.'));
         }
     });
 })

@@ -42,18 +42,17 @@ final class ProviderCurrency
     private bool $rateIsUnknown = false;
 
     public function __construct(
-        private readonly CurrencyRateSource $rates,
+        private CurrencyRateSource $rates,
         private readonly StorefrontCurrency $currencies,
         private readonly OrderStorefrontSnapshot $markets,
     ) {
     }
 
-    /** The same converter for many amounts of one piece of work: it asks for the rates once and not for every amount. */
-    public function forManyAmounts(): self
+    /** A converter that asks for each rate once, for one reading of many amounts; this one goes on asking every time. */
+    public function forOneReading(): self
     {
-        $converter = new self(rates: new RatesReadOnce($this->rates), currencies: $this->currencies, markets: $this->markets);
-        $converter->storedIn = $this->storedIn;
-        $converter->rateIsUnknown = $this->rateIsUnknown;
+        $converter = clone $this;
+        $converter->rates = new RatesReadOnce(source: $this->rates);
 
         return $converter;
     }

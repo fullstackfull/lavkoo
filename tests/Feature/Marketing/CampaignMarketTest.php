@@ -16,6 +16,7 @@ use App\Models\ExperienceCampaign;
 use App\Services\Commerce\CampaignMarkets;
 use App\Services\Commerce\CampaignResolver;
 use App\Services\Commerce\CampaignRules;
+use App\Services\Commerce\ExperienceHealth;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontResolver;
@@ -28,6 +29,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsAuditLogTable;
+use Tests\Support\CountsQueries;
 use Tests\Support\RendersNoViews;
 use Tests\TestCase;
 
@@ -48,6 +50,7 @@ use Tests\TestCase;
 class CampaignMarketTest extends TestCase
 {
     use BuildsAuditLogTable;
+    use CountsQueries;
     use RendersNoViews;
 
     protected function setUp(): void
@@ -374,6 +377,41 @@ class CampaignMarketTest extends TestCase
         $second = ExperienceCampaign::query()->orderByDesc('id')->first();
 
         $this->assertSame(['Kuwaiti Ramadan (hero)'], app(CampaignRules::class)->conflictsFor($second));
+    }
+
+    public function test_a_list_of_campaigns_asks_for_its_markets_once_and_a_copy_made_for_it_answers_for_no_later_change(): void
+    {
+        $this->createCampaign(name: 'Kuwaiti sale', markets: ['KW']);
+        $this->createCampaign(name: 'Emirati sale', markets: ['AE']);
+        $this->createCampaign(name: 'Platform news', markets: []);
+        $campaigns = ExperienceCampaign::query()->orderBy('id')->get();
+        $markets = app(CampaignMarkets::class);
+        $ofTheList = $markets->forTheList(promotions: $campaigns);
+
+        $this->assertSame(1, $this->queriesOf(static fn (): CampaignMarkets => $markets->forTheList(promotions: $campaigns)));
+        $this->assertSame(0, $this->queriesOf(static fn () => $campaigns->each(static fn (ExperienceCampaign $campaign): array => $ofTheList->of($campaign))));
+        $this->assertSame([['KW'], ['AE'], []], $campaigns->map(static fn (ExperienceCampaign $campaign): array => $ofTheList->of($campaign))->all());
+
+        StorefrontVisibility::set(entityType: StorefrontVisibility::EXPERIENCE_CAMPAIGN, entityId: $campaigns[0]->id, countries: ['AE']);
+
+        $this->assertSame(['AE'], $markets->of($campaigns[0]), 'the service itself keeps nothing');
+    }
+
+    public function test_the_health_of_the_builder_asks_no_more_for_many_live_campaigns_than_for_two(): void
+    {
+        $contests = static fn (): array => array_values(array_filter(app(ExperienceHealth::class)->findings(), static fn (array $finding): bool => str_starts_with($finding['key'], 'campaign_contest_')));
+        $this->createCampaign(name: 'Emirati sale 0', markets: ['AE'], status: ExperienceCampaign::STATUS_ACTIVE);
+        $this->createCampaign(name: 'Kuwaiti sale 0', markets: ['KW'], status: ExperienceCampaign::STATUS_ACTIVE);
+        $this->assertSame([], $contests());
+        $ofTwo = $this->queriesOf($contests);
+
+        foreach (range(1, 8) as $number) {
+            $this->createCampaign(name: 'Kuwaiti sale ' . $number, markets: ['KW'], status: ExperienceCampaign::STATUS_ACTIVE, slot: 'slot-' . $number);
+        }
+
+        $this->assertSame($ofTwo, $this->queriesOf($contests));
+        $this->createCampaign(name: 'Kuwaiti Eid', markets: ['KW'], status: ExperienceCampaign::STATUS_ACTIVE);
+        $this->assertSame('Kuwaiti sale 0 ↔ Kuwaiti Eid (hero)', $contests()[0]['detail'] ?? null);
     }
 
     // ---------------------------------------------------------------------------------------

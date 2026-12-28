@@ -12843,4 +12843,5 @@ return [
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'माँगी गई राशि से अधिक घटाया गया',
 	'the_last_counting_was_:time_ago' => 'आख़िरी गिनती :time पहले हुई',
 	'the_provider_did_not_answer_try_again_in_a_moment' => 'प्रदाता ने उत्तर नहीं दिया। थोड़ी देर बाद फिर कोशिश करें।',
+	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'आपके वॉलेट से भेजे गए अनुरोध और हर एक का क्या हुआ',
 ];

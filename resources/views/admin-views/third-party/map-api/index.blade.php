@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('google_map_apis'))
+@section('title', translate('Google_Map_API'))
 
 @php
     $isOn = getWebConfig(name: 'map_api_status') == 1;

@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('analytics_Script'))
+@section('title', translate('Marketing_Tools'))
 
 @php
     // The houses that count the visits of the shop, in the order most shops use them.

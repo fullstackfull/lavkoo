@@ -11,7 +11,7 @@
         const list = create('ul', 'k-find__list');
         const one = create('button', 'k-find__one');
         const id = `${number.id || 'k-find-' + Math.random().toString(36).slice(2, 8)}`;
-        let goods = [], at = 0, asked = 0;
+        let goods = [], at = 0, asked = 0, answered = '';
 
         words.type = 'text';
         words.autocomplete = 'off';
@@ -67,13 +67,17 @@
             number.dispatchEvent(new CustomEvent('k:found', { bubbles: true, detail: product }));
             if ('kFindGoes' in frame.dataset) number.form.requestSubmit();
         };
+        const itsNumber = () => {
+            const said = words.value.trim();
+            number.value = /^\d+$/.test(said) && !('kFindOnly' in frame.dataset) ? said : '';
+        };
         const offer = async () => {
             const said = words.value.trim(), mine = ++asked;
-            number.value = /^\d+$/.test(said) && !('kFindOnly' in frame.dataset) ? said : '';
             if (said === '') return shut();
             const answer = await ask(`${frame.dataset.kFind}${frame.dataset.kFind.includes('?') ? '&' : '?'}q=${encodeURIComponent(said)}`).catch(() => null);
             if (mine !== asked || (answer === null && !frame.dataset.kFindFailed)) return;
             goods = answer === null ? [] : answer.goods ?? answer;
+            answered = said;
             list.replaceChildren(...(goods.length ? goods.map((product) => {
                 const row = create('li');
                 row.setAttribute('role', 'option');
@@ -86,13 +90,13 @@
             if (goods.length) mark(0);
         };
         let waits = 0;
-        words.addEventListener('input', () => { clearTimeout(waits); waits = setTimeout(offer, 220); });
+        words.addEventListener('input', () => { itsNumber(); clearTimeout(waits); waits = setTimeout(offer, 220); });
         words.addEventListener('blur', shut);
         words.addEventListener('keydown', (event) => {
             if (list.hidden || !goods.length) return;
             const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
             if (step) mark((at + step + goods.length) % goods.length);
-            else if (event.key === 'Enter') take(goods[at]);
+            else if (event.key === 'Enter') { if (words.value.trim() === answered) take(goods[at]); }     // a list of the former question is not chosen from
             else if (event.key === 'Escape') { event.stopPropagation(); return shut(); }
             else return;
             event.preventDefault();

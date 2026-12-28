@@ -68,10 +68,14 @@ class FlashDealController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $flashDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'flash_deal_priority'])['value'] ?? '');
+        $running = DealsByTheirDays::running(kind: 'flash_deal');
+        $flashDeals->loadMissing('storage');
+        $markets = $this->markets->forTheList(promotions: $flashDeals->getCollection()->concat($running));
+
         return view('admin-views.deal.flash-index', compact('flashDeals', 'flashDealPriority') + [
-            'promotionMarkets' => $this->markets,
+            'promotionMarkets' => $markets,
             'howMany' => DealsByTheirDays::count(kind: 'flash_deal'),
-            'runningDeals' => $this->markets->listedFor(promotions: DealsByTheirDays::running(kind: 'flash_deal')),
+            'runningDeals' => $markets->listedFor(promotions: $running->loadMissing('storage')),
             'nextDeal' => DealsByTheirDays::next(kind: 'flash_deal'),
             'calendar' => DealCalendar::of(deals: $flashDeals->getCollection()),
         ]);

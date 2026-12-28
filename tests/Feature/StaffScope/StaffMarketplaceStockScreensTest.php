@@ -12,6 +12,8 @@ use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\PurchaseOrder;
 use Illuminate\Contracts\View\View as ViewContract;
+use App\Models\Warehouse;
+use App\Services\Marketplace\WarehousesAsBuildings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\View;
 use App\Services\Staff\StaffMarketplaceRoutes;
 use Tests\Support\BuildsPlatformProcurementSchema;
 use Tests\Support\BuildsStaffScopeWorld;
+use Tests\Support\CountsQueries;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 
@@ -38,6 +41,7 @@ class StaffMarketplaceStockScreensTest extends TestCase
     use BuildsStaffScopeWorld;
     use BuildsPlatformProcurementSchema;
     use RestoresLanguageFiles;
+    use CountsQueries;
 
     protected function setUp(): void
     {
@@ -419,5 +423,20 @@ class StaffMarketplaceStockScreensTest extends TestCase
 
         $page = $this->get('/admin/marketplace/batches');
         $this->assertStringContainsString('[batch:1 product:1]', (string) $page->getContent());
+    }
+
+    public function test_the_markets_of_all_warehouses_are_asked_for_once(): void
+    {
+        $houses = static fn (): array => app(WarehousesAsBuildings::class)->of(warehouses: Warehouse::query()->orderBy('id')->get())['houses'];
+        $ofTwo = $this->queriesOf($houses);
+
+        foreach (range(11, 19) as $warehouse) {
+            DB::table('warehouses')->insert(['id' => $warehouse, 'name' => 'House ' . $warehouse, 'code' => 'H' . $warehouse, 'is_default' => false, 'status' => 'active']);
+            DB::table('warehouse_stock')->insert(['id' => $warehouse, 'warehouse_id' => $warehouse, 'product_id' => $warehouse % 2 === 0 ? 1 : 2, 'quantity' => 5]);
+        }
+
+        $this->assertSame($ofTwo, $this->queriesOf($houses));
+        $this->assertSame(['KW'], $houses()[11]['markets']);
+        $this->assertSame(['SA'], $houses()[12]['markets']);
     }
 }

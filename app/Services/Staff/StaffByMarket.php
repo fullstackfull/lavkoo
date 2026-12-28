@@ -63,13 +63,8 @@ final class StaffByMarket
     public function of(iterable $employees): array
     {
         $employees = Collection::make($employees);
-        $held = $this->scope->enabled() ? DB::table(StaffCountryScope::TABLE)->whereIn('admin_id', $employees->pluck('id'))->distinct()->pluck('admin_id')->flip() : Collection::make();
-        $markets = [];
-        foreach ($employees as $employee) {
-            $markets[$employee->id] = $held->has($employee->id) ? $this->scope->countriesHeldBy(admin: $employee) : null;
-        }
 
-        return $markets;
+        return $this->scope->enabled() ? $this->scope->countriesHeldByEach(admins: $employees) : $employees->mapWithKeys(static fn (Admin $employee): array => [$employee->id => null])->all();
     }
 
     /** @return array<string, string> by market: the role somebody has there instead of their own, for the markets that name one */

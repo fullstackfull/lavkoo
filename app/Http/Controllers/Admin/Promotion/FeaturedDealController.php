@@ -44,8 +44,10 @@ class FeaturedDealController extends BaseController
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
         $featureDealPriority = json_decode($this->businessSettingRepo->getFirstWhere(params: ['type' => 'feature_deal_priority'])['value'] ?? '');
+        $flashDeals->loadMissing('storage');
+
         return view('admin-views.deal.feature-index', compact('flashDeals', 'featureDealPriority') + [
-            'promotionMarkets' => $this->markets,
+            'promotionMarkets' => $this->markets->forTheList(promotions: $flashDeals->getCollection()),
             'howMany' => DealsByTheirDays::count(kind: 'feature_deal'),
             'shelves' => DealsByTheirDays::withWhatStandsInThem(deals: $flashDeals->getCollection(), products: 9),
         ]);

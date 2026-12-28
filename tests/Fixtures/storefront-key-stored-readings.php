@@ -158,7 +158,7 @@ return [
     'app/Services/Marketplace/SellerMarketTotals.php' => ['STOREFRONT' => ['counts' => 1]],
     'app/Services/Marketplace/UnitsPromisedToOrders.php' => ['STOREFRONT' => ['of' => 1]],
     'app/Services/Marketplace/VendorWithdrawalMethod.php' => ['COUNTRY' => ['paidFrom' => 1]],
-    'app/Services/Marketplace/WarehouseMarkets.php' => ['STOREFRONT' => ['derivable' => 1, 'marketsOf' => 1, 'warehouseIdsHolding' => 2]],
+    'app/Services/Marketplace/WarehouseMarkets.php' => ['STOREFRONT' => ['derivable' => 1, 'marketsOfEach' => 1, 'warehouseIdsHolding' => 2]],
     'app/Services/Markets/MarketConfirmations.php' => ['STOREFRONT' => ['isOffered' => 1]],
     'app/Services/Markets/MarketRegister.php' => ['STOREFRONT' => ['-' => 1]],
     'app/Services/Markets/MarketRegisterWriter.php' => ['STOREFRONT' => ['refusalOf' => 1]],
@@ -368,6 +368,7 @@ return [
     'app/Services/Storefront/StorefrontVisibility.php' => [
         'STOREFRONT' => [
             'set' => 2,
+            'storefrontsOfEach' => 3,
             'rowsOf' => 1,
             'narrowToVisible' => 1,
             'narrowToAssigned' => 1,

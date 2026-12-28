@@ -56,6 +56,7 @@
         const { find, labels, off, none, search: placeholder } = document.querySelector('[data-k-picks]').dataset;
         let chosen = [];
         let timer;
+        let turn = 0;
         const chips = make('span', 'k-picked');
         const search = make('input', 'form-control');
         const found = make('div', 'k-found');
@@ -74,9 +75,10 @@
                 return chip;
             }));
         };
-        const ask = () => fetch(`${find}?resource=${encodeURIComponent(host.dataset.resource)}&q=${encodeURIComponent(search.value)}`, HEADERS)
-            .then((answer) => answer.json())
+        const ask = (mine = ++turn) => fetch(`${find}?resource=${encodeURIComponent(host.dataset.resource)}&q=${encodeURIComponent(search.value)}`, HEADERS)
+            .then((answer) => (answer.ok ? answer.json() : Promise.reject(answer.status)))
             .then((body) => {
+                if (mine !== turn) return;
                 const lines = (body?.options || []).filter((option) => !chosen.some((one) => String(one.id) === String(option.value))).slice(0, 8).map((option) => {
                     const [name, level] = option.label.split(' \u00b7 ');
                     const line = make('button', '', name);
@@ -89,9 +91,9 @@
                 found.replaceChildren(...(lines.length ? lines : [make('p', '', none)]));
                 found.hidden = false;
             })
-            .catch(() => { found.hidden = true; });
-        search.addEventListener('input', ({ isTrusted }) => { if (!isTrusted) return; clearTimeout(timer); timer = setTimeout(ask, 250); });
-        search.addEventListener('focus', ask);
+            .catch(() => { if (mine !== turn) return; found.replaceChildren(make('p', '', window.inTheirWords('An unexpected error occurred. Please try again.'))); found.hidden = false; });
+        search.addEventListener('input', ({ isTrusted }) => { if (!isTrusted) return; clearTimeout(timer); timer = setTimeout(() => ask(), 250); });
+        search.addEventListener('focus', () => ask());
         search.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); if (event.key === 'Escape') found.hidden = true; });
         document.addEventListener('pointerdown', ({ target }) => { if (!host.contains(target)) found.hidden = true; });
         host.addEventListener('focusout', ({ relatedTarget }) => { if (relatedTarget && !host.contains(relatedTarget)) found.hidden = true; });
@@ -291,7 +293,10 @@
         const known = new Map();
         const productsOf = (pile) => {
             const { id, url } = pile.dataset;
-            if (!known.has(id)) known.set(id, fetch(`${url}?id=${encodeURIComponent(id)}`, HEADERS).then((answer) => answer.json()).then((body) => body?.products || []));
+            if (!known.has(id)) {
+                known.set(id, fetch(`${url}?id=${encodeURIComponent(id)}`, HEADERS).then((answer) => (answer.ok ? answer.json() : Promise.reject(answer.status))).then((body) => body?.products || []));
+                known.get(id).catch(() => known.delete(id));     // asked again the next time
+            }
             return known.get(id);
         };
         const photograph = ({ picture }) => { const image = make('img', ''); Object.assign(image, { src: picture, alt: '', loading: 'lazy' }); missing(image); return image; };
@@ -327,7 +332,7 @@
         document.querySelectorAll('.cx-preview').forEach((pile) => {
             if (pile.disabled) return;
             seen.observe(pile);
-            pile.addEventListener('click', () => { deal(pile); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+            pile.addEventListener('click', () => { deal(pile); stage.scrollIntoView({ behavior: isStill() ? 'auto' : 'smooth', block: 'center' }); });
             if (pile.dataset.id === laid.dataset.kFirst) deal(pile);
         });
     };

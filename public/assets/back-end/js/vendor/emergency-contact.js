@@ -22,6 +22,12 @@ $("#customFileEg1").change(function () {
 
 $('.contact_status_form').on('submit', function (event){
     event.preventDefault();
+    const switched = this.querySelector('input[type="checkbox"]');
+    const settle = (isKept) => {
+        if (!switched) return;
+        if (isKept) switched.defaultChecked = switched.checked;
+        else switched.checked = switched.defaultChecked;
+    };
     $.ajaxSetup({
         headers: {
             'X-CSRF-TOKEN': $('meta[name="_token"]').attr('content')
@@ -31,7 +37,12 @@ $('.contact_status_form').on('submit', function (event){
         url:$(this).attr('action'),
         method: 'POST',
         data: $(this).serialize(),
+        error: function () {
+            settle(false);
+            toastMagic.error(inTheirWords('An unexpected error occurred. Please try again.'));
+        },
         success: function (data) {
+            settle(data.fail !== 1);
             if(data.fail === 1 )
             {
                 toastMagic.info(data.message);

@@ -1,5 +1,5 @@
 @extends('layouts.admin.app')
-@section('title', translate('expense_transaction'))
+@section('title', translate('what_did_the_platform_take_upon_itself'))
 
 @php
     use App\Services\Reports\MoneyOnThePage;

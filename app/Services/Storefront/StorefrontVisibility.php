@@ -220,6 +220,35 @@ final class StorefrontVisibility
     }
 
     /**
+     * What {@see storefrontsOf()} answers for each entity of a list, asked of the database once.
+     *
+     * @param list<int|string> $entityIds
+     * @return array<int|string, list<string>> by the id of the entity, an empty list for one that names no storefront
+     */
+    public static function storefrontsOfEach(string $entityType, array $entityIds): array
+    {
+        $mode = self::ENTITY_MODES[$entityType] ?? null;
+        $named = array_fill_keys($entityIds, []);
+
+        if ($mode === null || $entityIds === [] || !self::isTracked()) {
+            return $named;
+        }
+
+        $rows = DB::table(self::TABLE)
+            ->where('entity_type', $entityType)
+            ->whereIn('entity_id', $entityIds)
+            ->where('mode', $mode)
+            ->orderBy('entity_id')
+            ->orderBy('storefront_country')
+            ->get(['entity_id', 'storefront_country']);
+        foreach ($rows as $row) {
+            $named[$row->entity_id][] = strtoupper((string) $row->storefront_country);
+        }
+
+        return $named;
+    }
+
+    /**
      * The storefronts a change of this entity reaches (a:234): the ones that show it, and so EVERY configured one for an entity that names
      * none. {@see storefrontsOf()} answers what the mapping says; this answers whose shop front moves when the central row is edited, which is
      * the question to ask before somebody who works with some of the markets is let near it.
@@ -228,7 +257,17 @@ final class StorefrontVisibility
      */
     public static function reachOf(string $entityType, int|string $entityId): array
     {
-        $named = self::storefrontsOf(entityType: $entityType, entityId: $entityId);
+        return self::reachOfWhatIsNamed(entityType: $entityType, named: self::storefrontsOf(entityType: $entityType, entityId: $entityId));
+    }
+
+    /**
+     * {@see reachOf()} for an entity whose mapping has been read already.
+     *
+     * @param list<string> $named what {@see storefrontsOf()} answers for it
+     * @return list<string>
+     */
+    public static function reachOfWhatIsNamed(string $entityType, array $named): array
+    {
         $configured = StorefrontResolver::fromConfig()->configuredCountries();
 
         return match (true) {

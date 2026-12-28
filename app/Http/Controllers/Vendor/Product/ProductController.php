@@ -148,6 +148,7 @@ class ProductController extends BaseController
             }],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
+        $products->loadMissing(['brand', 'seller']);
         $brands = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], relations: ['childes.childes'], dataLimit: 'all');
 

@@ -4,7 +4,7 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', translate('feature_Deal'))
+@section('title', translate('featured_deals'))
 
 @section('content')
     <x-k.area name="deals" script />

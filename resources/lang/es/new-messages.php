@@ -513,7 +513,7 @@ return [
 	'vendors' => 'vendors',
 	'add_New_Vendor' => 'add New Vendor',
 	'vendor_List' => 'vendor List',
-	'withdraws' => 'withdraws',
+	'withdraws' => 'Solicitudes de retiro',
 	'withdrawal_Methods' => 'withdrawal Methods',
 	'delivery_men' => 'delivery men',
 	'emergency_contact' => 'emergency contact',
@@ -15358,7 +15358,7 @@ return [
 	'where_they_are_paid' => 'Dónde se le paga',
 	'they_wrote_this_account_in_their_app_themselves' => 'El repartidor escribió esta cuenta en su propia aplicación.',
 	'they_have_not_written_an_account_in_their_app_yet' => 'El repartidor aún no ha escrito una cuenta en su aplicación.',
-	'requests_to_be_paid' => 'Solicitudes de pago',
+	'requests_to_be_paid' => 'Solicitudes de retiro',
 	'no_bank_yet' => 'Aún sin banco',
 	'the_rider_hands_over_the_cash' => 'El repartidor entrega el efectivo',
 	'count_it_first_then_write_the_sum' => 'Cuéntalo primero y luego escribe la suma',
@@ -20161,4 +20161,5 @@ return [
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Descontado de sus solicitudes más de lo que pidió',
 	'the_last_counting_was_:time_ago' => 'El último recuento fue hace :time',
 	'the_provider_did_not_answer_try_again_in_a_moment' => 'El proveedor no respondió. Inténtelo de nuevo en un momento.',
+	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'Las solicitudes que enviaste desde tu cartera y en qué quedó cada una',
 ];

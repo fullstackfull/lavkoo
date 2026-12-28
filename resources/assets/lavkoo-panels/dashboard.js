@@ -322,7 +322,7 @@
                 show(answer);
             } catch (error) {
                 if (turn !== asked) return;
-                parts.filter((part) => !part.classList.contains('has-failed')).forEach((part) => fails(part, () => load(name, show, turn, query)));
+                parts.forEach((part) => { part.querySelector(':scope > .k-failed')?.remove(); fails(part, () => load(name, show, turn, query)); });
             } finally {
                 if (turn === asked) parts.forEach((part) => waits(part, false));
             }

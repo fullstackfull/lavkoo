@@ -1,6 +1,6 @@
 {{-- In which order a deal shows its products. Pass $kind ("flash-deal"), $type (the setting), $order (what is kept) and $byItself (what happens when nothing is chosen). --}}
 @php
-    $isOwn = $order?->custom_sorting_status == 1;
+    $isOwn = ($order->custom_sorting_status ?? null) == 1;
     $sortings = [
         'latest_created' => ['latest-created', translate('sort_by_latest_created')],
         'first_created' => ['first-created', translate('sort_by_first_created')],

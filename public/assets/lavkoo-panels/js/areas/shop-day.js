@@ -47,7 +47,9 @@
         const say = (title, tone) => window.Kohl.toast({ title, tone });
 
         const again = async () => {
-            const answer = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+            const response = await fetch(location.href);
+            if (!response.ok) throw new Error(String(response.status));
+            const answer = new DOMParser().parseFromString(await response.text(), 'text/html');
             answer.querySelectorAll('[data-k-stage]').forEach((figure) => {
                 const stands = page.querySelector(`[data-k-stage="${figure.dataset.kStage}"]`);
                 if (stands && stands.textContent !== figure.textContent) panels.turn(stands, figure.textContent);
@@ -91,12 +93,13 @@
                 if (said.refund_is_owed) await window.Swal.fire({ icon: 'warning', text: said.message, confirmButtonText: close });
                 else say(said.message, 'success');
                 button.classList.add('is-done');
-                await again();
-                if (panels.side.row()) panels.side.again();
             } catch (error) {
                 say(failed, 'danger');
-                isLetGo();
+                return isLetGo();
             }
+            // The step is taken. What follows only draws it, and says nothing of a step that failed.
+            await again().catch(() => {});
+            if (panels.side.row()) panels.side.again();
         };
         document.addEventListener('click', (event) => {
             const button = event.target.closest('[data-k-move]');

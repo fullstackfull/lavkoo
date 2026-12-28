@@ -32,6 +32,7 @@ use Symfony\Component\Mime\RawMessage;
 use Tests\Support\AssertsNoLanguageFileWasWritten;
 use Tests\Support\BuildsFulfillmentSchema;
 use Tests\Support\BuildsNotificationProfiles;
+use Tests\Support\CountsQueries;
 use Tests\TestCase;
 
 /**
@@ -57,6 +58,7 @@ class AdminMailAccountScreenTest extends TestCase
     use AssertsNoLanguageFileWasWritten;
     use BuildsFulfillmentSchema;
     use BuildsNotificationProfiles;
+    use CountsQueries;
 
     /** The employee whose role holds `3rd_party_setup`, which is the permission the one shared mail configuration already sits behind. */
     private const INTEGRATIONS_ADMIN = 3;
@@ -354,6 +356,21 @@ class AdminMailAccountScreenTest extends TestCase
         config(['gcc.notifications.profiles' => false]);
         app(NotificationProfiles::class)->flush();
         $this->assertSame([], $board(), 'while every market shares one account there is nothing to tell');
+    }
+
+    public function test_the_senders_of_every_market_are_asked_for_once_and_are_those_the_mail_leaves_through(): void
+    {
+        $this->giveKuwaitItsOwnMailAccount();
+        $this->giveMarketItsOwnAccount(channel: NotificationProfiles::MAIL, country: 'AE', settings: ['host' => 'smtp.ae.example'], active: false);
+        $board = app(NotificationAccountBoard::class);
+        $profiles = app(NotificationProfiles::class);
+        $senders = $board->sendersOf(channel: NotificationProfiles::MAIL);
+
+        $this->assertLessThanOrEqual(1, $this->queriesOf(static fn (): array => $board->sendersOf(channel: NotificationProfiles::MAIL)));
+        $this->assertGreaterThan(1, count($senders));
+        foreach ($senders as ['market' => $market, 'own' => $isOwn]) {
+            $this->assertSame($profiles->for(channel: NotificationProfiles::MAIL, country: $market)?->isShared() === false, $isOwn, $market);
+        }
     }
 
     private function giveKuwaitItsOwnMailAccount(?string $driver = null): void

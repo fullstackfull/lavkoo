@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Firebase_Auth'))
+@section('title', translate('Firebase_Configuration'))
 
 @section('content')
     <x-k.area name="connections" script />

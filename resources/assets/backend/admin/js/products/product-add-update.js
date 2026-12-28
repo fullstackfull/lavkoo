@@ -85,44 +85,6 @@ function updateProductQuantity() {
     }
 }
 
-function getRequestFunctionality(getUrlPrefix, id, getElementType) {
-    let message = $("#message-select-word").data("text");
-    $("#sub-sub-category-select")
-        .empty()
-        .append(
-            `<option value="null" selected disabled>---` +
-            message +
-            `---</option>`
-        );
-
-    $.get({
-        url: getUrlPrefix,
-        dataType: "json",
-        beforeSend: function () {
-            $("#loading").fadeIn();
-        },
-        success: function (data) {
-            if (getElementType === "select") {
-                $("#" + id)
-                    .empty()
-                    .append(data.select_tag);
-                if (
-                    data.sub_categories !== "" &&
-                    id.toString() === "sub-category-select"
-                ) {
-                    let nextElement = $("#" + id).data("element-id");
-                    $("#" + nextElement)
-                        .empty()
-                        .append(data.sub_categories);
-                }
-            }
-        },
-        complete: function () {
-            $("#loading").fadeOut();
-        },
-    });
-}
-
 $(".image-uploader__zip").on("change", function (event) {
     const file = event.target.files[0];
     const wrapper = $(this).closest(".image-uploader");

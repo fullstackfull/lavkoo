@@ -13,6 +13,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsSalesChannelSchema;
+use Tests\Support\CountsQueries;
 use Tests\Support\FakeCurrencyRates;
 use Tests\TestCase;
 
@@ -23,6 +24,7 @@ use Tests\TestCase;
 class SaleDocumentReaderTest extends TestCase
 {
     use BuildsSalesChannelSchema;
+    use CountsQueries;
 
     protected function setUp(): void
     {
@@ -107,12 +109,33 @@ class SaleDocumentReaderTest extends TestCase
         $this->assertSame('195.652174', $withVat->netRevenue()->toStorage(), '230 - 5 - 29.347826 VAT.');
     }
 
+    public function test_a_report_reads_what_stands_under_many_orders_once_and_reads_the_same(): void
+    {
+        foreach (range(1, 12) as $id) {
+            $this->storeOrder($id, (string) (100 + $id), '15', $id % 2 === 0 ? 'include' : 'exclude');
+        }
+        $this->refund(30, '46');
+        $day = CarbonImmutable::parse('2026-11-05');
+        $reader = app(SaleDocumentReader::class);
+        $oneByOne = iterator_to_array($reader->storeOrders($day, $day), preserve_keys: false);
+        $together = [];
+
+        $asked = $this->queriesOf(static function () use ($reader, $day, &$together): void {
+            $together = iterator_to_array($reader->forAReport()->storeOrders($day, $day), preserve_keys: false);
+        });
+
+        $this->assertCount(12, $together);
+        $this->assertEquals($oneByOne, $together);
+        $this->assertLessThan(12, $asked);
+        $this->assertSame($asked, $this->queriesOf(static fn (): array => iterator_to_array($reader->forAReport()->storeOrders($day, $day), preserve_keys: false)), 'the copy of one report is not kept for the next');
+    }
+
     public function test_twenty_sales_are_read_with_the_questions_of_two_and_each_keeps_its_own_figures(): void
     {
         $read = function (): array {
             DB::flushQueryLog();
             DB::enableQueryLog();
-            $sales = iterator_to_array(app(SaleDocumentReader::class)->storeOrders(CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30')), preserve_keys: false);
+            $sales = iterator_to_array(app(SaleDocumentReader::class)->forAReport()->storeOrders(CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30')), preserve_keys: false);
             DB::disableQueryLog();
 
             return [$sales, count(DB::getQueryLog())];

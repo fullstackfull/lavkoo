@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('social_Media'))
+@section('title', translate('sign_in_and_chat_of_the_shop'))
 
 @php
     $whatsapp = getWebConfig('whatsapp');
