@@ -32,6 +32,7 @@
             @else<span>{{ $isQuiet ? translate('nobody_asked_the_shop_for_anything') : translate('the_pulse_cannot_be_felt') }}</span>@endif
         </h2>
         <p>{{ strtr(translate('everything_here_is_the_mean_of_the_last_:time'), [':time' => InWords::counted(of: 'minute', count: (int) $window['minutes'])]) }}</p>
+        @if (!in_array($range, ['live', '15m'], true))<p>{{ translate('a_longer_time_changes_nothing_on_this_page') }}</p>@endif
     </header>
     <div class="k-live__line" dir="ltr" aria-hidden="true">
         <svg viewBox="0 0 {{ $wide }} 124" preserveAspectRatio="none"><path d="M0 90 {{ $beats }} L{{ $wide }} 90" vector-effect="non-scaling-stroke" /></svg>

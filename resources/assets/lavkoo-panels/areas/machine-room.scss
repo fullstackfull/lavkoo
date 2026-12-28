@@ -106,6 +106,7 @@
 .k-mr-reading__more { display: grid; gap: 8px; padding: 2px 2px 16px; font-size: 13px; line-height: 1.65; color: var(--p-text-2); p { margin: 0; overflow-wrap: anywhere; } small { color: var(--p-muted); font-size: 12.5px; overflow-wrap: anywhere; } }
 .k-mr-says { min-width: 0; font-size: 13px; > summary { width: fit-content; min-height: 32px; padding-block: 6px; cursor: pointer; font-weight: 600; color: var(--p-muted); text-decoration: underline; text-decoration-color: var(--p-line-strong); text-underline-offset: 5px; list-style: none; &::-webkit-details-marker { display: none; } &:hover { color: var(--p-text); } }
   > div { display: grid; gap: 8px; margin-top: 4px; padding: 14px 18px; border-radius: 14px; background: var(--p-well); text-align: left; line-height: 1.65; color: var(--p-text-2); overflow-wrap: anywhere; p { margin: 0; color: inherit; } small { color: var(--p-muted); } } }
+.k-mr-says__how { margin: 4px 0 10px; max-width: 62ch; font-size: 14px; line-height: 1.75; color: var(--p-text); }
 .k-mr-says__do { padding-inline-start: 14px; border-inline-start: 3px solid var(--p-sand); color: var(--p-text); }
 .k-mr-says--figures[open] { max-height: 340px; overflow: auto; }
 .k-mr-missing { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 18px; max-width: 760px; padding: 18px 0; p { margin: 0; } }
@@ -114,6 +115,7 @@
 .k-mr-missing__because { font-size: 14px; color: var(--p-muted); }
 .k-mr-table { width: 100%; border-collapse: collapse; font-size: 14px; th { padding: 8px 12px 8px 0; font-size: 13px; font-weight: 600; text-align: start; color: var(--p-muted); white-space: nowrap; } td { padding: 9px 0; padding-inline-end: 12px; border-top: 1px solid var(--p-line); color: var(--p-text); vertical-align: top; } thead th { position: sticky; top: -6px; } }
 
+.k-mr-taken { display: grid; gap: 6px; min-width: 0; .k-btn { justify-self: end; } }
 .k-mr-raw { max-height: 460px; margin: 0; padding: 16px 18px; overflow: auto; border-radius: 14px; background: var(--p-well); font-size: 13px; line-height: 1.65; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--p-text-2); }
 
 // ---- lines of what happened, the scale of the verdict, the services
