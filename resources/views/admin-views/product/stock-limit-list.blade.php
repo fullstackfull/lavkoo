@@ -37,14 +37,17 @@
                 </select>
             </x-slot:actions>
 
-            <ul class="k-lows">
+            {{-- In its own order the list begins with what is gone and is asked for most: those three stand in front, in the same words and with the same count to correct. --}}
+            @php $hasFirsts = $sortOrderQty === 'quantity_asc' && !$searchValue && $products->currentPage() === 1 && $products->count() > 5; @endphp
+            @if ($hasFirsts)<h2 class="k-title k-lows__first">{{ translate('to_be_filled_first') }}</h2>@endif
+            <ul @class(['k-lows', 'has-firsts' => $hasFirsts])>
                 @foreach($products as $product)
                     @php
                         $left = max(0, (int) $product['current_stock']);
                         $kinds = json_decode($product['variation'] ?? '[]', true) ?: [];
                         $viewUrl = route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]);
                     @endphp
-                    <li @class(['k-low', 'is-gone' => $left === 0])>
+                    <li @class(['k-low', 'is-gone' => $left === 0, 'is-first' => $hasFirsts && $loop->index < 3])>
                         <i class="k-low__bottle" data-k-bottle="{{ ['drop', 'square', 'round', 'pump'][$product['id'] % 4] }}" data-k-level="{{ round($left / max(1, (int) $stockLimit) * .5, 2) }}" data-k-state="{{ $left === 0 ? 'gone' : 'low' }}" aria-hidden="true"></i>
 
                         <span class="k-ware">
