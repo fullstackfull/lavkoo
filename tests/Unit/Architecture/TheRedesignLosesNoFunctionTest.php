@@ -1956,6 +1956,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/product/edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
         'resources/views/layouts/admin/component.blade.php :: #deleteModal' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/app-download-setup.blade.php :: data-off-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/app-download-setup.blade.php :: data-on-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .js-daterangepicker-with-range' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-id' => self::A_CLASS_OF_THE_OLD_LOOK,
@@ -2075,6 +2077,9 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
     private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
 
+    // The one script of the panels that looked for it stood inside the old page of the app card and drew the chosen picture there; every field is read by .single_file_input or by its type.
+    private const ASKED_FOR_BY_ONE_OLD_PAGE = ['.upload-file__input'];
+
     public function test_no_page_loses_a_control(): void
     {
         $now = PageInventory::of(root: base_path());
@@ -2118,7 +2123,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         [$page, $gone] = explode(' :: ', $line, 2);
 
-        return in_array($gone, self::PICTURES_OF_THE_OLD_QUESTION, true) || array_any(
+        return in_array($gone, [...self::PICTURES_OF_THE_OLD_QUESTION, ...self::ASKED_FOR_BY_ONE_OLD_PAGE], true) || array_any(
             array: self::TAKEN_OVER[$gone] ?? [],
             callback: static fn (string $part): bool => PageInventory::draws(inventory: $now, page: $page, file: $part),
         );

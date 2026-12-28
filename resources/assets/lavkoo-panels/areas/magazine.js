@@ -168,6 +168,13 @@
         follow();
     };
 
+    // ---- the card of the app speaks the language whose words are being written
+    const speakAsWritten = (page) => page.addEventListener('click', (event) => {
+        const tab = event.target.closest('.form-system-language-tab');
+        if (tab) page.querySelectorAll('[data-k-in]').forEach((said) => { said.hidden = `${said.dataset.kIn}-link` !== tab.id; });
+    });
+
+    onStart('.k-invite', speakAsWritten);
     onStart('.k-mag__contents', contents);
     onStart('[data-k-order]', inOrder);
     onStart('.k-manu', manuscript);

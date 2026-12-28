@@ -11,7 +11,6 @@
         'apple_app_status' => ['App Store', 'apple-store.svg', getWebConfig(name: 'download_app_apple_store')],
     ];
     $isLinked = fn ($store): bool => !empty($store['status']) && !empty($store['link']);
-    $reader = in_array(getDefaultLanguage(), (array) $languages, true) ? getDefaultLanguage() : $defaultLanguage;
 @endphp
 @extends('layouts.admin.app')
 
@@ -31,8 +30,13 @@
                     <div class="k-invite__card">
                         <img class="k-invite__ground" data-k-mirror-picture="image" src="{{ $pictureOf($downloadAppBackground) ?? theme_asset(path: 'public/assets/front-end/img/blogs/download-user-app-bg.png') }}" alt="">
                         <img class="k-invite__icon" data-k-mirror-picture="icon" src="{{ $pictureOf($downloadAppIcon) }}" alt="" @if (!$pictureOf($downloadAppIcon)) hidden @endif>
-                        <b dir="auto" data-k-mirror="title[{{ $reader }}]" data-k-empty="{{ translate('a_title_that_invites') }}">{{ $titleData[$reader] ?? '' }}</b>
-                        <p dir="auto" data-k-mirror="sub_title[{{ $reader }}]">{{ $subTitleData[$reader] ?? '' }}</p>
+                        {{-- in the language whose words are being written --}}
+                        @foreach ($languages as $lang)
+                            <div class="k-invite__said" data-k-in="{{ $lang }}" @if ($lang != $defaultLanguage) hidden @endif>
+                                <b dir="auto" data-k-mirror="title[{{ $lang }}]" data-k-empty="{{ translate('a_title_that_invites') }}">{{ $titleData[$lang] ?? '' }}</b>
+                                <p dir="auto" data-k-mirror="sub_title[{{ $lang }}]">{{ $subTitleData[$lang] ?? '' }}</p>
+                            </div>
+                        @endforeach
                         <div class="k-invite__stores">
                             @foreach ($stores as $field => [$name, $mark, $store])
                                 @if ($isLinked($store))<span data-k-when="{{ $field }}=1" @if ($businessSetting[$field] != 1) hidden @endif><img src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/' . $mark) }}" alt=""><bdi>{{ $name }}</bdi></span>@endif
