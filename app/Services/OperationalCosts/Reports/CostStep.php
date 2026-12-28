@@ -35,7 +35,7 @@ final class CostStep
     /** The settled part of the cost in percent, as a drawing needs it: between 0 and 100. */
     public function settledShare(): string
     {
-        return self::share(part: $this->actual, whole: $this->estimated);
+        return $this->estimated->isNegative() ? self::share(part: $this->actual->negated(), whole: $this->estimated->negated()) : self::share(part: $this->actual, whole: $this->estimated);
     }
 
     public static function share(Money $part, Money $whole): string

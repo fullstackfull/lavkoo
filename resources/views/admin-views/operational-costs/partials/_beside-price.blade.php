@@ -2,7 +2,7 @@
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @php $shares = $beside->shares(); @endphp
 <span @class(['k-unit-line', 'is-under' => $beside->isUnderItsCost(), 'is-alone' => $beside->price === null]) aria-hidden="true"
-      style="--k-paid:{{ $shares['cost'] }};--k-way-in:{{ $shares['landed'] }};--k-asked:{{ $shares['price'] }}"><i></i><i></i></span>
+      style="--k-paid:{{ $shares['paid'] }};--k-way-in:{{ $shares['way_in'] }};--k-asked:{{ $shares['asked'] }}"><i></i><i></i></span>
 <span class="k-unit-said">
     <span><small>{{ translate('unit_cost') }}</small><b class="k-num">{{ CostFormat::amount($beside->cost, $currency) }}</b></span>
     @if ($beside->landed->isPositive())<span class="is-way-in"><small>{{ translate('landed') }}</small><b class="k-num">{{ CostFormat::amount($beside->landed, $currency) }}</b></span>@endif
