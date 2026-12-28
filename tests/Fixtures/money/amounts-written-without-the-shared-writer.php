@@ -293,14 +293,6 @@ return [
             'app/Services/Theme/Experience/ExperienceStyles.php' => [
                 'number_format($percent / 100, 2, \'.\', \'\')',
             ],
-            'resources/themes/default/web-views/partials/_flash-deal.blade.php' => [
-                'number_format($flashDealsPercentage, 2)',
-                'number_format($flashDealsPercentage, 2)',
-            ],
-            'resources/themes/default/web-views/partials/_top-sellers.blade.php' => [
-                'number_format($vendorData->products_count/1000 , 1)',
-                'number_format($vendorData->review_count/1000 , 1)',
-            ],
             'resources/themes/default/web-views/products/partials/_flash-deal-countdown.blade.php' => [
                 'number_format($flashDealsPercentage, 2)',
             ],
@@ -382,9 +374,6 @@ return [
             ],
             'app/Utils/product.php' => [
                 'number_format($rating / $totalRating, 2)',
-            ],
-            'resources/themes/default/web-views/partials/_top-sellers.blade.php' => [
-                'number_format($vendorData->average_rating,1)',
             ],
             'resources/themes/default/web-views/seller-view/sellers.blade.php' => [
                 'number_format($vendorItem[\'average_rating\'],1)',

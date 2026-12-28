@@ -163,6 +163,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_ADDRESS_WAS_A_PICTURE_BEHIND_THE_WORDS = 'the address of a picture that was written into a style stands in an image of its own now, asked for when it is near; the ways to the products are where they were';
 
+    private const THE_HOME_ASKS_IT_IN_OTHER_WORDS = 'the condition stands there still, written once in a variable or in the query beside it: the add-on of auctions, the state of a seller, the points of the shop, one banner or several, the recommended product';
+
+    private const THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME = 'the home of a shop without a theme draws its products with theme-sections/partials/product-card, which links by itself, says the discount and what is sold out, and writes money with the decimals of its market';
+
     private const ONE_FORM_MAKES_AND_CHANGES = 'the add and the change of a product are one form now, admin-views/product/making, which holds every field of the old part';
 
     private const THE_PICTURES_LIE_SIDE_BY_SIDE = 'the pictures of a product lie on one sheet and are all seen, so nothing slides';
@@ -226,6 +230,25 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
 
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/home.blade.php :: .get-view-by-onclick' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: .title' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: data-bg-img' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: data-link' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: setting decimal_point_settings' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when $product->product_type == \'digital\'' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when $product->product_type == \'physical\' && $product->current_stock <= 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when $recommendedProduct->discount_type == \'percent\'' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when $recommendedProduct->discount_type ==\'flat\'' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when $value[\'status\'] == 1 && !empty($value[\'title\'])' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when checkVendorAbility(type: \'vendor\', status: \'temporary_close\', vendor: $vendorData)' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when checkVendorAbility(type: \'vendor\', status: \'vacation_status\', vendor: $vendorData)' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when count($bannerTypeFooterBanner) > 0 && count($bannerTypeFooterBanner) == 1' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when count($bannerTypeFooterBanner) > 1' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when function_exists(\'getCheckAddonPublishedStatus\') && getCheckAddonPublishedStatus(moduleName: \'Auction\') && getWebConfig(name: \'auction_featu…' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
+        'resources/themes/default/web-views/home.blade.php :: when getProductPriceByType(product: $bestSellItem, type: \'discount\', result: \'value\') > 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when getProductPriceByType(product: $dealOfTheDay?->product, type: \'discount\', result: \'value\') > 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when getProductPriceByType(product: $product, type: \'discount\', result: \'value\') > 0' => self::THE_SHELF_DRAWS_THE_CARD_OF_THE_THEME,
+        'resources/themes/default/web-views/home.blade.php :: when isset($recommendedProduct->discount_type)' => self::THE_HOME_ASKS_IT_IN_OTHER_WORDS,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: field app_name' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: field app_url' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/environment-index.blade.php :: field db_connection' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
