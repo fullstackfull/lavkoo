@@ -128,6 +128,26 @@ final class CampaignCoupons
     }
 
     /**
+     * How many coupons each of these campaigns names, counted in the markets whose coupons the employee works with.
+     *
+     * @param Collection<int, ExperienceCampaign> $campaigns
+     * @return array<int, int> the number of the campaign, and of its coupons; one that names none is left out
+     */
+    public function countOfEach(Collection $campaigns): array
+    {
+        if (!self::isOn()) {
+            return [];
+        }
+
+        $markets = $this->marketsOfTheEmployee();
+        $named = DB::table(self::TABLE)->whereIn('experience_campaign_id', $campaigns->modelKeys())->get(['experience_campaign_id', 'coupon_id']);
+        $theirs = Coupon::query()->whereKey($named->pluck('coupon_id')->unique()->all())->get()
+            ->filter(static fn (Coupon $coupon): bool => in_array(self::marketOf(coupon: $coupon), $markets, true))->modelKeys();
+
+        return $named->whereIn('coupon_id', $theirs)->countBy('experience_campaign_id')->all();
+    }
+
+    /**
      * Whether each of these coupons waits for a campaign: true for one whose campaigns are all over, paused or deleted.
      *
      * @param Collection<int, Coupon> $coupons
