@@ -10,6 +10,7 @@ use App\Services\Telemetry\ClientIdentity;
 use Closure;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -692,7 +693,33 @@ class AnalyticsReporting
             'feed_limit' => 60,
             'events' => $events->all(),
             'per_minute' => $perMinute->all(),
+            'pages' => $this->pagesWithPeople($since),
         ];
+    }
+
+    /**
+     * The page each visit is on, which is the last one it opened, and how many of its visitors did something in the last five minutes.
+     *
+     * @return list<array{path: string, here: int, people: int}>
+     */
+    private function pagesWithPeople(Carbon $since): array
+    {
+        $now = Carbon::now();
+        $here = $now->copy()->subMinutes(5);
+
+        return app(RealTraffic::class)->sessions(from: $since->copy()->subDay(), to: $now)
+            ->where('last_activity_at', '>=', $since)
+            ->selectRaw("COALESCE(NULLIF(exit_path, ''), NULLIF(landing_path, ''), '/') page, COUNT(*) people")
+            ->selectRaw('SUM(CASE WHEN last_activity_at >= ? THEN 1 ELSE 0 END) here', [$here->toDateTimeString()])
+            ->groupBy('page')
+            ->get()
+            // The app has no pages of its own here, only the addresses it asks: together they are the people who are in it.
+            ->groupBy(static fn (object $page): string => WordsOfTheVisits::kindOfPage($page->page) === 'app' ? '/api' : (string) $page->page)
+            ->map(static fn (Collection $same, string $path): array => ['path' => $path, 'here' => (int) $same->sum('here'), 'people' => (int) $same->sum('people')])
+            ->sortByDesc('people')
+            ->take(12)
+            ->values()
+            ->all();
     }
 
     /**
@@ -1073,34 +1100,14 @@ class AnalyticsReporting
         }
     }
 
-    private function realSessions(Carbon $from, Carbon $to): \Illuminate\Database\Query\Builder
+    private function realSessions(Carbon $from, Carbon $to): QueryBuilder
     {
-        $query = $this->connection()->table('analytics_sessions')->whereBetween('started_at', [$from, $to]);
-
-        if (app(AnalyticsPolicy::class)->excludeBots()) {
-            $query->where('is_bot', false);
-        }
-
-        if (app(AnalyticsPolicy::class)->excludeInternal()) {
-            $query->where('is_internal', false);
-        }
-
-        return $query;
+        return app(RealTraffic::class)->sessions(from: $from, to: $to);
     }
 
-    private function realEvents(Carbon $from, Carbon $to): \Illuminate\Database\Query\Builder
+    private function realEvents(Carbon $from, Carbon $to): QueryBuilder
     {
-        $query = $this->connection()->table('analytics_events')->whereBetween('occurred_at', [$from, $to]);
-
-        if (app(AnalyticsPolicy::class)->excludeBots()) {
-            $query->where('is_bot', false);
-        }
-
-        if (app(AnalyticsPolicy::class)->excludeInternal()) {
-            $query->where('is_internal', false);
-        }
-
-        return $query;
+        return app(RealTraffic::class)->events(from: $from, to: $to);
     }
 
     private function weekOffset(string $cohort, string $active): int

@@ -47,9 +47,6 @@ return [
             'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
                 '$__price',
             ],
-            'resources/views/admin-views/analytics/sections/_trend.blade.php' => [
-                '$revenueLine',
-            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
