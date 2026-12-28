@@ -1,17 +1,17 @@
 {{-- The file of one account: whose it is, whether it takes payments, which keys lie in it, and what its provider confirmed. --}}
 @php
-    $gatewayName = translateIfKnown(str_replace('_', ' ', $account['gateway']));
+    $gatewayName = \App\Services\Payments\NameOfAGateway::shown(key: $account['gateway']);
     $formId = 'gateway-account-' . $account['id'];
     $held = [...$account['secrets_held'], ...($account['has_webhook_secret'] ? [\App\Services\Payments\GatewayAccountSecrets::WEBHOOK_SECRET] : [])];
 @endphp
 <div class="offcanvas offcanvas-end k-gate-drawer k-account-file" tabindex="-1" id="gateway-account-file-{{ $account['id'] }}" aria-labelledby="gateway-account-file-{{ $account['id'] }}-name">
     <div class="offcanvas-header">
-        <h2 id="gateway-account-file-{{ $account['id'] }}-name" class="text-capitalize">{{ $gatewayName }}</h2>
+        <h2 id="gateway-account-file-{{ $account['id'] }}-name" dir="auto">{{ $gatewayName }}</h2>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
     </div>
     <div class="offcanvas-body">
         <section class="k-night k-account-file__cover">
-            <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . strtolower(substr($account['market'], 0, 2)) . '.png') }}" alt="" width="44" height="44">
+            <x-k.flag :market="$account['market']" :size="44" />
             <div>
                 <b>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $account['market']) }}</b>
                 <span dir="auto">{{ $account['company'] ?? translate('company') . ': ' . translate('not_registered') }}</span>

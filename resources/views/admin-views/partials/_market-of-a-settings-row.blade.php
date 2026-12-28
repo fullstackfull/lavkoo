@@ -4,18 +4,17 @@
     about; $asksForMoney says the form takes amounts, which are typed in the money of the market, so the marks beside them follow the choice.
 --}}
 @use('App\Services\Storefront\MarketOfASettingsRow')
-@use('App\Services\Storefront\ProductCountry')
 @inject('markets', 'App\Services\Storefront\MarketOfASettingsRow')
 @if ($markets->isAsked(table: $table))
     <div class="form-group mb-3">
         <label class="form-label" for="market-of-{{ $table }}">{{ translate('the_market_a_setting_is_for') }}</label>
         @isset($row)
-            <input type="text" class="form-control" id="market-of-{{ $table }}" value="{{ ProductCountry::label(country: $markets->of(row: $row)) }}" disabled>
+            <input type="text" class="form-control" id="market-of-{{ $table }}" value="{{ $markets->nameOf(market: $markets->of(row: $row)) }}" disabled>
         @else
             <select class="form-select" name="{{ MarketOfASettingsRow::FIELD }}" id="market-of-{{ $table }}" data-the-money-follows="{{ (int) ($asksForMoney ?? false) }}">
                 @foreach ($markets->choices(table: $table) as $market)
                     <option value="{{ $market }}" data-currency-symbol="{{ $markets->currencySymbolOf(market: $market) }}"
-                        @selected(old(MarketOfASettingsRow::FIELD, $chosen ?? $markets->shownBy(request: request(), table: $table)) === $market)>{{ ProductCountry::label(country: $market) }}</option>
+                        @selected(old(MarketOfASettingsRow::FIELD, $chosen ?? $markets->shownBy(request: request(), table: $table)) === $market)>{{ $markets->nameOf(market: $market) }}</option>
                 @endforeach
             </select>
         @endisset
