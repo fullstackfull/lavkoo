@@ -337,6 +337,7 @@ function tellTheLines(form) {
             line.value = Math.max(min, Math.min(max, parseInt(line.value) || line.defaultValue));
         });
         const told = numbersOfTheOrder((line) => line.value);
+        const asked = $(linesOfTheOrder().filter((line) => line.value !== line.defaultValue)).closest('.qty-input-group-design').attr('aria-busy', 'true');
         try {
             const response = await $.ajax({url: $(form).data('update'), type: 'POST', data: $(form).serialize(), error: sayTheOrderDidNotAnswer});
             if (!response?.status) throw sayTheOrderDidNotAnswer();
@@ -349,6 +350,8 @@ function tellTheLines(form) {
                 line.value = line.defaultValue;
                 if (!line.readOnly) updateQtyButtons(line);
             });
+        } finally {
+            asked.removeAttr('aria-busy');
         }
     });
 }
