@@ -16377,4 +16377,5 @@ return [
 	'in_what_area' => 'In what area',
 	'nothing_like_this_is_written_down' => 'Nothing like this is written down',
 	'asker_scope' => 'What the asker may see',
+	'IBAN' => 'IBAN',
 ];

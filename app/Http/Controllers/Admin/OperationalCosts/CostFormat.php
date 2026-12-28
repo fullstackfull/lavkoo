@@ -20,7 +20,7 @@ final class CostFormat
         }
         $text = Money::of($amount)->toScale(blank($currency) ? moneyDecimals() : app(StorefrontCurrency::class)->decimalsWrittenIn($currency));
 
-        return $currency === null || $currency === '' ? $text : $text . ' ' . $currency;
+        return besideItsCode(written: $text, currencyCode: $currency);
     }
 
     /** Is there an amount, and is it more than nothing? An absent amount and a zero both say no. */
