@@ -75,7 +75,36 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_CHOICE_OF_THE_PERIOD = 'the period is chosen once, at the head of the page, in a row that shows every period there is, and also between two days; the old address still answers and remembers it';
 
+    private const A_LINE_IS_A_TEMPLATE = 'the script lays down a line of the page itself, kept in a template beside the form, so it carries no words and no classes of its own; the box "required" bears the place of its line';
+
+    private const THE_HELP_IS_READ_IN_ONE = 'the three slides of the help are four steps under one another in the same window, read without turning a page';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .delete' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .instruction-carousel' => self::THE_HELP_IS_READ_IN_ONE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .instruction-pagination-custom' => self::THE_HELP_IS_READ_IN_ONE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .swiper-slide' => self::THE_HELP_IS_READ_IN_ONE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-delete-text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-data' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-data-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-field-name' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-field-name-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-placeholder-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-require-text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: field is_required[0]' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: .delete' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: .text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-delete-text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-data' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-data-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-field-name' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-field-name-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-placeholder-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-require-text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: field is_required[{{ $key }}]' => self::A_LINE_IS_A_TEMPLATE,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
@@ -393,6 +422,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         '.nav--tab' => 'resources/views/components/k/way.blade.php',
         '.nav--tab__next' => 'resources/views/components/k/way.blade.php',
         '.nav--tab__prev' => 'resources/views/components/k/way.blade.php',
+        '.upload-file' => 'resources/views/components/k/drop.blade.php',
         '.action-btn-wrapper' => 'resources/views/components/k/save.blade.php',
         '.action-btn-wrapper-container' => 'resources/views/components/k/save.blade.php',
     ];

@@ -12,7 +12,9 @@ use App\Http\Controllers\Payment_Methods\MtnCashPaymentController;
 use App\Http\Middleware\ScopeGatewaySettingsToStaffCountries;
 use App\Http\Requests\Admin\PaymentMethodUpdateRequest;
 use App\Services\Payments\GatewayCurrencySupport;
+use App\Services\Payments\GatewayReadiness;
 use App\Services\Payments\TerminalCurrency;
+use App\Services\Payments\WaysToPayInEachMarket;
 use App\Services\SettingService;
 use App\Services\Settings\MaskedCredentials;
 use App\Traits\PaymentGatewayTrait;
@@ -98,6 +100,8 @@ class PaymentMethodController extends BaseController
         })->values()->all();
 
         $paymentUrl = $this->settingService->getVacationData(type: 'payment_setup');
+        $readiness = app(GatewayReadiness::class);
+
         return view('admin-views.third-party.payment-method.index', [
             'paymentGatewaysList' => $paymentGatewaysList,
             'paymentGatewayPublishedStatus' => $paymentGatewayPublishedStatus,
@@ -106,7 +110,21 @@ class PaymentMethodController extends BaseController
             'digitalPayment' => getWebConfig(name: 'digital_payment'),
             'offlinePayment' => getWebConfig(name: 'offline_payment'),
             'currencyRefusal' => app(GatewayCurrencySupport::class)->enabled(),
+            'brokenGateways' => $this->ofThisPage(gateways: $readiness->broken(), shown: $paymentGatewaysList),
+            'rehearsingGateways' => $this->ofThisPage(gateways: array_filter($readiness->all(), static fn (array $gateway): bool => $gateway['rehearsing']), shown: $paymentGatewaysList),
+            'waysToPay' => app(WaysToPayInEachMarket::class)->seenBy(admin: auth('admin')->user()),
         ]);
+    }
+
+    /**
+     * The gateways this page has a plate for, by the key of each: the platform may keep rows of others that no checkout offers.
+     *
+     * @param array<int, array{gateway: string}> $gateways
+     * @return list<string>
+     */
+    private function ofThisPage(array $gateways, array $shown): array
+    {
+        return array_values(array_intersect(array_column($gateways, 'gateway'), array_map(static fn (object $gateway): string => $gateway->key_name, $shown)));
     }
 
     /** @param array<string, string>|null $supported the currencies to judge by, where they are not the ones the stored settings of the gateway say */
