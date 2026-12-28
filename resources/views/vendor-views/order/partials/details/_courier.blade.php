@@ -22,7 +22,7 @@
                     <x-k.choice value="self_delivery">{{ translate('a_rider_of_ours') }}</x-k.choice>
                     <x-k.choice value="third_party_delivery">{{ translate('a_courier_company') }}</x-k.choice>
                 </x-k.choose>
-                <select name="delivery_type" id="choose_delivery_type" aria-label="{{ translate('choose_delivery_type') }}" {{ $order->order_status == 'delivered' || $disableDeliveryType ? 'disabled' : '' }}>
+                <select name="delivery_type" id="choose_delivery_type" aria-label="{{ translate('choose_delivery_type') }}" {{ $order->order_status == 'delivered' || $disableDeliveryType || !$mayWork ? 'disabled' : '' }}>
                     <option value="0">{{translate('choose_delivery_type')}}</option>
                     <option value="self_delivery" {{$order->delivery_type=='self_delivery'?'selected':''}}>{{translate('by_self_delivery_man')}}</option>
                     <option value="third_party_delivery" {{$order->delivery_type=='third_party_delivery'?'selected':''}}>{{translate('by_third_party_delivery_service')}}</option>
@@ -55,13 +55,13 @@
                             @endif
                         </div>
                     </div>
-                    <select name="delivery_man_id" id="addDeliveryMan" class="k-is-spoken-for" tabindex="-1" aria-hidden="true" data-placeholder="{{ translate('Select_Deliveryman') }}" data-order-id="{{$order['id']}}" {{ $order->order_status == 'delivered'? 'disabled' : '' }}>
+                    <select name="delivery_man_id" id="addDeliveryMan" class="k-is-spoken-for" tabindex="-1" aria-hidden="true" data-placeholder="{{ translate('Select_Deliveryman') }}" data-order-id="{{$order['id']}}" {{ $order->order_status == 'delivered' || !$mayWork ? 'disabled' : '' }}>
                         <option value="">{{ translate('Select_Deliveryman') }}</option>
                         @foreach($deliveryMen as $deliveryMan)
                             <option value="{{$deliveryMan['id']}}" {{$order['delivery_man_id']==$deliveryMan['id']?'selected':''}}>{{$deliveryMan['f_name'].' '.$deliveryMan['l_name']}}</option>
                         @endforeach
                     </select>
-                    @if ($order->order_status != 'delivered')
+                    @if ($order->order_status != 'delivered' && $mayWork)
                         <button type="button" class="k-btn k-btn--{{ isset($order->deliveryMan) ? 'secondary' : 'primary' }}" data-toggle="modal" data-target="#k-riders">{{ translate(isset($order->deliveryMan) ? 'choose_another_rider' : 'Select_Deliveryman') }}</button>
                     @endif
                 </div>
@@ -73,11 +73,11 @@
                                     <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" value="{{ orderAmount(order: $order, amount: $order->deliveryman_charge) }}" name="deliveryman_charge" id="k-incentive" data-order-id="{{$order['id']}}" class="form-control" {{$order['order_status']=='delivered' ? 'readonly':''}} required>
                                     <span class="k-unit__of">{{ orderCurrencySymbol(order: $order) }}</span>
                                 </div>
-                                <button type="button" class="k-round {{$order['order_status']=='delivered' ? 'is-off deliveryman-charge-alert':'deliveryman-charge'}}" aria-label="{{translate('update')}}" data-k-tip="{{translate('update')}}"><x-k.icon name="check" :size="18" /></button>
+                                @if ($mayWork)<button type="button" class="k-round {{$order['order_status']=='delivered' ? 'is-off deliveryman-charge-alert':'deliveryman-charge'}}" aria-label="{{translate('update')}}" data-k-tip="{{translate('update')}}"><x-k.icon name="check" :size="18" /></button>@endif
                             </div>
                         </x-k.field>
                         <x-k.field :label="translate('expected_delivery_date')" for="expected_delivery_date">
-                            <input type="date" value="{{ $order->expected_delivery_date }}" data-order-id="{{$order['id']}}" name="expected_delivery_date" id="expected_delivery_date" class="form-control set-today-date-minimum" {{ $order->order_status == 'delivered'? 'disabled' : 'required' }}>
+                            <input type="date" value="{{ $order->expected_delivery_date }}" data-order-id="{{$order['id']}}" name="expected_delivery_date" id="expected_delivery_date" class="form-control set-today-date-minimum" {{ $order->order_status == 'delivered' || !$mayWork ? 'disabled' : 'required' }}>
                         </x-k.field>
                     </div>
                 @endif
@@ -90,7 +90,7 @@
                             @if ($order->third_party_delivery_tracking_id)<span>{{translate('track_ID')}}: <bdi class="k-num">{{$order->third_party_delivery_tracking_id}}</bdi></span>@endif
                         </div>
                     </div>
-                    @if ($order->order_status != 'delivered')
+                    @if ($order->order_status != 'delivered' && $mayWork)
                         <button type="button" class="k-btn k-btn--secondary" data-toggle="modal" data-target="#third_party_delivery_service_modal">{{ translate($order->delivery_service_name ? 'change_the_shipment' : 'name_the_company') }}</button>
                     @endif
                 </div>

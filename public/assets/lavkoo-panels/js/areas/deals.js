@@ -159,6 +159,7 @@
             ribbon.classList.toggle('is-bare', !(long > 0));
             show('[data-k-ribbon-left]', false);
         };
+        const theHour = new Intl.DateTimeFormat(`${document.documentElement.lang || 'en'}-u-nu-latn`, { hour: 'numeric', minute: '2-digit', hour12: true });
         const hours = () => {
             const isSome = rules.elements.offer_active_time.value === 'specific_time';
             const isKnown = isSome && Boolean(opens.value && closes.value);
@@ -166,7 +167,7 @@
             [opens, closes].forEach((field) => { field.required = isSome; });
             show('[data-k-hours-whole]', !isKnown);
             show('[data-k-hours-some]', isKnown);
-            if (isKnown) front.querySelector('[data-k-hours-some]').textContent = `${opens.value} – ${closes.value}`;
+            if (isKnown) front.querySelector('[data-k-hours-some]').textContent = [opens, closes].map((field) => theHour.format(new Date(`2000-01-01T${field.value}`))).join(' – ');
             wrong.hidden = !isKnown || closes.value > opens.value;
         };
         const discount = () => {

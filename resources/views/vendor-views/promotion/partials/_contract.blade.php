@@ -18,7 +18,7 @@
                     <strong>{{ translate('in_force_until') }} {{ dateForItsReaders(date: $standing->terms['until'], format: 'j F Y') }}</strong>
                     <p>{{ translate('the_most_your_shop_pays_of_a_discount') }}: <b class="k-num">{{ $standing->terms['shop_percent_up_to'] + 0 }}%</b></p>
                     <p>{{ translate('the_largest_discount') }}: <b class="k-num">{{ $standing->terms['discount_percent_up_to'] + 0 }}%</b></p>
-                    <small>{{ AgreementWords::ofTheHand(decision: $standing) }}{{ getDefaultLanguage() === 'en' ? ',' : '،' }} {{ dateForItsReaders(date: $standing->created_at, format: 'j M Y, H:i') }}</small>
+                    <small>{{ AgreementWords::ofTheHand(decision: $standing) }}{{ getDefaultLanguage() === 'en' ? ',' : '،' }} {{ dateForItsReaders(date: $standing->created_at, format: 'j M Y, g:i A') }}</small>
                     @if ($isTheOwner)
                         <form action="{{ route('vendor.platform-offers.end-the-agreement') }}" method="post">
                             @csrf

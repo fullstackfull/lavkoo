@@ -116,7 +116,7 @@
         <div class="k-order__owed">
             <h3>{{ translate('Amount_Due') }} <b class="k-num">{{ orderMoney(order: $order, amount: $order['edit_due_amount']) }}</b></h3>
             <p>{{ translate('after_editing,_the_order_amount_has_increased.') }} {{ translate('to_collect_the_due_amount,_switch_the_payment_method_to_cash_on_delivery') }}. {{ translate('or_contact_with_customer_to_pay_the_bill_from_order_details_page') }}.</p>
-            <button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#switchToCODModal">{{ translate('Switch_to_COD') }}</button>
+            @if ($mayWork)<button type="button" class="k-btn k-btn--primary" data-toggle="modal" data-target="#switchToCODModal">{{ translate('Switch_to_COD') }}</button>@endif
         </div>
     @elseif(($editReturnAmount ?? 0) > 0)
         <div class="k-order__owed">
@@ -130,10 +130,12 @@
             <b>{{ translate($order['payment_method']) }}</b>
             <span id="k-paid-name">{{translate('payment_status')}}: {{ $order->payment_status=='paid' ? translate('paid'):translate('unpaid')}}</span>
         </div>
-        <label class="switcher payment-status-text {{$order['payment_status'] == 'paid' ? 'payment-status-alert' : ''}}">
-            <input class="switcher_input payment-status" type="checkbox" name="status" data-id="{{$order->id}}" value="{{$order->payment_status}}" aria-labelledby="k-paid-name" {{ $order->payment_status=='paid' ? 'disabled' : ''}} {{ $order->payment_status=='paid' ? 'checked':''}}>
-            <span class="switcher_control switcher_control_add {{ $order->payment_status=='paid' ? 'checked':'unchecked'}}"></span>
-        </label>
+        @if ($mayWork)
+            <label class="switcher payment-status-text {{$order['payment_status'] == 'paid' ? 'payment-status-alert' : ''}}">
+                <input class="switcher_input payment-status" type="checkbox" name="status" data-id="{{$order->id}}" value="{{$order->payment_status}}" aria-labelledby="k-paid-name" {{ $order->payment_status=='paid' ? 'disabled' : ''}} {{ $order->payment_status=='paid' ? 'checked':''}}>
+                <span class="switcher_control switcher_control_add {{ $order->payment_status=='paid' ? 'checked':'unchecked'}}"></span>
+            </label>
+        @endif
     </div>
 
     <x-k.facts lines class="k-order__proof">
@@ -233,5 +235,5 @@
         @endif
     @endif
 
-    @include('vendor-views.order.partials._seller-earning')
+    @includeWhen(app(\App\Services\Marketplace\OpenDoors::class)->may('finance.view'), 'vendor-views.order.partials._seller-earning')
 </section>
