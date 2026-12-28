@@ -96,9 +96,16 @@ class TheShopsStandByTheirDoorTest extends TestCase
         $this->assertSame([1 => ['KW', 'SA'], 3 => ['AE']], app(MarketsOfTheShops::class)->of(sellerIds: [1, 2, 3]));
     }
 
-    /** @return list<int> */
-    private function listed(array $orderBy, array $filters = [], array $relations = ['shop']): array
+    public function test_every_word_of_a_search_narrows_the_list(): void
     {
-        return app(VendorRepositoryInterface::class)->getListWhere(orderBy: $orderBy, filters: $filters, relations: $relations, dataLimit: 'all')->pluck('id')->all();
+        $this->assertSame([4], $this->listed(orderBy: ['id' => 'asc'], searchValue: ' Shop  4'));
+        $this->assertSame([4], $this->listed(orderBy: ['id' => 'asc'], searchValue: 'Seller 4 shop'));
+        $this->assertSame([], $this->listed(orderBy: ['id' => 'asc'], filters: ['door' => 'open'], searchValue: 'Shop 4'));
+    }
+
+    /** @return list<int> */
+    private function listed(array $orderBy, array $filters = [], array $relations = ['shop'], ?string $searchValue = null): array
+    {
+        return app(VendorRepositoryInterface::class)->getListWhere(orderBy: $orderBy, searchValue: $searchValue, filters: $filters, relations: $relations, dataLimit: 'all')->pluck('id')->all();
     }
 }

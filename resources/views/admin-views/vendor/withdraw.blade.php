@@ -31,7 +31,7 @@
                 <x-k.icon name="search" :size="15" />
                 <input type="search" name="searchValue" class="k-input" value="{{ $search }}" placeholder="{{ translate('search_by_Name_or_Shop') }}" aria-label="{{ translate('search_by_Name_or_Shop') }}">
             </form>
-            <x-k.button variant="secondary" icon="download" :href="route('admin.vendors.withdraw-list-export-excel') . '?approved=' . $asked">{{ translate('export') }}</x-k.button>
+            <x-k.button variant="secondary" icon="download" :href="route('admin.vendors.withdraw-list-export-excel', array_filter(['approved' => $asked, 'searchValue' => $search], fn (?string $said): bool => $said !== null && $said !== ''))">{{ translate('export') }}</x-k.button>
         </div>
 
         @if ($waiting->isNotEmpty())

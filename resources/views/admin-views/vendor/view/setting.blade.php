@@ -42,7 +42,7 @@
                        data-off-button-text="{{ translate('turn_off') }}">
                        <span class="switcher_control"></span>
                        </label>
-                    <x-k.button variant="primary" type="submit">{{translate('update')}}</x-k.button>
+                    <x-k.button variant="primary" type="submit">{{translate('save')}}</x-k.button>
                 </div>
             </form>
 
@@ -74,7 +74,7 @@
                        data-off-button-text="{{ translate('turn_off') }}">
                        <span class="switcher_control"></span>
                        </label>
-                    <x-k.button variant="primary" type="submit">{{translate('update')}}</x-k.button>
+                    <x-k.button variant="primary" type="submit">{{translate('save')}}</x-k.button>
                 </div>
             </form>
 

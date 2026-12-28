@@ -68,18 +68,14 @@ class VendorRepository implements VendorRepositoryInterface
             ->where($filters)
             ->when(in_array($door, ShopsByTheirDoor::ALL, true), fn ($query) => ShopsByTheirDoor::narrow(sellers: $query, door: $door))
             ->when($searchValue, function ($query) use ($searchValue) {
-                $searchTerms = explode(' ', $searchValue);
-                return $query->where(function ($query) use ($searchTerms) {
-                    foreach ($searchTerms as $term) {
-                        $query->orWhere('f_name', 'like', "%$term%")
-                            ->orWhere('l_name', 'like', "%$term%")
-                            ->orWhere('phone', 'like', "%$term%")
-                            ->orWhere('email', 'like', "%$term%")
-                            ->orWhereHas('shop', function ($query) use ($term) {
-                                return $query->where('name', 'like', "%$term%");
-                            });
-                    }
-                });
+                // Every word narrows the list: the whole name of a shop finds that shop, not every shop that has one of its words.
+                foreach (preg_split('/\s+/u', trim($searchValue), flags: PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
+                    $query->where(fn ($query) => $query->where('f_name', 'like', "%$term%")
+                        ->orWhere('l_name', 'like', "%$term%")
+                        ->orWhere('phone', 'like', "%$term%")
+                        ->orWhere('email', 'like', "%$term%")
+                        ->orWhereHas('shop', fn ($query) => $query->where('name', 'like', "%$term%")));
+                }
             })
             ->when(!empty($relations) && in_array('product', $relations), function ($query) {
                 return $query->withCount('product')
