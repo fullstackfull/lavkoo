@@ -28,8 +28,9 @@
         "kind": "page",
         "address": "/admin/banner/theme-layout",
         "seen by": "the head office",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A walk through the shop: every page is a window with its pictures arranged as a customer finds them, drafts folded under their page, and the shop's own places as rails that say why a banner is not seen."
     },
     "resources/views/admin-views/banner/view.blade.php": {
         "name": "Banner",
