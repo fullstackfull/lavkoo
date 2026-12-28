@@ -56,6 +56,7 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
         Http::preventStrayRequests();
         $this->buildStaffAdminTables();
         $this->buildStaffProductTables();
+        $this->buildTheCurrencyOfTheShop();
         $this->buildTheTwoLedgers();
         $this->buildTheTwoEmployees();
         DB::table('business_settings')->updateOrInsert(['type' => 'wallet_status'], ['value' => 1]);
@@ -69,6 +70,7 @@ class TransactionsOfEveryCountryOnTheRealScreensTest extends TestCase
         $this->restoreLanguageFiles();
         Schema::dropIfExists('users');
         Schema::dropIfExists('wallet_transactions');
+        Schema::dropIfExists('currencies');
         Schema::dropIfExists('loyalty_point_transactions');
 
         parent::tearDown();

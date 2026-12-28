@@ -876,7 +876,7 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
     private function credentialsSaidToBeSaved(string $page, PaymentGatewayAccount $account): array
     {
         preg_match('#accounts/' . $account->id . '".*?</form>#s', $page, $form);
-        preg_match_all('#<label class="form-label" for="gateway-account-' . $account->id . '-([a-z_]+)">[^<]*<span class="text-success">#', $form[0] ?? '', $found);
+        preg_match_all('#<label for="gateway-account-' . $account->id . '-([a-z_]+)">[^<]*</label>\s*<span class="k-badge k-badge--success">#', $form[0] ?? '', $found);
         $names = $found[1];
         sort($names);
 
@@ -887,7 +887,7 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
     private function answersOffered(string $page, PaymentGatewayAccount $account): array
     {
         preg_match('#accounts/' . $account->id . '".*?</form>#s', $page, $form);
-        preg_match_all('#<input class="form-check-input" type="radio" name="merchant" value="([a-z]+)" id="[^"]*">#', $form[0] ?? '', $found);
+        preg_match_all('#<input type="radio" name="merchant" value="([a-z]+)" id="[^"]*">#', $form[0] ?? '', $found);
 
         return $found[1];
     }

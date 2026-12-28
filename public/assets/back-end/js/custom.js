@@ -1242,12 +1242,14 @@ $(".action-print-invoice").on("click", function () {
     printDiv($(this).data("value"));
 });
 
+// The page itself is laid aside while the sheet is printed and put back as it was, with everything that listens on it.
 function printDiv(divName) {
-    let printContents = document.getElementById(divName).innerHTML;
-    let originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
+    const printed = document.getElementById(divName).cloneNode(true);
+    const page = document.createDocumentFragment();
+    page.append(...document.body.childNodes);
+    document.body.append(...printed.childNodes);
     window.print();
-    document.body.innerHTML = originalContents;
+    document.body.replaceChildren(page);
 }
 
 $(".form-system-language-tab").on("click", function (e) {

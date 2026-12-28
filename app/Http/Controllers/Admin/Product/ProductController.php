@@ -35,6 +35,7 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
+use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\ProductAtAGlance;
 use App\Services\Catalog\ProductShelf;
 use App\Services\DigitalProductFileService;
@@ -1040,7 +1041,7 @@ class ProductController extends BaseController
         $dataArray = $service->getImportBulkProductData(request: $request, addedBy: 'admin', shopId: $shopId);
         if (!$dataArray['status']) {
             ToastMagic::error($dataArray['message']);
-            return back();
+            return back()->withInput($request->only(BulkImportCountry::FIELD))->with('sheetRefusal', ['said' => $dataArray['message'], 'faults' => array_slice($dataArray['faults'] ?? [], 0, 200)]);
         }
         $importedProductIds = $this->productRepo->addArrayAndGetIds(data: $dataArray['products']);
         app(InventoryService::class)->recordWhatAnImportBrought(productIds: $importedProductIds);
