@@ -29,11 +29,9 @@
             @if ($withdrawRequest->approved != 0 && $withdrawRequest->transaction_note)
                 <p class="k-draws__note"><x-k.icon name="message" :size="16" /><span dir="auto">{{ $withdrawRequest->transaction_note }}</span></p>
             @endif
-            @if ($withdrawRequest->approved == 0)
-                <form id="vendor-withdraw-delete-form-{{ $withdrawRequest['id'] }}" method="POST" hidden action="{{ route('vendor.business-settings.withdraw.close', [$withdrawRequest['id']]) }}">
-                    @csrf
-                </form>
-            @endif
+            <form id="vendor-withdraw-delete-form-{{ $withdrawRequest['id'] }}" method="POST" hidden action="{{ route('vendor.business-settings.withdraw.close', [$withdrawRequest['id']]) }}">
+                @csrf
+            </form>
         </li>
     @endforeach
 </ul>

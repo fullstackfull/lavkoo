@@ -7,6 +7,8 @@
         $hasPayoutCurrencies = isset($payoutCurrencies) && $payoutCurrencies->count() > 1;
         $choosesBalance = count($balances) > 1;
         $nothingToAskFor = $inCoolingPeriod || ($choosesBalance ? max(array_column($balances, 'withdrawable')) <= 0 : $withdrawable <= 0);
+        $isInSeveralCurrencies = !$choosesBalance && count(array_filter($account, static fn (array $held): bool => $held['withdrawable'] > 0)) > 0 && $withdrawable === null;
+        $isInASettlement = collect($account)->contains(static fn (array $held): bool => \App\Services\Marketplace\VendorLedger::rowsOf(held: $held)['settling'] > 0);
         $road = ['requested' => translate('you_asked_for_this_payout'), 'under_review' => translate('under_review'), 'approved' => translate('approved'), 'processing' => translate('is_being_sent'), 'paid' => translate('sent_to_you')];
     @endphp
     <x-k.area name="shop-day" />
@@ -22,8 +24,10 @@
 
         @if ($inCoolingPeriod)
             <p class="k-payout-shut"><x-k.scene name="lock" :height="86" />{{ translate('your_bank_details_changed_recently_so_payouts_are_paused_briefly_for_your_security') }}</p>
+        @elseif ($isInSeveralCurrencies)
+            <p class="k-payout-shut"><x-k.scene name="lock" :height="86" />{{ translate('your_money_is_in_more_than_one_currency_and_cannot_be_asked_for_here_yet_write_to_the_administration') }}</p>
         @elseif ($nothingToAskFor)
-            <p class="k-payout-shut"><x-k.scene name="sand_turn" :height="86" />{{ translate('there_is_nothing_to_ask_for_today_your_earnings_open_when_the_return_period_of_each_order_ends') }}</p>
+            <p class="k-payout-shut"><x-k.scene name="sand_turn" :height="86" />{{ $isInASettlement ? translate('your_earnings_are_in_a_settlement_that_the_administration_is_preparing_and_reach_you_with_it') : translate('there_is_nothing_to_ask_for_today_your_earnings_open_when_the_return_period_of_each_order_ends') }}</p>
         @else
             <form action="{{ route('vendor.business-settings.payouts.store') }}" method="post" class="k-pane k-payout-ask" data-k-bench>
                 @csrf
