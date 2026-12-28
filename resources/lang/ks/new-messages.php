@@ -13898,4 +13898,5 @@ return [
 	'script_word_look_into_the_file' => 'اضغط لفتح الملف',
 	'the_title_text_and_picture_for_those_who_search_or_receive_the_link' => 'عنوان ووصف وصورة لمن يبحث أو يستلم الرابط',
 	'shipping_and_delivery' => 'الشحن والتوصيل',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'هذه العدّادات متواصلة ولا تتبع الأيام المختارة',
 ];

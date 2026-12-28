@@ -6742,4 +6742,5 @@ return [
 	'script_word_look_into_the_file' => 'ফাইল খুলতে চাপুন',
 	'the_title_text_and_picture_for_those_who_search_or_receive_the_link' => 'যারা খোঁজেন বা লিংক পান তাদের জন্য শিরোনাম, লেখা ও ছবি',
 	'shipping_and_delivery' => 'শিপিং ও ডেলিভারি',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'এই গণনাগুলি একটানা চলে, নির্বাচিত দিনগুলি অনুসরণ করে না',
 ];

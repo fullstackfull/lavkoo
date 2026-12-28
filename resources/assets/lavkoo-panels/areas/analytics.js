@@ -7,7 +7,7 @@
     // A long list shows its first lines until the rest is asked for.
     onStart('[data-k-few]', (list) => {
         list.querySelector('[data-k-few-more]')?.addEventListener('click', ({ currentTarget }) => {
-            list.querySelectorAll('tbody > tr[hidden]').forEach((line) => { line.hidden = false; });
+            list.querySelectorAll('tbody > tr[hidden], li[hidden]').forEach((line) => { line.hidden = false; });
             currentTarget.remove();
         });
     });

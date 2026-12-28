@@ -26,4 +26,4 @@
         <div data-k-week-field></div>
     @endif
 </section>
-@include('admin-views.analytics.sections._breakdown', ['breakdown' => $data['weekdays'], 'title' => translate('by_day_of_week'), 'label' => translate('weekday'), 'dimension' => 'weekday', 'showEngagement' => false, 'showRevenue' => false])
+@includeWhen($told['visits']['highest'], 'admin-views.analytics.sections._breakdown', ['breakdown' => $data['weekdays'], 'title' => translate('by_day_of_week'), 'label' => translate('weekday'), 'dimension' => 'weekday', 'showEngagement' => false, 'showRevenue' => false])

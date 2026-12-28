@@ -6593,4 +6593,5 @@ return [
 	'script_word_look_into_the_file' => 'फ़ाइल खोलने के लिए दबाएँ',
 	'the_title_text_and_picture_for_those_who_search_or_receive_the_link' => 'खोजने या लिंक पाने वालों के लिए शीर्षक, पाठ और तस्वीर',
 	'shipping_and_delivery' => 'शिपिंग और डिलीवरी',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'ये गिनतियाँ लगातार चलती हैं और चुने हुए दिनों के अनुसार नहीं बदलतीं',
 ];

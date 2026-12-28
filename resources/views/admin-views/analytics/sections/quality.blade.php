@@ -61,6 +61,7 @@
                 <li @class(['is-bad' => $lost > 0])><x-k.icon :name="$lost > 0 ? 'alert' : 'check-circle'" :size="20" /><span>{{ translate('dropped_buffer_full') }}</span><b class="k-num">{{ number_format($lost) }}@if ($lost > 0 && $pipeline['drop_share'] !== null) ({{ $pipeline['drop_share'] }}%)@endif</b></li>
                 <li @class(['is-bad' => $pipeline['write_failed'] > 0])><x-k.icon :name="$pipeline['write_failed'] > 0 ? 'alert' : 'check-circle'" :size="20" /><span>{{ translate('write_failures') }}</span><b class="k-num">{{ number_format($pipeline['write_failed']) }}</b></li>
             </ul>
+            <p class="k-note">{{ translate('these_counters_run_on_and_do_not_follow_the_chosen_days') }}</p>
             @if ($lost > 0)<p class="k-word k-word--danger">{{ translate('events_reached_the_recorder_and_were_thrown_away_because_one_request_produced_more_than_the_buffer_holds') }}. {{ translate('every_number_on_every_analytics_screen_is_short_by_that_much') }}.</p>@endif
         </section>
         <section class="k-pane k-checks">

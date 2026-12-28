@@ -863,7 +863,7 @@ const groups = {
         const answers = (id, address, fields, words) => step(id, `the question asked on ${address.split('?')[0]} is answered`, true, async () => {
             await go(page, address);
             await pause(600);
-            const said = () => button(id).first().evaluate((form) => (form.closest('.card, .k-card')?.parentElement || form).innerText);
+            const said = () => button(id).first().evaluate((form) => (form.closest('.card, .k-card')?.parentElement || form.closest('.k-pane') || form).innerText);
             const was = await said();
             await ask(id, fields);
             const now = await said();
@@ -905,7 +905,7 @@ const groups = {
         rows("INSERT INTO provider_api_logs (provider,operation,correlation_id,method,url,success,created_at) VALUES ('m5azn','tick','tick','GET','https://tick.test',1,NOW()),('torod_point','tick','tick','GET','https://tick.test',0,NOW())");
         await fewer('FL-c706ec4ba4', '/admin/fulfillment-providers/logs', { provider: 'm5azn', operation: 'tick' });
         rows("DELETE FROM provider_api_logs WHERE operation='tick'");
-        await answers('FL-18262d1601', '/admin/analytics/journeys', { visitor: one('SELECT visitor_id FROM analytics_events GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1') }, /أول ظهور|الزيارات/);
+        await answers('FL-18262d1601', '/admin/analytics/journeys', { visitor: one('SELECT visitor_id FROM analytics_events GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1') }, /أول ظهور/);
         await answers('FL-c0eb615eb7', '/admin/operational-costs/contracts/1', { on: '2020-01-01' }, /لم تكن/);
         await answers('FL-913870f9f9', '/admin/shipping/destination-permissions', { product_id: '2' }, /Elvane/);
         const holds = (id, address, field, value, opened) => step(id, `the choice made on ${address.split('?')[0]} is kept by the page it opens`, [value, true], async () => {
@@ -1392,7 +1392,7 @@ const groups = {
         const watched = async (name) => {
             rows(`INSERT INTO monitoring_incidents (reference,title,severity,status,started_at,detected_at,created_at,updated_at) VALUES ('T${Date.now()}','${name}','warning','open',NOW(),NOW(),NOW(),NOW())`);
         };
-        await posted('FM-6752d0771d', 'a link of a campaign is made on its page', '/admin/analytics/campaigns', { name: mark, destination_url: `${BASE}/products`, utm_source: 'tick', utm_medium: 'print', utm_campaign: 'tick' }, 1, () => count(`SELECT COUNT(*) FROM analytics_campaigns WHERE name='${mark}'`));
+        await posted('FM-6752d0771d', 'a link of a campaign is made on its page', '/admin/analytics/campaigns', { name: mark, destination_url: `${BASE}/products`, utm_source: 'tick', utm_medium: 'print', utm_campaign: 'tick' }, 1, () => count(`SELECT COUNT(*) FROM analytics_campaigns WHERE name='${mark}'`), { before: () => page.locator('[data-k-make]').first().click() });
         await posted('FM-be3f08a163', 'the link of a campaign is taken out of service on its page', '/admin/analytics/campaigns', {}, 1, () => count('SELECT COUNT(*) FROM analytics_campaigns WHERE is_active=0') - was.off, { before: async () => { rows('UPDATE analytics_campaigns SET is_active=1'); was.off = 0; }, submit: 'button' });
         await posted('FM-55c4cc8fca', 'an address to be looked at is added on its page', '/admin/monitoring/synthetics', { name: 'tick page', url: `${BASE}/` }, true, () => JSON.stringify(rows('SELECT value FROM monitoring_settings')).includes('tick page'));
         await posted('FM-cef3d06681', 'an address is looked at no more', '/admin/monitoring/synthetics', {}, false, () => JSON.stringify(rows('SELECT value FROM monitoring_settings')).includes('tick page'), { submit: 'button' });

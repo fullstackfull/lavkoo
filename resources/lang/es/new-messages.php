@@ -13908,4 +13908,5 @@ return [
 	'script_word_look_into_the_file' => 'Pulsa para abrir el archivo',
 	'the_title_text_and_picture_for_those_who_search_or_receive_the_link' => 'El título, el texto y la imagen para quien busca o recibe el enlace',
 	'shipping_and_delivery' => 'Envío y entrega',
+	'these_counters_run_on_and_do_not_follow_the_chosen_days' => 'Estos contadores siguen sumando y no dependen de los días elegidos',
 ];
