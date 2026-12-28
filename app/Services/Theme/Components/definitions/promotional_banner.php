@@ -8,6 +8,7 @@ return [
     'preview' => 'tiles', 'label' => 'promotional_banner', 'pages' => ['home'], 'blocks' => ['banner'], 'hint' => 'equal_banner_tiles_side_by_side',
     'website_only' => ['style' => 'rail_looks_the_same_as_grid_in_the_app_which_shows_the_tiles_in_a_swiped_row_already', 'ratio' => 'the_app_keeps_the_pictures_of_a_row_at_one_height_so_auto_is_not_drawn_there'],
     'picture' => [['when' => ['style' => ['rail', 'swipe']], 'as' => 'card'], 'tile'],
+    'without' => ['heading_style'],
     'schema' => [
         'style'    => ['type' => 'select',  'label' => 'display_style', 'default' => 'tiles',
                        'options' => ['tiles', 'rail', 'overlap', 'swipe']],

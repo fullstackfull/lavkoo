@@ -121,6 +121,7 @@ final class GardenPalette
         }
         if (!$this->isUsual('primary')) {
             $chosen['lamp'] = $this->lampOf($worn['primary'], share: 18);
+            $chosen['light-below'] = $isNight ? $this->clear($this->mixed($worn['primary'], '#000000', 45), 24) : $this->clear($this->mixed($worn['primary'], '#FFFFFF', 65), 60);
         } elseif ($isNight && isset($chosen['lamp-card'])) {
             $chosen['lamp'] = $chosen['lamp-card'];
         }

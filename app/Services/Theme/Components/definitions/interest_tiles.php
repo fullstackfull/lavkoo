@@ -7,6 +7,7 @@ return [
     'blocks' => ['interest'],
     'hint' => 'large_tiles_that_lead_to_a_ready_made_filtered_page_skin_type_concern_routine',
     'picture' => [['when' => ['style' => ['circles']], 'size' => [400, 400], 'least' => [200, 200]], ['when' => ['style' => ['rail']], 'as' => 'card'], 'tile'],
+    'without' => ['image_ratio'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],

@@ -7,7 +7,7 @@ return [
     'app' => ['version' => 1, 'engine' => 2],
     'preview' => 'text', 'label' => 'rich_text', 'pages' => ['home'], 'hint' => 'headings_paragraphs_lists_and_links',
     'needs' => ['settings' => ['content']],
-    'without' => ['motion_stagger'],
+    'without' => ['heading_style', 'image_ratio', 'motion_stagger'],
     'website_only' => ['text_columns' => 'the_app_keeps_the_text_in_one_column', 'width' => 'the_app_keeps_words_off_the_edge_of_a_phone_so_full_is_not_drawn_there'],
     'schema' => [
         'content' => ['type' => 'richtext', 'label' => 'content', 'default' => ''],

@@ -6,6 +6,7 @@ return [
     'preview' => 'columns', 'label' => 'our_branches', 'pages' => ['home'],
     'blocks' => ['branch'],
     'hint' => 'addresses_opening_hours_and_a_map_link_for_each_branch',
+    'without' => ['image_ratio'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],

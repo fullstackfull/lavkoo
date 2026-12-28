@@ -79,6 +79,7 @@ body.lk .tbs.is-opening { padding-top: 0 !important; .ml-hero { --lk-under: calc
 }
 // The photograph from edge to edge, and a clear pane that carries the words over its foot.
 @include hero(glass) {
+  @include phone { .ml-hero__track { margin-bottom: -40px; padding-bottom: 40px; } } // the shadow of the pane
   .ml-hero__media { -webkit-mask: linear-gradient(#000 76%, transparent); }
   .ml-hero__cap { @include glass-part(hero); padding: clamp(20px, 3vw, 44px); }
   @include wide { .ml-hero__slide { align-items: end; } .ml-hero__cap { width: min(48%, 580px); h3 { font-size: clamp(2.1rem, 1.2rem + 2.1vw, 3.5rem); } } .is-center .ml-hero__cap { width: min(100%, 720px); } }

@@ -75,7 +75,7 @@ class TheGardenLightsTheShopTest extends TestCase
         $usual = $this->garden(own: [])->lights();
         $chosen = $this->garden(own: ['light' => ['primary' => '#7A1F3D', 'accent' => '#C04A78', 'background' => '#FFF4F7']])->lights();
 
-        foreach (['ground' => '#FFF4F7', 'lamp' => '#7A1F3D', 'lamp-card' => '#C04A78', 'lamp-glow' => 'rgba(122,31,61,0.34)'] as $name => $colour) {
+        foreach (['ground' => '#FFF4F7', 'lamp' => '#7A1F3D', 'lamp-card' => '#C04A78', 'lamp-glow' => 'rgba(122,31,61,0.34)', 'light-below' => 'rgba(208,177,187,0.6)'] as $name => $colour) {
             $this->assertStringContainsString($colour, $chosen[$name], $name);
         }
         $this->assertSame([$usual['pane'], $usual['good']], [$chosen['pane'], $chosen['good']], 'what has nothing to do with the chosen colours stays');

@@ -6,6 +6,7 @@ return [
     'order' => 112, 'category' => 'brands', 'performance' => 'light', 'accessibility' => ['needs_heading'],
     'app' => ['version' => 1, 'engine' => 3],
     'preview' => 'directory', 'label' => 'brand_directory', 'pages' => ['home'], 'hint' => 'every_brand_under_its_first_letter_with_the_letters_to_jump_by',
+    'without' => ['image_ratio'],
     'schema' => [
         ...SharedFields::HEADING,
         'style' => ['type' => 'select', 'label' => 'display_style', 'default' => 'names', 'options' => ['names', 'logos']],

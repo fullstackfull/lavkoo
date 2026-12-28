@@ -7,6 +7,7 @@ return [
     'blocks' => ['story'],
     'hint' => 'vertical_story_cards_that_open_full_screen_and_link_to_a_product',
     'picture' => ['size' => [1080, 1920], 'least' => [540, 960], 'safe' => [90, 70]],
+    'without' => ['image_ratio'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],

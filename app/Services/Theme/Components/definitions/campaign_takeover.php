@@ -8,7 +8,7 @@ return [
     'picture' => ['size' => [1920, 1080], 'phone' => [1080, 1920]],
     'preview' => 'takeover', 'label' => 'campaign_takeover', 'pages' => ['home'], 'hint' => 'one_campaign_fills_the_screen_with_its_picture_its_words_and_its_clock',
     'needs' => ['settings' => ['title', 'image'], 'until' => 'ends_on'],
-    'without' => ['motion_stagger'],
+    'without' => ['image_ratio', 'motion_stagger'],
     'schema' => [
         ...SharedFields::HEADING,
         'image' => SharedFields::PICTURE,

@@ -6,6 +6,7 @@ return [
     'preview' => 'beforeafter', 'label' => 'before_and_after', 'pages' => ['home'],
     'blocks' => ['comparison'],
     'hint' => 'a_slider_the_customer_drags_to_compare_two_photos',
+    'without' => ['image_ratio'],
     'schema' => [
         'eyebrow' => ['type' => 'text',   'label' => 'eyebrow', 'default' => ''],
         'title'   => ['type' => 'text',   'label' => 'title', 'default' => ''],
