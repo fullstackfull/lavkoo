@@ -10921,4 +10921,10 @@ return [
 	'letter_example_address' => 'ভবন ১, উদাহরণ সড়ক, আল নারজিস, রিয়াদ',
 	'new_balance' => 'নতুন ব্যালেন্স',
 	'letter_road_on_the_way' => 'পথে আছে',
+	'made_on' => 'তৈরি হয়েছে',
+	'active_vendors' => 'সক্রিয় বিক্রেতা',
+	'inactive_vendors' => 'নিষ্ক্রিয় বিক্রেতা',
+	'total_refund_requests' => 'রিফান্ড অনুরোধের সংখ্যা',
+	'earning_received' => 'পাওয়া গেছে',
+	'earnings_of_the_delivery_man' => 'ডেলিভারি ম্যানের আয়',
 ];

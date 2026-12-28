@@ -10772,4 +10772,10 @@ return [
 	'letter_example_address' => 'भवन 1, उदाहरण सड़क, अल नरजिस, रियाद',
 	'new_balance' => 'नया बैलेंस',
 	'letter_road_on_the_way' => 'रास्ते में',
+	'made_on' => 'बनाया गया',
+	'active_vendors' => 'सक्रिय विक्रेता',
+	'inactive_vendors' => 'निष्क्रिय विक्रेता',
+	'total_refund_requests' => 'रिफ़ंड अनुरोधों की संख्या',
+	'earning_received' => 'प्राप्त',
+	'earnings_of_the_delivery_man' => 'डिलीवरी कर्मी की कमाई',
 ];

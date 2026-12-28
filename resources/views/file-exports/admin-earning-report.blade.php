@@ -1,24 +1,15 @@
-<html>
+@use('App\Services\Reports\PlaceInWords')
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            ...SheetFacts::period(type: $data['dateType'] ?? null, from: $data['from'] ?? null, to: $data['to'] ?? null),
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th>{{translate('admin_Earning_Report')}}</th>
-    </tr>
-    <tr>
-
-        <th>{{ translate('filter_Criteria') .' '.'-'}}</th>
-        <th></th>
-        <th>
-            {{translate('date_type').' '.'-'.' '.translate($data['dateType'])}}
-            <br>
-            @if($data['from'] && $data['to'])
-                {{translate('from').' '.'-'.' '.date('d M, Y',strtotime($data['from']))}}
-                <br>
-                {{translate('to').' '.'-'.' '.date('d M, Y',strtotime($data['to']))}}
-                <br>
-            @endif
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('admin_Earning_Report')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}</td>
         <td> {{translate('duration')}}    </td>
@@ -33,8 +24,8 @@
     </tr>
         @foreach ($data['inhouseEarn'] as $key=>$earning)
             <tr>
-                <td>{{$loop->iteration++}} </td>
-                <td>{{ $earning['duration'] }}</td>
+                <td>{{$loop->iteration}} </td>
+                <td>{{ PlaceInWords::of(place: $earning['duration']) }}</td>
                 <td>{{orderMoney(order: $earning, amount: $earning['in_house_earning']) }}</td>
                 <td>{{orderMoney(order: $earning, amount: $earning['commission_earning']) }}</td>
                 <td>{{orderMoney(order: $earning, amount: $earning['earn_from_shipping']) }}</td>
@@ -43,7 +34,7 @@
                 <td>{{orderMoney(order: $earning, amount: $earning['vat_tax']) }}</td>
                 <td>{{orderMoney(order: $earning, amount: $earning['refund_given']) }}</td>
                 <td>{{orderMoney(order: $earning, amount: $earning['total_earning']) }}</td>
+            </tr>
         @endforeach
     </thead>
 </table>
-</html>

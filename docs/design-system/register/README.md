@@ -10,11 +10,11 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 849 | 616 | 58 | 175 | 464 | 929 | 266 | 3568 | 175 |
+| **All** | 849 | 642 | 58 | 149 | 464 | 929 | 266 | 3568 | 175 |
 | [The platform panel](#the-platform-panel) | 487 | 444 | 24 | 19 | 295 | 691 | 173 | 2492 | 120 |
 | [The vendor panel](#the-vendor-panel) | 108 | 67 | 0 | 41 | 73 | 125 | 39 | 507 | 22 |
-| [The website](#the-website) | 205 | 87 | 34 | 84 | 96 | 113 | 18 | 569 | 33 |
-| [Letters and sheets](#letters-and-sheets) | 49 | 18 | 0 | 31 | 0 | 0 | 36 | 0 | 0 |
+| [The website](#the-website) | 205 | 92 | 34 | 79 | 96 | 113 | 18 | 569 | 33 |
+| [Letters and sheets](#letters-and-sheets) | 49 | 39 | 0 | 10 | 0 | 0 | 36 | 0 | 0 |
 
 ## The platform panel
 
@@ -128,7 +128,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [products](website/products.json) | 6 | 1 | 0 | 5 | 4 | 6 | 0 | 38 | 0 |
 | [seller-view](website/seller-view.json) | 3 | 0 | 0 | 3 | 2 | 4 | 0 | 35 | 4 |
 | [system-partials](website/system-partials.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [taxmodule](website/taxmodule.json) | 12 | 7 | 0 | 5 | 6 | 9 | 9 | 24 | 0 |
+| [taxmodule](website/taxmodule.json) | 12 | 12 | 0 | 0 | 6 | 9 | 9 | 24 | 0 |
 | [theme-sections](website/theme-sections.json) | 64 | 64 | 0 | 0 | 0 | 4 | 1 | 5 | 0 |
 | [users-profile](website/users-profile.json) | 22 | 0 | 0 | 22 | 35 | 28 | 1 | 137 | 17 |
 | [web-views](website/web-views.json) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -138,4 +138,4 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [letters](papers/letters.json) | 18 | 18 | 0 | 0 | 0 | 0 | 5 | 0 | 0 |
-| [sheets](papers/sheets.json) | 31 | 0 | 0 | 31 | 0 | 0 | 31 | 0 | 0 |
+| [sheets](papers/sheets.json) | 31 | 21 | 0 | 10 | 0 | 0 | 31 | 0 | 0 |

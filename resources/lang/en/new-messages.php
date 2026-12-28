@@ -21664,4 +21664,10 @@ return [
 	'letter_example_name' => 'Sara Al-Otaibi',
 	'letter_example_address' => 'Building 1, Example Street, Al Narjis, Riyadh',
 	'letter_road_on_the_way' => 'On the way',
+	'made_on' => 'made on',
+	'active_vendors' => 'Active vendors',
+	'inactive_vendors' => 'Inactive vendors',
+	'total_refund_requests' => 'Refund requests',
+	'earning_received' => 'Received',
+	'earnings_of_the_delivery_man' => 'Earnings of the delivery man',
 ];

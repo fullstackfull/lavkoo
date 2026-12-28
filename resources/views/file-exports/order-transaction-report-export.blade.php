@@ -1,31 +1,18 @@
-<html>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('status') => translateIfKnown($data['status'] ?? 'all'),
+            translate('store') => SheetFacts::shop(shop: $data['vendor'] ?? null),
+            translate('customer') => $data['customer'] === null ? translate('no_customer_found') : SheetFacts::person(person: $data['customer'] ?? null) ?? translate('All_Customers'),
+            ...SheetFacts::period(type: $data['dateType'] ?? null, from: $data['from'] ?? null, to: $data['to'] ?? null),
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th>{{translate('order_Transaction_Report_List')}}</th>
-    </tr>
-    <tr>
-        <th>{{ translate('filter_Criteria') .' '.'-'}}</th>
-        <th></th>
-        <th>
-            {{translate('search_Bar_Content').' '.'-'.' '. ($data['search'] ?? 'N/A')}}
-            <br>
-            {{translate('status').' '.'-'.' '. translate($data['status'] ?? translate('all'))}}
-            <br>
-            {{translate('store')}} - {{ucwords($data['vendor'] != 'all' && $data['vendor'] !='inhouse' ? $data['vendor']?->shop->name : $data['vendor'])}}
-            <br>
-            {{translate('customer')}} - {{ucwords($data['customer'] === null ? translate('no_customer_found') : ($data['customer'] != 'all' ? ($data['customer']->f_name.' '.$data['customer']->l_name) : translate('all')))}}
-            <br>
-            {{translate('date_type').' '.'-'.' '.translate($data['dateType'])}}
-            <br>
-            @if($data['from'] && $data['to'])
-                {{translate('from').' '.'-'.' '.date('d M, Y',strtotime($data['from']))}}
-                <br>
-                {{translate('to').' '.'-'.' '.date('d M, Y',strtotime($data['to']))}}
-                <br>
-            @endif
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('order_Transaction_Report_List')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}</td>
         <td> {{translate('order_ID')}}    </td>
@@ -66,7 +53,6 @@
             @if(isset($data['data-from']) && $data['data-from'] == 'admin')
                 <td>
                     {{ $transaction['shop_name'] }}
-                    {{ $transaction['is_guest'] }}
                 </td>
             @endif
             <td>
@@ -90,7 +76,7 @@
             <td>{{ orderMoney(order: $transaction, amount: $transaction['order_amount']) }}</td>
             <td>{{ orderMoney(order: $transaction, amount: $transaction['edit_due_amount']) }}</td>
             <td>{{ orderMoney(order: $transaction, amount: $transaction['edit_return_amount']) }}</td>
-            <td>{{ $transaction['delivered_by'] }}</td>
+            <td>{{ translateIfKnown($transaction['delivered_by']) }}</td>
             <td>{{ orderMoney(order: $transaction, amount: $transaction['deliveryman_incentive']) }}</td>
             <td>{{ orderMoney(order: $transaction, amount: $transaction['admin_discount']) }}</td>
             <td>{{ orderMoney(order: $transaction, amount: $transaction['vendor_discount']) }}</td>
@@ -107,4 +93,3 @@
     @endforeach
     </thead>
 </table>
-</html>

@@ -18102,4 +18102,10 @@ return [
 	'letter_example_name' => 'سارة العتيبي',
 	'letter_example_address' => 'مبنى 1، شارع المثال، حي النرجس، الرياض',
 	'letter_road_on_the_way' => 'في الطريق',
+	'made_on' => 'أُعدّ في',
+	'active_vendors' => 'البائعون النشطون',
+	'inactive_vendors' => 'البائعون غير النشطين',
+	'total_refund_requests' => 'عدد طلبات الاسترداد',
+	'earning_received' => 'استُلم',
+	'earnings_of_the_delivery_man' => 'أرباح المندوب',
 ];

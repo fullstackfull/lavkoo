@@ -1,23 +1,16 @@
-<html>
-    <table>
-        <thead>
-            <tr>
-                <th>{{translate('product_Wishlisted_Report_List')}}</th>
-            </tr>
-            <tr>
-
-                <th>{{ translate('filter_Criteria').' '.'-' }}</th>
-                <th></th>
-                <th>
-
-                    {{translate('search_Bar_Content')}} - {{ $data['search'] ?? 'N/A'}}
-                    <br>
-                    {{translate('store')}} - {{ucwords($data['seller'] != 'all' && $data['seller'] !='inhouse' ? $data['seller']?->shop->name : translate($data['seller'] ?? 'all' ))}}
-                    <br>
-                    {{translate('wishlist_Sort_By').' '.'-'.' '.translate($data['sort'] == 'ASC' ? 'Low_to_High' : 'High_to_Low')}}
-                    <br>
-                </th>
-            </tr>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('store') => SheetFacts::shop(shop: $data['seller'] ?? null),
+            translate('wishlist_Sort_By') => translate($data['sort'] == 'ASC' ? 'Low_to_High' : 'High_to_Low'),
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate('product_Wishlisted_Report_List')" :facts="$facts"/>
             <tr>
                 <td> {{translate('SL')}}</td>
                 <td> {{translate('product_Name')}}</td>
@@ -30,7 +23,7 @@
                     <td> {{$item['name']}}	</td>
                     <td> {{ date('d M, Y', $item['created_at']  ? strtotime($item['created_at']) : null) }}	</td>
                     <td> {{ $item->wish_list_count }}</td>
+                </tr>
             @endforeach
         </thead>
     </table>
-</html>

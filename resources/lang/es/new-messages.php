@@ -18088,4 +18088,10 @@ return [
 	'letter_example_address' => 'Edificio 1, Calle Ejemplo, Al Narjis, Riad',
 	'new_balance' => 'Saldo nuevo',
 	'letter_road_on_the_way' => 'En camino',
+	'made_on' => 'creado el',
+	'active_vendors' => 'Vendedores activos',
+	'inactive_vendors' => 'Vendedores inactivos',
+	'total_refund_requests' => 'Solicitudes de reembolso',
+	'earning_received' => 'Recibido',
+	'earnings_of_the_delivery_man' => 'Ganancias del repartidor',
 ];
