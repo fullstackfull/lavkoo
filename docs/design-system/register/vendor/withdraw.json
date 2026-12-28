@@ -1,0 +1,31 @@
+{
+    "resources/views/vendor-views/withdraw/_withdraw-request-method-filed.blade.php": {
+        "name": "Withdraw request method filed",
+        "kind": "answer",
+        "tables": 1,
+        "fields": 2,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/withdraw/index.blade.php": {
+        "name": "Withdraw Request",
+        "kind": "page",
+        "address": "/vendor/business-settings/withdraw/index?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "a vendor",
+        "windows": [
+            "editWithdrawInfoModal{{ $withdrawRequest['id'] }}",
+            "withdrawInfoViewOffcanvas{{ $withdrawRequest['id'] }}",
+            "without a name"
+        ],
+        "forms": [
+            "vendor.business-settings.withdraw.close",
+            "vendor.business-settings.withdraw.index",
+            "vendor.dashboard.withdraw-request",
+            "vendor.dashboard.withdraw-request-update"
+        ],
+        "tables": 3,
+        "fields": 6,
+        "old look": 35,
+        "state": "waits"
+    }
+}

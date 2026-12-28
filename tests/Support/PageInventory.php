@@ -52,16 +52,18 @@ final class PageInventory
     /** What makes a condition a matter of function: a right, a state, a setting or an add-on, and not the last row of a loop. */
     private const CONDITION_OF_A_FUNCTION = '/permission|status|publish|config|setting|module|role|auth|enable|allow|active|payment|refund|type/i';
 
-    private function __construct(private readonly string $root)
+    /** @param list<string> $folders */
+    private function __construct(private readonly string $root, private readonly array $folders)
     {
     }
 
     /**
+     * @param list<string>|null $folders the folders of templates to read; without them, those of AREAS
      * @return array<string, array{in: list<string>, has: list<string>}> per template, what it includes and what it holds
      */
-    public static function of(string $root): array
+    public static function of(string $root, ?array $folders = null): array
     {
-        return (new self(rtrim($root, '/')))->read();
+        return (new self(rtrim($root, '/'), $folders ?? array_keys(self::AREAS)))->read();
     }
 
     /**
@@ -153,7 +155,7 @@ final class PageInventory
     private function read(): array
     {
         $texts = [];
-        foreach (array_keys(self::AREAS) as $area) {
+        foreach ($this->folders as $area) {
             foreach ($this->files($area, '.blade.php') as $file) {
                 $texts[$file] = $this->withoutComments((string) file_get_contents($this->root . '/' . $file));
             }

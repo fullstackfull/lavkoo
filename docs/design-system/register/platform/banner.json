@@ -1,0 +1,47 @@
+{
+    "resources/views/admin-views/banner/edit.blade.php": {
+        "name": "Banner",
+        "kind": "page",
+        "address": "/admin/banner/update/32",
+        "seen by": "the head office",
+        "forms": [
+            "admin.banner.update"
+        ],
+        "fields": 11,
+        "uploads": 2,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/banner/placement-guide.blade.php": {
+        "name": "Banner placement guide",
+        "kind": "page",
+        "address": "/admin/banner/placement-guide",
+        "seen by": "the head office",
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/views/admin-views/banner/theme-layout.blade.php": {
+        "name": "Theme banners as displayed",
+        "kind": "page",
+        "address": "/admin/banner/theme-layout",
+        "seen by": "the head office",
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/admin-views/banner/view.blade.php": {
+        "name": "Banner",
+        "kind": "page",
+        "address": "/admin/banner/list",
+        "seen by": "the head office",
+        "forms": [
+            "admin.banner.status",
+            "admin.banner.store",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 12,
+        "uploads": 2,
+        "old look": 39,
+        "state": "waits"
+    }
+}

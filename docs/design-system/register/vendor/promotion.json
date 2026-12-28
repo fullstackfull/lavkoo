@@ -1,0 +1,51 @@
+{
+    "resources/views/vendor-views/promotion/clearance-sale/index.blade.php": {
+        "name": "Clearance Sale",
+        "kind": "page",
+        "address": "/vendor/clearance-sale",
+        "seen by": "a vendor",
+        "windows": [
+            "discount-update-modal",
+            "offcanvasSetupGuide",
+            "product-add-modal"
+        ],
+        "forms": [
+            "to its own address",
+            "vendor.clearance-sale.add-product",
+            "vendor.clearance-sale.clearance-delete",
+            "vendor.clearance-sale.clearance-delete-all-product",
+            "vendor.clearance-sale.product-status-update",
+            "vendor.clearance-sale.status-update",
+            "vendor.clearance-sale.update-config",
+            "vendor.clearance-sale.update-discount",
+            "vendor.clearance-sale.update-seo-meta"
+        ],
+        "tables": 2,
+        "fields": 20,
+        "uploads": 1,
+        "old look": 37,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php": {
+        "name": "Partials: select product",
+        "kind": "answer",
+        "fields": 2,
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/promotion/platform-offers.blade.php": {
+        "name": "Offers of the platform",
+        "kind": "page",
+        "address": "/vendor/platform-offers",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.platform-offers.agree-beforehand",
+            "vendor.platform-offers.answer",
+            "vendor.platform-offers.end-the-agreement"
+        ],
+        "tables": 2,
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    }
+}

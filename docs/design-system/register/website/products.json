@@ -1,0 +1,76 @@
+{
+    "resources/themes/default/web-views/products/brands.blade.php": {
+        "name": "All Brands",
+        "kind": "page",
+        "address": "/brands",
+        "seen by": "a visitor",
+        "forms": [
+            "brands"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/products/categories.blade.php": {
+        "name": "All Categories",
+        "kind": "page",
+        "address": "/categories",
+        "seen by": "a visitor",
+        "forms": [
+            "categories"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/products/details.blade.php": {
+        "name": "Products: details",
+        "kind": "page",
+        "address": "/product/cedarline-aloe-moisturising-cream-1-sa00001",
+        "seen by": "a visitor",
+        "windows": [
+            "chatting_modal",
+            "product-preview-modal",
+            "show-modal-view",
+            "without a name"
+        ],
+        "forms": [
+            "messages",
+            "to its own address"
+        ],
+        "fields": 14,
+        "old look": 30,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/products/flash-deals.blade.php": {
+        "name": "Flash Deal Products",
+        "kind": "page",
+        "address": "/flash-deals/1",
+        "seen by": "a visitor",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 12,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/products/partials/_filter-product-filter.blade.php": {
+        "name": "Filter product filter",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/products/view.blade.php": {
+        "name": "Products: view",
+        "kind": "page",
+        "address": "/products",
+        "seen by": "a visitor",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 14,
+        "old look": 11,
+        "state": "waits"
+    }
+}

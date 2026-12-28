@@ -1,0 +1,123 @@
+{
+    "resources/views/layouts/admin/app.blade.php": {
+        "name": "Admin: app",
+        "kind": "frame",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/component-snippets.blade.php": {
+        "name": "General Settings",
+        "kind": "frame",
+        "address": "/admin/component-snippets",
+        "seen by": "the head office",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/component.blade.php": {
+        "name": "General Settings",
+        "kind": "frame",
+        "address": "/admin/component",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/_advance-search-result.blade.php": {
+        "name": "Partials: advance search result",
+        "kind": "frame",
+        "forms": [
+            "admin.advanced-search-recent"
+        ],
+        "fields": 5,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/_header.blade.php": {
+        "name": "Header",
+        "kind": "frame",
+        "tables": 1,
+        "old look": 21,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/_side-bar.blade.php": {
+        "name": "Side bar",
+        "kind": "frame",
+        "windows": [
+            "offcanvasAside"
+        ],
+        "fields": 1,
+        "old look": 83,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/offcanvas/_3rd-party-recaptcha-setup.blade.php": {
+        "name": "3rd party recaptcha setup",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/offcanvas/_add-new-product.blade.php": {
+        "name": "Add new product",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 29,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/offcanvas/_brand-setup.blade.php": {
+        "name": "Brand setup",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 29,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/offcanvas/_category-setup.blade.php": {
+        "name": "Category setup",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 29,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/offcanvas/_cookie-settings.blade.php": {
+        "name": "Cookie settings",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/layouts/admin/partials/offcanvas/_theme-setup.blade.php": {
+        "name": "Theme setup",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/layouts/back-end/app-seller.blade.php": {
+        "name": "App seller",
+        "kind": "frame",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/layouts/back-end/partials/_header.blade.php": {
+        "name": "Header",
+        "kind": "frame",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/layouts/blank.blade.php": {
+        "name": "Blank",
+        "kind": "frame",
+        "old look": 1,
+        "state": "waits"
+    }
+}

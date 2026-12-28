@@ -1,0 +1,143 @@
+{
+    "resources/views/admin-views/analytics/index.blade.php": {
+        "name": "Analytics",
+        "kind": "page",
+        "address": "/admin/analytics/campaigns?range=today",
+        "seen by": "the head office",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/acquisition.blade.php": {
+        "name": "Acquisition",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/audience.blade.php": {
+        "name": "Audience",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/behaviour.blade.php": {
+        "name": "Behaviour",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/campaigns.blade.php": {
+        "name": "Campaigns",
+        "kind": "answer",
+        "forms": [
+            "admin.analytics.campaign.store",
+            "admin.analytics.campaign.toggle"
+        ],
+        "tables": 1,
+        "fields": 10,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/catalogue.blade.php": {
+        "name": "Catalogue",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/events.blade.php": {
+        "name": "Events",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/funnel.blade.php": {
+        "name": "Funnel",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/journeys.blade.php": {
+        "name": "Journeys",
+        "kind": "answer",
+        "forms": [
+            "admin.analytics.section"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/live.blade.php": {
+        "name": "Live",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/overview.blade.php": {
+        "name": "Overview",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/quality.blade.php": {
+        "name": "Quality",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/retention.blade.php": {
+        "name": "Retention",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/revenue.blade.php": {
+        "name": "Revenue",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/search.blade.php": {
+        "name": "Search",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/settings.blade.php": {
+        "name": "Settings",
+        "kind": "answer",
+        "windows": [
+            "policies-analytics"
+        ],
+        "forms": [
+            "admin.settings.policies.update"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/timing.blade.php": {
+        "name": "Timing",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/analytics/sections/vendors.blade.php": {
+        "name": "Vendors",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 3,
+        "state": "waits"
+    }
+}

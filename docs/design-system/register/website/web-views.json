@@ -1,0 +1,8 @@
+{
+    "resources/views/web-views/marketing/unsubscribed.blade.php": {
+        "name": "Marketing: unsubscribed",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    }
+}

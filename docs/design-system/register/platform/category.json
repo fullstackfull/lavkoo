@@ -1,0 +1,80 @@
+{
+    "resources/views/admin-views/category/category-edit.blade.php": {
+        "name": "Category",
+        "kind": "page",
+        "address": "/admin/category/update?id=1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.category.update"
+        ],
+        "fields": 4,
+        "uploads": 3,
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/admin-views/category/sub-category-view.blade.php": {
+        "name": "Sub Category",
+        "kind": "page",
+        "address": "/admin/sub-category/view",
+        "seen by": "the head office",
+        "windows": [
+            "categoryAddOffcanvas",
+            "categoryEditOffcanvas-{{ $category['id'] }}",
+            "offcanvasSubCatFilter"
+        ],
+        "forms": [
+            "admin.category.update",
+            "admin.sub-category.store",
+            "admin.sub-category.view",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 21,
+        "uploads": 6,
+        "old look": 59,
+        "state": "waits"
+    },
+    "resources/views/admin-views/category/sub-sub-category-view.blade.php": {
+        "name": "Sub Sub Category",
+        "kind": "page",
+        "address": "/admin/sub-sub-category/view",
+        "seen by": "the head office",
+        "windows": [
+            "categoryAddOffcanvas",
+            "categoryEditOffcanvas-{{ $category['id'] }}"
+        ],
+        "forms": [
+            "admin.category.update",
+            "admin.sub-category.store",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 18,
+        "uploads": 6,
+        "old look": 52,
+        "state": "waits"
+    },
+    "resources/views/admin-views/category/view.blade.php": {
+        "name": "Category",
+        "kind": "page",
+        "address": "/admin/category/view?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "categoryAddOffcanvas",
+            "categoryEditOffcanvas-{{ $category['id'] }}",
+            "select-category-modal"
+        ],
+        "forms": [
+            "admin.category.delete",
+            "admin.category.status",
+            "admin.category.update",
+            "admin.sub-category.store",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 22,
+        "uploads": 6,
+        "old look": 52,
+        "state": "waits"
+    }
+}

@@ -1,0 +1,70 @@
+{
+    "resources/views/admin-views/accounting/odoo/connection.blade.php": {
+        "name": "Odoo Accounting",
+        "kind": "page",
+        "address": "/admin/accounting/odoo",
+        "seen by": "the head office",
+        "windows": [
+            "odoo-connection",
+            "odoo-key"
+        ],
+        "forms": [
+            "admin.accounting.odoo.key",
+            "admin.accounting.odoo.settings",
+            "admin.accounting.odoo.test"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/accounting/odoo/mapping.blade.php": {
+        "name": "Odoo Account Mapping",
+        "kind": "page",
+        "address": "/admin/accounting/odoo/mapping",
+        "seen by": "the head office",
+        "forms": [
+            "admin.accounting.odoo.mapping.destroy",
+            "admin.accounting.odoo.mapping.read",
+            "admin.accounting.odoo.mapping.store",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 8,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/accounting/odoo/not-migrated.blade.php": {
+        "name": "Odoo Accounting",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/accounting/odoo/outbox.blade.php": {
+        "name": "Odoo Posting Outbox",
+        "kind": "page",
+        "address": "/admin/accounting/odoo/outbox",
+        "seen by": "the head office",
+        "forms": [
+            "admin.accounting.odoo.outbox.closed",
+            "admin.accounting.odoo.outbox.drain",
+            "admin.accounting.odoo.outbox.found"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/admin-views/accounting/odoo/reconciliation.blade.php": {
+        "name": "Odoo Three Way Reconciliation",
+        "kind": "page",
+        "address": "/admin/accounting/odoo/reconciliation",
+        "seen by": "the head office",
+        "forms": [
+            "admin.accounting.odoo.reconciliation.build"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 1,
+        "state": "waits"
+    }
+}

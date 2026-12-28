@@ -1,0 +1,227 @@
+{
+    "resources/views/admin-views/vendor/add-new-vendor.blade.php": {
+        "name": "Add new Vendor",
+        "kind": "page",
+        "address": "/admin/vendors/add",
+        "seen by": "the head office",
+        "windows": [
+            "vendor-add"
+        ],
+        "forms": [
+            "admin.vendors.add"
+        ],
+        "fields": 10,
+        "uploads": 4,
+        "old look": 25,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/index.blade.php": {
+        "name": "Vendor List",
+        "kind": "page",
+        "address": "/admin/vendors/list",
+        "seen by": "the head office",
+        "forms": [
+            "admin.vendors.destroy"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/partials/offcanvas/_filter-product-offcanvas.blade.php": {
+        "name": "Filter product offcanvas",
+        "kind": "window",
+        "windows": [
+            "offcanvasVendorOrderFilter"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 18,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/partials/offcanvas/_withdraw-request-preview.blade.php": {
+        "name": "Withdraw request preview",
+        "kind": "window",
+        "windows": [
+            "withdrawInfoViewOffcanvas{{ $withdrawRequest['id'] }}"
+        ],
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/view.blade.php": {
+        "name": "Vendor: view",
+        "kind": "page",
+        "address": "/admin/vendors/view/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.vendors.updateStatus"
+        ],
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/view/clearance_sale.blade.php": {
+        "name": "View: clearance sale",
+        "kind": "page",
+        "address": "/admin/vendors/view/1/clearance_sale",
+        "seen by": "the head office",
+        "windows": [
+            "discount-update-modal"
+        ],
+        "forms": [
+            "admin.vendors.updateStatus",
+            "to its own address",
+            "vendor.clearance-sale.update-discount"
+        ],
+        "tables": 2,
+        "fields": 4,
+        "old look": 24,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/view/order.blade.php": {
+        "name": "View: order",
+        "kind": "page",
+        "address": "/admin/vendors/view/1/order",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasVendorOrderFilter",
+            "returnDueAmountModal-{{ $order['id'] }}"
+        ],
+        "forms": [
+            "admin.orders.customer-return-amount",
+            "admin.vendors.updateStatus",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 21,
+        "old look": 37,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/view/product.blade.php": {
+        "name": "View: product",
+        "kind": "page",
+        "address": "/admin/vendors/view/1/product",
+        "seen by": "the head office",
+        "forms": [
+            "admin.products.delete",
+            "admin.products.status-update",
+            "admin.vendors.updateStatus"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/view/review.blade.php": {
+        "name": "View: review",
+        "kind": "page",
+        "address": "/admin/vendors/view/1/review",
+        "seen by": "the head office",
+        "windows": [
+            "review-update-for-{{ $review['id'] }}",
+            "review-view-for-{{ $review['id'] }}"
+        ],
+        "forms": [
+            "admin.reviews.add-review-reply",
+            "admin.reviews.status",
+            "admin.vendors.updateStatus",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 27,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/view/setting.blade.php": {
+        "name": "View: setting",
+        "kind": "page",
+        "address": "/admin/vendors/view/1/setting",
+        "seen by": "the head office",
+        "forms": [
+            "admin.vendors.update-setting",
+            "admin.vendors.updateStatus"
+        ],
+        "fields": 5,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/view/transaction.blade.php": {
+        "name": "View: transaction",
+        "kind": "page",
+        "address": "/admin/vendors/view/1/transaction",
+        "seen by": "the head office",
+        "forms": [
+            "admin.vendors.updateStatus",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/withdraw-methods-create.blade.php": {
+        "name": "Withdrawal Methods",
+        "kind": "page",
+        "address": "/admin/third-party/withdraw-method/add",
+        "seen by": "the head office",
+        "forms": [
+            "admin.third-party.withdraw-method.add"
+        ],
+        "fields": 10,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/withdraw-methods-edit.blade.php": {
+        "name": "Withdrawal Methods",
+        "kind": "page",
+        "address": "/admin/third-party/withdraw-method/update/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.third-party.withdraw-method.update"
+        ],
+        "fields": 14,
+        "old look": 11,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/withdraw-methods-list.blade.php": {
+        "name": "Withdraw method list",
+        "kind": "page",
+        "address": "/admin/third-party/withdraw-method/list",
+        "seen by": "the head office",
+        "forms": [
+            "admin.third-party.withdraw-method.default-status",
+            "admin.third-party.withdraw-method.delete",
+            "admin.third-party.withdraw-method.status-update"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/withdraw-view.blade.php": {
+        "name": "Withdraw information View",
+        "kind": "page",
+        "address": "/admin/vendors/withdraw-view/2/2",
+        "seen by": "the head office",
+        "windows": [
+            "exampleModal"
+        ],
+        "forms": [
+            "admin.vendors.withdraw_status"
+        ],
+        "fields": 2,
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vendor/withdraw.blade.php": {
+        "name": "Withdraw Request",
+        "kind": "page",
+        "address": "/admin/vendors/withdraw-list",
+        "seen by": "the head office",
+        "tables": 1,
+        "fields": 1,
+        "old look": 1,
+        "state": "waits"
+    }
+}

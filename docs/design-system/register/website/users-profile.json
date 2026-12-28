@@ -1,0 +1,326 @@
+{
+    "resources/themes/default/web-views/users-profile/account-address-edit.blade.php": {
+        "name": "My Address",
+        "kind": "page",
+        "address": "/account-address-edit/1",
+        "seen by": "a customer",
+        "forms": [
+            "address-update"
+        ],
+        "fields": 19,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-address.blade.php": {
+        "name": "My Address",
+        "kind": "page",
+        "address": "/account-address",
+        "seen by": "a customer",
+        "windows": [
+            "exampleModal"
+        ],
+        "forms": [
+            "address-store"
+        ],
+        "fields": 19,
+        "old look": 10,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/account-order-details-delivery-man-info?id=124060",
+        "seen by": "a customer",
+        "windows": [
+            "chatting_modal",
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal",
+            "submitReviewModal{{$id}}"
+        ],
+        "forms": [
+            "messages",
+            "refund-store",
+            "review.store",
+            "submit-deliveryman-review"
+        ],
+        "tables": 1,
+        "fields": 13,
+        "uploads": 2,
+        "old look": 38,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-details/reviews.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/account-order-details-reviews?id=124060",
+        "seen by": "a customer",
+        "windows": [
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal{{$id}}"
+        ],
+        "forms": [
+            "refund-store",
+            "review.store"
+        ],
+        "tables": 1,
+        "fields": 8,
+        "uploads": 2,
+        "old look": 30,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/account-order-details-vendor-info?id=124060",
+        "seen by": "a customer",
+        "windows": [
+            "chatting_modal",
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal{{$id}}"
+        ],
+        "forms": [
+            "messages",
+            "refund-store",
+            "review.store"
+        ],
+        "tables": 1,
+        "fields": 10,
+        "uploads": 2,
+        "old look": 33,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-details/track-order.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/track-order/order-wise-result-view?order_id=124060",
+        "seen by": "a customer",
+        "windows": [
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal{{$id}}"
+        ],
+        "forms": [
+            "refund-store",
+            "review.store"
+        ],
+        "tables": 1,
+        "fields": 8,
+        "uploads": 2,
+        "old look": 31,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-order-details.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/account-order-details?id=124012",
+        "seen by": "a customer",
+        "windows": [
+            "choosePaymentMethodModal-{{ $order['id'] }}",
+            "orderDuePaymentInfoModal",
+            "refundModal{{$id}}",
+            "refund_details_modal",
+            "refund_request",
+            "submitReviewModal{{$id}}",
+            "verifyViewModal"
+        ],
+        "forms": [
+            "customer.customer-order-edit-pay-amount",
+            "refund-store",
+            "review.store"
+        ],
+        "tables": 3,
+        "fields": 12,
+        "uploads": 2,
+        "old look": 56,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-orders.blade.php": {
+        "name": "My Order List",
+        "kind": "page",
+        "address": "/account-oder",
+        "seen by": "a customer",
+        "windows": [
+            "choosePaymentMethodModal-{{ $order['id'] }}",
+            "order_successfully"
+        ],
+        "forms": [
+            "customer.customer-order-edit-pay-amount"
+        ],
+        "fields": 6,
+        "old look": 25,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-restock-requests.blade.php": {
+        "name": "Restock Requests",
+        "kind": "page",
+        "address": "/user-restock-requests",
+        "seen by": "a customer",
+        "old look": 11,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-tickets.blade.php": {
+        "name": "My Support Tickets",
+        "kind": "page",
+        "address": "/account-tickets",
+        "seen by": "a customer",
+        "windows": [
+            "delete-ticket-modal",
+            "open-ticket"
+        ],
+        "forms": [
+            "ticket-submit"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "uploads": 1,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/account-wishlist.blade.php": {
+        "name": "My Wishlists",
+        "kind": "page",
+        "address": "/wishlists",
+        "seen by": "a customer",
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/coupons.blade.php": {
+        "name": "Coupons",
+        "kind": "page",
+        "address": "/user-coupons",
+        "seen by": "a customer",
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/inbox/index.blade.php": {
+        "name": "Inbox: index",
+        "kind": "page",
+        "address": "/chat/vendor",
+        "seen by": "a customer",
+        "windows": [
+            "without a name"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "uploads": 2,
+        "old look": 27,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/refer-earn.blade.php": {
+        "name": "Refer & Earn",
+        "kind": "page",
+        "address": "/refer-earn",
+        "seen by": "a customer",
+        "windows": [
+            "social-share-modal"
+        ],
+        "fields": 1,
+        "old look": 11,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/refund-details.blade.php": {
+        "name": "Refund details",
+        "kind": "answer",
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/refund-request.blade.php": {
+        "name": "Refund request",
+        "kind": "page",
+        "address": "/refund-request/51998",
+        "seen by": "a customer",
+        "forms": [
+            "refund-store"
+        ],
+        "fields": 1,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/submit-delivery-man-review.blade.php": {
+        "name": "Submit a review",
+        "kind": "page",
+        "forms": [
+            "submit-deliveryman-review"
+        ],
+        "fields": 3,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/submit-review.blade.php": {
+        "name": "Submit a review",
+        "kind": "page",
+        "forms": [
+            "review.store"
+        ],
+        "fields": 4,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/ticket-view.blade.php": {
+        "name": "Support Ticket",
+        "kind": "page",
+        "address": "/support-ticket/401",
+        "seen by": "a customer",
+        "forms": [
+            "support-ticket.comment"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/user-account.blade.php": {
+        "name": "Users profile: user account",
+        "kind": "page",
+        "address": "/user-account",
+        "seen by": "a customer",
+        "forms": [
+            "user-update"
+        ],
+        "fields": 9,
+        "uploads": 1,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/user-loyalty.blade.php": {
+        "name": "My loyalty point",
+        "kind": "page",
+        "address": "/loyalty",
+        "seen by": "a customer",
+        "windows": [
+            "convertToCurrency"
+        ],
+        "forms": [
+            "loyalty",
+            "loyalty-exchange-currency"
+        ],
+        "fields": 8,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/users-profile/user-wallet.blade.php": {
+        "name": "My Wallet",
+        "kind": "page",
+        "address": "/wallet",
+        "seen by": "a customer",
+        "windows": [
+            "addFundToWallet"
+        ],
+        "forms": [
+            "customer.add-fund-request",
+            "wallet"
+        ],
+        "fields": 14,
+        "old look": 17,
+        "state": "waits"
+    }
+}

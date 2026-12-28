@@ -1,0 +1,18 @@
+{
+    "resources/views/admin-views/vat-tax/index.blade.php": {
+        "name": "Vat/Tax",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/vat-tax/setup-calculation.blade.php": {
+        "name": "Setup Calculation",
+        "kind": "page",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 7,
+        "old look": 10,
+        "state": "waits"
+    }
+}

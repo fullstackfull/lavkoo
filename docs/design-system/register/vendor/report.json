@@ -1,0 +1,41 @@
+{
+    "resources/views/vendor-views/report/all-product.blade.php": {
+        "name": "Product Report",
+        "kind": "page",
+        "address": "/vendor/report/all-product",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/report/order-report.blade.php": {
+        "name": "Order Report",
+        "kind": "page",
+        "address": "/vendor/report/order-report",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/report/product-stock.blade.php": {
+        "name": "Product Report",
+        "kind": "page",
+        "address": "/vendor/report/stock-product-report",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 3,
+        "state": "waits"
+    }
+}

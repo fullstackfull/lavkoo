@@ -1,0 +1,48 @@
+{
+    "Modules/AI/resources/views/admin-views/ai-setting/customers-usage-limits.blade.php": {
+        "name": "Setup AI Usage Limit For Customers",
+        "kind": "page",
+        "address": "/admin/third-party/ai-setting/customers-usage-limits",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "forms": [
+            "admin.third-party.ai-setting.customers-usage-limits-update"
+        ],
+        "fields": 2,
+        "old look": 25,
+        "state": "waits"
+    },
+    "Modules/AI/resources/views/admin-views/ai-setting/index.blade.php": {
+        "name": "AI Configuration",
+        "kind": "page",
+        "address": "/admin/third-party/ai-setting",
+        "seen by": "the head office",
+        "windows": [
+            "ai-setting",
+            "offcanvasSetupGuide"
+        ],
+        "forms": [
+            "admin.third-party.ai-setting.store"
+        ],
+        "fields": 3,
+        "old look": 25,
+        "state": "waits"
+    },
+    "Modules/AI/resources/views/admin-views/ai-setting/vendors-usage-limits.blade.php": {
+        "name": "Setup AI Usage Limit For Vendors",
+        "kind": "page",
+        "address": "/admin/third-party/ai-setting/vendors-usage-limits",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "forms": [
+            "admin.third-party.ai-setting.vendors-usage-limits-update"
+        ],
+        "fields": 2,
+        "old look": 25,
+        "state": "waits"
+    }
+}

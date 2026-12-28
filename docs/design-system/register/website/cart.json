@@ -1,0 +1,22 @@
+{
+    "resources/themes/default/web-views/cart/_cart-details.blade.php": {
+        "name": "Cart details",
+        "kind": "answer",
+        "forms": [
+            "#coupon-code-ajax",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 14,
+        "old look": 20,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/cart/cart-list.blade.php": {
+        "name": "My Shopping Cart",
+        "kind": "page",
+        "address": "/shop-cart",
+        "seen by": "a customer",
+        "old look": 0,
+        "state": "waits"
+    }
+}

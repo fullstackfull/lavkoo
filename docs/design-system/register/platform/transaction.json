@@ -1,0 +1,81 @@
+{
+    "resources/views/admin-views/transaction/expense-list.blade.php": {
+        "name": "Expense transaction",
+        "kind": "page",
+        "address": "/admin/transaction/expense-transaction-list",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 10,
+        "state": "waits"
+    },
+    "resources/views/admin-views/transaction/expense_transaction_summary_report_pdf.blade.php": {
+        "name": "Transaction: expense transaction summary report pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/transaction/order-list.blade.php": {
+        "name": "Order Transactions",
+        "kind": "page",
+        "address": "/admin/transaction/order-transaction-list",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 6,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/views/admin-views/transaction/order_transaction_summary_report_pdf.blade.php": {
+        "name": "Transaction: order transaction summary report pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/transaction/order_wise_expense_pdf.blade.php": {
+        "name": "Transaction: order wise expense pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/transaction/order_wise_pdf.blade.php": {
+        "name": "Transaction: order wise pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/transaction/total_orders_report_pdf.blade.php": {
+        "name": "Transaction: total orders report pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/transaction/wallet-bonus.blade.php": {
+        "name": "Wallet bonus",
+        "kind": "page",
+        "address": "/admin/transaction/wallet-bonus",
+        "seen by": "the head office",
+        "windows": [
+            "howItWorksModal"
+        ],
+        "forms": [
+            "admin.transaction.wallet-bonus"
+        ],
+        "tables": 1,
+        "fields": 6,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/transaction/wallet_bonus_report_pdf.blade.php": {
+        "name": "Transaction: wallet bonus report pdf",
+        "kind": "paper",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    }
+}

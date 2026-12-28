@@ -1,0 +1,51 @@
+{
+    "resources/themes/default/web-views/home.blade.php": {
+        "name": "Web views: home",
+        "kind": "page",
+        "address": "/",
+        "seen by": "a visitor",
+        "windows": [
+            "order_successfully"
+        ],
+        "tables": 1,
+        "old look": 54,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/maintenance-mode.blade.php": {
+        "name": "Web views: maintenance mode",
+        "kind": "page",
+        "forms": [
+            "storefront.choose"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/pages/business_page.blade.php": {
+        "name": "Pages: business page",
+        "kind": "page",
+        "address": "/business-page/our-story",
+        "seen by": "a visitor",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/pages/contact-us.blade.php": {
+        "name": "Contact us",
+        "kind": "page",
+        "address": "/contacts",
+        "seen by": "a visitor",
+        "forms": [
+            "contact.store"
+        ],
+        "fields": 5,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/pages/help-topics.blade.php": {
+        "name": "FAQ",
+        "kind": "page",
+        "address": "/helpTopic",
+        "seen by": "a visitor",
+        "old look": 0,
+        "state": "waits"
+    }
+}

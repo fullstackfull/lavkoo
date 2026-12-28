@@ -43,7 +43,7 @@
         <button type="button" class="k-round k-round--small" id="k-desk-table" aria-pressed="false" aria-label="{{ translate('show_as_a_table') }}" data-k-tip="{{ translate('show_as_a_table') }}"><x-k.icon name="table" :size="17" /></button>
     </div>
     <div class="k-desk__sky">
-        <div id="k-desk-skyline" role="group" aria-label="{{ translate('sales') }}"><div class="k-ghosts">@foreach ([38, 62, 45, 80, 56, 91, 70, 48, 66, 84, 58, 73, 95, 61, 44, 77, 88, 52] as $height)<i class="k-ghost" style="height:{{ $height }}%"></i>@endforeach</div></div>
+        <div id="k-desk-skyline" role="group" aria-label="{{ translate('sales') }}"><div class="k-ghosts">@foreach ([38, 62, 45, 80, 56, 91, 70, 48, 66, 84, 58, 73, 95, 61, 44, 77, 88, 52] as $height)<i class="k-ghost" style="--k-tall: {{ $height }}%"></i>@endforeach</div></div>
         <div class="k-desk__table" id="k-desk-skyline-table" tabindex="0" hidden></div>
     </div>
 </section>

@@ -1,0 +1,33 @@
+{
+    "resources/views/vendor-views/shipping-method/index.blade.php": {
+        "name": "Add Shipping",
+        "kind": "page",
+        "address": "/vendor/business-settings/shipping-method/index",
+        "seen by": "a vendor",
+        "windows": [
+            "howItWorksModal"
+        ],
+        "forms": [
+            "to its own address",
+            "vendor.business-settings.category-wise-shipping-cost.index",
+            "vendor.business-settings.shipping-method.index",
+            "vendor.business-settings.shipping-method.update-status"
+        ],
+        "tables": 2,
+        "fields": 9,
+        "old look": 16,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/shipping-method/update-view.blade.php": {
+        "name": "Edit Shipping",
+        "kind": "page",
+        "address": "/vendor/business-settings/shipping-method/update/17",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.business-settings.shipping-method.update"
+        ],
+        "fields": 3,
+        "old look": 4,
+        "state": "waits"
+    }
+}

@@ -1,0 +1,54 @@
+{
+    "resources/views/layouts/seller/app.blade.php": {
+        "name": "Seller: app",
+        "kind": "frame",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/layouts/vendor/app.blade.php": {
+        "name": "Vendor: app",
+        "kind": "frame",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/layouts/vendor/partials/_footer.blade.php": {
+        "name": "Footer",
+        "kind": "frame",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/layouts/vendor/partials/_header.blade.php": {
+        "name": "Header",
+        "kind": "frame",
+        "forms": [
+            "to its own address"
+        ],
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/views/layouts/vendor/partials/_side-bar.blade.php": {
+        "name": "Side bar",
+        "kind": "frame",
+        "fields": 1,
+        "old look": 91,
+        "state": "waits"
+    },
+    "resources/views/layouts/vendor/partials/offcanvas/_add-new-product.blade.php": {
+        "name": "Add new product",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/layouts/vendor/partials/offcanvas/_shop-info-other-setup.blade.php": {
+        "name": "Shop info other setup",
+        "kind": "frame",
+        "windows": [
+            "offcanvasSetupGuide"
+        ],
+        "old look": 10,
+        "state": "waits"
+    }
+}

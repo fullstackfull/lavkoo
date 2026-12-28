@@ -1,0 +1,64 @@
+{
+    "resources/views/admin-views/integrations/cart-marketing.blade.php": {
+        "name": "Cart marketing",
+        "kind": "page",
+        "address": "/admin/integrations/cart-marketing",
+        "seen by": "the head office",
+        "forms": [
+            "admin.integrations.cart-marketing.send"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/admin-views/integrations/index.blade.php": {
+        "name": "Integrations",
+        "kind": "page",
+        "forms": [
+            "admin.integrations.chatwoot.save"
+        ],
+        "fields": 5,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/integrations/manual-message.blade.php": {
+        "name": "Manual Message",
+        "kind": "page",
+        "address": "/admin/integrations/manual-message",
+        "seen by": "the head office",
+        "forms": [
+            "admin.integrations.manual-message.check",
+            "admin.integrations.manual-message.send"
+        ],
+        "fields": 2,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/integrations/otpsettings.blade.php": {
+        "name": "Zender Settings",
+        "kind": "page",
+        "address": "/admin/otp/settings",
+        "seen by": "the head office",
+        "windows": [
+            "zender"
+        ],
+        "forms": [
+            "#zender-test-form",
+            "admin.zender.settings.update"
+        ],
+        "fields": 13,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/integrations/templates.blade.php": {
+        "name": "WhatsApp Template Automations",
+        "kind": "page",
+        "forms": [
+            "admin.integrations.templates.save"
+        ],
+        "fields": 5,
+        "old look": 10,
+        "state": "waits"
+    }
+}

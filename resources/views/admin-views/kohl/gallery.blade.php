@@ -63,6 +63,21 @@
                 </div>
             </x-k.card>
 
+            <x-k.card :title="translate('languages')">
+                <form onsubmit="return false">
+                    <x-k.languages>
+                        <button type="button" class="nav-link active" data-bs-toggle="tab" data-bs-target="#k-demo-ar">العربية</button>
+                        <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#k-demo-en">English</button>
+                        <button type="button" class="nav-link" data-bs-toggle="tab" data-bs-target="#k-demo-es">Español</button>
+                    </x-k.languages>
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="k-demo-ar"><x-k.field :label="translate('product_name')" for="k-demo-ar-name"><input id="k-demo-ar-name" class="k-input" type="text" value="سيروم الليل"></x-k.field></div>
+                        <div class="tab-pane" id="k-demo-en"><x-k.field :label="translate('product_name')" for="k-demo-en-name"><input id="k-demo-en-name" class="k-input" type="text" value="Night serum"></x-k.field></div>
+                        <div class="tab-pane" id="k-demo-es"><x-k.field :label="translate('product_name')" for="k-demo-es-name"><input id="k-demo-es-name" class="k-input" type="text"></x-k.field></div>
+                    </div>
+                </form>
+            </x-k.card>
+
             <x-k.card :title="translate('form_fields')">
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--k-size-4)">
                     <x-k.field :label="translate('product_name')" name="k-demo-name" :required="true"

@@ -1,0 +1,135 @@
+{
+    "resources/views/admin-views/pages-and-media/add.blade.php": {
+        "name": "Add",
+        "kind": "page",
+        "address": "/admin/pages-and-media/add",
+        "seen by": "the head office",
+        "windows": [
+            "page-new"
+        ],
+        "forms": [
+            "admin.pages-and-media.add"
+        ],
+        "fields": 3,
+        "uploads": 1,
+        "old look": 11,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pages-and-media/company-reliability/index.blade.php": {
+        "name": "Our Commitments",
+        "kind": "page",
+        "address": "/admin/pages-and-media/company-reliability",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasSectionPreview"
+        ],
+        "forms": [
+            "admin.pages-and-media.company-reliability"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pages-and-media/features-section/view.blade.php": {
+        "name": "Features Section",
+        "kind": "page",
+        "address": "/admin/pages-and-media/features-section",
+        "seen by": "the head office",
+        "forms": [
+            "admin.pages-and-media.features-section.submit"
+        ],
+        "fields": 4,
+        "uploads": 1,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pages-and-media/help-topics/list.blade.php": {
+        "name": "FAQ",
+        "kind": "page",
+        "address": "/admin/helpTopic/index",
+        "seen by": "the head office",
+        "windows": [
+            "deleteModal{{$help['id']}}",
+            "offcanvasFaqEdit-{{ $help['id'] }}"
+        ],
+        "forms": [
+            "admin.helpTopic.add-new",
+            "admin.helpTopic.delete",
+            "admin.helpTopic.list",
+            "admin.helpTopic.status",
+            "admin.helpTopic.update"
+        ],
+        "tables": 1,
+        "fields": 8,
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pages-and-media/list.blade.php": {
+        "name": "Page Setup",
+        "kind": "page",
+        "address": "/admin/pages-and-media/list",
+        "seen by": "the head office",
+        "windows": [
+            "'page-delete-' . $businessPage['id']",
+            "'page-switch-' . $businessPage['id']",
+            "cleanErrorLog{{ $businessPage['id'] }}"
+        ],
+        "forms": [
+            "admin.pages-and-media.delete",
+            "admin.pages-and-media.list",
+            "admin.pages-and-media.update-status"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pages-and-media/page.blade.php": {
+        "name": "Pages and media: page",
+        "kind": "page",
+        "forms": [
+            "admin.pages-and-media.page-update"
+        ],
+        "fields": 2,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pages-and-media/social-media/index.blade.php": {
+        "name": "Social media",
+        "kind": "page",
+        "address": "/admin/pages-and-media/social-media",
+        "seen by": "the head office",
+        "windows": [
+            "deleteModal{{$socialMediaLink['id']}}",
+            "offcanvasSocialMediaEdit-{{ $socialMediaLink['id'] }}"
+        ],
+        "forms": [
+            "admin.pages-and-media.social-media-delete",
+            "admin.pages-and-media.social-media-status-update",
+            "admin.pages-and-media.social-media-store",
+            "admin.pages-and-media.social-media-update"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pages-and-media/update.blade.php": {
+        "name": "Update",
+        "kind": "page",
+        "address": "/admin/pages-and-media/update?slug=our-story",
+        "seen by": "the head office",
+        "windows": [
+            "page-text"
+        ],
+        "forms": [
+            "admin.pages-and-media.delete.image",
+            "admin.pages-and-media.update"
+        ],
+        "fields": 4,
+        "uploads": 1,
+        "old look": 13,
+        "state": "waits"
+    }
+}

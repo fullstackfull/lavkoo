@@ -1,0 +1,22 @@
+{
+    "resources/views/vendor-views/reviews/index.blade.php": {
+        "name": "Review List",
+        "kind": "page",
+        "address": "/vendor/reviews/index",
+        "seen by": "a vendor",
+        "windows": [
+            "review-update-for-{{ $review['id'] }}",
+            "review-view-for-{{ $review['id'] }}",
+            "reviewFilterOffcanvas"
+        ],
+        "forms": [
+            "vendor.reviews.add-review-reply",
+            "vendor.reviews.index",
+            "vendor.reviews.update-status"
+        ],
+        "tables": 1,
+        "fields": 9,
+        "old look": 22,
+        "state": "waits"
+    }
+}

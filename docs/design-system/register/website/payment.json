@@ -1,0 +1,60 @@
+{
+    "resources/views/payment/layouts/master.blade.php": {
+        "name": "Layouts: master",
+        "kind": "frame",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/payment/myfatoorah-pending.blade.php": {
+        "name": "Payment: myfatoorah pending",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/payment/payment-view-marcedo-pogo.blade.php": {
+        "name": "Payment: payment view marcedo pogo",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/payment/paystack.blade.php": {
+        "name": "Payment: paystack",
+        "kind": "page",
+        "forms": [
+            "paystack.payment"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/payment/paytm.blade.php": {
+        "name": "Payment: paytm",
+        "kind": "page",
+        "forms": [
+            "#form"
+        ],
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/payment/razor-pay.blade.php": {
+        "name": "Payment: razor pay",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/payment/senang-pay.blade.php": {
+        "name": "Payment: senang pay",
+        "kind": "page",
+        "forms": [
+            "#form"
+        ],
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/payment/stripe.blade.php": {
+        "name": "Payment: stripe",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    }
+}

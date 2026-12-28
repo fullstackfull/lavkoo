@@ -1,0 +1,83 @@
+{
+    "resources/views/admin-views/pos/index.blade.php": {
+        "name": "POS",
+        "kind": "page",
+        "address": "/admin/pos?product_type=physical",
+        "seen by": "the head office",
+        "windows": [
+            "add-coupon-discount",
+            "add-customer",
+            "add-discount",
+            "clearCartModal",
+            "hold-orders-modal",
+            "holdOrderModal",
+            "offcanvasAddNewCustomer",
+            "offcanvasPosFilter",
+            "print-invoice",
+            "quick-view",
+            "short-cut-keys"
+        ],
+        "forms": [
+            "admin.customer.add",
+            "admin.pos.clear-cart-ids",
+            "admin.pos.index",
+            "admin.pos.new-cart-id",
+            "admin.pos.place-order"
+        ],
+        "tables": 5,
+        "fields": 53,
+        "old look": 76,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pos/order/order-details.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/admin/orders/details/101121",
+        "seen by": "the head office",
+        "windows": [
+            "fileUploadModal-{{ $detail['id'] ?? '' }}",
+            "locationModal"
+        ],
+        "forms": [
+            "admin.orders.digital-file-upload-after-sell"
+        ],
+        "tables": 2,
+        "fields": 7,
+        "uploads": 1,
+        "old look": 16,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pos/partials/_quick-view.blade.php": {
+        "name": "Quick view",
+        "kind": "window",
+        "forms": [
+            "#add-to-cart-form"
+        ],
+        "fields": 5,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pos/partials/_search-product.blade.php": {
+        "name": "Search product",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pos/partials/_view-hold-orders.blade.php": {
+        "name": "View hold orders",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/pos/partials/modals/_print-invoice.blade.php": {
+        "name": "Print invoice",
+        "kind": "paper",
+        "windows": [
+            "print-invoice"
+        ],
+        "tables": 4,
+        "old look": 0,
+        "state": "waits"
+    }
+}

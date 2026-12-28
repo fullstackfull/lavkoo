@@ -1,0 +1,31 @@
+{
+    "resources/views/admin-views/support-ticket/singleView.blade.php": {
+        "name": "Support Ticket",
+        "kind": "page",
+        "address": "/admin/support-ticket/single-ticket/4",
+        "seen by": "the head office",
+        "windows": [
+            "without a name"
+        ],
+        "forms": [
+            "admin.support-ticket.replay"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/support-ticket/view.blade.php": {
+        "name": "Support Ticket",
+        "kind": "page",
+        "address": "/admin/support-ticket/view",
+        "seen by": "the head office",
+        "forms": [
+            "admin.support-ticket.status",
+            "to its own address"
+        ],
+        "fields": 4,
+        "old look": 6,
+        "state": "waits"
+    }
+}

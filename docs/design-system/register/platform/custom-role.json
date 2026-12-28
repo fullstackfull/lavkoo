@@ -1,0 +1,37 @@
+{
+    "resources/views/admin-views/custom-role/create.blade.php": {
+        "name": "Create Role",
+        "kind": "page",
+        "address": "/admin/custom-role/add",
+        "seen by": "the head office",
+        "windows": [
+            "'role-delete-' . $role['id']",
+            "'role-status-' . $role['id']",
+            "role-add"
+        ],
+        "forms": [
+            "admin.custom-role.employee-role-status",
+            "admin.custom-role.store",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/custom-role/edit.blade.php": {
+        "name": "Edit Role",
+        "kind": "page",
+        "address": "/admin/custom-role/update/3",
+        "seen by": "the head office",
+        "windows": [
+            "role-update"
+        ],
+        "forms": [
+            "admin.custom-role.update"
+        ],
+        "fields": 9,
+        "old look": 8,
+        "state": "waits"
+    }
+}

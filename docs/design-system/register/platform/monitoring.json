@@ -1,0 +1,313 @@
+{
+    "resources/views/admin-views/monitoring/index.blade.php": {
+        "name": "Monitoring",
+        "kind": "page",
+        "address": "/admin/monitoring",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/alerts.blade.php": {
+        "name": "Alerts",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.actions.alert-rule"
+        ],
+        "tables": 4,
+        "fields": 14,
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/android.blade.php": {
+        "name": "Android",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/apis.blade.php": {
+        "name": "Apis",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 5,
+        "fields": 1,
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/application.blade.php": {
+        "name": "Application",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/backups.blade.php": {
+        "name": "Backups",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.actions.backups.recorded",
+            "admin.monitoring.actions.backups.restore-tested"
+        ],
+        "tables": 2,
+        "fields": 8,
+        "old look": 10,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/database.blade.php": {
+        "name": "Database",
+        "kind": "answer",
+        "tables": 4,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/deployments.blade.php": {
+        "name": "Deployments",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.actions.deployments.recorded"
+        ],
+        "tables": 2,
+        "fields": 5,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/energy.blade.php": {
+        "name": "Energy",
+        "kind": "answer",
+        "tables": 8,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/errors.blade.php": {
+        "name": "Errors",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 5,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/incidents.blade.php": {
+        "name": "Incidents",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.actions.incident",
+            "to its own address"
+        ],
+        "tables": 3,
+        "fields": 6,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/integrations.blade.php": {
+        "name": "Integrations",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 4,
+        "fields": 1,
+        "old look": 10,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/inventory.blade.php": {
+        "name": "Inventory",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 4,
+        "fields": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/ios.blade.php": {
+        "name": "Ios",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/live.blade.php": {
+        "name": "Live",
+        "kind": "answer",
+        "tables": 3,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/logs.blade.php": {
+        "name": "Logs",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/network.blade.php": {
+        "name": "Network",
+        "kind": "answer",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/orders.blade.php": {
+        "name": "Orders",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 3,
+        "fields": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/overview.blade.php": {
+        "name": "Overview",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/payments.blade.php": {
+        "name": "Payments",
+        "kind": "answer",
+        "tables": 6,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/queues.blade.php": {
+        "name": "Queues",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.failed-job"
+        ],
+        "tables": 2,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/redis.blade.php": {
+        "name": "Redis",
+        "kind": "answer",
+        "tables": 6,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/requests.blade.php": {
+        "name": "Requests",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/scheduler.blade.php": {
+        "name": "Scheduler",
+        "kind": "answer",
+        "tables": 3,
+        "old look": 10,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/search.blade.php": {
+        "name": "Search",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.search.rebuild"
+        ],
+        "tables": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/security.blade.php": {
+        "name": "Security",
+        "kind": "answer",
+        "tables": 7,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/server.blade.php": {
+        "name": "Server",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/settings.blade.php": {
+        "name": "Settings",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.actions.settings"
+        ],
+        "tables": 3,
+        "fields": 1,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/sla.blade.php": {
+        "name": "Sla",
+        "kind": "answer",
+        "tables": 6,
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/storage.blade.php": {
+        "name": "Storage",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 11,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/synthetics.blade.php": {
+        "name": "Synthetics",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.actions.synthetics.add",
+            "admin.monitoring.actions.synthetics.remove"
+        ],
+        "tables": 5,
+        "fields": 5,
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/timeline.blade.php": {
+        "name": "Timeline",
+        "kind": "answer",
+        "forms": [
+            "admin.monitoring.actions.annotate",
+            "to its own address"
+        ],
+        "tables": 3,
+        "fields": 6,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/traces.blade.php": {
+        "name": "Traces",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 4,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/web-vitals.blade.php": {
+        "name": "Web vitals",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/monitoring/sections/webserver.blade.php": {
+        "name": "Webserver",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    }
+}

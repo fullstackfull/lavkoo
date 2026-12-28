@@ -1,0 +1,15 @@
+{
+    "resources/views/vendor-views/partials/notification-modal.blade.php": {
+        "name": "Notification modal",
+        "kind": "window",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/partials/product-filters/_filter-brands.blade.php": {
+        "name": "Filter brands",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    }
+}

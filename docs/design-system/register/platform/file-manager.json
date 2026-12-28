@@ -1,0 +1,21 @@
+{
+    "resources/views/admin-views/file-manager/index.blade.php": {
+        "name": "Gallery",
+        "kind": "page",
+        "address": "/admin/system-setup/file-manager/index?storage=public",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasImageUpload",
+            "offcanvasZipUpload"
+        ],
+        "forms": [
+            "admin.system-setup.file-manager.image-upload",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "uploads": 2,
+        "old look": 46,
+        "state": "waits"
+    }
+}

@@ -146,14 +146,7 @@
         </div>
     @else
         <div class="content container-fluid">
-            <div class="page-header">
-                <div class="row align-items-center">
-                    <div class="col-12 mb-2 mb-sm-0">
-                        <h3 class="text-center">{{ translate('hi') }} {{ auth('admin')->user()->name }}
-                            {{ ' , ' . translate('welcome_to_dashboard') }}.</h3>
-                    </div>
-                </div>
-            </div>
+            <x-k.empty scene="door" :title="translate('hi') . ' ' . auth('admin')->user()->name" :text="translate('welcome_to_dashboard')" />
         </div>
     @endif
 @endsection

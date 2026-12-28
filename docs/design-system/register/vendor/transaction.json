@@ -1,0 +1,52 @@
+{
+    "resources/views/vendor-views/transaction/expense-list.blade.php": {
+        "name": "Expense Transactions",
+        "kind": "page",
+        "address": "/vendor/transaction/expense-list",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/transaction/expense_transaction_summary_report_pdf.blade.php": {
+        "name": "Transaction: expense transaction summary report pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/transaction/order-list.blade.php": {
+        "name": "Order Transactions",
+        "kind": "page",
+        "address": "/vendor/transaction/order-list",
+        "seen by": "a vendor",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/transaction/order_transaction_summary_report_pdf.blade.php": {
+        "name": "Transaction: order transaction summary report pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/transaction/order_wise_expense_pdf.blade.php": {
+        "name": "Transaction: order wise expense pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/transaction/order_wise_pdf.blade.php": {
+        "name": "Transaction: order wise pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    }
+}

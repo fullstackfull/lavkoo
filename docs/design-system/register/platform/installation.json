@@ -1,0 +1,76 @@
+{
+    "resources/views/installation/activation-check.blade.php": {
+        "name": "Activation check",
+        "kind": "page",
+        "forms": [
+            "system.activation-check"
+        ],
+        "fields": 4,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/installation/step0.blade.php": {
+        "name": "Step0",
+        "kind": "page",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/installation/step1.blade.php": {
+        "name": "Step1",
+        "kind": "page",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/installation/step2.blade.php": {
+        "name": "Step2",
+        "kind": "page",
+        "forms": [
+            "purchase.code"
+        ],
+        "fields": 4,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/installation/step3.blade.php": {
+        "name": "Step3",
+        "kind": "page",
+        "forms": [
+            "install.db"
+        ],
+        "fields": 4,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/installation/step4.blade.php": {
+        "name": "Step4",
+        "kind": "page",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/installation/step5.blade.php": {
+        "name": "Step5",
+        "kind": "page",
+        "forms": [
+            "system_settings"
+        ],
+        "fields": 6,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/installation/step6.blade.php": {
+        "name": "Step6",
+        "kind": "page",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/update/update-software.blade.php": {
+        "name": "Update software",
+        "kind": "page",
+        "forms": [
+            "update-system"
+        ],
+        "fields": 4,
+        "old look": 2,
+        "state": "waits"
+    }
+}

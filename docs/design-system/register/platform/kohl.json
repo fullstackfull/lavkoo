@@ -1,0 +1,19 @@
+{
+    "resources/views/admin-views/kohl/gallery.blade.php": {
+        "name": "Design System",
+        "kind": "page",
+        "address": "/admin/design-system",
+        "seen by": "the head office",
+        "windows": [
+            "k-demo-drawer"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 13,
+        "uploads": 3,
+        "old look": 13,
+        "state": "waits"
+    }
+}

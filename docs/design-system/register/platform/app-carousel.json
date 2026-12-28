@@ -1,0 +1,15 @@
+{
+    "resources/views/admin-views/app-carousel/index.blade.php": {
+        "name": "App Carousel",
+        "kind": "page",
+        "address": "/admin/app-carousel",
+        "seen by": "the head office",
+        "forms": [
+            "admin.app-carousel.update"
+        ],
+        "fields": 5,
+        "uploads": 1,
+        "old look": 6,
+        "state": "waits"
+    }
+}

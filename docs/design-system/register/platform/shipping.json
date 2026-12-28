@@ -1,0 +1,42 @@
+{
+    "resources/views/admin-views/shipping/cross-border-pairs.blade.php": {
+        "name": "Cross border selling",
+        "kind": "page",
+        "address": "/admin/shipping/cross-border-pairs",
+        "seen by": "the head office",
+        "forms": [
+            "admin.shipping.cross-border-pairs.record"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/shipping/cross-border-route-rates.blade.php": {
+        "name": "Cross border route rates",
+        "kind": "page",
+        "forms": [
+            "admin.shipping.route-rates.destroy",
+            "admin.shipping.route-rates.record",
+            "admin.shipping.route-rates.switch"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/admin-views/shipping/destination-permissions.blade.php": {
+        "name": "Shipping permissions",
+        "kind": "page",
+        "address": "/admin/shipping/destination-permissions",
+        "seen by": "the head office",
+        "forms": [
+            "admin.shipping.destination-permissions.index",
+            "admin.shipping.destination-permissions.record"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 3,
+        "state": "waits"
+    }
+}

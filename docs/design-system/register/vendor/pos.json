@@ -1,0 +1,82 @@
+{
+    "resources/views/vendor-views/pos/index.blade.php": {
+        "name": "POS",
+        "kind": "page",
+        "address": "/vendor/pos?product_type=physical",
+        "seen by": "a vendor",
+        "windows": [
+            "add-coupon-discount",
+            "add-customer",
+            "add-discount",
+            "clearCartModal",
+            "hold-orders-modal",
+            "holdOrderModal",
+            "offcanvasAddNewCustomer",
+            "offcanvasPosFilter",
+            "print-invoice",
+            "quick-view",
+            "short-cut-keys"
+        ],
+        "forms": [
+            "vendor.customer.add",
+            "vendor.pos.clear-cart-ids",
+            "vendor.pos.index",
+            "vendor.pos.new-cart-id",
+            "vendor.pos.order-place"
+        ],
+        "tables": 5,
+        "fields": 50,
+        "old look": 73,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/pos/order/order-details.blade.php": {
+        "name": "Order Details",
+        "kind": "page",
+        "address": "/vendor/orders/details/100327",
+        "seen by": "a vendor",
+        "windows": [
+            "fileUploadModal-{{ $detail['id'] ??  '' }}"
+        ],
+        "forms": [
+            "vendor.orders.digital-file-upload-after-sell"
+        ],
+        "tables": 2,
+        "fields": 4,
+        "uploads": 1,
+        "old look": 33,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/pos/partials/_quick-view.blade.php": {
+        "name": "Quick view",
+        "kind": "window",
+        "forms": [
+            "#add-to-cart-form"
+        ],
+        "fields": 5,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/pos/partials/_search-product.blade.php": {
+        "name": "Search product",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/pos/partials/_view-hold-orders.blade.php": {
+        "name": "View hold orders",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php": {
+        "name": "Print invoice",
+        "kind": "paper",
+        "windows": [
+            "print-invoice"
+        ],
+        "tables": 4,
+        "old look": 0,
+        "state": "waits"
+    }
+}

@@ -1,0 +1,214 @@
+{
+    "resources/views/admin-views/operational-costs/contracts/form.blade.php": {
+        "name": "Contracts: form",
+        "kind": "page",
+        "address": "/admin/operational-costs/contracts/create",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/contracts/index.blade.php": {
+        "name": "Cost contracts",
+        "kind": "page",
+        "address": "/admin/operational-costs/contracts",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.contracts.index"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/contracts/rule-form.blade.php": {
+        "name": "Contracts: rule form",
+        "kind": "page",
+        "address": "/admin/operational-costs/contracts/1/rules/create",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 4,
+        "fields": 31,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/contracts/show.blade.php": {
+        "name": "Contracts: show",
+        "kind": "page",
+        "address": "/admin/operational-costs/contracts/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.contracts.activate",
+            "admin.operational-costs.contracts.archive",
+            "admin.operational-costs.contracts.new-version",
+            "admin.operational-costs.contracts.rules.destroy",
+            "admin.operational-costs.contracts.show"
+        ],
+        "tables": 3,
+        "fields": 5,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/entries/index.blade.php": {
+        "name": "Cost entries",
+        "kind": "page",
+        "address": "/admin/operational-costs/entries",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.entries.approve",
+            "admin.operational-costs.entries.index"
+        ],
+        "tables": 1,
+        "fields": 12,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/entries/show.blade.php": {
+        "name": "Cost entry",
+        "kind": "page",
+        "address": "/admin/operational-costs/entries/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.entries.approve",
+            "admin.operational-costs.entries.dispute",
+            "admin.operational-costs.entries.resolve",
+            "admin.operational-costs.entries.reverse"
+        ],
+        "tables": 3,
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/index.blade.php": {
+        "name": "Operational costs overview",
+        "kind": "page",
+        "address": "/admin/operational-costs",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.index"
+        ],
+        "tables": 2,
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/invoices/create.blade.php": {
+        "name": "Add an invoice",
+        "kind": "page",
+        "address": "/admin/operational-costs/invoices/create",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.invoices.store"
+        ],
+        "tables": 1,
+        "fields": 25,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/invoices/index.blade.php": {
+        "name": "Invoices and reconciliation",
+        "kind": "page",
+        "address": "/admin/operational-costs/invoices",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.invoices.index"
+        ],
+        "tables": 1,
+        "fields": 9,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/invoices/show.blade.php": {
+        "name": "Invoice",
+        "kind": "page",
+        "address": "/admin/operational-costs/invoices/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.invoices.approve",
+            "admin.operational-costs.invoices.not-duplicate",
+            "admin.operational-costs.invoices.reconcile",
+            "admin.operational-costs.invoices.resolve",
+            "admin.operational-costs.invoices.void"
+        ],
+        "tables": 4,
+        "fields": 3,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/product-costs/index.blade.php": {
+        "name": "Product costs",
+        "kind": "page",
+        "address": "/admin/operational-costs/product-costs",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.product-costs.index",
+            "admin.operational-costs.product-costs.store"
+        ],
+        "tables": 1,
+        "fields": 17,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/product-costs/show.blade.php": {
+        "name": "Cost layer",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/profit/index.blade.php": {
+        "name": "Profitability",
+        "kind": "page",
+        "address": "/admin/operational-costs/profit",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.profit.index"
+        ],
+        "tables": 1,
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/profit/order.blade.php": {
+        "name": "Profit of a sale",
+        "kind": "page",
+        "address": "/admin/operational-costs/profit/orders/order/124012",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.returns.decide"
+        ],
+        "tables": 3,
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/reports/index.blade.php": {
+        "name": "Cost reports",
+        "kind": "page",
+        "address": "/admin/operational-costs/reports",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.reports.export"
+        ],
+        "fields": 22,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/operational-costs/returns/index.blade.php": {
+        "name": "Returns awaiting a decision",
+        "kind": "page",
+        "address": "/admin/operational-costs/returns",
+        "seen by": "the head office",
+        "forms": [
+            "admin.operational-costs.returns.decide"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    }
+}

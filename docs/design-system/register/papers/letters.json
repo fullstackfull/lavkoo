@@ -1,0 +1,114 @@
+{
+    "resources/views/email-templates/abandoned-cart-reminder.blade.php": {
+        "name": "Abandoned cart reminder",
+        "kind": "letter",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/add-fund.blade.php": {
+        "name": "Add fund",
+        "kind": "letter",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/admin-password-reset.blade.php": {
+        "name": "Admin password reset",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/customer-message.blade.php": {
+        "name": "Customer message",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/customer-registration.blade.php": {
+        "name": "Customer registration",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/customer-status-update.blade.php": {
+        "name": "Customer status update",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/delivery-man-password-reset.blade.php": {
+        "name": "Delivery man password reset",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/digital-product-download.blade.php": {
+        "name": "Digital product download",
+        "kind": "letter",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/digital-product-otp-verificationMail.blade.php": {
+        "name": "Digital product otp verificationMail",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/email-verification.blade.php": {
+        "name": "Email verification",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/index.blade.php": {
+        "name": "Index",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/mail-tester.blade.php": {
+        "name": "Mail tester",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/maintenance-mode-start.blade.php": {
+        "name": "Maintenance mode start",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/newsletter.blade.php": {
+        "name": "Newsletter",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/order-placed-v2.blade.php": {
+        "name": "Order placed v2",
+        "kind": "letter",
+        "tables": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/order-placed.blade.php": {
+        "name": "Order placed",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/order-received-notify-seller.blade.php": {
+        "name": "Order received notify seller",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/email-templates/vendor-registration.blade.php": {
+        "name": "Vendor registration",
+        "kind": "letter",
+        "old look": 0,
+        "state": "waits"
+    }
+}

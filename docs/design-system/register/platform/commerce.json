@@ -1,0 +1,75 @@
+{
+    "resources/views/admin-views/commerce/campaign-coupons.blade.php": {
+        "name": "Coupons of the campaign",
+        "kind": "page",
+        "address": "/admin/commerce/campaigns/39/coupons",
+        "seen by": "the head office",
+        "forms": [
+            "admin.commerce.campaigns.coupons.update"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/commerce/campaigns.blade.php": {
+        "name": "Campaigns",
+        "kind": "page",
+        "address": "/admin/commerce/campaigns",
+        "seen by": "the head office",
+        "forms": [
+            "admin.commerce.campaigns.delete",
+            "admin.commerce.campaigns.store",
+            "admin.commerce.campaigns.update"
+        ],
+        "tables": 1,
+        "fields": 6,
+        "old look": 20,
+        "state": "waits"
+    },
+    "resources/views/admin-views/commerce/collections.blade.php": {
+        "name": "Dynamic Collections",
+        "kind": "page",
+        "address": "/admin/commerce/collections",
+        "seen by": "the head office",
+        "forms": [
+            "admin.commerce.collections.delete",
+            "admin.commerce.collections.store",
+            "admin.commerce.collections.update"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "old look": 20,
+        "state": "waits"
+    },
+    "resources/views/admin-views/commerce/experiments.blade.php": {
+        "name": "Experiments",
+        "kind": "page",
+        "address": "/admin/commerce/experiments",
+        "seen by": "the head office",
+        "forms": [
+            "admin.commerce.experiments.delete",
+            "admin.commerce.experiments.store",
+            "admin.commerce.experiments.update"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 20,
+        "state": "waits"
+    },
+    "resources/views/admin-views/commerce/segments.blade.php": {
+        "name": "Customer Segments",
+        "kind": "page",
+        "address": "/admin/commerce/segments",
+        "seen by": "the head office",
+        "forms": [
+            "admin.commerce.segments.delete",
+            "admin.commerce.segments.store",
+            "admin.commerce.segments.update"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 18,
+        "state": "waits"
+    }
+}

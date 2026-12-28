@@ -1,0 +1,336 @@
+{
+    "resources/views/admin-views/third-party/analytics/index.blade.php": {
+        "name": "Analytics Script",
+        "kind": "page",
+        "address": "/admin/third-party/analytics-index",
+        "seen by": "the head office",
+        "windows": [
+            "getInformationModal",
+            "modalForFacebookMeta",
+            "modalForGoogleAnalytics",
+            "modalForGoogleTagManager",
+            "modalForLinkedInInsight",
+            "modalForPinterestPixel",
+            "modalForSnapchatPixel",
+            "modalForTikTokPixel",
+            "modalForTwitterPixel"
+        ],
+        "forms": [
+            "admin.third-party.analytics-update"
+        ],
+        "fields": 16,
+        "old look": 27,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/delivery-syria-index.blade.php": {
+        "name": "Delivery syria",
+        "kind": "page",
+        "address": "/admin/third-party/delivery-syria",
+        "seen by": "the head office",
+        "windows": [
+            "delivery-syria"
+        ],
+        "forms": [
+            "admin.third-party.delivery-syria",
+            "admin.third-party.delivery-syria.verify-sync"
+        ],
+        "tables": 1,
+        "fields": 12,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/firebase-configuration/authentication.blade.php": {
+        "name": "Firebase Authentication",
+        "kind": "page",
+        "address": "/admin/third-party/firebase-configuration/authentication",
+        "seen by": "the head office",
+        "windows": [
+            "firebase-authentication",
+            "firebaseAuthConfigValidation"
+        ],
+        "forms": [
+            "admin.third-party.firebase-configuration.update"
+        ],
+        "fields": 2,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/firebase-configuration/config-validation.blade.php": {
+        "name": "Config validation",
+        "kind": "window",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/firebase-configuration/index.blade.php": {
+        "name": "Firebase Auth",
+        "kind": "page",
+        "address": "/admin/third-party/firebase-configuration/setup",
+        "seen by": "the head office",
+        "windows": [
+            "firebase-auth-modal",
+            "firebase-configuration"
+        ],
+        "forms": [
+            "admin.third-party.firebase-configuration.setup"
+        ],
+        "fields": 8,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/mail/index.blade.php": {
+        "name": "Mail configuration",
+        "kind": "page",
+        "address": "/admin/third-party/mail",
+        "seen by": "the head office",
+        "windows": [
+            "getInformationModal",
+            "mail-sendgrid",
+            "mail-sendgrid-switch",
+            "mail-smtp",
+            "mail-smtp-switch",
+            "send-mail-confirmation-modal"
+        ],
+        "forms": [
+            "admin.third-party.mail.update",
+            "admin.third-party.mail.update-sendgrid"
+        ],
+        "fields": 19,
+        "old look": 29,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/map-api/index.blade.php": {
+        "name": "Google map apis",
+        "kind": "page",
+        "address": "/admin/third-party/map-api?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "map-key",
+            "map-key-switch",
+            "mapViewModal"
+        ],
+        "forms": [
+            "admin.third-party.map-api"
+        ],
+        "fields": 4,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/meta-app/index.blade.php": {
+        "name": "Meta App Tracking",
+        "kind": "page",
+        "address": "/admin/meta-app",
+        "seen by": "the head office",
+        "windows": [
+            "meta-app"
+        ],
+        "forms": [
+            "admin.meta-app.store"
+        ],
+        "fields": 8,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php": {
+        "name": "Add Offline Payment Method",
+        "kind": "page",
+        "address": "/admin/third-party/offline-payment-method/add",
+        "seen by": "the head office",
+        "windows": [
+            "getInformationModal",
+            "transfer-account-new"
+        ],
+        "forms": [
+            "admin.third-party.offline-payment-method.add"
+        ],
+        "fields": 8,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/offline-payment-method/index.blade.php": {
+        "name": "Offline Payment",
+        "kind": "page",
+        "address": "/admin/third-party/offline-payment-method/index?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "'transfer-delete-' . $method->id",
+            "'transfer-switch-' . $method['id']"
+        ],
+        "forms": [
+            "admin.third-party.offline-payment-method.delete",
+            "admin.third-party.offline-payment-method.index",
+            "admin.third-party.offline-payment-method.update-status"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php": {
+        "name": "Edit Offline Payment Method",
+        "kind": "page",
+        "address": "/admin/third-party/offline-payment-method/update/1",
+        "seen by": "the head office",
+        "windows": [
+            "transfer-account"
+        ],
+        "forms": [
+            "admin.third-party.offline-payment-method.update"
+        ],
+        "fields": 8,
+        "old look": 11,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/payment-method/company-accounts.blade.php": {
+        "name": "Gateway accounts of the companies",
+        "kind": "page",
+        "address": "/admin/third-party/payment-method/accounts",
+        "seen by": "the head office",
+        "windows": [
+            "$formId",
+            "$formId . '-' . $currency",
+            "'gateway-account-' . $account['id']",
+            "'gateway-account-status-' . $account['id']",
+            "new-gateway-account"
+        ],
+        "forms": [
+            "admin.third-party.payment-method.accounts.agreement",
+            "admin.third-party.payment-method.accounts.status",
+            "admin.third-party.payment-method.accounts.store",
+            "admin.third-party.payment-method.accounts.update"
+        ],
+        "fields": 14,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/payment-method/index.blade.php": {
+        "name": "Digital payment",
+        "kind": "page",
+        "address": "/admin/third-party/payment-method?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "'payment-switch-' . $gateway->key_name",
+            "gateway-modal-{{ $gateway['key_name'] }}",
+            "mtn-activate",
+            "mtn-generate-keys",
+            "mtn-import-original-keys",
+            "payment-gateway-{{ $gateway->key_name }}",
+            "without a name"
+        ],
+        "forms": [
+            "admin.third-party.payment-method.addon-payment-set",
+            "admin.third-party.payment-method.currency-refusal",
+            "admin.third-party.payment-method.mtn-cash.activate",
+            "admin.third-party.payment-method.mtn-cash.generate-keys",
+            "admin.third-party.payment-method.mtn-cash.import-original-keys",
+            "admin.third-party.payment-method.payment-status"
+        ],
+        "fields": 15,
+        "uploads": 1,
+        "old look": 27,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/payment-method/myfatoorah.blade.php": {
+        "name": "MyFatoorah Saudi Arabia",
+        "kind": "page",
+        "address": "/admin/third-party/payment-method/myfatoorah",
+        "seen by": "the head office",
+        "windows": [
+            "'refund-' . $attempt->id",
+            "myfatoorah-settings"
+        ],
+        "forms": [
+            "admin.third-party.payment-method.myfatoorah.attempts.never-created",
+            "admin.third-party.payment-method.myfatoorah.attempts.refund",
+            "admin.third-party.payment-method.myfatoorah.attempts.rerun-hook",
+            "admin.third-party.payment-method.myfatoorah.attempts.reverify",
+            "admin.third-party.payment-method.myfatoorah.index",
+            "admin.third-party.payment-method.myfatoorah.reconcile",
+            "admin.third-party.payment-method.myfatoorah.refresh-methods",
+            "admin.third-party.payment-method.myfatoorah.refunds.executed",
+            "admin.third-party.payment-method.myfatoorah.settings",
+            "admin.third-party.payment-method.myfatoorah.test-connection"
+        ],
+        "tables": 5,
+        "fields": 14,
+        "old look": 22,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/payment-method/payment-option.blade.php": {
+        "name": "Payment options",
+        "kind": "page",
+        "windows": [
+            "active-one-method-modal",
+            "minimum-one-digital-payment"
+        ],
+        "forms": [
+            "admin.business-settings.payment-method.payment-option"
+        ],
+        "fields": 3,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/sms-index.blade.php": {
+        "name": "SMS configuration",
+        "kind": "page",
+        "address": "/admin/third-party/sms-module",
+        "seen by": "the head office",
+        "windows": [
+            "'sms-switch-' . $smsConfig['key_name']",
+            "send-mail-confirmation-modal",
+            "sms-firebase",
+            "sms-gateway-{{ $smsConfig['key_name'] }}",
+            "sms-lynomia",
+            "sms-third-party"
+        ],
+        "forms": [
+            "admin.third-party.addon-sms-set",
+            "admin.third-party.firebase-configuration.update",
+            "admin.third-party.send-test-sms",
+            "admin.zender.settings.toggle"
+        ],
+        "fields": 8,
+        "old look": 16,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/social-login/view.blade.php": {
+        "name": "Social Media",
+        "kind": "page",
+        "address": "/admin/third-party/social-login/view",
+        "seen by": "the head office",
+        "windows": [
+            "'social-login-' . $appleLoginService['login_medium']",
+            "'social-login-' . $socialLoginService['login_medium']",
+            "apple-modal",
+            "facebook-modal",
+            "google-modal",
+            "twitter-modal"
+        ],
+        "forms": [
+            "admin.third-party.social-login.update",
+            "admin.third-party.social-login.update-apple",
+            "admin.third-party.social-media-chat.update"
+        ],
+        "fields": 7,
+        "uploads": 1,
+        "old look": 24,
+        "state": "waits"
+    },
+    "resources/views/admin-views/third-party/storage-connection-settings/index.blade.php": {
+        "name": "Storage connection settings",
+        "kind": "page",
+        "address": "/admin/third-party/storage-connection-settings/index",
+        "seen by": "the head office",
+        "windows": [
+            "files-in-public",
+            "files-in-s3",
+            "storage-keys"
+        ],
+        "forms": [
+            "admin.third-party.storage-connection-settings.s3-credential",
+            "admin.third-party.storage-connection-settings.update-storage-type"
+        ],
+        "fields": 8,
+        "old look": 14,
+        "state": "waits"
+    }
+}

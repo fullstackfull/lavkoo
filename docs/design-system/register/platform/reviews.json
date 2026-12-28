@@ -1,0 +1,22 @@
+{
+    "resources/views/admin-views/reviews/list.blade.php": {
+        "name": "Review List",
+        "kind": "page",
+        "address": "/admin/reviews/list",
+        "seen by": "the head office",
+        "windows": [
+            "review-update-for-{{ $review['id'] }}",
+            "review-view-for-{{ $review['id'] }}",
+            "reviewFilterOffcanvas"
+        ],
+        "forms": [
+            "admin.reviews.add-review-reply",
+            "admin.reviews.status",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 10,
+        "old look": 28,
+        "state": "waits"
+    }
+}

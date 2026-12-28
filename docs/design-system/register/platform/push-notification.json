@@ -1,0 +1,27 @@
+{
+    "resources/views/admin-views/push-notification/index.blade.php": {
+        "name": "Notification Messages",
+        "kind": "page",
+        "address": "/admin/push-notification/index?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "docsModal"
+        ],
+        "forms": [
+            "admin.push-notification.index",
+            "admin.push-notification.update"
+        ],
+        "fields": 9,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/admin-views/push-notification/partials/instructions.blade.php": {
+        "name": "Instructions",
+        "kind": "window",
+        "windows": [
+            "getInformationModal"
+        ],
+        "old look": 1,
+        "state": "waits"
+    }
+}

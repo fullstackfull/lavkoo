@@ -1,0 +1,8 @@
+{
+    "resources/views/system-partials/_analytics_script.blade.php": {
+        "name": "Analytics script",
+        "kind": "answer",
+        "old look": 5,
+        "state": "waits"
+    }
+}

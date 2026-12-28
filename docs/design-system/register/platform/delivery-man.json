@@ -1,0 +1,193 @@
+{
+    "resources/views/admin-views/delivery-man/chat.blade.php": {
+        "name": "Chat",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/earning-statement/_order-status-history.blade.php": {
+        "name": "Earning statement: order status history",
+        "kind": "window",
+        "address": "/admin/delivery-man/ajax-order-status-history/100161",
+        "seen by": "the head office",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php": {
+        "name": "Order History Log",
+        "kind": "page",
+        "address": "/admin/delivery-man/order-history-log/24",
+        "seen by": "the head office",
+        "windows": [
+            "exampleModalLong"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/earning-statement/collect-cash.blade.php": {
+        "name": "Collect Cash",
+        "kind": "page",
+        "address": "/admin/delivery-man/collect-cash/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.delivery-man.cash-receive"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/earning-statement/earning.blade.php": {
+        "name": "Earning",
+        "kind": "page",
+        "address": "/admin/delivery-man/order-wise-earning/1",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 9,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/earning-statement/overview.blade.php": {
+        "name": "Earning Statement",
+        "kind": "page",
+        "address": "/admin/delivery-man/earning-statement-overview/1",
+        "seen by": "the head office",
+        "windows": [
+            "exampleModal"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/edit.blade.php": {
+        "name": "Update Delivery Man",
+        "kind": "page",
+        "address": "/admin/delivery-man/update/1",
+        "seen by": "the head office",
+        "windows": [
+            "delivery-man-update"
+        ],
+        "forms": [
+            "admin.delivery-man.update"
+        ],
+        "fields": 9,
+        "uploads": 1,
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/emergency-contact.blade.php": {
+        "name": "Emergency Contact",
+        "kind": "page",
+        "address": "/admin/delivery-man/emergency-contact",
+        "seen by": "the head office",
+        "windows": [
+            "without a name"
+        ],
+        "forms": [
+            "admin.delivery-man.emergency-contact.add",
+            "admin.delivery-man.emergency-contact.ajax-status-change",
+            "admin.delivery-man.emergency-contact.destroy"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/index.blade.php": {
+        "name": "Add New Delivery Man",
+        "kind": "page",
+        "address": "/admin/delivery-man/add",
+        "seen by": "the head office",
+        "windows": [
+            "delivery-man-add"
+        ],
+        "forms": [
+            "admin.delivery-man.add"
+        ],
+        "fields": 9,
+        "uploads": 1,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/list.blade.php": {
+        "name": "Deliveryman List",
+        "kind": "page",
+        "address": "/admin/delivery-man/list",
+        "seen by": "the head office",
+        "forms": [
+            "admin.delivery-man.delete",
+            "admin.delivery-man.status-update"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/partials/_update-emergency-contact.blade.php": {
+        "name": "Partials: update emergency contact",
+        "kind": "window",
+        "forms": [
+            "admin.delivery-man.emergency-contact.update"
+        ],
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/rating.blade.php": {
+        "name": "Delivery man Review",
+        "kind": "page",
+        "address": "/admin/delivery-man/rating/1",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 16,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/view.blade.php": {
+        "name": "Delivery man: view",
+        "kind": "page",
+        "tables": 1,
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/withdraw/_details.blade.php": {
+        "name": "Withdraw: details",
+        "kind": "answer",
+        "forms": [
+            "admin.delivery-man.withdraw-update-status"
+        ],
+        "fields": 4,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/delivery-man/withdraw/index.blade.php": {
+        "name": "Withdraw Request",
+        "kind": "page",
+        "address": "/admin/delivery-man/withdraw-list",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasWithdraw"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 8,
+        "state": "waits"
+    }
+}

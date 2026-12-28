@@ -1,0 +1,11 @@
+{
+    "resources/views/vendor-views/analytics/index.blade.php": {
+        "name": "Analytics",
+        "kind": "page",
+        "address": "/vendor/analytics",
+        "seen by": "a vendor",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    }
+}

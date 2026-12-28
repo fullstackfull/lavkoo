@@ -1,0 +1,62 @@
+{
+    "resources/views/vendor-views/marketplace/payouts.blade.php": {
+        "name": "Payouts",
+        "kind": "page",
+        "address": "/vendor/business-settings/payouts",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.business-settings.payouts.cancel",
+            "vendor.business-settings.payouts.store"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/marketplace/seller-center.blade.php": {
+        "name": "Seller center",
+        "kind": "page",
+        "address": "/vendor/business-settings/seller-center",
+        "seen by": "a vendor",
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/marketplace/seller-scorecard.blade.php": {
+        "name": "Performance",
+        "kind": "page",
+        "address": "/vendor/business-settings/seller-scorecard",
+        "seen by": "a vendor",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/marketplace/seller-verification.blade.php": {
+        "name": "Verification",
+        "kind": "page",
+        "address": "/vendor/business-settings/seller-verification",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.business-settings.seller-verification.store"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "uploads": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/marketplace/staff.blade.php": {
+        "name": "Staff and roles",
+        "kind": "page",
+        "address": "/vendor/business-settings/staff",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.business-settings.staff.destroy",
+            "vendor.business-settings.staff.roles.destroy",
+            "vendor.business-settings.staff.roles.store",
+            "vendor.business-settings.staff.store"
+        ],
+        "tables": 2,
+        "fields": 7,
+        "old look": 6,
+        "state": "waits"
+    }
+}

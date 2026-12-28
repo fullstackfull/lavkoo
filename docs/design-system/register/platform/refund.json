@@ -1,0 +1,50 @@
+{
+    "resources/views/admin-views/refund/details.blade.php": {
+        "name": "Refund details",
+        "kind": "page",
+        "address": "/admin/refund-section/refund/details/119",
+        "seen by": "the head office",
+        "windows": [
+            "approveModal-{{ $refund['id'] }}",
+            "imgViewModal",
+            "note-modal-{{ $status['id'] }}",
+            "refund-reason-modal",
+            "refundModal-{{ $refund['id'] }}",
+            "rejectModal-{{ $refund['id'] }}"
+        ],
+        "forms": [
+            "admin.refund-section.refund.refund-status-update"
+        ],
+        "tables": 1,
+        "fields": 5,
+        "old look": 31,
+        "state": "waits"
+    },
+    "resources/views/admin-views/refund/list.blade.php": {
+        "name": "Refund Requests",
+        "kind": "page",
+        "address": "/admin/refund-section/refund/list/pending",
+        "seen by": "the head office",
+        "windows": [
+            "PendingRefundRequestFilter",
+            "approveModal-{{ $refund['id'] }}",
+            "refundModal-{{ $refund['id'] }}",
+            "rejectModal-{{ $refund['id'] }}"
+        ],
+        "forms": [
+            "admin.refund-section.refund.list",
+            "admin.refund-section.refund.refund-status-update"
+        ],
+        "tables": 1,
+        "fields": 8,
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/admin-views/refund/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A return read beside its list: the photographs the customer sent, what happened to it as a story, and the decision under them."
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "resources/views/admin-views/shipping-method/index.blade.php": {
+        "name": "Shipping Method",
+        "kind": "page",
+        "address": "/admin/business-settings/shipping-method/index?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.category-shipping-cost.store",
+            "admin.business-settings.shipping-method.index",
+            "admin.business-settings.shipping-method.update-shipping-responsibility",
+            "admin.business-settings.shipping-method.update-status",
+            "admin.business-settings.shipping-type.index"
+        ],
+        "tables": 2,
+        "fields": 14,
+        "old look": 21,
+        "state": "waits"
+    },
+    "resources/views/admin-views/shipping-method/update-view.blade.php": {
+        "name": "Shipping method",
+        "kind": "page",
+        "address": "/admin/business-settings/shipping-method/update/15",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.shipping-method.update"
+        ],
+        "fields": 3,
+        "old look": 5,
+        "state": "waits"
+    }
+}

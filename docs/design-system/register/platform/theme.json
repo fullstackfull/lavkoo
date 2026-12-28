@@ -1,0 +1,68 @@
+{
+    "resources/views/admin-views/theme/builder.blade.php": {
+        "name": "Theme Builder",
+        "kind": "page",
+        "address": "/admin/theme/builder?page=home&channel=customer_app",
+        "seen by": "the head office",
+        "forms": [
+            "admin.app-builder.pages.store",
+            "admin.app-builder.pages.update",
+            "admin.theme.activate",
+            "admin.theme.version.duplicate",
+            "admin.theme.version.publish",
+            "admin.theme.version.schedule"
+        ],
+        "fields": 15,
+        "uploads": 2,
+        "old look": 45,
+        "state": "waits"
+    },
+    "resources/views/admin-views/theme/components.blade.php": {
+        "name": "Component playground",
+        "kind": "page",
+        "address": "/admin/theme/builder/components?version=25",
+        "seen by": "the head office",
+        "fields": 2,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/theme/index.blade.php": {
+        "name": "Theme Management",
+        "kind": "page",
+        "address": "/admin/theme",
+        "seen by": "the head office",
+        "forms": [
+            "admin.theme.activate",
+            "admin.theme.asset.delete",
+            "admin.theme.asset.upload",
+            "admin.theme.copy-to-market",
+            "admin.theme.delete",
+            "admin.theme.import",
+            "admin.theme.import-preset",
+            "admin.theme.index",
+            "admin.theme.return-to-shared",
+            "admin.theme.store",
+            "admin.theme.version.duplicate",
+            "admin.theme.version.publish",
+            "admin.theme.version.restore",
+            "admin.theme.version.schedule"
+        ],
+        "tables": 2,
+        "fields": 14,
+        "uploads": 2,
+        "old look": 40,
+        "state": "waits"
+    },
+    "resources/views/admin-views/theme/settings.blade.php": {
+        "name": "Logo and icon of the store",
+        "kind": "page",
+        "address": "/admin/theme/settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.theme.settings.update"
+        ],
+        "fields": 2,
+        "old look": 2,
+        "state": "waits"
+    }
+}

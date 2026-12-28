@@ -1,0 +1,52 @@
+{
+    "resources/views/admin-views/brand/add-new.blade.php": {
+        "name": "Brand Add",
+        "kind": "page",
+        "address": "/admin/brand/add-new?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "forms": [
+            "admin.brand.add-new"
+        ],
+        "fields": 5,
+        "uploads": 4,
+        "old look": 23,
+        "state": "waits"
+    },
+    "resources/views/admin-views/brand/edit.blade.php": {
+        "name": "Brand Update",
+        "kind": "page",
+        "address": "/admin/brand/update/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.brand.update"
+        ],
+        "fields": 5,
+        "uploads": 4,
+        "old look": 23,
+        "state": "waits"
+    },
+    "resources/views/admin-views/brand/list.blade.php": {
+        "name": "Brand List",
+        "kind": "page",
+        "address": "/admin/brand/list",
+        "seen by": "the head office",
+        "windows": [
+            "brandAddOffcanvas",
+            "brandEditOffcanvas-{{$brand['id']}}",
+            "brandViewOffcanvas-{{ $brand['id'] }}",
+            "deleteModal-{{$brand['id']}}",
+            "select-brand-modal"
+        ],
+        "forms": [
+            "admin.brand.add-new",
+            "admin.brand.delete",
+            "admin.brand.status-update",
+            "admin.brand.update"
+        ],
+        "tables": 2,
+        "fields": 14,
+        "uploads": 5,
+        "old look": 60,
+        "state": "waits"
+    }
+}

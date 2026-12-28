@@ -1,0 +1,51 @@
+{
+    "resources/views/vendor-views/coupon/index.blade.php": {
+        "name": "Coupon Add",
+        "kind": "page",
+        "address": "/vendor/coupon/index",
+        "seen by": "a vendor",
+        "windows": [
+            "quick-view"
+        ],
+        "forms": [
+            "vendor.coupon.add",
+            "vendor.coupon.delete",
+            "vendor.coupon.update-status"
+        ],
+        "tables": 2,
+        "fields": 14,
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/coupon/partials/_filter-offcanvas.blade.php": {
+        "name": "Filter offcanvas",
+        "kind": "window",
+        "windows": [
+            "couponFilterOffcanvas"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 7,
+        "old look": 10,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/coupon/quick-view.blade.php": {
+        "name": "Coupon: quick view",
+        "kind": "answer",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/coupon/update-view.blade.php": {
+        "name": "Coupon Edit",
+        "kind": "page",
+        "address": "/vendor/coupon/update/20",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.coupon.update"
+        ],
+        "fields": 11,
+        "old look": 12,
+        "state": "waits"
+    }
+}

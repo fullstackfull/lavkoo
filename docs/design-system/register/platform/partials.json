@@ -1,0 +1,58 @@
+{
+    "resources/views/admin-views/partials/_most-rated-products.blade.php": {
+        "name": "Most rated products",
+        "kind": "answer",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/partials/_search-result.blade.php": {
+        "name": "Search result",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/partials/_top-customer.blade.php": {
+        "name": "Top customer",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/partials/_top-delivery-man.blade.php": {
+        "name": "Top delivery man",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/partials/_top-selling-products.blade.php": {
+        "name": "Top selling products",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/partials/_top-selling-store.blade.php": {
+        "name": "Top selling store",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/partials/_top-store-by-order.blade.php": {
+        "name": "Top store by order",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/partials/product-filters/_filter-brands.blade.php": {
+        "name": "Filter brands",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/partials/product-filters/_filter-shops.blade.php": {
+        "name": "Filter shops",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    }
+}

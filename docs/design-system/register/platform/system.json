@@ -1,0 +1,31 @@
+{
+    "resources/views/admin-views/system/dashboard.blade.php": {
+        "name": "Dashboard",
+        "kind": "page",
+        "address": "/admin/dashboard",
+        "seen by": "the head office",
+        "forms": [
+            "admin.dashboard.goal",
+            "admin.dashboard.order-status"
+        ],
+        "tables": 1,
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The desk: a night stage with the sales of the period as a skyline whose part can be chosen, the lamp with what waits, the road of the orders, and under them the shelf of the stock, the wall of hours, the linked rings of the sources and the falls of the earnings."
+    },
+    "resources/views/admin-views/system/partials/earning-statistics.blade.php": {
+        "name": "Partials: earning statistics",
+        "kind": "answer",
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system/partials/order-statistics.blade.php": {
+        "name": "Partials: order statistics",
+        "kind": "answer",
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    }
+}

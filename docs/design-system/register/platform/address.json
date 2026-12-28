@@ -1,0 +1,91 @@
+{
+    "resources/views/admin-views/address/cities.blade.php": {
+        "name": "Address cities",
+        "kind": "page",
+        "address": "/admin/address-system/cities",
+        "seen by": "the head office",
+        "forms": [
+            "admin.address-system.cities.index",
+            "admin.address-system.cities.status"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/address/city-form.blade.php": {
+        "name": "Address: city form",
+        "kind": "page",
+        "address": "/admin/address-system/cities/create",
+        "seen by": "the head office",
+        "forms": [
+            "admin.address-system.cities.status",
+            "admin.address-system.cities.update"
+        ],
+        "fields": 6,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/address/import.blade.php": {
+        "name": "Address import title",
+        "kind": "page",
+        "address": "/admin/address-system/import",
+        "seen by": "the head office",
+        "forms": [
+            "admin.address-system.import.apply",
+            "admin.address-system.import.preview"
+        ],
+        "tables": 2,
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/address/index.blade.php": {
+        "name": "Address system",
+        "kind": "page",
+        "address": "/admin/address-system",
+        "seen by": "the head office",
+        "forms": [
+            "admin.address-system.mode.update"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/address/legacy.blade.php": {
+        "name": "Address legacy title",
+        "kind": "page",
+        "address": "/admin/address-system/legacy",
+        "seen by": "the head office",
+        "forms": [
+            "admin.address-system.legacy.apply",
+            "admin.address-system.legacy.confirm",
+            "admin.address-system.legacy.index"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/address/not-migrated.blade.php": {
+        "name": "Address system",
+        "kind": "page",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/address/regions.blade.php": {
+        "name": "Address regions",
+        "kind": "page",
+        "address": "/admin/address-system/regions",
+        "seen by": "the head office",
+        "forms": [
+            "admin.address-system.regions.status",
+            "admin.address-system.regions.update"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    }
+}

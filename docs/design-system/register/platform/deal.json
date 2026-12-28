@@ -1,0 +1,188 @@
+{
+    "resources/views/admin-views/deal/add-product.blade.php": {
+        "name": "Deal Product",
+        "kind": "page",
+        "address": "/admin/deal/add-product/7",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.add-product"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/clearance-sale/index.blade.php": {
+        "name": "Clearance Sale",
+        "kind": "page",
+        "address": "/admin/deal/clearance-sale",
+        "seen by": "the head office",
+        "windows": [
+            "clearanceSaleMetaSetupOffcanvas",
+            "discount-update-modal",
+            "product-add-modal"
+        ],
+        "forms": [
+            "admin.deal.clearance-sale.add-product",
+            "admin.deal.clearance-sale.clearance-delete",
+            "admin.deal.clearance-sale.clearance-delete-all-product",
+            "admin.deal.clearance-sale.product-status-update",
+            "admin.deal.clearance-sale.status-update",
+            "admin.deal.clearance-sale.update-config",
+            "admin.deal.clearance-sale.update-discount",
+            "admin.deal.clearance-sale.update-seo-meta",
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 21,
+        "uploads": 1,
+        "old look": 30,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php": {
+        "name": "Partials: select product",
+        "kind": "answer",
+        "fields": 2,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php": {
+        "name": "Priority setup",
+        "kind": "page",
+        "address": "/admin/deal/clearance-sale/priority-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.clearance-sale.priority-setup-config"
+        ],
+        "fields": 18,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/clearance-sale/vendor-offers.blade.php": {
+        "name": "Vendor Offers",
+        "kind": "page",
+        "address": "/admin/deal/clearance-sale/vendor-offers",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.clearance-sale.update-vendor-offer-status",
+            "admin.deal.clearance-sale.update-vendor-status",
+            "admin.deal.clearance-sale.vendor-delete"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/day-index.blade.php": {
+        "name": "Deal Of The Day",
+        "kind": "page",
+        "address": "/admin/deal/day",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.day",
+            "admin.deal.day-status-update"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/day-update.blade.php": {
+        "name": "Deal Update",
+        "kind": "page",
+        "address": "/admin/deal/day-update/8",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.day-update"
+        ],
+        "fields": 3,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/feature-add.blade.php": {
+        "name": "Feature Deal Add",
+        "kind": "page",
+        "address": "/admin/deal/feature/new",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.flash"
+        ],
+        "fields": 7,
+        "uploads": 1,
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/feature-index.blade.php": {
+        "name": "Feature Deal",
+        "kind": "page",
+        "address": "/admin/deal/feature",
+        "seen by": "the head office",
+        "windows": [
+            "prioritySetModal"
+        ],
+        "forms": [
+            "admin.business-settings.priority-setup.update-by-type",
+            "admin.deal.feature-status"
+        ],
+        "tables": 1,
+        "fields": 16,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/feature-update.blade.php": {
+        "name": "Feature Deal Update",
+        "kind": "page",
+        "address": "/admin/deal/feature-update/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.update-data"
+        ],
+        "fields": 7,
+        "uploads": 1,
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/flash-add.blade.php": {
+        "name": "Flash Deal Add",
+        "kind": "page",
+        "address": "/admin/deal/flash/add",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.flash"
+        ],
+        "fields": 7,
+        "uploads": 2,
+        "old look": 19,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/flash-index.blade.php": {
+        "name": "Flash Deal",
+        "kind": "page",
+        "address": "/admin/deal/flash",
+        "seen by": "the head office",
+        "windows": [
+            "prioritySetModal"
+        ],
+        "forms": [
+            "admin.business-settings.priority-setup.update-by-type",
+            "admin.deal.status-update"
+        ],
+        "tables": 1,
+        "fields": 16,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/deal/flash-update.blade.php": {
+        "name": "Flash Deal Update",
+        "kind": "page",
+        "address": "/admin/deal/update/2",
+        "seen by": "the head office",
+        "forms": [
+            "admin.deal.update-data"
+        ],
+        "fields": 7,
+        "uploads": 2,
+        "old look": 19,
+        "state": "waits"
+    }
+}

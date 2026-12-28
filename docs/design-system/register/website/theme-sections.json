@@ -1,0 +1,404 @@
+{
+    "resources/views/theme-sections/footer.blade.php": {
+        "name": "Footer",
+        "kind": "answer",
+        "forms": [
+            "subscription"
+        ],
+        "fields": 1,
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/header.blade.php": {
+        "name": "Header",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/home.blade.php": {
+        "name": "Home",
+        "kind": "answer",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/page.blade.php": {
+        "name": "Theme sections: page",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/app_download.blade.php": {
+        "name": "App download",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/banner_mosaic.blade.php": {
+        "name": "Banner mosaic",
+        "kind": "answer",
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/banner_strip.blade.php": {
+        "name": "Banner strip",
+        "kind": "answer",
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/before_after.blade.php": {
+        "name": "Before after",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/blog_posts.blade.php": {
+        "name": "Blog posts",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/branches.blade.php": {
+        "name": "Branches",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/brand_directory.blade.php": {
+        "name": "Brand directory",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/brand_showcase.blade.php": {
+        "name": "Brand showcase",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/brand_slider.blade.php": {
+        "name": "Brand slider",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/brand_story.blade.php": {
+        "name": "Brand story",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/bundle.blade.php": {
+        "name": "Bundle",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/button_group.blade.php": {
+        "name": "Button group",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/campaign_takeover.blade.php": {
+        "name": "Campaign takeover",
+        "kind": "answer",
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/category_grid.blade.php": {
+        "name": "Category grid",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/category_showcase.blade.php": {
+        "name": "Category showcase",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/clearance_sale.blade.php": {
+        "name": "Clearance sale",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/compare_products.blade.php": {
+        "name": "Compare products",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/container.blade.php": {
+        "name": "Container",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/content_columns.blade.php": {
+        "name": "Content columns",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/content_tabs.blade.php": {
+        "name": "Content tabs",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/countdown.blade.php": {
+        "name": "Countdown",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/coupon_strip.blade.php": {
+        "name": "Coupon strip",
+        "kind": "answer",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/custom_html.blade.php": {
+        "name": "Custom html",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/deal_of_the_day.blade.php": {
+        "name": "Deal of the day",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/divider.blade.php": {
+        "name": "Divider",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/editorial_collection.blade.php": {
+        "name": "Editorial collection",
+        "kind": "answer",
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/faq.blade.php": {
+        "name": "Faq",
+        "kind": "answer",
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/featured_product.blade.php": {
+        "name": "Featured product",
+        "kind": "answer",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/flash_deal.blade.php": {
+        "name": "Flash deal",
+        "kind": "answer",
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/floating_strip.blade.php": {
+        "name": "Floating strip",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/hero_banner.blade.php": {
+        "name": "Hero banner",
+        "kind": "answer",
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/image_gallery.blade.php": {
+        "name": "Image gallery",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/interest_tiles.blade.php": {
+        "name": "Interest tiles",
+        "kind": "answer",
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/newsletter.blade.php": {
+        "name": "Newsletter",
+        "kind": "answer",
+        "forms": [
+            "subscription"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/offer_calendar.blade.php": {
+        "name": "Offer calendar",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/page_core.blade.php": {
+        "name": "Page core",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/price_tiles.blade.php": {
+        "name": "Price tiles",
+        "kind": "answer",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/product_slider.blade.php": {
+        "name": "Product slider",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/product_tabs.blade.php": {
+        "name": "Product tabs",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/promotional_banner.blade.php": {
+        "name": "Promotional banner",
+        "kind": "answer",
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/quote.blade.php": {
+        "name": "Quote",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/recently_viewed.blade.php": {
+        "name": "Recently viewed",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/rich_text.blade.php": {
+        "name": "Rich text",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/routine.blade.php": {
+        "name": "Routine",
+        "kind": "answer",
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/section_heading.blade.php": {
+        "name": "Section heading",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/shipping_cutoff.blade.php": {
+        "name": "Shipping cutoff",
+        "kind": "answer",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/shop_the_look.blade.php": {
+        "name": "Shop the look",
+        "kind": "answer",
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/social_links.blade.php": {
+        "name": "Social links",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/spacer.blade.php": {
+        "name": "Spacer",
+        "kind": "answer",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/split_banner.blade.php": {
+        "name": "Split banner",
+        "kind": "answer",
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/stats_bar.blade.php": {
+        "name": "Stats bar",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/store_banner.blade.php": {
+        "name": "Store banner",
+        "kind": "answer",
+        "old look": 24,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/stories.blade.php": {
+        "name": "Stories",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/testimonials.blade.php": {
+        "name": "Testimonials",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/ticker.blade.php": {
+        "name": "Ticker",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/trending_searches.blade.php": {
+        "name": "Trending searches",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/usp_strip.blade.php": {
+        "name": "Usp strip",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/vendor_showcase.blade.php": {
+        "name": "Vendor showcase",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/vendor_slider.blade.php": {
+        "name": "Vendor slider",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/theme-sections/types/video_banner.blade.php": {
+        "name": "Video banner",
+        "kind": "answer",
+        "old look": 5,
+        "state": "waits"
+    }
+}

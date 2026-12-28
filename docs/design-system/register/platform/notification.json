@@ -1,0 +1,30 @@
+{
+    "resources/views/admin-views/notification/index.blade.php": {
+        "name": "Add new notification",
+        "kind": "page",
+        "address": "/admin/notification/index",
+        "seen by": "the head office",
+        "forms": [
+            "admin.notification.index",
+            "admin.notification.update-status"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "uploads": 1,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/notification/update-view.blade.php": {
+        "name": "Update Notification",
+        "kind": "page",
+        "address": "/admin/notification/update/2",
+        "seen by": "the head office",
+        "forms": [
+            "admin.notification.update"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 4,
+        "state": "waits"
+    }
+}

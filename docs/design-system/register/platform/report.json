@@ -1,0 +1,127 @@
+{
+    "resources/views/admin-views/report/admin-earning-duration-wise-pdf.blade.php": {
+        "name": "Admin earning duration wise pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/admin-earning.blade.php": {
+        "name": "Admin Earning",
+        "kind": "page",
+        "address": "/admin/report/admin-earning",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data",
+            "admin.report.admin-earning-duration-download-pdf"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/all-product.blade.php": {
+        "name": "Product Report",
+        "kind": "page",
+        "address": "/admin/report/all-product",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/inhouse-product-sale.blade.php": {
+        "name": "Inhouse product sale Report",
+        "kind": "page",
+        "address": "/admin/report/inhouse-product-sale",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/order-index.blade.php": {
+        "name": "Order Report",
+        "kind": "page",
+        "address": "/admin/report/order",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 10,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/partials/products-stock-table.blade.php": {
+        "name": "Products stock table",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/partials/products-table.blade.php": {
+        "name": "Products table",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/product-in-wishlist.blade.php": {
+        "name": "Wish listed products",
+        "kind": "page",
+        "address": "/admin/stock/product-in-wishlist",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/product-stock.blade.php": {
+        "name": "Product stock",
+        "kind": "page",
+        "address": "/admin/stock/product-stock",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/seller-earning.blade.php": {
+        "name": "Vendor earning",
+        "kind": "page",
+        "address": "/admin/report/vendor-earning",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/report/seller-product-sale.blade.php": {
+        "name": "Vendor product sale Report",
+        "kind": "page",
+        "address": "/admin/report/vendor-report",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 10,
+        "state": "waits"
+    }
+}

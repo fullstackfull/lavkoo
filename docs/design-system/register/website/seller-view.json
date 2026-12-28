@@ -1,0 +1,44 @@
+{
+    "resources/themes/default/web-views/seller-view/auth/register.blade.php": {
+        "name": "Vendor Apply",
+        "kind": "page",
+        "address": "/vendor/auth/registration/index",
+        "seen by": "a vendor",
+        "windows": [
+            "without a name"
+        ],
+        "forms": [
+            "vendor.auth.registration.add"
+        ],
+        "fields": 13,
+        "uploads": 4,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/seller-view/sellers.blade.php": {
+        "name": "Seller view: sellers",
+        "kind": "page",
+        "address": "/search-shop",
+        "seen by": "a visitor",
+        "forms": [
+            "vendors"
+        ],
+        "fields": 6,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/seller-view/shopview.blade.php": {
+        "name": "Shop Page",
+        "kind": "page",
+        "windows": [
+            "exampleModal"
+        ],
+        "forms": [
+            "messages",
+            "to its own address"
+        ],
+        "fields": 16,
+        "old look": 16,
+        "state": "waits"
+    }
+}

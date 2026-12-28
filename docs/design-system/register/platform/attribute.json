@@ -1,0 +1,42 @@
+{
+    "resources/views/admin-views/attribute/edit.blade.php": {
+        "name": "Attribute",
+        "kind": "page",
+        "address": "/admin/attribute/update/2",
+        "seen by": "the head office",
+        "forms": [
+            "admin.attribute.update"
+        ],
+        "fields": 1,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/admin-views/attribute/option-values.blade.php": {
+        "name": "Option values",
+        "kind": "page",
+        "address": "/admin/attribute/1/option-values",
+        "seen by": "the head office",
+        "forms": [
+            "admin.attribute.option-values.delete",
+            "admin.attribute.option-values.status",
+            "admin.attribute.option-values.store"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/attribute/view.blade.php": {
+        "name": "Attribute",
+        "kind": "page",
+        "address": "/admin/attribute/view",
+        "seen by": "the head office",
+        "forms": [
+            "admin.attribute.store"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 9,
+        "state": "waits"
+    }
+}

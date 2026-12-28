@@ -1,0 +1,19 @@
+{
+    "resources/views/admin-views/profile/update-view.blade.php": {
+        "name": "Profile Settings",
+        "kind": "page",
+        "address": "/admin/profile/update/1",
+        "seen by": "the head office",
+        "windows": [
+            "own-password",
+            "own-profile"
+        ],
+        "forms": [
+            "admin.profile.update"
+        ],
+        "fields": 5,
+        "uploads": 1,
+        "old look": 18,
+        "state": "waits"
+    }
+}

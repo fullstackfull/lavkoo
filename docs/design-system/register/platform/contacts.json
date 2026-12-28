@@ -1,0 +1,29 @@
+{
+    "resources/views/admin-views/contacts/list.blade.php": {
+        "name": "Contact List",
+        "kind": "page",
+        "address": "/admin/contact/list",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 4,
+        "state": "waits"
+    },
+    "resources/views/admin-views/contacts/view.blade.php": {
+        "name": "Contact View",
+        "kind": "page",
+        "address": "/admin/contact/view/1",
+        "seen by": "the head office",
+        "forms": [
+            "admin.contact.send-mail",
+            "admin.contact.update"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 15,
+        "state": "waits"
+    }
+}

@@ -1,0 +1,65 @@
+{
+    "resources/views/admin-views/app-builder/health.blade.php": {
+        "name": "Experience health",
+        "kind": "page",
+        "address": "/admin/app-builder/health",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 2,
+        "old look": 30,
+        "state": "waits"
+    },
+    "resources/views/admin-views/app-builder/media.blade.php": {
+        "name": "App Builder Media",
+        "kind": "page",
+        "address": "/admin/app-builder/media",
+        "seen by": "the head office",
+        "forms": [
+            "admin.theme.asset.delete",
+            "admin.theme.asset.upload"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 16,
+        "state": "waits"
+    },
+    "resources/views/admin-views/app-builder/pages.blade.php": {
+        "name": "App Builder Pages",
+        "kind": "page",
+        "address": "/admin/app-builder/pages",
+        "seen by": "the head office",
+        "forms": [
+            "admin.app-builder.pages.delete",
+            "admin.app-builder.pages.store",
+            "admin.app-builder.pages.update"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 30,
+        "state": "waits"
+    },
+    "resources/views/admin-views/app-builder/sections.blade.php": {
+        "name": "App Builder Sections",
+        "kind": "page",
+        "address": "/admin/app-builder/sections",
+        "seen by": "the head office",
+        "fields": 1,
+        "old look": 18,
+        "state": "waits"
+    },
+    "resources/views/admin-views/app-builder/templates.blade.php": {
+        "name": "Ready made themes",
+        "kind": "page",
+        "address": "/admin/app-builder/templates",
+        "seen by": "the head office",
+        "forms": [
+            "admin.theme.import",
+            "admin.theme.import-preset"
+        ],
+        "uploads": 1,
+        "old look": 14,
+        "state": "waits"
+    }
+}

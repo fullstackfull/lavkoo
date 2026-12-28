@@ -1,0 +1,68 @@
+{
+    "resources/views/errors/401.blade.php": {
+        "name": "Unauthorized",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/403.blade.php": {
+        "name": "Forbidden",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/404.blade.php": {
+        "name": "Page Not found",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/405.blade.php": {
+        "name": "Method Not Allowed",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/419.blade.php": {
+        "name": "Page Expired",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/429.blade.php": {
+        "name": "Too Many Requests",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/500.blade.php": {
+        "name": "We are sorry server is not responding",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/503.blade.php": {
+        "name": "Errors: 503",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/illustrated-layout.blade.php": {
+        "name": "Errors: illustrated layout",
+        "kind": "page",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/errors/layout.blade.php": {
+        "name": "Errors: layout",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/errors/minimal.blade.php": {
+        "name": "Errors: minimal",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    }
+}

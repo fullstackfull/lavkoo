@@ -1,0 +1,68 @@
+{
+    "resources/themes/default/web-views/partials/_blogSEOMetaContentData.blade.php": {
+        "name": "BlogSEOMetaContentData",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_category-list-ajax.blade.php": {
+        "name": "Partials: category list ajax",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_feature-deal-product.blade.php": {
+        "name": "Feature deal product",
+        "kind": "answer",
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_order-edit-pay-due-bill-modal.blade.php": {
+        "name": "Order edit pay due bill modal",
+        "kind": "window",
+        "windows": [
+            "orderEditPayDueBill-{{ $order['id'] }}"
+        ],
+        "forms": [
+            "customer.customer-order-edit-pay-amount"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_pay-offline-method-list-field.blade.php": {
+        "name": "Pay offline method list field",
+        "kind": "answer",
+        "fields": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_productSEOMetaContentData.blade.php": {
+        "name": "ProductSEOMetaContentData",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_quick-view-data.blade.php": {
+        "name": "Quick view data",
+        "kind": "window",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 4,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_robotsMetaContentData.blade.php": {
+        "name": "RobotsMetaContentData",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/partials/_search-result.blade.php": {
+        "name": "Search result",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    }
+}

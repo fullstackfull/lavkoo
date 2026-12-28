@@ -1,0 +1,59 @@
+{
+    "resources/views/admin-views/employee/add-new.blade.php": {
+        "name": "Employee Add",
+        "kind": "page",
+        "address": "/admin/employee/add",
+        "seen by": "the head office",
+        "windows": [
+            "employee-add"
+        ],
+        "forms": [
+            "admin.employee.add-new-post"
+        ],
+        "fields": 8,
+        "uploads": 1,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/employee/edit.blade.php": {
+        "name": "Employee Edit",
+        "kind": "page",
+        "address": "/admin/employee/update/3",
+        "seen by": "the head office",
+        "windows": [
+            "employee-update"
+        ],
+        "forms": [
+            "admin.employee.update"
+        ],
+        "fields": 8,
+        "uploads": 1,
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/employee/list.blade.php": {
+        "name": "Employee list",
+        "kind": "page",
+        "address": "/admin/employee/list",
+        "seen by": "the head office",
+        "windows": [
+            "'employee-status-' . $employee['id']"
+        ],
+        "forms": [
+            "admin.employee.status",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/employee/view.blade.php": {
+        "name": "Employee details",
+        "kind": "page",
+        "address": "/admin/employee/view/3",
+        "seen by": "the head office",
+        "old look": 11,
+        "state": "waits"
+    }
+}

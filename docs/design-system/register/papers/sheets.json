@@ -1,0 +1,219 @@
+{
+    "resources/views/file-exports/admin-earning-report.blade.php": {
+        "name": "Admin earning report",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/brand-list.blade.php": {
+        "name": "Brand list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/file-exports/category-list.blade.php": {
+        "name": "Category list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/file-exports/coupon-list.blade.php": {
+        "name": "Coupon list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/customer-list.blade.php": {
+        "name": "Customer list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/file-exports/customer-order-list.blade.php": {
+        "name": "Customer order list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/customer-review-list.blade.php": {
+        "name": "Customer review list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/customer-transactions.blade.php": {
+        "name": "Customer transactions",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/delivery-man-list.blade.php": {
+        "name": "Delivery man list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/file-exports/delivery-man-order-history.blade.php": {
+        "name": "Delivery man order history",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/delivery-man-withdraw-request.blade.php": {
+        "name": "Delivery man withdraw request",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/employee-list.blade.php": {
+        "name": "Employee list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/file-exports/employee-role-list.blade.php": {
+        "name": "Employee role list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/expense-transaction-report-export.blade.php": {
+        "name": "Expense transaction report export",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/order-export.blade.php": {
+        "name": "Order export",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/order-report-export.blade.php": {
+        "name": "Order report export",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/order-transaction-report-export.blade.php": {
+        "name": "Order transaction report export",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/product-list.blade.php": {
+        "name": "Product list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/file-exports/product-report-export.blade.php": {
+        "name": "Product report export",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/product-stock-report.blade.php": {
+        "name": "Product stock report",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/product-wishlisted-report.blade.php": {
+        "name": "Product wishlisted report",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/refund-request-list.blade.php": {
+        "name": "Refund request list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/refund-transaction-report.blade.php": {
+        "name": "Refund transaction report",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/restock-product-list.blade.php": {
+        "name": "Restock product list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/file-exports/subscriber-list.blade.php": {
+        "name": "Subscriber list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/vendor-earning-report.blade.php": {
+        "name": "Vendor earning report",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/vendor-list.blade.php": {
+        "name": "Vendor list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/file-exports/vendor-order-list.blade.php": {
+        "name": "Vendor order list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/file-exports/vendor-report.blade.php": {
+        "name": "Vendor report",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/vendor-withdraw-request.blade.php": {
+        "name": "Vendor withdraw request",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/file-exports/wallet-bonus-report.blade.php": {
+        "name": "Wallet bonus report",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    }
+}

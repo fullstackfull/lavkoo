@@ -1,0 +1,94 @@
+{
+    "resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php": {
+        "name": "Verify",
+        "kind": "page",
+        "forms": [
+            "customer.auth.login.social.verify-account"
+        ],
+        "fields": 6,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/customer-views/auth/_otp-update-info.blade.php": {
+        "name": "Update Info",
+        "kind": "page",
+        "forms": [
+            "customer.auth.login.update-info"
+        ],
+        "fields": 4,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/customer-views/auth/login.blade.php": {
+        "name": "Sign in",
+        "kind": "page",
+        "address": "/customer/auth/login",
+        "seen by": "a visitor",
+        "forms": [
+            "customer.auth.login"
+        ],
+        "fields": 5,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/customer-views/auth/partials/_firebase-recaptcha-container.blade.php": {
+        "name": "Firebase recaptcha container",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/customer-views/auth/recover-password.blade.php": {
+        "name": "Forgot Password",
+        "kind": "page",
+        "address": "/customer/auth/recover-password",
+        "seen by": "a visitor",
+        "forms": [
+            "customer.auth.forgot-password"
+        ],
+        "fields": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/customer-views/auth/register.blade.php": {
+        "name": "Register",
+        "kind": "page",
+        "address": "/customer/auth/sign-up",
+        "seen by": "a visitor",
+        "forms": [
+            "customer.auth.sign-up"
+        ],
+        "fields": 11,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/customer-views/auth/reset-password.blade.php": {
+        "name": "Reset password",
+        "kind": "page",
+        "forms": [
+            "customer.auth.password-recovery"
+        ],
+        "fields": 4,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/customer-views/auth/verify-otp.blade.php": {
+        "name": "OTP verification",
+        "kind": "page",
+        "forms": [
+            "customer.auth.otp-verification"
+        ],
+        "fields": 6,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/customer-views/auth/verify.blade.php": {
+        "name": "Verify",
+        "kind": "page",
+        "forms": [
+            "customer.auth.verify"
+        ],
+        "fields": 6,
+        "old look": 1,
+        "state": "waits"
+    }
+}

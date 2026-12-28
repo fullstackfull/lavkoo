@@ -1,0 +1,196 @@
+{
+    "resources/views/vendor-views/product/add-new.blade.php": {
+        "name": "Product Add",
+        "kind": "page",
+        "address": "/vendor/products/add",
+        "seen by": "a vendor",
+        "windows": [
+            "aiAssistantModal"
+        ],
+        "forms": [
+            "vendor.products.add"
+        ],
+        "fields": 45,
+        "uploads": 5,
+        "old look": 78,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/add/_digital-ready-product-file.blade.php": {
+        "name": "Digital ready product file",
+        "kind": "answer",
+        "uploads": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/barcode-pdf.blade.php": {
+        "name": "Product: barcode pdf",
+        "kind": "paper",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/barcode.blade.php": {
+        "name": "Product: barcode",
+        "kind": "paper",
+        "address": "/vendor/products/barcode/32",
+        "seen by": "a vendor",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/bulk-import.blade.php": {
+        "name": "Product Bulk Import",
+        "kind": "page",
+        "address": "/vendor/products/bulk-import",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.products.bulk-import"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/edit.blade.php": {
+        "name": "Product: edit",
+        "kind": "page",
+        "address": "/vendor/products/update/32",
+        "seen by": "a vendor",
+        "windows": [
+            "aiAssistantModal"
+        ],
+        "forms": [
+            "vendor.products.add"
+        ],
+        "tables": 1,
+        "fields": 59,
+        "uploads": 7,
+        "old look": 93,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/list.blade.php": {
+        "name": "Product: list",
+        "kind": "page",
+        "address": "/vendor/products/list/all",
+        "seen by": "a vendor",
+        "windows": [
+            "offcanvasProductFilter"
+        ],
+        "forms": [
+            "vendor.products.delete",
+            "vendor.products.list",
+            "vendor.products.status-update"
+        ],
+        "tables": 1,
+        "fields": 13,
+        "old look": 25,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/partials/_sku-combinations.blade.php": {
+        "name": "Sku combinations",
+        "kind": "answer",
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/partials/_update-stock.blade.php": {
+        "name": "Partials: update stock",
+        "kind": "answer",
+        "tables": 2,
+        "fields": 8,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/product-gallery.blade.php": {
+        "name": "Product Gallery",
+        "kind": "page",
+        "address": "/vendor/products/product-gallery",
+        "seen by": "a vendor",
+        "windows": [
+            "offcanvasProductGalleryFilter",
+            "without a name"
+        ],
+        "forms": [
+            "to its own address",
+            "vendor.products.product-gallery"
+        ],
+        "tables": 6,
+        "fields": 13,
+        "old look": 39,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/request-restock-list.blade.php": {
+        "name": "Restock product List",
+        "kind": "page",
+        "address": "/vendor/products/request-restock-list",
+        "seen by": "a vendor",
+        "windows": [
+            "offcanvasRestockFilter",
+            "update-stock"
+        ],
+        "forms": [
+            "to its own address",
+            "vendor.products.restock-delete",
+            "vendor.products.update-quantity"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 10,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/stock-limit-list.blade.php": {
+        "name": "Stock limit products",
+        "kind": "page",
+        "address": "/vendor/products/stock-limit-list",
+        "seen by": "a vendor",
+        "windows": [
+            "update-quantity"
+        ],
+        "forms": [
+            "vendor.products.delete",
+            "vendor.products.status-update",
+            "vendor.products.update-quantity"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/update/_digital-ready-product-file.blade.php": {
+        "name": "Digital ready product file",
+        "kind": "answer",
+        "uploads": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/product/view.blade.php": {
+        "name": "Product Preview",
+        "kind": "page",
+        "address": "/vendor/products/view/32",
+        "seen by": "a vendor",
+        "windows": [
+            "offcanvasEditImages",
+            "offcanvasProductDetails",
+            "review-update-for-{{ $review['id'] }}",
+            "review-view-for-{{ $review['id'] }}",
+            "video-view-modal"
+        ],
+        "forms": [
+            "vendor.products.delete",
+            "vendor.products.status-update",
+            "vendor.products.update-product-images",
+            "vendor.reviews.add-review-reply",
+            "vendor.reviews.update-status"
+        ],
+        "tables": 3,
+        "fields": 3,
+        "uploads": 1,
+        "old look": 54,
+        "state": "waits"
+    }
+}

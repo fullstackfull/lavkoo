@@ -1,0 +1,234 @@
+{
+    "resources/views/admin-views/system-setup/addons/addon-activation.blade.php": {
+        "name": "Addon Activation Process",
+        "kind": "page",
+        "address": "/admin/system-setup/addon-activation",
+        "seen by": "the head office",
+        "forms": [
+            "admin.system-setup.addon-activation.activation"
+        ],
+        "fields": 5,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/addons/index.blade.php": {
+        "name": "System Addons",
+        "kind": "page",
+        "address": "/admin/system-setup/addon",
+        "seen by": "the head office",
+        "windows": [
+            "activatedThemeModal",
+            "deleteThemeModal_{{ $key }}",
+            "shiftThemeModal_{{ $key }}"
+        ],
+        "forms": [
+            "admin.system-setup.addon.delete",
+            "admin.system-setup.addon.publish",
+            "admin.system-setup.addon.upload"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/addons/partials/activation-modal-data.blade.php": {
+        "name": "Activation modal data",
+        "kind": "window",
+        "forms": [
+            "admin.system-setup.addon.activation"
+        ],
+        "fields": 3,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/addons/partials/addon-activation-modal.blade.php": {
+        "name": "Addon activation modal",
+        "kind": "window",
+        "forms": [
+            "admin.system-setup.addon-activation.activate-from-list"
+        ],
+        "fields": 4,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/app-deep-link.blade.php": {
+        "name": "App deep link setup",
+        "kind": "page",
+        "address": "/admin/system-setup/app-deep-link",
+        "seen by": "the head office",
+        "forms": [
+            "admin.system-setup.app-deep-link-store"
+        ],
+        "fields": 6,
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/apps-settings.blade.php": {
+        "name": "App settings",
+        "kind": "page",
+        "address": "/admin/system-setup/app-settings",
+        "seen by": "the head office",
+        "windows": [
+            "readInstructionsModal"
+        ],
+        "forms": [
+            "admin.system-setup.app-settings"
+        ],
+        "fields": 14,
+        "old look": 23,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/currency/_currency-changed.blade.php": {
+        "name": "Currency changed",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/currency/_default-currency.blade.php": {
+        "name": "Default currency",
+        "kind": "answer",
+        "forms": [
+            "admin.system-setup.currency.system-currency-update"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/currency/view.blade.php": {
+        "name": "Currency",
+        "kind": "page",
+        "address": "/admin/system-setup/currency/view?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "defaultCurrencyChangeModal",
+            "without a name"
+        ],
+        "forms": [
+            "admin.system-setup.currency.currency-model",
+            "admin.system-setup.currency.delete",
+            "admin.system-setup.currency.status",
+            "admin.system-setup.currency.store",
+            "admin.system-setup.currency.update",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 12,
+        "old look": 26,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/environment-index.blade.php": {
+        "name": "Environment settings",
+        "kind": "page",
+        "address": "/admin/system-setup/environment-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.system-setup.environment-https-setup",
+            "admin.system-setup.environment-setup",
+            "admin.system-setup.install-passport",
+            "admin.system-setup.optimize-system"
+        ],
+        "fields": 15,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/language/index.blade.php": {
+        "name": "Language",
+        "kind": "page",
+        "address": "/admin/system-setup/language?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "languageDefaultModal{{ $language['id'] }}",
+            "languageDeleteModal{{ $language['id'] }}",
+            "languageEditModal{{ $language['id'] }}"
+        ],
+        "forms": [
+            "admin.system-setup.language.add-new",
+            "admin.system-setup.language.delete",
+            "admin.system-setup.language.index",
+            "admin.system-setup.language.update",
+            "admin.system-setup.language.update-default-status",
+            "admin.system-setup.language.update-status"
+        ],
+        "tables": 1,
+        "fields": 13,
+        "old look": 17,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/language/translate.blade.php": {
+        "name": "Language Translate",
+        "kind": "page",
+        "address": "/admin/system-setup/language/translate/en",
+        "seen by": "the head office",
+        "windows": [
+            "complete-modal",
+            "translating-modal",
+            "warning-modal"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php": {
+        "name": "Login Settings",
+        "kind": "page",
+        "address": "/admin/system-setup/login-settings/customer-login-setup?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "appleModal",
+            "customerLoginConfigValidation",
+            "facebookModal",
+            "googleModal"
+        ],
+        "forms": [
+            "admin.system-setup.login-settings.customer-login-setup"
+        ],
+        "fields": 8,
+        "old look": 16,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/login-settings/login-url-setup.blade.php": {
+        "name": "Login Url Setup",
+        "kind": "page",
+        "address": "/admin/system-setup/login-settings/login-url-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.system-setup.login-settings.login-url-setup"
+        ],
+        "fields": 2,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/login-settings/otp-setup.blade.php": {
+        "name": "OTP setup",
+        "kind": "page",
+        "address": "/admin/system-setup/login-settings/otp-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.system-setup.login-settings.otp-setup"
+        ],
+        "fields": 5,
+        "old look": 11,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/login-settings/partials/_config-validation.blade.php": {
+        "name": "Config validation",
+        "kind": "window",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/system-setup/software-update.blade.php": {
+        "name": "Software Update",
+        "kind": "page",
+        "address": "/admin/system-setup/software-update",
+        "seen by": "the head office",
+        "forms": [
+            "admin.system-setup.software-update"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 5,
+        "state": "waits"
+    }
+}

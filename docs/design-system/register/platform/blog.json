@@ -1,0 +1,119 @@
+{
+    "Modules/Blog/resources/views/admin-views/blog/_priority-setup.blade.php": {
+        "name": "Priority Setup",
+        "kind": "page",
+        "address": "/admin/blog/priority-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.blog.priority-setup.index"
+        ],
+        "fields": 10,
+        "old look": 2,
+        "state": "waits"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/app-download-setup.blade.php": {
+        "name": "App Download Setup",
+        "kind": "page",
+        "address": "/admin/blog/app-download-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.blog.app-download-setup",
+            "admin.blog.app-download-setup-status"
+        ],
+        "fields": 6,
+        "uploads": 2,
+        "old look": 15,
+        "state": "waits"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/create.blade.php": {
+        "name": "Create New Blog",
+        "kind": "page",
+        "address": "/admin/blog/add",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModalBlog",
+            "offcanvasCategory",
+            "toggle-status-publish-modal"
+        ],
+        "forms": [
+            "#search-form",
+            "admin.blog.category.add",
+            "admin.blog.category.status-update",
+            "admin.blog.category.update",
+            "admin.blog.store"
+        ],
+        "tables": 1,
+        "fields": 25,
+        "uploads": 5,
+        "old look": 70,
+        "state": "waits"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php": {
+        "name": "Draft Blog",
+        "kind": "page",
+        "address": "/admin/blog/draft-edit/3",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModalBlog",
+            "offcanvasCategory",
+            "toggle-status-publish-modal"
+        ],
+        "forms": [
+            "#search-form",
+            "admin.blog.category.add",
+            "admin.blog.category.status-update",
+            "admin.blog.category.update",
+            "admin.blog.update"
+        ],
+        "tables": 1,
+        "fields": 11,
+        "uploads": 4,
+        "old look": 49,
+        "state": "waits"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/edit.blade.php": {
+        "name": "Edit blog",
+        "kind": "page",
+        "address": "/admin/blog/edit?id=1",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModalBlog",
+            "offcanvasCategory",
+            "toggle-status-publish-modal"
+        ],
+        "forms": [
+            "#search-form",
+            "admin.blog.category.add",
+            "admin.blog.category.status-update",
+            "admin.blog.category.update",
+            "admin.blog.update"
+        ],
+        "tables": 1,
+        "fields": 26,
+        "uploads": 5,
+        "old look": 65,
+        "state": "waits"
+    },
+    "Modules/Blog/resources/views/admin-views/blog/index.blade.php": {
+        "name": "Blog",
+        "kind": "page",
+        "address": "/admin/blog/view",
+        "seen by": "the head office",
+        "forms": [
+            "admin.blog.blog-status-update",
+            "admin.blog.intro",
+            "admin.blog.status-update",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "old look": 17,
+        "state": "waits"
+    },
+    "Modules/Blog/resources/views/admin-views/layouts/blog-master.blade.php": {
+        "name": "Layouts: blog master",
+        "kind": "frame",
+        "old look": 0,
+        "state": "waits"
+    }
+}

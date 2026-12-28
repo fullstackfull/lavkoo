@@ -1,0 +1,14 @@
+{
+    "Modules/Blog/resources/views/index.blade.php": {
+        "name": "Views: index",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "Modules/Blog/resources/views/layouts/master.blade.php": {
+        "name": "Layouts: master",
+        "kind": "frame",
+        "old look": 0,
+        "state": "waits"
+    }
+}

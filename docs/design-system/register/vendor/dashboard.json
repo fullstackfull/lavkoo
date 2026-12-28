@@ -1,0 +1,18 @@
+{
+    "resources/views/vendor-views/dashboard/index.blade.php": {
+        "name": "Dashboard",
+        "kind": "page",
+        "address": "/vendor/dashboard",
+        "seen by": "a vendor",
+        "windows": [
+            "balance-modal"
+        ],
+        "forms": [
+            "vendor.dashboard.withdraw-request"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "old look": 18,
+        "state": "waits"
+    }
+}

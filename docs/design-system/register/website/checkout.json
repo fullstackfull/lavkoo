@@ -1,0 +1,48 @@
+{
+    "resources/themes/default/web-views/checkout/complete.blade.php": {
+        "name": "Order Complete",
+        "kind": "page",
+        "address": "/order-placed-success",
+        "seen by": "a customer",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/checkout/payment-failed.blade.php": {
+        "name": "Payment failed",
+        "kind": "page",
+        "address": "/payment-fail",
+        "seen by": "a visitor",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/checkout/payment.blade.php": {
+        "name": "Choose Payment Method",
+        "kind": "page",
+        "windows": [
+            "selectPaymentMethod",
+            "wallet_submit_button"
+        ],
+        "forms": [
+            "#coupon-code-ajax",
+            "checkout-complete",
+            "checkout-complete-wallet",
+            "customer.web-payment-request",
+            "offline-payment-checkout-complete"
+        ],
+        "fields": 11,
+        "old look": 12,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/checkout/shipping.blade.php": {
+        "name": "Shipping Address",
+        "kind": "page",
+        "forms": [
+            "#address-form",
+            "#billing-address-form",
+            "#coupon-code-ajax"
+        ],
+        "fields": 42,
+        "old look": 16,
+        "state": "waits"
+    }
+}

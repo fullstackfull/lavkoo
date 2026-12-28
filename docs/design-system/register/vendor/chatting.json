@@ -1,0 +1,19 @@
+{
+    "resources/views/vendor-views/chatting/index.blade.php": {
+        "name": "Chatting: index",
+        "kind": "page",
+        "address": "/vendor/messages/index/customer",
+        "seen by": "a vendor",
+        "windows": [
+            "without a name"
+        ],
+        "forms": [
+            "#chat-search-form",
+            "to its own address"
+        ],
+        "fields": 2,
+        "uploads": 2,
+        "old look": 21,
+        "state": "waits"
+    }
+}

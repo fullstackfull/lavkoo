@@ -1,0 +1,47 @@
+{
+    "resources/themes/default/web-views/order/digital-product-download.blade.php": {
+        "name": "Download Digital Product",
+        "kind": "page",
+        "forms": [
+            "digital-product-download-pos.index"
+        ],
+        "fields": 2,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/order/invoice.blade.php": {
+        "name": "Order: invoice",
+        "kind": "paper",
+        "tables": 17,
+        "old look": 11,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/order/tracking-page.blade.php": {
+        "name": "Track Order Result",
+        "kind": "page",
+        "address": "/track-order",
+        "seen by": "a visitor",
+        "forms": [
+            "track-order.result"
+        ],
+        "fields": 2,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/order/tracking.blade.php": {
+        "name": "Track Order",
+        "kind": "page",
+        "windows": [
+            "digital_product_order_otp_verify",
+            "order-details"
+        ],
+        "forms": [
+            "customer.customer-order-edit-pay-amount",
+            "track-order.result"
+        ],
+        "tables": 2,
+        "fields": 6,
+        "old look": 28,
+        "state": "waits"
+    }
+}

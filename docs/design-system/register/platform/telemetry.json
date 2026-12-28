@@ -1,0 +1,218 @@
+{
+    "resources/views/admin-views/telemetry/developer-endpoint.blade.php": {
+        "name": "Telemetry: developer endpoint",
+        "kind": "page",
+        "address": "/admin/developer/endpoint/dd6e20da3fa4d227",
+        "seen by": "the head office",
+        "tables": 2,
+        "fields": 5,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer.blade.php": {
+        "name": "Developer portal",
+        "kind": "page",
+        "address": "/admin/developer/explorer?search=",
+        "seen by": "the head office",
+        "forms": [
+            "admin.developer.refresh"
+        ],
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/authentication.blade.php": {
+        "name": "Authentication",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/changelog.blade.php": {
+        "name": "Changelog",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/customer_app.blade.php": {
+        "name": "Customer app",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/debugger.blade.php": {
+        "name": "Debugger",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/delivery_app.blade.php": {
+        "name": "Delivery app",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/deprecations.blade.php": {
+        "name": "Deprecations",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/errors.blade.php": {
+        "name": "Errors",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/explorer.blade.php": {
+        "name": "Explorer",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/health.blade.php": {
+        "name": "Health",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/integrations.blade.php": {
+        "name": "Integrations",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/models.blade.php": {
+        "name": "Models",
+        "kind": "answer",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/openapi.blade.php": {
+        "name": "Openapi",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/overview.blade.php": {
+        "name": "Overview",
+        "kind": "answer",
+        "forms": [
+            "admin.developer.snapshot"
+        ],
+        "fields": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/pagination.blade.php": {
+        "name": "Pagination",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/partner.blade.php": {
+        "name": "Partner",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/postman.blade.php": {
+        "name": "Postman",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/quality.blade.php": {
+        "name": "Quality",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/quick_start.blade.php": {
+        "name": "Quick start",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/rate_limits.blade.php": {
+        "name": "Rate limits",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/settings.blade.php": {
+        "name": "Settings",
+        "kind": "answer",
+        "windows": [
+            "policies-developer"
+        ],
+        "forms": [
+            "admin.developer.snapshot",
+            "admin.settings.policies.update"
+        ],
+        "fields": 6,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/uploads.blade.php": {
+        "name": "Uploads",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/vendor_app.blade.php": {
+        "name": "Vendor app",
+        "kind": "answer",
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 3,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/versions.blade.php": {
+        "name": "Versions",
+        "kind": "answer",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/developer/webhooks.blade.php": {
+        "name": "Webhooks",
+        "kind": "answer",
+        "tables": 2,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/telemetry/monitoring.blade.php": {
+        "name": "Monitoring",
+        "kind": "page",
+        "tables": 2,
+        "old look": 4,
+        "state": "waits"
+    }
+}

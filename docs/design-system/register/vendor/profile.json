@@ -1,0 +1,35 @@
+{
+    "resources/views/vendor-views/profile/bank-info-update-view.blade.php": {
+        "name": "Bank Info",
+        "kind": "page",
+        "address": "/vendor/profile/update-bank-info/1",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.profile.update-bank-info"
+        ],
+        "fields": 4,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/profile/index.blade.php": {
+        "name": "Bank Info View",
+        "kind": "page",
+        "address": "/vendor/profile/index",
+        "seen by": "a vendor",
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/profile/update-view.blade.php": {
+        "name": "Profile Settings",
+        "kind": "page",
+        "address": "/vendor/profile/update/1",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.profile.update"
+        ],
+        "fields": 6,
+        "uploads": 1,
+        "old look": 12,
+        "state": "waits"
+    }
+}

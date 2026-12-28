@@ -1,0 +1,41 @@
+{
+    "resources/views/vendor-views/refund/details.blade.php": {
+        "name": "Refund details",
+        "kind": "page",
+        "address": "/vendor/refund/details/2",
+        "seen by": "a vendor",
+        "windows": [
+            "approveModal",
+            "imgViewModal",
+            "note-modal-{{ $status['id'] }}",
+            "refund-reason-modal",
+            "rejectModal"
+        ],
+        "forms": [
+            "vendor.refund.update-status"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 26,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/refund/index.blade.php": {
+        "name": "Refund list",
+        "kind": "page",
+        "address": "/vendor/refund/index/pending",
+        "seen by": "a vendor",
+        "windows": [
+            "PendingRefundRequestFilter",
+            "approveModal-{{ $refund['id'] }}",
+            "rejectModal-{{ $refund['id'] }}"
+        ],
+        "forms": [
+            "vendor.refund.index",
+            "vendor.refund.update-status"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 14,
+        "state": "waits"
+    }
+}

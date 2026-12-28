@@ -201,6 +201,29 @@
         });
     };
 
+    // ---- the languages of a text: how much of it is written in each
+    const sheetsOf = (tab) => {
+        const named = tab.dataset.bsTarget || tab.dataset.target || tab.dataset.targetSelector || (tab.getAttribute('href') || '').match(/^#.+/)?.[0];
+        const language = CSS.escape(tab.id.split('-')[0]);
+        return [...document.querySelectorAll(named || `#${language}-form, .${language}-form, #${language}-sub-title-form, #${language}-description-form`)];
+    };
+    const langs = (strip) => {
+        const tabs = [...strip.querySelectorAll('.nav-link')];
+        const show = () => tabs.forEach((tab) => {
+            const asked = sheetsOf(tab).flatMap((sheet) => [...sheet.querySelectorAll('input, textarea')]).filter((field) => !isTick(field) && !['file', 'hidden', 'button', 'submit'].includes(field.type));
+            const written = asked.filter((field) => field.value.replace(/<[^>]*>|&nbsp;/g, '').trim() !== '');
+            tab.style.setProperty('--k-filled', asked.length ? Math.round((written.length / asked.length) * 100) : 0);
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-selected', String(tab.classList.contains('active')));
+        });
+        tabs.forEach((tab) => {
+            if (!tab.matches('a[href], button')) tab.tabIndex = 0;
+            tab.addEventListener('click', () => setTimeout(() => { show(); tab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: isStill() ? 'auto' : 'smooth' }); }, 0));
+            tab.addEventListener('keydown', (event) => { if (!tab.matches('a[href], button') && ['Enter', ' '].includes(event.key)) { event.preventDefault(); tab.click(); } });
+        });
+        whenChanged(strip.closest('form, .offcanvas, .modal') || document.querySelector('.v2-main') || document.body, show);
+    };
+
     // ---- the pages beside this one
     const way = (host) => {
         const strip = host.querySelector('.k-way__strip');
@@ -305,6 +328,7 @@
     onStart('.k-look__fold', fold);
     onStart('.k-room', room);
     onStart('[data-k-way]', way);
+    onStart('[data-k-langs]', langs);
     onStart('[data-k-contents]', contents);
     onStart('[data-k-maker]', maker);
 })();

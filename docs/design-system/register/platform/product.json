@@ -1,0 +1,254 @@
+{
+    "resources/views/admin-views/product/add/_digital-ready-product-file.blade.php": {
+        "name": "Digital ready product file",
+        "kind": "answer",
+        "uploads": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/add/_product-images.blade.php": {
+        "name": "Product images",
+        "kind": "answer",
+        "uploads": 2,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/add/index.blade.php": {
+        "name": "Product Add",
+        "kind": "page",
+        "address": "/admin/products/add?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModal"
+        ],
+        "forms": [
+            "admin.products.store"
+        ],
+        "tables": 2,
+        "fields": 49,
+        "uploads": 5,
+        "old look": 87,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/barcode.blade.php": {
+        "name": "Barcode",
+        "kind": "paper",
+        "address": "/admin/products/barcode/639",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/bulk-import.blade.php": {
+        "name": "Product Bulk Import",
+        "kind": "page",
+        "address": "/admin/products/bulk-import",
+        "seen by": "the head office",
+        "forms": [
+            "admin.products.bulk-import"
+        ],
+        "fields": 1,
+        "uploads": 1,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/edit.blade.php": {
+        "name": "Product: edit",
+        "kind": "page",
+        "forms": [
+            "admin.products.add"
+        ],
+        "tables": 1,
+        "fields": 56,
+        "uploads": 5,
+        "old look": 85,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/list.blade.php": {
+        "name": "Product List",
+        "kind": "page",
+        "address": "/admin/products/list/in-house",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasProductFilter"
+        ],
+        "forms": [
+            "admin.products.delete",
+            "admin.products.status-update",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 19,
+        "old look": 31,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/partials/_digital-variation-combination-update.blade.php": {
+        "name": "Digital variation combination update",
+        "kind": "answer",
+        "tables": 1,
+        "fields": 2,
+        "uploads": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/partials/_digital-variation-combination.blade.php": {
+        "name": "Digital variation combination",
+        "kind": "answer",
+        "tables": 1,
+        "fields": 2,
+        "uploads": 2,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "A product read beside its list: the photograph in its niche, the level of its stock in a bottle, its prices and what it sold."
+    },
+    "resources/views/admin-views/product/partials/_sku-combinations.blade.php": {
+        "name": "Sku combinations",
+        "kind": "answer",
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/partials/_update-stock.blade.php": {
+        "name": "Partials: update stock",
+        "kind": "answer",
+        "tables": 2,
+        "fields": 8,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/product-gallery.blade.php": {
+        "name": "Product Gallery",
+        "kind": "page",
+        "address": "/admin/products/product-gallery",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasProductGalleryDetails{{ $product['id'] }}",
+            "offcanvasProductGalleryFilter"
+        ],
+        "forms": [
+            "admin.products.copy-to-country",
+            "admin.products.product-gallery"
+        ],
+        "tables": 6,
+        "fields": 17,
+        "old look": 40,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/request-restock-list.blade.php": {
+        "name": "Restock product List",
+        "kind": "page",
+        "address": "/admin/products/request-restock-list",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasRestockFilter",
+            "update-stock"
+        ],
+        "forms": [
+            "admin.products.restock-delete",
+            "admin.products.update-quantity",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/stock-limit-list.blade.php": {
+        "name": "Stock limit products",
+        "kind": "page",
+        "address": "/admin/products/stock-limit-list/in_house",
+        "seen by": "the head office",
+        "windows": [
+            "update-quantity"
+        ],
+        "forms": [
+            "admin.products.delete",
+            "admin.products.status-update",
+            "admin.products.update-quantity"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/update/_product-images.blade.php": {
+        "name": "Product images",
+        "kind": "answer",
+        "fields": 2,
+        "uploads": 2,
+        "old look": 23,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/update/index.blade.php": {
+        "name": "Update: index",
+        "kind": "page",
+        "address": "/admin/products/update/481",
+        "seen by": "the head office",
+        "windows": [
+            "aiAssistantModal"
+        ],
+        "forms": [
+            "admin.products.add"
+        ],
+        "tables": 3,
+        "fields": 62,
+        "uploads": 5,
+        "old look": 95,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/updated-product-list.blade.php": {
+        "name": "Updated product list",
+        "kind": "page",
+        "address": "/admin/products/updated-product-list/seller",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasProductFilter"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 15,
+        "old look": 22,
+        "state": "waits"
+    },
+    "resources/views/admin-views/product/view.blade.php": {
+        "name": "Product Preview",
+        "kind": "page",
+        "address": "/admin/products/view/in-house/2",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasEditImages",
+            "offcanvasProductDetails",
+            "publishNoteModal",
+            "review-update-for-{{ $review['id'] }}",
+            "review-view-for-{{ $review['id'] }}",
+            "video-view-modal",
+            "without a name"
+        ],
+        "forms": [
+            "admin.products.delete",
+            "admin.products.deny",
+            "admin.products.status-update",
+            "admin.products.update-product-images",
+            "admin.reviews.add-review-reply",
+            "admin.reviews.status"
+        ],
+        "tables": 3,
+        "fields": 5,
+        "uploads": 1,
+        "old look": 69,
+        "state": "waits"
+    }
+}

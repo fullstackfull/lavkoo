@@ -1,0 +1,127 @@
+{
+    "resources/views/admin-views/customer/customer-settings.blade.php": {
+        "name": "Customer settings",
+        "kind": "page",
+        "address": "/admin/business-settings/customer-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.customer-settings"
+        ],
+        "fields": 17,
+        "old look": 22,
+        "state": "waits"
+    },
+    "resources/views/admin-views/customer/customer-view.blade.php": {
+        "name": "Customer Details",
+        "kind": "page",
+        "address": "/admin/customer/view/1",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasCustomerFilter",
+            "profileUpdateOffcanvas",
+            "savedAddressOffcanvas"
+        ],
+        "forms": [
+            "admin.customer.profile-update",
+            "admin.customer.view",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 15,
+        "uploads": 1,
+        "old look": 40,
+        "state": "waits"
+    },
+    "resources/views/admin-views/customer/list.blade.php": {
+        "name": "Customer List",
+        "kind": "page",
+        "address": "/admin/customer/list",
+        "seen by": "the head office",
+        "forms": [
+            "admin.customer.delete",
+            "admin.customer.status-update",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 8,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/customer/loyalty/report.blade.php": {
+        "name": "Customer Loyalty Point Report",
+        "kind": "page",
+        "address": "/admin/customer/loyalty/report",
+        "seen by": "the head office",
+        "forms": [
+            "admin.customer.loyalty.report"
+        ],
+        "tables": 2,
+        "fields": 3,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/customer/subscriber-list.blade.php": {
+        "name": "Subscriber list",
+        "kind": "page",
+        "address": "/admin/customer/subscriber-list",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/customer/wallet/report.blade.php": {
+        "name": "Customer Wallet",
+        "kind": "page",
+        "address": "/admin/customer/wallet/report",
+        "seen by": "the head office",
+        "windows": [
+            "add-fund-modal"
+        ],
+        "forms": [
+            "admin.customer.wallet.add-fund",
+            "admin.customer.wallet.report"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/customer/wallet/wallet-bonus-edit.blade.php": {
+        "name": "Customer wallet bonus edit",
+        "kind": "page",
+        "address": "/admin/customer/wallet/bonus-setup/edit/2",
+        "seen by": "the head office",
+        "windows": [
+            "howItWorksModal"
+        ],
+        "forms": [
+            "admin.customer.wallet.bonus-setup-update"
+        ],
+        "fields": 10,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php": {
+        "name": "Customer Wallet Bonus Setup",
+        "kind": "page",
+        "address": "/admin/customer/wallet/bonus-setup",
+        "seen by": "the head office",
+        "windows": [
+            "howItWorksModal"
+        ],
+        "forms": [
+            "admin.customer.wallet.bonus-setup",
+            "admin.customer.wallet.bonus-setup-delete",
+            "admin.customer.wallet.bonus-setup-status",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 13,
+        "old look": 9,
+        "state": "waits"
+    }
+}

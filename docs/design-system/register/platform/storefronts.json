@@ -1,0 +1,174 @@
+{
+    "resources/views/admin-views/storefronts/index.blade.php": {
+        "name": "Storefronts",
+        "kind": "page",
+        "address": "/admin/storefronts",
+        "seen by": "the head office",
+        "windows": [
+            "'default-' . $country",
+            "default-withdraw"
+        ],
+        "forms": [
+            "admin.storefronts.activate",
+            "admin.storefronts.default.change",
+            "admin.storefronts.default.withdraw",
+            "admin.storefronts.pause",
+            "admin.storefronts.ready",
+            "admin.storefronts.resume"
+        ],
+        "fields": 10,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/legal-texts.blade.php": {
+        "name": "Legal texts",
+        "kind": "page",
+        "address": "/admin/storefronts/AE/legal-texts",
+        "seen by": "the head office",
+        "windows": [
+            "'publish-' . $text->id",
+            "'revoke-' . $text->id"
+        ],
+        "forms": [
+            "admin.storefronts.legal-texts.approve",
+            "admin.storefronts.legal-texts.discard",
+            "admin.storefronts.legal-texts.draft",
+            "admin.storefronts.legal-texts.edit",
+            "admin.storefronts.legal-texts.new-version",
+            "admin.storefronts.legal-texts.publish",
+            "admin.storefronts.legal-texts.revoke"
+        ],
+        "tables": 1,
+        "fields": 7,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/create.blade.php": {
+        "name": "Add a market",
+        "kind": "page",
+        "address": "/admin/storefronts/markets/new",
+        "seen by": "the head office",
+        "forms": [
+            "admin.storefronts.markets.store"
+        ],
+        "fields": 14,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/index.blade.php": {
+        "name": "Register of markets",
+        "kind": "page",
+        "address": "/admin/storefronts/markets",
+        "seen by": "the head office",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/setup.blade.php": {
+        "name": "Markets: setup",
+        "kind": "page",
+        "address": "/admin/storefronts/SA/market",
+        "seen by": "the head office",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_company-and-tax.blade.php": {
+        "name": "Company and tax",
+        "kind": "answer",
+        "windows": [
+            "legal-review",
+            "tax-approval"
+        ],
+        "forms": [
+            "admin.storefronts.markets.company",
+            "admin.storefronts.markets.legal-review",
+            "admin.storefronts.markets.tax",
+            "admin.storefronts.markets.tax.approve"
+        ],
+        "fields": 11,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_identity.blade.php": {
+        "name": "Identity",
+        "kind": "answer",
+        "forms": [
+            "admin.storefronts.markets.update"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_language-and-places.blade.php": {
+        "name": "Language and places",
+        "kind": "answer",
+        "forms": [
+            "admin.storefronts.markets.update"
+        ],
+        "fields": 9,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_money.blade.php": {
+        "name": "Money",
+        "kind": "answer",
+        "forms": [
+            "admin.storefronts.markets.update"
+        ],
+        "fields": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_payment-and-shipping.blade.php": {
+        "name": "Payment and shipping",
+        "kind": "answer",
+        "windows": [
+            "'confirm-' . $kind",
+            "'withdraw-' . $kind"
+        ],
+        "forms": [
+            "admin.storefronts.markets.confirm",
+            "admin.storefronts.markets.confirm.withdraw"
+        ],
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_review.blade.php": {
+        "name": "Review",
+        "kind": "answer",
+        "windows": [
+            "delete",
+            "restore",
+            "retire"
+        ],
+        "forms": [
+            "admin.storefronts.markets.delete",
+            "admin.storefronts.markets.restore",
+            "admin.storefronts.markets.retire"
+        ],
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_stock-prices-and-products.blade.php": {
+        "name": "Stock prices and products",
+        "kind": "answer",
+        "windows": [
+            "balances",
+            "warehouse"
+        ],
+        "forms": [
+            "admin.storefronts.markets.balances",
+            "admin.storefronts.markets.warehouse"
+        ],
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/storefronts/markets/steps/_theme.blade.php": {
+        "name": "Theme",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    }
+}

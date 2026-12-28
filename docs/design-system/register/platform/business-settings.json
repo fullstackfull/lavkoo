@@ -1,0 +1,462 @@
+{
+    "resources/views/admin-views/business-settings/abandoned-cart.blade.php": {
+        "name": "Abandoned cart recovery",
+        "kind": "page",
+        "address": "/admin/business-settings/abandoned-cart/index",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.abandoned-cart.update"
+        ],
+        "fields": 5,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/db-index.blade.php": {
+        "name": "Clean database",
+        "kind": "page",
+        "address": "/admin/system-setup/db-index",
+        "seen by": "the head office",
+        "windows": [
+            "clean-db",
+            "cleanDatabaseModal"
+        ],
+        "forms": [
+            "admin.system-setup.clean-db"
+        ],
+        "fields": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/delivery-man-settings/index.blade.php": {
+        "name": "Delivery Man Settings",
+        "kind": "page",
+        "address": "/admin/business-settings/delivery-man-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.delivery-man-settings.update",
+            "admin.business-settings.delivery-man-settings.upload-picture"
+        ],
+        "fields": 3,
+        "old look": 8,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/delivery-restriction.blade.php": {
+        "name": "Delivery Zone",
+        "kind": "page",
+        "address": "/admin/business-settings/delivery-zone",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.delivery-zone.add-delivery-country",
+            "admin.business-settings.delivery-zone.add-zip-code",
+            "admin.business-settings.delivery-zone.country-restriction-status-change",
+            "admin.business-settings.delivery-zone.delivery-country-delete",
+            "admin.business-settings.delivery-zone.index",
+            "admin.business-settings.delivery-zone.zip-code-delete",
+            "admin.business-settings.delivery-zone.zipcode-field-status-change",
+            "admin.business-settings.delivery-zone.zipcode-restriction-status-change"
+        ],
+        "tables": 2,
+        "fields": 9,
+        "old look": 16,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/admin-mail-template/order-received.blade.php": {
+        "name": "Order received",
+        "kind": "page",
+        "tables": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/account-block.blade.php": {
+        "name": "Account block",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/account-unblock.blade.php": {
+        "name": "Account unblock",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/add-fund-to-wallet.blade.php": {
+        "name": "Add fund to wallet",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/digital-product-download.blade.php": {
+        "name": "Digital product download",
+        "kind": "page",
+        "tables": 1,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/digital-product-otp.blade.php": {
+        "name": "Digital product otp",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/forgot-password.blade.php": {
+        "name": "Forgot password",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/order-place.blade.php": {
+        "name": "Order place",
+        "kind": "page",
+        "tables": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration-from-pos.blade.php": {
+        "name": "Registration from pos",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration-verification.blade.php": {
+        "name": "Registration verification",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/customer-mail-template/registration.blade.php": {
+        "name": "Registration",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/delivery-man-mail-template/reset-password-verification.blade.php": {
+        "name": "Reset password verification",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/index.blade.php": {
+        "name": "Email templates",
+        "kind": "page",
+        "address": "/admin/system-setup/email-templates/vendor/registration",
+        "seen by": "the head office",
+        "windows": [
+            "readInstructionModal"
+        ],
+        "forms": [
+            "admin.system-setup.email-templates.forget-market",
+            "admin.system-setup.email-templates.update",
+            "admin.system-setup.email-templates.update-status",
+            "admin.system-setup.email-templates.view"
+        ],
+        "fields": 17,
+        "uploads": 3,
+        "old look": 38,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/partials/admin-mail-inline-menu.blade.php": {
+        "name": "Admin mail inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/partials/customer-mail-inline-menu.blade.php": {
+        "name": "Customer mail inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/partials/delivery-man-mail-inline-menu.blade.php": {
+        "name": "Delivery man mail inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/partials/vendor-mail-inline-menu.blade.php": {
+        "name": "Vendor mail inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-activation.blade.php": {
+        "name": "Account activation",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/account-suspended.blade.php": {
+        "name": "Account suspended",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/forgot-password.blade.php": {
+        "name": "Forgot password",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/order-received.blade.php": {
+        "name": "Order received",
+        "kind": "page",
+        "tables": 2,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration-approved.blade.php": {
+        "name": "Registration approved",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration-denied.blade.php": {
+        "name": "Registration denied",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/email-template/vendor-mail-template/registration.blade.php": {
+        "name": "Registration",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/invoice-settings/index.blade.php": {
+        "name": "Invoice Settings",
+        "kind": "page",
+        "address": "/admin/business-settings/invoice-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.invoice-settings.update"
+        ],
+        "fields": 9,
+        "uploads": 2,
+        "old look": 18,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/order-settings/index.blade.php": {
+        "name": "Order settings",
+        "kind": "page",
+        "address": "/admin/business-settings/order-settings/index",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.order-settings.update-order-settings"
+        ],
+        "fields": 8,
+        "old look": 15,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/priority-setup/index.blade.php": {
+        "name": "Priority Setup",
+        "kind": "page",
+        "address": "/admin/business-settings/priority-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.priority-setup.index"
+        ],
+        "fields": 131,
+        "old look": 65,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/product-settings.blade.php": {
+        "name": "Product settings",
+        "kind": "page",
+        "address": "/admin/business-settings/product-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.product-settings.index"
+        ],
+        "fields": 13,
+        "old look": 20,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/refund-setup.blade.php": {
+        "name": "Refund Setup",
+        "kind": "page",
+        "address": "/admin/business-settings/refund-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.refund-setup"
+        ],
+        "fields": 2,
+        "old look": 9,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/seller-settings.blade.php": {
+        "name": "Vendors",
+        "kind": "page",
+        "address": "/admin/business-settings/vendor-settings",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.vendor-settings.update-vendor-settings"
+        ],
+        "fields": 8,
+        "old look": 16,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/system-settings-inline-menu.blade.php": {
+        "name": "System settings inline menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/third-party-payment-method-menu.blade.php": {
+        "name": "Third party payment method menu",
+        "kind": "answer",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php": {
+        "name": "Business Process",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/business-process",
+        "seen by": "the head office",
+        "forms": [
+            "admin.pages-and-media.vendor-registration-settings.business-process"
+        ],
+        "fields": 5,
+        "uploads": 1,
+        "old look": 13,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php": {
+        "name": "Download app",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/download-app",
+        "seen by": "the head office",
+        "forms": [
+            "admin.pages-and-media.vendor-registration-settings.download-app"
+        ],
+        "fields": 7,
+        "uploads": 1,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php": {
+        "name": "FAQs",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/faq",
+        "seen by": "the head office",
+        "windows": [
+            "deleteModal{{ $help['id'] }}",
+            "offcanvasFaqEdit{{ $help['id'] }}"
+        ],
+        "forms": [
+            "admin.helpTopic.add-new",
+            "admin.helpTopic.delete",
+            "admin.helpTopic.feature-status-update",
+            "admin.helpTopic.status",
+            "admin.helpTopic.update",
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 10,
+        "old look": 20,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php": {
+        "name": "Header",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/index",
+        "seen by": "the head office",
+        "forms": [
+            "admin.pages-and-media.vendor-registration-settings.index"
+        ],
+        "fields": 2,
+        "uploads": 1,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/partial/add-reason-modal.blade.php": {
+        "name": "Add reason modal",
+        "kind": "window",
+        "windows": [
+            "reasonModal"
+        ],
+        "forms": [
+            "admin.pages-and-media.vendor-registration-reason.add"
+        ],
+        "fields": 4,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/partial/update-reason-modal.blade.php": {
+        "name": "Partial: update reason modal",
+        "kind": "window",
+        "windows": [
+            "update-vendor-registration-reason-modal"
+        ],
+        "forms": [
+            "admin.pages-and-media.vendor-registration-reason.update"
+        ],
+        "fields": 4,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php": {
+        "name": "With us",
+        "kind": "page",
+        "address": "/admin/pages-and-media/vendor-registration-settings/with-us",
+        "seen by": "the head office",
+        "windows": [
+            "deleteModal{{ $vendorRegistrationReason['id'] }}",
+            "offcanvasReasonEdit-{{$vendorRegistrationReason['id']}}"
+        ],
+        "forms": [
+            "admin.pages-and-media.vendor-registration-reason.add",
+            "admin.pages-and-media.vendor-registration-reason.delete",
+            "admin.pages-and-media.vendor-registration-reason.update",
+            "admin.pages-and-media.vendor-registration-reason.update-status",
+            "admin.pages-and-media.vendor-registration-settings.with-us"
+        ],
+        "tables": 1,
+        "fields": 13,
+        "uploads": 1,
+        "old look": 27,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/website-announcement.blade.php": {
+        "name": "Announcement",
+        "kind": "page",
+        "address": "/admin/business-settings/announcement",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.announcement"
+        ],
+        "fields": 5,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/website-info.blade.php": {
+        "name": "General Settings",
+        "kind": "page",
+        "address": "/admin/business-settings/web-config?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "maintenance-mode",
+            "maintenance-mode-modal",
+            "maintenance-mode-switch"
+        ],
+        "forms": [
+            "admin.business-settings.maintenance-mode",
+            "admin.business-settings.web-config.update"
+        ],
+        "fields": 43,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/business-settings/website-setup.blade.php": {
+        "name": "Website Setup",
+        "kind": "page",
+        "address": "/admin/business-settings/website-setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.website-setup"
+        ],
+        "fields": 6,
+        "uploads": 5,
+        "old look": 31,
+        "state": "waits"
+    }
+}

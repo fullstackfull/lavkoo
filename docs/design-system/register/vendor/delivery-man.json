@@ -1,0 +1,159 @@
+{
+    "resources/views/vendor-views/delivery-man/emergency-contact/_update-emergency-contact.blade.php": {
+        "name": "Emergency contact: update emergency contact",
+        "kind": "window",
+        "forms": [
+            "vendor.delivery-man.emergency-contact.update"
+        ],
+        "fields": 2,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/emergency-contact/index.blade.php": {
+        "name": "Emergency Contact",
+        "kind": "page",
+        "address": "/vendor/delivery-man/emergency-contact/index",
+        "seen by": "a vendor",
+        "windows": [
+            "without a name"
+        ],
+        "forms": [
+            "vendor.delivery-man.emergency-contact.index"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/index.blade.php": {
+        "name": "Add New Delivery Man",
+        "kind": "page",
+        "address": "/vendor/delivery-man/index",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.delivery-man.index"
+        ],
+        "fields": 9,
+        "uploads": 1,
+        "old look": 26,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/list.blade.php": {
+        "name": "Deliveryman List",
+        "kind": "page",
+        "address": "/vendor/delivery-man/list",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.delivery-man.delete",
+            "vendor.delivery-man.update-status"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 7,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/rating.blade.php": {
+        "name": "Delivery man Review",
+        "kind": "page",
+        "address": "/vendor/delivery-man/rating/25",
+        "seen by": "a vendor",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 18,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/update-view.blade.php": {
+        "name": "Update Delivery Man",
+        "kind": "page",
+        "address": "/vendor/delivery-man/update/25",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.delivery-man.update"
+        ],
+        "fields": 10,
+        "uploads": 1,
+        "old look": 28,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/wallet/_order-status-history.blade.php": {
+        "name": "Wallet: order status history",
+        "kind": "window",
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/wallet/cash-collect.blade.php": {
+        "name": "Cash Withdraw",
+        "kind": "page",
+        "address": "/vendor/delivery-man/wallet/cash-collect/25",
+        "seen by": "a vendor",
+        "forms": [
+            "vendor.delivery-man.wallet.cash-collect"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/wallet/earning.blade.php": {
+        "name": "Earning statement",
+        "kind": "page",
+        "address": "/vendor/delivery-man/wallet/earning/25",
+        "seen by": "a vendor",
+        "tables": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/wallet/index.blade.php": {
+        "name": "Earning Statement",
+        "kind": "page",
+        "address": "/vendor/delivery-man/wallet/index/25",
+        "seen by": "a vendor",
+        "windows": [
+            "exampleModal"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "fields": 1,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/wallet/order-history.blade.php": {
+        "name": "Earning statement",
+        "kind": "page",
+        "address": "/vendor/delivery-man/wallet/order-history/25",
+        "seen by": "a vendor",
+        "windows": [
+            "exampleModalLong"
+        ],
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/withdraw/_details.blade.php": {
+        "name": "Withdraw: details",
+        "kind": "answer",
+        "forms": [
+            "vendor.delivery-man.withdraw.update-status"
+        ],
+        "fields": 4,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/vendor-views/delivery-man/withdraw/index.blade.php": {
+        "name": "Withdraw Request",
+        "kind": "page",
+        "address": "/vendor/delivery-man/withdraw/index",
+        "seen by": "a vendor",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 1,
+        "fields": 2,
+        "old look": 6,
+        "state": "waits"
+    }
+}

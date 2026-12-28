@@ -1,0 +1,107 @@
+{
+    "resources/views/admin-views/fulfillment/fulfillment-show.blade.php": {
+        "name": "Fulfillment: fulfillment show",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/fulfillments/2",
+        "seen by": "the head office",
+        "windows": [
+            "shipment-not-created",
+            "shipment-redispatch",
+            "shipment-release"
+        ],
+        "forms": [
+            "admin.fulfillment-providers.fulfillments.action",
+            "admin.fulfillment-providers.fulfillments.label",
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 6,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/fulfillments.blade.php": {
+        "name": "Provider fulfillments",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/fulfillments",
+        "seen by": "the head office",
+        "forms": [
+            "admin.fulfillment-providers.fulfillments.index"
+        ],
+        "tables": 1,
+        "fields": 4,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/index.blade.php": {
+        "name": "Fulfillment Providers",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers",
+        "seen by": "the head office",
+        "tables": 1,
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/logs.blade.php": {
+        "name": "Provider api logs",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/logs",
+        "seen by": "the head office",
+        "forms": [
+            "admin.fulfillment-providers.logs"
+        ],
+        "tables": 1,
+        "fields": 3,
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/m5azn-products.blade.php": {
+        "name": "M5azn products",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/m5azn/products?account=SA",
+        "seen by": "the head office",
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 2,
+        "fields": 1,
+        "old look": 2,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/not-migrated.blade.php": {
+        "name": "Fulfillment Providers",
+        "kind": "page",
+        "old look": 1,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/provider.blade.php": {
+        "name": "Fulfillment: provider",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/torod-point",
+        "seen by": "the head office",
+        "windows": [
+            "fulfillment-provider",
+            "fulfillment-webhook-secret"
+        ],
+        "forms": [
+            "to its own address"
+        ],
+        "tables": 3,
+        "fields": 69,
+        "old look": 6,
+        "state": "waits"
+    },
+    "resources/views/admin-views/fulfillment/torod-matching.blade.php": {
+        "name": "Torod product matching",
+        "kind": "page",
+        "address": "/admin/fulfillment-providers/torod-point/matching?account=SA",
+        "seen by": "the head office",
+        "forms": [
+            "#manual-city-match",
+            "to its own address"
+        ],
+        "tables": 5,
+        "fields": 10,
+        "old look": 1,
+        "state": "waits"
+    }
+}

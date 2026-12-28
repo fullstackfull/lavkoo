@@ -1,0 +1,40 @@
+{
+    "resources/themes/default/web-views/blogs/blog-layouts.blade.php": {
+        "name": "Blogs: blog layouts",
+        "kind": "page",
+        "old look": 0,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/blogs/details.blade.php": {
+        "name": "Blogs: details",
+        "kind": "page",
+        "address": "/blog/read-a-label",
+        "seen by": "a visitor",
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/blogs/index-popular.blade.php": {
+        "name": "Popular Blogs",
+        "kind": "page",
+        "address": "/popular-blog",
+        "seen by": "a visitor",
+        "forms": [
+            "app.blog.popular-blog"
+        ],
+        "fields": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/themes/default/web-views/blogs/index.blade.php": {
+        "name": "Blogs",
+        "kind": "page",
+        "address": "/blog",
+        "seen by": "a visitor",
+        "forms": [
+            "app.blog.index"
+        ],
+        "fields": 1,
+        "old look": 7,
+        "state": "waits"
+    }
+}

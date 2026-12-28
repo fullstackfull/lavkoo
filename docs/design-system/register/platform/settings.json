@@ -1,0 +1,41 @@
+{
+    "resources/views/admin-views/settings/authentication.blade.php": {
+        "name": "Authentication security",
+        "kind": "page",
+        "address": "/admin/settings/authentication",
+        "seen by": "the head office",
+        "windows": [
+            "authentication"
+        ],
+        "forms": [
+            "admin.settings.authentication.update"
+        ],
+        "fields": 5,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/settings/index.blade.php": {
+        "name": "Settings",
+        "kind": "page",
+        "address": "/admin/settings",
+        "seen by": "the head office",
+        "fields": 1,
+        "old look": 5,
+        "state": "waits"
+    },
+    "resources/views/admin-views/settings/policies.blade.php": {
+        "name": "Operating rules",
+        "kind": "page",
+        "address": "/admin/settings/policies",
+        "seen by": "the head office",
+        "windows": [
+            "policies"
+        ],
+        "forms": [
+            "admin.settings.policies.update"
+        ],
+        "fields": 6,
+        "old look": 5,
+        "state": "waits"
+    }
+}

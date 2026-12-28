@@ -1,0 +1,21 @@
+{
+    "resources/views/admin-views/refund-transaction/list.blade.php": {
+        "name": "Refund transactions",
+        "kind": "page",
+        "address": "/admin/report/transaction/refund-transaction-list",
+        "seen by": "the head office",
+        "forms": [
+            "#form-data"
+        ],
+        "tables": 1,
+        "fields": 1,
+        "old look": 3,
+        "state": "waits"
+    },
+    "resources/views/admin-views/refund-transaction/refund_transaction_summary_report_pdf.blade.php": {
+        "name": "Refund transaction: refund transaction summary report pdf",
+        "kind": "paper",
+        "old look": 0,
+        "state": "waits"
+    }
+}

@@ -1,0 +1,45 @@
+{
+    "resources/views/admin-views/inhouse-shop/edit.blade.php": {
+        "name": "Edit",
+        "kind": "page",
+        "address": "/admin/business-settings/inhouse-shop?action=edit",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.inhouse-shop"
+        ],
+        "fields": 3,
+        "uploads": 2,
+        "old look": 14,
+        "state": "waits"
+    },
+    "resources/views/admin-views/inhouse-shop/index.blade.php": {
+        "name": "Shop settings",
+        "kind": "page",
+        "address": "/admin/business-settings/inhouse-shop?offcanvasShow=offcanvasSetupGuide",
+        "seen by": "the head office",
+        "windows": [
+            "offcanvasVacationMode",
+            "shop-availability",
+            "shop-vacation"
+        ],
+        "forms": [
+            "admin.business-settings.inhouse-shop-temporary-close",
+            "admin.business-settings.inhouse-shop-vacation-update"
+        ],
+        "fields": 8,
+        "old look": 18,
+        "state": "waits"
+    },
+    "resources/views/admin-views/inhouse-shop/setup.blade.php": {
+        "name": "Others",
+        "kind": "page",
+        "address": "/admin/business-settings/inhouse-shop/setup",
+        "seen by": "the head office",
+        "forms": [
+            "admin.business-settings.inhouse-shop-setup"
+        ],
+        "fields": 2,
+        "old look": 6,
+        "state": "waits"
+    }
+}
