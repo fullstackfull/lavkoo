@@ -32,7 +32,7 @@
         </table>
     </div>
 @else
-    <x-k.empty scene="coins" :title="translate('no_order_earned_them_anything_here')" :text="translate('an_order_earns_the_rider_their_fee_once_it_is_delivered_and_paid')" />
+    <x-k.empty scene="receipt" :title="translate('no_order_earned_them_anything_here')" :text="translate('an_order_earns_the_rider_their_fee_once_it_is_delivered_and_paid')" />
 @endif
 @if ($orders->total() > 0)
     <div class="k-pager">
