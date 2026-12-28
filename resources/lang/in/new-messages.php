@@ -12345,4 +12345,7 @@ return [
 	'how_long_they_have_been_waiting' => 'वे कब से प्रतीक्षा में हैं',
 	'every_bag_stands_for' => 'प्रति बैग ऑर्डर',
 	'time_in_the_line' => 'प्रतीक्षा का समय',
+	'look_at_it_and_decide' => 'देखें और निर्णय लें',
+	'no_reason_was_written' => 'कोई कारण नहीं लिखा गया',
+	'to_be_filled_first' => 'पहले भरने योग्य',
 ];

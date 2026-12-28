@@ -198,7 +198,8 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 // ---- the list: a parcel in every row, what is in it, whose it is and to whom it goes, what it costs, and how far it has come
 .k-parcels.k-parcels {
   tbody td { height: 84px; }
-  .k-cell--goods { width: auto; white-space: normal; }
+  .k-cell--key { width: 1%; }
+  .k-cell--goods { width: auto; min-width: 196px; white-space: normal; }
   .k-parcel__ends { width: 26%; }
   .k-parcel__money { width: 1%; white-space: nowrap; text-align: start; }
   .k-cell--state { width: 1%; }
@@ -224,9 +225,9 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
 .k-parcel__waits { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--p-text); }
 .k-parcel__wait { display: block; width: 100px; height: 6px; margin-top: 8px; border-radius: 3px; background: linear-gradient(var(--p-sand) 0 0) 0 0 / max(6px, calc(var(--k-part) * 1%)) 100% no-repeat, var(--p-fill-2); }
 [dir="rtl"] .k-parcel__wait { background-position: 100% 0; }
-@container k-rows (max-width: 960px) { .k-parcels.k-parcels { .k-parcel__ends { width: 28%; } .k-cell--key { width: 1%; } .k-cell--goods { min-width: 186px; } } .k-parcel__what > b { -webkit-line-clamp: 3; } .k-parcels .k-cell--key .k-badge { display: flex; width: fit-content; } }
+@container k-rows (max-width: 960px) { .k-parcels.k-parcels { .k-cell--goods { min-width: 176px; } .k-parcel__ends { width: 30%; min-width: 180px; } } .k-parcel__what > b { -webkit-line-clamp: 3; } .k-parcels .k-cell--key > .k-row { flex-wrap: wrap; max-width: 96px; gap: 0 6px; } .k-parcel__wait { width: 76px; } .k-parcels .k-cell--do .k-table__actions { gap: 0; } }
 @container k-rows (max-width: 860px) { .k-parcels .k-pay__words { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .k-parcels .k-pay__words small { display: none; } }
-@container k-rows (max-width: 760px) { .k-parcels.k-parcels { .k-cell--goods { width: 1%; min-width: 0; } .k-parcel__ends { width: auto; } } .k-parcels .k-parcel__what > b, .k-parcels .k-parcel__what small > span:not(.k-goods__many) { display: none; } }
+@container k-rows (max-width: 760px) { .k-parcels.k-parcels { .k-cell--goods { width: 1%; min-width: 0; } .k-parcel__ends { width: auto; min-width: 0; } } .k-parcels .k-parcel__what > b, .k-parcels .k-parcel__what small > span:not(.k-goods__many) { display: none; } }
 @container k-rows (min-width: 600px) and (max-width: 700px) { .k-table--folds.k-parcels .k-cell--goods { display: table-cell; } }
 @container k-rows (max-width: 599px) {
   .k-parcels.k-parcels.k-parcels {
@@ -234,8 +235,8 @@ a.k-order__who:hover { color: var(--p-text); text-decoration: underline; text-un
     tbody td { display: block; height: auto; text-align: start; &::before { display: none; } }
     .k-cell--pick { grid-area: pick; }
     .k-cell--key { grid-area: key; white-space: normal; }
-    tbody .k-cell--goods { grid-area: goods; width: auto; }
-    .k-parcel__ends { grid-area: ends; width: auto; }
+    tbody .k-cell--goods { grid-area: goods; width: auto; min-width: 0; }
+    .k-parcel__ends { grid-area: ends; width: auto; min-width: 0; }
     .k-parcel__money { grid-area: money; align-self: start; justify-self: end; width: 112px; }
     .k-cell--state { grid-area: state; align-self: center; justify-self: end; width: 112px; }
     .k-cell--do { display: none; }

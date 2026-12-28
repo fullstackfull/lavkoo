@@ -23227,4 +23227,7 @@ return [
 	'how_long_they_have_been_waiting' => 'How long they have been waiting',
 	'every_bag_stands_for' => 'Orders for each bag',
 	'time_in_the_line' => 'In line for',
+	'look_at_it_and_decide' => 'Look at it and decide',
+	'no_reason_was_written' => 'No reason was written',
+	'to_be_filled_first' => 'To be filled first',
 ];

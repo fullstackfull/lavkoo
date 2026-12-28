@@ -19662,4 +19662,7 @@ return [
 	'how_long_they_have_been_waiting' => 'Cuánto llevan esperando',
 	'every_bag_stands_for' => 'Pedidos por cada bolsa',
 	'time_in_the_line' => 'Tiempo de espera',
+	'look_at_it_and_decide' => 'Revisarlo y decidir',
+	'no_reason_was_written' => 'No se escribió el motivo',
+	'to_be_filled_first' => 'Lo primero que reponer',
 ];

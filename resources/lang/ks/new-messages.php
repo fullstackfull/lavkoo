@@ -19665,4 +19665,7 @@ return [
 	'how_long_they_have_been_waiting' => 'منذ متى تنتظر',
 	'every_bag_stands_for' => 'عدد الطلبات لكل حقيبة',
 	'time_in_the_line' => 'مدة الانتظار',
+	'look_at_it_and_decide' => 'راجعه وقرّر',
+	'no_reason_was_written' => 'لم يُكتب سبب',
+	'to_be_filled_first' => 'الأولى بالتعبئة',
 ];

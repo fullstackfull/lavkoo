@@ -12494,4 +12494,7 @@ return [
 	'how_long_they_have_been_waiting' => 'কতদিন ধরে অপেক্ষা করছে',
 	'every_bag_stands_for' => 'প্রতি ব্যাগে অর্ডার',
 	'time_in_the_line' => 'অপেক্ষার সময়',
+	'look_at_it_and_decide' => 'দেখে সিদ্ধান্ত নিন',
+	'no_reason_was_written' => 'কোনো কারণ লেখা হয়নি',
+	'to_be_filled_first' => 'আগে পূরণ করতে হবে',
 ];

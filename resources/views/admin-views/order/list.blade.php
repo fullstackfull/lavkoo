@@ -307,7 +307,7 @@
                         @elseif ($waiting)
                             @php $days = (int) $placedOn->copy()->startOfDay()->diffInDays(now()->startOfDay()); @endphp
                             <td class="k-cell--state">
-                                <b class="k-parcel__waits">{{ $days === 0 ? translate('less_than_a_day') : countOf(of: 'day', count: $days) }}</b>
+                                <b class="k-parcel__waits">{{ match ($days) { 0 => translate('less_than_a_day'), 1 => translate('one_day'), 2 => translate('two_days'), default => countOf(of: 'day', count: $days) } }}</b>
                                 <i class="k-parcel__wait" style="--k-part:{{ min(100, $days / 14 * 100) }}" aria-hidden="true"></i>
                             </td>
                         @endif
