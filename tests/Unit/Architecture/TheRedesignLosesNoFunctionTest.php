@@ -38,6 +38,14 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
 
+    private const THE_MARK_OF_AN_ORDER = 'components/k/state.blade.php chooses the mark of the state, and one expression writes its word, for every state there is';
+
+    private const A_CLASS_OF_THE_OLD_LOOK = 'a class of the old look that no script of the page reads';
+
+    private const THE_PLACE_OF_A_PICTURE = 'components/k/drop.blade.php carries the class the script of the pictures looks for';
+
+    private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
+
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
     private const THE_SCRIPT_OF_EVERY_PAGE = 'account-order-details.js, which every page of the shop loads, holds the same lines; written twice, the second copy stopped with an error';
 
@@ -132,6 +140,45 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vendor/view/review.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/vendor/view/review.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/vendor/view/review.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+    private const A_LINE_IS_A_TEMPLATE = 'the script lays down a line of the page itself, kept in a template beside the form, so it carries no words and no classes of its own; the box "required" bears the place of its line';
+
+    private const THE_HELP_IS_READ_IN_ONE = 'the three slides of the help are four steps under one another in the same window, read without turning a page';
+
+    private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .delete' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .instruction-carousel' => self::THE_HELP_IS_READ_IN_ONE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .instruction-pagination-custom' => self::THE_HELP_IS_READ_IN_ONE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .swiper-slide' => self::THE_HELP_IS_READ_IN_ONE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: .text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-delete-text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-data' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-data-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-field-name' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-field-name-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-input-placeholder-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: data-require-text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php :: field is_required[0]' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: .delete' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: .text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-delete-text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-data' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-data-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-field-name' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-field-name-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-input-placeholder-placeholder' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: data-require-text' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: field is_required[{{ $key }}]' => self::A_LINE_IS_A_TEMPLATE,
+        'resources/views/admin-views/customer/customer-view.blade.php :: .custom-scrollable' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/customer-view.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/customer-view.blade.php :: .upload-file' => self::THE_PLACE_OF_A_PICTURE,
+        'resources/views/admin-views/customer/customer-view.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'confirmed\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'delivered\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'failed\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'pending\'' => self::THE_MARK_OF_AN_ORDER,
+        'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'processing\' || $order[\'order_status\']==\'out_for_delivery\'' => self::THE_MARK_OF_AN_ORDER,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
@@ -449,8 +496,23 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         '.nav--tab' => 'resources/views/components/k/way.blade.php',
         '.nav--tab__next' => 'resources/views/components/k/way.blade.php',
         '.nav--tab__prev' => 'resources/views/components/k/way.blade.php',
+        '.upload-file' => 'resources/views/components/k/drop.blade.php',
         '.action-btn-wrapper' => 'resources/views/components/k/save.blade.php',
         '.action-btn-wrapper-container' => 'resources/views/components/k/save.blade.php',
+    ];
+
+    /**
+     * The drawings of the reports are written by the page itself, with their amounts beside them; the marks a library read its figures from went with the library.
+     * The amounts themselves are held by EveryReportScreenTotalsOneCurrencyAtATimeTest and its neighbours.
+     *
+     * @var array<string, list<string>> page => the marks of its old drawing
+     */
+    private const MARKS_OF_THE_OLD_DRAWINGS = [
+        'resources/views/admin-views/report/seller-earning.blade.php' => ['#already_withdrawn', '#already_withdrawn_format', '#already_withdrawn_text', '#apex-line-chart', '#currency_symbol', '#dognut-pie', '#pending_withdraw', '#pending_withdraw_format', '#pending_withdraw_text', '#statistics-data', '#withdrawable_balance', '#withdrawable_balance_format', '#withdrawable_balance_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/report/order-index.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/views/admin-views/support-ticket/singleView.blade.php' => ['.type'],
+        'resources/views/admin-views/report/admin-earning.blade.php' => ['#apex-line-chart', '#cash_payment', '#cash_payment_format', '#cash_payment_text', '#currency_symbol', '#digital_payment', '#digital_payment_format', '#digital_payment_text', '#dognut-pie', '#offline_payment', '#offline_payment_format', '#offline_payment_text', '#return_amount', '#return_amount_format', '#return_amount_text', '#statistics-data', '#wallet_payment', '#wallet_payment_format', '#wallet_payment_text', '.apex-legends', 'data-count', 'data-end', 'data-from', 'data-label', 'data-start', 'data-statistics-title', 'data-statistics-value', 'data-text', 'data-to', 'field currency_symbol_show_status', 'field dateType'],
+        'resources/themes/default/auction/web-views/_search-page.blade.php' => ['.icon'],
     ];
 
     private const ROUTES_CHANGED_ON_PURPOSE = [
@@ -530,8 +592,22 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
             static fn (string $line): bool => !self::isTakenOver(line: $line, now: $now),
         ));
 
-        $this->assertSame([], array_values(array_diff($lost, array_keys(self::GONE_ON_PURPOSE))), 'a page can do less than before the redesign');
-        $this->assertSame([], array_values(array_diff(array_keys(self::GONE_ON_PURPOSE), $lost)), 'declared as gone and still there; take it off the list');
+        $gone = [...array_keys(self::GONE_ON_PURPOSE), ...self::marksOfTheOldDrawings()];
+
+        $this->assertSame([], array_values(array_diff($lost, $gone)), 'a page can do less than before the redesign');
+        $this->assertSame([], array_values(array_diff($gone, $lost)), 'declared as gone and still there; take it off the list');
+    }
+
+    /** @return list<string> */
+    private static function marksOfTheOldDrawings(): array
+    {
+        $lines = [];
+
+        foreach (self::MARKS_OF_THE_OLD_DRAWINGS as $page => $marks) {
+            array_push($lines, ...array_map(static fn (string $mark): string => $page . ' :: ' . $mark, $marks));
+        }
+
+        return $lines;
     }
 
     public function test_a_hook_is_taken_over_only_on_a_page_that_draws_the_part(): void

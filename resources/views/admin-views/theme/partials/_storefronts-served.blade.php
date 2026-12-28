@@ -11,41 +11,32 @@
     $mayPublish = $permissions->canPublish();
 @endphp
 @if ($served !== [])
-    <div class="card mb-3" id="theme-storefronts">
-        <div class="card-header"><h5 class="mb-0">{{ translate('the_design_each_storefront_shows') }}</h5></div>
-        <div class="card-body p-0">
-            <div class="k-table-wrap">
-                <table class="k-table">
-                    <thead>
-                        <tr>
-                            <th>{{ translate('theme_storefront') }}</th>
-                            <th>{{ translate('design') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($served as $storefront)
-                        <tr data-served-storefront="{{ $storefront['country'] }}">
-                            <td class="fw-bold"><span dir="ltr">{{ $storefront['label'] }}</span></td>
-                            <td>
-                                @if ($storefront['theme'])
-                                    {{ translate($storefront['inherited'] ? 'the_design_of_the_default_storefront' : 'its_own_design') }}
-                                    @if (!$storefront['inherited'] && $mayPublish && $themes->mayReturnToTheShared(theme: $storefront['theme']) && $permissions->mayWorkOnTheThemeOf($storefront['theme']))
-                                        <form class="d-inline-block ms-2" action="{{ route('admin.theme.return-to-shared') }}" method="post"
-                                              onsubmit="return confirm(@js(translate('this_market_will_wear_the_shared_theme_and_keep_its_own_for_later') . '?'))">
-                                            @csrf
-                                            <input type="hidden" name="id" value="{{ $storefront['theme']->id }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ translate('return_to_the_shared_theme') }}</button>
-                                        </form>
-                                    @endif
-                                @else
-                                    <span class="text-muted">{{ translate('no_theme_the_built_in_pages_are_shown') }}</span>
+    <div class="k-wears" role="region" id="theme-storefronts" aria-labelledby="k-wears-name">
+        <h2 class="k-title" id="k-wears-name">{{ translate('the_design_each_storefront_shows') }}</h2>
+        <table class="k-wears__list">
+            <thead class="visually-hidden"><tr><th scope="col">{{ translate('theme_storefront') }}</th><th scope="col">{{ translate('design') }}</th></tr></thead>
+            <tbody>
+                @foreach ($served as $storefront)
+                    <tr data-served-storefront="{{ $storefront['country'] }}" class="{{ $storefront['theme'] ? ($storefront['inherited'] ? 'is-shared' : 'is-own') : 'is-bare' }}">
+                        <td><i class="k-wears__mark" aria-hidden="true"></i><span dir="ltr">{{ $storefront['label'] }}</span></td>
+                        <td>
+                            @if ($storefront['theme'])
+                                {{ translate($storefront['inherited'] ? 'the_design_of_the_default_storefront' : 'its_own_design') }}
+                                @if (!$storefront['inherited'] && $mayPublish && $themes->mayReturnToTheShared(theme: $storefront['theme']) && $permissions->mayWorkOnTheThemeOf($storefront['theme']))
+                                    <form action="{{ route('admin.theme.return-to-shared') }}" method="post"
+                                          onsubmit="return confirm(@js(translate('this_market_will_wear_the_shared_theme_and_keep_its_own_for_later') . '?'))">
+                                        @csrf
+                                        <input type="hidden" name="id" value="{{ $storefront['theme']->id }}">
+                                        <button type="submit" class="k-btn k-btn--secondary k-btn--sm">{{ translate('return_to_the_shared_theme') }}</button>
+                                    </form>
                                 @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                            @else
+                                {{ translate('no_theme_the_built_in_pages_are_shown') }}
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
     </div>
 @endif

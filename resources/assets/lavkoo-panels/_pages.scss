@@ -164,8 +164,6 @@
 }
 .k-report__shares .earning-statistics-content img { width: 44px; }
 [data-k-theme="dark"] .v2-main img[src*="info-circle"] { filter: invert(1) opacity(.7); }
-// The old stylesheet of the vendor panel paints the first three parts itself.
-@for $n from 1 through 6 { .apexcharts-pie-area.apexcharts-donut-slice-#{$n - 1} { fill: var(--p-chart-#{$n}) !important; } }
 
 // The questions put to a list stand in one line above it.
 .k-strip { margin-block-end: 16px; }

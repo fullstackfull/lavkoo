@@ -345,6 +345,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Payments/PaymentAccountBinding.php' => 'a payment is stamped with the shop its order was placed in, so the two can be compared',
         'app/Services/Payments/PaymentBelongsToOrder.php' => 'the shop a payment was started in is the shop of the order it pays',
         'app/Services/Payments/PaymentReturnsToItsStorefront.php' => 'a customer comes back from the gateway to the shop they left',
+        'app/Services/Payments/WaysToPayInEachMarket.php' => 'what a customer can pay with is asked in every open shop, the way its checkout asks',
         'app/Services/PlatformAdmin/Management/PlatformBanners.php' => 'an operator who sees every shop shows a popup of them all',
         'app/Services/PlatformAdmin/Management/PlatformCouponDrafts.php' => 'a coupon is drafted for a shop',
         'app/Services/PlatformAdmin/Management/PlatformCoupons.php' => 'a coupon is in the currency of its shop',

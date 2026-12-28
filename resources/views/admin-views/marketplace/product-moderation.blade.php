@@ -3,56 +3,41 @@
 @section('title', translate('product_moderation'))
 
 @section('content')
+    <x-k.area name="trade" />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2">
-                <i class="fi fi-rr-shield-check"></i>
-                {{ translate('product_moderation') }}
-            </h1>
-            <p class="mb-0 fs-12">{{ translate('approve_reject_or_request_changes_with_a_reason_the_seller_can_see') }}</p>
-        </div>
-
-        <div class="card">
-            <div class="card-body">
-                <p class="fs-12 text-muted">
-                    {{ translate('moderate_a_product_by_id') }}. {{ translate('every_decision_is_recorded_with_its_reason_and_appears_on_the_audit_log') }}.
-                </p>
-                <form action="{{ route('admin.marketplace.product-moderation.moderate') }}" method="post" class="row g-3">
-                    @csrf
-                    <div class="col-sm-3">
-                        <label class="form-label" for="product_id">{{ translate('product_id') }}</label>
-                        <input type="number" class="form-control" id="product_id" name="product_id" min="1" required>
-                    </div>
-                    <div class="col-sm-3">
-                        <label class="form-label" for="action">{{ translate('action') }}</label>
-                        <select class="form-control" id="action" name="action" required>
-                            <option value="approved">{{ translate('approved') }}</option>
-                            <option value="needs_changes">{{ translate('needs_changes') }}</option>
-                            <option value="rejected">{{ translate('rejected') }}</option>
-                            <option value="suspended">{{ translate('suspended') }}</option>
-                        </select>
-                    </div>
-                    <div class="col-sm-6">
-                        <label class="form-label">{{ translate('reasons') }}</label>
-                        <div class="d-flex flex-wrap gap-2">
-                            @foreach ($reasons as $reason)
-                                <label class="d-flex align-items-center gap-1 fs-12 border rounded px-2 py-1">
-                                    <input type="checkbox" name="reason_codes[]" value="{{ $reason }}">
-                                    {{ translate($reason) }}
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label" for="note">{{ translate('note_to_the_seller') }}</label>
-                        <textarea class="form-control" id="note" name="note" rows="2"
-                                  placeholder="{{ translate('the_exact_correction_required') }}"></textarea>
-                    </div>
-                    <div class="col-12 d-flex justify-content-end">
-                        <button class="btn btn-primary">{{ translate('record_decision') }}</button>
-                    </div>
+        <x-k.page-header :title="translate('product_moderation')" :subtitle="translate('approve_reject_or_request_changes_with_a_reason_the_seller_can_see')">
+            <x-slot:actions>
+                <form class="k-callup" action="{{ route('admin.marketplace.product-moderation.index') }}" method="get">
+                    <label class="visually-hidden" for="product">{{ translate('product_id') }}</label>
+                    <input type="number" class="form-control" id="product" name="product" min="1" required value="{{ $askedFor }}" placeholder="{{ translate('product_id') }}">
+                    <button class="k-btn k-btn--secondary">{{ translate('show_the_product') }}</button>
                 </form>
+            </x-slot:actions>
+        </x-k.page-header>
+
+        @if ($shown)
+            <div class="k-judged">
+                @include('admin-views.marketplace.partials._product-in-the-shop', ['product' => $shown])
+                @include('admin-views.marketplace.partials._product-verdict', ['product' => $shown])
             </div>
-        </div>
+        @else
+            <x-k.empty :scene="$askedFor ? 'search_none' : 'shelf'" :title="$askedFor ? translate('product_not_found') : translate('nothing_waits_for_a_look')" :text="translate('call_a_product_by_its_number_to_look_at_it_and_decide')" />
+        @endif
+
+        @if ($waiting->isNotEmpty())
+            <section class="k-tolook">
+                <h2 class="k-title">{{ translate('products_that_wait_for_a_look') }} <span class="k-num">{{ number_format($howMany) }}</span></h2>
+                <ol>
+                    @foreach ($waiting as $one)
+                        <li>
+                            <a href="{{ route('admin.marketplace.product-moderation.index', ['product' => $one->id]) }}" @if ($shown?->id === $one->id) aria-current="true" @endif>
+                                <img src="{{ getStorageImages(path: $one->thumbnail_full_url, type: 'backend-product') }}" alt="" width="96" height="116" loading="lazy">
+                                <span dir="auto">{{ $one->name }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+        @endif
     </div>
 @endsection

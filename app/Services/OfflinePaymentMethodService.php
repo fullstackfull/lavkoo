@@ -13,7 +13,7 @@ class OfflinePaymentMethodService
         {
             foreach ($request->input_name as $key => $field_name) {
                 $methodFields[] = [
-                    'input_name' => strtolower(str_replace("'", '', preg_replace('/[^a-zA-Z0-9\']/', '_', $request->input_name[$key]))),
+                    'input_name' => $this->keyOf(name: $request->input_name[$key]),
                     'input_data' => $request->input_data[$key],
                 ];
             }
@@ -26,7 +26,7 @@ class OfflinePaymentMethodService
         if($request->has('customer_input'))
         {
             foreach ($request->customer_input as $key => $field_name) {
-                $input_key = strtolower(str_replace("'", '', preg_replace('/[^a-zA-Z0-9\']/', '_', $request->customer_input[$key])));
+                $input_key = $this->keyOf(name: $request->customer_input[$key]);
 
                 $keyExists = false;
                 foreach ($methodInformation as $info) {
@@ -61,5 +61,11 @@ class OfflinePaymentMethodService
             'method_informations' => $methodInformation,
             $addOrUpdate => now(),
         ];
+    }
+
+    /** A name is kept in the letters it was typed in: with a to z alone, a field named in Arabic became a row of underscores that nobody could read. */
+    private function keyOf(string $name): string
+    {
+        return mb_strtolower(str_replace("'", '', preg_replace('/[^\p{L}\p{M}\p{N}\']/u', '_', trim($name))));
     }
 }

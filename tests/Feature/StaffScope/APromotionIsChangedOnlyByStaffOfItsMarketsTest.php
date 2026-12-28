@@ -635,12 +635,14 @@ class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
 
         foreach ($page->query('//input[@name="status" and @type="checkbox"]') as $switch) {
             /** @var DOMElement $switch */
-            $row = $page->query('ancestor::tr', $switch)->item(0);
+            $row = $page->query('ancestor::*[self::tr or self::article][1]', $switch)->item(0);
             $id = (int) $page->query('.//input[@name="id"]', $row)->item(0)?->getAttribute('value');
             $canEdit = $page->query('.//a[contains(@href, "' . self::KINDS[$kind]['editForm'] . $id . '")]', $row)->length > 0;
             $this->assertSame($canEdit, !$switch->hasAttribute('disabled'), 'the switch and the edit link of one row are for the same people');
             $badge = $page->query('.//span[contains(@class, "badge-soft-secondary")]', $row)->item(0);
-            $rows[$id - self::KINDS[$kind]['from']] = ['markets' => $badge === null ? null : trim($badge->textContent), 'may change' => $canEdit];
+            // A banner names its markets in the reader's language, and their codes beside it.
+            $named = $page->query('.//*[@data-markets]', $row)->item(0);
+            $rows[$id - self::KINDS[$kind]['from']] = ['markets' => $named?->getAttribute('data-markets') ?? ($badge === null ? null : trim($badge->textContent)), 'may change' => $canEdit];
         }
 
         ksort($rows);

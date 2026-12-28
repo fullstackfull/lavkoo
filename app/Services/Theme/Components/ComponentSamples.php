@@ -27,6 +27,8 @@ final class ComponentSamples
 
     public const FOLDER = '/assets/lavkoo/placeholders/';
 
+    private const SAMPLE = 'sample-';
+
     /** How many arrangements of one component a page draws at most. */
     private const MOST_TRIALS = 120;
 
@@ -42,6 +44,12 @@ final class ComponentSamples
 
     public function __construct(private readonly SectionRegistry $registry)
     {
+    }
+
+    /** @param  array<string, mixed>  $section  as section() below makes it */
+    public static function isASample(array $section): bool
+    {
+        return str_starts_with((string) ($section['uuid'] ?? ''), self::SAMPLE);
     }
 
     public static function picture(string $name): string
@@ -99,7 +107,7 @@ final class ComponentSamples
     public function section(string $type, array $settings = [], bool $isEmpty = false, bool $isLong = false, array $ofCards = []): array
     {
         return [
-            'id' => null, 'uuid' => "sample-{$type}", 'type' => $type, 'is_visible' => true,
+            'id' => null, 'uuid' => self::SAMPLE . $type, 'type' => $type, 'is_visible' => true,
             'starts_at' => null, 'ends_at' => null, 'platforms' => null, 'audience' => null, 'channels' => null,
             'settings' => $this->registry->normalizeSettings($type, array_replace(
                 $isEmpty ? [] : $this->filled(type: $type, schema: $this->registry->ownSchemaFor($type), position: 0, isLong: $isLong),
