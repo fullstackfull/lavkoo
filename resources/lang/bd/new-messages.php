@@ -8600,4 +8600,8 @@ return [
 	'returned_to_the_layer' => 'স্তরে ফেরত',
 	'came_into_stock' => 'মজুতে এসেছে',
 	'enter_a_currency_code_such_as_sar' => 'তিন অক্ষরের মুদ্রা কোড লিখুন, যেমন SAR।',
+	'markets_that_sell_now' => 'যে বাজারগুলোতে এখন বিক্রি হচ্ছে',
+	'no_end_is_known_yet' => 'শেষের সময় এখনও জানা নেই',
+	'not_known_yet' => 'এখনও জানা নেই',
+	'the_new_market' => 'নতুন বাজার',
 ];

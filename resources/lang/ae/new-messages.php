@@ -26234,4 +26234,8 @@ return [
 	'returned_to_the_layer' => 'أُعيدت إلى الطبقة',
 	'came_into_stock' => 'دخلت المخزون',
 	'enter_a_currency_code_such_as_sar' => 'اكتب رمز العملة من ثلاثة أحرف، مثل SAR.',
+	'markets_that_sell_now' => 'أسواق تبيع الآن',
+	'no_end_is_known_yet' => 'لا يُعرف موعد انتهائه بعد',
+	'not_known_yet' => 'غير معروف بعد',
+	'the_new_market' => 'السوق الجديد',
 ];

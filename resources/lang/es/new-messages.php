@@ -15766,4 +15766,8 @@ return [
 	'returned_to_the_layer' => 'Devueltas a la capa',
 	'came_into_stock' => 'Entró en stock',
 	'enter_a_currency_code_such_as_sar' => 'Escribe el código de tres letras de la moneda, por ejemplo SAR.',
+	'markets_that_sell_now' => 'Mercados que venden ahora',
+	'no_end_is_known_yet' => 'Aún no se sabe cuándo acaba',
+	'not_known_yet' => 'Aún no se sabe',
+	'the_new_market' => 'El nuevo mercado',
 ];

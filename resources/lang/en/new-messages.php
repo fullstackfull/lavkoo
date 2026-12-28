@@ -19355,4 +19355,8 @@ return [
 	'returned_to_the_layer' => 'Returned to the layer',
 	'came_into_stock' => 'Came into stock',
 	'enter_a_currency_code_such_as_sar' => 'Enter the three-letter code of the currency, such as SAR.',
+	'markets_that_sell_now' => 'Markets that sell now',
+	'no_end_is_known_yet' => 'No end is known yet',
+	'not_known_yet' => 'Not known yet',
+	'the_new_market' => 'The new market',
 ];

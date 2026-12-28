@@ -8452,4 +8452,8 @@ return [
 	'returned_to_the_layer' => 'परत में लौटाई गईं',
 	'came_into_stock' => 'स्टॉक में आया',
 	'enter_a_currency_code_such_as_sar' => 'मुद्रा का तीन अक्षर का कोड लिखें, जैसे SAR।',
+	'markets_that_sell_now' => 'अभी बिक्री कर रहे बाज़ार',
+	'no_end_is_known_yet' => 'समाप्ति का समय अभी पता नहीं',
+	'not_known_yet' => 'अभी पता नहीं',
+	'the_new_market' => 'नया बाज़ार',
 ];
