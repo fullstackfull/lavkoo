@@ -10,9 +10,9 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 844 | 709 | 58 | 77 | 461 | 927 | 200 | 3511 | 173 |
+| **All** | 843 | 713 | 58 | 72 | 460 | 925 | 196 | 3502 | 173 |
 | [The platform panel](#the-platform-panel) | 487 | 456 | 24 | 7 | 301 | 690 | 124 | 2490 | 120 |
-| [The vendor panel](#the-vendor-panel) | 106 | 85 | 0 | 21 | 72 | 124 | 26 | 494 | 22 |
+| [The vendor panel](#the-vendor-panel) | 105 | 89 | 0 | 16 | 71 | 122 | 22 | 485 | 22 |
 | [The website](#the-website) | 202 | 150 | 34 | 18 | 88 | 113 | 14 | 527 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 18 | 0 | 31 | 0 | 0 | 36 | 0 | 0 |
 
@@ -88,7 +88,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | [analytics](vendor/analytics.json) | 1 | 1 | 0 | 0 | 0 | 1 | 1 | 2 | 0 |
 | [chatting](vendor/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
-| [coupon](vendor/coupon.json) | 4 | 0 | 0 | 4 | 2 | 5 | 2 | 32 | 0 |
+| [coupon](vendor/coupon.json) | 3 | 3 | 0 | 0 | 1 | 4 | 0 | 25 | 0 |
 | [dashboard](vendor/dashboard.json) | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 4 | 0 |
 | [delivery-man](vendor/delivery-man.json) | 13 | 13 | 0 | 0 | 2 | 13 | 0 | 38 | 2 |
 | [doors](vendor/doors.json) | 5 | 0 | 0 | 5 | 0 | 5 | 0 | 10 | 0 |
@@ -99,7 +99,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [pos](vendor/pos.json) | 5 | 5 | 0 | 0 | 13 | 7 | 1 | 53 | 1 |
 | [product](vendor/product.json) | 12 | 12 | 0 | 0 | 12 | 20 | 4 | 146 | 12 |
 | [profile](vendor/profile.json) | 3 | 3 | 0 | 0 | 0 | 2 | 0 | 10 | 1 |
-| [promotion](vendor/promotion.json) | 3 | 0 | 0 | 3 | 3 | 12 | 4 | 26 | 1 |
+| [promotion](vendor/promotion.json) | 3 | 1 | 0 | 2 | 3 | 11 | 2 | 24 | 1 |
 | [refund](vendor/refund.json) | 2 | 2 | 0 | 0 | 5 | 3 | 0 | 6 | 0 |
 | [report](vendor/report.json) | 3 | 3 | 0 | 0 | 0 | 3 | 2 | 8 | 0 |
 | [reviews](vendor/reviews.json) | 1 | 1 | 0 | 0 | 1 | 3 | 0 | 7 | 0 |

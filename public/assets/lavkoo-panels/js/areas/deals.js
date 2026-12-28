@@ -156,6 +156,7 @@
             const isAmong = long > 0 && passed > 0 && passed < long;
             ribbon.style.setProperty('--k-gone', long > 0 ? Math.min(100, Math.max(0, passed / long * 100)) : 0);
             today.hidden = !isAmong;
+            ribbon.classList.toggle('is-bare', !(long > 0));
             show('[data-k-ribbon-left]', false);
         };
         const hours = () => {

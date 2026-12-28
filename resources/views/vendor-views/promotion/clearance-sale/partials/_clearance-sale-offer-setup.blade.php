@@ -16,10 +16,10 @@
         <section>
             <h2>{{ translate('from_when_until_when') }}</h2>
             <p>{{ translate('it_holds_from_the_morning_of_the_first_day_to_the_night_of_the_last') }}</p>
-            <x-k.field :label="translate('from')" for="clearance_first_day" :error="$errors->first('clearance_sale_duration')" required>
+            <x-k.field :label="translate('from')" for="clearance_first_day" :data-k-needs="translate('the_days_of_the_clearance')" :error="$errors->first('clearance_sale_duration')" required>
                 <input type="date" id="clearance_first_day" class="form-control" value="{{ $written['from'] }}" required>
             </x-k.field>
-            <x-k.field :label="translate('until')" for="clearance_last_day" required>
+            <x-k.field :label="translate('until')" for="clearance_last_day" :data-k-needs="translate('the_days_of_the_clearance')" required>
                 <input type="date" id="clearance_last_day" class="form-control" value="{{ $written['until'] }}" min="{{ $written['from'] }}" required>
             </x-k.field>
         </section>

@@ -45,7 +45,7 @@
         <p class="k-front__hours"><x-k.icon name="clock" :size="15" /><span data-k-hours-whole @if ($hours !== null) hidden @endif>{{ translate('the_whole_day') }}</span><span data-k-hours-some class="k-num" dir="ltr" @if ($hours === null) hidden @endif>{{ $hours !== null ? $clearanceConfig->offer_active_range_start->format('H:i') . ' – ' . $clearanceConfig->offer_active_range_end->format('H:i') : '' }}</span></p>
     </div>
 
-    <figure class="k-ribbon" data-k-ribbon style="--k-gone: {{ $days ? round($days['passed'] / $days['long'] * 100, 2) : 0 }}">
+    <figure @class(['k-ribbon', 'is-bare' => !$days]) data-k-ribbon style="--k-gone: {{ $days ? round($days['passed'] / $days['long'] * 100, 2) : 0 }}">
         <figcaption>
             <span>{{ translate('the_days_of_the_clearance') }}</span>
             @if ($days)

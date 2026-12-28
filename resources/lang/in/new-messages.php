@@ -12113,4 +12113,5 @@ return [
 	'hide_this_product_from_the_window' => 'यह उत्पाद शोकेस से छिपाएँ?',
 	'it_goes_back_to_its_usual_price_and_keeps_its_place_here' => 'यह सामान्य कीमत पर लौटेगा और यहीं रहेगा।',
 	'source' => 'स्रोत',
+	'product_is_already_selected' => 'यह उत्पाद पहले ही चुना जा चुका है',
 ];

@@ -89,6 +89,9 @@ return [
             'resources/views/vendor-views/promotion/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
             ],
+            'resources/views/vendor-views/promotion/clearance-sale/partials/_the-sign.blade.php' => [
+                '$clearanceConfig?->discount_amount ?? 0',
+            ],
             'resources/views/vendor-views/transaction/partials/_settled.blade.php' => [
                 '$transaction[\'order_amount\'] > 0 ? round(min(1, max(0, $transaction[\'vendor_net_income\'] / $transaction[\'order_amount\'])) * 100, 1) : 0',
             ],

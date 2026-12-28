@@ -12262,4 +12262,5 @@ return [
 	'hide_this_product_from_the_window' => 'এই পণ্য শোকেস থেকে লুকাবেন?',
 	'it_goes_back_to_its_usual_price_and_keeps_its_place_here' => 'এটি স্বাভাবিক দামে ফিরবে এবং এখানেই থাকবে।',
 	'source' => 'উৎস',
+	'product_is_already_selected' => 'পণ্যটি আগেই বেছে নেওয়া হয়েছে',
 ];
