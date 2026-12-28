@@ -8,6 +8,7 @@
 
 @section('content')
     <x-k.area name="making" script />
+    <x-k.area name="matrix" script />
     <div class="content container-fluid k-making" data-k-making data-k-needed="{{ translate('this_field_is_required') }}">
         <x-k.page-header :title="translate(request('product-gallery') == 1 ? 'product_Add' : 'product_Edit')"
                          :back="request('product-gallery') == 1 ? route('admin.products.product-gallery') : route('admin.products.view', ['addedBy' => $product['added_by'] == 'admin' ? 'in-house' : 'vendor', 'id' => $product->id])"

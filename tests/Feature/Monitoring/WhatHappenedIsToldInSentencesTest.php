@@ -143,4 +143,16 @@ class WhatHappenedIsToldInSentencesTest extends TestCase
         $this->assertSame(75.0, $strip->length(from: '2026-03-10 06:00:00', to: null), 'what has no end is still going on');
         $this->assertLessThanOrEqual(6, count($strip->marks()));
     }
+
+    public function test_what_stands_under_an_event_of_a_rule_is_a_sentence_too(): void
+    {
+        app()->setLocale('sa');
+
+        $this->assertStringContainsString('CPU over the red line', AlarmsInWords::about(description: 'First signal: CPU over the red line'));
+        $this->assertStringNotContainsString('First signal', AlarmsInWords::about(description: 'First signal: CPU over the red line'));
+        $this->assertDoesNotMatchRegularExpression('/server\.cpu|>/', AlarmsInWords::about(description: 'server.cpu.usage_pct > 90'));
+        $this->assertStringContainsString('90', AlarmsInWords::about(description: 'server.cpu.usage_pct > 90'));
+        $this->assertSame('What somebody wrote > by hand', AlarmsInWords::about(description: 'What somebody wrote > by hand'));
+        $this->assertNull(AlarmsInWords::about(description: null));
+    }
 }

@@ -11,6 +11,7 @@
     @endphp
 
     <x-k.area name="shelf" script />
+    <x-k.area name="matrix" script />
     <div class="content container-fluid">
         <x-k.page-header :title="translate('limited_Stocked_Products_List')" :subtitle="translate('the_products_are_shown_in_this_list,_which_quantity_is_below') . ' ' . $stockLimit" />
 

@@ -12685,4 +12685,6 @@ return [
 	'after_:time_or_a_second_page' => ':time या दूसरा पृष्ठ',
 	'and_:values_more' => 'और :values',
 	'the_pixel_of_x' => 'X (Twitter) पिक्सेल',
+	'the_first_rule_to_ring_was_:rule' => 'पहला नियम जो बजा: :rule',
+	'taken_off_their_requests_beyond_what_they_asked_for' => 'माँगी गई राशि से अधिक घटाया गया',
 ];

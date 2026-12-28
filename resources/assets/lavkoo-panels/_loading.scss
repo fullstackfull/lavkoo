@@ -3,6 +3,8 @@
 .k-waits > :not(.k-wait, .k-pane__head, .k-cut__ground, .k-cut__line, .k-cut__button) { opacity: .32; transition: opacity var(--p-base) .16s; }
 .k-waits > .k-wait { opacity: 1; visibility: visible; transition-delay: .24s; }
 .k-wait { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; border-radius: inherit; opacity: 0; visibility: hidden; transition: opacity var(--p-base), visibility 0s linear var(--p-base); pointer-events: none; }
+// The whole page is at work: what lies under the rings steps back and takes no second click.
+.k-page-waits { position: fixed; inset: 0; z-index: 9999; background: color-mix(in srgb, var(--p-canvas) 62%, transparent); > .k-wait { opacity: 1; visibility: visible; } .k-rings { width: 132px; height: 66px; } }
 .k-rings { width: 96px; height: 48px; overflow: visible; path { fill: none; stroke-linecap: round; } }
 .k-rings__base { stroke: var(--p-line-strong); stroke-width: 3; }
 .k-rings__run { stroke: var(--p-sand); stroke-width: 3.5; stroke-dasharray: 22 78; animation: k-rings 1s linear infinite; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--p-sand) 70%, transparent)); }

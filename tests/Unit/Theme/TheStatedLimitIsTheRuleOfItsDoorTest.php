@@ -64,7 +64,7 @@ class TheStatedLimitIsTheRuleOfItsDoorTest extends TestCase
             [AdminDoors\NotificationRequest::class, 'image', ['notification']],
             [AdminDoors\RobotsMetaContentAddRequest::class, 'meta_image', ['page_sharing']],
             [AdminDoors\ClearanceSaleSEOSetupRequest::class, 'meta_image', ['social_sharing']],
-            [AdminDoors\BusinessPageAddRequest::class, 'banner', ['new_page_banner']],
+            [AdminDoors\BusinessPageAddRequest::class, 'banner', ['page_banner']],
             [AdminDoors\BusinessPageUpdateRequest::class, 'banner', ['page_banner']],
             [AdminDoors\CompanyReliabilityUpdateRequest::class, 'image_1', ['promise_icon']],
             [AdminDoors\InvoiceSettingRequest::class, 'image', ['invoice_logo']],

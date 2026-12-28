@@ -20002,4 +20002,6 @@ return [
 	'after_:time_or_a_second_page' => ':time أو صفحة ثانية',
 	'and_:values_more' => 'و:values أخرى',
 	'the_pixel_of_x' => 'بكسل إكس (تويتر)',
+	'the_first_rule_to_ring_was_:rule' => 'أول تنبيه رن: :rule',
+	'taken_off_their_requests_beyond_what_they_asked_for' => 'خُصم من طلبات السحب أكثر مما طُلب',
 ];

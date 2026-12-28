@@ -95,7 +95,7 @@
                                     <details class="k-mr-says">
                                         <summary>{{ translate('more_about_it') }}</summary>
                                         <div>
-                                            @if ($entry['description'])<p dir="auto">{{ $entry['description'] }}</p>@endif
+                                            @if ($entry['description'])<p dir="auto">{{ AlarmsInWords::about(description: $entry['description']) }}</p>@endif
                                             @if (!empty($entry['context']))
                                                 <dl dir="ltr">@foreach ($entry['context'] as $pair)<dt>{{ $pair['key'] }}</dt><dd>{{ $pair['value'] === null ? '—' : (is_bool($pair['value']) ? ($pair['value'] ? 'yes' : 'no') : $pair['value']) }}</dd>@endforeach</dl>
                                                 @if ($entry['context_truncated'])<p>{{ translate('more_was_kept_than_stands_here') }}</p>@endif

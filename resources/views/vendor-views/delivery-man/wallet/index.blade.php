@@ -41,7 +41,7 @@
                 @php
                     $slices = [
                         ['paid', translate('total_withdrawn'), $line['total_withdraw']],
-                        ['asked', translate('pending_withdraw'), $line['pending_withdraw']],
+                        ['asked', translate($line['pending_withdraw'] < 0 ? 'taken_off_their_requests_beyond_what_they_asked_for' : 'pending_withdraw'), abs($line['pending_withdraw'])],
                         ['free', translate('withdrawable_balance'), $line['withdrawable_balance']],
                         ['kept', translate('waits_until_the_cash_is_handed_over'), max(0, $line['current_balance'] - $line['pending_withdraw'] - $line['withdrawable_balance'])],
                     ];

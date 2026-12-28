@@ -12834,4 +12834,6 @@ return [
 	'after_:time_or_a_second_page' => ':time বা দ্বিতীয় পৃষ্ঠা',
 	'and_:values_more' => 'আরও :values',
 	'the_pixel_of_x' => 'X (Twitter) পিক্সেল',
+	'the_first_rule_to_ring_was_:rule' => 'প্রথম যে নিয়মটি বেজেছে: :rule',
+	'taken_off_their_requests_beyond_what_they_asked_for' => 'অনুরোধের চেয়ে বেশি কাটা হয়েছে',
 ];

@@ -93,7 +93,8 @@
 .k-few__do { display: flex; gap: 6px; margin-inline-start: auto; }
 .k-few--whole li { padding-inline: 0; &::after { content: none; } &::before { inset: auto;  position: static; order: -1; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--k-ink); } > span { flex: 1; } }
 .k-few__one { display: flex; gap: 3px; height: 74px; > i { flex: var(--k-share) 1 0; min-width: 5px; border-radius: 14px; background: var(--k-ink); } }
-@for $n from 1 through 5 { .k-visits [data-k-slice="#{$n}"] { --k-ink: var(--p-chart-#{$n}); } }
+// Ranks, not judgements: the rose of the third drawing colour stays with what failed.
+@each $rank, $colour in (1: 1, 2: 2, 3: 4, 4: 6, 5: 5) { .k-visits [data-k-slice="#{$rank}"] { --k-ink: var(--p-chart-#{$colour}); } }
 .k-visits [data-k-slice="6"] { --k-ink: var(--p-shade); }
 
 // ---- funnel: a stair that goes down, with what was lost hatched over each step
