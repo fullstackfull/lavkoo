@@ -22612,4 +22612,12 @@ return [
 	'do_you_work_in_a_shop' => 'Do you work in a shop?',
 	'the_door_for_the_staff' => 'The door for the staff',
 	'door_number' => 'Door',
+	'leave_the_panel_now' => 'Leave the panel now?',
+	'your_shop_stays_as_it_is_and_waits_for_you' => 'Your shop stays as it is and waits for you.',
+	'a_new_order_came_in' => 'A new order came in',
+	'somebody_waits_for_it_to_be_packed' => 'Somebody waits for it to be packed.',
+	'look_at_the_order' => 'Look at the order',
+	'the_shop_is_open_now' => 'Open now',
+	'the_shop_is_closed_now' => 'Closed now',
+	'the_shop_is_on_holiday_now' => 'On holiday',
 ];

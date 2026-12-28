@@ -19041,4 +19041,12 @@ return [
 	'do_you_work_in_a_shop' => '¿Trabajas en una tienda?',
 	'the_door_for_the_staff' => 'La puerta del personal',
 	'door_number' => 'Puerta',
+	'leave_the_panel_now' => '¿Salir del panel ahora?',
+	'your_shop_stays_as_it_is_and_waits_for_you' => 'Tu tienda queda como está y te espera.',
+	'a_new_order_came_in' => 'Ha llegado un pedido nuevo',
+	'somebody_waits_for_it_to_be_packed' => 'Alguien espera que lo prepares.',
+	'look_at_the_order' => 'Ver el pedido',
+	'the_shop_is_open_now' => 'Abierta ahora',
+	'the_shop_is_closed_now' => 'Cerrada ahora',
+	'the_shop_is_on_holiday_now' => 'De vacaciones',
 ];

@@ -11724,4 +11724,12 @@ return [
 	'do_you_work_in_a_shop' => 'क्या आप किसी दुकान में काम करते हैं?',
 	'the_door_for_the_staff' => 'स्टाफ़ का दरवाज़ा',
 	'door_number' => 'दरवाज़ा',
+	'leave_the_panel_now' => 'अभी पैनल से बाहर जाएँ?',
+	'your_shop_stays_as_it_is_and_waits_for_you' => 'आपकी दुकान जैसी है वैसी रहेगी।',
+	'a_new_order_came_in' => 'नया ऑर्डर आया है',
+	'somebody_waits_for_it_to_be_packed' => 'कोई इसके पैक होने का इंतज़ार कर रहा है।',
+	'look_at_the_order' => 'ऑर्डर देखें',
+	'the_shop_is_open_now' => 'अभी खुली है',
+	'the_shop_is_closed_now' => 'अभी बंद है',
+	'the_shop_is_on_holiday_now' => 'छुट्टी पर',
 ];

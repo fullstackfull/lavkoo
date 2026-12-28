@@ -20086,4 +20086,12 @@ ____________________________________________________on_search_engines_and_see_th
 	'do_you_work_in_a_shop' => 'تعمل في متجر؟',
 	'the_door_for_the_staff' => 'باب الموظفين',
 	'door_number' => 'الباب',
+	'leave_the_panel_now' => 'تسجيل الخروج الآن؟',
+	'your_shop_stays_as_it_is_and_waits_for_you' => 'متجرك يبقى كما هو وينتظرك.',
+	'a_new_order_came_in' => 'وصل طلب جديد',
+	'somebody_waits_for_it_to_be_packed' => 'هناك من ينتظر تجهيزه.',
+	'look_at_the_order' => 'عرض الطلب',
+	'the_shop_is_open_now' => 'مفتوح الآن',
+	'the_shop_is_closed_now' => 'مغلق الآن',
+	'the_shop_is_on_holiday_now' => 'في إجازة',
 ];
