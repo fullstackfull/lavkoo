@@ -1447,7 +1447,7 @@ $(document).on("change", ".action-change-update-cart-quantity-list", function ()
  * place of the one that still waits. The page is drawn anew only when nothing is on its way any more: until then it shows what was asked for, and after a failure what the server holds.
  */
 const PIECES = ".cart-qty-input, .qty_input";
-const theBasket = { words: new Map(), underWay: null, changes: 0, isStale: false, drawings: 0, isReloading: false, wentWell: true, whenItRests: [] };
+const theBasket = { words: new Map(), underWay: null, changes: 0, isStale: false, drawings: 0, readings: 0, drawer: 0, page: 0, isReloading: false, wentWell: true, whenItRests: [] };
 
 function isTheBasketBusy() {
     return !!theBasket.underWay || theBasket.words.size > 0 || theBasket.isReloading;
@@ -1778,14 +1778,15 @@ function putTheBasket(html) {
 function drawTheBasketAgain(isQuiet = false) {
     const basket = document.getElementById("cart-summary"), sums = document.querySelector("[data-lk-sums]");
     if (!basket && !sums) return;
-    const openAnew = () => { theBasket.isReloading = true; location.reload(); }, asOf = theBasket.changes;
+    const openAnew = () => { theBasket.isReloading = true; location.reload(); }, asOf = theBasket.changes, turn = ++theBasket.readings;
     if (/checkout-payment\/?$/.test(location.pathname)) return openAnew();
     $("[data-lk-sums]").addClass("is-counting");
     theBasket.drawings++;
     fetch(location.href, { credentials: "same-origin" }).then((answer) => {
         if (!answer.ok) throw new Error(answer.status);
         if (new URL(answer.url).pathname !== location.pathname) return location.assign(answer.url);
-        return answer.text().then((text) => drawWhenNothingWaits(() => {
+        return answer.text().then((text) => turn > theBasket.page && drawWhenNothingWaits(() => {
+            theBasket.page = turn;
             const page = new DOMParser().parseFromString(text, "text/html"), there = page.getElementById("cart-summary");
             if (basket && there) return putTheBasket(there.innerHTML);
             if ((page.getElementById("physical_product") || {}).value !== (document.getElementById("physical_product") || {}).value) return openAnew();
@@ -1848,9 +1849,11 @@ $(document).on("change", ".action-set-shipping-id", function () {
 });
 
 function updateNavCart(afterUpdate) {
-    const asOf = ++theBasket.changes;     // what was read before is a former basket
+    const asOf = theBasket.changes, turn = ++theBasket.readings;
     return $.post($("#route-cart-nav-cart").data("url"), { _token: $('meta[name="_token"]').attr("content") }, function (response) {
-        drawWhenNothingWaits(() => {
+        // An answer that was overtaken by a later one tells of a former basket.
+        if (turn > theBasket.drawer) drawWhenNothingWaits(() => {
+            theBasket.drawer = turn;
             const drawer = document.getElementById("cart_items"), again = drawer?.contains(document.activeElement) ? howToFindAgain(document.activeElement) : null;
             $(drawer).html(response.data);
             if (again) drawer.querySelector(again)?.focus({ preventScroll: true });
