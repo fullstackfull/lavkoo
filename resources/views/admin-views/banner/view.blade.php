@@ -83,7 +83,7 @@
             @endif
         </x-k.data-view>
 
-        @if (!empty($themeGroups))
+        @if (!empty($themeGroups) && !$isAsked)
             @include('admin-views.banner.partials._of-the-design')
         @endif
     </div>

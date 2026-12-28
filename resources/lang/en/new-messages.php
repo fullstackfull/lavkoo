@@ -16129,4 +16129,13 @@ return [
 	'no_picture_opens_at_this_address' => 'No picture opens at this address',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Pictures you upload to the design can be chosen here.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'The logo and the icon of the website are changed in',
+	'take_this_banner_down_for_good' => 'Delete this banner for good?',
+	'send_this_message_again_from_now_on' => 'Turn the message on',
+	'stop_this_message' => 'Turn the message off',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'Phones will get it at this step again.',
+	'nothing_reaches_their_phones_at_this_stop' => 'Phones get nothing at this step. The text is kept.',
+	'not_written_yet' => 'Not written yet',
+	'messages_written_in_this_language' => 'Messages written in this language',
+	'until_then_the_phone_shows_the_stopgap_text' => 'What is not written arrives with the placeholder text you see on the phone.',
+	'write_the_next_one' => 'Write the next one',
 ];

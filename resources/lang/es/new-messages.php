@@ -12516,4 +12516,13 @@ return [
 	'no_picture_opens_at_this_address' => 'No se abre ninguna imagen en esta dirección',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Las imágenes que subas al diseño se eligen aquí.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'El logo y el icono del sitio web se cambian en',
+	'take_this_banner_down_for_good' => '¿Eliminar este banner para siempre?',
+	'send_this_message_again_from_now_on' => 'Activar el mensaje',
+	'stop_this_message' => 'Desactivar el mensaje',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'Los teléfonos volverán a recibirlo en este paso.',
+	'nothing_reaches_their_phones_at_this_stop' => 'Los teléfonos no recibirán nada en este paso. El texto se conserva.',
+	'not_written_yet' => 'Sin escribir todavía',
+	'messages_written_in_this_language' => 'Mensajes escritos en este idioma',
+	'until_then_the_phone_shows_the_stopgap_text' => 'Lo que falta llega con el texto provisional que ve en el teléfono.',
+	'write_the_next_one' => 'Escribir el siguiente',
 ];

@@ -5351,4 +5351,13 @@ return [
 	'no_picture_opens_at_this_address' => 'এই ঠিকানায় কোনো ছবি খোলে না',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'নকশায় আপলোড করা ছবি এখান থেকে বাছা যায়।',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'ওয়েবসাইটের লোগো ও আইকন বদলানো যায় এখানে:',
+	'take_this_banner_down_for_good' => 'এই ব্যানারটি স্থায়ীভাবে মুছবেন?',
+	'send_this_message_again_from_now_on' => 'বার্তাটি চালু করুন',
+	'stop_this_message' => 'বার্তাটি বন্ধ করুন',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'এই ধাপে ফোনে আবার এটি পৌঁছাবে।',
+	'nothing_reaches_their_phones_at_this_stop' => 'এই ধাপে ফোনে কিছুই পৌঁছাবে না। লেখাটি থাকবে।',
+	'not_written_yet' => 'এখনও লেখা হয়নি',
+	'messages_written_in_this_language' => 'এই ভাষায় লেখা বার্তা',
+	'until_then_the_phone_shows_the_stopgap_text' => 'যা লেখা হয়নি তা ফোনে দেখানো অস্থায়ী লেখায় পৌঁছায়।',
+	'write_the_next_one' => 'পরেরটি লিখুন',
 ];

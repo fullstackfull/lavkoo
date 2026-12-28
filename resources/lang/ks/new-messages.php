@@ -12518,4 +12518,13 @@ return [
 	'no_picture_opens_at_this_address' => 'لا تفتح صورة من هذا الرابط',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'الصور التي ترفعها إلى التصميم تُختار من هنا.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'شعار الموقع وأيقونته يتغيران من صفحة',
+	'take_this_banner_down_for_good' => 'حذف هذا البانر نهائيًا؟',
+	'send_this_message_again_from_now_on' => 'تفعيل الرسالة',
+	'stop_this_message' => 'إيقاف الرسالة',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'ستصل إلى الهواتف في هذه المحطة من جديد.',
+	'nothing_reaches_their_phones_at_this_stop' => 'لن يصل شيء إلى الهواتف في هذه المحطة، ويبقى النص محفوظًا.',
+	'not_written_yet' => 'لم تُكتب بعد',
+	'messages_written_in_this_language' => 'رسائل كُتبت بهذه اللغة',
+	'until_then_the_phone_shows_the_stopgap_text' => 'ما لم يُكتب يصل بالنص المؤقت كما تراه على الهاتف.',
+	'write_the_next_one' => 'اكتب التالية',
 ];

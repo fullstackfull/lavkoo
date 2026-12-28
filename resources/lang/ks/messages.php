@@ -5399,7 +5399,7 @@ return [
 	"if_enabled_the_loyalty_point_option_will_be_available_to_the_customers_account" => "إذا تم تمكينه، فسيكون خيار نقطة الولاء متاحًا لحساب العميل",
 	"if_enabled_the_loyalty_point_option_will_be_available_to_the_customers_each_order_when_order_place" => "عند التفعيل تظهر نقاط الولاء للعميل في كل طلب عند تقديمه",
 	"if_enabled_the_zip_code_areas_will_be_available_for_delivery." => "إذا تم تمكينه، ستكون مناطق الرمز البريدي متاحة للتسليم.",
-	"if_enabled_this_banner_will_be_available_on_the_website_and_customer_app" => "إذا تم تمكين هذا الشعار، فسيكون متاحًا على موقع الويب وتطبيق العميل",
+	"if_enabled_this_banner_will_be_available_on_the_website_and_customer_app" => 'عند التفعيل يظهر هذا البانر في الموقع وتطبيق العميل',
 	"if_enabled_this_brand_will_be_available_on_the_website_and_customer_app" => "إذا تم تمكين هذه العلامة التجارية، فستكون متاحة على الموقع الإلكتروني وتطبيق العميل",
 	"if_enabled_this_category_it_will_be_visible_from_the_category_wise_product_section_in_the_website_and_customer_app_in_the_homepage" => "إذا تم تمكين هذه الفئة، فستكون مرئية من قسم المنتج حسب الفئة في موقع الويب وتطبيق العميل في الصفحة الرئيسية",
 	"if_enabled_this_clearance_sale_product_will_be_available_to_users_on_the_website_and_app" => "عند التفعيل يتاح منتج تخفيضات التصفية هذا للمستخدمين في الموقع والتطبيق",

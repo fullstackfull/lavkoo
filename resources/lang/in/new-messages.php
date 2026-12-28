@@ -5201,4 +5201,13 @@ return [
 	'no_picture_opens_at_this_address' => 'इस पते पर कोई चित्र नहीं खुलता',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'डिज़ाइन में अपलोड किए चित्र यहाँ से चुने जा सकते हैं।',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'वेबसाइट का लोगो और आइकन यहाँ बदलते हैं:',
+	'take_this_banner_down_for_good' => 'इस बैनर को हमेशा के लिए हटाएँ?',
+	'send_this_message_again_from_now_on' => 'संदेश चालू करें',
+	'stop_this_message' => 'संदेश बंद करें',
+	'it_reaches_their_phones_at_this_stop_of_the_order' => 'इस चरण पर फ़ोन को यह फिर से मिलेगा।',
+	'nothing_reaches_their_phones_at_this_stop' => 'इस चरण पर फ़ोन को कुछ नहीं मिलेगा। लेख सुरक्षित रहेगा।',
+	'not_written_yet' => 'अभी नहीं लिखा गया',
+	'messages_written_in_this_language' => 'इस भाषा में लिखे संदेश',
+	'until_then_the_phone_shows_the_stopgap_text' => 'जो नहीं लिखा गया, वह फ़ोन पर दिख रहे अस्थायी लेख के साथ पहुँचता है।',
+	'write_the_next_one' => 'अगला लिखें',
 ];

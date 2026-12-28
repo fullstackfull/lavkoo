@@ -2,6 +2,7 @@
 @php
     use App\Services\SellerCenter\Moment;
 
+    $asks = Session::get('direction') === 'rtl' ? '؟' : '?';
     $mayChangeBroadcast = $broadcastMarkets->mayChange($notification['storefront_countries']);
 @endphp
 <li @class(['k-sent__one', 'is-off' => $notification['status'] != 1])>
@@ -35,8 +36,8 @@
                        data-modal-form="#notification-status{{ $notification['id'] }}-form"
                        data-on-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/bell.webp') }}"
                        data-off-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/bell.webp') }}"
-                       data-on-title="{{ translate('Want_to_Turn_ON_Notification_Status') . (app()->getLocale() === 'en' ? '?' : '؟') }}"
-                       data-off-title="{{ translate('Want_to_Turn_OFF_Notification_Status') . (app()->getLocale() === 'en' ? '?' : '؟') }}"
+                       data-on-title="{{ translate('Want_to_Turn_ON_Notification_Status') . $asks }}"
+                       data-off-title="{{ translate('Want_to_Turn_OFF_Notification_Status') . $asks }}"
                        data-on-message="<p>{{ translate('customers_find_it_again_in_the_list_of_the_app') }}</p>"
                        data-off-message="<p>{{ translate('it_leaves_the_list_of_the_app_and_stays_here') }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"
@@ -45,7 +46,7 @@
             </label>
         </form>
         @if ($mayChangeBroadcast)
-            <button type="button" class="k-round k-round--sm resend-notification" title="{{ translate('resend') }}" aria-label="{{ translate('resend') }}" data-id="{{ $notification->id }}"><x-k.icon name="refresh" :size="16" /></button>
+            <button type="button" class="k-round k-round--sm resend-notification" title="{{ translate('resend') }}" aria-label="{{ translate('resend') }}" data-id="{{ $notification->id }}" data-title="{{ $notification['title'] }}" data-to="{{ $broadcastMarkets->named(markets: $broadcastMarkets->of($notification['storefront_countries'] ?? null)) }}"><x-k.icon name="refresh" :size="16" /></button>
             <a class="k-round k-round--sm" title="{{ translate('edit') }}" aria-label="{{ translate('edit') }}" href="{{ route('admin.notification.update', [$notification['id']]) }}"><x-k.icon name="edit" :size="16" /></a>
             <button type="button" class="k-round k-round--sm delete-data-without-form" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}" data-action="{{ route('admin.notification.delete') }}" data-id="{{ $notification['id'] }}"><x-k.icon name="trash" :size="16" /></button>
         @endif
