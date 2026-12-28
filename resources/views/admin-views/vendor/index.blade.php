@@ -32,7 +32,7 @@
         <x-k.page-header :title="translate('the_shops_of_the_platform')">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download"
-                            :href="route('admin.vendors.export', ['searchValue' => request('searchValue')])">
+                            :href="route('admin.vendors.export', array_filter(['searchValue' => requestString('searchValue'), 'door' => $door]))">
                     {{ translate('export') }}
                 </x-k.button>
                 <x-k.button variant="primary" icon="plus" :href="route('admin.vendors.add')">
@@ -43,7 +43,7 @@
 
         <x-k.data-view class="k-shops" :selectable="true"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
-                       :searchPlaceholder="translate('search_by_shop_name_or_vendor_name_or_phone_or_email')">
+                       :searchPlaceholder="translate('shop_vendor_phone_or_email')">
 
             <x-slot:quick>
                 <a class="k-quick" href="{{ $with(['door' => null]) }}" @if (!$door) aria-current="true" @endif>{{ translate('all') }} <span class="k-num">{{ number_format($doors['all']) }}</span></a>
@@ -122,12 +122,13 @@
             var endpoint = @json(route('admin.vendors.bulk-status'));
             var csrf = document.querySelector('meta[name="csrf-token"]');
             var labels = {
-                confirm: @json(translate('apply_this_to')),
                 vendors: @json(translate('vendors')),
                 notice: @json(translate('each_vendor_is_emailed_and_suspending_ends_their_session')),
                 working: @json(translate('updating_vendors')),
                 failed: @json(translate('could_not_update_the_vendors')),
                 skipped: @json(translate('skipped')),
+                yes: @json(translate('confirm')),
+                no: @json(translate('cancel')),
             };
 
             view.addEventListener('click', function (event) {
@@ -138,8 +139,18 @@
                 if (!ids.length) return;
                 // Suspending logs the vendor out and emails them, so both consequences are
                 // named before it happens.
-                if (!confirm(labels.confirm + ' ' + ids.length + ' ' + labels.vendors + '?\n' + labels.notice)) return;
+                Swal.fire({
+                    title: trigger.textContent.trim(),
+                    text: labels.vendors + ': ' + ids.length + '. ' + labels.notice + '.',
+                    type: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: labels.yes,
+                    cancelButtonText: labels.no,
+                    reverseButtons: true,
+                }).then(function (answer) { if (answer.value) decide(trigger, ids); });
+            });
 
+            function decide(trigger, ids) {
                 trigger.disabled = true;
                 Kohl.toast({title: labels.working, duration: 2000});
 
@@ -169,7 +180,7 @@
                         Kohl.toast({title: labels.failed, tone: 'danger'});
                         trigger.disabled = false;
                     });
-            });
+            }
         })();
     </script>
 @endpush

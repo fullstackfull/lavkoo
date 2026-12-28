@@ -48,7 +48,7 @@
             @include('admin-views.vendor.partials._book')
         @endif
 
-        <x-k.data-view :title="translate('sale_by_sale')" :count="$transactions->total()" searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_by_orders_id_or_transaction_id')">
+        <x-k.data-view :title="translate('sale_by_sale')" :count="$transactions->total()" searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('order_or_transaction_number')">
             @if(count($transactions)==0)
                 <x-k.empty :scene="$asked ? 'search_none' : 'receipt'" :title="translate($asked ? 'no_data_found' : 'its_book_is_still_empty')" :text="translate($asked ? 'no_sale_of_this_shop_fits' : 'every_sale_is_written_here')">
                     <x-slot:action>@if ($asked) <x-k.button variant="secondary" :href="$here">{{ translate('clear_all') }}</x-k.button> @endif</x-slot:action>
@@ -77,15 +77,15 @@
                                 </span>
                             </td>
                             <td class="k-cell--grows"><span dir="auto">{{ $transaction->order?->is_guest ? translate('guest_customer'):($transaction->order?->customer ? $transaction->order->customer->f_name.' '.$transaction->order->customer->l_name : translate('Customer_not_found!')) }}</span></td>
-                            <td class="k-sales__way">{{translateIfKnown(str_replace('_',' ',$transaction['payment_method']))}}
+                            <td class="k-sales__way"><div>{{translateIfKnown(str_replace('_',' ',$transaction['payment_method']))}}
                                 <span class="k-table__under">
                                     @if ($received)<span>{{ translate('received_by') }}: {{ translate($received === 'seller' ? 'the_shop' : ($received === 'admin' ? 'the_platform' : $received)) }}</span>@endif
                                     @if ($transaction['delivered_by'])<span>{{ translate('delivered_by') }}: {{ translate($transaction['delivered_by'] === 'seller' ? 'the_shop' : ($transaction['delivered_by'] === 'admin' ? 'the_platform' : $transaction['delivered_by'])) }}</span>@endif
-                                </span>
+                                </span></div>
                             </td>
                             <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['order_amount'])}}</span></td>
-                            <td class="k-table__num"><b class="k-num">{{orderMoney(order: $transaction, amount: $transaction['seller_amount'])}}</b>
-                                <small @class(['k-sales__state', 'is-held' => $transaction['status'] != 'disburse'])>{{ translate($transaction['status'] == 'disburse' ? 'settled_with_the_shop' : 'still_held') }}</small></td>
+                            <td class="k-table__num"><div><b class="k-num">{{orderMoney(order: $transaction, amount: $transaction['seller_amount'])}}</b>
+                                <small @class(['k-sales__state', 'is-held' => $transaction['status'] != 'disburse'])>{{ translate($transaction['status'] == 'disburse' ? 'settled_with_the_shop' : 'still_held') }}</small></div></td>
                             <td class="k-cell--taken">
                                 <dl>
                                     <div><dt>{{translate('commission')}}</dt><dd class="k-num">{{orderMoney(order: $transaction, amount: $transaction['admin_commission'])}}</dd></div>

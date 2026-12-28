@@ -6711,4 +6711,6 @@ return [
 	'only_for_the_part_of_one_shop_in_the_order' => 'শুধু যখন অর্ডারের এক দোকানের অংশ মোড়ান',
 	'put_it_on_the_table' => 'টেবিলে রাখুন',
 	'addresses_name_the_country_in_full_so_no_parcel_falls_here' => 'ঠিকানায় দেশের পুরো নাম থাকে, তাই এখানে কোনো পার্সেল আসে না',
+	'shop_vendor_phone_or_email' => 'দোকান, বিক্রেতা, ফোন বা ই-মেইল',
+	'order_or_transaction_number' => 'অর্ডার বা লেনদেনের নম্বর',
 ];

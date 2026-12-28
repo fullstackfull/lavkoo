@@ -6,9 +6,9 @@ html[data-lk-mode="dark"] .media-guide, html[data-k-theme="dark"] .media-guide, 
 .media-guide__line > * + * { position: relative; }
 .media-guide__line > * + *::before { content: ""; position: absolute; inset-inline-start: -9px; top: 50%; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .5; }
 .media-guide strong { font-weight: 600; }
-.media-guide__more > summary { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--mg-line); text-underline-offset: 4px; list-style: none; }
+.media-guide__more > summary { display: inline-block; padding-block: 6px; text-wrap: balance; cursor: pointer; text-decoration: underline; text-decoration-color: var(--mg-line); text-underline-offset: 4px; list-style: none; }
 .media-guide__more > summary::-webkit-details-marker { display: none; }
-.media-guide__more > summary::after { content: ""; width: 6px; height: 6px; margin-inline-start: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform .18s ease; }
+.media-guide__more > summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-start: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform .18s ease; }
 .media-guide__more[open] > summary::after { transform: translateY(1px) rotate(225deg); }
 .media-guide__more > summary:hover { text-decoration-color: currentColor; }
 .media-guide__more > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }

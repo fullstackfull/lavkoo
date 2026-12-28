@@ -6562,4 +6562,6 @@ return [
 	'only_for_the_part_of_one_shop_in_the_order' => 'केवल जब ऑर्डर में एक दुकान का हिस्सा पैक करें',
 	'put_it_on_the_table' => 'मेज़ पर रखें',
 	'addresses_name_the_country_in_full_so_no_parcel_falls_here' => 'पतों में देश का पूरा नाम होता है, इसलिए यहाँ कोई पार्सल नहीं आता',
+	'shop_vendor_phone_or_email' => 'दुकान, विक्रेता, फ़ोन या ई-मेल',
+	'order_or_transaction_number' => 'ऑर्डर या लेनदेन संख्या',
 ];
