@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 865 | 7 | 0 | 858 | 459 | 939 | 600 | 3844 | 202 |
-| [The platform panel](#the-platform-panel) | 502 | 7 | 0 | 495 | 291 | 705 | 424 | 2737 | 143 |
+| **All** | 865 | 10 | 0 | 855 | 459 | 939 | 599 | 3844 | 202 |
+| [The platform panel](#the-platform-panel) | 502 | 10 | 0 | 492 | 291 | 705 | 423 | 2737 | 143 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
 | [The website](#the-website) | 205 | 0 | 0 | 205 | 96 | 117 | 48 | 610 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
@@ -75,7 +75,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [system](platform/system.json) | 3 | 1 | 0 | 2 | 0 | 2 | 1 | 16 | 0 |
 | [system-setup](platform/system-setup.json) | 17 | 0 | 0 | 17 | 16 | 29 | 4 | 93 | 2 |
 | [telemetry](platform/telemetry.json) | 27 | 0 | 0 | 27 | 1 | 10 | 14 | 28 | 0 |
-| [theme](platform/theme.json) | 4 | 0 | 0 | 4 | 0 | 21 | 2 | 33 | 4 |
+| [theme](platform/theme.json) | 4 | 3 | 0 | 1 | 0 | 21 | 1 | 33 | 4 |
 | [theme-features](platform/theme-features.json) | 2 | 0 | 0 | 2 | 0 | 4 | 1 | 5 | 2 |
 | [third-party](platform/third-party.json) | 18 | 0 | 0 | 18 | 60 | 44 | 7 | 156 | 2 |
 | [transaction](platform/transaction.json) | 9 | 0 | 0 | 9 | 1 | 3 | 4 | 15 | 0 |

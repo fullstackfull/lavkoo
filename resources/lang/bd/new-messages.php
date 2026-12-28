@@ -4792,4 +4792,5 @@ return [
 	'or_at_a_time_you_choose' => 'অথবা আপনার পছন্দের সময়ে',
 	'choose_the_file_of_a_design_or_drop_it_here' => 'ডিজাইন ফাইল বেছে নিন বা এখানে ছাড়ুন',
 	'a_new_theme' => 'একটি নতুন থিম',
+	'fix_them_and_open_this_page_again' => 'এগুলো ঠিক করুন, তারপর এই পৃষ্ঠাটি আবার খুলুন',
 ];
