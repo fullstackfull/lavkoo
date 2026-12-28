@@ -5,8 +5,8 @@
         "address": "/admin/reviews/list",
         "seen by": "the head office",
         "windows": [
+            "'review-view-for-' . $review['id']",
             "review-update-for-{{ $review['id'] }}",
-            "review-view-for-{{ $review['id'] }}",
             "reviewFilterOffcanvas"
         ],
         "forms": [
@@ -16,7 +16,7 @@
         ],
         "tables": 1,
         "fields": 10,
-        "old look": 28,
+        "old look": 23,
         "state": "waits"
     }
 }

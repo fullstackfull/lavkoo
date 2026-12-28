@@ -20,8 +20,8 @@
             "admin.orders.list"
         ],
         "tables": 1,
-        "fields": 26,
-        "old look": 21,
+        "fields": 16,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/order/order-details.blade.php": {
@@ -30,10 +30,10 @@
         "address": "/admin/orders/details/100321",
         "seen by": "the head office",
         "windows": [
-            "billingAddressUpdateModal",
-            "changeOrderStatusModal",
             "confirm-edit-order-modal",
             "delivery_syria_dispatch_modal",
+            "fileUploadModal-{{ $detail->id }}",
+            "k-riders",
             "locationModal",
             "markAsPaidModal-{{ $order['id'] }}",
             "offcanvasEditProducts",
@@ -43,13 +43,11 @@
             "pay-later-capture",
             "pay-later-refund",
             "paymentNoteModal",
-            "paymentNoteModal-{{ $orderDuePaymentInfoKey }}",
+            "paymentNoteModal-payment_note",
             "quick-view",
             "returnDueAmountModal-{{ $order['id'] }}",
-            "shippingAddressUpdateModal",
             "switchToCODModal",
-            "third_party_delivery_service_modal",
-            "without a name"
+            "third_party_delivery_service_modal"
         ],
         "forms": [
             "admin.orders.address-update",
@@ -64,10 +62,10 @@
             "admin.orders.pay-later.refund",
             "admin.orders.update-deliver-info"
         ],
-        "tables": 5,
-        "fields": 43,
+        "tables": 2,
+        "fields": 34,
         "uploads": 1,
-        "old look": 65,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/order/partials/_glance.blade.php": {
@@ -84,12 +82,6 @@
             "admin.orders.edit-order-product-add"
         ],
         "fields": 4,
-        "old look": 13,
-        "state": "waits"
-    },
-    "resources/views/admin-views/order/partials/_state.blade.php": {
-        "name": "State",
-        "kind": "answer",
         "old look": 0,
         "state": "waits"
     },
@@ -105,9 +97,8 @@
             "admin.orders.pay-later-promises.cancel",
             "admin.orders.pay-later-promises.refund"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     }
 }

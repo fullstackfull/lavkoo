@@ -10,9 +10,11 @@ use App\Exports\OrderTransactionReportExport;
 use App\Exports\WalletBonusReportExport;
 use App\Services\Admin\Reports\TransactionReportService;
 use App\Services\Admin\Reports\TransectionReportPdfService;
+use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Reports\HowTheOrdersWerePaid;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\WalletBonusReport;
+use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Services\Staff\PickerChoices;
@@ -43,6 +45,7 @@ class TransactionReportController extends Controller
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly TransactionReportService $transactionReportService,
         private readonly HowTheOrdersWerePaid $payments,
+        private readonly WhatWasSoldOverTime $overTime,
         private readonly StaffCustomerPickers $customerPickers,
         private readonly WalletBonusReport $walletBonusReport,
     )
@@ -117,7 +120,13 @@ class TransactionReportController extends Controller
             return $item;
         })->toArray());
 
-        return view('admin-views.transaction.order-list', compact('transactionsTableData', 'customers', 'sellers', 'transactions', 'search', 'status',
+        $period = new DashboardPeriod(type: $date_type, window: ReportWindow::make(type: $date_type, from: $from, to: $to));
+        $sold = $this->overTime->of(
+            orders: fn (ReportWindow $window) => self::order_transaction_date_common_query($request, $window->from, $window->to),
+            period: $period,
+        );
+
+        return view('admin-views.transaction.order-list', compact('period', 'sold', 'transactionsTableData', 'customers', 'sellers', 'transactions', 'search', 'status',
             'from', 'to', 'customer_id', 'seller_id', 'payment_status', 'order_data', 'date_type', 'payment_data', 'payment_blocks',
             'order_transaction_chart', 'chartDataOrderAmountLabel'));
     }
@@ -597,7 +606,10 @@ class TransactionReportController extends Controller
         $filters = $this->walletBonusReport->filtersOf(request: $request);
         $bonuses = $this->walletBonusReport->bonuses(filters: $filters);
 
+        $period = $filters['period'];
+
         return view('admin-views.transaction.wallet-bonus', [
+            'period' => new DashboardPeriod(type: $period, window: ReportWindow::make(type: $period, from: $filters['from']?->toDateString(), to: $filters['to']?->toDateString())),
             'filters' => $filters,
             'totals' => $this->walletBonusReport->totalsPerCurrency(bonuses: $bonuses),
             'bonuses' => $bonuses->with('user')->latest('created_at')->latest('id')

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Marketplace;
 
+use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
 use App\Models\Product;
 use App\Services\Marketplace\ProductModerationService;
 use App\Services\Marketplace\ProductsToLookAt;
@@ -37,7 +38,9 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
             $table->string('image')->nullable();
             $table->string('image_storage_type')->nullable();
         });
-        Schema::dropIfExists('product_moderation_events');
+        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims'] as $table) {
+            Schema::dropIfExists($table);
+        }
         Schema::create('product_moderation_events', function (Blueprint $table): void {
             $table->id();
             $table->unsignedBigInteger('product_id');
@@ -61,7 +64,9 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
 
     protected function tearDown(): void
     {
-        Schema::dropIfExists('product_moderation_events');
+        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims'] as $table) {
+            Schema::dropIfExists($table);
+        }
 
         parent::tearDown();
     }
@@ -100,6 +105,31 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
         $read = app(ProductsToLookAt::class)->for(askedFor: 10);
         $this->assertSame([20, 30], $read['waiting']->pluck('id')->all());
         $this->assertSame(['needs_changes', 'Master', 1], [$read['decisions']->first()->action, $read['decisions']->first()->moderator_name, (int) $read['decisions']->first()->moderator_id]);
+    }
+
+    public function test_a_claim_on_a_brand_says_how_many_listings_it_touches(): void
+    {
+        Schema::create('brand_claims', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('brand_id');
+            $table->unsignedBigInteger('seller_id');
+            $table->string('status');
+            $table->dateTime('submitted_at')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('brand_claim_documents', function (Blueprint $table): void {
+            $table->id();
+            $table->unsignedBigInteger('brand_claim_id');
+        });
+        DB::table('brand_claims')->insert(['id' => 7, 'brand_id' => 3, 'seller_id' => 1, 'status' => 'submitted']);
+        foreach ([[10, 1], [20, 1], [30, 2]] as [$product, $seller]) {
+            DB::table('products')->where('id', $product)->update(['brand_id' => 3, 'user_id' => $seller]);
+        }
+
+        $page = app(BrandRegistryController::class)->index(request())->getData();
+
+        $this->assertSame([7 => ['own' => 2, 'others' => 1]], $page['exposure'], 'the figures are read of the claims of the page, not of the page about them');
+        $this->assertSame([1], array_keys($page['shops']));
     }
 
     public function test_a_shop_is_called_by_its_name_then_by_its_owner_then_by_its_number(): void

@@ -62,6 +62,12 @@ final class DashboardPeriod
         );
     }
 
+    /** The same place for a moment that was already read, as {@see momentInSql()} names it in the database. */
+    public function momentOf(Carbon $at): string
+    {
+        return $at->format(self::KEYS[$this->window->bucket][1]);
+    }
+
     public function momentInSql(): string
     {
         return self::KEYS[$this->window->bucket][0];
