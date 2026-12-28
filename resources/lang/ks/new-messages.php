@@ -12451,4 +12451,9 @@ return [
 	'no_picture_opens_at_this_address' => 'لا تفتح صورة من هذا الرابط',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'الصور التي ترفعها إلى التصميم تُختار من هنا.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'شعار الموقع وأيقونته يتغيران من صفحة',
+	'it_was_not_noted_who_carried_it' => 'لم يُسجَّل من حمل هذا الطلب.',
+	'nobody_was_chosen_to_carry_it' => 'لم يُختَر أحد لتوصيل هذا الطلب.',
+	'save_the_address' => 'حفظ العنوان',
+	'record_the_return' => 'تسجيل الإرجاع',
+	'shall_the_status_of_the_order_become' => 'تغيير حالة الطلب إلى «{status}»؟',
 ];

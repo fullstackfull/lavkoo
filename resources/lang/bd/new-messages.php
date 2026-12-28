@@ -5304,4 +5304,9 @@ return [
 	'no_picture_opens_at_this_address' => 'এই ঠিকানায় কোনো ছবি খোলে না',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'নকশায় আপলোড করা ছবি এখান থেকে বাছা যায়।',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'ওয়েবসাইটের লোগো ও আইকন বদলানো যায় এখানে:',
+	'it_was_not_noted_who_carried_it' => 'এই অর্ডারটি কে বহন করেছিল তা লেখা নেই।',
+	'nobody_was_chosen_to_carry_it' => 'এই অর্ডার পৌঁছে দিতে কাউকে বেছে নেওয়া হয়নি।',
+	'save_the_address' => 'ঠিকানা সংরক্ষণ করুন',
+	'record_the_return' => 'ফেরত লিখে রাখুন',
+	'shall_the_status_of_the_order_become' => 'অর্ডারের অবস্থা “{status}” করবেন?',
 ];

@@ -5154,4 +5154,9 @@ return [
 	'no_picture_opens_at_this_address' => 'इस पते पर कोई चित्र नहीं खुलता',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'डिज़ाइन में अपलोड किए चित्र यहाँ से चुने जा सकते हैं।',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'वेबसाइट का लोगो और आइकन यहाँ बदलते हैं:',
+	'it_was_not_noted_who_carried_it' => 'यह दर्ज नहीं है कि यह ऑर्डर कौन ले गया था।',
+	'nobody_was_chosen_to_carry_it' => 'इस ऑर्डर को पहुँचाने के लिए किसी को नहीं चुना गया।',
+	'save_the_address' => 'पता सहेजें',
+	'record_the_return' => 'वापसी दर्ज करें',
+	'shall_the_status_of_the_order_become' => 'ऑर्डर की स्थिति “{status}” करें?',
 ];

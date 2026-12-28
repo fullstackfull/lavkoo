@@ -34,7 +34,7 @@
                         @if ($isProductUnavailable)<small class="is-bad">{{ translate('This_product_has_been_deleted') }}</small>@endif
                         @isset ($returns[$detail['refund_request']])<x-k.badge :tone="$returns[$detail['refund_request']][0]">{{ $returns[$detail['refund_request']][1] }}</x-k.badge>@endisset
                         @if(isset($productDetails['digital_product_type']) && $productDetails['digital_product_type'] == 'ready_after_sell')
-                            <button type="button" class="k-btn k-btn--{{ $detail->digital_file_after_sell ? 'secondary' : 'primary' }} k-btn--sm" data-bs-toggle="modal" data-bs-target="#fileUploadModal-{{ $detail->id }}">
+                            <button type="button" class="k-btn k-btn--{{ $detail->digital_file_after_sell || $order->seller_is != 'admin' ? 'secondary' : 'primary' }} k-btn--sm" data-bs-toggle="modal" data-bs-target="#fileUploadModal-{{ $detail->id }}">
                                 <x-k.icon :name="$detail->digital_file_after_sell ? 'check' : 'file'" :size="15" /> {{ translate($detail->digital_file_after_sell ? 'the_file_is_with_the_customer' : 'upload_the_file_of_the_customer') }}
                             </button>
                         @endif

@@ -16061,4 +16061,9 @@ return [
 	'no_picture_opens_at_this_address' => 'No picture opens at this address',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Pictures you upload to the design can be chosen here.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'The logo and the icon of the website are changed in',
+	'it_was_not_noted_who_carried_it' => 'It was not noted who carried this order.',
+	'nobody_was_chosen_to_carry_it' => 'Nobody was chosen to deliver this order.',
+	'save_the_address' => 'Save the address',
+	'record_the_return' => 'Record the return',
+	'shall_the_status_of_the_order_become' => 'Change the status of the order to “{status}”?',
 ];

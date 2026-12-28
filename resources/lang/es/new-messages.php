@@ -12469,4 +12469,9 @@ return [
 	'no_picture_opens_at_this_address' => 'No se abre ninguna imagen en esta dirección',
 	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Las imágenes que subas al diseño se eligen aquí.',
 	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'El logo y el icono del sitio web se cambian en',
+	'it_was_not_noted_who_carried_it' => 'No se anotó quién llevó este pedido.',
+	'nobody_was_chosen_to_carry_it' => 'No se eligió a nadie para entregar este pedido.',
+	'save_the_address' => 'Guardar la dirección',
+	'record_the_return' => 'Registrar la devolución',
+	'shall_the_status_of_the_order_become' => '¿Cambiar el estado del pedido a «{status}»?',
 ];
