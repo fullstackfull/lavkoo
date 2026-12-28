@@ -63,11 +63,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LINES_OF_A_PAPER = 'the document hands the same facts and figures to components/paper, which writes them; the choice between them is made where they are handed over';
 
+    private const STEPS_THAT_ARE_ALL_SEEN = 'the three steps to the file stand beside each other in the same window, so nothing has to be turned over to read them';
+
     private const THE_NAME_ITS_LIBRARY_READS = 'the control opens as before; the attribute now has the name the library of this panel listens for, data-bs-*, where the old name opened nothing';
 
     private const THE_KEY_PRESSES_WHAT_IS_SHOWN = 'the shortcut of the till presses the same button by name, and only the one a person could press at that moment';
 
-    private const A_LANGUAGE_OPENED_BY_ITS_SCRIPT = 'the two languages of the page are opened by action-for-lang-tab-offcanvas; a second handler for the same press opened nothing';
+    private const A_LANGUAGE_OPENED_BY_ITS_SCRIPT = 'the languages of the page are opened by its own script (action-for-lang-tab-offcanvas, lang-link); a second handler for the same press opened nothing';
 
     private const THE_ACCOUNT_OF_THE_REQUEST = 'VendorWithdrawMethodInfo::namedIn() asks the same question and also finds the account of a request that names its method';
 
@@ -275,6 +277,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/add/index.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'resources/views/admin-views/product/update/index.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'resources/views/vendor-views/product/view.blade.php :: opens javascript:' => self::A_LANGUAGE_OPENED_BY_ITS_SCRIPT,
+        'resources/views/admin-views/push-notification/index.blade.php :: opens javascript:' => self::A_LANGUAGE_OPENED_BY_ITS_SCRIPT,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .instruction-carousel' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .instruction-pagination' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .instruction-pagination-custom' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .swiper-button-next' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .swiper-button-prev' => self::STEPS_THAT_ARE_ALL_SEEN,
+        'resources/views/admin-views/push-notification/partials/instructions.blade.php :: .swiper-slide' => self::STEPS_THAT_ARE_ALL_SEEN,
         'resources/views/vendor-views/withdraw/index.blade.php :: when $withdrawRequest[\'request_method_type\'] == \'vendor\' && $withdrawRequest[\'withdrawal_method_id\'] != null' => self::THE_ACCOUNT_OF_THE_REQUEST,
         'resources/views/vendor-views/withdraw/index.blade.php :: when $withdrawRequest[\'request_method_type\'] == \'vendor\' && $withdrawRequest[\'withdrawal_method_id\'] != null && $vendorWithdrawMethod[\'id\'] == $…' => self::THE_ACCOUNT_OF_THE_REQUEST,
         'resources/views/admin-views/analytics/sections/settings.blade.php :: when !config(\'analytics.privacy.store_country\')' => 'the same line reads the rule the operator saved, not a file the platform does not have',
