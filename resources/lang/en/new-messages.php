@@ -22643,4 +22643,6 @@ return [
 	'what_is_it_for' => 'What is it for?',
 	'where_shall_we_bring_your_order' => 'Where should we deliver?',
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'Save your home or work address and it will be ready at checkout.',
+	'sales_today' => 'Sales today',
+	'what_do_you_look_for_on_the_shelf' => 'What do you look for on the shelf?',
 ];

@@ -29522,4 +29522,6 @@ return [
 	'what_is_it_for' => 'لماذا تستخدمه؟',
 	'where_shall_we_bring_your_order' => 'إلى أين نوصل طلبك؟',
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'احفظ عنوان المنزل أو العمل هنا، وتجده جاهزًا عند إتمام الشراء.',
+	'sales_today' => 'مبيعات اليوم',
+	'what_do_you_look_for_on_the_shelf' => 'عمّ تبحث على الرف؟',
 ];

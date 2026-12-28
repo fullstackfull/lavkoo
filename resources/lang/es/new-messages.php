@@ -19073,4 +19073,7 @@ return [
 	'what_is_it_for' => '¿Para qué es?',
 	'where_shall_we_bring_your_order' => '¿Dónde entregamos tu pedido?',
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'Guarda tu casa o tu trabajo y estará listo al pagar.',
+	'sales_today' => 'Ventas de hoy',
+	'what_do_you_look_for_on_the_shelf' => '¿Qué buscas en el estante?',
+	'sku_not_found' => 'SKU no encontrado',
 ];

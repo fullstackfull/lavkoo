@@ -158,13 +158,12 @@ class PanelPosCustomerTest extends PanelAddressTestCase
         Event::assertDispatched(\App\Events\CustomerRegistrationEvent::class);
     }
 
-    /** @return array<string, array{string}> the three forms: the off-canvas of each panel, and the modal the vendor's till still has */
+    /** @return array<string, array{string}> the two forms: the drawer of each panel's till */
     public static function forms(): array
     {
         return [
             'admin off-canvas' => ['admin-views.pos.partials.offcanvas._add-new-customer-offcanvas'],
             'vendor off-canvas' => ['vendor-views.pos.partials.offcanvas._add-new-customer-offcanvas'],
-            'vendor modal' => ['vendor-views.pos.partials.modals._add-customer'],
         ];
     }
 

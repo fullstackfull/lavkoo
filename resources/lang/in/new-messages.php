@@ -11756,4 +11756,7 @@ return [
 	'what_is_it_for' => 'यह किसलिए है?',
 	'where_shall_we_bring_your_order' => 'आपका ऑर्डर कहाँ पहुँचाएँ?',
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'घर या दफ़्तर का पता सहेजें, चेकआउट पर तैयार मिलेगा।',
+	'sales_today' => 'आज की बिक्री',
+	'what_do_you_look_for_on_the_shelf' => 'शेल्फ़ पर क्या ढूँढ रहे हैं?',
+	'sku_not_found' => 'SKU नहीं मिला',
 ];

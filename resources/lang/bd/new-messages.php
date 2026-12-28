@@ -11905,4 +11905,7 @@ return [
 	'what_is_it_for' => 'এটা কীসের জন্য?',
 	'where_shall_we_bring_your_order' => 'অর্ডার কোথায় পৌঁছে দেব?',
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'বাসা বা অফিসের ঠিকানা রাখুন, চেকআউটে তৈরি পাবেন।',
+	'sales_today' => 'আজকের বিক্রি',
+	'what_do_you_look_for_on_the_shelf' => 'তাকে কী খুঁজছেন?',
+	'sku_not_found' => 'SKU পাওয়া যায়নি',
 ];

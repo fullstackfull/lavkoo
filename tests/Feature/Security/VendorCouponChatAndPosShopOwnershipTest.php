@@ -181,6 +181,10 @@ class VendorCouponChatAndPosShopOwnershipTest extends VendorPanelTestCase
         Schema::table('sellers', static function (Blueprint $table): void {
             $table->string('country_code')->nullable();
         });
+        Schema::table('orders', static function (Blueprint $table): void {
+            $table->string('currency_code', 8)->nullable();
+            $table->decimal('currency_rate', 40, 20)->nullable();
+        });
         Schema::create('colors', static function (Blueprint $table): void {
             $table->id();
             $table->string('name')->nullable();

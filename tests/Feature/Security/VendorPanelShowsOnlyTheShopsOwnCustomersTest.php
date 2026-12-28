@@ -158,6 +158,7 @@ final class VendorPanelShowsOnlyTheShopsOwnCustomersTest extends VendorPanelTest
         Schema::table('orders', static function (Blueprint $table): void {
             $table->boolean('checked')->default(false);
             $table->string('currency_code', 8)->nullable();
+            $table->decimal('currency_rate', 40, 20)->nullable();
             $table->string('transaction_ref', 30)->nullable();
             $table->unsignedBigInteger('delivery_man_id')->nullable();
             $table->string('shipping_address')->nullable();
