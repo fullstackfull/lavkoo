@@ -1,364 +1,110 @@
 {{--
-    Database: the server's own counters, the statements that are slow, and the routes that talk to
-    it too often.
-
-    The last table is the one that is easy to leave out and the only one that finds an N+1. A route
-    issuing a couple of hundred perfectly fast queries has no slow query to show, so every
-    per-statement view on this page calls it healthy. The slow-query ledger being empty and the
-    query-heavy table being alarming is not a contradiction — it is the diagnosis.
+    Database: what keeps it busy. The slowest questions lie on one ruler of time; under them the seats at its table, and everything else is folded.
 --}}
-
 @php
-    $ms = static fn ($value) => $value === null ? '—' : number_format((float) $value, 1) . ' ms';
-    $duration = static fn ($value) => $value === null
-        ? '—'
-        : ((float) $value >= 1000 ? number_format((float) $value / 1000, 1) . ' s' : number_format((float) $value) . ' ms');
-    $count = static fn ($value) => $value === null ? '—' : number_format((float) $value, fmod((float) $value, 1) == 0 ? 0 : 1);
-    $size = static fn ($value) => $value === null ? '—' : $count($value) . ' MB';
+    use App\Services\Monitoring\InWords;
 
-    // The shared chart renderer reads each point's `hits`, so a stored gauge is handed to it under
-    // that key. Only the field name is adapted — the value is the sample as it was written.
-    $asChart = static fn (array $chart) => [
-        'points' => array_map(
-            static fn (array $point) => ['t' => $point['t'], 'hits' => $point['v']],
-            $chart['points'],
-        ),
-    ];
-
-    // Every label on this page is resolved once and reused. translate() answers a key it has never
-    // seen by writing it to the language file and returning the humanised text, but it can only
-    // look that key up from memory on the NEXT request — so a second call for the same new key
-    // inside one render prints the raw lookup path ("new-messages.statement") instead of the word.
-    // This page repeats labels by design: two slow-query tables and two route tables share their
-    // headings, and the channel column names the same three channels on every row.
-    $labels = [];
-    $label = static function (string $key) use (&$labels): string {
-        return $labels[$key] ??= (string) translate($key);
-    };
-
-    $stateTitle = static fn (string $state) => match ($state) {
-        'failed' => $label('this_could_not_be_read'),
-        'not_configured' => $label('not_configured'),
-        'permission_denied' => $label('permission_denied'),
-        'not_supported' => $label('not_supported'),
-        default => $label('no_data'),
-    };
-@endphp
-
-{{-- Said once, at the top. A collector that could not reach the server produces forty identical
-     unavailable rows underneath, and forty copies of one fact reads as forty faults. --}}
-@if (($panel['server']['state'] ?? 'ok') !== 'ok')
-    <div class="mon-attention">
-        <div class="mon-attention__item mon-attention__item--{{ $panel['server']['state'] === 'failed' ? 'critical' : 'info' }}">
-            <x-k.icon name="alert" :size="16" />
-            <span class="mon-attention__body">
-                <strong>{{ $label('the_database_collector_could_not_read_this_server') }}</strong>
-                <small>{{ $panel['server']['note'] }}</small>
-                @if (!empty($panel['server']['remedy']))
-                    <code>{{ $panel['server']['remedy'] }}</code>
-                @endif
-            </span>
-        </div>
-    </div>
-@endif
-
-{{-- Two stored gauges. Round-trip time says whether the server is reachable quickly; queries per
-     second says how much work it is being asked for. Read together they separate "the database is
-     slow" from "the application is asking it for too much". --}}
-@foreach ($panel['charts'] as $chartKey => $chart)
-    <x-k.card :title="$label($chartKey === 'latency_ms' ? 'database_round_trip_over_time' : 'queries_per_second_over_time')">
-        @if (($chart['state'] ?? '') === 'ok')
-            <div class="mon-chart" data-mon-chart='@json($asChart($chart))'></div>
-            <p class="mon-note">
-                {{ $label('latest') }}: {{ $count($chart['latest']) }} {{ $chart['unit'] }} —
-                <code>{{ $chart['metric'] }}</code>, {{ $label('window') }}:
-                {{ $panel['window']['since'] }} → {{ $panel['window']['until'] }} ({{ $panel['window']['timezone'] }})
-            </p>
-        @else
-            <x-k.empty icon="trend-up" :title="$stateTitle($chart['state'] ?? 'no_data')" :text="$chart['note'] ?? ''" />
-            @if (!empty($chart['remedy']))
-                <details class="mon-metric__remedy">
-                    <summary>{{ $label('how_to_enable_this') }}</summary>
-                    <code>{{ $chart['remedy'] }}</code>
-                </details>
-            @endif
-        @endif
-    </x-k.card>
-@endforeach
-
-{{-- The server's own counters, grouped the way somebody diagnoses a database. Each reading renders
-     its own state, so a counter this login may not read can never be drawn as a zero. --}}
-@foreach ($panel['groups'] as $group)
-    <x-k.card :title="$label($group['key'])">
-        <p class="mon-note" style="margin-block-start:0">{{ $label($group['why']) }}.</p>
-        <div class="mon-grid">
-            @foreach ($group['metrics'] as $name => $metric)
-                @include('admin-views.monitoring.partials._metric', ['metric' => $metric, 'label' => $label($name)])
-            @endforeach
-        </div>
-    </x-k.card>
-@endforeach
-
-{{-- Size on disk, biggest first. Row counts are InnoDB's own sampled estimate, which the note
-     underneath says out loud rather than letting somebody reconcile it against an export. --}}
-<x-k.card :title="$label('largest_tables')">
-    @if (($panel['largest_tables']['state'] ?? '') === 'ok' && !empty($panel['largest_tables']['rows']))
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ $label('table') }}</th>
-                    <th class="k-table__num">{{ $label('data') }}</th>
-                    <th class="k-table__num">{{ $label('indexes') }}</th>
-                    <th class="k-table__num">{{ $label('total') }}</th>
-                    <th class="k-table__num">{{ $label('rows') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($panel['largest_tables']['rows'] as $table)
-                    <tr>
-                        <td>{{ $table['table'] ?? '—' }}</td>
-                        {{-- A part the catalogue did not answer for is a dash, never a 0 MB that
-                             reads as a measured empty table. --}}
-                        <td class="k-table__num k-num">{{ $size($table['data_mb']) }}</td>
-                        <td class="k-table__num k-num">{{ $size($table['index_mb']) }}</td>
-                        <td class="k-table__num k-num">{{ $size($table['total_mb']) }}</td>
-                        <td class="k-table__num k-num">{{ $table['rows'] === null ? '—' : '~' . number_format($table['rows']) }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-        <p class="mon-note">{{ $panel['largest_tables']['note'] }} — {{ $panel['largest_tables']['source'] }}</p>
-    @else
-        <x-k.empty icon="reports" :title="$stateTitle($panel['largest_tables']['state'] ?? 'no_data')"
-                   :text="$panel['largest_tables']['note'] ?? ''" />
-        @if (!empty($panel['largest_tables']['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ $label('how_to_enable_this') }}</summary>
-                <code>{{ $panel['largest_tables']['remedy'] }}</code>
-            </details>
-        @endif
-    @endif
-</x-k.card>
-
-{{-- The server's per-statement summary. It covers every statement rather than only the slow ones,
-     which is the one thing the application's own ledger cannot do — so where it is switched off,
-     the instruction to switch it on is the content of this card. --}}
-<x-k.card :title="$label('per_statement_summary_from_the_server')">
-    @if (($panel['query_digests']['state'] ?? '') === 'ok' && !empty($panel['query_digests']['rows']))
-        <div class="k-table-wrap">
-            <table class="k-table k-table--compact">
-                <thead>
-                <tr>
-                    <th>{{ $label('statement') }}</th>
-                    <th class="k-table__num">{{ $label('calls') }}</th>
-                    <th class="k-table__num">{{ $label('avg') }}</th>
-                    <th class="k-table__num">{{ $label('rows_examined') }}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach ($panel['query_digests']['rows'] as $digest)
-                    <tr>
-                        <td>
-                            @if ($digest['statement'] === null)
-                                —
-                            @else
-                                <details class="mon-metric__remedy">
-                                    <summary>{{ \Illuminate\Support\Str::limit($digest['statement'], 90) }}</summary>
-                                    <code>{{ $digest['statement'] }}</code>
-                                </details>
-                            @endif
-                        </td>
-                        <td class="k-table__num k-num">{{ $count($digest['calls']) }}</td>
-                        <td class="k-table__num k-num">{{ $ms($digest['avg_ms']) }}</td>
-                        <td class="k-table__num k-num">{{ $count($digest['rows_examined']) }}</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-        <p class="mon-note">{{ $panel['query_digests']['source'] }}</p>
-    @else
-        <x-k.empty icon="reports" :title="$stateTitle($panel['query_digests']['state'] ?? 'no_data')"
-                   :text="$panel['query_digests']['note'] ?? ''" />
-        @if (!empty($panel['query_digests']['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ $label('how_to_enable_this') }}</summary>
-                <code>{{ $panel['query_digests']['remedy'] }}</code>
-            </details>
-        @endif
-        <p class="mon-note">
-            {{ $label('until_that_is_switched_on_the_slow_query_ledger_below_is_recorded_by_the_application_itself_and_covers_only_statements_over_its_own_threshold') }}
-        </p>
-    @endif
-</x-k.card>
-
-{{-- The application's own ledger, in the two orders that answer different questions. By total time
-     is what to fix; by executions is what is being called in a loop. A statement can top one list
-     and be missing from the other, which is why both are drawn. --}}
-@php
+    $groups = collect($panel['groups'])->keyBy('key');
+    $metric = fn (string $name) => $groups['connection']['metrics'][$name] ?? null;
+    $value = fn (string $name): ?float => $metric($name)?->isOk() ? (float) $metric($name)->value : null;
     $slow = $panel['slow_queries'];
-    $slowColumns = [
-        ['label' => $label('statement')],
-        ['label' => $label('table')],
-        ['label' => $label('route')],
-        ['label' => $label('executions'), 'num' => true],
-        ['label' => $label('avg'), 'num' => true],
-        ['label' => $label('max'), 'num' => true],
-        ['label' => $label('total_time'), 'num' => true],
-    ];
-    $slowTables = [
-        ['key' => 'by_total_ms', 'title' => 'slowest_statements_by_total_time', 'why' => 'executions_multiplied_by_duration', 'then' => 'the_statement_costing_the_database_the_most_wall_clock_time'],
-        ['key' => 'by_executions', 'title' => 'most_executed_slow_statements', 'why' => 'the_same_ledger_ranked_by_how_often_each_statement_ran', 'then' => 'where_one_called_repeatedly_surfaces_even_though_no_single_run_is_expensive'],
-    ];
-@endphp
-
-@if (($slow['state'] ?? '') === 'ok')
-    @foreach ($slowTables as $slowTable)
-        <x-k.card :title="$label($slowTable['title'])">
-            <p class="mon-note" style="margin-block-start:0">{{ $label($slowTable['why']) }} — {{ $label($slowTable['then']) }}.</p>
-            <div class="k-table-wrap">
-                <table class="k-table k-table--compact">
-                    <thead>
-                    <tr>
-                        @foreach ($slowColumns as $column)
-                            <th @if ($column['num'] ?? false) class="k-table__num" @endif>{{ $column['label'] }}</th>
-                        @endforeach
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($slow[$slowTable['key']] as $row)
-                        <tr>
-                            <td>
-                                <details class="mon-metric__remedy">
-                                    <summary>{{ \Illuminate\Support\Str::limit($row['sql'], 90) }}</summary>
-                                    <code>{{ $row['sql'] }}</code>
-                                </details>
-                            </td>
-                            <td>{{ $row['table'] ?? '—' }}</td>
-                            <td>
-                                <span class="k-truncate" style="display:block;max-inline-size:220px"
-                                      title="{{ $row['route'] ?? '' }}">{{ $row['route'] ?? '—' }}</span>
-                            </td>
-                            <td class="k-table__num k-num">{{ number_format($row['executions']) }}</td>
-                            <td class="k-table__num k-num">{{ $ms($row['avg_ms']) }}</td>
-                            <td class="k-table__num k-num">{{ $ms($row['max_ms']) }}</td>
-                            <td class="k-table__num k-num">{{ $duration($row['total_ms']) }}</td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
-            @if ($loop->last)
-                <p class="mon-note">
-                    {{ $label('the_route_column_is_the_caller_recorded_against_the_statement_most_often') }}.
-                    {{ $label('it_is_a_place_to_start_not_a_claim_that_nothing_else_runs_it') }}.
-                </p>
-            @endif
-        </x-k.card>
-    @endforeach
-@else
-    <x-k.card :title="$label('slow_statements')">
-        <x-k.empty icon="reports" :title="$stateTitle($slow['state'] ?? 'no_data')" :text="$slow['note'] ?? ''" />
-        @if (!empty($slow['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ $label('how_to_enable_this') }}</summary>
-                <code>{{ $slow['remedy'] }}</code>
-            </details>
-        @endif
-    </x-k.card>
-@endif
-
-{{-- The N+1 detector. An empty ledger above and a loud table here is the shape of a route loading
-     rows in a loop: every individual statement is fast, and there are hundreds of them. --}}
-@php
     $heavy = $panel['query_heavy_routes'];
-    $heavyColumns = [
-        ['label' => $label('route')],
-        ['label' => $label('method')],
-        ['label' => $label('channel')],
-        ['label' => $label('count'), 'num' => true],
-        ['label' => $label('queries_per_request'), 'num' => true],
-        ['label' => $label('db_ms'), 'num' => true],
-        ['label' => $label('per_query'), 'num' => true],
-        ['label' => $label('total_time'), 'num' => true],
-        ['label' => $label('share_of_response'), 'num' => true],
-    ];
-    $heavyTables = [
-        ['key' => 'by_db_time', 'title' => 'routes_spending_the_most_database_time', 'why' => 'total_database_time_in_this_window', 'then' => 'where_the_server_is_actually_being_spent_rather_than_where_it_is_slowest'],
-        ['key' => 'by_queries_per_request', 'title' => 'routes_issuing_the_most_queries_per_request', 'why' => 'statements_divided_by_requests_so_a_busy_page_cannot_reach_the_top_simply_by_being_busy', 'then' => 'this_is_the_ranking_that_finds_an_n_plus_one'],
-    ];
+    $tables = $panel['largest_tables'];
+    $digests = $panel['query_digests'];
+    $seats = $value('max_connections');
+    $taken = $value('threads_connected');
+    $most = $value('max_used_connections');
+    // A server with thousands of seats is drawn with 150, each standing for several.
+    $drawn = $seats ? (int) min(150, $seats) : 0;
+    $drawnTaken = $seats ? (int) ceil(($taken ?? 0) / $seats * $drawn) : 0;
+    $drawnMost = $seats ? (int) ceil(($most ?? 0) / $seats * $drawn) : 0;
+    $megabytes = fn ($size): ?string => $size === null ? null : InWords::weighs(bytes: $size * 1048576);
+    $heavyRankings = ['by_db_time' => 'pages_that_keep_the_database_busiest', 'by_queries_per_request' => 'pages_that_ask_the_most_questions'];
 @endphp
 
-@if (($heavy['state'] ?? '') === 'ok')
-    @foreach ($heavyTables as $heavyTable)
-        <x-k.card :title="$label($heavyTable['title'])">
-            <p class="mon-note" style="margin-block-start:0">{{ $label($heavyTable['why']) }} — {{ $label($heavyTable['then']) }}.</p>
-            <div class="k-table-wrap">
-                <table class="k-table k-table--compact">
-                    <thead>
-                    <tr>
-                        @foreach ($heavyColumns as $column)
-                            <th @if ($column['num'] ?? false) class="k-table__num" @endif>{{ $column['label'] }}</th>
-                        @endforeach
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($heavy[$heavyTable['key']] as $row)
-                        <tr>
-                            <td>
-                                <span class="k-truncate" style="display:block;max-inline-size:260px"
-                                      title="{{ $row['channel'] }} {{ $row['method'] }} {{ $row['route'] }}">{{ $row['route'] }}</span>
-                            </td>
-                            <td>{{ $row['method'] }}</td>
-                            <td>{{ $label($row['channel']) }}</td>
-                            <td class="k-table__num k-num">{{ number_format($row['hits']) }}</td>
-                            <td class="k-table__num k-num">
-                                @if ($row['suspect'])
-                                    <span class="mon-pill mon-pill--warning">{{ $count($row['queries_per_request']) }}</span>
-                                @else
-                                    {{ $count($row['queries_per_request']) }}
-                                @endif
-                            </td>
-                            <td class="k-table__num k-num">{{ $ms($row['db_ms_per_request']) }}</td>
-                            <td class="k-table__num k-num">{{ $ms($row['ms_per_query']) }}</td>
-                            <td class="k-table__num k-num">{{ $duration($row['db_ms_total']) }}</td>
-                            <td class="k-table__num k-num">
-                                {{ $row['db_share_pct'] === null ? '—' : $row['db_share_pct'] . '%' }}
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
-            @if ($loop->last)
-                <p class="mon-note">
-                    {{ $label('a_route_marked_amber_is_issuing_more_than') }}
-                    {{ $panel['queries_per_request_suspect'] }}
-                    {{ $label('statements_for_a_single_request_which_is_the_shape_of_rows_being_loaded_in_a_loop') }}.
-                    {{ $label('that_line_is_a_reading_aid_not_a_measurement') }}.
-                </p>
-            @endif
-        </x-k.card>
-    @endforeach
-@else
-    <x-k.card :title="$label('routes_spending_the_most_database_time')">
-        <x-k.empty icon="reports" :title="$stateTitle($heavy['state'] ?? 'no_data')" :text="$heavy['note'] ?? ''" />
-        @if (!empty($heavy['remedy']))
-            <details class="mon-metric__remedy">
-                <summary>{{ $label('how_to_enable_this') }}</summary>
-                <code>{{ $heavy['remedy'] }}</code>
-            </details>
-        @endif
-    </x-k.card>
+@if (($panel['server']['state'] ?? 'ok') !== 'ok')
+    <x-mon.missing :state="$panel['server']['state']" :title="translate('the_database_did_not_answer')" :note="$panel['server']['note'] ?? null" :remedy="$panel['server']['remedy'] ?? null" />
 @endif
 
-<p class="mon-note">
-    {{ $label('server_counters_are_read_live_from') }} <code>SHOW GLOBAL STATUS</code>,
-    <code>SHOW GLOBAL VARIABLES</code> {{ $label('and') }} <code>information_schema</code>;
-    {{ $label('slow_statements_from') }} <code>monitoring_slow_queries</code>
-    ({{ $label('recorded_per_hour_covering_from') }} {{ $panel['slow_queries']['covers_from'] }}),
-    {{ $label('and_the_route_tables_from') }} <code>monitoring_request_buckets</code>
-    {{ $label('for_the_selected_window') }}.
-</p>
+@if (($slow['state'] ?? null) === 'ok' && !empty($slow['by_total_ms']))
+    <section class="k-ask-stage k-pane k-night k-stage" aria-labelledby="k-ask-title">
+        <h2 id="k-ask-title">{{ translate('the_questions_that_keep_it_busiest') }}</h2>
+        <p>{{ translate('the_bar_is_the_usual_time_and_the_line_the_longest_once') }}</p>
+        <x-mon.askings :rows="array_slice($slow['by_total_ms'], 0, 8)" :threshold="$slow['threshold_ms']" />
+    </section>
+@else
+    <x-mon.missing :state="$slow['state'] ?? 'no_data'" :title="translate('no_slow_question_was_written_down')" :note="$slow['note'] ?? null" :remedy="$slow['remedy'] ?? null" />
+@endif
+
+@if ($seats)
+    <section class="k-seats" aria-labelledby="k-seats-title">
+        <div>
+            <h2 class="k-title" id="k-seats-title">{{ translate('seats_at_the_table_of_the_database') }}</h2>
+            <p><b class="k-num">{{ InWords::figure(value: $taken ?? 0) }}</b> <span>{{ strtr(translate('taken_of_:all'), [':all' => InWords::figure(value: $seats)]) }}</span></p>
+            @if ($most !== null)<p class="k-seats__most"><i aria-hidden="true"></i>{{ strtr(translate('at_most_:count_were_taken_at_once'), [':count' => InWords::figure(value: $most)]) }}</p>@endif
+            <p class="k-mr-lead">{{ translate('when_all_seats_are_taken_the_next_visitor_gets_an_error') }}</p>
+        </div>
+        <div class="k-seats__drawn" aria-hidden="true">@for ($seat = 1; $seat <= $drawn; $seat++)<i class="{{ $seat <= $drawnTaken ? 'is-taken' : ($seat <= $drawnMost ? 'is-once' : '') }}"></i>@endfor</div>
+    </section>
+@endif
+
+<section class="k-tides">
+    @foreach ($panel['charts'] as $key => $chart)<x-mon.tide :range="$range" :chart="$chart" :name="\App\Services\Monitoring\ReadingNames::of(name: $key)" />@endforeach
+</section>
+
+<div class="k-mr-folds">
+    @if (($slow['state'] ?? null) === 'ok')
+        @if (count($slow['by_total_ms']) > 8)<x-mon.fold :title="translate('more_questions_that_keep_it_busy')" :said="count($slow['by_total_ms']) - 8"><x-mon.askings :rows="array_slice($slow['by_total_ms'], 8)" /></x-mon.fold>@endif
+        @if (!empty($slow['by_executions']))<x-mon.fold :title="translate('slow_questions_that_are_asked_most_often')" :said="count($slow['by_executions'])" :lead="translate('a_question_asked_thousands_of_times_is_often_one_page_asking_again_and_again')"><x-mon.askings :rows="$slow['by_executions']" /></x-mon.fold>@endif
+    @endif
+
+    @if (($heavy['state'] ?? null) === 'ok')
+        @foreach ($heavyRankings as $ranking => $word)
+            @php $longest = max(1, (float) collect($heavy[$ranking])->max($ranking === 'by_db_time' ? 'db_ms_total' : 'queries_per_request')); @endphp
+            <x-mon.fold :title="translate($word)" :said="count($heavy[$ranking])" :lead="$ranking === 'by_queries_per_request' ? strtr(translate('more_than_:count_questions_for_one_page_is_usually_one_question_asked_for_every_row'), [':count' => $panel['queries_per_request_suspect']]) : null">
+                <x-mon.table :columns="[translate('address'), $ranking === 'by_db_time' ? translate('time_in_the_database') : translate('questions_for_one_page'), $ranking === 'by_db_time' ? translate('questions_for_one_page') : translate('time_in_the_database'), translate('was_asked_for'), translate('waiting_for_the_database_each_time'), translate('its_share_of_the_answer')]"
+                             :rows="array_map(function (array $row) use ($ranking, $longest) {
+                                 $time = InWords::lasting(seconds: ($row['db_ms_total'] ?? 0) / 1000);
+                                 $asks = InWords::figure(value: round($row['queries_per_request'] ?? 0, 1));
+                                 $tone = $row['suspect'] ? 'warn' : null;
+                                 return [
+                                     ['text' => $row['method'] . ' ' . \App\Services\Monitoring\ReadingNames::address(route: $row['route']), 'small' => translate('channel_' . $row['channel'])],
+                                     $ranking === 'by_db_time' ? ['text' => $time, 'share' => $row['db_ms_total'] / $longest * 100] : ['text' => $asks, 'share' => $row['queries_per_request'] / $longest * 100, 'tone' => $tone],
+                                     $ranking === 'by_db_time' ? ['text' => $asks, 'tone' => $tone] : $time,
+                                     InWords::figure(value: $row['hits']),
+                                     InWords::took(milliseconds: $row['db_ms_per_request']),
+                                     InWords::share(percent: $row['db_share_pct']),
+                                 ];
+                             }, $heavy[$ranking])" />
+            </x-mon.fold>
+        @endforeach
+    @else
+        <x-mon.fold :title="translate($heavyRankings['by_db_time'])" :said="InWords::missing(state: $heavy['state'] ?? null)"><x-mon.missing :state="$heavy['state'] ?? 'no_data'" :note="$heavy['note'] ?? null" :remedy="$heavy['remedy'] ?? null" /></x-mon.fold>
+    @endif
+
+    <x-mon.fold :title="translate('the_heaviest_tables')" :said="($tables['state'] ?? null) === 'ok' ? null : InWords::missing(state: $tables['state'] ?? null)">
+        @if (($tables['state'] ?? null) === 'ok' && !empty($tables['rows']))
+            @php $heaviest = max(1, (float) collect($tables['rows'])->max('total_mb')); @endphp
+            <x-mon.table :columns="[translate('table'), translate('weight'), translate('of_it_its_index'), translate('about_how_many_rows')]"
+                         :rows="array_map(fn (array $table) => [$table['table'] ?? '—', ['text' => $megabytes($table['total_mb']), 'share' => $table['total_mb'] / $heaviest * 100], $megabytes($table['index_mb']), $table['rows'] === null ? null : InWords::figure(value: $table['rows'])], $tables['rows'])" />
+            <x-mon.server-says :note="$tables['note'] ?? null" :source="$tables['source'] ?? null" />
+        @else
+            <x-mon.missing :state="$tables['state'] ?? 'no_data'" :note="$tables['note'] ?? null" :remedy="$tables['remedy'] ?? null" />
+        @endif
+    </x-mon.fold>
+
+    <x-mon.fold :title="translate('what_the_server_itself_counted')" :said="($digests['state'] ?? null) === 'ok' ? null : InWords::missing(state: $digests['state'] ?? null)">
+        @if (($digests['state'] ?? null) === 'ok' && !empty($digests['rows']))
+            <x-mon.table :columns="[translate('question'), translate('times_asked'), translate('usually_takes'), translate('rows_it_had_to_read')]"
+                         :rows="array_map(fn (array $digest) => [$digest['statement'] === null ? translate('all_the_others') : ['text' => \Illuminate\Support\Str::limit($digest['statement'], 60), 'more' => $digest['statement']], $digest['calls'] === null ? null : InWords::figure(value: $digest['calls']), InWords::took(milliseconds: $digest['avg_ms']), $digest['rows_examined'] === null ? null : InWords::figure(value: $digest['rows_examined'])], $digests['rows'])" />
+            <x-mon.server-says :source="$digests['source'] ?? null" />
+        @else
+            <x-mon.missing :state="$digests['state'] ?? 'no_data'" :note="$digests['note'] ?? null" :remedy="$digests['remedy'] ?? null" />
+        @endif
+    </x-mon.fold>
+
+    @foreach ($panel['groups'] as $group)
+        <x-mon.fold :title="translate('database_' . $group['key'])"><x-mon.readings :metrics="$group['metrics']" /></x-mon.fold>
+    @endforeach
+    @include('admin-views.monitoring.partials._unrendered')
+</div>

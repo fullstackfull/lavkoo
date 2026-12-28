@@ -1,7 +1,5 @@
 @extends('layouts.admin.app')
 
-@use('App\Services\Address\AddressCatalogEditor')
-
 @section('title', translate('cities_of_the_addresses'))
 
 @section('content')
@@ -38,7 +36,7 @@
                     <option value="inactive" @selected(($filters['status'] ?? '') === 'inactive')>{{ translate('inactive') }}</option>
                 </select>
             </x-k.field>
-            <x-k.button type="submit" variant="primary">{{ translate('filter') }}</x-k.button>
+            <x-k.button type="submit">{{ translate('filter') }}</x-k.button>
             @if ($isFiltered)<x-k.button variant="ghost" :href="route('admin.address-system.cities.index')">{{ translate('reset') }}</x-k.button>@endif
         </form>
 
@@ -58,12 +56,12 @@
                             <li @class(['is-off' => !$city->is_active])>
                                 <x-k.icon name="pin" :size="20" />
                                 <a class="k-gazetteer__name" href="{{ route('admin.address-system.cities.edit', $city->id) }}"><b dir="auto">{{ $isEnglish ? $city->name_en : $city->name_ar }}</b>@if ($city->name_ar !== $city->name_en)<small dir="auto">{{ $isEnglish ? $city->name_ar : $city->name_en }}</small>@endif</a>
-                                <span class="k-gazetteer__place">@if ($city->latitude !== null && $city->longitude !== null)<small>{{ translate('address_coordinates') }}</small><span class="k-num" dir="ltr">{{ $city->latitude }}, {{ $city->longitude }}</span>@endif</span>
-                                <span class="k-gazetteer__rank"><small>{{ translate('address_rank') }}</small><span class="k-num">{{ $city->sort_order }}</span></span>
-                                <span class="k-gazetteer__from">@if ($city->source)<small>{{ translate('source') }}</small><span @if ($city->source !== AddressCatalogEditor::ADMIN_SOURCE) dir="ltr" @endif>{{ $city->source === AddressCatalogEditor::ADMIN_SOURCE ? translate('address_source_admin') : $city->source }}</span>@if ($city->source_updated_at)<time datetime="{{ $city->source_updated_at->toDateString() }}">{{ dateForItsReaders(date: $city->source_updated_at, format: 'j F Y') }}</time>@endif @endif</span>
+                                <span class="k-gazetteer__place">@if ($city->latitude !== null && $city->longitude !== null)<span class="k-num" dir="ltr" data-k-tip="{{ translate('address_coordinates') }}"><span class="visually-hidden">{{ translate('address_coordinates') }}: </span>{{ round($city->latitude, 4) }}, {{ round($city->longitude, 4) }}</span>@endif</span>
+                                <span class="k-gazetteer__rank">@if ($city->sort_order > 0)<small>{{ translate('address_rank') }}</small><span class="k-num">{{ $city->sort_order }}</span>@endif</span>
+                                <span class="k-gazetteer__from">@if ($city->source)<span class="visually-hidden">{{ translate('source') }}: </span>@include('admin-views.address.partials._source', ['source' => $city->source])@if ($city->source_updated_at)<time datetime="{{ $city->source_updated_at->toDateString() }}">{{ dateForItsReaders(date: $city->source_updated_at, format: 'j F Y') }}</time>@endif @endif</span>
                                 <x-k.badge :tone="$city->is_active ? 'success' : 'neutral'">{{ $city->is_active ? translate('active') : translate('inactive') }}</x-k.badge>
                                 <form method="POST" action="{{ route('admin.address-system.cities.status', $city->id) }}"
-                                      @if ($city->is_active) onsubmit="return confirm(@js(translate('address_switch_off_confirm')))" @endif>@csrf
+                                      @if ($city->is_active) data-k-asks="{{ translate('address_switch_off_confirm') }}" @endif>@csrf
                                     <input type="hidden" name="active" value="{{ $city->is_active ? 0 : 1 }}">
                                     <button class="k-round" type="submit" data-k-tip="{{ $city->is_active ? translate('address_switch_off') : translate('address_switch_on') }}" aria-label="{{ $city->is_active ? translate('address_switch_off') : translate('address_switch_on') }}: {{ $isEnglish ? $city->name_en : $city->name_ar }}"><x-k.icon :name="$city->is_active ? 'pause' : 'play'" :size="16" /></button>
                                 </form>

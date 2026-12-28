@@ -50,7 +50,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
     ];
 
     /** What the page of one product prints of it, from the top. */
-    private const ONE_PRODUCT = ['sold', 'price', 'delivery', 'discount', 'variation'];
+    private const ONE_PRODUCT = ['price in the offer', 'price', 'offer', 'variation', 'sold', 'delivery', 'discount'];
 
     protected function setUp(): void
     {
@@ -58,6 +58,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
 
         $this->buildReportScreenWorld();
         $this->buildTheTablesOfAProductScreen();
+        Schema::hasColumn('sellers', 'stock_limit') || Schema::table('sellers', static fn (Blueprint $table) => $table->integer('stock_limit')->default(0));
         DB::table('products')->delete();
 
         $this->stock(product: self::SAUDI, market: 'SA');
@@ -79,7 +80,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             'the products of a vendor' => ['/admin/vendors/view/1/product', ['price']],
             'the clearance sale of a vendor' => ['/admin/vendors/view/1/clearance_sale', ['price', 'offer', 'price in the offer']],
             'the product report of the platform' => ['/admin/report/all-product', ['price', 'price', 'price']],
-            "a seller's products" => ['/vendor/products/list/all', ['price']],
+            "a seller's products" => ['/vendor/products/list/all', ['price', 'price in the offer']],
             "a seller's low stock list" => ['/vendor/products/stock-limit-list', ['price']],
             "a seller's restock requests" => ['/vendor/products/request-restock-list', ['price']],
             "a seller's gallery" => ['/vendor/products/product-gallery', ['price', 'delivery', 'offer', 'variation']],
@@ -244,11 +245,15 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             'admin-views/vendor/view/product' => 1,
             'vendor-views/product/barcode' => 1,
             'vendor-views/product/barcode-pdf' => 1,
-            'vendor-views/product/list' => 1,
-            'vendor-views/product/partials/offcanvas/_product-gallery-details-offcanvas' => 4,
+            'vendor-views/product/partials/_glance' => 1,
+            'vendor-views/product/partials/file/_counter' => 3,
+            'vendor-views/product/partials/file/_facts' => 2,
+            'vendor-views/product/partials/file/_sells' => 1,
+            'vendor-views/product/partials/list/_row' => 1,
+            'vendor-views/product/partials/offcanvas/_product-gallery-details-offcanvas' => 2,
+            'vendor-views/product/partials/_update-stock' => 1,
             'vendor-views/product/request-restock-list' => 1,
             'vendor-views/product/stock-limit-list' => 1,
-            'vendor-views/product/view' => 6,
             'vendor-views/report/all-product' => 3,
         ];
 

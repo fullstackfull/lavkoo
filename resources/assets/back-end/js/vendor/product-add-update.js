@@ -23,36 +23,6 @@ let messageWantAddOrUpdateThisProduct = $(
 let getSystemCurrencyCode = $("#system-currency-code").data("value");
 
 $(document).on("ready", function() {
-    $(".summernote").summernote({
-        height: 150,
-        toolbar: [
-            ["style", ["bold", "italic", "underline", "clear"]],
-            ["font", ["strikethrough", "superscript", "subscript"]],
-            ["fontsize", ["fontsize"]],
-            ["color", ["color"]],
-            ["para", ["ul", "ol", "paragraph"]],
-            ["height", ["height"]]
-        ],
-        callbacks: {
-            onChange: function(contents, $editable) {
-                if ($(this).hasClass("product-description-default-language")) {
-                    var textWithoutTagsAndEntities = contents.replace(
-                        /<[^>]+>|&[^;]+;/g,
-                        ""
-                    );
-                    var maxLength = 160;
-                    if (textWithoutTagsAndEntities.length > maxLength) {
-                        textWithoutTagsAndEntities = textWithoutTagsAndEntities.substring(
-                            0,
-                            maxLength
-                        );
-                    }
-                    $("#meta_description").val(textWithoutTagsAndEntities);
-                }
-            }
-        }
-    });
-
     getProductTypeFunctionality();
     getDigitalProductTypeFunctionality();
 
@@ -232,29 +202,39 @@ $('input[name="unit_price"]').on("keyup", function() {
     }, 500);
 });
 
+let askedForKinds = null;
+let waitingForKinds = 0;
+
+/** The table of the kinds comes anew from the server after every change that names them. What was typed into it while the answer was on its way is kept. */
 function getUpdateSKUFunctionality() {
+    clearTimeout(waitingForKinds);
+    waitingForKinds = setTimeout(askForKinds, 180);
+}
+
+function askForKinds() {
     $.ajaxSetup({
         headers: {
             "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content")
         }
     });
-
-    $.ajax({
+    askedForKinds?.abort();
+    const cells = () => [...document.querySelectorAll("#sku_combination input:not([type=hidden])")];
+    const keyOf = (cell) => cell.name || `all:${cell.dataset.kAll}`;
+    const asked = new Map(cells().map((cell) => [keyOf(cell), cell.value]));
+    askedForKinds = $.ajax({
         type: "POST",
         url: $("#route-vendor-products-sku-combination").data("url"),
         data: $("#product_form").serialize(),
         success: function(data) {
+            const typed = new Map(cells().filter((cell) => asked.get(keyOf(cell)) !== cell.value).map((cell) => [keyOf(cell), cell.value]));
+            const at = document.activeElement?.closest("#sku_combination") ? keyOf(document.activeElement) : null;
             $("#sku_combination").html(data.view);
+            cells().forEach((cell) => {
+                if (typed.has(keyOf(cell))) cell.value = typed.get(keyOf(cell));
+                if (at !== null && keyOf(cell) === at) cell.focus();
+            });
             updateProductQuantity();
             updateProductQuantityByKeyUp();
-            let productType = elementProductTypeByID.val();
-            if (productType && productType.toString() === "physical") {
-                if (data.length > 1) {
-                    $("#quantity").hide();
-                } else {
-                    $("#quantity").show();
-                }
-            }
             generateSKUPlaceHolder();
             removeSymbol();
         }
@@ -268,11 +248,11 @@ $("#discount_type").on("change", function() {
             .toString() === "flat"
     ) {
         $(".discount_amount_symbol")
-            .html(`(` + getSystemCurrencyCode + `)`)
+            .text(getSystemCurrencyCode)
             .fadeIn();
     } else {
         $(".discount_amount_symbol")
-            .html("(%)")
+            .text("%")
             .fadeIn();
     }
 });
@@ -361,49 +341,25 @@ function addMoreImage(thisData, targetSection) {
     onErrorImage();
 }
 
-$(function() {
-    $("#coba").spartanMultiImagePicker({
-        fieldName: "images[]",
-        maxCount: 15,
-        rowHeight: "auto",
-        groupClassName: "col-6 col-md-4 col-lg-3 col-xl-2",
-        maxFileSize: "",
-        placeholderImage: {
-            image: $("#image-path-of-product-upload-icon-two").data("path"),
-            width: "100%"
-        },
-        dropFileLabel: "Drop Here",
-        onAddRow: function(index, file) {},
-        onRenderedPreview: function(index) {},
-        onRemoveRow: function(index) {},
-        onExtensionErr: function() {
-            toastMagic.error(messagePleaseOnlyInputPNGOrJPG);
-        },
-        onSizeErr: function() {
-            toastMagic.error(messageFileSizeTooBig);
-        }
-    });
-});
+
 $(document).on('change', 'input[name^="choice_options_"]', function() {
     getUpdateSKUFunctionality();
 });
 
-function addMoreCustomerChoiceOption(index, name) {
+function addMoreCustomerChoiceOption(index, name, values = "") {
     let nameSplit = name.split(" ").join("");
-    let genHtml = `<div class="col-md-6"><div class="form-group mb-0">
-                <input type="hidden" name="choice_no[]" value="${index}">
-                    <label class="form-label">${nameSplit}</label>
-                    <input type="text" name="choice[]" value="${nameSplit}" hidden>
-                    <div class="">
-                        <input type="text" class="form-control alpha-numeric-input" name="choice_options_${index}[]"
-                        placeholder="${$("#message-enter-choice-values").data("text")}"
-                        data-role="tagsinput">
-                    </div>
-                </div>
+    let genHtml = `<div class="k-field">
+            <input type="hidden" name="choice_no[]" value="${index}">
+            <input type="hidden" name="choice[]" value="${nameSplit}">
+            <label class="k-field__label" for="choice-options-${index}">${name.trim().replace(/[<>"&]/g, "")}</label>
+            <input type="text" class="form-control alpha-numeric-input" id="choice-options-${index}" name="choice_options_${index}[]"
+                placeholder="${$("#message-enter-choice-values").data("text")}" data-role="tagsinput" value="${values}">
         </div>`;
 
     document.getElementById("customer-choice-options-container")
         .insertAdjacentHTML("beforeend", genHtml);
+    const known = document.querySelector(`template[data-k-known="${index}"]`);
+    if (known) document.getElementById(`choice-options-${index}`).parentElement.append(known.content.cloneNode(true));
 
     document.querySelectorAll("input[data-role=tagsinput], select[multiple][data-role=tagsinput]")
         .forEach(function(input) {
@@ -523,8 +479,6 @@ $(".product-add-requirements-check").on("click", async function() {
         text: messageWantAddOrUpdateThisProduct,
         icon: "warning",
         showCancelButton: true,
-        cancelButtonColor: "#dd3333",
-        confirmButtonColor: "#377dff",
         cancelButtonText: messageNoWord,
         confirmButtonText: messageYesWord,
         reverseButtons: true
@@ -556,6 +510,7 @@ $(".product-add-requirements-check").on("click", async function() {
                     },
                     success: function(data) {
                         if (data.errors) {
+                            document.dispatchEvent(new CustomEvent("k-form:refused", { detail: data.errors })); // said beside the fields by areas/making.js
                             for (
                                 let index = 0;
                                 index < data.errors.length;
@@ -587,7 +542,7 @@ $(".product-add-requirements-check").on("click", async function() {
 
 $(".action-onclick-generate-number").on("click", function() {
     let getElement = $(this).data("input");
-    $(getElement).val(generateRandomString(6));
+    $(getElement).val(generateRandomString(6))[0].dispatchEvent(new Event("input", { bubbles: true }));
     generateSKUPlaceHolder();
 });
 function generateRandomString(length) {
@@ -635,19 +590,12 @@ $("#digital-product-type-select").on("change", function() {
 
 function addMoreDigitalProductChoiceOption(index, name) {
     let nameSplit = name.split(" ").join("");
-    let genHtml =
-        `<div class="col-lg-6 extension-choice-section">
-                <div class="form-group mb-0">
-                    <input type="hidden" name="extensions_type[]" value="${index}">
-                    <label class="title-color">${nameSplit}</label>
-                    <input type="text" name="extensions[]" value="${nameSplit}" hidden>
-                    <div class="">
-                        <input type="text" class="form-control" name="extensions_options_${index}[]"
-                        placeholder="` +
-        messageEnterChoiceValues +
-        `" data-role="tagsinput" onchange="getUpdateDigitalVariationFunctionality()">
-                    </div>
-                </div>
+    let genHtml = `<div class="k-field extension-choice-section">
+            <input type="hidden" name="extensions_type[]" value="${index}">
+            <input type="hidden" name="extensions[]" value="${nameSplit}">
+            <label class="k-field__label" for="extensions-${index}">${name.trim().replace(/[<>"&]/g, "")}</label>
+            <input type="text" class="form-control" id="extensions-${index}" name="extensions_options_${index}[]"
+                placeholder="${messageEnterChoiceValues}" data-role="tagsinput" onchange="getUpdateDigitalVariationFunctionality()">
         </div>`;
     $("#digital-product-type-choice-section").append(genHtml);
     $(
@@ -780,7 +728,10 @@ function ProductVariationFileUploadFunctionality() {
 }
 
 $(".product-title-default-language").on("change keyup keypress", function() {
-    $("#meta_title").val($(this).val());
+    // The name is offered as the title for the search engines until somebody has written one of his own (areas/making.js knows whether he has).
+    if (!$("#meta_title").data("manual")) {
+        $("#meta_title").val($(this).val());
+    }
     getUpdateDigitalVariationFunctionality();
 });
 
@@ -797,7 +748,7 @@ $(".image-uploader__zip").on("change", function(event) {
         reader.readAsDataURL(file);
         $(".zip-remove-btn").show();
     } else {
-        target.text("Upload File");
+        target.text(target.data("default"));
         $(".zip-remove-btn").hide();
     }
 });
@@ -809,7 +760,7 @@ $(".image-uploader .zip-remove-btn").on("click", function(event) {
     $(this)
         .closest(".image-uploader")
         .find(".image-uploader__title")
-        .text("Upload File");
+        .text((place, words) => $(".image-uploader__title").eq(0).data("default") ?? words);
     $(this).hide();
 });
 

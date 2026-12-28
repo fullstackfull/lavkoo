@@ -1,7 +1,7 @@
 @use('Carbon\Carbon')
 @extends('layouts.admin.app')
 
-@section('title', translate('Shop_settings'))
+@section('title', translate('Inhouse_Shop'))
 
 @section('content')
     @php
@@ -12,7 +12,7 @@
     @endphp
     <x-k.area name="delivery" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('Shop_Setup')">
+        <x-k.page-header :title="translate('Inhouse_Shop')">
             <x-slot:actions>
                 <x-k.button :href="route('vendor-shop', ['slug'=> getInHouseShopConfig(key:'slug')])" target="_blank" icon="external">{{ translate('Visit_Shop') }}</x-k.button>
                 <x-k.button :href="route('admin.business-settings.inhouse-shop') . '?action=edit'" variant="primary" icon="edit">{{ translate('Edit_Information') }}</x-k.button>
@@ -78,9 +78,9 @@
         </section>
 
         <dl class="k-street__facts">
-            <div><dt>{{ translate('Total_Products') }}</dt><dd class="k-num">{{ $totalProducts }}</dd></div>
-            <div><dt>{{ translate('Total_Orders') }}</dt><dd class="k-num">{{ $totalOrders }}</dd></div>
-            <div><dt>{{ translate('Total_Reviews') }}</dt><dd class="k-num">{{ $totalReviews }}</dd></div>
+            <div><dt>{{ translate('Total_Products') }}</dt><dd class="k-num">{{ number_format($totalProducts) }}</dd></div>
+            <div><dt>{{ translate('Total_Orders') }}</dt><dd class="k-num">{{ number_format($totalOrders) }}</dd></div>
+            <div><dt>{{ translate('Total_Reviews') }}</dt><dd class="k-num">{{ number_format($totalReviews) }}</dd></div>
             <div><dt>{{ translate('Contact') }}</dt><dd><span class="k-num" dir="ltr">{{ getInHouseShopConfig('contact') }}</span></dd></div>
             <div><dt>{{ translate('in_the_street_since') }}</dt><dd>{{ $shop['created_at'] ? $dayOf($shop['created_at']) : '' }}</dd></div>
         </dl>

@@ -35,16 +35,20 @@
         "address": "/vendor/orders/details/100327",
         "seen by": "a vendor",
         "windows": [
-            "fileUploadModal-{{ $detail['id'] ??  '' }}"
+            "fileUploadModal-{{ $detail->id }}",
+            "k-riders",
+            "third_party_delivery_service_modal"
         ],
         "forms": [
-            "vendor.orders.digital-file-upload-after-sell"
+            "vendor.orders.digital-file-upload-after-sell",
+            "vendor.orders.update-deliver-info"
         ],
-        "tables": 2,
-        "fields": 4,
+        "tables": 1,
+        "fields": 9,
         "uploads": 1,
-        "old look": 33,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "the finished receipt runs out of a slot in the counter with the goods on it as pictures; beside it what was paid and given back, under it what can still be done with the sale"
     },
     "resources/views/vendor-views/pos/partials/_quick-view.blade.php": {
         "name": "Quick view",

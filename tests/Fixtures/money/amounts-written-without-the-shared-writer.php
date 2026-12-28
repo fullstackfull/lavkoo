@@ -39,12 +39,6 @@ return [
             ],
         ],
         'written by the class or the closure that fills it' => [
-            'resources/themes/default/web-views/products/_product-details-sticky.blade.php' => [
-                '$initialProductConfig[\'price\']',
-            ],
-            'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
-                '$__price',
-            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
@@ -133,6 +127,9 @@ return [
             'resources/views/admin-views/product/making/_stage.blade.php' => [
                 '$met[\'price\']',
             ],
+            'resources/views/vendor-views/product/making/_card.blade.php' => [
+                '$met[\'price\']',
+            ],
         ],
         'what a payment page sends to its provider, not what it shows' => [
             'resources/views/payment/payment-view-marcedo-pogo.blade.php' => [
@@ -181,12 +178,6 @@ return [
             'resources/views/admin-views/monitoring/sections/alerts.blade.php' => [
                 'number_format($value, 3, \'.\', \',\')',
             ],
-            'resources/views/admin-views/monitoring/sections/apis.blade.php' => [
-                'number_format($milliseconds / 1000, 1)',
-                'number_format($value, 2)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 2, \'.\', \',\')',
-            ],
             'resources/views/admin-views/monitoring/sections/backups.blade.php' => [
                 'number_format($percent, 1)',
                 'number_format($value / 1024, 1)',
@@ -194,38 +185,8 @@ return [
                 'number_format($value / 1073741824, 2)',
                 'number_format($value / 60, 1)',
             ],
-            'resources/views/admin-views/monitoring/sections/database.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
-                'number_format((float) $value, 1)',
-            ],
             'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
                 'number_format($value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/live.blade.php' => [
-                'number_format((float) $value, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/logs.blade.php' => [
-                'number_format($value / 1024, 1)',
-                'number_format($value / 1048576, 1)',
-                'number_format($value / 1073741824, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/queues.blade.php' => [
-                'number_format($value, 2)',
-                'number_format((float) $value, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/redis.blade.php' => [
-                'number_format($value / 1000, 1)',
-                'number_format($value, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/requests.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
-                'number_format((float) $value, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/scheduler.blade.php' => [
-                'number_format((int) $milliseconds / 1000, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/search.blade.php' => [
-                'number_format($task[\'age_hours\'], 1)',
             ],
             'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
                 'number_format($seconds / 3600, 1)',
@@ -243,13 +204,6 @@ return [
             ],
             'resources/views/admin-views/monitoring/sections/timeline.blade.php' => [
                 'number_format((int) $value / 60, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/traces.blade.php' => [
-                'number_format($trace[\'memory_peak_kb\'] / 1024, 1)',
-                'number_format((int) $value / 1000, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/web-vitals.blade.php' => [
-                'number_format((float) $value, 1, \'.\', \',\')',
             ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [
@@ -442,9 +396,6 @@ return [
             ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
-            ],
-            'resources/views/vendor-views/product/view.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
             'resources/views/vendor-views/report/partials/_race.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',

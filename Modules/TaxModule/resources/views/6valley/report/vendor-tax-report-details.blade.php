@@ -9,16 +9,10 @@
             :subtitle="$startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y')"
             :back="route('admin.report.vendor-wise-taxes', array_filter(['dates' => requestString('dates')]))" :backLabel="translate('Back_to_List')" />
 
-        <dl class="k-pane k-moneys">
-            <div>
-                <dt>{{ translate('Total_Order_Amount') }}</dt>
-                <dd class="k-num">{{ $reportMoney->printed(figures: $totalOrderAmount) }}</dd>
-            </div>
-            <div class="is-tax">
-                <dt>{{ translate('Total_VAT_Amount') }}</dt>
-                <dd class="k-num">{{ $reportMoney->printed(figures: $totalTax) }}</dd>
-            </div>
-        </dl>
+        @include('taxmodule::6valley.report.partials._moneys', ['orders' => $orderTransactions->total(), 'columns' => [
+            ['label' => translate('Total_Order_Amount'), 'figures' => $totalOrderAmount],
+            ['label' => translate('Total_VAT_Amount'), 'figures' => $totalTax, 'isTax' => true],
+        ]])
 
         <x-k.data-view :title="translate('all_Vat_List')" :count="$orderTransactions->total()"
                        :searchPlaceholder="translate('search_by_order_or_tax')" :searchValue="request('search')">
@@ -34,7 +28,7 @@
                 </x-slot:actions>
             @endif
 
-            <table class="k-table k-table--folds k-taxes">
+            <table class="k-table k-table--folds k-taxes k-taxes--orders">
                 <thead>
                 <tr>
                     <th>{{ translate('Order_ID') }}</th>
@@ -55,7 +49,7 @@
                             @if($orderTransaction?->order?->tax_model == 'include')
                                 {{ translate('Tax_Included') }}
                             @else
-                                {{ translate($orderTransaction?->orderTaxes?->first()?->tax_type ?? 'Order_Wise') }}
+                                {{ translate($orderTransaction?->orderTaxes?->first()?->tax_type ?? 'order_wise') }}
                             @endif
                         </td>
                         <td class="k-table__num k-taxes__sum">
@@ -66,7 +60,7 @@
                                     {{ orderMoney(order: $reportMoney->recordOf(transaction: $orderTransaction), amount: $orderTransaction?->order?->total_tax_amount) }}
                                 @endif
                             </b>
-                            <ul @if (count($orderTransaction?->orderTaxes) < 2) hidden @endif>
+                            <ul @if ($orderTransaction->orderTaxes->unique(fn ($tax) => $tax['tax_on'] . '|' . $tax['tax_name'])->count() < 2) hidden @endif>
                                 @foreach($orderTransaction?->orderTaxes->groupBy('tax_on')->sortKeys() as $orderTaxItemKey => $orderTaxItem)
                                     @foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $sameTax)
                                         <li>

@@ -25,7 +25,7 @@
                         <span class="discounted-badge-element {{ getProductPriceByType(product: $productDetails, type: 'discount', result: 'value') > 0 ? '' : 'd-none' }}"><bdi dir="ltr" class="discounted_badge">- {{ $initialProductConfig['discount'] }}</bdi></span>
                     </span>
                 </div>
-                <b class="lk-bar__sum lk-price__now product-bottom-section-price">{{ $initialProductConfig['price'] }}</b>
+                <x-lk.price class="lk-bar__sum" written="product-bottom-section-price" :now="webCurrencyConverter(amount: $initialProductConfig['price'])" />
                 @include('web-views.products.partials._quantity', ['product' => $productDetails])
 
                 @if (($product->added_by == 'admin' && (checkVendorAbility(type: 'inhouse', status: 'temporary_close') || checkVendorAbility(type: 'inhouse', status: 'vacation_status'))) || ($product->added_by == 'seller' && (checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $product->seller->shop) || checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $product->seller->shop))))

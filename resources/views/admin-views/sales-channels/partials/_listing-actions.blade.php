@@ -82,7 +82,7 @@
         </form>
     </details>
 
-    <form method="POST" action="{{ route('admin.sales-channels.products.ignore', $listing) }}" onsubmit="return confirm(@js(translate($listing->status === 'mapped' ? 'ignore_linked_listing_confirm' : 'ignore_listing_confirm')))">@csrf
+    <form method="POST" action="{{ route('admin.sales-channels.products.ignore', $listing) }}" data-k-asks="{{ translate($listing->status === 'mapped' ? 'ignore_linked_listing_confirm' : 'ignore_listing_confirm') }}">@csrf
         <button type="submit">{{ translate('ignore_listing') }}</button>
     </form>
 @else

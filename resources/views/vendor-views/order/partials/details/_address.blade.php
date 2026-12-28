@@ -1,11 +1,11 @@
-{{-- The label of the parcel, or the address of its bill. Expects $order, $copy (the address the order keeps), $heading and $window (the window that changes it). --}}
+{{-- The label of the parcel, or the address of its bill. Expects $order, $copy (the address the order keeps), $heading and $window (the window that changes it, or null where it is only read). --}}
 @php
     use App\Services\Address\AddressCountry;
     use App\Services\Address\AddressSnapshotLines;
 @endphp
 <div class="k-order__to">
     <h4>{{ $heading }}</h4>
-    @if($order['order_status'] != 'delivered')
+    @if($window && $order['order_status'] != 'delivered')
         <button type="button" class="k-round k-round--small" data-toggle="modal" data-target="#{{ $window }}" aria-label="{{ translate('change_the_address') }}" data-k-tip="{{ translate('change_the_address') }}"><x-k.icon name="edit" :size="17" /></button>
     @endif
     <table>

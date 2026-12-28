@@ -62,6 +62,8 @@
                     <x-k.empty scene="shelf" :title="translate('no_stock_figures_yet')" :text="translate('no_stock_figures_yet_help')" />
                 @endif
             @else
+                {{-- A bar is full at twice the usual stock of the page: one shelf with thousands does not make every other look empty. --}}
+                @php $fullShelf = max(1, 2 * (int) $rows->median(fn (array $row): int => (int) $row['availability']->available)); @endphp
                 <div class="k-shelves">
                     @foreach ($rows as $row)
                         @include('admin-views.sales-channels.partials._shelf')

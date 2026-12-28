@@ -27,7 +27,7 @@ use Tests\TestCase;
  *    so whatever the test then proves is proved of data that cannot exist. This is the `order_details_id` case, and it
  *    is 673 of the 916 below, and was 691 of 935 until two columns were read as the migration of 2027-03-27 leaves them.
  *  - **Stricter** -- the fixture refuses NULL where production allows it. A test cannot build a row production has, so
- *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 244.
+ *    a path that runs only for such a row is unreachable in the suite and reads as covered when it is not. 243.
  *
  * On SQLite a NOT NULL is enforced, so both directions bite in the half of the suite that runs there as well as on
  * MySQL and MariaDB -- unlike a decimal's precision, which SQLite does not implement at all.

@@ -53,13 +53,21 @@
                     </span>
                     <span class="k-register__road" role="group" aria-label="{{ translate('steps') }}">
                         @foreach (MarketSetup::STEPS as $step => $meets)
-                            @php $missing = count(array_intersect($meets, $unmet)); @endphp
-                            <a @class(['is-missing' => $missing > 0, 'is-done' => $missing === 0 && $meets !== []]) href="{{ route('admin.storefronts.markets.setup', [$market['code'], $step]) }}" data-k-tip="{{ MarketSetup::nameOf($step) }}{{ $missing > 0 ? ', ' . translate('is_missing') . ' ' . $missing : '' }}" aria-label="{{ MarketSetup::nameOf($step) }}"></a>
+                            @php
+                                $isTheEnd = $step === MarketSetup::REVIEW;
+                                $missing = $isTheEnd ? count($unmet) : count(array_intersect($meets, $unmet));
+                            @endphp
+                            <a @class(['is-missing' => $missing > 0, 'is-done' => $missing === 0 && ($meets !== [] || $isTheEnd)]) href="{{ route('admin.storefronts.markets.setup', [$market['code'], $step]) }}" data-k-tip="{{ MarketSetup::nameOf($step) }}{{ $missing > 0 ? ', ' . translate('is_missing') . ' ' . $missing : '' }}" aria-label="{{ MarketSetup::nameOf($step) }}"></a>
                         @endforeach
                     </span>
                     <a class="k-round" href="{{ route('admin.storefronts.markets.setup', $market['code']) }}" aria-label="{{ translate('setup_of_the_market') }}: {{ $market['name'] }}" data-k-tip="{{ translate('setup_of_the_market') }}"><x-k.icon name="chevron-end" :directional="true" /></a>
                 </li>
             @endforeach
         </ol>
+        <ul class="k-register__key">
+            <li class="is-done">{{ translate('is_complete') }}</li>
+            <li class="is-missing">{{ translate('is_missing') }}</li>
+            <li>{{ translate('nothing_is_required_here') }}</li>
+        </ul>
     </div>
 @endsection

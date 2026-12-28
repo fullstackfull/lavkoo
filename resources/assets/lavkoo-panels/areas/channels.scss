@@ -15,3 +15,9 @@
 [dir="rtl"] .content.container-fluid bdi { text-align: right; }
 [dir="ltr"] .content.container-fluid bdi { text-align: left; }
 .content.container-fluid .k-badge { font-size: 12.5px; }
+
+// What is folded away opens by the same arrow everywhere here, not by the triangle of the browser.
+:is(.k-verdict, .k-orderpart > details, .k-bellline__which, .k-shelf details, .k-trays details, .k-fall__gate details, .k-wire details) {
+  > summary { list-style: none; &::-webkit-details-marker { display: none; } &::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-start: 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); } }
+  &[open] > summary::after { transform: rotate(225deg); }
+}

@@ -1651,34 +1651,6 @@ body {
     width: 100%;
 }
 
-.product-preview-modal-text {
-    position: absolute;
-    bottom: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    z-index: 99;
-    height: 76px;
-    cursor: pointer;
-    background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.5) 38%,
-        rgba(255, 255, 255, 0.8) 69%,
-        rgba(255, 255, 255, 0.9) 100%
-    );
-}
-
-.product-preview-modal-text:hover span {
-    transition: 0.5s ease-in-out all;
-}
-
-.product-preview-modal-text:hover span {
-    scale: 1.05;
-    font-weight: 700;
-}
-
 .digital-product-authors {
     display: flex;
     flex-wrap: wrap;

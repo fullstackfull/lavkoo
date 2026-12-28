@@ -1,7 +1,5 @@
 @extends('layouts.admin.app')
 
-@use('App\Services\Address\AddressCatalogEditor')
-
 @section('title', $city->exists ? translate('address_edit_city') : translate('address_add_city'))
 
 @section('content')
@@ -54,19 +52,19 @@
                 <x-k.look :title="translate('the_city_on_an_address')">
                     <div class="k-envelope">
                         <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" /><circle cx="60" cy="60" r="34" /><path d="M60 1v118M1 60h118" /><g data-k-needle @if (! is_numeric($latitude) || ! is_numeric($longitude)) hidden @endif style="--k-east: {{ is_numeric($longitude) ? max(-1, min(1, ($longitude - 45) / 13)) : 0 }}; --k-north: {{ is_numeric($latitude) ? max(-1, min(1, ($latitude - 24) / 9)) : 0 }}"><circle cx="60" cy="60" r="6" /></g></svg>
-                        <p><b data-k-mirror="name_ar" data-k-empty="{{ translate('address_name_ar') }}" dir="auto">{{ old('name_ar', $city->name_ar) }}</b><b data-k-mirror="name_en" data-k-empty="{{ translate('address_name_en') }}" dir="auto">{{ old('name_en', $city->name_en) }}</b><span data-k-region-name dir="auto">{{ $city->region ? $city->region->name_ar . ' / ' . $city->region->name_en : '' }}</span></p>
+                        <p><b data-k-mirror="name_ar" data-k-empty="{{ translate('name_of_the_city') }}" dir="auto">{{ old('name_ar', $city->name_ar) }}</b><b data-k-mirror="name_en" data-k-empty="" dir="auto">{{ old('name_en', $city->name_en) }}</b><span data-k-region-name dir="auto">{{ $city->region ? $city->region->name_ar . ' / ' . $city->region->name_en : '' }}</span></p>
                     </div>
                 </x-k.look>
                 @if ($city->exists)
                     <div class="k-citymarks">
                         <x-k.facts lines>
                             <div><dt>{{ translate('status') }}</dt><dd><x-k.badge :tone="$city->is_active ? 'success' : 'neutral'">{{ $city->is_active ? translate('active') : translate('inactive') }}</x-k.badge></dd></div>
-                            @if ($city->source)<div><dt>{{ translate('source') }}</dt><dd @if ($city->source !== AddressCatalogEditor::ADMIN_SOURCE) dir="ltr" @endif>{{ $city->source === AddressCatalogEditor::ADMIN_SOURCE ? translate('address_source_admin') : $city->source }}</dd></div>@endif
+                            @if ($city->source)<div><dt>{{ translate('source') }}</dt><dd>@include('admin-views.address.partials._source', ['source' => $city->source])</dd></div>@endif
                             @if ($city->source_updated_at)<div><dt>{{ translate('address_source_date') }}</dt><dd>{{ dateForItsReaders(date: $city->source_updated_at, format: 'j F Y') }}</dd></div>@endif
                             <div><dt>{{ translate('number_of_the_city') }}</dt><dd class="k-num">{{ $city->id }}</dd></div>
                         </x-k.facts>
                         <form method="POST" action="{{ route('admin.address-system.cities.status', $city->id) }}"
-                              @if ($city->is_active) onsubmit="return confirm(@js(translate('address_switch_off_confirm')))" @endif>@csrf
+                              @if ($city->is_active) data-k-asks="{{ translate('address_switch_off_confirm') }}" @endif>@csrf
                             <input type="hidden" name="active" value="{{ $city->is_active ? 0 : 1 }}">
                             <x-k.button type="submit" size="sm" :icon="$city->is_active ? 'pause' : 'play'">{{ $city->is_active ? translate('address_switch_off') : translate('address_switch_on') }}</x-k.button>
                         </form>
