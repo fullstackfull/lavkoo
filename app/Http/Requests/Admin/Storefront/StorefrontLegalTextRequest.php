@@ -16,6 +16,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class StorefrontLegalTextRequest extends FormRequest
 {
+    use ReadsAMomentOfACalendar;
+
     /** A text of a legal document is at most this many characters. */
     private const MAXIMUM_TEXT_LENGTH = 1000000;
 
@@ -23,6 +25,11 @@ class StorefrontLegalTextRequest extends FormRequest
 
     /** The sha256 of the words of a text, hex, as `body_hash` holds it. */
     private const BODY_HASH_RULES = ['required', 'string', 'regex:/\A[0-9a-f]{64}\z/i'];
+
+    protected function prepareForValidation(): void
+    {
+        $this->readTheMomentIn(field: 'effective_from');
+    }
 
     public function authorize(): bool
     {

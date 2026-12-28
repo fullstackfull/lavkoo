@@ -25877,4 +25877,8 @@ return [
 	'shops_looked_at' => 'المتاجر التي فُحصت',
 	'limits_still_crossed' => 'حدود ما زالت متجاوَزة',
 	'what_was_requested' => 'ما الذي طُلب',
+	'markets_that_sell_now' => 'أسواق تبيع الآن',
+	'no_end_is_known_yet' => 'لا يُعرف موعد انتهائه بعد',
+	'not_known_yet' => 'غير معروف بعد',
+	'the_new_market' => 'السوق الجديد',
 ];

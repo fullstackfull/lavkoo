@@ -8132,4 +8132,8 @@ return [
 	'shops_looked_at' => 'जाँची गई दुकानें',
 	'limits_still_crossed' => 'अब भी पार की गई सीमाएँ',
 	'what_was_requested' => 'क्या अनुरोध किया गया था',
+	'markets_that_sell_now' => 'अभी बिक्री कर रहे बाज़ार',
+	'no_end_is_known_yet' => 'समाप्ति का समय अभी पता नहीं',
+	'not_known_yet' => 'अभी पता नहीं',
+	'the_new_market' => 'नया बाज़ार',
 ];

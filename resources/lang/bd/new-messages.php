@@ -8281,4 +8281,8 @@ return [
 	'shops_looked_at' => 'যাচাই করা দোকান',
 	'limits_still_crossed' => 'এখনও অতিক্রান্ত সীমা',
 	'what_was_requested' => 'কী অনুরোধ করা হয়েছিল',
+	'markets_that_sell_now' => 'যে বাজারগুলোতে এখন বিক্রি হচ্ছে',
+	'no_end_is_known_yet' => 'শেষের সময় এখনও জানা নেই',
+	'not_known_yet' => 'এখনও জানা নেই',
+	'the_new_market' => 'নতুন বাজার',
 ];

@@ -18997,4 +18997,8 @@ return [
 	'shops_looked_at' => 'Shops looked at',
 	'limits_still_crossed' => 'Limits still crossed',
 	'what_was_requested' => 'What was requested',
+	'markets_that_sell_now' => 'Markets that sell now',
+	'no_end_is_known_yet' => 'No end is known yet',
+	'not_known_yet' => 'Not known yet',
+	'the_new_market' => 'The new market',
 ];

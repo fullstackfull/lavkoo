@@ -15447,4 +15447,8 @@ return [
 	'shops_looked_at' => 'Tiendas revisadas',
 	'limits_still_crossed' => 'Límites aún superados',
 	'what_was_requested' => 'Qué se solicitó',
+	'markets_that_sell_now' => 'Mercados que venden ahora',
+	'no_end_is_known_yet' => 'Aún no se sabe cuándo acaba',
+	'not_known_yet' => 'Aún no se sabe',
+	'the_new_market' => 'El nuevo mercado',
 ];
