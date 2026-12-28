@@ -71,7 +71,7 @@
 
 @if (!$none)
     <section aria-labelledby="k-stops-title">
-        <h2 class="k-title" id="k-stops-title">{{ strtr(translate('his_stops_in_:range'), [':range' => InWords::range(range: $range)]) }}</h2>
+        <h2 class="k-title" id="k-stops-title">{{ strtr(translate('his_stops_:lately'), [':lately' => lcfirst(InWords::lately(range: $range))]) }}</h2>
         <ol class="k-cases k-halts">
             @foreach ($stops as $stop)
                 @php $target = $stop['target']; $seen = $stop['seen']; $mine = $target === null ? null : ($saved->firstWhere('name', $target['name']) ?? null); @endphp

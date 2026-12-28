@@ -42,7 +42,7 @@
 <section class="k-gates k-pane k-night k-stage" aria-labelledby="k-gates-title">
     <header>
         <h2 id="k-gates-title">{{ match (true) { $turned === null => translate('who_knocked_could_not_be_counted'), $turned === 0 => translate('nobody_was_turned_away'), default => strtr(translate('turned_away_at_the_doors_:count'), [':count' => InWords::figure(value: $turned)]) } }}</h2>
-        <p>{{ $turned && $refusals['rate_pct'] !== null ? strtr(translate(':share_of_all_requests_time_shown_:range'), [':share' => InWords::share(percent: $refusals['rate_pct']), ':range' => InWords::range(range: $range)]) : strtr(translate('time_shown_:range'), [':range' => InWords::range(range: $range)]) }}</p>
+        <p>{{ $turned && $refusals['rate_pct'] !== null ? strtr(translate(':share_of_all_requests_:lately'), [':share' => InWords::share(percent: $refusals['rate_pct']), ':lately' => lcfirst(InWords::lately(range: $range))]) : InWords::lately(range: $range) }}</p>
     </header>
     <ol>
         @foreach ($doors as $status => [$name, $meaning, $sign])

@@ -162,6 +162,22 @@ final class InWords
         };
     }
 
+    /** The chosen time as part of a sentence: "in the last 24 hours". @param  string  $range  one of the ranges SeriesReader knows */
+    public static function lately(string $range): string
+    {
+        return self::inTheLast(minutes: app(SeriesReader::class)->window(range: $range)['minutes']);
+    }
+
+    public static function inTheLast(int $minutes): string
+    {
+        return match (true) {
+            $minutes === 60 => translate('in_the_last_hour'),
+            $minutes < 60 => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'minute', count: $minutes)]),
+            $minutes <= 1440 => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'hour', count: $minutes / 60)]),
+            default => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'day', count: $minutes / 1440)]),
+        };
+    }
+
     /** Why there is no figure here. */
     public static function missing(?string $state): string
     {

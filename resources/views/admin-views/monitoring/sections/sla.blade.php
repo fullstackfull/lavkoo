@@ -29,7 +29,7 @@
     <header>
         <div>
             <h2 id="k-year-title">{{ $total['availability_pct'] === null ? translate('how_long_the_shop_was_there_is_not_measured_yet') : translate('the_shop_was_there') }}</h2>
-            @if ($total['availability_pct'] !== null)<p class="k-year__share"><b class="k-num">{{ $there($total['availability_pct']) }}</b><span>{{ strtr(translate('time_shown_:range'), [':range' => InWords::range(range: $range)]) }}</span></p>@endif
+            @if ($total['availability_pct'] !== null)<p class="k-year__share"><b class="k-num">{{ $there($total['availability_pct']) }}</b><span>{{ InWords::lately(range: $range) }}</span></p>@endif
         </div>
         <dl>
             <div><dt>{{ translate('incidents_that_began') }}</dt><dd class="k-num">{{ $incidents['state'] === 'ok' ? InWords::figure(value: $incidents['started']) : '—' }}</dd></div>
