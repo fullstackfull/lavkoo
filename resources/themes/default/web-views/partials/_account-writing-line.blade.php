@@ -4,7 +4,7 @@
 <div class="lk-writes">
     <x-lk.button kind="round" icon="plus" :label="translate('add_a_picture_or_a_file')" data-lk-open="what-can-be-sent" />
     <textarea name="{{ $name }}" @if ($id ?? null) id="{{ $id }}" @endif rows="1" placeholder="{{ translate('write_your_message_here') }}" aria-label="{{ translate('write_your_message_here') }}"></textarea>
-    @if ($hasSmiles ?? false)<x-lk.button kind="round" icon="smile" :label="translate('emoji')" id="trigger" :data-words="json_encode(\App\Utils\WordsOfTheSmilePicker::all())" />@endif
+    @if ($hasSmiles ?? false)<x-lk.button kind="round" icon="smile" :label="translate('emoji')" id="trigger" :data-word-close="translate('close')" :data-words="json_encode(\App\Utils\WordsOfTheSmilePicker::all())" />@endif
     <button type="submit" id="msgSendBtn" class="lk-btn is-main lk-writes__send" aria-label="{{ translate('send') }}"><x-lk.icon name="send" directional /></button>
 </div>
 <x-lk.window id="what-can-be-sent" :title="translate('add_a_picture_or_a_file')">
