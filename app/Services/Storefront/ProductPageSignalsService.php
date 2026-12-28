@@ -67,13 +67,29 @@ class ProductPageSignalsService
     public function shortDescription(Product $product, int $length = 220): ?string
     {
         foreach ([$product->meta_description, $product->details] as $source) {
-            $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $source)));
+            $text = $this->inPlainWords($source);
             if ($text !== '') {
                 return Str::limit($text, $length);
             }
         }
 
         return null;
+    }
+
+    /** Whether the full description says anything the pitch under the title has not said already. */
+    public function hasMoreToRead(Product $product): bool
+    {
+        $details = $this->inPlainWords($product->details);
+
+        return $details !== '' && $details !== $this->shortDescription($product);
+    }
+
+    /** Without its markup; where a heading, a line of a list or a cell ends, a word ends too. */
+    private function inPlainWords(?string $html): string
+    {
+        $parted = preg_replace('#</(?:h[1-6]|p|div|li|t[dhr])>|<br\s*/?>#i', ' ', (string) $html);
+
+        return trim(preg_replace('/\s+/u', ' ', strip_tags($parted)));
     }
 
     /** Whole-percent saving off the unit price, or 0 when the product is not discounted. */

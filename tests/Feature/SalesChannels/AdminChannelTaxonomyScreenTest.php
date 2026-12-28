@@ -205,17 +205,26 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
         $this->record(['market' => 'KW', 'remote_label' => 'Cilt bakimi']);
         $this->record(['channel' => 'amazon', 'kind' => ChannelTaxonomyMap::BRAND, 'local_id' => '7', 'remote_id' => 'B0ABC', 'remote_label' => 'Panadol']);
 
-        $all = $this->get(route('admin.sales-channels.taxonomy.index'))->assertOk()->getContent();
+        $all = $this->recordedList();
         $this->assertStringContainsString('Cilt bakimi', $all);
         $this->assertStringContainsString('Panadol', $all);
 
-        $trendyolOnly = $this->get(route('admin.sales-channels.taxonomy.index', ['channel' => 'trendyol']))->assertOk()->getContent();
+        $trendyolOnly = $this->recordedList(['channel' => 'trendyol']);
         $this->assertStringContainsString('Cilt bakimi', $trendyolOnly);
         $this->assertStringNotContainsString('Panadol', $trendyolOnly, 'the channel filter is not applied');
 
-        $brandsOnly = $this->get(route('admin.sales-channels.taxonomy.index', ['kind' => ChannelTaxonomyMap::BRAND]))->assertOk()->getContent();
+        $brandsOnly = $this->recordedList(['kind' => ChannelTaxonomyMap::BRAND]);
         $this->assertStringContainsString('Panadol', $brandsOnly);
         $this->assertStringNotContainsString('Cilt bakimi', $brandsOnly, 'the kind filter is not applied');
+    }
+
+    /** The list of what was recorded, without the form above it: the form finds any of our brands and categories by name, recorded or not. */
+    private function recordedList(array $filter = []): string
+    {
+        $parts = explode('class="k-spliced"', (string) $this->get(route('admin.sales-channels.taxonomy.index', $filter))->assertOk()->getContent());
+        $this->assertCount(2, $parts, 'the page has one list of what was recorded');
+
+        return $parts[1];
     }
 
     public function test_forgetting_a_mapping_takes_the_readers_answer_with_it(): void

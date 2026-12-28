@@ -41,6 +41,8 @@
 
 // ---- what a report comes to in each money: the columns stand in one order, so a line across them is one money
 .k-tax-ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin: 0 0 18px; label { display: grid; gap: 6px; margin: 0; > span:first-child { font-size: 14px; font-weight: 600; color: var(--p-text-2); } } [hidden] { display: none; } }
+.k-tax-ask .k-btn { min-height: 48px; padding-inline: 24px; }
+.k-tax-ask .select2-container--default .select2-selection--single { height: 48px !important; min-height: 48px; display: flex; align-items: center; }
 .k-tax-ask__who { flex: 0 1 260px; min-width: 0; .select2-container { width: 100% !important; } }
 .k-between { display: flex; flex: 0 1 440px; flex-wrap: wrap; gap: 12px; .k-day { flex: 1 1 190px; width: auto; } .k-owed__ask & { flex-direction: column; .k-day { flex: none; } } }
 .k-moneys { --k-line: 42px; display: flex; margin: 0 0 20px; padding: 18px 26px 14px;

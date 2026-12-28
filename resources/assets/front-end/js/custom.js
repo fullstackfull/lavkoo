@@ -2133,6 +2133,7 @@ $(document).on("change", ".lk-kind input[type=radio]", () => setTimeout(tellWhat
 
 /* A price as the server wrote it, put where the old one stands: its figures roll to it where the look has figures that do. */
 function putPrice(places, amount) {
+    if (!window.lk && document.readyState !== "complete") return void $(window).one("load", () => putPrice(places, amount));
     places.each((index, place) => window.lk && place.classList.contains("lk-price__now")
         ? window.lk.roll(place, amount ?? "")
         : $(place).html(amount ?? ""));

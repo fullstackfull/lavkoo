@@ -78,7 +78,6 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/shipping-method/update-view.blade.php',
         'vendor-views/coupon/index.blade.php',
         'vendor-views/coupon/update-view.blade.php',
-        'vendor-views/delivery-man/wallet/index.blade.php',
         'vendor-views/marketplace/payouts.blade.php',
         'vendor-views/order/partials/details/_courier.blade.php',
         'vendor-views/pos/partials/modals/_add-discount.blade.php',

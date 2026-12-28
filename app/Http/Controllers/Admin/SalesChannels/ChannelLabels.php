@@ -336,6 +336,17 @@ final class ChannelLabels
         return $this->label('order_reason_', $code);
     }
 
+    /** The same for a reader who does not know our codes: a reason this version has no words for says only that a person decides. */
+    public function orderReasonInWords(?string $code): string
+    {
+        return $this->hasWordsForTheOrderReason($code) ? $this->orderReason($code) : translate('a_person_has_to_decide_here');
+    }
+
+    public function hasWordsForTheOrderReason(?string $code): bool
+    {
+        return $code === null || $code === '' || in_array($code, self::FAMILIES['order_reason_'], true);
+    }
+
     public function dispatchState(?string $state): string
     {
         return $this->label('dispatch_state_', $state);

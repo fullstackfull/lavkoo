@@ -39,12 +39,6 @@ return [
             ],
         ],
         'written by the class or the closure that fills it' => [
-            'resources/themes/default/web-views/products/_product-details-sticky.blade.php' => [
-                '$initialProductConfig[\'price\']',
-            ],
-            'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
-                '$__price',
-            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
@@ -191,10 +185,6 @@ return [
                 'number_format($value / 1073741824, 2)',
                 'number_format($value / 60, 1)',
             ],
-            'resources/views/admin-views/monitoring/sections/database.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
-                'number_format((float) $value, 1)',
-            ],
             'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
                 'number_format($value / 60, 1)',
             ],
@@ -208,14 +198,6 @@ return [
             ],
             'resources/views/admin-views/monitoring/sections/queues.blade.php' => [
                 'number_format($value, 2)',
-                'number_format((float) $value, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/redis.blade.php' => [
-                'number_format($value / 1000, 1)',
-                'number_format($value, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/requests.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
                 'number_format((float) $value, 1)',
             ],
             'resources/views/admin-views/monitoring/sections/scheduler.blade.php' => [
@@ -513,6 +495,9 @@ return [
             ],
             'public/assets/lavkoo/js/media.js' => [
                 '.toFixed(1)',
+            ],
+            'public/assets/lavkoo-panels/js/areas/delivery.js' => [
+                '.toFixed(4)',
             ],
             'public/assets/lavkoo/js/areas/story.js' => [
                 '.toFixed(2)',

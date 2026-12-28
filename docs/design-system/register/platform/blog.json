@@ -8,7 +8,7 @@
             "admin.blog.priority-setup.index"
         ],
         "fields": 10,
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     },
     "Modules/Blog/resources/views/admin-views/blog/app-download-setup.blade.php": {
@@ -22,7 +22,7 @@
         ],
         "fields": 6,
         "uploads": 2,
-        "old look": 15,
+        "old look": 0,
         "state": "waits"
     },
     "Modules/Blog/resources/views/admin-views/blog/create.blade.php": {
