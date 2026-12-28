@@ -142,9 +142,6 @@ body.v2-active .k-land-of-it > input[class] { padding-inline-start: 56px; }
 .k-found__title { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--p-link); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .k-found__text { font-size: 13.5px; line-height: 1.6; color: var(--p-text-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .k-making .k-found__picture.k-found__picture .k-drop { width: min(360px, 100%); }
-.k-engines { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; > legend { float: inline-start; width: 100%; margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); } }
-.k-engines__more { > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } > svg { transition: rotate var(--p-base) var(--p-ease); } } &[open] > summary > svg { rotate: 180deg; } }
-.k-engines__most { display: flex; align-items: center; gap: 12px; > input.form-control { width: 104px; } > select.form-select { width: 134px; } }
 
 // ---- the stage: one thing in three frames
 @container (max-width: 899px) { .k-stage:not(.is-open) .k-segments { display: none; } }

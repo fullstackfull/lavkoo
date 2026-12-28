@@ -219,3 +219,8 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-asks .k-tree ul { padding-top: 0; li { margin-bottom: 0; } }
 .k-asks__foot { display: flex; gap: 10px; border-top: 1px solid var(--p-line); .k-btn { flex: 1; justify-content: center; min-height: 46px; border-radius: 23px; } }
 @media (max-width: 767px) { .k-answer > span { min-height: 44px; border-radius: 22px; } }
+
+// ---- what search engines may do with a page: of a product, and of any page of the shop
+.k-engines { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; > legend { float: inline-start; width: 100%; margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); } }
+.k-engines__more { > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } > svg { transition: rotate var(--p-base) var(--p-ease); } } &[open] > summary > svg { rotate: 180deg; } }
+.k-engines__most { display: flex; align-items: center; gap: 12px; > input.form-control { width: 104px; } > select.form-select { width: 134px; } }
