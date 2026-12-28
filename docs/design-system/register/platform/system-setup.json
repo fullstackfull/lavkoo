@@ -86,11 +86,10 @@
     },
     "resources/views/admin-views/system-setup/currency/_default-currency.blade.php": {
         "name": "Default currency",
-        "kind": "answer",
+        "kind": "window",
         "forms": [
             "admin.system-setup.currency.system-currency-update"
         ],
-        "tables": 1,
         "fields": 1,
         "old look": 0,
         "state": "waits"
