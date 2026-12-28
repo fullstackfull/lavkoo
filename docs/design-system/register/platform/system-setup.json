@@ -41,7 +41,8 @@
         ],
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The window that plugs an add-on in: its picture and name, two answers and one button."
     },
     "resources/views/admin-views/system-setup/addons/partials/addon-activation-modal.blade.php": {
         "name": "Addon activation modal",
@@ -51,7 +52,8 @@
         ],
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The window that plugs a listed add-on in: its picture and name, four answers from the purchase and one button."
     },
     "resources/views/admin-views/system-setup/app-deep-link.blade.php": {
         "name": "App deep link setup",
@@ -83,7 +85,8 @@
         "name": "Currency changed",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "One sentence no page and no script asks for; there is nothing to compose."
     },
     "resources/views/admin-views/system-setup/currency/_default-currency.blade.php": {
         "name": "Default currency",
@@ -93,7 +96,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What the window asks before the prices are kept in another currency: every rate reckoned anew, one line each, to look over."
     },
     "resources/views/admin-views/system-setup/currency/view.blade.php": {
         "name": "Currency",
@@ -218,7 +222,8 @@
         "name": "Config validation",
         "kind": "window",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Why a way to sign in cannot be switched on yet, in one sentence, with the road to where its keys are written."
     },
     "resources/views/admin-views/system-setup/software-update.blade.php": {
         "name": "Software Update",
