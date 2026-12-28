@@ -391,6 +391,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'module\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'status\'] !== null' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $type[\'share_pct\'] !== null' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when ($status[\'share_pct\'] ?? 0) > 0' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: data-mon-chart' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: when $journey[\'expect_status\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: when $journey[\'last_status\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,

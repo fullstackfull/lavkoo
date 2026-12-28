@@ -233,9 +233,9 @@
     "resources/views/admin-views/monitoring/sections/security.blade.php": {
         "name": "Security",
         "kind": "answer",
-        "tables": 7,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four doors with the knocks over them: without a key, with a key that does not fit, with an old form, too often; a door nobody could count stands without a number, and below it is told what the hands inside did"
     },
     "resources/views/admin-views/monitoring/sections/server.blade.php": {
         "name": "Server",

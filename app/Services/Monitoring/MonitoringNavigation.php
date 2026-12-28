@@ -15,7 +15,7 @@ namespace App\Services\Monitoring;
 class MonitoringNavigation
 {
     /** The rooms that still wear the sheet from before the machine house; the frame loads it for them alone. */
-    public const ROOMS_OF_THE_OLD_SHEET = ['security', 'integrations',
+    public const ROOMS_OF_THE_OLD_SHEET = ['integrations',
         'payments', 'orders', 'inventory', 'energy', 'android', 'ios', 'settings'];
 
     /**
