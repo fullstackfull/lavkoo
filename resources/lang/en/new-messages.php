@@ -23590,4 +23590,5 @@ return [
 	'pair' => 'Pair',
 	'oz' => 'Ounce',
 	'lb' => 'Pound',
+	'where_the_parcels_are' => 'Where the parcels are',
 ];

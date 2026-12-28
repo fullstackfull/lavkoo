@@ -469,7 +469,7 @@ class Product extends Model
     /** The name as whoever reads the panel calls it. In the panel `name` stays the one the forms write, whatever the language of the reader. */
     public function nameForItsReader(): string
     {
-        return (string) ($this->translations->firstWhere('key', 'name')?->value ?: $this->name);
+        return (string) ($this->translations->where('locale', getDefaultLanguage())->firstWhere('key', 'name')?->value ?: $this->name);
     }
 
     public function getDetailsAttribute($detail): string|null

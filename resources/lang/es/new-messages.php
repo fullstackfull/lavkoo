@@ -20028,4 +20028,5 @@ return [
 	'pair' => 'Par',
 	'oz' => 'Onza',
 	'lb' => 'Libra',
+	'where_the_parcels_are' => 'Dónde están los paquetes',
 ];

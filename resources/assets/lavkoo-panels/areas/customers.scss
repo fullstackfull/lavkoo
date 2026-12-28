@@ -5,7 +5,7 @@
 .k-face.k-avatar { flex: none; display: inline-grid; place-items: center; width: 38px; height: 44px; border: 0; border-radius: 19px 19px 9px 9px; background: var(--p-fill-2); color: var(--p-text-2); font-size: 13px; font-weight: 700; letter-spacing: 0; overflow: hidden; img { width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--p-photo)); } }
 
 // ---- the garden: forty-four plants stand for everybody, and each group of them is a filter of the list
-.k-land { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--p-muted); img { flex: none; border-radius: 2px; box-shadow: 0 0 0 .5px var(--p-line-strong); } }
+.k-land { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--p-muted); > .k-flag.k-flag { border-radius: 50%; } img { flex: none; border-radius: 2px; box-shadow: 0 0 0 .5px var(--p-line-strong); } }
 
 .k-garden__seeds { position: absolute; }
 .k-garden__lead { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: -10px 0 0; font-size: 14px; color: var(--p-text-2); b { font-weight: 700; color: var(--p-text); } }
@@ -137,6 +137,8 @@ fieldset.k-own-filter__part { min-width: 0; margin: 0; padding: 0; border: 0; le
 .k-places { display: grid; align-content: start; gap: 30px; }
 .k-places__one { header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding-bottom: 8px; border-bottom: 1px solid var(--p-line-strong); font-size: 13.5px; color: var(--p-muted); } h4 { margin: 0; font-size: 17px; font-weight: 700; color: var(--p-text); } dl { margin: 6px 0 0; > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; padding: 5px 0; } } dt { font-size: 13.5px; font-weight: 500; color: var(--p-muted); } dd { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; color: var(--p-text); } }
 
+// The columns share the room, so that the state does not stand a page away from the shop.
+@media (min-width: 992px) { .k-who__list { table-layout: fixed; th:nth-child(1) { width: 19%; } th:nth-child(3) { width: 22%; } th:nth-child(4) { width: 15%; } th:nth-child(5) { width: 116px; } } }
 .k-who__list { .k-pay { display: block; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--p-muted); } .k-table__num > b { font-weight: 600; } }
 @media (max-width: 991px) {
   .k-who { grid-template-columns: minmax(0, 1fr); gap: 34px; }

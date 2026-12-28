@@ -13,6 +13,9 @@ final class RoadOfAParcel
     /** The words of the stops, in the order a parcel comes to them. */
     public const STOPS = ['waits_here', 'the_carrier_has_it', 'being_prepared', 'on_its_way', 'near_the_door', 'delivered'];
 
+    /** The day a parcel came to a stop, where one is written down. */
+    public const DAYS = [0 => 'created_at', 1 => 'submitted_at', 3 => 'shipped_at', 5 => 'delivered_at'];
+
     private const MILESTONES = ['created_at', 'submitted_at', 'shipped_at', 'delivered_at', 'cancelled_at', 'returned_at', 'failed_at'];
 
     /** @return array{at: int, tone: string} the last stop it came to, and whether it goes on (`on`), waits for somebody (`waits`), is there (`there`) or has left the road (`gone`) */
