@@ -9,7 +9,7 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 13,
+        "old look": 7,
         "state": "waits"
     },
     "resources/views/admin-views/commerce/campaigns.blade.php": {
@@ -22,9 +22,8 @@
             "admin.commerce.campaigns.store",
             "admin.commerce.campaigns.update"
         ],
-        "tables": 1,
-        "fields": 6,
-        "old look": 20,
+        "fields": 10,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/commerce/collections.blade.php": {
@@ -39,7 +38,7 @@
         ],
         "tables": 1,
         "fields": 7,
-        "old look": 20,
+        "old look": 14,
         "state": "waits"
     },
     "resources/views/admin-views/commerce/experiments.blade.php": {
@@ -54,7 +53,7 @@
         ],
         "tables": 1,
         "fields": 2,
-        "old look": 20,
+        "old look": 14,
         "state": "waits"
     },
     "resources/views/admin-views/commerce/segments.blade.php": {
@@ -69,7 +68,7 @@
         ],
         "tables": 1,
         "fields": 1,
-        "old look": 18,
+        "old look": 12,
         "state": "waits"
     }
 }
