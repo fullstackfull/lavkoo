@@ -4,6 +4,7 @@
     $metaTitle = $product?->seoInfo?->title ?? $product->meta_title;
     $metaWords = $product?->seoInfo?->description ?? $product->meta_description;
     $metaImageOfIt = $product?->seoInfo?->image_full_url['path'] ? $product?->seoInfo?->image_full_url : ($product->meta_image_full_url['path'] ? $product->meta_image_full_url : null);
+    $film = FilmOfAProduct::addressOf($product['video_url']);
     $missing = array_keys(array_filter([
         translate('more_than_one_photograph') => count($photographs) < 2,
         translate('words_about_the_product') => trim(strip_tags((string) $product['details'])) === '',
