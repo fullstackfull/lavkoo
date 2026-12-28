@@ -70,8 +70,8 @@
                                        aria-label="{{ translate('status') }}: {{ $product?->name }}"
                                        data-modal-id="toggle-status-modal"
                                        data-toggle-id="clearance-sale-product-status{{ $clearanceProduct['id'] }}"
-                                       data-on-title="{{ translate('show_this_product_in_the_window') }}"
-                                       data-off-title="{{ translate('hide_this_product_from_the_window') }}"
+                                       data-on-title="{{ asked(translate('show_this_product_in_the_window')) }}"
+                                       data-off-title="{{ asked(translate('hide_this_product_from_the_window')) }}"
                                        data-on-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('customers_buy_it_at_its_last_price') }}</p>"
                                        data-off-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('it_goes_back_to_its_usual_price_and_keeps_its_place_here') }}</p>">
                                 <span class="switcher_control"></span>

@@ -11,10 +11,8 @@
             {{$currency->status?'checked':''}}
             data-modal-type="input-change-form"
             data-modal-form="#currency-status{{$currency['id']}}-form"
-            data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/currency-on.png') }}"
-            data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/currency-off.png') }}"
-            data-on-title = "{{translate('Want_to_Turn_ON_Currency_Status').'?'}}"
-            data-off-title = "{{translate('Want_to_Turn_OFF_Currency_Status').'?'}}"
+            data-on-title = "{{asked(translate('Want_to_Turn_ON_Currency_Status'))}}"
+            data-off-title = "{{asked(translate('Want_to_Turn_OFF_Currency_Status'))}}"
             data-on-message = "<p>{{translate('if_enabled_this_currency_will_be_available_throughout_the_entire_system')}}</p>"
             data-off-message = "<p>{{translate('if_disabled_this_currency_will_be_hidden_from_the_entire_system')}}</p>"
             data-on-button-text="{{ translate('turn_on') }}"

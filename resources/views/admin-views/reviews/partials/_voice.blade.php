@@ -80,10 +80,8 @@
                        {{ $review['status'] == 1 ? 'checked' : '' }}
                        data-modal-type="input-change-form"
                        data-modal-form="#reviews-status{{ $review['id'] }}-form"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/customer-reviews-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/customer-reviews-off.png') }}"
-                       data-on-title="{{ translate('Want_to_Turn_ON_Customer_Reviews') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
-                       data-off-title="{{ translate('Want_to_Turn_OFF_Customer_Reviews') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+                       data-on-title="{{ asked(translate('Want_to_Turn_ON_Customer_Reviews')) }}"
+                       data-off-title="{{ asked(translate('Want_to_Turn_OFF_Customer_Reviews')) }}"
                        data-on-message="<p>{{ translate('if_enabled_anyone_can_see_this_review_on_the_user_website_and_customer_app') }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_this_review_will_be_hidden_from_the_user_website_and_customer_app') }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"

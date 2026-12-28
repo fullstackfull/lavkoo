@@ -58,12 +58,15 @@ exports.haveLookedAt = async (context) => {
     execFileSync(process.env.STUDIO_PHP || 'php', ['tests/Browser/theme-builder/shop.php', 'seen', decodeURIComponent(visitor.value)]);
 };
 
+/* What is only written on the elements: a class, an attribute, a measure nobody reads. It is no answer yet, for a sheet that lost its rule leaves all three standing. */
+exports.isSeen = (changes) => changes.some((kind) => !['markup', 'behaviour', 'style'].includes(kind));
+
 /* Runs inside the page: what a shopper sees of one section, as a list of named facts that can be compared with another's. */
 exports.facts = (id) => {
     const section = document.querySelector(`[data-tb-section="${id}"]`);
     if (!section) return null;
     const LOOK = ['color', 'backgroundColor', 'backgroundImage', 'borderRadius', 'borderTopWidth', 'borderTopColor', 'borderTopStyle', 'boxShadow', 'opacity', 'fontSize', 'fontWeight', 'textAlign',
-        'objectFit', 'objectPosition', 'filter', 'backdropFilter', 'display', 'justifyContent', 'alignItems', 'columnGap', 'rowGap', 'aspectRatio', 'letterSpacing', 'animationName', 'animationDuration', 'visibility'];
+        'objectFit', 'objectPosition', 'filter', 'backdropFilter', 'display', 'justifyContent', 'alignItems', 'columnGap', 'rowGap', 'aspectRatio', 'letterSpacing', 'animationName', 'animationDuration', 'visibility', 'transform', 'maskImage', 'order', 'textDecorationLine'];
     // The numbers in names tell two copies apart; a number that stands alone is a setting.
     const plain = (text) => (/^-?[\d.]+$/.test(text) ? text : text.replace(/\d{6,}|-\d+/g, '#'));
     const home = section.getBoundingClientRect();
@@ -73,7 +76,7 @@ exports.facts = (id) => {
         const style = getComputedStyle(node);
         const box = node.getBoundingClientRect();
         facts[`markup ${name}`] = `${node.className.baseVal ?? node.className}`.replace(/\b(is-in|lk-rise|is-active|lk-waiting)\b/g, '').trim();
-        facts[`look ${name}`] = LOOK.map((key) => style[key]).join('|') + ['::before', '::after'].map((part) => { const own = getComputedStyle(node, part); return own.content === 'none' ? '' : own.content + own.backgroundColor + own.backgroundImage + own.opacity; }).join('|');
+        facts[`look ${name}`] = LOOK.map((key) => style[key]).join('|') + ['::before', '::after'].map((part) => { const own = getComputedStyle(node, part); return own.content === 'none' ? '' : own.content + own.backgroundColor + own.backgroundImage + own.opacity + own.transform; }).join('|');
         facts[`size ${name}`] = box.width || box.height ? [box.width, box.height, box.left - home.left, box.top - home.top].map(Math.round).join(',') : 'none';
         const words = [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent.trim()).join(' ').trim();
         if (words && !node.closest('[data-unit]')) facts[`words ${name}`] = words;

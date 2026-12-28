@@ -78,10 +78,8 @@
                                id="whatsapp-id"
                                {{ isset($whatsapp['status']) && $whatsapp['status'] == 1 ? 'checked' : '' }}
                                data-modal-type="input-change"
-                               data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/social/whatsapp-on.png') }}"
-                               data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/social/whatsapp-off.png') }}"
-                               data-on-title="{{ translate('want_to_turn_ON_WhatsApp_as_social_media_chat_option').'?'}}"
-                               data-off-title="{{ translate('want_to_turn_OFF_WhatsApp_as_social_media_chat_option').'?'}}"
+                               data-on-title="{{ asked(translate('want_to_turn_ON_WhatsApp_as_social_media_chat_option'))}}"
+                               data-off-title="{{ asked(translate('want_to_turn_OFF_WhatsApp_as_social_media_chat_option'))}}"
                                data-on-message="<p>{{ translate('if_enabled,WhatsApp_chatting_option_will_be_available_in_the_system') }}</p>"
                                data-off-message="<p>{{ translate('if_enabled,WhatsApp_chatting_option_will_be_hidden_from_the_system') }}</p>"
                                data-on-button-text="{{ translate('turn_on') }}"

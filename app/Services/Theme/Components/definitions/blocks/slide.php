@@ -21,8 +21,8 @@ return [
         'second_button_text' => ['type' => 'text', 'label' => 'second_button_text', 'default' => ''],
         'align'        => ['type' => 'select', 'label' => 'content_position', 'default' => 'start',
                            'options' => ['start', 'center', 'end']],
-        'text_color'   => ['type' => 'color',  'label' => 'text_color', 'default' => '#ffffff'],
-        'overlay'      => ['type' => 'number', 'label' => 'overlay_opacity', 'default' => 35, 'min' => 0, 'max' => 100, 'step' => 5],
+        'text_color'   => ['type' => 'color',  'label' => 'text_color', 'default' => '#ffffff', 'hint' => 'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen'],
+        'overlay'      => ['type' => 'number', 'label' => 'overlay_opacity', 'default' => 35, 'min' => 0, 'max' => 100, 'step' => 5, 'hint' => 'on_the_website_it_counts_where_the_words_stand_on_the_picture_immersive_or_fullscreen'],
         ...SharedFields::PICTURE_OF_A_CARD,
     ],
 ];

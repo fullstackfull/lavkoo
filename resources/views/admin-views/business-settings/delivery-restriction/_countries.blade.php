@@ -14,10 +14,8 @@
                     <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status" id="delivery-available-country-status" {{ isset($countryRestrictionStatus?->value) && $countryRestrictionStatus?->value == 1 ? 'checked' : '' }}
                            data-modal-type="input-change-form"
                            data-modal-form="#delivery-available-country-status-form"
-                           data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delivery-available-country-on.png') }}"
-                           data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delivery-available-country-off.png') }}"
-                           data-on-title="{{ translate('want_to_Turn_ON_Delivery_Available_Country') . '?' }}"
-                           data-off-title="{{ translate('want_to_Turn_OFF_Delivery_Available_Country') . '?' }}"
+                           data-on-title="{{ asked(translate('want_to_Turn_ON_Delivery_Available_Country')) }}"
+                           data-off-title="{{ asked(translate('want_to_Turn_OFF_Delivery_Available_Country')) }}"
                            data-on-message="<p>{{ translate('if_enabled_the_admin_or_vendor_can_deliver_orders_to_the_selected_countries') }}</p>"
                            data-off-message="<p>{{ translate('if_disabled_there_will_be_no_delivery_restrictions_for_admin_or_vendors') }}</p>"
                            data-on-button-text="{{ translate('turn_on') }}"

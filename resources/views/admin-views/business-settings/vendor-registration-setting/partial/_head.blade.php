@@ -14,10 +14,8 @@
                 data-k-name="{{ translate('it_stands_on_the_page') }}"
                 {{ $isShown ? 'checked' : '' }}
                 data-modal-type="input-change"
-                data-on-image="{{ dynamicAsset(path: 'public/assets/backend/media/toggle-modal-icons/turn-on.svg') }}"
-                data-off-image="{{ dynamicAsset(path: 'public/assets/backend/media/toggle-modal-icons/turn-off.svg') }}"
-                data-on-title="{{ translate('show_this_part_on_the_page') }}"
-                data-off-title="{{ translate('take_this_part_off_the_page') }}"
+                data-on-title="{{ asked(translate('show_this_part_on_the_page')) }}"
+                data-off-title="{{ asked(translate('take_this_part_off_the_page')) }}"
                 data-on-message="<p>{{ translate('sellers_see_it_as_soon_as_you_have_saved') }}</p>"
                 data-off-message="<p>{{ translate('its_words_and_pictures_stay_here_the_page_leaves_it_out_as_soon_as_you_have_saved') }}</p>"
                 data-on-button-text="{{ translate('turn_on') }}"

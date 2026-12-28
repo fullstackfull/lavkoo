@@ -43,8 +43,8 @@ final class CommonFields
             'frame_radius'   => ['group' => self::DESIGN, 'look' => true, 'type' => 'number', 'label' => 'corner_radius', 'default' => null, 'min' => 0, 'max' => 60, 'step' => 2, 'depends_on' => $boxed],
             'frame_border'   => ['group' => self::DESIGN, 'look' => true, 'type' => 'select', 'label' => 'border', 'default' => 'none', 'options' => ['none', 'line', 'accent'], 'depends_on' => $boxed],
             'frame_shadow'   => ['group' => self::DESIGN, 'look' => true, 'type' => 'select', 'label' => 'shadow', 'default' => 'none', 'options' => ['none', 'soft', 'deep'], 'depends_on' => $boxed],
-            'section_glass'  => ['group' => self::DESIGN, 'look' => true, 'type' => 'select', 'label' => 'section_glass', 'default' => 'theme', 'options' => ['theme', 'glass', 'solid']],
-            'image_ratio'    => ['group' => self::DESIGN, 'look' => true, 'type' => 'select', 'label' => 'image_ratio', 'default' => 'theme', 'options' => ['theme', 'square', 'portrait', 'tall', 'landscape']],
+            'section_glass'  => ['group' => self::DESIGN, 'look' => true, 'type' => 'select', 'label' => 'section_glass', 'default' => 'theme', 'options' => ['theme', 'glass', 'solid'], 'hint' => 'it_counts_for_the_cards_and_panes_of_this_section_one_without_any_wears_it_in_a_box'],
+            'image_ratio'    => ['group' => self::DESIGN, 'look' => true, 'type' => 'select', 'label' => 'image_ratio', 'default' => 'theme', 'options' => ['theme', 'square', 'portrait', 'tall', 'landscape'], 'hint' => 'it_counts_for_pictures_in_rows_and_grids_a_picture_that_fills_the_section_keeps_its_height'],
 
             'section_motion'   => ['group' => self::MOTION, 'look' => true, 'type' => 'select', 'label' => 'section_motion', 'default' => 'theme', 'options' => ['theme', 'none', 'fade', 'rise', 'zoom', 'blur', 'wipe'], 'responsive' => true],
             'motion_direction' => ['group' => self::MOTION, 'look' => true, 'type' => 'select', 'label' => 'motion_direction', 'default' => 'up', 'options' => ['up', 'down', 'forward', 'backward'], 'depends_on' => ['section_motion' => ['rise', 'wipe']]],

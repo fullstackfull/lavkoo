@@ -28,10 +28,8 @@
                 <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="app_store_download_status" id="app-store-download-status" aria-label="App Store" data-k-name="App Store"
                        {{ isset($appStoreDownload['status']) && $appStoreDownload['status'] == 1 ? 'checked' : '' }}
                        data-modal-type="input-change"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/app-store-download-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/app-store-download-off.png') }}"
-                       data-on-title="{{ translate('want_to_Turn_ON_the_App_Store_button') }}"
-                       data-off-title="{{ translate('want_to_Turn_OFF_the_App_Store_button') }}"
+                       data-on-title="{{ asked(translate('want_to_Turn_ON_the_App_Store_button')) }}"
+                       data-off-title="{{ asked(translate('want_to_Turn_OFF_the_App_Store_button')) }}"
                        data-on-message="<p>{{ translate('if_disabled_the_App_Store_button_will_be_hidden_from_the_website_footer') }}</p>"
                        data-off-message="<p>{{ translate('if_enabled_everyone_can_see_the_App_Store_button_in_the_website_footer') }}</p>">
                 <span class="switcher_control"></span>
@@ -47,10 +45,8 @@
                 <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="play_store_download_status" id="play-store-download-status" aria-label="Google Play" data-k-name="Google Play"
                        {{ isset($playStoreDownload['status']) && $playStoreDownload['status'] == 1 ? 'checked' : '' }}
                        data-modal-type="input-change"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/play-store-download-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/play-store-download-off.png') }}"
-                       data-on-title="{{ translate('want_to_Turn_ON_the_Google_Play_Store_button') }}"
-                       data-off-title="{{ translate('want_to_Turn_OFF_the_Google_Play_Store_button') }}"
+                       data-on-title="{{ asked(translate('want_to_Turn_ON_the_Google_Play_Store_button')) }}"
+                       data-off-title="{{ asked(translate('want_to_Turn_OFF_the_Google_Play_Store_button')) }}"
                        data-on-message="<p>{{ translate('if_disabled_the_Google_Play_Store_button_will_be_hidden_from_the_website_footer') }}</p>"
                        data-off-message="<p>{{ translate('if_enabled_everyone_can_see_the_Google_Play_Store_button_in_the_website_footer') }}</p>">
                 <span class="switcher_control"></span>

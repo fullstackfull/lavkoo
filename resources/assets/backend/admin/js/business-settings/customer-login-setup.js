@@ -27,7 +27,7 @@ $('.social-media-status-checkbox').on('click', function (event) {
                     $('#customerLoginConfigValidation .modal-body').empty().html(response?.htmlView);
                     $('#customerLoginConfigValidation').modal('show');
                 } else {
-                    checkbox.prop('checked', !checkbox.prop('checked'));
+                    checkbox.prop('checked', !checkbox.prop('checked')).trigger('change');
                 }
             },
             complete: function () {
@@ -50,7 +50,6 @@ $('#customer-login-setup-update').on('submit', function(event) {
             title: customerLoginSetupValidationMsg.data('title'),
             text: customerLoginSetupValidationMsg.data('text'),
             confirmButtonText: customerLoginSetupValidationMsg.data('ok'),
-            confirmButtonColor: '#FC6A57',
         });
     }
 
@@ -67,7 +66,6 @@ $('#customer-login-setup-update').on('submit', function(event) {
             title: customerLoginSetupValidationMsg.data('title'),
             text: $('.select-google-or-facebook').data('text-two'),
             confirmButtonText: customerLoginSetupValidationMsg.data('ok'),
-            confirmButtonColor: '#FC6A57',
         });
         return false;
     }
@@ -80,7 +78,6 @@ $('#customer-login-setup-update').on('submit', function(event) {
             title: customerLoginSetupValidationMsg.data('title'),
             text: $('.select-google-or-facebook').data('text'),
             confirmButtonText: customerLoginSetupValidationMsg.data('ok'),
-            confirmButtonColor: '#FC6A57',
         });
     }
 });

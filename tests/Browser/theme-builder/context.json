@@ -104,5 +104,15 @@
     "settings": {
       "tile_title": "Told first"
     }
+  },
+  "hero_banner.slide.text_color": {
+    "settings": {
+      "hero_style": "immersive"
+    }
+  },
+  "hero_banner.slide.overlay": {
+    "settings": {
+      "hero_style": "immersive"
+    }
   }
 }

@@ -7,10 +7,8 @@
         <label class="switcher" for="customer-loyalty-point">
             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="customer_loyalty_point" id="customer-loyalty-point" {{ $loyaltyPointStatus ? 'checked' : '' }}
                    data-modal-type="input-change"
-                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/loyalty-on.png') }}"
-                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/loyalty-off.png') }}"
-                   data-on-title="{{ translate('want_to_Turn_ON_Loyalty_Point') }}"
-                   data-off-title="{{ translate('want_to_Turn_OFF_Loyalty_Point') }}"
+                   data-on-title="{{ asked(translate('want_to_Turn_ON_Loyalty_Point')) }}"
+                   data-off-title="{{ asked(translate('want_to_Turn_OFF_Loyalty_Point')) }}"
                    data-on-message="<p>{{ translate('if_enabled_the_loyalty_point_option_will_be_available_to_the_customers_account') }}</p>"
                    data-off-message="<p>{{ translate('if_disabled_loyalty_point_option_will_be_hidden_from_the_customers_account') }}</p>">
             <span class="switcher_control"></span>
@@ -37,10 +35,8 @@
             <label class="switcher" for="customer-loyalty-point-each-order">
                 <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="loyalty_point_for_each_order" id="customer-loyalty-point-each-order" {{ $loyaltyPointStatus && $loyaltyPointEachOrder ? 'checked' : '' }} {{ $loyaltyPointStatus ? '' : 'disabled' }}
                        data-modal-type="input-change"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/loyalty-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/loyalty-off.png') }}"
-                       data-on-title="{{ translate('want_to_Turn_ON_Loyalty_Point_on_Each_Order') }}"
-                       data-off-title="{{ translate('want_to_Turn_OFF_Loyalty_Point_on_Each_Order') }}"
+                       data-on-title="{{ asked(translate('want_to_Turn_ON_Loyalty_Point_on_Each_Order')) }}"
+                       data-off-title="{{ asked(translate('want_to_Turn_OFF_Loyalty_Point_on_Each_Order')) }}"
                        data-on-message="<p>{{ translate('if_enabled_the_loyalty_point_option_will_be_available_to_the_customers_each_order_when_order_place') }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_loyalty_point_option_will_be_hidden_from_the_customers_each_order_when_order_place') }}</p>">
                 <span class="switcher_control"></span>

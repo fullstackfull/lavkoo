@@ -39,8 +39,8 @@
                                        {{ $method->status == 1 ? 'checked' : '' }}
                                        data-modal-type="input-change-form"
                                        data-modal-form="#shipping-methods{{ $method['id'] }}-form"
-                                       data-on-title="{{ translate('shall_customers_find_this_way_of_sending') }}"
-                                       data-off-title="{{ translate('shall_customers_no_longer_find_this_way_of_sending') }}"
+                                       data-on-title="{{ asked(translate('shall_customers_find_this_way_of_sending')) }}"
+                                       data-off-title="{{ asked(translate('shall_customers_no_longer_find_this_way_of_sending')) }}"
                                        data-on-message="<p>{{ translate('customers_find_it_at_the_checkout_of_the_website_and_the_app') }}</p>"
                                        data-off-message="<p>{{ translate('customers_no_longer_find_it_at_the_checkout_until_it_is_switched_on_again') }}</p>"
                                        data-on-button-text="{{ translate('turn_on') }}"

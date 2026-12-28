@@ -1102,7 +1102,7 @@ $existingImages = collect($product->images_full_url ?? [])->filter(fn($image) =>
             }
 
             Swal.fire({
-                title: '{{ translate('are_you_sure') }}?',
+                title: '{{ asked(translate('are_you_sure')) }}',
                 text: '{{ translate('Updating_this_auction_will_send_it_back_for_approval_review._The_auction_will_be_moved_to_Pending_status_until_it_is_approved_again.') }}',
                 icon: 'warning',
                 showCancelButton: true,

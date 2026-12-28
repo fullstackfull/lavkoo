@@ -52,7 +52,7 @@
                         </div>
                     </div>
                     <x-k.save>
-                        <button type="button" data-form-id="update-profile-form" data-message="{{ translate('want_to_update_vendor_info').(session('direction') === 'rtl' ? '؟' : '?') }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
+                        <button type="button" data-form-id="update-profile-form" data-message="{{ asked(translate('want_to_update_vendor_info')) }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
                     </x-k.save>
                 </form>
             </div>
@@ -86,7 +86,7 @@
                     @include('admin-views.employee.partials._key')
                     <div class="k-mine__foot">
                         <p>{{ translate('you_need_the_new_one_from_the_next_sign_in') }}</p>
-                        <button type="button" data-form-id="update-password-form" data-message="{{ translate('want_to_update_vendor_password').(session('direction') === 'rtl' ? '؟' : '?') }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
+                        <button type="button" data-form-id="update-password-form" data-message="{{ asked(translate('want_to_update_vendor_password')) }}" class="k-btn k-btn--primary {{config('app.mode')!='demo'?'form-submit':'call-demo-alert'}}">{{ translate('save_Changes') }}</button>
                     </div>
                 </div>
             </form>

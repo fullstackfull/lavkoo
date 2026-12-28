@@ -50,7 +50,7 @@
         const toggleUrl = btn.data('toggle-url');
 
         Swal.fire({
-            title: '{{ translate('are_you_sure') }}?',
+            title: '{{ asked(translate('are_you_sure')) }}',
             text: '{{ translate('Do you want to remove this auction from your saved list?') }}',
             icon: 'warning',
             showCancelButton: true,

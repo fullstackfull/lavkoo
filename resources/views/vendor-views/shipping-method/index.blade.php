@@ -70,8 +70,8 @@
                                                {{ $method->status == 1 ? 'checked' : '' }}
                                                data-modal-id="toggle-status-modal"
                                                data-toggle-id="shipping-methods{{ $method['id'] }}"
-                                               data-on-title="{{ translate('want_to_Turn_ON_This_Shipping_Method') . (session('direction') === 'rtl' ? '؟' : '?') }}"
-                                               data-off-title="{{ translate('want_to_Turn_OFF_This_Shipping_Method') . (session('direction') === 'rtl' ? '؟' : '?') }}"
+                                               data-on-title="{{ asked(translate('want_to_Turn_ON_This_Shipping_Method')) }}"
+                                               data-off-title="{{ asked(translate('want_to_Turn_OFF_This_Shipping_Method')) }}"
                                                data-on-message="<p>{{ translate('if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>"
                                                data-off-message="<p>{{ translate('if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>">
                                         <span class="switcher_control"></span>

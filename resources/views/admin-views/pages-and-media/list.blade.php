@@ -61,10 +61,8 @@
                                                 {{ $businessPage['status'] == 1 ? 'checked' : '' }}
                                                 data-modal-type="input-change-form"
                                                 data-modal-form="#language-id-{{ $businessPage['id'] }}-form"
-                                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/self-registrations-on.png') }}"
-                                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/self-registrations-off.png') }}"
-                                                data-on-title="{{ translate('show_this_page_to_customers') }}: {{ $businessPage['title'] }}"
-                                                data-off-title="{{ translate('take_this_page_away_from_customers') }}: {{ $businessPage['title'] }}"
+                                                data-on-title="{{ asked(translate('show_this_page_to_customers') . ': ' . $businessPage['title']) }}"
+                                                data-off-title="{{ asked(translate('take_this_page_away_from_customers') . ': ' . $businessPage['title']) }}"
                                                 data-on-message="<p>{{ translate('its_address_opens_and_it_stands_among_the_links_of_the_shop') }}</p>"
                                                 data-off-message="<p>{{ translate('its_address_leads_to_the_home_page_and_its_link_goes_what_is_written_stays') }}</p>"
                                                 data-on-button-text="{{ translate('turn_on') }}"
@@ -96,7 +94,7 @@
     </div>
 
     @foreach($businessPages as $key => $businessPage)
-        <x-k.dialog :id="'cleanErrorLog' . $businessPage['id']" :title="translate('want_to_delete_this_page') . (Session::get('direction') === 'rtl' ? '؟' : '?')" size="narrow"
+        <x-k.dialog :id="'cleanErrorLog' . $businessPage['id']" :title="asked(translate('want_to_delete_this_page'))" size="narrow"
                     :lead="translate('the_page_its_text_and_its_address_are_gone_for_good_to_keep_the_text_turn_the_page_off_instead')">
             <form action="{{ config('app.mode') != 'demo' ? route('admin.pages-and-media.delete') : 'javascript:'}}" method="post">
                 @csrf

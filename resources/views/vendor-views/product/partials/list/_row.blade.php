@@ -11,7 +11,6 @@
     $left = (int) $product->current_stock;
     [$stands, $level] = ProductShelf::bottleOf(left: $left, limit: $limit);
     $productName = str_replace("'", '`', $product['name']);
-    $asks = Session::get('direction') === 'rtl' ? '؟' : '?';
 @endphp
 <tr data-k-row="{{ $product['id'] }}" data-k-side="{{ route('vendor.products.quick-view', ['id' => $product['id']]) }}" data-k-side-page="{{ $viewUrl }}" data-k-side-title="{{ translate('Product') }} {{ $product['id'] }}">
     <td class="k-cell--grows">
@@ -81,8 +80,8 @@
                            {{ $product->request_status != 1 && $product['status'] != 1 ? 'disabled' : '' }}
                            data-modal-id="toggle-status-modal"
                            data-toggle-id="product-status{{ $product['id'] }}"
-                           data-on-title="{{ translate('Want_to_Turn_ON').' '.$productName.$asks }}"
-                           data-off-title="{{ translate('Want_to_Turn_OFF').' '.$productName.$asks }}"
+                           data-on-title="{{ asked(translate('Want_to_Turn_ON').' '.$productName) }}"
+                           data-off-title="{{ asked(translate('Want_to_Turn_OFF').' '.$productName) }}"
                            data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                            data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>">
                     <span class="switcher_control"></span>

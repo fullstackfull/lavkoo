@@ -7,7 +7,6 @@
         use App\Services\Staff\DoorsOfTheRoles;
 
         $doors = DoorsOfTheRoles::doors();
-        $asks = session('direction') === 'rtl' ? '؟' : '?';
         $comma = session('direction') === 'rtl' ? '، ' : ', ';
         $search = requestString('searchValue');
     @endphp
@@ -75,8 +74,8 @@
                                        aria-label="{{ translate('status') }}: {{ $role['name'] }}"
                                        data-modal-type="input-change-form"
                                        data-modal-form="#employee-role-status-{{ $role['id'] }}-form"
-                                       data-on-title="{{ translate('open_the_doors_of_this_role') . ' ' . $role['name'] . $asks }}"
-                                       data-off-title="{{ translate('shut_the_doors_of_this_role') . ' ' . $role['name'] . $asks }}"
+                                       data-on-title="{{ asked(translate('open_the_doors_of_this_role') . ' ' . $role['name']) }}"
+                                       data-off-title="{{ asked(translate('shut_the_doors_of_this_role') . ' ' . $role['name']) }}"
                                        data-on-message="<p>{{ translate('when_the_status_is_enabled_employees_can_access_the_system_to_perform_their_responsibilities') }}</p>"
                                        data-off-message="<p>{{ translate('when_the_status_is_disabled_employees_cannot_access_the_system_to_perform_their_responsibilities') }}</p>@if ($count)<p>{{ translate('people_with_this_role') }}: {{ $count }}</p>@endif"
                                        data-on-button-text="{{ translate('turn_on') }}"

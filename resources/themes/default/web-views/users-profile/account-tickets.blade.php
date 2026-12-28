@@ -53,7 +53,7 @@
         <x-slot:foot><x-lk.button kind="main" wide type="submit" form="open-ticket-form">{{ translate('send') }}</x-lk.button></x-slot:foot>
     </x-lk.window>
 
-    <x-lk.window id="delete-ticket" :title="translate('Delete_this_ticket')" :text="translate('This_ticket_will_be_removed_from_this_list')">
+    <x-lk.window id="delete-ticket" :title="asked(translate('Delete_this_ticket'))" :text="translate('This_ticket_will_be_removed_from_this_list')">
         <x-slot:foot>
             <x-lk.button kind="back" id="delete-ticket-link" href="#" data-by-post>{{ translate('delete') }}</x-lk.button>
             <x-lk.button kind="line" data-lk-shut>{{ translate('Cancel') }}</x-lk.button>

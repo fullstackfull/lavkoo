@@ -47,7 +47,7 @@
                                     <input type="hidden" name="enabled" value="{{ $page['enabled'] ? 0 : 1 }}">
                                     <button type="submit" class="k-round k-round--small" aria-label="{{ $page['enabled'] ? translate('turn_off') : translate('turn_on') }}" title="{{ $page['enabled'] ? translate('turn_off') : translate('turn_on') }}"><x-k.icon name="power" :size="16" /></button>
                                 </form>
-                                <form action="{{ route('admin.app-builder.pages.delete') }}" method="post" onsubmit="return confirm('{{ translate('delete_this_page_and_its_sections') }}?')">
+                                <form action="{{ route('admin.app-builder.pages.delete') }}" method="post" onsubmit="return confirm('{{ asked(translate('delete_this_page_and_its_sections')) }}')">
                                     @csrf
                                     <input type="hidden" name="page_id" value="{{ $page['id'] ?? '' }}">
                                     <button type="submit" class="k-round k-round--small k-round--away" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button>

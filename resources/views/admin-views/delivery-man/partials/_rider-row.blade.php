@@ -5,7 +5,6 @@
     $name = trim($deliveryMen['f_name'] . ' ' . $deliveryMen['l_name']);
     $phone = $deliveryMen['country_code'] . $deliveryMen['phone'];
     $average = $deliveryMen->rating[0]->average ?? null;
-    $asks = session('direction') === 'rtl' ? '؟' : '?';
     $stretchNames = ['today' => translate('today'), 'yesterday' => translate('yesterday'), 'week' => translate('days_ago_within_a_week'), 'longer' => translate('longer_than_a_week')];
     $underway = array_sum($carried);
     $file = $showsMoney ? route('admin.delivery-man.earning-statement-overview', ['id' => $deliveryMen['id']]) : route('admin.delivery-man.order-history-log', ['id' => $deliveryMen['id']]);
@@ -66,8 +65,8 @@
                        {{ $deliveryMen->is_active == 1 ? 'checked' : '' }} aria-label="{{ translate('may_work') }}: {{ $name }}"
                        data-modal-type="input-change-form"
                        data-modal-form="#deliveryman_status{{ $deliveryMen['id'] }}-form"
-                       data-on-title="{{ translate('let_this_rider_work_again') . ' ' . $name . $asks }}"
-                       data-off-title="{{ translate('stop_this_rider') . ' ' . $name . $asks }}"
+                       data-on-title="{{ asked(translate('let_this_rider_work_again') . ' ' . $name) }}"
+                       data-off-title="{{ asked(translate('stop_this_rider') . ' ' . $name) }}"
                        data-on-message="<p>{{ translate('if_enabled_this_deliveryman_can_log_in_to_the_system_and_deliver_products') }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_this_deliveryman_cannot_log_in_to_the_system_and_deliver_any_products') }}</p>@if ($underway)<p>{{ translate('orders_with_them_now') }}: {{ $underway }}</p>@endif">
                 <span class="switcher_control"></span>

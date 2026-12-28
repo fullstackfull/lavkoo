@@ -19,12 +19,10 @@
         <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="is_active" id="{{ $tool['slug'] }}-status" aria-label="{{ $tool['name'] }}" {{ $isActive ? 'checked' : '' }}
                data-modal-type="input-change-form"
                data-modal-form="#{{ $tool['slug'] }}-status-form"
-               data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/' . $tool['mark']) }}"
-               data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/' . $tool['mark']) }}"
-               data-on-title="{{ $tool['on'] }}"
-               data-off-title="{{ $tool['off'] }}"
-               data-on-message="<p>{{ $tool['sureOn'] }}? {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
-               data-off-message="<p>{{ $tool['sureOff'] }}? {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
+               data-on-title="{{ asked($tool['on']) }}"
+               data-off-title="{{ asked($tool['off']) }}"
+               data-on-message="<p>{{ $tool['sureOn'] }} {{ translate('enable_this_option_to_make_the_marketing_tool_available_for_website_utilization.') }}</p>"
+               data-off-message="<p>{{ $tool['sureOff'] }} {{ translate('disable_this_option_to_make_the_marketing_tool_unavailable_for_website_utilization.') }}</p>"
                data-on-button-text="{{ translate('turn_on') }}"
                data-off-button-text="{{ translate('turn_off') }}">
         <span class="switcher_control"></span>

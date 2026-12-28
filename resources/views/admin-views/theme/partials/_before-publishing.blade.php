@@ -51,8 +51,8 @@
         @else
             <form action="{{ route('admin.theme.version.publish') }}" method="post" class="k-going__now"
                   onsubmit="return confirm('{{ !empty($report['withheld'])
-                      ? translate('publish_this_draft') . '? ' . count($report['withheld']) . ' ' . translate('section_types_will_not_appear_in_the_mobile_app')
-                      : translate('publish_this_draft') . '?' }}')">
+                      ? asked(translate('publish_this_draft')) . ' ' . count($report['withheld']) . ' ' . translate('section_types_will_not_appear_in_the_mobile_app')
+                      : asked(translate('publish_this_draft')) }}')">
                 @csrf
                 <input type="hidden" name="version_id" value="{{ $latestDraft->id }}">
                 {{-- The sentence that makes a rollback three months from now a choice rather than a guess between two version numbers. --}}

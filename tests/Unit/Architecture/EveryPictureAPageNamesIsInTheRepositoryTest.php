@@ -34,7 +34,7 @@ class EveryPictureAPageNamesIsInTheRepositoryTest extends TestCase
             }
         }
 
-        $this->assertGreaterThan(500, count($named));
+        $this->assertGreaterThan(440, count($named));
         $this->assertSame([], $missing);
     }
 }

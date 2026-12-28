@@ -26,10 +26,8 @@
                        {{ $firebaseOtpVerification['status'] == 0 ? 'checked' : '' }}
                        data-modal-type="input-change-form"
                        data-modal-form="#sms-configuration-third-party-form"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/config-status-change.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/config-status-change.png') }}"
-                       data-on-title="{{ translate('are_you_sure_you_want_to_use_third_party_gateway_for_sms') }} ?"
-                       data-off-title="{{ translate('are_you_sure_you_want_to_use_third_party_gateway_for_sms') }} ?"
+                       data-on-title="{{ asked(translate('are_you_sure_you_want_to_use_third_party_gateway_for_sms')) }}"
+                       data-off-title="{{ asked(translate('are_you_sure_you_want_to_use_third_party_gateway_for_sms')) }}"
                        data-on-button-text="{{ translate('turn_on') }}"
                        data-off-button-text="{{ translate('turn_off') }}">
             </form>
@@ -49,10 +47,8 @@
                        {{ $firebaseOtpVerification['status'] == 1 ? 'checked' : '' }}
                        data-modal-type="input-change-form"
                        data-modal-form="#sms-configuration-firebase-form"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/config-status-change.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/config-status-change.png') }}"
-                       data-on-title="{{ translate('are_you_sure_you_want_to_use_firebase_for_sms') }} ?"
-                       data-off-title="{{ translate('are_you_sure_you_want_to_use_firebase_for_sms') }} ?"
+                       data-on-title="{{ asked(translate('are_you_sure_you_want_to_use_firebase_for_sms')) }}"
+                       data-off-title="{{ asked(translate('are_you_sure_you_want_to_use_firebase_for_sms')) }}"
                        data-on-button-text="{{ translate('turn_on') }}"
                        data-off-button-text="{{ translate('turn_off') }}">
             </form>
@@ -71,10 +67,8 @@
                            {{ ($zenderSettings && $zenderSettings->enabled) ? 'checked' : '' }}
                            data-modal-type="input-change-form"
                            data-modal-form="#sms-configuration-lynomia-form"
-                           data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/config-status-change.png') }}"
-                           data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/config-status-change.png') }}"
-                           data-on-title="{{ translate('are_you_sure_you_want_to_use_lynomia_otp_for_sms') }} ?"
-                           data-off-title="{{ translate('are_you_sure_you_want_to_disable_lynomia_otp') }} ?"
+                           data-on-title="{{ asked(translate('are_you_sure_you_want_to_use_lynomia_otp_for_sms')) }}"
+                           data-off-title="{{ asked(translate('are_you_sure_you_want_to_disable_lynomia_otp')) }}"
                            data-on-button-text="{{ translate('turn_on') }}"
                            data-off-button-text="{{ translate('turn_off') }}">
                     <span class="switcher_control"></span>

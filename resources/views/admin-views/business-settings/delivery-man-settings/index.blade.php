@@ -20,10 +20,8 @@
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="upload_picture_on_delivery" id="upload_picture_on_delivery" {{ ($data && $data->value == 1) ? 'checked':'' }}
                                    data-modal-type="input-change-form"
                                    data-modal-form="#upload_picture_on_delivery-form"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/upload-picture-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/upload-picture-off.png') }}"
-                                   data-on-title="{{ translate('by_Turning_ON_Picture_Upload_on_Delivery')}}"
-                                   data-off-title="{{ translate('by_Turning_OFF_Picture_Upload_on_Delivery')}}"
+                                   data-on-title="{{ asked(translate('by_Turning_ON_Picture_Upload_on_Delivery')) }}"
+                                   data-off-title="{{ asked(translate('by_Turning_OFF_Picture_Upload_on_Delivery')) }}"
                                    data-on-message="<p>{{ translate('if_enabled_deliverymen_can_upload_picture_at_the_order_deliveries_time')}}</p>"
                                    data-off-message="<p>{{ translate('if_enabled_deliverymen_can_not_upload_picture_at_the_order_deliveries_time')}}</p>">
                             <span class="switcher_control"></span>

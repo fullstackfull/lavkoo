@@ -25,10 +25,8 @@
                                 {{ getWebConfig('vendor_registration_faq_status') == 1 ? 'checked' : ''  }}
                                 data-modal-type="input-change-form"
                                 data-modal-form="#vendor-registration-faq-status-form"
-                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/faq-on.png') }}"
-                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/faq-off.png') }}"
-                                data-on-title="{{ translate('show_this_part_on_the_page') }}"
-                                data-off-title="{{ translate('take_this_part_off_the_page') }}"
+                                data-on-title="{{ asked(translate('show_this_part_on_the_page')) }}"
+                                data-off-title="{{ asked(translate('take_this_part_off_the_page')) }}"
                                 data-on-message="<p>{{ translate('sellers_read_it_on_the_page_where_they_register') }}</p>"
                                 data-off-message="<p>{{ translate('it_leaves_the_page_where_sellers_register_and_stays_here') }}</p>"
                                 data-on-button-text="{{ translate('turn_on') }}"
