@@ -387,7 +387,8 @@ class MoneyReportsGroupOnlyWhatTheySelectTest extends TestCase
     public function test_the_eighteen_repaired_sorts_of_the_other_report_controllers_are_still_there(): void
     {
         $expected = [
-            'app/Http/Controllers/Vendor/TransactionReportController.php' => 6,
+            // The page of the shop's transactions draws its days from its settlements now and has no grouped statement left to sort.
+            'app/Http/Controllers/Vendor/TransactionReportController.php' => 0,
             'app/Http/Controllers/Admin/OrderReportController.php' => 3,
             'app/Http/Controllers/Admin/ProductReportController.php' => 3,
             'app/Http/Controllers/Admin/TransactionReportController.php' => 3,

@@ -18,7 +18,7 @@
         @endif
     </figure>
     <div class="k-inshop__said">
-        @if ($product->brand)<p class="k-inshop__brand"><bdi>{{ $product->brand->name }}</bdi></p>@endif
+        @if ($product->brand)<p class="k-inshop__brand"><bdi>{{ $product->brand->default_name }}</bdi></p>@endif
         <h2><bdi>{{ $product->name }}</bdi></h2>
         <p class="k-inshop__price"><b class="k-num">{{ $now }}</b>@if ($now !== $before) <del class="k-num">{{ $before }}</del>@endif</p>
         @if ($told !== '')
@@ -30,7 +30,7 @@
         <ul class="k-inshop__facts">
             <li class="{{ $pictures ? 'is-there' : '' }}">@if ($pictures){{ translate('pictures') }} <b class="k-num">{{ count($pictures) }}</b>@else{{ translate('no_picture') }}@endif</li>
             <li class="{{ $told !== '' ? 'is-there' : '' }}">@if ($told !== ''){{ translate('words_in_the_description') }} <b class="k-num">{{ count(preg_split('/\s+/u', $told)) }}</b>@else{{ translate('no_description') }}@endif</li>
-            <li class="{{ $product->category ? 'is-there' : '' }}">{{ translate('category') }} <b dir="auto">{{ $product->category?->name ?? '—' }}</b></li>
+            <li class="{{ $product->category ? 'is-there' : '' }}">{{ translate('category') }} <b dir="auto">{{ $product->category?->default_name ?? '—' }}</b></li>
         </ul>
         <p class="k-inshop__shop">
             @if ($product->added_by === 'seller' && $product->seller?->shop)

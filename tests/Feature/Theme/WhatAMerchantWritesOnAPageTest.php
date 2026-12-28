@@ -253,9 +253,10 @@ class WhatAMerchantWritesOnAPageTest extends TestCase
         $app = fn (array $settings): string => $this->drawn('app_download', ['title' => 'Our app', 'qr' => false] + $settings);
 
         $this->assertStringNotContainsString('ml-getapp__told', $app([]));
-        $this->assertStringNotContainsString('fa-star', $app(['downloads' => '10,000']));
+        $this->assertStringNotContainsString(translate('app_rating'), $app(['downloads' => '10,000']));
         $this->assertStringContainsString('<bdi>10,000</bdi>', $app(['downloads' => '10,000']));
         $this->assertStringContainsString('<bdi>4.8</bdi>', $app(['store_score' => '4.8']));
+        $this->assertStringContainsString(translate('app_rating'), $app(['store_score' => '4.8']));
         $this->assertStringNotContainsString(translate('downloads'), $app(['store_score' => '4.8']));
     }
 

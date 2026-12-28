@@ -170,10 +170,10 @@ class OrderList
             'status' => ['label' => 'status', 'type' => 'enum', 'group' => 'order', 'options' => [
                 ['value' => 'pending', 'label' => translate('pending')],
                 ['value' => 'confirmed', 'label' => translate('confirmed')],
-                ['value' => 'processing', 'label' => translate('processing')],
+                ['value' => 'processing', 'label' => translate('packaging')],
                 ['value' => 'out_for_delivery', 'label' => translate('out_for_delivery')],
                 ['value' => 'delivered', 'label' => translate('delivered')],
-                ['value' => 'canceled', 'label' => translate('cancelled')],
+                ['value' => 'canceled', 'label' => translate('canceled')],
                 ['value' => 'returned', 'label' => translate('returned')],
             ]],
             'payment' => ['label' => 'payment', 'type' => 'enum', 'group' => 'finance', 'options' => [

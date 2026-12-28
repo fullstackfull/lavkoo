@@ -55,7 +55,7 @@ final class SheetDress
     /** @param list<SheetPicture> $pictures one for each row of the table, for its second column, or none */
     public function __construct(private readonly Worksheet $sheet, private readonly array $pictures = [])
     {
-        $this->isRightToLeft = session('direction') === 'rtl';
+        $this->isRightToLeft = isReadFromTheRight();
     }
 
     public function wear(): void

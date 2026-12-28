@@ -10,7 +10,7 @@
 
     $billing = empty((array) $billing) ? null : (object) $billing;
     $shipping = empty((array) $shipping) ? null : (object) $shipping;
-    $isRightToLeft = (session('direction') ?? 'ltr') === 'rtl';
+    $isRightToLeft = isReadFromTheRight();
     $summary = OrderManager::getOrderTotalPriceSummary(order: $order);
     $money = static fn (mixed $amount): string => $isCustomers
         ? (string) webCurrencyConverter(amount: $amount)

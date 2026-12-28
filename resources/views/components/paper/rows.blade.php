@@ -1,7 +1,7 @@
 {{-- The figures of a paper, line by line: name => figure, or [name, figure] where two may share a name. $measures draws how large each is beside the largest. --}}
 @props(['rows', 'heading' => null, 'currency' => null, 'total' => null, 'measures' => []])
 @php
-    $isRightToLeft = (session('direction') ?? 'ltr') === 'rtl';
+    $isRightToLeft = isReadFromTheRight();
     $start = $isRightToLeft ? 'right' : 'left';
     $end = $isRightToLeft ? 'left' : 'right';
     $longest = max([0.01, ...array_map(static fn (mixed $measure): float => abs((float) $measure), $measures)]);

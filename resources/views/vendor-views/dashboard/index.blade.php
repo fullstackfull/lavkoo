@@ -66,8 +66,8 @@
                     @csrf
                     @include("vendor-views.withdraw._withdraw-request-form")
                     <footer class="k-draw__end">
+                        <button type="button" class="k-btn k-btn--secondary" data-dismiss="modal">{{ translate('close') }}</button>
                         <button type="submit" class="k-btn k-btn--primary">{{ translate('Send_Request') }}</button>
-                        <button type="button" class="k-btn" data-dismiss="modal">{{ translate('close') }}</button>
                     </footer>
                 </form>
             </x-k.dialog>

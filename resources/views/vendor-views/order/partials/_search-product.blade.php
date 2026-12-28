@@ -4,8 +4,8 @@
         <span>
             <b class="product-name" dir="auto">{{ $product['name'] }}</b>
             <small>
-                <span dir="auto">{{ isset($product->category) ? $product->category->name : translate('category_not_found') }}</span>
-                @if($product?->product_type !== 'digital')<span dir="auto">{{ isset($product->brand) ? $product?->brand?->name : translate('brands_not_found') }}</span>@endif
+                <span dir="auto">{{ isset($product->category) ? $product->category->default_name : translate('category_not_found') }}</span>
+                @if($product?->product_type !== 'digital')<span dir="auto">{{ isset($product->brand) ? $product?->brand?->default_name : translate('brands_not_found') }}</span>@endif
                 <span dir="auto">{{ isset($product->seller) ? (($product->added_by === 'admin') ? getInHouseShopConfig(key: 'name') : $product->seller->shop->name) : translate('shop_not_found') }}</span>
             </small>
         </span>

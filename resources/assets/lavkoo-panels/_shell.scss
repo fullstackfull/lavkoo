@@ -252,6 +252,7 @@ body.v2-active::before {
 .app-v2 > .v2-header .v2-icon-btn:hover, .app-v2 > .v2-header .v2-sidebar-toggle:hover { background: var(--p-fill-2); color: var(--p-text); }
 .app-v2 > .v2-header .v2-badge-dot { background: var(--p-lamp-flat); color: var(--p-lamp-ink); box-shadow: 0 0 0 2px var(--p-canvas); font-weight: 700; }
 .app-v2 > .v2-header .v2-avatar-wrap { border-radius: 22px; border-color: transparent; background: var(--p-fill); height: 44px; }
+.app-v2 > .v2-header :is(.v2-profile-inline-name, .v2-profile-name) { text-align: match-parent; }
 .app-v2 > .v2-header .v2-avatar-status { background: var(--p-em); }
 .app-v2 > .v2-header .v2-dropdown-menu { border-radius: var(--p-r); border-color: var(--p-line); box-shadow: var(--p-float); background: var(--p-surface); padding: 6px; }
 .app-v2 > .v2-header .v2-dropdown-item { border-radius: 10px; min-height: 40px; }

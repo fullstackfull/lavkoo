@@ -15,8 +15,8 @@
                 ])
             </div>
             <footer class="offcanvas-footer k-asks__foot">
-                <a class="k-btn k-btn--secondary" href="{{ route('vendor.pos.index') }}">{{ translate('Clear_Filter') }}</a>
-                <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
+                <a class="k-btn k-btn--secondary" href="{{ route('vendor.pos.index') }}">{{ translate('clear_all') }}</a>
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('show_them') }}</button>
             </footer>
         </div>
     </div>

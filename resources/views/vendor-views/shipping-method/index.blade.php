@@ -114,7 +114,7 @@
                         @foreach ($categoriesWithTheirPrice as $item)
                             <li>
                                 <img src="{{ getStorageImages(path: $item->category->icon_full_url, type: 'backend-category') }}" alt="" width="56" height="66" loading="lazy">
-                                <label for="k-category-cost-{{ $item->id }}" dir="auto">{{ $item->category->name }}</label>
+                                <label for="k-category-cost-{{ $item->id }}" dir="auto">{{ $item->category->default_name }}</label>
                                 <input type="hidden" name="ids[]" value="{{ $item->id }}">
                                 <span class="k-draw__money">
                                     <input type="number" class="form-control" id="k-category-cost-{{ $item->id }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="cost[]" value="{{ usdToDefaultCurrency($item->cost) }}" inputmode="decimal">

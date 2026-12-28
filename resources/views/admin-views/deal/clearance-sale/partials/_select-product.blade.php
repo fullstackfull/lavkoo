@@ -15,7 +15,7 @@
                     <small>{{ translate('left_in_stock') }}: <span class="k-num">{{ $product->current_stock }}</span></small>
                 @endif
                 @if($product->product_type != 'digital')
-                    <small dir="auto">{{ isset($product->brand) ? $product->brand?->name : translate('brands_not_found') }}</small>
+                    <small dir="auto">{{ isset($product->brand) ? $product->brand?->default_name : translate('brands_not_found') }}</small>
                 @endif
             </div>
             <button type="button" class="k-round k-round--small remove-selected-clearance-product" data-product-id="{{$product['id']}}" aria-label="{{ translate('remove') }}: {{ $product['name'] }}"><x-k.icon name="close" :size="14" /></button>

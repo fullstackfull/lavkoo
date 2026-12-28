@@ -12,7 +12,7 @@
             <header>
                 <b><bdi>{{ $who }}</bdi></b>
                 @if (!empty($singleCart['customerPhone']))<a href="tel:{{ $singleCart['customerPhone'] }}" dir="ltr">{{ $singleCart['customerPhone'] }}</a>@endif
-                <time>{{ $addedAt ? dateForItsReaders(date: $addedAt, format: 'j F, h:i A') : translate('now') }}</time>
+                <time>{{ $addedAt ? dateForItsReaders(date: $addedAt, format: 'j F, g:i A') : translate('now') }}</time>
             </header>
             <ul>
                 @foreach ($goods as $item)

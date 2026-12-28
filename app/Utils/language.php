@@ -70,8 +70,8 @@ if (!function_exists('translate')) {
             report($exception);
             $message = ucfirst(str_replace('_', ' ', removeSpecialCharacters(str_replace("\'", "'", $key))));
         }
-        // A name that begins small on purpose (iPhone, cURL) stays as it is written.
-        return $local == 'en' && !preg_match('/^[a-z][A-Z]/', (string) $message) ? ucfirst($message) : $message;
+        // A name that begins small on purpose (iPhone, cURL) stays as it is written, and so does the word that only ever stands between two figures.
+        return $local == 'en' && !preg_match('/^(?:[a-z][A-Z]|of$)/', (string) $message) ? ucfirst($message) : $message;
     }
 }
 
@@ -590,6 +590,22 @@ if (!function_exists('asked')) {
     function asked(?string $question): string
     {
         return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
+    }
+}
+
+if (!function_exists('isReadFromTheRight')) {
+    /**
+     * Whether the reader's language is written from the right. It asks for the language first, because a visit that has chosen none holds no
+     * direction until somebody does; an app holds no session at all, so its direction is the one of the language it asks in.
+     */
+    function isReadFromTheRight(): bool
+    {
+        $language = getDefaultLanguage();
+        if (RequestArea::isApi()) {
+            return (collect(webConfigList(name: 'language'))->firstWhere('code', $language)['direction'] ?? 'ltr') === 'rtl';
+        }
+
+        return Session::get('direction') === 'rtl';
     }
 }
 

@@ -150,15 +150,15 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
                             <span>{$digital}</span>
                             <span class="k-paid__sums"><b >SR0.00</b></span>
                         </li>
-                                <li data-k-slice="3">
+                                <li data-k-slice="4">
                             <span>{$wallet}</span>
                             <span class="k-paid__sums"><b >SR0.00</b></span>
                         </li>
-                                <li data-k-slice="4">
+                                <li data-k-slice="6">
                             <span>{$offline}</span>
                             <span class="k-paid__sums"><b >SR0.00</b></span>
                         </li>
-                                <li data-k-slice="5">
+                                <li data-k-slice="3">
                             <span>{$returned}</span>
                             <span class="k-paid__sums"><b >SR0.00</b></span>
                         </li>

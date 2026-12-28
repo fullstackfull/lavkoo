@@ -12,7 +12,7 @@
         <h3>
             <bdi>{{ $shop['name'] ?? '#' . $claim->seller_id }}</bdi>
             <span>{{ $says }}</span>
-            <bdi>{{ $claim->brand?->name ?? translate('a_brand_that_is_no_longer_there') . ' #' . $claim->brand_id }}</bdi>
+            <bdi>{{ $claim->brand?->default_name ?? translate('a_brand_that_is_no_longer_there') . ' #' . $claim->brand_id }}</bdi>
         </h3>
         @if ($claim->statement)
             <blockquote><bdi>{{ $claim->statement }}</bdi></blockquote>

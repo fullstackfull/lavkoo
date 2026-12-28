@@ -15,11 +15,11 @@
             <div class="media-body d-flex flex-column gap-1">
                 <h6 class="product-id" hidden>{{$product['id']}}</h6>
                 <h6 class="fz-13 mb-1 text-truncate custom-width product-name ">{{$product['name']}}</h6>
-                @if(!empty($product?->category?->name))
-                    <div class="fs-10">{{ translate('category') }}: {{ $product?->category?->name ?? 'N/a' }}</div>
+                @if(!empty($product?->category?->default_name))
+                    <div class="fs-10">{{ translate('category') }}: {{ $product?->category?->default_name ?? 'N/a' }}</div>
                 @endif
-                @if(!empty($product?->brand?->name))
-                    <div class="fs-10">{{ translate('brand_Name') }}: {{ $product?->brand?->name }}</div>
+                @if(!empty($product?->brand?->default_name))
+                    <div class="fs-10">{{ translate('brand_Name') }}: {{ $product?->brand?->default_name }}</div>
                 @endif
                 @if ($product->added_by == 'admin' && !empty(getInHouseShopConfig(key:'name')))
                     <div class="fs-10">{{ translate('vendor') }}: {{ getInHouseShopConfig(key:'name') }}</div>

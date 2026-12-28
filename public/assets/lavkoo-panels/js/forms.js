@@ -468,19 +468,26 @@
         return validity.customError ? validationMessage : title || WORDS.this_does_not_fit_here;
     };
     const quiet = (field) => { field.removeAttribute('aria-invalid'); const line = field.closest(LINE); line?.classList.remove('k-field--invalid'); line?.querySelector(':scope > [data-k-found]')?.remove(); };
+    // The words stand under the field and take the place of what stood there before; without a line to stand on nothing is said.
+    const tell = (field, words = whatIsWrong(field)) => {
+        quiet(field);
+        field.setAttribute('aria-invalid', 'true');
+        const line = field.closest(LINE);
+        if (!line) return false;
+        const said = create('span', 'k-field__error', words);
+        said.dataset.kFound = '';
+        said.setAttribute('role', 'alert');
+        line.append(said);
+        line.classList.add('k-field--invalid');
+        return true;
+    };
     addEventListener('click', ({ target }) => { if (target.closest?.('button:not([type="button"], [type="reset"]), [type="submit"]')) [pressedAt, isFirst] = [performance.now(), true]; }, true);
     addEventListener('keydown', ({ key, target }) => { if (key === 'Enter' && target.matches?.('input')) [pressedAt, isFirst] = [performance.now(), true]; }, true);
     addEventListener('invalid', (event) => {
         const field = event.target, line = field.closest(LINE);
         if (!line || !WORDS.write_this_first || performance.now() - pressedAt > 900) return;
         event.preventDefault();
-        quiet(field);
-        const said = create('span', 'k-field__error', whatIsWrong(field));
-        said.dataset.kFound = '';
-        said.setAttribute('role', 'alert');
-        line.append(said);
-        line.classList.add('k-field--invalid');
-        field.setAttribute('aria-invalid', 'true');
+        tell(field);
         if (!isFirst) return;
         isFirst = false;
         const folded = field.closest('details:not([open])');
@@ -489,7 +496,7 @@
     }, true);
     ['input', 'change'].forEach((kind) => addEventListener(kind, ({ target }) => { if (target.getAttribute?.('aria-invalid') && target.validity?.valid) quiet(target); }, true));
 
-    Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
+    Object.assign(panels, { mirror, whenChanged, valueOf, saidBy, tell, quiet, whatIsWrong });
 
     onStart('form[data-k-asks]', asksFirst);
     onStart('[data-k-choose]', choose);
