@@ -2,7 +2,6 @@
 
 namespace App\Services\Marketplace;
 
-use App\Models\Seller;
 use App\Services\Platform\Policy;
 use App\Models\SellerApiKey;
 use App\Models\SellerAutomationAction;
@@ -364,25 +363,6 @@ class SellerOperationsOverview
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
-    }
-
-    /**
-     * Shop names for a set of ids, in one query.
-     *
-     * Every list on these pages is "rows plus which shop", and looking the shop up per row is how a
-     * twenty-five row page becomes twenty-six queries.
-     *
-     * @param  iterable<int|string>  $sellerIds
-     */
-    public function sellersFor(iterable $sellerIds)
-    {
-        $ids = collect($sellerIds)->filter()->unique()->values();
-
-        if ($ids->isEmpty() || !Schema::hasTable('sellers')) {
-            return collect();
-        }
-
-        return Seller::whereIn('id', $ids)->get(['id', 'f_name', 'l_name', 'status'])->keyBy('id');
     }
 
     /**
