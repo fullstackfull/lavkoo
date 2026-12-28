@@ -25,7 +25,8 @@ trait BuildsAGuestOfTheApp
     use BuildsStorefrontCatalog;
     use BuildsWhatOrderAnswersRead;
 
-    protected const ONE_TIME_CODE = '4821';
+    /** Below the thousand the shop draws its codes from, so that a new code is never this one by chance. */
+    protected const ONE_TIME_CODE = '0821';
 
     /** What every order of the guest has in common. The address is a copy on the order, as the shop keeps it. */
     private const ORDER_OF_A_GUEST = [
