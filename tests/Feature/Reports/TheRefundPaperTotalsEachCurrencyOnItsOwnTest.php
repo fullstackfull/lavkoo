@@ -76,9 +76,9 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         $this->theTotalsAreTakenApart();
 
         $this->assertSame([
-            'Totals KWD', '1 Total refund amount 5.505KD',
-            'Totals SAR', '1 Total refund amount 50.25SAR',
-            'Totals SAR', '1 Total refund amount 100.10SAR',
+            '1 KWD 5.505 KD',
+            '2 SAR 50.25 SAR',
+            '3 SAR 100.10SAR',
         ], $this->theTableOfThePaper(), 'the recorded currencies by code, and what was recorded in none last');
     }
 
@@ -90,9 +90,9 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         $this->theTotalsAreTakenApart();
 
         $this->assertSame([
-            'Totals KWD', '1 Total refund amount 5.505KD',
-            'Totals SAR', '1 Total refund amount 50.25SAR',
-            'Totals SAR', '1 Total refund amount 375.38SAR',
+            '1 KWD 5.505 KD',
+            '2 SAR 50.25 SAR',
+            '3 SAR 375.38SAR',
         ], $this->theTableOfThePaper());
     }
 
@@ -116,8 +116,8 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
     {
         return [
             'orders that record nothing' => ['record' => self::RECORDS_NOTHING, 'amount' => 100.1, 'printed' => '200.20SAR'],
-            'riyals' => ['record' => self::RIYALS, 'amount' => 50.25, 'printed' => '100.50SAR'],
-            'dinars' => ['record' => self::DINARS, 'amount' => 5.505, 'printed' => '11.010KD'],
+            'riyals' => ['record' => self::RIYALS, 'amount' => 50.25, 'printed' => '100.50 SAR'],
+            'dinars' => ['record' => self::DINARS, 'amount' => 5.505, 'printed' => '11.010 KD'],
         ];
     }
 
@@ -144,7 +144,7 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
             $this->refundOf(amount: 10, record: self::RIYALS);
         }
 
-        $this->assertSame(['1 Total refund amount 300.00SAR'], $this->theTableOfThePaper());
+        $this->assertSame(['1 Total refund amount 300.00 SAR'], $this->theTableOfThePaper());
     }
 
     /** The list is searched and not dated, so the paper names the days its own refunds stand between, and none when it has none. */
@@ -192,7 +192,7 @@ class TheRefundPaperTotalsEachCurrencyOnItsOwnTest extends ApiAddressTestCase
         config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY]);
     }
 
-    /** @return list<string> the text of each row of the paper's tables, one table for a currency, below their headings */
+    /** @return list<string> the text of each row of the paper's table, one row for a currency, below its heading */
     private function theTableOfThePaper(): array
     {
         $paper = $this->thePaper();

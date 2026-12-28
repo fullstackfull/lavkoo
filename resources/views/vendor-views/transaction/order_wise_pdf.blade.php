@@ -17,6 +17,7 @@
     $netIncomes = app(TransactionReportService::class)->getNetIncomes(transaction: $transaction);
 @endphp
 <x-paper :title="translate('order_Transaction_Statement')" :subject="$transaction->order_id">
+    <x-paper.answer :figures="[translate('order_Amount') => $written($order->order_amount)]"/>
     <x-paper.facts :facts="[
         translate('order_ID') => $transaction['order_id'],
         translate('date') => $transaction->created_at?->format('Y-m-d'),
@@ -39,11 +40,25 @@
         translate('VAT/TAX') => $written($transaction['tax']),
         translate('shipping_Charge') => $written($order->shipping_cost),
         translate('deliveryman_incentive') => $written($order->delivery_type == 'self_delivery' && $order->shipping_responsibility == 'sellerwise_shipping' && $order->delivery_man_id ? $order->deliveryman_charge : 0),
+    ]" :measures="[
+        translate('total_Product_Amount') => $goods,
+        translate('product_Discount') => $transaction->order_details_sum_discount,
+        translate('coupon_Discount') => $order->discount_amount ?? 0,
+        translate('referral_Discount') => $order->refer_and_earn_discount ?? 0,
+        translate('discounted_Amount') => $goodsAfterTheirDiscounts - $couponOffTheGoods - $tillDiscount,
+        translate('VAT/TAX') => $transaction['tax'],
+        translate('shipping_Charge') => $order->shipping_cost,
+        translate('deliveryman_incentive') => $order->delivery_type == 'self_delivery' && $order->shipping_responsibility == 'sellerwise_shipping' && $order->delivery_man_id ? $order->deliveryman_charge : 0,
     ]" :total="[translate('order_Amount') => $written($order->order_amount)]"/>
     <x-paper.rows :heading="translate('additional_information')" :rows="[
         translate('admin_Discount') => $written($adminCouponDiscount + $adminShippingDiscount),
         translate('vendor_Discount') => $written($vendorCouponDiscount + $vendorShippingDiscount + $tillDiscount),
         translate('admin_Commission') => $written($transaction['admin_commission']),
         translate('vendor_Net_Income') => $written($netIncomes['vendor']),
+    ]" :measures="[
+        translate('admin_Discount') => $adminCouponDiscount + $adminShippingDiscount,
+        translate('vendor_Discount') => $vendorCouponDiscount + $vendorShippingDiscount + $tillDiscount,
+        translate('admin_Commission') => $transaction['admin_commission'],
+        translate('vendor_Net_Income') => $netIncomes['vendor'],
     ]"/>
 </x-paper>
