@@ -8622,4 +8622,5 @@ return [
 	'what_the_import_would_change' => 'আমদানি যা বদলাবে',
 	'other_spellings' => 'অন্যান্য বানান',
 	'no_old_address_is_written_that_way' => 'এভাবে লেখা কোনো পুরোনো ঠিকানা নেই',
+	'cart_total' => 'কার্টের মোট',
 ];

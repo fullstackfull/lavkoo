@@ -15788,4 +15788,5 @@ return [
 	'what_the_import_would_change' => 'Lo que cambiaría la importación',
 	'other_spellings' => 'Otras grafías',
 	'no_old_address_is_written_that_way' => 'Ninguna dirección antigua está escrita así',
+	'cart_total' => 'Total del carrito',
 ];

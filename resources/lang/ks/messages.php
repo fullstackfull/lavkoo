@@ -1823,7 +1823,7 @@ return [
 	"Overall_Statistics" => "الإحصائيات الشاملة",
 	"Overview" => "نظرة عامة",
 	"PDF,_DOC_,docx,_JPG_,jpeg_File_Size" => "PDF، DOC، docx، JPG، jpeg حجم الملف",
-	"POS" => "نقاط البيع",
+	"POS" => 'نقطة البيع',
 	"POS_Order" => "طلب نقاط البيع",
 	"POS_order" => "أمر نقاط البيع",
 	"Packaging" => 'قيد التغليف',

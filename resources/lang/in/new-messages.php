@@ -8474,4 +8474,5 @@ return [
 	'what_the_import_would_change' => 'आयात से क्या बदलेगा',
 	'other_spellings' => 'अन्य वर्तनियाँ',
 	'no_old_address_is_written_that_way' => 'इस तरह लिखा कोई पुराना पता नहीं है',
+	'cart_total' => 'कार्ट का कुल',
 ];

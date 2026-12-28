@@ -1208,7 +1208,7 @@ return [
 	"Out_of_stock" => 'نفدت الكمية',
 	"Outside_Dhaka" => "خارج دكا",
 	"Overall_Statistics" => "كل الفترات",
-	"POS" => "نقاط البيع",
+	"POS" => 'نقطة البيع',
 	"POS_Order" => "طلب نقاط البيع",
 	"POS_order" => "طلب نقاط البيع",
 	"Packaging" => 'قيد التغليف',
