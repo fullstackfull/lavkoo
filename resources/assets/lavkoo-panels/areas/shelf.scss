@@ -168,7 +168,7 @@ li:last-child > .k-kinds__rail { margin-inline-end: -16px; border-start-end-radi
 .k-pattern__seen { display: flex; gap: 10px; margin-inline: -4px; padding: 2px 4px 14px; overflow-x: auto; scrollbar-width: thin; > a { flex: none; } img { width: 116px; height: 140px; object-fit: cover; border-radius: 58px 58px 12px 12px; box-shadow: 0 0 0 1px var(--p-line-strong); } > a:first-child img { width: 176px; height: 212px; border-radius: 88px 88px 16px 16px; } > a { align-self: end; } }
 .k-pattern__price { display: block; width: fit-content; margin-block: 4px 12px; font-size: 32px; font-weight: 250; letter-spacing: -.035em; color: var(--p-text); }
 .k-pattern__land { display: flex; margin: -4px 0 14px; }
-.k-pattern__words { margin-bottom: 10px; summary { min-height: 40px; font-weight: 700; line-height: 40px; color: var(--p-text); cursor: pointer; } }
+.k-pattern__words { margin-bottom: 10px; summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; list-style: none; font-weight: 700; color: var(--p-text); cursor: pointer; &::-webkit-details-marker { display: none; } > svg { color: var(--p-muted); transition: transform var(--p-fast) var(--p-ease); } } &[open] > summary > svg { transform: rotate(180deg); } }
 .k-sends { display: grid; gap: 8px; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--p-line); > label { margin: 0; font-weight: 700; color: var(--p-text); } > div { display: flex; gap: 10px; > select { flex: 1; min-width: 0; } } > small { font-size: 13px; line-height: 1.55; color: var(--p-muted); } }
 
 // A list of these pages folds by the width it has itself, as the tables of the panel do.
