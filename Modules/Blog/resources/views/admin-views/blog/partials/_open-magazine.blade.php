@@ -1,4 +1,4 @@
-{{-- The magazine lying open: its name, whether readers may see it, its contents as a filter, and the newest article on its two pages. --}}
+{{-- The magazine lying open: its name, whether readers may see it, its contents as a filter, and the newest article on its two pages. It is shut while something is looked for, so that what was found stands in sight. --}}
 @php
     use Modules\Blog\app\Services\WhatIsInTheMagazine;
 
@@ -11,7 +11,7 @@
         WhatIsInTheMagazine::HIDDEN => translate('taken_off_the_page'),
     ];
 @endphp
-<section class="k-pane k-night k-stage k-mag">
+<section @class(['k-pane k-night k-stage k-mag', 'is-shut' => $isShut])>
     <div class="k-mag__name">
         <h2 dir="auto">{{ $itsTitle ?: translate('your_blog_has_no_name_yet') }}</h2>
         @if ($itsWords)<p dir="auto">{{ $itsWords }}</p>@elseif (!$itsTitle)<p>{{ translate('give_it_one_and_a_line_that_says_what_it_is_about') }}</p>@endif
@@ -41,6 +41,7 @@
         <span class="k-mag__switched"><b>{{ translate('the_blog_in_the_shop') }}</b><span data-k-said-on>{{ translate('customers_can_open_it') }}</span><span data-k-said-off>{{ translate('customers_do_not_see_it') }}</span></span>
     </form>
 
+    @unless ($isShut)
     <div class="k-mag__open">
         @if ($opening)
             @php $told = $opening->translations->where('is_draft', 0); $title = $told->firstWhere('key', 'title')?->value ?: $opening->title; $words = $told->firstWhere('key', 'description')?->value ?: $opening->description; @endphp
@@ -57,4 +58,5 @@
             <div class="k-mag__page k-mag__page--words is-blank"><p>{{ translate('the_first_article_readers_can_see_will_open_here') }}</p></div>
         @endif
     </div>
+    @endunless
 </section>
