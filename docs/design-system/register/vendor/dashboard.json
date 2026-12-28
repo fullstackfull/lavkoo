@@ -10,9 +10,9 @@
         "forms": [
             "vendor.dashboard.withdraw-request"
         ],
-        "tables": 1,
-        "fields": 7,
-        "old look": 18,
-        "state": "waits"
+        "fields": 4,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The packing table of the back room at night: the shop's own oldest orders stand on it as slips, open and taped boxes, each a link to its file, with the period, the counts of every stage and the van at its end; then the month so far with two bottles for the stock, income standing over the commission one currency at a time, a jar per currency with the window to withdraw, the best sellers in niches, the loved goods and the riders."
     }
 }

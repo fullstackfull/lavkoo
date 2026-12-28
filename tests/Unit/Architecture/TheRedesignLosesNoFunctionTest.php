@@ -305,7 +305,33 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_NEXT_STEP_OF_A_CAMPAIGN = 'CampaignCalendar::stateOf() says which of five states a campaign is in, and _campaign.blade.php offers every status the rules allow';
 
+    private const NO_SCRIPT_READ_THESE_COUNTS = 'no script of the panel read these words and counts, and one of them was how many customers the whole platform has, which is nobody\'s business in a shop';
+
+    private const THE_EARNINGS_ARE_ONE_DRAWING = 'areas/shop-day.js draws one currency at a time from data-k-earned, which carries the same income and commission, their words and the names of the days in the reader\'s language';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/dashboard/index.blade.php :: #brand-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #brands-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #business-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #customer-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #customers-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #order-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #orders-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #product-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #products-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #store-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
+        'resources/views/vendor-views/dashboard/index.blade.php :: #withdraw-method-url' => 'the fields of a way to be paid are asked for by the choice itself (data-route); the script that read this address looked for a field no page has',
+        'resources/views/vendor-views/dashboard/index.blade.php :: route vendor.dashboard.method-list' => 'the fields of a way to be paid are asked for by the choice itself (data-route); the script that read this address looked for a field no page has',
+        'resources/views/vendor-views/dashboard/index.blade.php :: #earn-statistics-data' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-commission-text' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-label' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-vendor-earn' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-vendor-text' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: field earn_statistics_label_count' => self::THE_EARNINGS_ARE_ONE_DRAWING,
+        'resources/views/vendor-views/dashboard/index.blade.php :: .custom-select' => 'a class or a mark of the old field; the field stands there under the same name',
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-placement' => 'a class or a mark of the old field; the field stands there under the same name',
+        'resources/views/vendor-views/dashboard/index.blade.php :: data-title' => 'a class or a mark of the old field; the field stands there under the same name',
         'resources/views/theme-sections/types/before_after.blade.php :: .ml-ba__after' => 'the photograph is still there under this name; the script moves the seam (--lk-at on the figure) and the sheet cuts the photograph at it',
         'resources/views/admin-views/order/invoice.blade.php :: .main-content' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
         'resources/views/admin-views/order/invoice.blade.php :: when $billingAddress->address_type ?? null' => self::THE_INVOICE_ASKS_AT_ITS_HEAD,
