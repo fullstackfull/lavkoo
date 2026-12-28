@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 844 | 709 | 58 | 77 | 461 | 927 | 200 | 3511 | 173 |
-| [The platform panel](#the-platform-panel) | 487 | 456 | 24 | 7 | 301 | 690 | 124 | 2490 | 120 |
+| **All** | 843 | 710 | 58 | 75 | 461 | 927 | 200 | 3511 | 173 |
+| [The platform panel](#the-platform-panel) | 486 | 457 | 24 | 5 | 301 | 690 | 124 | 2490 | 120 |
 | [The vendor panel](#the-vendor-panel) | 106 | 85 | 0 | 21 | 72 | 124 | 26 | 494 | 22 |
 | [The website](#the-website) | 202 | 150 | 34 | 18 | 88 | 113 | 14 | 527 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 18 | 0 | 31 | 0 | 0 | 36 | 0 | 0 |
@@ -43,7 +43,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [doors](platform/doors.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 4 | 0 |
 | [employee](platform/employee.json) | 4 | 4 | 0 | 0 | 3 | 4 | 0 | 18 | 2 |
 | [file-manager](platform/file-manager.json) | 1 | 1 | 0 | 0 | 2 | 2 | 0 | 7 | 2 |
-| [frame](platform/frame.json) | 15 | 5 | 9 | 1 | 7 | 1 | 1 | 6 | 0 |
+| [frame](platform/frame.json) | 14 | 5 | 9 | 0 | 7 | 1 | 1 | 6 | 0 |
 | [fulfillment](platform/fulfillment.json) | 8 | 8 | 0 | 0 | 5 | 9 | 0 | 92 | 0 |
 | [inhouse-shop](platform/inhouse-shop.json) | 3 | 3 | 0 | 0 | 3 | 4 | 0 | 13 | 2 |
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
@@ -69,7 +69,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [seo-settings](platform/seo-settings.json) | 10 | 10 | 0 | 0 | 8 | 12 | 0 | 50 | 2 |
 | [settings](platform/settings.json) | 3 | 3 | 0 | 0 | 2 | 2 | 0 | 12 | 0 |
 | [shipping](platform/shipping.json) | 3 | 3 | 0 | 0 | 0 | 6 | 1 | 11 | 0 |
-| [shipping-method](platform/shipping-method.json) | 2 | 1 | 0 | 1 | 0 | 6 | 0 | 17 | 0 |
+| [shipping-method](platform/shipping-method.json) | 2 | 2 | 0 | 0 | 0 | 6 | 0 | 17 | 0 |
 | [storefronts](platform/storefronts.json) | 13 | 13 | 0 | 0 | 13 | 28 | 0 | 62 | 0 |
 | [support-ticket](platform/support-ticket.json) | 2 | 2 | 0 | 0 | 0 | 4 | 0 | 4 | 0 |
 | [system](platform/system.json) | 3 | 1 | 2 | 0 | 0 | 2 | 1 | 8 | 0 |
