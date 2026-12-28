@@ -100,10 +100,6 @@ return [
             ],
         ],
         'the price of electricity, in the currency and the decimals an operator typed for it' => [
-            'resources/views/admin-views/monitoring/sections/energy.blade.php' => [
-                '$number($windowEnergy[\'cost\'][\'amount\'], 4)',
-                '$number($windowEnergy[\'cost\'][\'price_per_kwh\'], 4)',
-            ],
         ],
         'read from the model in the decimals of its currency (App\\Casts\\BnplAmountInItsCurrency), the currency beside it' => [
             'resources/views/admin-views/order/_pay-later-card.blade.php' => [

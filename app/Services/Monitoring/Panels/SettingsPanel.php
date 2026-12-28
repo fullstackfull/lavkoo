@@ -596,6 +596,7 @@ class SettingsPanel implements Panel
             // a monitoring screen must not become the place a credential is typed — and neither is
             // a key the running code does not read back, because saving it would do nothing.
             'editable' => !$secret && MonitoringConfiguration::isWritable($path),
+            'bounds' => MonitoringConfiguration::boundsFor(key: $path),
             'shipped' => config('monitoring.' . $path),
         ];
 
