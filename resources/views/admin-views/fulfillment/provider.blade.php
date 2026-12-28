@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', $card['label'] . ' · ' . translate('Fulfillment_Providers'))
+@section('title', $card['label'] . ', ' . translate('Fulfillment_Providers'))
 
 @php
     $isM5azn = $code === \App\Enums\Fulfillment\ProviderCode::M5azn;
