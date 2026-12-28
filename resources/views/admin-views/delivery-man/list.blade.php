@@ -1,153 +1,92 @@
 @extends('layouts.admin.app')
 
-@section('title',translate('deliveryman_List'))
+@section('title', translate('deliveryman_List'))
 
 @section('content')
+    @php
+        $kept = array_filter([
+            'holds' => requestString('holds'),
+            'sort_by' => requestString('sort_by'),
+            'searchValue' => requestString('searchValue'),
+        ]);
+        $asked = array_filter(['stands' => requestString('stands')]) + $kept;
+        $holdsOnly = requestString('holds') === '1';
+        $sorts = ['latest' => translate('newest_first'), 'oldest' => translate('oldest_first'), 'rating' => translate('best_rated_first')];
+        $sorted = requestString('sort_by') ?: 'latest';
+    @endphp
+    <x-k.area name="team" />
+
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{translate('delivery_man')}} <span class="badge badge-soft-dark radius-50 fs-12">{{ $deliveryMens->total() }}</span>
-            </h1>
-        </div>
-
-        <x-k.data-view :title="translate('delivery_man')" :count="$deliveryMens->total()"
-                       searchName="searchValue" :searchValue="requestString('searchValue')"
-                       :searchPlaceholder="translate('search_by_name').','.translate('_contact_info')">
-
+        <x-k.page-header :title="translate('delivery_men')">
             <x-slot:actions>
-                <a class="k-btn k-btn--secondary"
-                   href="{{ route('admin.delivery-man.export', ['searchValue' => request('searchValue'), 'sort_by' => request('sort_by')]) }}">
-                    <x-k.icon name="download" :size="15" /> {{ translate('export') }}
-                </a>
-                <div class="dropdown">
-                    <button type="button" class="k-btn {{ !empty(request('sort_by')) ? 'k-btn--primary' : 'k-btn--secondary' }}"
-                            data-bs-toggle="dropdown">
-                        <x-k.icon name="filter" :size="15" />
-                        {{ translate('Sorting') }}
-                        <x-k.icon name="chevron-down" :size="13" />
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-right">
-                        @php($deliveryManSortOptions = [
-                            'latest' => translate('Default') . ' (' . translate('Recent_Created') . ')',
-                            'oldest' => translate('Show_Older_First'),
-                            'rating' => translate('top_Delivery_Man'),
-                        ])
-                        @foreach($deliveryManSortOptions as $sortKey => $sortLabel)
-                            @php($sortActive = $sortKey === 'latest' ? (empty(request('sort_by')) || request('sort_by') == 'latest') : request('sort_by') == $sortKey)
-                            <li>
-                                <a class="dropdown-item d-flex align-items-center gap-2"
-                                   href="{{ route('admin.delivery-man.list', ['sort_by' => $sortKey, 'searchValue' => request('searchValue')]) }}">
-                                    <span class="{{ $sortActive ? 'text-success' : 'text-dark' }} pt-1">
-                                        <i class="fi {{ $sortActive ? 'fi-sr-check-circle' : 'fi-sr-circle' }}"></i>
-                                    </span>
-                                    {{ $sortLabel }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-                <a href="{{route('admin.delivery-man.add')}}" class="k-btn k-btn--primary">
-                    <x-k.icon name="plus" :size="15" /> {{ translate('Add_Delivery_Man') }}
-                </a>
+                <x-k.button variant="secondary" icon="download" :href="route('admin.delivery-man.export', ['searchValue' => request('searchValue'), 'sort_by' => request('sort_by')] + $asked)">{{ translate('export') }}</x-k.button>
+                <x-k.button variant="primary" icon="plus" :href="route('admin.delivery-man.add')">{{ translate('Add_Delivery_Man') }}</x-k.button>
+            </x-slot:actions>
+        </x-k.page-header>
+
+        @if ($stands['all'] > 0)
+            @include('admin-views.delivery-man.partials._road')
+            @if ($showsMoney)
+                <section class="k-pouches">
+                    <h2>{{ translate('the_cash_they_have_on_them') }}</h2>
+                    @if ($holdsOnly || $cashInAllHands->isNotEmpty())
+                        <a class="k-quick" @if ($holdsOnly) aria-current="true" @endif href="{{ route('admin.delivery-man.list', $holdsOnly ? array_diff_key($asked, ['holds' => null]) : ['holds' => 1] + $asked) }}">{{ $holdsOnly ? translate('show_all_riders') : translate('only_those_with_cash') }}</a>
+                    @endif
+                    <div>
+                    @forelse ($cashInAllHands as $pouch)
+                        <p>
+                            <svg viewBox="0 0 34 30" width="34" height="30" aria-hidden="true"><path class="is-bag" d="M3 11h28v13a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path class="is-flap" d="M3 11 6 3.500A2.500 2.500 0 0 1 8.300 2h17.400A2.500 2.500 0 0 1 28 3.500l3 7.500-14 8z"/><circle cx="17" cy="17" r="2.400"/></svg>
+                            <b class="k-num">{{ $pouch['written'] }}</b>
+                            <span>{{ translate('with_riders') }}: <span class="k-num">{{ $pouch['holders'] }}</span></span>
+                        </p>
+                    @empty
+                        <p class="is-none">{{ translate('no_rider_has_cash_of_the_shop_on_them') }}</p>
+                    @endforelse
+                    </div>
+                </section>
+            @endif
+        @endif
+
+        <x-k.data-view class="k-riders" searchName="searchValue" :searchValue="requestString('searchValue')"
+                       :searchPlaceholder="translate('search_by_Name_or_Email_or_Phone')">
+            <x-slot:actions>
+                <nav class="k-riders__order" aria-label="{{ translate('Sort_By') }}">
+                    @foreach ($sorts as $sortKey => $sortLabel)
+                        <a href="{{ route('admin.delivery-man.list', ['sort_by' => $sortKey, 'searchValue' => request('searchValue')] + $asked) }}" @if ($sorted === $sortKey) aria-current="true" @endif>{{ $sortLabel }}</a>
+                    @endforeach
+                </nav>
             </x-slot:actions>
 
-            <table class="k-table">
+            <table @class(['k-table k-table--folds k-riders__table', 'is-bare' => count($deliveryMens) == 0])>
                 <thead>
                 <tr>
-                    <th>{{translate('SL')}}</th>
-                    <th>{{translate('name')}}</th>
-                    <th>{{translate('contact info')}}</th>
-                    <th class="k-table__num">{{translate('total_Orders')}}</th>
-                    <th class="k-table__num">{{translate('rating')}}</th>
-                    <th>{{translate('status')}}</th>
-                    <th></th>
+                    <th class="k-cell--grows">{{ translate('delivery_man') }}</th>
+                    <th class="k-cell--road">
+                        <span class="visually-hidden">{{ translate('orders_with_them_now_by_when_they_left') }}</span>
+                        <span class="k-out__head" aria-hidden="true"><span>{{ translate('today') }}</span><span>{{ translate('yesterday') }}</span><span>{{ translate('days_ago_within_a_week') }}</span><span>{{ translate('older') }}</span></span>
+                    </th>
+                    @if ($showsMoney)<th class="k-table__num k-cell--cash">{{ translate('cash_in_hand') }}</th>@endif
+                    <th class="k-cell--stars">{{ translate('rating') }}</th>
+                    <th class="k-cell--switch">{{ translate('may_work') }}</th>
+                    <th class="k-cell--do"><span class="visually-hidden">{{ translate('action') }}</span></th>
                 </tr>
                 </thead>
                 <tbody id="set-rows">
-                @foreach($deliveryMens as $key => $deliveryMen)
-                    <tr>
-                        <td><span class="k-num">{{$deliveryMens->firstitem()+$key}}</span></td>
-                        <td>
-                            <a title="{{ $deliveryMen['f_name'].' '.$deliveryMen['l_name'] }}" class="k-row text-dark text-hover-primary"
-                               href="{{ route('admin.delivery-man.earning-statement-overview', ['id' => $deliveryMen['id']]) }}">
-                                <img alt="" width="40" height="40"
-                                     style="border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid var(--k-border)"
-                                     src="{{getStorageImages(path:$deliveryMen->image_full_url,type:'backend-profile')}}">
-                                <span>{{ $deliveryMen['f_name'].' '.$deliveryMen['l_name'] }}</span>
-                            </a>
-                        </td>
-                        <td>
-                            <div><a class="text-dark text-hover-primary" href="mailto:{{$deliveryMen['email']}}"><strong>{{$deliveryMen['email']}}</strong></a></div>
-                            <a class="text-dark text-hover-primary k-num" href="tel:{{$deliveryMen['country_code']}}{{$deliveryMen['phone']}}">
-                                {{ $deliveryMen['country_code'].$deliveryMen['phone'] }}</a>
-                        </td>
-                        <td class="k-table__num">
-                            <a href="{{ route('admin.orders.list', ['all', 'delivery_man_id' => $deliveryMen['id']]) }}" class="k-badge k-badge--accent">
-                                <span class="k-num">{{ $deliveryMen->orders_count }}</span>
-                            </a>
-                        </td>
-                        <td class="k-table__num">
-                            <a href="{{ route('admin.delivery-man.rating', ['id' => $deliveryMen['id']]) }}" class="k-badge k-badge--info">
-                                <span class="k-num">{{ isset($deliveryMen->rating[0]->average) ? number_format($deliveryMen->rating[0]->average, 2, '.', ' ') : 0 }}</span>
-                                <i class="fi fi-sr-star"></i>
-                            </a>
-                        </td>
-                        <td>
-                            <form action="{{route('admin.delivery-man.status-update')}}"
-                                  method="post" id="deliveryman_status{{$deliveryMen['id']}}-form"
-                                  class="no-reload-form">
-                                @csrf
-                                <input type="hidden" name="id" value="{{$deliveryMen['id']}}">
-                                <label class="switcher mx-auto" for="deliveryman_status{{$deliveryMen['id']}}">
-                                    <input
-                                        class="switcher_input custom-modal-plugin"
-                                        type="checkbox" value="1" name="status"
-                                        id="deliveryman_status{{$deliveryMen['id']}}"
-                                        {{ $deliveryMen->is_active == 1 ? 'checked':'' }}
-                                        data-modal-type="input-change-form"
-                                        data-modal-form="#deliveryman_status{{$deliveryMen['id']}}-form"
-                                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/deliveryman-status-on.png') }}"
-                                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/deliveryman-status-off.png') }}"
-                                        data-on-title = "{{translate('Want_to_Turn_ON_Deliveryman_Status').'?'}}"
-                                        data-off-title = "{{translate('Want_to_Turn_OFF_Deliveryman_Status').'?'}}"
-                                        data-on-message = "<p>{{translate('if_enabled_this_deliveryman_can_log_in_to_the_system_and_deliver_products')}}</p>"
-                                        data-off-message = "<p>{{translate('if_disabled_this_deliveryman_cannot_log_in_to_the_system_and_deliver_any_products')}}</p>"
-                                        data-on-button-text="{{ translate('turn_on') }}"
-                                        data-off-button-text="{{ translate('turn_off') }}">
-                                    <span class="switcher_control"></span>
-                                </label>
-                            </form>
-                        </td>
-                        <td>
-                            <div class="k-table__actions">
-                                <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon edit" title="{{translate('edit')}}" href="{{route('admin.delivery-man.edit',[$deliveryMen['id']])}}">
-                                    <x-k.icon name="edit" :size="15" />
-                                </a>
-                                <a title="{{ translate('earning_Statement') }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon"
-                                   href="{{ route('admin.delivery-man.earning-statement-overview', ['id' => $deliveryMen['id']]) }}">
-                                    <x-k.icon name="reports" :size="15" />
-                                </a>
-                                <span class="k-btn k-btn--ghost k-btn--sm k-btn--icon delete delete-data" role="button"
-                                      data-id="delivery-man-{{$deliveryMen['id']}}" title="{{ translate('delete')}}">
-                                    <x-k.icon name="trash" :size="15" />
-                                </span>
-                            </div>
-                            <form action="{{route('admin.delivery-man.delete',[$deliveryMen['id']])}}"
-                                    method="post" id="delivery-man-{{$deliveryMen['id']}}">
-                                @csrf @method('delete')
-                            </form>
-                        </td>
-                    </tr>
-                    @endforeach
+                @foreach ($deliveryMens as $deliveryMen)
+                    @include('admin-views.delivery-man.partials._rider-row', ['carried' => $carried->get($deliveryMen['id'], []), 'held' => $cashOf->get($deliveryMen['id'], [])])
+                @endforeach
                 </tbody>
             </table>
 
-            @if(count($deliveryMens)==0)
-                <x-k.empty icon="customers" :title="translate('No_Deliveryman_Found')">
+            @if (count($deliveryMens) == 0)
+                <x-k.empty :scene="$asked ? 'search_none' : 'van'" :title="translate('No_Deliveryman_Found')"
+                           :text="$asked ? translate('no_rider_matches_what_you_asked_for') : translate('add_the_first_rider_and_hand_them_an_order')">
                     <x-slot:action>
-                        <x-k.button variant="primary" icon="plus" :href="route('admin.delivery-man.add')">
-                            {{ translate('Add_Delivery_Man') }}
-                        </x-k.button>
+                        @if ($asked)
+                            <x-k.button variant="secondary" :href="route('admin.delivery-man.list')">{{ translate('show_all_riders') }}</x-k.button>
+                        @else
+                            <x-k.button variant="primary" icon="plus" :href="route('admin.delivery-man.add')">{{ translate('Add_Delivery_Man') }}</x-k.button>
+                        @endif
                     </x-slot:action>
                 </x-k.empty>
             @endif
@@ -167,5 +106,5 @@
 @endsection
 
 @push('script_2')
-    <script src="{{dynamicAsset(path: 'public/assets/back-end/js/admin/deliveryman.js')}}"></script>
+    <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/admin/deliveryman.js') }}"></script>
 @endpush

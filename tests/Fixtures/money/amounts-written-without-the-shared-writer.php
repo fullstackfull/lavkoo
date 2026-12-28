@@ -394,8 +394,8 @@ return [
             'resources/views/admin-views/deal/clearance-sale/vendor-offers.blade.php' => [
                 'number_format($vendor[\'average_rating\'],1)',
             ],
-            'resources/views/admin-views/delivery-man/list.blade.php' => [
-                'number_format($deliveryMen->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/admin-views/delivery-man/partials/_rider-row.blade.php' => [
+                'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/admin-views/delivery-man/rating.blade.php' => [
                 'number_format($averageRating, 2, \'.\', \' \')',
