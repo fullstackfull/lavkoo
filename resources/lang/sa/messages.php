@@ -4571,7 +4571,7 @@ return [
 	"most_Popular_Products" => "المنتجات الأكثر شعبية",
 	"most_Popular_Stores" => "المتاجر الأكثر شعبية",
 	"most_clicked" => "الأكثر نقرًا",
-	"most_demanded" => "الأكثر طلبا",
+	"most_demanded" => 'الأكثر طلبًا',
 	"most_demanded_product" => "المنتج الأكثر طلبا",
 	"most_demandeds" => "الأكثر طلبا",
 	"most_loved" => "الأكثر شعبية",

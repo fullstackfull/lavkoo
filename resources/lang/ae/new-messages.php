@@ -3924,7 +3924,7 @@ return [
 	'twitter_API_Set_up_Instructions' => 'تعليمات إعداد واجهة برمجة تطبيقات تويتر',
 	'promo' => 'ترويجي',
 	'balance' => 'الرصيد',
-	'most_demanded' => 'الأكثر طلبا',
+	'most_demanded' => 'الأكثر طلبًا',
 	'you_can_also_set_up_your_default_and_multiple_currency_from' => 'يمكنك أيضًا إعداد العملة الافتراضية والعملة المتعددة من',
 	'this_number_indicates_how_much_data_will_be_shown_in_the_list_or_table' => 'يشير هذا الرقم إلى مقدار البيانات التي سيتم عرضها في القائمة أو الجدول',
 	'pagination' => 'ترقيم الصفحات',

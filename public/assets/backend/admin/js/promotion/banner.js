@@ -134,7 +134,11 @@ $('.most-demanded-product-delete-button').on('click', function () {
     Swal.fire({
         title: $(this).data('warning-text'),
         text:  $(this).data('text'),
+        imageUrl: $(this).data('picture'),
+        imageHeight: 90,
         showCancelButton: true,
+        confirmButtonText: $(this).data('yes'),
+        cancelButtonText: $('#message-cancel-word').data('text'),
         confirmButtonColor: '#1455AC',
         cancelButtonColor: '#d33',
         type: 'warning',

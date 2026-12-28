@@ -4,7 +4,7 @@
         <div class="k-alcove__arch"><x-k.scene name="bottle_full" :height="120" /></div>
         <div class="k-alcove__shelf">
             <img data-k-mirror-picture="image" src="{{ $picture }}" alt="" @if (!$picture) hidden @endif>
-            <b class="k-alcove__name" data-k-mirror="product_id" data-k-placeholder="{{ translate('select_Product') }}">{{ $mostDemandedProduct?->product?->name ?? translate('select_Product') }}</b>
+            <b class="k-alcove__name" data-k-mirror="product_id" data-k-empty="{{ translate('select_Product') }}">{{ $mostDemandedProduct?->product?->name ?? translate('select_Product') }}</b>
         </div>
     </div>
 </x-k.look>
