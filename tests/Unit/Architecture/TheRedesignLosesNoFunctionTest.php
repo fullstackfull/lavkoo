@@ -44,6 +44,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_PLACE_OF_A_PICTURE = 'components/k/drop.blade.php carries the class the script of the pictures looks for';
 
+    private const ONE_FILTER_OF_BOTH_BOOKS = 'partials/offcanvas/_ledger-filter.blade.php is the same form for the wallets and the points, and is told the address it asks';
+
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
@@ -207,6 +209,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/customer/customer-view.blade.php :: .custom-scrollable' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/customer/loyalty/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        "resources/views/admin-views/customer/loyalty/report.blade.php :: form GET {{route('admin.customer.loyalty.report')}}" => self::ONE_FILTER_OF_BOTH_BOOKS,
+        'resources/views/admin-views/customer/wallet/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        "resources/views/admin-views/customer/wallet/report.blade.php :: form GET {{ route('admin.customer.wallet.report') }}" => self::ONE_FILTER_OF_BOTH_BOOKS,
         'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'confirmed\'' => self::THE_MARK_OF_AN_ORDER,
         'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'delivered\'' => self::THE_MARK_OF_AN_ORDER,
         'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'failed\'' => self::THE_MARK_OF_AN_ORDER,
