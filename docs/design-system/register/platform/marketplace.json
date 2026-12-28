@@ -105,7 +105,7 @@
         "fields": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "A bureau of exchange: one coin that everything is measured by, the other currencies beside it with the day and the way of their rate, and what was changed told as a line of days."
+        "composed": "A bureau of exchange: one coin that everything is measured by, the other currencies beside it with the day and the way of their rate, one bar that names the currencies changed, and what was changed told as a line of days."
     },
     "resources/views/admin-views/marketplace/fulfillments.blade.php": {
         "name": "Fulfilment",

@@ -19,7 +19,7 @@ trait BuildsTheBooksOfTheRiders
             $table->bigInteger('delivery_man_id');
             $table->bigInteger('user_id')->default(0);
             $table->string('user_type', 20)->default('admin');
-            $table->char('transaction_id', 36)->default('');
+            $table->string('transaction_id')->nullable();
             $table->decimal('debit', 40, 20)->default(0);
             $table->decimal('credit', 40, 20)->default(0);
             $table->string('transaction_type', 20);

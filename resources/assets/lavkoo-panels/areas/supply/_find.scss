@@ -14,3 +14,5 @@
 .k-newone { display: flex; flex-direction: column; gap: 18px; margin: 0; > .k-field { margin: 0; } > .k-btn { min-height: 48px; justify-content: center; margin-top: 6px; } }
 .k-newone__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
 .k-yesno { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0; cursor: pointer; b { display: block; font-size: 15px; font-weight: 700; } small { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.55; color: var(--p-muted); } }
+// Where a list is searched by a product, the words are written into the pill every other list is searched with.
+:is(.k-sieve__goods, .k-book__goods) .k-find__words.k-find__words[type] { min-height: 44px; padding-inline: 18px; border-radius: 22px; background: var(--p-fill); box-shadow: inset 0 0 0 1px var(--p-line); &:focus { background: var(--p-lit); box-shadow: inset 0 0 0 1px var(--p-line-strong), var(--p-ring); } }

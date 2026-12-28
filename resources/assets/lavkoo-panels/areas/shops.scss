@@ -270,6 +270,7 @@ dl.k-tome__page { display: grid; align-content: center; > div { display: flex; a
 @media (max-width: 767px) {
   .k-building :is(.k-building__person, .k-building__papers, .k-building__pictures) { grid-template-columns: minmax(0, 1fr); }
   .k-building .k-drop[style*="1/1"], .k-building .k-drop[style*="1 / 1"] { width: 200px; margin-inline: 0 auto; }
+  .k-building .k-building__face .k-drop--round.k-drop { width: 148px; margin-inline: auto; }
   .k-street { grid-template-columns: minmax(0, 1fr); row-gap: 30px; }
   .k-street__shop .k-round { width: 44px; height: 44px; }
   .k-facade { grid-template-columns: minmax(0, 1fr);

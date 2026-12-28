@@ -28,7 +28,7 @@ class ManualMessageController extends Controller
         } catch (DecryptException) {
             return translate('refusal_whatsapp_account_incomplete');
         } catch (RuntimeException $refusal) {
-            return RefusalInWords::of($refusal->getMessage());
+            return RefusalInWords::toSay(refusal: $refusal, otherwise: translate('the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration'));
         }
     }
 
@@ -39,11 +39,7 @@ class ManualMessageController extends Controller
         try {
             $eligibility = app(ManualWhatsAppMessageService::class)->checkEligibility(phone: $validated['phone']);
         } catch (RuntimeException $exception) {
-            $said = RefusalInWords::of($exception->getMessage());
-            if ($said === $exception->getMessage()) {
-                report($exception);
-                $said = translate('the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration');
-            }
+            $said = RefusalInWords::toSay(refusal: $exception, otherwise: translate('the_number_could_not_be_checked_look_at_the_settings_of_the_chat_integration'));
 
             return redirect()->route('admin.integrations.manual-message.index')->withInput()->with('error', $said);
         }
