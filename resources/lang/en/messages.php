@@ -3032,7 +3032,7 @@ return [
     "by_Turning_ON_Picture_Upload_on_Delivery" => "By Turning ON Picture Upload on Delivery",
     "by_Turning_OFF_Picture_Upload_on_Delivery" => "By Turning OFF Picture Upload on Delivery",
     "if_enabled_deliverymen_can_upload_picture_at_the_order_deliveries_time" => "If enabled deliverymen can upload picture at the order deliveries time",
-    "if_enabled_deliverymen_can_not_upload_picture_at_the_order_deliveries_time" => "If enabled deliverymen can not upload picture at the order deliveries time",
+    "if_enabled_deliverymen_can_not_upload_picture_at_the_order_deliveries_time" => 'If disabled, deliverymen can not upload a picture when they deliver an order',
     "Forget_Password_Setup" => "Forget Password Setup",
     "setup_how_deliveryman_can_recover_their_forgotten_passwords." => "Setup how deliveryman can recover their forgotten passwords.",
     "Select_Verification_Option" => "Select Verification Option",
