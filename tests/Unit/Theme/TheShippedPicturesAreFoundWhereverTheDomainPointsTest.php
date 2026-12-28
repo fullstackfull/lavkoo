@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Theme;
 
+use App\Models\ExperienceCampaign;
 use App\Models\ThemeBlock;
 use App\Models\ThemeSavedPart;
 use App\Models\ThemeSection;
@@ -48,7 +49,7 @@ final class TheShippedPicturesAreFoundWhereverTheDomainPointsTest extends TestCa
     public function test_a_design_drawn_on_the_other_kind_of_host_shows_its_pictures(string $pointedAt, string $folder): void
     {
         $name = '/assets/lavkoo/beauty/makeup-desktop-1920x720.webp';
-        $models = [ThemeSection::class, ThemeBlock::class, ThemeVersion::class, ThemeSavedPart::class];
+        $models = [ThemeSection::class, ThemeBlock::class, ThemeVersion::class, ThemeSavedPart::class, ExperienceCampaign::class];
         $said = $this->askedOf(pointedAt: $pointedAt, held: [
             'image' => "/public{$name}", 'image_mobile' => $name, 'cards' => [['image' => "https://shop.example/public{$name}"]],
             'text' => '/public/pages', 'own' => '/storage/theme-assets/3/a-10x10.webp', 'columns' => 3, 'isWide' => true,
