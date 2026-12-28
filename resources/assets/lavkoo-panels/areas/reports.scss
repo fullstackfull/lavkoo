@@ -343,6 +343,8 @@
   .k-table--folds:is(.k-lines-table, .k-settled) > tbody > tr:not(.k-line-more) > td.k-table__num { font-size: 13px; letter-spacing: -.01em; }
   .k-lines-table .k-line-name { max-width: 170px; }
   .k-goods-lines .k-line-thing { max-width: 246px; }
+  .k-settled .k-line-by { max-width: 130px; }
+  .k-settled .k-cell--sl { display: none; }
   .k-goods-lines .k-cell--stars, .k-goods-lines > thead th { white-space: normal; }
 }
 // Where long figures leave no room, a column that holds nothing in this currency steps aside; the stage above says its zero.

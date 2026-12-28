@@ -174,6 +174,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Wallet/Reconciliation/MarketAccountReconciler.php' => 'an account is compared with the rows of every shop of its country',
         'database/seeders/TestWorld/MarketGround.php' => 'the ground of a market is laid in a country the platform serves',
         'resources/themes/default/layouts/front-end/app.blade.php' => 'the dialling code a phone number starts with is the country\'s',
+        'resources/themes/default/layouts/front-end/partials/_header.blade.php' => 'the flag beside the name of a shop is the flag of the country it stands in',
         'resources/themes/default/web-views/blogs/blog-layouts.blade.php' => 'the dialling code a phone number starts with is the country\'s',
         'resources/views/vendor-views/auth/forgot-password/index.blade.php' => 'the dialling code a telephone number starts with is the country\'s',
         'resources/views/admin-views/settings/partials/_policy-field.blade.php' => 'the field that asks each country for how long it keeps a record',
