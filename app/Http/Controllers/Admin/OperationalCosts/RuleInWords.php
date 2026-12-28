@@ -63,6 +63,6 @@ final class RuleInWords
 
     private static function isAMarket(string $code): bool
     {
-        return in_array(strtoupper($code), array_map(strtoupper(...), StorefrontResolver::fromConfig()->configuredCountries()), true);
+        return in_array(strtoupper($code), array_map(strtoupper(...), StorefrontResolver::fromConfig()->countriesServed()), true);
     }
 }
