@@ -11785,7 +11785,7 @@ return [
 	'Withdraw_Payout' => 'Withdraw Payout',
 	'Your_email_is_verified' => 'Your email is verified',
 	'Your_phone_is_verified' => 'Your phone is verified',
-	'already_have_store' => 'Already have store',
+	'already_have_store' => 'Already have a store?',
 	'an_OTP_has_been_sent_to_your_email_and_phone' => 'An OTP has been sent to your email and phone',
 	'app_background_removed_successfully' => 'App background removed successfully',
 	'app_download_icon_removed_successfully' => 'App download icon removed successfully',

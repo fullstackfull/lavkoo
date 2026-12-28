@@ -109,7 +109,7 @@ class ThePagesOfTheShopKeepWhatWasWrittenTest extends TestCase
             $table->id();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->integer('priority')->default(1);
+            $table->tinyInteger('priority')->default(1);
             $table->boolean('status')->default(true);
             $table->timestamps();
         });
