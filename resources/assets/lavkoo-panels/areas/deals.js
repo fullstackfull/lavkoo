@@ -154,6 +154,54 @@
         mark();
     };
 
+    // ---- which piece comes first: seven bottles take the places the rules give them, and the shops queue before the counter
+    const lineUp = (form) => {
+        const shelf = form.querySelector('[data-k-ahead-shelf]');
+        const bottles = [...shelf.children].map((bottle) => ({ bottle, is: JSON.parse(bottle.dataset.kPiece) }));
+        const chosen = (name) => form.querySelector(`[name="${name}"]:checked`);
+        const follow = () => {
+            const isOwn = form.elements.custom_sorting_status.checked;
+            const order = isOwn ? chosen('sort_by') : form.querySelector('[data-k-by="days"]');
+            const [soldOut, closed] = ['out_of_stock_product', 'temporary_close_sorting'].map((name) => (isOwn ? chosen(name).value : 'default'));
+            const [way, by] = [order.dataset.kBy.startsWith('-') ? -1 : 1, order.dataset.kBy.replace('-', '')];
+            const last = (rule, isSo) => (rule === 'desc' && isSo ? 1 : 0);
+            const inOrder = [...bottles].sort(({ is: a }, { is: b }) => last(closed, a.closed) - last(closed, b.closed) || last(soldOut, a.soldOut) - last(soldOut, b.soldOut) || way * (a[by] > b[by] ? 1 : -1));
+            window.lavkooPanels.rearrange(shelf, () => inOrder.forEach(({ bottle, is }) => {
+                bottle.classList.toggle('is-away', (soldOut === 'hide' && Boolean(is.soldOut)) || (closed === 'hide' && Boolean(is.closed)));
+                bottle.querySelector('[data-k-piece-says]').textContent = is[by];
+                shelf.append(bottle);
+            }));
+            form.querySelector('[data-k-ahead-figure]').textContent = order.dataset.kFigure;
+        };
+        form.addEventListener('change', () => setTimeout(follow));
+        follow();
+    };
+    const queue = (part) => {
+        const [line, beside, search] = ['line', 'beside', 'search'].map((one) => part.querySelector(`[data-k-queue-${one}]`));
+        const sift = () => {
+            const wanted = search.value.trim().toLowerCase();
+            [...beside.children].forEach((shop) => { shop.hidden = !shop.dataset.kShop.toLowerCase().includes(wanted); });
+        };
+        const go = (shop, change, next) => {
+            window.lavkooPanels.rearrange(line, change);
+            shop.querySelector('input').disabled = shop.parentElement !== line;
+            sift();
+            (next?.offsetParent ? next : search).focus({ preventScroll: true });
+        };
+        part.addEventListener('click', ({ target }) => {
+            const button = target.closest('button'), shop = button?.closest('[data-k-shop]');
+            if (!shop) return;
+            if (button.matches('[data-k-queue-in]')) go(shop, () => line.append(shop), null);
+            else if (button.matches('[data-k-queue-out]')) go(shop, () => beside.append(shop), null);
+            else if (button.dataset.kQueueMove === '-1') go(shop, () => shop.previousElementSibling?.before(shop), button);
+            else go(shop, () => shop.nextElementSibling?.after(shop), button);
+        });
+        search.addEventListener('input', sift);
+        search.addEventListener('keydown', (press) => { if (press.key === 'Enter') press.preventDefault(); });
+    };
+
+    onStart('[data-k-ahead]', lineUp);
+    onStart('[data-k-queue]', queue);
     onStart('[data-k-left]', run);
     onStart('[data-k-one-of]', oneOf);
     onStart('[data-k-counter]', counter);

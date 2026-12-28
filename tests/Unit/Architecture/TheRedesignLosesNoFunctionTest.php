@@ -151,6 +151,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LIST_STANDS_OPEN = 'the products that can come in stand open on the page, with their search over them, so no button has to open a list first';
 
+    private const THE_SHOPS_STAND_IN_A_LINE = 'the shops were chosen in a list whose own field nothing read; they stand in a line now that is put in order by hand, and `vendor_priorities_id[]` sends it as before';
+
     private const THE_NUMBER_THAT_WAS_ALWAYS_ONE = 'the row of every chosen product said the number 1, which nothing read; the field that is sent carries the number of the product';
 
     private const GONE_ON_PURPOSE = [
@@ -179,6 +181,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/refund/details.blade.php :: when $refund' => self::ASKED_BEFORE_THE_PAGE,
         'resources/views/admin-views/refund/details.blade.php :: when is_null($refund->product)' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
         'resources/views/admin-views/refund/details.blade.php :: when $refundDetailsSummery[\'cashier_discount\'] != 0' => self::A_LINE_OF_THE_RECEIPT,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: #type-shop-name-text' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .close-icon' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .custom-select' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .multiple-select2' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .multiple-tags-with-image' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .name' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .show-tags' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: data-id' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: data-image' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: data-text' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: data-value' => self::THE_SHOPS_STAND_IN_A_LINE,
+        'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: field vendor_priorities[]' => self::THE_SHOPS_STAND_IN_A_LINE,
         'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .pre-meta-image-viewer' => self::THE_PLACE_OF_A_PICTURE,
         'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
