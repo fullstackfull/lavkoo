@@ -6771,4 +6771,12 @@ return [
 	'every_shop_with_a_clearance_stands_in_the_line' => 'এখানে আর কোনো দোকান নেই।',
 	'take_out_of_the_line' => 'সারি থেকে সরান',
 	'put_in_the_line' => 'সারিতে যোগ করুন',
+	'the_page_of_a_product' => 'আপনার দোকানে পণ্যের পাতা',
+	'each_setting_stands_beside_the_part_of_the_page_it_makes_what_you_switch_off_leaves_the_page' => 'প্রতিটি সেটিং পাতার যে অংশ তৈরি করে তার পাশে আছে। যা বন্ধ করেন তা পাতা থেকে সরে যায়।',
+	'perfume' => 'সুগন্ধি',
+	'viewing_now' => 'এখন দেখছেন',
+	'piece' => 'টি',
+	'ask_to_restock_when_there_are_left' => 'পুনরায় মজুতের কথা বলুন যখন বাকি থাকে',
+	'what_a_shop_may_do' => 'একটি দোকান কী করতে পারে',
+	'a_window_is_lit_while_the_shops_have_this_right' => 'আলোকিত জানালা মানে এই অধিকার সব দোকানের আছে।',
 ];

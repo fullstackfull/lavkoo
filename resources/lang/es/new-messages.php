@@ -13937,4 +13937,12 @@ return [
 	'every_shop_with_a_clearance_stands_in_the_line' => 'No hay más tiendas aquí.',
 	'take_out_of_the_line' => 'Sacar de la fila',
 	'put_in_the_line' => 'Poner en la fila',
+	'the_page_of_a_product' => 'La página de un producto en tu tienda',
+	'each_setting_stands_beside_the_part_of_the_page_it_makes_what_you_switch_off_leaves_the_page' => 'Cada ajuste está junto a la parte de la página que crea. Lo que apagas desaparece de ella.',
+	'perfume' => 'Perfume',
+	'viewing_now' => 'Viéndolo ahora',
+	'piece' => 'unidades',
+	'ask_to_restock_when_there_are_left' => 'Avisar para reponer cuando queden',
+	'what_a_shop_may_do' => 'Lo que puede hacer una tienda',
+	'a_window_is_lit_while_the_shops_have_this_right' => 'Una ventana encendida es un permiso que tienen todas las tiendas.',
 ];
