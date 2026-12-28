@@ -47,7 +47,7 @@
     "resources/views/theme-sections/types/banner_mosaic.blade.php": {
         "name": "Banner mosaic",
         "kind": "answer",
-        "old look": 7,
+        "old look": 8,
         "state": "composed",
         "composed": "Tiles of different weight; words on the photograph's own colour or under the picture, one of them first on a phone, the row to swipe and the locked picture kept.",
         "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
@@ -110,7 +110,7 @@
     "resources/views/theme-sections/types/brand_story.blade.php": {
         "name": "Brand story",
         "kind": "answer",
-        "old look": 3,
+        "old look": 4,
         "state": "composed",
         "composed": "The brand's mark sits on the seam between its photograph and its words, with air round it.",
         "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
@@ -287,7 +287,7 @@
     "resources/views/theme-sections/types/image_gallery.blade.php": {
         "name": "Image gallery",
         "kind": "answer",
-        "old look": 3,
+        "old look": 4,
         "state": "composed",
         "composed": "Photographs as a wall, a build of different heights or a row to swipe, captions under or on them.",
         "keeps": "the crop, focal point and shape of a picture, the tone that is read from it and the lengths of a section are numbers of the merchant and of his photograph, given as variables; card is the name of the variable the picture is handed over in"
@@ -448,7 +448,7 @@
     "resources/views/theme-sections/types/store_banner.blade.php": {
         "name": "Store banner",
         "kind": "answer",
-        "old look": 12,
+        "old look": 13,
         "state": "composed",
         "composed": "The banners of the panel in the six layouts of the theme: the photograph stays clear and the words stand under it on green, one banner alone lies wide with its words beside it",
         "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
