@@ -2,7 +2,7 @@
       enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation non-ajax-form-validate"
       novalidate="novalidate">
     @csrf
-    <div class="offcanvas-sidebar k-photos" id="offcanvasEditImages">
+    <div class="offcanvas-sidebar k-asks k-photos" id="offcanvasEditImages">
         <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
         <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="offcanvasEditImagesLabel">
         <div class="offcanvas-header">

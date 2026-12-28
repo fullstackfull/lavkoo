@@ -10029,4 +10029,7 @@ return [
 	'name_of_the_reason' => 'সিস্টেমে কারণটির নাম',
 	'name_of_our_brand_or_category' => 'আমাদের ব্র্যান্ড বা বিভাগের নাম',
 	'entered_by_hand' => 'হাতে লেখা',
+	'kind' => 'ধরন',
+	'increase' => 'বাড়ান',
+	'decrease' => 'কমান',
 ];

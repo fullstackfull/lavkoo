@@ -9881,4 +9881,7 @@ return [
 	'name_of_the_reason' => 'सिस्टम में कारण का नाम',
 	'name_of_our_brand_or_category' => 'हमारे ब्रांड या श्रेणी का नाम',
 	'entered_by_hand' => 'हाथ से दर्ज',
+	'kind' => 'प्रकार',
+	'increase' => 'बढ़ाएँ',
+	'decrease' => 'घटाएँ',
 ];
