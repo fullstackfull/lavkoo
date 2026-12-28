@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 858 | 126 | 45 | 687 | 468 | 938 | 552 | 3792 | 203 |
-| [The platform panel](#the-platform-panel) | 495 | 120 | 13 | 362 | 300 | 704 | 376 | 2685 | 144 |
+| **All** | 858 | 134 | 45 | 679 | 464 | 935 | 552 | 3769 | 203 |
+| [The platform panel](#the-platform-panel) | 495 | 128 | 13 | 354 | 296 | 701 | 376 | 2662 | 144 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
 | [The website](#the-website) | 205 | 6 | 32 | 167 | 96 | 117 | 48 | 610 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
@@ -30,7 +30,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [banner](platform/banner.json) | 4 | 4 | 0 | 0 | 0 | 4 | 0 | 29 | 4 |
 | [blog](platform/blog.json) | 7 | 0 | 0 | 7 | 9 | 22 | 4 | 85 | 16 |
 | [brand](platform/brand.json) | 3 | 0 | 0 | 3 | 5 | 6 | 2 | 24 | 13 |
-| [business-settings](platform/business-settings.json) | 46 | 0 | 0 | 46 | 12 | 42 | 12 | 305 | 14 |
+| [business-settings](platform/business-settings.json) | 46 | 1 | 0 | 45 | 12 | 42 | 12 | 307 | 14 |
 | [category](platform/category.json) | 4 | 0 | 0 | 4 | 8 | 13 | 3 | 65 | 21 |
 | [chatting](platform/chatting.json) | 1 | 0 | 0 | 1 | 1 | 2 | 0 | 2 | 2 |
 | [commerce](platform/commerce.json) | 5 | 0 | 0 | 5 | 0 | 13 | 5 | 17 | 0 |
@@ -73,7 +73,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [storefronts](platform/storefronts.json) | 13 | 0 | 0 | 13 | 13 | 28 | 2 | 62 | 0 |
 | [support-ticket](platform/support-ticket.json) | 2 | 0 | 0 | 2 | 1 | 3 | 0 | 5 | 1 |
 | [system](platform/system.json) | 3 | 1 | 2 | 0 | 0 | 2 | 1 | 8 | 0 |
-| [system-setup](platform/system-setup.json) | 17 | 3 | 0 | 14 | 19 | 29 | 2 | 92 | 2 |
+| [system-setup](platform/system-setup.json) | 17 | 10 | 0 | 7 | 15 | 26 | 2 | 67 | 2 |
 | [telemetry](platform/telemetry.json) | 27 | 0 | 0 | 27 | 1 | 10 | 14 | 28 | 0 |
 | [theme](platform/theme.json) | 4 | 4 | 0 | 0 | 0 | 21 | 1 | 33 | 4 |
 | [theme-features](platform/theme-features.json) | 2 | 2 | 0 | 0 | 0 | 4 | 0 | 5 | 2 |

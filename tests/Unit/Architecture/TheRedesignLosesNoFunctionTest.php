@@ -42,6 +42,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH = 'the same field stands once for every phone, app or company, written by one line that puts its name together; ThePagesOfTheBackRoomKeepEveryFieldTest renders them and reads every name, and the slides of a window nothing opened went with it';
 
+    private const A_BLOCK_NOBODY_COULD_SEE = 'three forms of the technicians that stood in a block hidden from every reader since the page was written; their addresses still answer, and none of them was ever offered by the panel';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -158,6 +160,26 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field app_name' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field app_url' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field db_connection' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field db_database' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field db_host' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field db_password' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field db_port' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field db_username' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: .custom-select' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: data-placeholder' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field force_https' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field optimize_type' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: field status' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: form POST {{ route(\'admin.system-setup.optimize-system\') }}' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: form POST {{route(\'admin.system-setup.environment-https-setup\') }}' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: form POST {{route(\'admin.system-setup.install-passport\') }}' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: route admin.system-setup.environment-https-setup' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: route admin.system-setup.install-passport' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: route admin.system-setup.optimize-system' => self::A_BLOCK_NOBODY_COULD_SEE,
+        'resources/views/admin-views/system-setup/environment-index.blade.php :: when (config(\'app.mode\') != \'demo\' && config(\'app.mode\') == \'dev\')' => self::A_BLOCK_NOBODY_COULD_SEE,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .instruction-carousel' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .instruction-pagination-custom' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/system-setup/apps-settings.blade.php :: .swiper-slide' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
