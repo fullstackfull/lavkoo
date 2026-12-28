@@ -627,11 +627,15 @@ class StorefrontThemeRenderer
 
     public function startPreviewing(ThemeVersion $version): void
     {
+        $this->letBeLookedAt(version: $version);
+        session([self::PREVIEW_SESSION_KEY => $version->id]);
+    }
+
+    /** The version may be opened by an address that names it, and the ordinary address of the shop goes on showing what it showed. */
+    public function letBeLookedAt(ThemeVersion $version): void
+    {
         $opened = array_diff((array) session(self::PREVIEWS_OPENED_KEY, []), [$version->id]);
-        session([
-            self::PREVIEW_SESSION_KEY => $version->id,
-            self::PREVIEWS_OPENED_KEY => array_slice([...$opened, $version->id], -self::PREVIEWS_KEPT),
-        ]);
+        session([self::PREVIEWS_OPENED_KEY => array_slice([...$opened, $version->id], -self::PREVIEWS_KEPT)]);
     }
 
     public function stopPreviewing(): void

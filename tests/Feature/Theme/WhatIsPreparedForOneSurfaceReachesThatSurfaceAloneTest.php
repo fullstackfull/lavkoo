@@ -222,7 +222,7 @@ class WhatIsPreparedForOneSurfaceReachesThatSurfaceAloneTest extends TestCase
 
         $this->scheduleTheDraftFor(ThemeVersion::CHANNEL_APP);
 
-        $this->assertStringContainsString(' · ' . e(translate('the_apps_only')), (string) preg_replace('/\s+/', ' ', $this->themeScreen()));
+        $this->assertStringContainsString('<span class="k-chain__note">' . e(translate('the_apps_only')) . '</span>', $this->themeScreen());
     }
 
     public function test_the_publish_of_one_surface_leaves_another_markets_theme_as_it_was(): void
