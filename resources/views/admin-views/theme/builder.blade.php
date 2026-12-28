@@ -184,7 +184,7 @@
                             @csrf
                             <input type="hidden" name="version_id" value="{{ $version->id }}">
                             <input type="hidden" name="return_to_builder" value="{{ $page }}">
-                            <input type="datetime-local" name="publish_at" class="tb-input">
+                            <label class="k-day"><b class="k-day__said">{{ translate('choose_a_day_and_an_hour') }}</b><x-k.icon name="calendar" :size="16" /><input type="datetime-local" name="publish_at"></label>
                             @include('admin-views.theme.partials._publish-channel', ['fieldClass' => 'tb-input'])
                             <button type="submit" class="k-btn k-btn--secondary">{{ translate('publish_later') }}</button>
                         </form>

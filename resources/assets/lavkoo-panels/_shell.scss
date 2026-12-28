@@ -87,12 +87,11 @@ body.v2-active::before {
 }
 .v2-rail-label {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
   text-transform: capitalize;
 }
 [dir="rtl"] .v2-rail-label { font-size: 12.5px; font-weight: 700; }
@@ -117,7 +116,8 @@ body.v2-active::before {
   transform: none;
 }
 .app-v2 > .v2-rail .v2-rail-foot { border-color: var(--p-line); }
-.app-v2 > .v2-rail .v2-rail-setup { background: var(--p-fill-2); }
+.app-v2 > .v2-rail .v2-rail-setup { border-radius: 50%; background: none; }
+.v2-setup-ring { display: block; width: 44px; height: 44px; circle { fill: none; stroke: var(--p-line-strong); stroke-width: 3.5; } .is-done { stroke: var(--p-lamp-flat); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; } text { fill: var(--p-text); font-family: var(--p-font); font-size: 13px; font-weight: 700; } }
 
 // ---- the pages of a section
 .app-v2 > .v2-ctxpanel, [dir="rtl"] .app-v2 > .v2-ctxpanel {
@@ -182,6 +182,7 @@ body.v2-active::before {
   .v2-ctx-group.is-folded > :not(.v2-ctx-group-head) { display: none; }
   .v2-nav-item { border-radius: 19px; margin-bottom: 2px; min-height: 38px; align-items: center; }
   .v2-nav-btn { padding: 8px 13px; }
+  :is(.v2-nav-label, .v2-nav-child-label) { overflow: visible; white-space: normal; overflow-wrap: break-word; line-height: 1.5; }
   .v2-nav-label { font-size: 13.5px; font-weight: 500; letter-spacing: 0; color: var(--p-text-2); }
   .v2-nav-item:hover { background: var(--p-fill-2); }
   .v2-nav-item.v2-is-active { background: var(--p-lamp); box-shadow: none; }
@@ -194,6 +195,10 @@ body.v2-active::before {
   .v2-nav-child.v2-is-on .v2-nav-child-label { color: var(--p-text); font-weight: 700; }
   .v2-nav-child-dot { background: var(--p-line-strong); }
   .v2-nav-child-count { border-radius: 999px; }
+  // The pin of a child takes the place of its count while the pointer is over it, so that the name has the whole line.
+  .v2-nav-child { position: relative; }
+  .v2-pin-btn-child { position: absolute; inset-inline-end: 10px; top: 50%; margin: 0; transform: translateY(-50%); }
+  .v2-nav-child:is(:hover, :focus-within):has(.v2-nav-child-count) .v2-nav-child-count { visibility: hidden; }
   .v2-ctx-group.v2-is-pinned { background: var(--p-accent-soft); border: 0; border-radius: 14px; margin: 4px 0 8px; }
   .v2-ctx-group.v2-is-pinned .v2-ctx-group-head { color: var(--p-accent-text); letter-spacing: 0; }
   .v2-pin-parent-label { color: var(--p-accent-text); text-transform: none; letter-spacing: 0; font-size: 11.5px; }
@@ -206,6 +211,9 @@ body.v2-active::before {
 .app-v2 > .v2-ctxpanel .v2-setup-guide { background: var(--p-accent-soft); color: var(--p-text); box-shadow: none; border-radius: 14px; }
 .app-v2 > .v2-ctxpanel .v2-setup-guide :is(.v2-setup-guide-title, .v2-setup-guide-sub, .v2-setup-guide-chev) { color: inherit; opacity: 1; }
 .app-v2 > .v2-ctxpanel .v2-setup-guide-chev { background: none; }
+.app-v2 > .v2-ctxpanel .v2-setup-guide-icon { width: 44px; height: 44px; background: none; }
+.app-v2 > .v2-ctxpanel .v2-setup-guide-title { font-size: 14px; }
+.app-v2 > .v2-ctxpanel .v2-setup-guide-sub { font-size: 12.5px; line-height: 1.5; white-space: nowrap; }
 .v2-version-badge { padding: 4px 18px 10px; }
 .v2-rail-flyout { @include glass; background: var(--p-surface); border-color: var(--p-line); border-radius: var(--p-r); box-shadow: var(--p-float); color: var(--p-text); }
 
@@ -389,7 +397,8 @@ body.v2-active:has(.app-v2.v2-is-open-mobile) :is(.alert--container, .alert--mes
   &:focus-within { border-bottom-color: var(--p-focus); } #advanceSearchModal & .k-round { position: static; } }
 .k-ask__pages { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 24px 2px; &[hidden] { display: none; } > a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 15px; border-radius: 18px; background: var(--p-accent-soft); color: var(--p-text); font-size: 14px; font-weight: 600; > small { margin-inline-start: 8px; font-size: 13px; font-weight: 400; color: var(--p-text-2); } &:is(:hover, :focus-visible) { background: var(--p-lamp); &, > small { color: var(--p-lamp-ink); } } } }
 .k-ask__found { position: relative; flex: 1 1 auto; min-height: 120px; overflow-y: auto; padding: 12px 12px 18px; scrollbar-width: thin; > .k-empty { min-height: 200px; } > * { transition: opacity var(--p-base); } &:has(> .k-ask__runs:not(.d-none)) > :not(.k-ask__runs) { opacity: .35; } }
-.k-ask__runs { position: absolute; z-index: 1; top: 0; inset-inline: 0; height: 2px; overflow: hidden; &::after { content: ""; position: absolute; inset: 0; width: 34%; border-radius: 1px; background: var(--p-lamp); animation: k-ask-runs 1.1s ease-in-out infinite; } }
+.k-ask__runs { position: absolute; z-index: 1; top: 0; inset-inline: 0; > i { position: relative; display: block; height: 2px; overflow: hidden; &::after { content: ""; position: absolute; inset: 0; width: 34%; border-radius: 1px; background: var(--p-lamp); animation: k-ask-runs 1.1s ease-in-out infinite; } } > span { display: block; padding: 82px 24px 0; font-size: 15px; text-align: center; color: var(--p-text-2); .k-ask__found:has(.k-hit, .k-empty) & { display: none; } } }
+.k-ask__found > .k-ask__runs:not(.d-none) ~ .k-ask__quiet { visibility: hidden; }
 @keyframes k-ask-runs { from { translate: -110%; } to { translate: 320%; } }
 .k-ask__quiet { margin: 0; padding: 72px 24px; font-size: 15px; text-align: center; color: var(--p-muted); }
 .k-ask__of { margin: 0; padding: 6px 12px 0; font-size: 13.5px; color: var(--p-muted); }
@@ -414,6 +423,7 @@ body.v2-active:has(.app-v2.v2-is-open-mobile) :is(.alert--container, .alert--mes
 .k-fresh__goods { display: flex; align-items: center; > * { width: 46px; height: 46px; flex: none; margin-inline-start: -20px; border-radius: 13px; object-fit: cover; box-shadow: 0 0 0 2px var(--p-surface); transition: margin var(--p-base) var(--p-spring); &:first-child { margin-inline-start: 0; } } > i { display: grid; place-items: center; background: var(--p-shelf); color: var(--p-text); font-size: 13px; font-style: normal; font-weight: 700; } }
 .k-fresh__said { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; font-size: 14.5px; > b { font-weight: 600; } > bdi { font-weight: 700; white-space: nowrap; } }
 .k-fresh__none { margin: 0; padding: 26px 12px 30px; text-align: center; color: var(--p-muted); }
+body.v2-active .app-v2 > .v2-header .v2-lang-name { line-height: 1.6; }
 .k-tongue { border-radius: 50%; object-fit: cover; }
 
 // ---- the way to the first sale

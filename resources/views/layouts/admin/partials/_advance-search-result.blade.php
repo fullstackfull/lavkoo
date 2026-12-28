@@ -14,7 +14,7 @@
     $timesNamed = array_count_values(array_map(strval(...), array_column(Arr::collapse($result), 'page_title_value')));
     $groupName = null;
 @endphp
-<div id="searchLoaderOverlay" class="k-ask__runs d-none"></div>
+<div id="searchLoaderOverlay" class="k-ask__runs d-none"><i aria-hidden="true"></i><span role="status">{{ translate('searching_everywhere_in_the_panel') }}</span></div>
 @if (count($result) > 0)
     @if ($recent)
         <p class="k-ask__of">{{ translate('Recent_Search') }}</p>
@@ -70,7 +70,7 @@
         @endforeach
     </div>
 @elseif (empty($keyword))
-    <p class="k-ask__quiet">{{ translate('write_something_to_get_search_result') }}</p>
+    <p class="k-ask__quiet">{{ translate('write_a_name_or_a_number_and_the_places_where_it_stands_appear_here') }}</p>
 @else
     <x-k.empty scene="search_none" :title="translate('No_result_found')" />
 @endif

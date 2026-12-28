@@ -32,7 +32,7 @@
     };
     const DAY = { day: 'numeric', month: 'long', year: 'numeric' };
     const language = () => (isRtl() ? 'ar-u-nu-latn-ca-gregory' : 'en-GB');
-    const asDay = (value) => { const day = new Date(value.length === 10 ? `${value}T00:00` : value); return Number.isNaN(day.getTime()) ? value : day.toLocaleDateString(language(), DAY); };
+    const asDay = (value) => { const day = new Date(value.length === 10 ? `${value}T00:00` : value); return Number.isNaN(day.getTime()) ? value : value.length === 10 ? day.toLocaleDateString(language(), DAY) : day.toLocaleString(language(), { ...DAY, hour: 'numeric', minute: '2-digit' }); };
     const saidBy = (name, near, as) => {
         const field = answering(fieldsOf(name, near));
         if (!field) return '';

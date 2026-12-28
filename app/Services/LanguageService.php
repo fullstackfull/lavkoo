@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Localization\HowFarALanguageIs;
 use App\Utils\AtomicFile;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
@@ -134,7 +135,7 @@ class LanguageService
                     'name' => $request['name'],
                     'direction' => $request['direction'] ?? 'ltr',
                     'code' => $data['code'],
-                    'status' => 0,
+                    'status' => $data['status'],
                     'default' => (array_key_exists('default', $data) ? $data['default'] : (($data['code'] == 'en') ? true : false)),
                 ];
             } else {
@@ -212,24 +213,20 @@ class LanguageService
             $oldMessagesData = include(base_path('resources/lang/' . $language . '/messages.php'));
             ksort($newMessagesData);
             ksort($oldMessagesData);
+            $english = $language === 'en' ? [] : HowFarALanguageIs::textsOf(code: 'en');
 
             $index = 1;
-            foreach ($newMessagesData as $key => $value) {
-                $data[] = [
-                    'index' => $index++,
-                    'key' => $key,
-                    'value' => $value,
-                    'encode' => !empty($key) ? base64_encode($key) : '',
-                ];
-            }
-
-            foreach ($oldMessagesData as $key => $value) {
-                $data[] = [
-                    'index' => $index++,
-                    'key' => $key,
-                    'value' => $value,
-                    'encode' => !empty($key) ? base64_encode($key) : '',
-                ];
+            foreach ([$newMessagesData, $oldMessagesData] as $messages) {
+                foreach ($messages as $key => $value) {
+                    $data[] = [
+                        'index' => $index++,
+                        'key' => $key,
+                        'value' => $value,
+                        'encode' => !empty($key) ? base64_encode($key) : '',
+                        'original' => $english[$key] ?? null,
+                        'waits' => isset($english[$key]) && HowFarALanguageIs::isStillEnglish(english: $english[$key], text: $value),
+                    ];
+                }
             }
         }
         return $data;

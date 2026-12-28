@@ -34,6 +34,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_NUMBER_OF_THE_MARKET = 'MarketSupportTelephone reads the same setting and shows it, or the number written for the market being visited';
 
+    private const A_RING_THAT_ALWAYS_SAID_87 = 'a script set the ring of the automatic translation to 87 % one second after the page opened; the ring follows the answers of the server now, by .translating-modal-success-bar';
+
+    private const A_WINDOW_THAT_WAS_NEVER_WRITTEN = 'the switch that has to stay on opened #currency-modal, which no page held; that window stands there now and names the way to pay that needs this currency';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -150,6 +154,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/system-setup/currency/view.blade.php :: data-modal-id' => self::A_WINDOW_THAT_WAS_NEVER_WRITTEN,
+        'resources/views/admin-views/system-setup/currency/view.blade.php :: data-toggle-id' => self::A_WINDOW_THAT_WAS_NEVER_WRITTEN,
+        'resources/views/admin-views/system-setup/language/translate.blade.php :: .progress-circle' => self::A_RING_THAT_ALWAYS_SAID_87,
+        'resources/views/admin-views/system-setup/language/translate.blade.php :: .text' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/refund/details.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/admin-views/refund/details.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/admin-views/refund/details.blade.php :: .imgView-owl-next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
