@@ -9,9 +9,13 @@
 @switch($field['type'])
     @case('toggle')
         <select class="form-control" id="{{ $key }}" name="{{ $key }}">
-            <option value="1" {{ $current ? 'selected' : '' }}>{{ translate('on') }}</option>
-            <option value="0" {{ $current ? '' : 'selected' }}>{{ translate('off') }}</option>
+            <option value="1" {{ $current ? 'selected' : '' }}>{{ translate('it_is_on') }}</option>
+            <option value="0" {{ $current ? '' : 'selected' }}>{{ translate('it_is_off') }}</option>
         </select>
+        <x-k.choose :for="$key" look="words" :label="translate($field['label'])">
+            <x-k.choice value="1">{{ translate('it_is_on') }}</x-k.choice>
+            <x-k.choice value="0">{{ translate('it_is_off') }}</x-k.choice>
+        </x-k.choose>
         @break
 
     @case('choice')
@@ -35,10 +39,10 @@
         @break
 
     @case('days_by_country')
-        <div id="{{ $key }}" role="group" aria-labelledby="{{ $key }}_label">
+        <div class="k-rule__countries" id="{{ $key }}" role="group" aria-labelledby="{{ $key }}_label">
             @foreach (StorefrontCountry::served() as $country)
-                <div class="input-group input-group-sm mb-1">
-                    <label class="input-group-text w-50" for="{{ $key }}_{{ $country }}">{{ StorefrontChoice::nameOf($country) }}</label>
+                <div class="k-rule__country">
+                    <label for="{{ $key }}_{{ $country }}"><x-k.flag :market="$country" /> {{ StorefrontChoice::nameOf($country) }}</label>
                     <input type="number" class="form-control" id="{{ $key }}_{{ $country }}" name="{{ $key }}[{{ $country }}]" value="{{ $current[$country] ?? '' }}"
                            placeholder="{{ translate('without_end') }}" step="1" min="{{ $field['min'] }}" max="{{ $field['max'] }}">
                 </div>
