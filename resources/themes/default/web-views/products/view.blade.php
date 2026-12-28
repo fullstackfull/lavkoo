@@ -11,32 +11,22 @@
     <meta property="twitter:title" content="Products of {{$web_config['company_name']}}"/>
     <meta property="twitter:url" content="{{url()->current()}}">
     <meta property="twitter:description" content="{{ $web_config['meta_description'] }}">
-    <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/category-header.css') }}">
 @endpush
 
 @section('content')
-    <x-lk.area name="browse" />
-
-
-
-
-<style>
-.category-header__banner img{
-
-aspect-ratio:3 / 1 !important;
-    object-fit: fill !important;
-}
-
-
-</style>
-
-
-    <div class="container py-3" dir="{{ session('direction') }}">
-
-        {{-- One landing header per page: a brand page filtered to a category would
-             otherwise stack the brand header on top of the category one. --}}
-        @php($__arrangement = app(\App\Services\Theme\ShopScreenFrame::class)->arrangementOf(request: request()))
-        @php($__headIsBeside = ($__arrangement['page_heading'] ?? 'theme') === 'beside' && array_key_exists('heading_image', $__arrangement))
+    <x-lk.area name="browse" script />
+    @php
+        // One head to a page: a brand's page narrowed to a department would otherwise carry both.
+        $__arrangement = app(\App\Services\Theme\ShopScreenFrame::class)->arrangementOf(request: request());
+        $__headIsBeside = ($__arrangement['page_heading'] ?? 'theme') === 'beside' && array_key_exists('heading_image', $__arrangement);
+        $__hasHead = $__headIsBeside || !empty($brandPageHeader['brand']) || !empty($categoryPageHeader['category']);
+        $__word = is_string($data['name']) ? trim($data['name']) : '';
+        // Which of the products is asked for here only where the address of the page has not answered it.
+        $__mayAskWhich = $__word === '' && !$__hasHead && in_array($data['data_from'] ?: 'default', request()->routeIs('products', 'discounted-products', 'clearance-sale-products', 'featured-deal-products') ? ['default', 'best-selling', 'top-rated', 'most-favorite'] : [], true);
+        // Nothing here although nothing was chosen: there is nothing to order or to narrow.
+        $__isBare = $products->total() === 0 && app(\App\Services\Storefront\ChosenFilters::class)->of(request: request()) === [] && !($__mayAskWhich && !in_array($data['data_from'], [null, '', 'default'], true));
+    @endphp
+    <div class="container lk-find">
         @if ($__headIsBeside)
             @include('web-views.products.partials._head-beside', ['campaign' => \App\Services\Theme\PageCampaign::of(arrangement: $__arrangement, part: \App\Services\Theme\PageCampaign::HEADING), 'text' => $__arrangement['heading_text'] ?? ''])
         @elseif (!empty($brandPageHeader['brand']))
@@ -45,97 +35,29 @@ aspect-ratio:3 / 1 !important;
             @include('web-views.products.partials._category-header')
         @endif
 
-        <form method="POST" action="{{ url()->current() }}" class="product-list-filter">
-            <input hidden name="offer_type" value="{{ $data['offer_type'] }}">
-            <input hidden name="data_from" value="{{ request('data_from') }}">
-            <input hidden name="category_id" value="{{ request('category_id') }}">
-            <input hidden name="brand_id" value="{{ request('brand_id') }}">
+        <form method="GET" action="{{ url()->current() }}" @class(['product-list-filter', 'is-bare' => $__isBare])>
+            @foreach (['name', 'offer_type', 'search_category_value', 'sub_category_id', 'sub_sub_category_id'] as $__kept)
+                @if (is_string(request($__kept)) && request($__kept) !== '')<input hidden name="{{ $__kept }}" value="{{ request($__kept) }}">@endif
+            @endforeach
+            @if (request('category_id'))<input hidden name="category_id" value="{{ request('category_id') }}">@endif
+            @if (request('brand_id'))<input hidden name="brand_id" value="{{ request('brand_id') }}">@endif
+            @if (!$__mayAskWhich && $data['data_from'])<input hidden name="data_from" value="{{ $data['data_from'] }}">@endif
 
-            @csrf
             @include('web-views.products.partials._product-list-header', [
-                    'pageTitleContent' => $__headIsBeside ? '' : $pageTitleContent,
-                    'mayChangeColumns' => !empty($__arrangement['shopper_may_change_columns']),
-                    'pageProductsCount' => $products->total(),
-                    'searchBarSection' => true,
-                    'sortBySection' => true,
-                    'showProductsFilter' => true,
-                    'filterPageType' => 'products',
+                'pageTitleContent' => match (true) { $__hasHead => '', $__word !== '' => strtr(translate('what_was_found_for_a_word'), [':word' => $__word]), default => $pageTitleContent },
+                'mayChangeColumns' => !empty($__arrangement['shopper_may_change_columns']),
+                'pageProductsCount' => $products->total(),
+                'searchBarSection' => true,
+                'sortBySection' => true,
+                'showProductsFilter' => $__mayAskWhich,
             ])
-
-            <div class="py-3 mb-2 mb-md-4 rtl __inline-35" dir="{{ session('direction') }}">
-                <div class="row">
-                    <aside class="col-lg-3 hidden-xs col-md-3 col-sm-4 SearchParameters __search-sidebar" id="SearchParameters">
-                        <div class="cz-sidebar __inline-35 p-4 overflow-hidden" id="shop-sidebar">
-                            <div class="cz-sidebar-header p-0">
-                                <button class="close ms-auto fs-18-mobile" type="button" data-dismiss="sidebar" aria-label="{{ translate('Close') }}">
-                                    <i class="tio-clear"></i>
-                                </button>
-                            </div>
-
-                            <div class="pb-0 shop-sidebar-scroll">
-                                <div class="d-flex gap-3 flex-column">
-                                    <h5 class="fs-16 font-weight-bold m-0">{{ translate('Filter_By') }}</h5>
-                                    <hr>
-                                    @include('web-views.products.partials._filter-product-type')
-                                    @include('web-views.products.partials._filter-product-sort')
-                                    @include('web-views.products.partials._filter-product-price')
-                                    @include('web-views.products.partials._filter-product-categories', [
-                                        'productCategories' => $categories,
-                                        'dataFrom' => request('data_from'),
-                                    ])
-                                    @include('web-views.products.partials._filter-product-brands', [
-                                        'productBrands' => $activeBrands,
-                                        'dataFrom' => request('data_from'),
-                                    ])
-                                    @include('web-views.products.partials._filter-publishing-houses', [
-                                        'productPublishingHouses' => $web_config['publishing_houses'],
-                                        'dataFrom' => request('data_from'),
-                                    ])
-                                    @include('web-views.products.partials._filter-product-authors', [
-                                        'productAuthors' => $web_config['digital_product_authors'],
-                                        'dataFrom' => request('data_from'),
-                                    ])
-                                </div>
-                            </div>
-
-                        </div>
-                        <div class="sidebar-overlay"></div>
-                    </aside>
-
-                    <section class="col-lg-9">
-                        <div class="row" id="ajax-products-view">
-                            @include('web-views.products._ajax-products', ['products' => $products])
-                        </div>
-                    </section>
-                </div>
-            </div>
-
+            @include('web-views.products.partials._list', [
+                'productCategories' => $categories,
+                'productBrands' => $activeBrands,
+                'publishingHouses' => $web_config['publishing_houses'],
+                'authors' => $web_config['digital_product_authors'],
+                'dataFrom' => request('data_from'),
+            ])
         </form>
-
     </div>
-
-    <span id="products-search-data-backup"
-          data-page="{{ request('page') ?? 1 }}"
-          data-url="{{ url()->current() }}"
-          data-brand="{{ $data['brand_id'] ?? '' }}"
-          data-category="{{ $data['category_id'] ?? '' }}"
-          {{-- carried so an AJAX re-render (sort, price, product type) keeps a
-               category chosen from a chip instead of silently dropping it --}}
-          data-category-ids="{{ json_encode(array_values(array_filter((array) request('category_ids', [])))) }}"
-          data-name="{{ $data['name'] }}"
-          data-offer-type="{{ $data['offer_type'] }}"
-          data-from="{{ $data['data_from'] ?? $data['product_type'] }}"
-          data-sort="{{ $data['sort_by'] }}"
-          data-product-type="{{ $data['product_type'] }}"
-          data-min-price="{{ $data['min_price'] }}"
-          data-max-price="{{ $data['max_price'] }}"
-          data-message="{{ translate('items_found') }}"
-          data-publishing-house-id="{{ request('publishing_house_id') }}"
-          data-author-id="{{ request('author_id') }}"
-          data-offer="{{ request('offer_type') ?? '' }}"
-    ></span>
 @endsection
-
-@push('script')
-    <script src="{{ theme_asset(path: 'public/assets/front-end/js/product-list-filter.js') }}"></script>
-@endpush
