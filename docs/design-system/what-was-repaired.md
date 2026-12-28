@@ -38,6 +38,11 @@ later reader knows which behaviour is meant. No rule about money, stock, tax, re
 - A customer can still fetch a file they paid for after the product has left the shelf. The code for a download may be tried ten times a minute.
 - A deleted product is still named in the orders that hold it.
 
+## The theme editor
+
+- The editor asks a section only about what it has: no manner of a heading where there is no heading, no shape of pictures where the section gives its pictures a shape of its own. What was stored before is kept, and the apps are sent the same fields.
+- A chosen main colour also colours the light at the foot of the page. The newsletter follows the manner that was chosen for its heading.
+
 ## Speed
 
 Pages that asked the database once for each row ask for all rows together. Measured on the same data, before and after:
