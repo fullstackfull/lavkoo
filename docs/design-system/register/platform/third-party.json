@@ -18,9 +18,10 @@
         "forms": [
             "admin.third-party.analytics-update"
         ],
-        "fields": 16,
-        "old look": 27,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The open door of the shop and the eight houses that count its visits, the counting ones lit; below one line for each house with its state, its number and its switch, one market at a time."
     },
     "resources/views/admin-views/third-party/delivery-syria-index.blade.php": {
         "name": "Delivery syria",
@@ -34,10 +35,10 @@
             "admin.third-party.delivery-syria",
             "admin.third-party.delivery-syria.verify-sync"
         ],
-        "tables": 1,
         "fields": 12,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The courier's van with its plate on the road between the pick-up door and the governorates, whose prices stand as road signs."
     },
     "resources/views/admin-views/third-party/firebase-configuration/authentication.blade.php": {
         "name": "Firebase Authentication",
@@ -52,14 +53,16 @@
             "admin.third-party.firebase-configuration.update"
         ],
         "fields": 2,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The code a customer types is drawn as six boxes; beside it the switch, the key and what still misses."
     },
     "resources/views/admin-views/third-party/firebase-configuration/config-validation.blade.php": {
         "name": "Config validation",
-        "kind": "window",
+        "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One short sentence says which way to sign in is not set up yet, with one way to the setup."
     },
     "resources/views/admin-views/third-party/firebase-configuration/index.blade.php": {
         "name": "Firebase Auth",
@@ -74,8 +77,9 @@
             "admin.third-party.firebase-configuration.setup"
         ],
         "fields": 8,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A bell on a dark stage says what Firebase carries now (phones, browsers, sign-in codes); below it one ladder: the service account, the values of the web app, the words of the messages."
     },
     "resources/views/admin-views/third-party/mail/index.blade.php": {
         "name": "Mail configuration",
@@ -128,9 +132,10 @@
         "forms": [
             "admin.meta-app.store"
         ],
-        "fields": 8,
-        "old look": 1,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of a customer through the app as seven stations; a lit station is told to Meta. Android and iOS are two pages side by side."
     },
     "resources/views/admin-views/third-party/offline-payment-method/add-view.blade.php": {
         "name": "Add Offline Payment Method",

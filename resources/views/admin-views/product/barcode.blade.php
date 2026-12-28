@@ -57,7 +57,7 @@
 
             <form action="{{ url()->current() }}" method="GET" class="k-press__many">
                 <label for="limit">{{ translate('how_many_labels') }}</label>
-                <input id="limit" type="number" name="limit" min="1" max="270" inputmode="numeric" value="{{ $labels }}" aria-describedby="press-most">
+                <input id="limit" type="number" name="limit" min="1" max="270" inputmode="numeric" value="{{ request('limit') ?? 4 }}" aria-describedby="press-most">
                 <small id="press-most">{{ translate('maximum_quantity_270') }}</small>
 
                 <nav class="k-press__sheets" aria-label="{{ translate('full_sheets') }}">
