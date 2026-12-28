@@ -19299,7 +19299,7 @@ return [
 	'search_in_the_attributes' => 'Search in the attributes',
 	'no_attribute_is_called_so' => 'No attribute is called so',
 	'the_value' => 'The value',
-	'place_in_the_row' => 'Place in the row',
+	'place_in_the_row' => 'Place',
 	'how_it_is_shown' => 'How it is shown',
 	'first_name_of_the_customer' => 'First name of the customer',
 	'last_name_of_the_customer' => 'Last name of the customer',
