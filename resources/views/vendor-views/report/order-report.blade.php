@@ -287,7 +287,6 @@
 @endsection
 
 @push('script_2')
-    <script src="{{dynamicAsset(path: 'public/assets/back-end/js/apexcharts.js') }}"></script>
     <script src="{{dynamicAsset(path: 'public/assets/back-end/js/apexcharts-data-show.js') }}"></script>
     <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/vendor/order-report.js') }}"></script>
 @endpush

@@ -36,6 +36,7 @@ use App\Http\Requests\ProductEditImageRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Services\Catalog\ProductAtAGlance;
+use App\Services\Catalog\ProductShelf;
 use App\Services\DigitalProductFileService;
 use App\Services\Fulfillment\ProductFormProviderSelection;
 use App\Services\Fulfillment\ProviderStockOwnership;
@@ -61,7 +62,9 @@ use App\Utils\CartManager;
 use App\Utils\ProductManager;
 use App\Utils\DateRangeFilter;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
+use App\Models\Product;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -138,6 +141,7 @@ class ProductController extends BaseController
             'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
             // The execution source, beside the country (C-01). Empty while the column has not been added, so nothing is narrowed then.
             'fulfillment_sources' => ProductSource::filterOf($request['filter_fulfillment_sources'] ?? null),
+            'shelf' => ProductShelf::asked(state: $request['shelf']),
         ];
 
         $taxData = $this->getTaxSystemType();
@@ -161,6 +165,7 @@ class ProductController extends BaseController
                 });
             }], dataLimit: $paginationLimit);
 
+        $products->load(['brand', 'seller.shop', 'clearanceSale' => static fn ($sale) => $sale->active()] + ($productWiseTax ? ['taxVats' => static fn ($taxes) => $taxes->with('tax')->whereHas('tax', static fn ($tax) => $tax->where('is_active', 1))] : []));
         $sellers = $this->sellerRepo->getByStatusExcept(status: 'pending', relations: ['shop'], paginateBy: $paginationLimit);
         $brands = $this->brandRepo->getListWhere(orderBy: ['id' => 'desc'], dataLimit: 'all');
         $categories = $this->categoryRepo->getListWhere(filters: ['position' => 0], relations: ['childes.childes'], dataLimit: 'all');
@@ -175,7 +180,21 @@ class ProductController extends BaseController
             'filters',
             'type',
             'productWiseTax'
-        ));
+        ) + $this->howTheListStands(type: $type, filters: $filters));
+    }
+
+    /** @return array{shelf: array<string, int>, requests: array<int, int>} how the goods of the list stand, and for the goods of the shops how many of them wait, are approved and were refused */
+    private function howTheListStands(string $type, array $filters): array
+    {
+        $isOfTheShops = $type === 'seller';
+        $goods = Product::query()
+            ->where('added_by', $isOfTheShops ? 'seller' : 'admin')
+            ->when($isOfTheShops && isset($filters['seller_id']) && $filters['seller_id'] !== 'all', static fn (Builder $products): Builder => $products->where('user_id', $filters['seller_id']));
+
+        return [
+            'requests' => $isOfTheShops ? $goods->clone()->toBase()->selectRaw('request_status, COUNT(*) AS many')->groupBy('request_status')->pluck('many', 'request_status')->all() : [],
+            'shelf' => ProductShelf::count(products: $goods->when($isOfTheShops && isset($filters['request_status']) && $filters['request_status'] !== 'all', static fn (Builder $products): Builder => $products->where('request_status', $filters['request_status']))),
+        ];
     }
 
     public function getAddView(): View
@@ -790,6 +809,7 @@ class ProductController extends BaseController
             'filter_sub_sub_category_ids' => $request['filter_sub_sub_category_ids'] ?? [],
             // The export carries the same filter as the screen it comes from (G1-06), the source included.
             'fulfillment_sources' => ProductSource::filterOf($request['filter_fulfillment_sources'] ?? null),
+            'shelf' => ProductShelf::asked(state: $request['shelf']),
         ];
 
         $taxData = $this->getTaxSystemType();

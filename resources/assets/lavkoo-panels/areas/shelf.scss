@@ -1,0 +1,77 @@
+// The shelf: the goods of the shop as they stand on it, and the file of each of them.
+@import "../mixins";
+
+// ---- a photograph in its niche
+.k-ware { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.k-ware__niche { flex: none; width: 46px; max-width: none; height: 56px; object-fit: cover; border-radius: 24px 24px 7px 7px; box-shadow: 0 0 0 1px var(--p-line-strong); filter: brightness(var(--p-photo)); }
+.k-ware__said { display: grid; gap: 1px; min-width: 0; }
+
+.k-price { display: inline-grid; justify-items: end; vertical-align: middle; line-height: 1.4; del { font-size: 13px; font-weight: 500; color: var(--p-muted); } }
+
+// ---- what is left: the bottle at its level, the figure, and a word when it is little
+.k-left { display: inline-flex; vertical-align: middle; align-items: center; gap: 11px; white-space: nowrap; > i { flex: none; display: block; width: 21px; height: 44px; > svg { display: block; width: 100%; height: 100%; overflow: visible; } .k-bottle__pool { display: none; } } > span { display: grid; line-height: 1.3; } b { justify-self: start; font-size: 15px; font-weight: 600; color: var(--p-text); } small { font-size: 13px; font-weight: 600; color: var(--p-muted); } &.is-low small { color: var(--p-warn); } &.is-gone :is(b, small) { color: var(--p-bad); } &.is-file { color: var(--p-muted); .k-icon { flex: none; margin-inline: 2px; } } }
+
+// ---- the shelf over the list. What stands on it is the filter, and its price rail says what it is.
+.k-stand { position: relative; display: grid; grid-template-columns: 1.16fr 1fr 1fr 1fr; margin: 2px 0 26px; padding-inline: 10px; }
+.k-stand::before { content: ""; position: absolute; inset-inline: 0; top: 116px; height: 34px; border-top: 1.5px solid #fff; border-radius: 5px 5px 17px 17px; background: linear-gradient(180deg, #fff, rgb(255 255 255 / .42)); box-shadow: 0 26px 30px -22px rgb(18 70 48 / .5); }
+:root[data-k-theme="dark"] .k-stand::before { border-top-color: color-mix(in srgb, var(--p-em-hi) 70%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--p-em) 30%, transparent), color-mix(in srgb, var(--p-em) 9%, transparent)); box-shadow: 0 26px 30px -20px rgb(0 0 0 / .8); }
+.k-stand__place { position: relative; display: grid; grid-template: 116px 34px / auto minmax(0, 1fr); column-gap: 16px; min-width: 0; padding-inline: 14px; color: var(--p-text-2); text-decoration: none; &:hover { color: var(--p-text); } &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 22px; } }
+.k-stand__goods { position: relative; align-self: end; margin-block-end: -1px; display: flex; align-items: flex-end; padding-inline: 8px; > i { display: block; width: 43px; height: 90px; transition: transform var(--p-slow) var(--p-spring); > svg { display: block; width: 100%; height: 100%; overflow: visible; } + i { margin-inline-start: -5px; } }
+  &::before { content: ""; position: absolute; z-index: -1; inset: -18px 0 1px; border-radius: 80px 80px 0 0; background: linear-gradient(180deg, var(--p-fill-2), transparent 86%); transition: background-color var(--p-base); } }
+.k-stand__place:hover .k-stand__goods > i { transform: translateY(-5px); &:nth-child(2) { transition-delay: 40ms; } &:nth-child(3) { transition-delay: 80ms; } }
+.k-stand__said { display: contents; > b { align-self: end; justify-self: start; padding-block-end: 8px; font-size: clamp(28px, .9rem + 1.6vw, 42px); font-weight: 250; line-height: 1; letter-spacing: -.045em; color: var(--p-text); } > span { grid-area: 2 / 1 / auto / -1; align-self: center; justify-self: stretch; overflow: hidden; padding: 0 12px; border-radius: 13px; font-size: 14px; font-weight: 700; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--p-base), color var(--p-base); } }
+.k-stand__place { z-index: 1; }
+.k-stand__place.is-low .k-stand__said > span { color: var(--p-warn); }
+.k-stand__place.is-sold_out .k-stand__said > span { color: var(--p-bad); }
+.k-stand__place.is-hidden .k-stand__goods > i { opacity: .42; filter: saturate(.25); }
+.k-stand__place.is-none { opacity: .62; }
+.k-stand__place[aria-current] { .k-stand__goods::before { background: linear-gradient(180deg, color-mix(in srgb, var(--p-sand-lo) 78%, transparent), color-mix(in srgb, var(--p-sand-lo) 14%, transparent)); } .k-stand__said > span { background: var(--p-lamp); color: var(--p-lamp-ink); } }
+body.has-side .k-stand { @media (min-width: 1200px) { .k-stand__place { padding-inline: 6px; column-gap: 8px; } .k-stand__goods { padding-inline: 4px; > i { width: 36px; height: 76px; + i { margin-inline-start: -8px; } } } .k-stand__said > b { font-size: 27px; } } }
+// Four on a shelf where there is room, two shelves of two where there is not.
+@media (max-width: 767px) {
+  .k-stand { grid-template-columns: 1fr 1fr; row-gap: 14px; padding-inline: 4px; }
+  .k-stand::after { content: ""; position: absolute; inset-inline: 0; top: 280px; height: 34px; border-top: 1.5px solid #fff; border-radius: 5px 5px 17px 17px; background: linear-gradient(180deg, #fff, rgb(255 255 255 / .42)); box-shadow: 0 26px 30px -22px rgb(18 70 48 / .5); }
+  :root[data-k-theme="dark"] .k-stand::after { border-top-color: color-mix(in srgb, var(--p-em-hi) 70%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--p-em) 30%, transparent), color-mix(in srgb, var(--p-em) 9%, transparent)); box-shadow: none; }
+  .k-stand__place { padding-inline: 8px; }
+  .k-stand__place { column-gap: 10px; }
+  .k-stand__goods { padding-inline: 5px; > i { width: 36px; height: 76px; + i { margin-inline-start: -9px; } } }
+  .k-stand__said > b { font-size: 27px; }
+}
+
+// ---- the bar of a list on a phone: what is looked for and the filter on one line, the quick answers on a strip under it
+@media (max-width: 767px) {
+  .k-shelf-list.k-shelf-list .k-view__toolbar { > .k-card__title { flex: 1 1 100%; } > .k-view__toolbar-grow { flex: 1 1 0; min-width: 0; } > .k-row { order: 1; margin: 0; } > .k-view__quick { order: 2; flex: 1 1 100%; flex-wrap: nowrap; margin-inline: -12px; padding-inline: 12px; } }
+}
+
+// ---- the list of the goods
+.k-wares {
+  tbody td { height: 74px; padding-block: 8px; }
+  .k-cell--grows { width: 40%; .k-table__under { display: flex; gap: 12px; width: auto; b { font-weight: 600; color: var(--p-warn); } bdi { overflow: hidden; text-overflow: ellipsis; } } }
+  :is(.k-cell--kind, .k-cell--land, .k-cell--tax, .k-cell--star, .k-cell--switch, .k-cell--do) { width: 1%; white-space: nowrap; }
+  .k-cell--tax { font-size: 13px; > span { display: block; } }
+  .k-cell--stock { width: 148px; padding-inline-start: 20px; }
+  .switcher { vertical-align: middle; }
+  .k-cell--star { text-align: center; }
+  .k-table__actions { gap: 0; }
+}
+// Whether a product is shown before the others is one star, lit or not.
+.k-star-box { appearance: none; display: block; width: 40px; height: 40px; margin: auto; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: background-color var(--p-fast); &::before { content: ""; display: block; width: 22px; height: 22px; margin: 9px; background: var(--p-shade); transition: background-color var(--p-base), transform var(--p-slow) var(--p-spring); -webkit-mask: var(--k-star) center / contain no-repeat; mask: var(--k-star) center / contain no-repeat; } &:hover { background: var(--p-fill-2); } &:focus-visible { outline: 2px solid var(--p-focus); } &:checked::before { --k-star: var(--k-star-full); background: var(--p-sand); transform: scale(1.1); } &:disabled { opacity: .4; cursor: not-allowed; }
+  --k-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z'/%3E%3C/svg%3E");
+  --k-star-full: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z'/%3E%3C/svg%3E"); }
+@container k-rows (max-width: 1000px) { .k-wares .k-cell--kind { display: none; } }
+@container k-rows (max-width: 860px) { .k-wares :is(.k-cell--land, .k-cell--star, .k-cell--tax) { display: none; } .k-wares .k-cell--grows { width: 50%; } }
+@container k-rows (max-width: 599px) {
+  .k-table.k-wares.k-wares tbody {
+    tr { grid-template-areas: "pick who who switch" "pick num num star" "pick stock do do"; grid-template-columns: 34px minmax(0, 1fr) auto 50px; row-gap: 6px; }
+    td { height: auto; }
+    .k-cell--pick { grid-area: pick; padding-block-start: 18px !important; }
+    .k-cell--grows { grid-area: who; .k-ware { gap: 12px; } .k-table__key { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+    .k-table__num { grid-area: num; display: flex; align-items: baseline; justify-content: flex-start; font-size: 17px; &::before { display: none; } .k-price { display: flex; align-items: baseline; gap: 10px; } }
+    .k-cell--switch { grid-area: switch; }
+    .k-cell--stock { grid-area: stock; justify-content: flex-start; &::before { display: none; } }
+    .k-cell--star { grid-area: star; display: block; &::before { display: none; } .k-star-box { width: 44px; height: 44px; &::before { margin: 11px; } } }
+    .k-cell--do { grid-area: do; .k-table__actions { gap: 0; margin-inline-end: 0; } }
+    .k-cell--star { justify-self: center; }
+    :is(.k-cell--kind, .k-cell--land, .k-cell--tax) { display: none; }
+  }
+}

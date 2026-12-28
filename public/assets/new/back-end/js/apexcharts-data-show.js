@@ -60,12 +60,6 @@ function getLabelData(label, count, status) {
     let mod = count % 5;
     let isSmallDevice = window.innerWidth < 767;
 
-    console.log([
-        label,
-        status,
-        count,
-    ])
-
     if (status === true) {
         label.forEach((val, index) => {
             if (

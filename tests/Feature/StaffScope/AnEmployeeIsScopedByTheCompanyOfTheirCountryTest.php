@@ -28,6 +28,7 @@ use Illuminate\Testing\TestResponse;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\Support\BuildsLegalEntityWorld;
 use Tests\Support\BuildsStaffReportWorld;
+use Tests\Support\BuildsWhatACustomerSaidAndHolds;
 use Tests\Support\RendersNoViews;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\Wallet\WalletTables;
@@ -49,6 +50,7 @@ class AnEmployeeIsScopedByTheCompanyOfTheirCountryTest extends TestCase
 {
     use BuildsLegalEntityWorld;
     use BuildsStaffReportWorld;
+    use BuildsWhatACustomerSaidAndHolds;
     use RendersNoViews;
     use RestoresLanguageFiles;
 
@@ -85,6 +87,7 @@ class AnEmployeeIsScopedByTheCompanyOfTheirCountryTest extends TestCase
         $this->addWhatTheHeaderSearchReads();
         // A refund that is paid asks the wallet's ledger first whether cancelling its order has paid the customer back.
         WalletTables::createLedger();
+        $this->buildWhatACustomerSaidAndHolds();
         $this->primeTaxSystemCache();
         $this->answerNoCustomers();
         $this->teachSqliteTheDateFunctionsOfMysql();

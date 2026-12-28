@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Reports\ReportWindow;
+use App\Services\Reports\WhatSellsMost;
 use App\Utils\Helpers;
 use App\Exports\ProductReportExport;
 use App\Http\Controllers\Controller;
@@ -73,7 +75,8 @@ class ProductReportController extends Controller
                     'product_id',
                     DB::raw('SUM(qty * price) as total_sale_amount'),
                     DB::raw('SUM(qty) as product_quantity'),
-                    DB::raw('SUM(discount) as total_discount')
+                    DB::raw('SUM(discount) as total_discount'),
+                    DB::raw("SUM(CASE WHEN delivery_status = 'delivered' THEN qty ELSE 0 END) as delivered_quantity")
                 )->groupBy('product_id')
                 ->when(
                     $this->totals->areKeptApartIn(table: 'order_details'),
@@ -127,7 +130,10 @@ class ProductReportController extends Controller
             'pending_product_count'=> $pending_product_count
         );
 
-        return view('admin-views.report.all-product', compact('sellers', 'products', 'chart_data', 'total_sales_value',
+        $period = new DashboardPeriod(type: $date_type, window: ReportWindow::make(type: $date_type, from: $from, to: $to));
+        $heaviest = WhatSellsMost::of(products: $total_product_sales);
+
+        return view('admin-views.report.all-product', compact('period', 'heaviest', 'sellers', 'products', 'chart_data', 'total_sales_value',
             'total_product_sale', 'total_product_sale_amount', 'discount_blocks', 'product_count', 'search', 'date_type', 'from', 'to', 'seller_id'));
     }
 

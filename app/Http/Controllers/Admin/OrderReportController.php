@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
+use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Reports\ReportWindow;
+use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
 use App\Exports\OrderReportExport;
 use App\Http\Controllers\Controller;
@@ -30,6 +32,7 @@ class OrderReportController extends Controller
         private readonly VendorRepositoryInterface $vendorRepo,
         private readonly TotalsInCurrencyBlocks $totals,
         private readonly HowTheOrdersWerePaid $payments,
+        private readonly WhatWasSoldOverTime $overTime,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -114,6 +117,12 @@ class OrderReportController extends Controller
         $payment_data = $payments['statistics'];
         $payment_blocks = $payments['statistics_blocks'];
 
+        $period = new DashboardPeriod(type: $date_type, window: ReportWindow::make(type: $date_type, from: $from, to: $to));
+        $sold = $this->overTime->of(
+            orders: fn (ReportWindow $window) => self::order_report_chart_common_query($request, $window->from, $window->to),
+            period: $period,
+        );
+
         $chartDataOrderAmountLabel = array_values(collect(array_keys($chart_data['order_amount']))->map(function ($item) use ($request) {
             if ($request['date_type'] == 'this_month') {
                 return $item . ' '. date('M');
@@ -123,7 +132,7 @@ class OrderReportController extends Controller
 
         return view('admin-views.report.order-index', compact('orders', 'order_count', 'payment_data', 'payment_blocks', 'chart_data',
             'due_amount', 'settled_amount', 'order_amount_blocks', 'sellers', 'seller_id', 'search', 'date_type', 'from', 'to',
-            'chartDataOrderAmountLabel'));
+            'chartDataOrderAmountLabel', 'period', 'sold'));
     }
 
     public function order_report_chart_filter($request)

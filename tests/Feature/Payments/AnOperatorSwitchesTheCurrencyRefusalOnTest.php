@@ -24,12 +24,7 @@ class AnOperatorSwitchesTheCurrencyRefusalOnTest extends PaymentCurrencyTestCase
 
     private const APP_PAYMENT = '/api/v1/digital-payment';
 
-    private const VIEW = 'resources/views/admin-views/third-party/payment-method/index.blade.php';
-
-    /** The card's first line and the block that follows it, which bound the part of the page this switch owns. */
-    private const CARD_OPENS = "{{-- D2-V1: a payment whose gateway does not take the customer's currency";
-
-    private const INFO_BOX = '<div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded mb-3">';
+    private const VIEW = 'resources/views/admin-views/third-party/payment-method/_currency-refusal.blade.php';
 
     /** Takes the Riyal, which the store prices in, and not the dollar the customer of this test shops in. */
     private const TAKES_THE_STORES_CURRENCY = 'fatoorah';
@@ -132,6 +127,7 @@ class AnOperatorSwitchesTheCurrencyRefusalOnTest extends PaymentCurrencyTestCase
     {
         $template = (string) file_get_contents(base_path(self::VIEW));
 
+        $this->assertStringContainsString('payment-method._currency-refusal', (string) file_get_contents(base_path('resources/views/admin-views/third-party/payment-method/index.blade.php')));
         $this->assertStringContainsString("route('admin.third-party.payment-method.currency-refusal')", $template);
         $this->assertStringContainsString('$currencyRefusal', $template, 'the switch does not read the stored value');
         $this->assertStringContainsString('refuse_a_payment_in_a_currency_the_gateway_cannot_take', $template);
@@ -140,15 +136,13 @@ class AnOperatorSwitchesTheCurrencyRefusalOnTest extends PaymentCurrencyTestCase
     /**
      * Every word the switch shows has a text in English and in the three Arabic locales the six markets read.
      *
-     * The keys are read out of the card itself rather than listed here, so a sentence added to it tomorrow is covered
-     * without this test being edited. Only the card: the rest of the page carries keys from before this work, and some
-     * of them have no text in any locale -- a gap this does not adopt, and does not hide either.
+     * The keys are read out of the template of the switch itself rather than listed here, so a sentence added to it tomorrow is covered
+     * without this test being edited.
      */
     public function test_the_screens_sentences_have_a_text_where_the_markets_read_them(): void
     {
         $template = (string) file_get_contents(base_path(self::VIEW));
-        $card = explode(self::INFO_BOX, explode(self::CARD_OPENS, $template)[1] ?? '')[0] ?? '';
-        preg_match_all("/translate\('([a-z_A-Z]+)'\)/", $card, $found);
+        preg_match_all("/translate\('([a-z_A-Z]+)'\)/", $template, $found);
         $keys = array_values(array_unique($found[1]));
 
         $this->assertGreaterThanOrEqual(6, count($keys), 'the card was not found in the page, so this test is measuring nothing');

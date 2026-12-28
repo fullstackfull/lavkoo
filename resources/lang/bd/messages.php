@@ -2417,7 +2417,7 @@ return [
 	"addon_Menus" => "অ্যাডন মেনু",
 	"address" => "ঠিকানা",
 	"address_added_successfully!" => "ঠিকানা সফলভাবে যোগ করা হয়েছে!",
-	"address_type" => "ঠিকানার ধরন",
+	"address_type" => 'ঠিকানার ধরন',
 	"address_updated_successfully!" => "ঠিকানা সফলভাবে আপডেট হয়েছে!",
 	"admin" => "অ্যাডমিন",
 	"admin_Commission" => "অ্যাডমিন কমিশন",

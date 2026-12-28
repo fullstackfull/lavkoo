@@ -83,8 +83,9 @@
         ],
         "tables": 1,
         "fields": 19,
-        "old look": 31,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One shelf over the list: goods that stand well, run low (by the shop's own limit), are sold out or hidden, each filled as it is and pressed to show its rows; every row a photograph in its niche with price, the bottle at its level, star and switch, the goods of shops in three piles, the quick view beside it"
     },
     "resources/views/admin-views/product/partials/_digital-variation-combination-update.blade.php": {
         "name": "Digital variation combination update",

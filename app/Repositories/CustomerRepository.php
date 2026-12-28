@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Contracts\Repositories\CustomerRepositoryInterface;
 use App\Models\CustomerMarketLoyaltyAccount;
 use App\Models\User;
+use App\Services\Customer\CustomersByTheirOrders;
 use App\Services\Marketplace\CustomersASellerMayServe;
 use App\Utils\DateRangeFilter;
 use Carbon\Carbon;
@@ -125,6 +126,9 @@ class CustomerRepository implements CustomerRepositoryInterface
             })
             ->when(isset($filters['is_active']) && in_array($filters['is_active'], ['0', '1']), function ($query) use ($filters) {
                 return $query->where('is_active', $filters['is_active']);
+            })
+            ->when(in_array($filters['buys'] ?? null, CustomersByTheirOrders::ALL, true), function ($query) use ($filters) {
+                return CustomersByTheirOrders::narrow(customers: $query, standing: $filters['buys']);
             })
             ->when(!empty($whereBetween) && !empty($whereBetweenFilters), function ($query) use ($whereBetween, $whereBetweenFilters) {
                 $query->whereBetween($whereBetween, $whereBetweenFilters);
