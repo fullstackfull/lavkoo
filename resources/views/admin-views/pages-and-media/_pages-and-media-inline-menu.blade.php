@@ -1,5 +1,5 @@
 <x-k.way>
-    <x-k.way-to :href="route('admin.pages-and-media.list')" :open="Request::is('admin/pages-and-media/list')">{{ translate('Page_Setup') }}</x-k.way-to>
+    <x-k.way-to :href="route('admin.pages-and-media.list')" :open="Request::is('admin/pages-and-media/list')">{{ translate('Business_Pages') }}</x-k.way-to>
     <x-k.way-to :href="route('admin.helpTopic.list')" :open="Request::is('admin/helpTopic/index')">{{ translate('FAQ') }}</x-k.way-to>
     @if (Route::has('admin.pages-and-media.features-section'))
         <x-k.way-to :href="route('admin.pages-and-media.features-section')" :open="Request::is('admin/pages-and-media/features-section')">{{ translate('Features_Section') }}</x-k.way-to>

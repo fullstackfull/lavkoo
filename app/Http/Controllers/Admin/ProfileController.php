@@ -7,6 +7,7 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\AdminPasswordRequest;
 use App\Http\Requests\Admin\AdminRequest;
 use App\Services\AdminService;
+use App\Services\Staff\StaffByMarket;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,6 +21,7 @@ class ProfileController extends BaseController
     public function __construct(
         private readonly AdminRepositoryInterface $adminRepo,
         private readonly AdminService             $adminService,
+        private readonly StaffByMarket            $whereabouts,
     )
     {
     }
@@ -43,7 +45,8 @@ class ProfileController extends BaseController
 
         $admin = $this->adminRepo->getFirstWhere(params: ['id' => $signedInAdminId]);
         $shopBanner = getWebConfig('shop_banner');
-        return view('admin-views.profile.update-view', compact('admin', 'shopBanner'));
+        $markets = $this->whereabouts->of(employees: [$admin])[$admin['id']];
+        return view('admin-views.profile.update-view', compact('admin', 'shopBanner', 'markets'));
     }
 
     /**

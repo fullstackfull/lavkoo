@@ -77,7 +77,7 @@
             return key && field === again && again.value !== password.value ? key.querySelector('[data-k-differ]').textContent : '';
         };
         form.addEventListener('click', (event) => {
-            if (!event.target.closest('.form-submit, [type="submit"]')) return;
+            if (!event.target.closest('.form-submit, .form-alert, [type="submit"]')) return;
             const fields = [...form.elements].filter((field) => field.name || field.type === 'tel');
             fields.forEach((field) => field.removeAttribute('aria-invalid'));
             const wrong = fields.filter((field) => wrongOf(field));
@@ -133,6 +133,7 @@
     // ---- the doors a chosen role opens light up on the plate beside the form
     panels.onStart('[data-k-role]', (role) => {
         const plate = role.closest('.k-bench').querySelector('[data-k-doorplate]');
+        const names = plate.querySelector('[data-k-names]');
         const show = () => {
             const chosen = role.selectedOptions[0];
             const isOff = Boolean(chosen && 'off' in chosen.dataset);
@@ -140,6 +141,7 @@
             plate.querySelector('[data-k-its-role]').textContent = role.value ? chosen.textContent.trim() : '';
             plate.querySelector('[data-k-off]').hidden = !isOff;
             plate.querySelectorAll('[data-k-door]').forEach((door) => door.classList.toggle('is-open', opens.includes(door.dataset.kDoor)));
+            names.textContent = role.value ? [...plate.querySelectorAll('.is-open[data-k-door]')].map((door) => door.dataset.kTip).join(names.dataset.kNames) : names.dataset.kNothing;
         };
         panels.whenChanged(role.form, show);
     });

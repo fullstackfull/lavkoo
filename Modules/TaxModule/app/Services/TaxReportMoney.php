@@ -187,6 +187,43 @@ final class TaxReportMoney
     }
 
     /**
+     * The report of the platform as one receipt for each money it earned in: what it earned, the tax on it, and the lines both are made of.
+     * An income that brought nothing in one of them stands there as a zero in that money.
+     *
+     * @param list<array{type: string, amount: list<array>, total_tax_percentage: float|int, total_tax_amount: list<array>, taxes: list<array{name: string, tax_rate: float|int, applicable_amount: list<array>}>}> $incomes
+     *
+     * @return list<array{money: ?string, income: string, tax: string, lines: list<array{type: string, income: string, rate: float|int, tax: string, taxes: list<array{name: string, rate: float|int, amount: string}>}>}>
+     */
+    public function receiptsOf(array $income, array $tax, array $incomes): array
+    {
+        $unrecorded = $this->moneyOfAnUnrecordedOrder();
+
+        return array_map(function (array $money) use ($tax, $incomes, $unrecorded): array {
+            $key = $this->keyOf(record: $money, unrecorded: $unrecorded);
+            $written = function (array $figures) use ($money, $key, $unrecorded): string {
+                $own = collect($figures)->first(fn (array $figure): bool => $this->keyOf(record: $figure, unrecorded: $unrecorded) === $key);
+
+                return orderMoney(order: $own ?? $money, amount: $own['amount'] ?? 0);
+            };
+
+            return [
+                'money' => $money['currency_code'],
+                'income' => orderMoney(order: $money, amount: $money['amount']),
+                'tax' => $written($tax),
+                'lines' => array_map(static fn (array $of): array => [
+                    'type' => $of['type'],
+                    'income' => $written($of['amount']),
+                    'rate' => $of['total_tax_percentage'],
+                    'tax' => $written($of['total_tax_amount']),
+                    'taxes' => array_map(static fn (array $one): array => [
+                        'name' => $one['name'], 'rate' => $one['tax_rate'], 'amount' => $written($one['applicable_amount']),
+                    ], $of['taxes']),
+                ], $incomes),
+            ];
+        }, $income ?: [$this->figure(record: null, amount: 0)]);
+    }
+
+    /**
      * The parts of one order's figure, printed so that what a reader adds up is the figure printed above them.
      *
      * A printed amount is cut to the decimals of its money, so parts cut one by one can come to less than their sum cut once: 1.2345 and

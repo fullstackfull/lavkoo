@@ -20,7 +20,7 @@
         <x-k.page-header :title="translate('delivery_men')">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download" :href="route('admin.delivery-man.export', ['searchValue' => request('searchValue'), 'sort_by' => request('sort_by')] + $asked)">{{ translate('export') }}</x-k.button>
-                <x-k.button variant="primary" icon="plus" :href="route('admin.delivery-man.add')">{{ translate('Add_Delivery_Man') }}</x-k.button>
+                <x-k.button variant="primary" icon="plus" :href="route('admin.delivery-man.add')">{{ translate('add_new_delivery_man') }}</x-k.button>
             </x-slot:actions>
         </x-k.page-header>
 
@@ -85,7 +85,7 @@
                         @if ($asked)
                             <x-k.button variant="secondary" :href="route('admin.delivery-man.list')">{{ translate('show_all_riders') }}</x-k.button>
                         @else
-                            <x-k.button variant="primary" icon="plus" :href="route('admin.delivery-man.add')">{{ translate('Add_Delivery_Man') }}</x-k.button>
+                            <x-k.button variant="primary" icon="plus" :href="route('admin.delivery-man.add')">{{ translate('add_new_delivery_man') }}</x-k.button>
                         @endif
                     </x-slot:action>
                 </x-k.empty>

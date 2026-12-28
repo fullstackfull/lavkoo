@@ -363,7 +363,7 @@
             const rows = sheets().map((sheet, index) => ({ key: letterOf(index), weight: parseInt(sheet.querySelector('[data-k-share]').value, 10), settings: written(sheet) }));
             json.value = JSON.stringify(rows);
             sheets().forEach((sheet, index) => {
-                sheet.querySelector('[data-k-sendoff]').textContent = letterOf(index).toUpperCase();
+                sheet.querySelector('[data-k-letter]').textContent = letterOf(index).toUpperCase();
                 sheet.querySelector('[data-k-share-said]').textContent = `${rows[index].weight}%`;
             });
             const left = 100 - rows.reduce((sum, { weight }) => sum + weight, 0);
@@ -620,7 +620,7 @@
 
     onStart('[data-k-chatroad]', road);
     onStart('[data-k-sendoff]', letter);
-    onStart('[data-k-code]', code);
+    onStart('#zender-form', code);
     onStart('#zender-test-form', trial);
     onStart('[data-k-copies]', copies);
     onStart('[data-k-left-baskets]', leftBaskets);

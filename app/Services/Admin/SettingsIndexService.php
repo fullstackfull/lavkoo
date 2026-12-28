@@ -53,8 +53,8 @@ class SettingsIndexService
                     ['admin.business-settings.invoice-settings.index', translate('Invoice_Settings'), translate('what_appears_on_a_customer_invoice'), 'invoice receipt billing'],
                     ['admin.business-settings.abandoned-cart.index', translate('Abandoned_Cart'), translate('reminders_sent_when_a_cart_is_left_behind'), 'abandoned cart reminder recovery'],
                     ['admin.business-settings.priority-setup.index', translate('Priority_Setup'), translate('the_order_products_and_sections_appear_in'), 'priority sorting order sequence'],
-                    ['admin.vat-tax.systemVatTax', translate('Setup_Vat/Tax'), translate('how_tax_is_counted_on_goods_delivery_and_service'), 'vat tax rate included'],
-                    ['admin.vat-tax.index', translate('Create_Vat/Tax'), translate('the_taxes_a_product_can_carry_and_their_rates'), 'vat tax rate list'],
+                    ['admin.vat-tax.systemVatTax', translate('Setup_Vat/Tax_Calculation'), translate('how_tax_is_counted_on_goods_delivery_and_service'), 'vat tax rate included'],
+                    ['admin.vat-tax.index', translate('All_VAT/TAX_List'), translate('the_taxes_a_product_can_carry_and_their_rates'), 'vat tax rate list'],
                 ],
             ],
             [

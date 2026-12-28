@@ -2,6 +2,8 @@
 
 namespace Modules\TaxModule\app\Http\Controllers;
 
+use App\Services\Panel\MarketsOfTheReader;
+use App\Services\Storefront\StorefrontResolver;
 use App\Enums\PagedList;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
@@ -12,6 +14,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Modules\TaxModule\app\Exports\TaxVatExport;
 use Modules\TaxModule\app\Http\Requests\TaxAddRequest;
 use Modules\TaxModule\app\Http\Requests\TaxUpdateRequest;
+use Modules\TaxModule\app\Models\SystemTaxSetup;
 use Modules\TaxModule\app\Models\Tax;
 use Modules\TaxModule\app\Services\SystemTaxSetupService;
 use Modules\TaxModule\app\Services\TaxService;
@@ -55,8 +58,26 @@ class TaxVatController extends Controller
 
         return view('taxmodule::6valley.tax.tax_list', [
             'vatTaxes' => $vatTaxes,
-            'existTaxVatData' => $existTaxVatData
+            'existTaxVatData' => $existTaxVatData,
+            'marketsOfATax' => $this->marketsOfATax(),
         ]);
+    }
+
+    /** @return array<int, list<string>> the markets whose orders carry a tax, by the id of the tax; an employee is told of their own markets only */
+    private function marketsOfATax(): array
+    {
+        $markets = app(MarketsOfTheReader::class)->of(admin: auth('admin')->user());
+        $used = [];
+
+        foreach (SystemTaxSetup::where(['tax_payer' => 'vendor', 'tax_type' => 'order_wise', 'is_active' => 1, 'is_included' => 0])->get() as $setup) {
+            $market = $setup->country_code ?: StorefrontResolver::fromConfig()->defaultCountry();
+
+            foreach (in_array($market, $markets, true) ? (array) $setup->tax_ids : [] as $tax) {
+                $used[(int) $tax][] = $market;
+            }
+        }
+
+        return $used;
     }
 
     public function store(TaxAddRequest $request): RedirectResponse

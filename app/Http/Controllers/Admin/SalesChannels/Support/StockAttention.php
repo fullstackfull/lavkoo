@@ -113,7 +113,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_over_offered'), $pools->count(), $pools->take(self::LIMIT)->map(fn (InventoryPool $pool): array => [
             'title' => $this->poolName($pool, $names),
-            'detail' => translate('shown_on_channels') . ': ' . number_format($shown[(string) $this->key($pool)]) . ' · ' . translate('net_to_offer') . ': ' . number_format($pool->last_net),
+            'detail' => translate('shown_on_channels') . ': ' . number_format($shown[(string) $this->key($pool)]) . '. ' . translate('net_to_offer') . ': ' . number_format($pool->last_net),
             'url' => route('admin.sales-channels.inventory.index', ['location' => $pool->location_id]),
         ])->all());
     }
@@ -125,7 +125,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_source_not_confirmed'), $showing->count(), $showing->take(self::LIMIT)->map(fn (SalesChannelProductMapping $listing): array => [
             'title' => $listing->listing_key,
-            'detail' => $this->labels->publishSkip((string) $listing->allocation['reason']) . ' · ' . translate('we_last_sent') . ': ' . (int) $listing->last_published_quantity,
+            'detail' => $this->labels->publishSkip((string) $listing->allocation['reason']) . '. ' . translate('we_last_sent') . ': ' . (int) $listing->last_published_quantity,
             'url' => route('admin.sales-channels.products.index', ['account' => $listing->account_id, 'q' => $listing->listing_key]),
         ])->all());
     }
@@ -143,7 +143,7 @@ final class StockAttention
 
         return $this->section(translate('attention_stock_not_updated'), $frozen->count(), $frozen->take(self::LIMIT)->map(fn (SalesChannelProductMapping $listing): array => [
             'title' => $listing->listing_key,
-            'detail' => $this->labels->publishSkip((string) $listing->allocation['reason']) . ' · ' . translate('the_channel_shows') . ': ' . $listing->shownQuantity(),
+            'detail' => $this->labels->publishSkip((string) $listing->allocation['reason']) . '. ' . translate('the_channel_shows') . ': ' . $listing->shownQuantity(),
             'url' => route('admin.sales-channels.products.index', ['account' => $listing->account_id, 'q' => $listing->listing_key]),
         ])->all());
     }
@@ -207,7 +207,7 @@ final class StockAttention
         $ids = ExternalOrderMapping::whereIn('id', $mappingIds)->pluck('external_order_id', 'id');
         $newestFirst = $mappingIds->map(static fn ($id): ?string => $ids[$id] ?? null)->filter()->implode(', ');
 
-        return $newestFirst === '' ? '' : ' · ' . translate('held_by_orders') . ': ' . $newestFirst;
+        return $newestFirst === '' ? '' : '. ' . translate('held_by_orders') . ': ' . $newestFirst;
     }
 
     /**
@@ -240,7 +240,7 @@ final class StockAttention
     /** @param Collection<int, \App\Models\Product> $names */
     private function poolName(InventoryPool $pool, Collection $names): string
     {
-        return ($names->get($pool->product_id)?->name ?? '#' . $pool->product_id) . ($pool->variant_key !== '' ? ' · ' . $pool->variant_key : '');
+        return ($names->get($pool->product_id)?->name ?? '#' . $pool->product_id) . ($pool->variant_key !== '' ? ', ' . $pool->variant_key : '');
     }
 
     /**

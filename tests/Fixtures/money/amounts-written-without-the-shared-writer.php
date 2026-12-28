@@ -3,6 +3,13 @@
 /** What the census of written amounts finds and a person has read (F-045): each place by its reason. Tests\Support\MoneyWritingCensus finds them. */
 return [
     'echoes' => [
+        'written before it reaches the page: TaxReportMoney::receiptsOf() writes it with orderMoney()' => [
+            'Modules/TaxModule/resources/views/6valley/report/admin-tax-report.blade.php' => [
+                '$line[\'income\']',
+                '$receipt[\'income\']',
+                '$taxItem[\'amount\']',
+            ],
+        ],
         'not an amount: a word, a sign, a count or a note' => [
             'resources/themes/default/auction/web-views/product/_product-details.blade.php' => [
                 '$participation?->entry_fee_denied_note',
@@ -21,19 +28,11 @@ return [
             'resources/views/admin-views/operational-costs/entries/show.blade.php' => [
                 '$costComponent ? translate($costComponent->costClass()->labelKey()) : $entry->cost_class',
             ],
-            // the lengths of three stretches of a drawn line, in percent
-            'resources/views/admin-views/operational-costs/partials/_beside-price.blade.php' => [
-                '$shares[\'cost\']',
-                '$shares[\'price\']',
-            ],
             'resources/views/admin-views/partials/_sales-channels-product.blade.php' => [
                 '$row[\'listing\']->price_publish ? translate(\'price\') : \'\'',
             ],
             'resources/views/admin-views/sales-channels/order.blade.php' => [
                 '$mapping->prices_include_tax ? translate(\'yes\') : translate(\'no\')',
-            ],
-            'resources/views/admin-views/sales-channels/partials/_account-operations.blade.php' => [
-                '$publishing[\'price\']',
             ],
             'resources/views/vendor-views/partials/_operational-kpis.blade.php' => [
                 '$revenueCurrency',
@@ -65,6 +64,10 @@ return [
             'resources/views/file-exports/customer-transactions.blade.php' => [
                 'translate(\'total_Credit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'credit\']',
                 'translate(\'total_Debit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'debit\']',
+            ],
+            'resources/views/vendor-views/partials/_dashboard-wallet-status.blade.php' => [
+                '$row[\'amount\']',
+                '$row[\'amount\']',
             ],
         ],
         'loyalty points' => [

@@ -80,7 +80,7 @@
 @if ($editable)
     @push('commerce-windows')
         @if ($experiment->status === 'running')
-            <x-k.dialog :id="'experiment-' . $experiment->id . '-stop'" size="narrow" :title="translate('stop_this_experiment') . ': ' . $experiment->name" :lead="translate('everyone_sees_version_a_again_a_stopped_experiment_cannot_start_a_second_time')">
+            <x-k.dialog :id="'experiment-' . $experiment->id . '-stop'" size="narrow" :title="translate('stop_this_experiment')" :of="$experiment->name" :lead="translate('everyone_sees_version_a_again_a_stopped_experiment_cannot_start_a_second_time')">
                 <form action="{{ route('admin.commerce.experiments.update') }}" method="post">
                     @csrf
                     <input type="hidden" name="id" value="{{ $experiment->id }}">
@@ -92,7 +92,7 @@
                 </form>
             </x-k.dialog>
         @endif
-        <x-k.dialog :id="'experiment-' . $experiment->id . '-delete'" size="narrow" :title="translate('delete_this_experiment') . ': ' . $experiment->name" :lead="translate('everyone_sees_the_section_as_it_is_published')">
+        <x-k.dialog :id="'experiment-' . $experiment->id . '-delete'" size="narrow" :title="translate('delete_this_experiment')" :of="$experiment->name" :lead="translate('everyone_sees_the_section_as_it_is_published')">
             <form action="{{ route('admin.commerce.experiments.delete') }}" method="post">
                 @csrf
                 <input type="hidden" name="id" value="{{ $experiment->id }}">

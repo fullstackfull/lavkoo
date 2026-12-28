@@ -64,7 +64,7 @@
                             </x-k.save>
                         </form>
                         <x-slot:side>
-                            <x-k.look :title="translate('who_they_are')" :note="translate('how_many_they_are_is_counted_from_the_orders_once_it_is_saved')">
+                            <x-k.look :title="translate('who_is_in_the_group')" :note="translate('how_many_they_are_is_counted_from_the_orders_once_it_is_saved')">
                                 <div class="k-sentence">
                                     <b dir="auto" data-k-mirror="name" data-k-empty="{{ translate('new_segment') }}"></b>
                                     <p data-k-sentence data-k-lead="{{ translate('customers_whose') }}" data-k-nobody="{{ translate('it_has_no_condition_yet_so_nobody_is_in_it') }}">{{ translate('it_has_no_condition_yet_so_nobody_is_in_it') }}</p>

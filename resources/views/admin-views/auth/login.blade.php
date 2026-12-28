@@ -1,10 +1,20 @@
-@php use App\Enums\DemoConstant; @endphp
+@php
+    use App\Enums\DemoConstant;
+    use App\Services\Storefront\StorefrontChoice;
+
+    $markets = app(StorefrontChoice::class)->offered();
+@endphp
 <x-k.entry panel="admin" :title="translate($role) . ' | ' . translate('login')" :heading="translate('sign_in')"
            :lead="translate('sign_in_to_run_the_stores')" :line="translate('every_shop_every_order_one_place')">
-    <x-slot:styles>
-        <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/webfonts/uicons-regular-rounded.css') }}">
-        <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/backend/webfonts/uicons-solid-rounded.css') }}">
-    </x-slot:styles>
+    @if ($markets !== [])
+        <x-slot:under>
+            <ul class="k-entry__shops">
+                @foreach ($markets as $market)
+                    <li><i aria-hidden="true"></i><x-k.flag :market="$market['country']" :size="18" /><span>{{ $market['name'] }}</span></li>
+                @endforeach
+            </ul>
+        </x-slot:under>
+    @endif
 
     <form action="{{ route('login') }}" method="post" id="admin-login-form" class="admin-login-form-form">
         @csrf
@@ -22,9 +32,9 @@
             <div class="k-entry__label"><label for="signingAdminPassword">{{ translate('password') }}</label></div>
             <div class="k-entry__input">
                 <input type="password" class="js-toggle-password form-control" name="password" id="signingAdminPassword"
-                       placeholder="{{ translate('Minimum_8_characters_required') }}" autocomplete="current-password" required>
+                       autocomplete="current-password" required>
                 <a id="changePassTarget" class="k-entry__eye changePassTarget" href="javascript:void(0)" role="button" aria-label="{{ translate('show_password') }}">
-                    <i id="changePassIcon" class="fi fi-sr-eye-crossed" aria-hidden="true"></i>
+                    <span id="changePassIcon"><x-k.icon name="eye" :size="20" /></span>
                 </a>
             </div>
         </div>
@@ -54,10 +64,10 @@
         <div class="k-entry__demo">
             <div>
                 <strong>{{ translate('demo_login') }}</strong>
-                <span id="admin-email" data-email="{{ DemoConstant::ADMIN['email'] }}">{{ translate('email') }} : {{ DemoConstant::ADMIN['email'] }}</span>
-                <span id="admin-password" data-password="{{ DemoConstant::ADMIN['password'] }}">{{ translate('password') }} : {{ DemoConstant::ADMIN['password'] }}</span>
+                <span id="admin-email" data-email="{{ DemoConstant::ADMIN['email'] }}">{{ translate('email') }}: {{ DemoConstant::ADMIN['email'] }}</span>
+                <span id="admin-password" data-password="{{ DemoConstant::ADMIN['password'] }}">{{ translate('password') }}: {{ DemoConstant::ADMIN['password'] }}</span>
             </div>
-            <button type="button" id="copyLoginInfo" aria-label="{{ translate('copy') }}"><i class="fi fi-rr-copy" aria-hidden="true"></i></button>
+            <button type="button" id="copyLoginInfo" aria-label="{{ translate('copy') }}"><x-k.icon name="copy" :size="18" /></button>
         </div>
     @endif
     @if (SOFTWARE_VERSION)

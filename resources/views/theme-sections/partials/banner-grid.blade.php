@@ -55,7 +55,7 @@
                             @if (!empty($card['title']))<h4>{{ $card['title'] }}</h4>@endif
                             @if (!empty($card['subtitle']))<p>{{ $card['subtitle'] }}</p>@endif
                         </span>
-                        @if (!empty($card['button_text']))<span class="ml-btn">{{ $card['button_text'] }}<x-lk.icon name="arrow-end" directional /></span>@endif
+                        @if (!empty($card['button_text']))<span class="ml-btn">{{ $card['button_text'] }}</span>@endif
                     </span>
                 @endif
             </a>

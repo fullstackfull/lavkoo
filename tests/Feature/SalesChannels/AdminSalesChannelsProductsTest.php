@@ -55,7 +55,7 @@ class AdminSalesChannelsProductsTest extends AdminSalesChannelsTestCase
 
         $html = $this->index();
 
-        $this->assertStringContainsString('<span class="text-muted">—</span>', $html);
+        $this->assertStringContainsString('<span class="k-unsaid">', $html);
         $this->assertGreaterThanOrEqual(2, substr_count($html, e(translate('unknown_value'))), 'the price and the quantity are both unknown');
         $this->assertStringContainsString(e(translate('not_linked')), $html);
         $this->assertStringNotContainsString('0.00', $html);

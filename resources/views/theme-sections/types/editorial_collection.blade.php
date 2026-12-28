@@ -13,7 +13,7 @@
             @if ($s['eyebrow'])<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
             @if ($s['title'])<h2>{{ $s['title'] }}</h2>@endif
             @if ($s['subtitle'])<p>{{ $s['subtitle'] }}</p>@endif
-            @if ($s['link'] ?: $viewAllUrl)<a class="ml-btn" href="{{ $s['link'] ?: $viewAllUrl }}">{{ $s['button_text'] ?: translate('view_all') }}<x-lk.icon name="arrow-end" directional /></a>@endif
+            @if ($s['link'] ?: $viewAllUrl)<a class="ml-btn" href="{{ $s['link'] ?: $viewAllUrl }}">{{ $s['button_text'] ?: translate('view_all') }}</a>@endif
         </div>
     </div>
     <div class="lk-edit__products lk-items">

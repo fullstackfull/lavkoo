@@ -1,5 +1,8 @@
 // The components that came with the studio's library. They are built from the theme's own measures, so each theme draws them its own way.
 
+// Where nobody chose a point, a frame of another shape keeps the things of the photograph (PictureTones::focus); --lk-lift puts them higher where words rise from its foot.
+:where(body.lk .ml-sections) .lk-picture img { object-position: var(--lk-at-x, 50%) min(100%, calc(var(--lk-at-y, 50%) + var(--lk-lift, 0%))); @media (max-width: 767.98px) { object-position: var(--lk-at-x-sm, var(--lk-at-x, 50%)) min(100%, calc(var(--lk-at-y-sm, var(--lk-at-y, 50%)) + var(--lk-lift, 0%))); } }
+
 body.lk .ml-sections {
   .lk-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
   html[dir=ltr] & .lk-turned-ltr, html[dir=rtl] & .lk-turned-rtl { transform: scaleX(-1); }

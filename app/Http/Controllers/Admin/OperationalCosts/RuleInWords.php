@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\OperationalCosts;
 
 use App\Models\OperationalCostRule;
 use App\Services\Storefront\StorefrontChoice;
-use App\Services\Storefront\StorefrontResolver;
+use App\Services\Storefront\StorefrontCountry;
 use Locale;
 
 /** What a price rule of a contract says to the person who reads it: when it applies, and how high each step of its price stands beside the others. */
@@ -63,6 +63,6 @@ final class RuleInWords
 
     private static function isAMarket(string $code): bool
     {
-        return in_array(strtoupper($code), array_map(strtoupper(...), StorefrontResolver::fromConfig()->countriesServed()), true);
+        return in_array(strtoupper($code), array_map(strtoupper(...), StorefrontCountry::served()), true);
     }
 }

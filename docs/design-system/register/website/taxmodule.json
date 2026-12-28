@@ -37,13 +37,10 @@
     "Modules/TaxModule/resources/views/6valley/report/admin-tax-report-details.blade.php": {
         "name": "Admin Tax Report",
         "kind": "page",
-        "forms": [
-            "admin.report.getTaxDetails"
-        ],
-        "tables": 2,
-        "fields": 1,
-        "old look": 13,
-        "state": "waits"
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the orders behind one income come to, one line across for each money, and the orders one by one with the tax each brings."
     },
     "Modules/TaxModule/resources/views/6valley/report/admin-tax-report.blade.php": {
         "name": "Admin Tax Report",
@@ -53,23 +50,20 @@
         "forms": [
             "admin.report.get-tax-report"
         ],
-        "tables": 2,
         "fields": 7,
-        "old look": 11,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A receipt for each money the platform earned in: what it earned, the tax owed lit, and both told for commissions and deliveries; the questions stand beside them."
     },
     "Modules/TaxModule/resources/views/6valley/report/vendor-tax-report-details.blade.php": {
         "name": "Vendor Vat Report",
         "kind": "page",
         "address": "/admin/report/vendor-tax-report?shop_id=1",
         "seen by": "the head office",
-        "forms": [
-            "to its own address"
-        ],
-        "tables": 2,
-        "fields": 1,
-        "old look": 9,
-        "state": "waits"
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The orders of one shop with the tax each carries, under the two sums in every money."
     },
     "Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php": {
         "name": "Vendor Vat Report",
@@ -80,13 +74,13 @@
             "offcanvasSetupGuide"
         ],
         "forms": [
-            "admin.report.vendor-wise-taxes",
-            "to its own address"
+            "admin.report.vendor-wise-taxes"
         ],
-        "tables": 2,
-        "fields": 4,
-        "old look": 22,
-        "state": "waits"
+        "tables": 1,
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each shop with what it sold and the tax on it in every money it sold in, and what the tax is made of folded beneath."
     },
     "Modules/TaxModule/resources/views/6valley/tax/system_tax_setup.blade.php": {
         "name": "Setup Vat/Tax Calculation",
@@ -101,8 +95,9 @@
             "admin.vat-tax.systemTaxVatVendorStatus"
         ],
         "fields": 7,
-        "old look": 31,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A form beside one example receipt: the line of the tax goes where the answers send it, on the prices, on the order, on each product or on the delivery."
     },
     "Modules/TaxModule/resources/views/6valley/tax/tax_list.blade.php": {
         "name": "All VAT TAX List",
@@ -120,10 +115,10 @@
             "admin.vat-tax.update",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 8,
-        "old look": 46,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every tax is a slip of the till: a hundred, its line lit, and what is paid, with the markets whose orders carry it, its switch and its pencil."
     },
     "Modules/TaxModule/resources/views/6valley/vendor/vendor-tax-report.blade.php": {
         "name": "Vendor Tax Report",
