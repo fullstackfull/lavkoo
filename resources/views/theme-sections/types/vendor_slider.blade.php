@@ -1,27 +1,17 @@
-{{-- The marketplace's sellers. A shop card carries what a buyer weighs before
-     entering a store: its cover, its logo, its rating and how much it sells. --}}
-
+{{-- The sellers of the marketplace as a street of shop fronts. A front carries what a buyer weighs before entering: its window, its sign, its rating and how much it sells. --}}
 @php
     $vendorStyle = $s['style'] ?? 'cards';
-    $showStats = (bool) ($s['stats'] ?? true);
-    // `storefront` and `logos` are strips a shopper swipes through, so they ride the same
-    // rail track as `rail`; `cards` and `compact` lay out as a grid.
+    // Three of them are streets one walks along, two stand in columns.
     $vendorRail = in_array($vendorStyle, ['rail', 'storefront', 'logos'], true);
+    $vendorRailId = 'ml-vendors-' . ($__section['id'] ?? $loop->index);
 @endphp
-<div class="ml-sec-head ml-reveal">
-    <div>
-        @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
-        <h2>{{ $s['title'] ?: translate('our_vendors') }}</h2>
-    </div>
-    @if (($s['view_all'] ?? true) && $viewAllUrl)
-        <a class="ml-viewall" href="{{ $viewAllUrl }}">{{ translate('view_all') }}</a>
-    @endif
-</div>
-
-<div class="{{ $vendorRail ? 'ml-rail ml-vendor-rail' : 'ml-grid' }} ml-vendors--{{ $vendorStyle }} ml-reveal">
+@include('theme-sections.partials.heading', ['head' => [
+    'title' => translate('our_vendors'),
+    'way' => ($s['view_all'] ?? true) ? $viewAllUrl : null,
+    'row' => $vendorRail ? $vendorRailId : null,
+]])
+<div class="{{ $vendorRail ? 'ml-rail ml-vendor-rail' : 'ml-grid' }} ml-vendors--{{ $vendorStyle }}" id="{{ $vendorRailId }}">
     @foreach ($vendors as $shop)
-        @include('theme-sections.partials.vendor-card', [
-            'shop' => $shop, 'variant' => $vendorStyle, 'stats' => $showStats,
-        ])
+        @include('theme-sections.partials.vendor-card', ['shop' => $shop, 'variant' => $vendorStyle, 'stats' => (bool) ($s['stats'] ?? true)])
     @endforeach
 </div>

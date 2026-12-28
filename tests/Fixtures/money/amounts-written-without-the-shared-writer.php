@@ -522,13 +522,13 @@ return [
             'public/assets/lavkoo/js/media.js' => [
                 '.toFixed(1)',
             ],
+            'public/assets/lavkoo/js/areas/story.js' => [
+                '.toFixed(2)',
+            ],
             'public/assets/lavkoo/js/signature.js' => [
                 '.toFixed(3)',
             ],
             'public/assets/new/back-end/js/translate.js' => [
-                '.toFixed(2)',
-            ],
-            'resources/views/theme-sections/home.blade.php' => [
                 '.toFixed(2)',
             ],
         ],

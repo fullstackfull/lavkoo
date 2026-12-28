@@ -12,7 +12,8 @@ use Throwable;
  */
 final class ShopScreenFrame
 {
-    private const PUSHED = ['first_pictures'];
+    /** What a section asks the page around it for: its first picture early, and the sheet and the script it wears. */
+    private const PUSHED = ['first_pictures', 'look', 'script'];
 
     public function __construct(
         private readonly StorefrontThemeRenderer $renderer,
@@ -35,7 +36,7 @@ final class ShopScreenFrame
 
         return [
             'above' => $this->drawn(slug: $slug, sections: $fitting($place === null ? [] : array_slice($sections, 0, $place))),
-            'below' => $this->drawn(slug: $slug, sections: $fitting($place === null ? $sections : array_slice($sections, $place + 1))),
+            'below' => $this->drawn(slug: $slug, sections: $fitting($place === null ? $sections : array_slice($sections, $place + 1)), opens: false),
             'page' => $place === null ? [] : array_intersect_key($sections[$place]['settings'], array_flip(array_intersect(ShopScreens::WORN, ShopScreens::arrangedBy(slug: $slug)))),
             // The row of the editor's list that stands for it, so that a click on the page in the preview opens its settings.
             'row' => $place !== null && $this->renderer->isPreviewing() ? ($sections[$place]['id'] ?? null) : null,
@@ -56,7 +57,7 @@ final class ShopScreenFrame
      * Drawn by a view factory of its own. The page around it is already half written when this is asked for, and a view that throws empties the factory it is in:
      * the shop's page would come out blank because of a banner above it.
      */
-    private function drawn(string $slug, array $sections): string
+    private function drawn(string $slug, array $sections, bool $opens = true): string
     {
         if ($sections === []) {
             return '';
@@ -65,18 +66,23 @@ final class ShopScreenFrame
         $apart = clone $this->views;
         $apart->flushState();
         $apart->share('__env', $apart);
+        // A factory whose last view is drawn throws away what that view asked the page for; this one is asked for it afterwards.
+        $apart->incrementRender();
 
         try {
-            $drawn = trim($apart->make('theme-sections.home', ['__pageSlug' => $slug, '__sections' => $sections])->render());
+            $drawn = trim($apart->make('theme-sections.home', ['__pageSlug' => $slug, '__sections' => $sections, '__opens' => $opens])->render());
         } catch (Throwable $fault) {
             report($fault);
 
             return '';
         }
         foreach (self::PUSHED as $stack) {
-            $pushed = $apart->yieldPushContent($stack);
-            if ($pushed !== '') {
-                $this->views->startPush($stack, $pushed);
+            $already = $this->views->yieldPushContent($stack);
+            // What stands above and what stands below may wear the same: a sheet is asked for once.
+            foreach (array_filter(array_map(trim(...), explode("\n", $apart->yieldPushContent($stack)))) as $line) {
+                if (!str_contains($already, $line)) {
+                    $this->views->startPush($stack, $line . "\n");
+                }
             }
         }
 
