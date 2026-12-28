@@ -80,8 +80,8 @@
                     <x-k.stat :label="translate('recognised_revenue')" :value="$money($result->revenueKnown() ? $result->revenue : null)" :caption="$document->isCancelled() ? translate('a_cancelled_sale_has_no_revenue') : (! $result->revenueKnown() ? translate('incomplete') . ': ' . CostLabels::noExchangeRate($result->gaps) : '')" />
                     <x-k.stat :label="translate('estimated_cost')" :value="$moneyIfCosted($result->estimatedCost)" :caption="$costed ? CostLabels::completeness($result->estimatedComplete() ? 0 : 1, $missing, 0) : translate('nothing_recorded')" />
                     <x-k.stat :label="translate('actual_cost')" :value="$moneyIfCosted($result->actualCost)" :caption="$costed ? CostLabels::completeness($result->actualComplete() ? 0 : 1, $missing, $pending) : translate('nothing_recorded')" />
-                    <x-k.stat :label="translate('estimated_profit')" :value="$moneyIfCosted($result->estimatedProfit())" :caption="$costed ? translate('margin') . ': ' . CostFormat::percent($result->estimatedMarginPercent()) : ''" />
-                    <x-k.stat :label="translate('actual_profit')" :value="$moneyIfCosted($result->actualProfit())" :caption="$costed ? translate('margin') . ': ' . CostFormat::percent($result->actualMarginPercent()) : ''" />
+                    <x-k.stat :label="translate('estimated_profit')" :value="$moneyIfCosted($result->estimatedProfit())" :caption="$costed ? CostFormat::margin($result->estimatedMarginPercent()) : ''" />
+                    <x-k.stat :label="translate('actual_profit')" :value="$moneyIfCosted($result->actualProfit())" :caption="$costed ? CostFormat::margin($result->actualMarginPercent()) : ''" />
                 </div>
                 @if (! $costed)
                     <x-k.empty scene="receipt" :title="translate('no_costs_recorded_for_this_sale')" :text="translate('no_costs_recorded_for_this_sale_help')" />

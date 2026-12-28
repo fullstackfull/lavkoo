@@ -40,6 +40,15 @@ class WhatMyFatoorahSaysIsToldInTheLanguageOfTheReaderTest extends TestCase
         $this->assertMatchesRegularExpression('/^[^A-Za-z]+$/u', SaidByMyFatoorah::of('Paid 99.00 but the order total is 100.00.'));
     }
 
+    public function test_only_what_is_asked_again_by_itself_says_so(): void
+    {
+        $byItself = translate('the_provider_did_not_answer_we_ask_again_by_ourselves');
+
+        $this->assertSame($byItself, SaidByMyFatoorah::of('Could not confirm with MyFatoorah yet; left for reconciliation.'));
+        $this->assertNotSame($byItself, SaidByMyFatoorah::of('MyFatoorah could not be reached.'));
+        $this->assertNotSame($byItself, SaidByMyFatoorah::of('No response from MyFatoorah.'));
+    }
+
     public function test_what_the_provider_said_itself_stays_as_it_came(): void
     {
         $this->assertSame('Card declined by issuer (05)', SaidByMyFatoorah::of('Card declined by issuer (05)'));

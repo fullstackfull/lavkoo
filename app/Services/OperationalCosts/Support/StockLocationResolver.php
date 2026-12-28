@@ -31,6 +31,16 @@ class StockLocationResolver
     {
     }
 
+    /** Learns the markets of the products that will be asked about, with one question for all of them. @param iterable<int|string|null> $productIds */
+    public function expect(iterable $productIds): void
+    {
+        if (!$this->market->sortsProducts()) {
+            return;
+        }
+        $unknown = collect($productIds)->filter()->map(static fn (int|string $id): int => (int) $id)->unique()->reject(fn (int $id): bool => isset($this->marketOfProduct[$id]));
+        $this->marketOfProduct += $this->market->marketsOfProducts($unknown->values()->all());
+    }
+
     /** The location a sale line is read from: the provider that ships it, or the own warehouse of the product's market when none does. */
     public function forProvider(?string $provider, ?int $productId): ?int
     {

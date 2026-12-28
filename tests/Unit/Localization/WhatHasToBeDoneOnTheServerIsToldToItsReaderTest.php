@@ -62,4 +62,12 @@ class WhatHasToBeDoneOnTheServerIsToldToItsReaderTest extends TestCase
         $this->blade('<x-mon.server-says remedy="php artisan search:reindex-products" />')
             ->assertSeeInOrder([translate('have_the_index_of_the_search_written_anew'), 'php artisan search:reindex-products']);
     }
+
+    public function test_a_line_of_a_table_says_it_first_as_well(): void
+    {
+        $line = 'php artisan migrate --path=database/prepared/one.php';
+
+        $this->blade('<x-mon.table :columns="$columns" :rows="$rows" />', ['columns' => ['A', 'B'], 'rows' => [['one', ['text' => '7', 'more' => $line, 'how' => RemedyInWords::of(remedy: $line)]]]])
+            ->assertSeeInOrder([translate('a_step_of_the_database_is_missing_have_it_run'), $line]);
+    }
 }

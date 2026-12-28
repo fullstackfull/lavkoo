@@ -80,8 +80,8 @@
                 <x-k.stat :label="translate('recognised_revenue')" :value="$money($totals->revenueKnown() ? $totals->revenue : null)" :caption="$withGaps($isProduct ? '' : translate('sales') . ': ' . $totals->orders)" />
                 <x-k.stat :label="translate('estimated_cost')" :value="$money($totals->estimatedCost)" :caption="$withGaps($completeness($totals->incompleteEstimated, $totals->missingCosts))" />
                 <x-k.stat :label="translate('actual_cost')" :value="$money($totals->actualCost)" :caption="$withGaps($completeness($totals->incompleteActual, $totals->missingCosts))" />
-                <x-k.stat :label="translate('estimated_profit')" :value="$money($totals->estimatedProfit())" :caption="$withGaps(translate('margin') . ': ' . CostFormat::percent($totals->estimatedMarginPercent()))" />
-                <x-k.stat :label="translate('actual_profit')" :value="$money($totals->actualProfit())" :caption="$withGaps(translate('margin') . ': ' . CostFormat::percent($totals->actualMarginPercent()))" />
+                <x-k.stat :label="translate('estimated_profit')" :value="$money($totals->estimatedProfit())" :caption="$withGaps(CostFormat::margin($totals->estimatedMarginPercent()))" />
+                <x-k.stat :label="translate('actual_profit')" :value="$money($totals->actualProfit())" :caption="$withGaps(CostFormat::margin($totals->actualMarginPercent()))" />
             </div>
             <div class="k-fallstage__falls">
                 @if ($table->lines === [])

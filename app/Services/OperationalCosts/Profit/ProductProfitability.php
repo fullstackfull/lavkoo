@@ -25,6 +25,8 @@ class ProductProfitability
 {
     public const UNALLOCATED = 'unallocated';
 
+    private const SALES_AT_ONCE = 200;
+
     public function __construct(
         private readonly ProfitabilityService $profit,
         private readonly FxConverter $fx,
@@ -40,10 +42,14 @@ class ProductProfitability
         $rows = [];
         $base = $this->fx->baseCurrency();
 
-        foreach ($documents as $document) {
-            if ($document->isCancelled()) {
-                continue;
-            }
+        $sales = array_values(array_filter([...$documents], static fn (SaleDocument $document): bool => !$document->isCancelled()));
+        $entriesOf = [];
+        foreach (array_chunk($sales, self::SALES_AT_ONCE) as $someSales) {
+            $entriesOf += $this->profit->entriesForDocuments($someSales);
+        }
+        $allocationsOf = $this->allocationsOf(array_merge(...array_map(static fn (Collection $entries): array => $entries->pluck('id')->all(), array_values($entriesOf))));
+
+        foreach ($sales as $document) {
             $factor = $this->conversionFactor($document->currency, $base);
             $shares = $this->orderLevelShares($document);
 
@@ -60,10 +66,8 @@ class ProductProfitability
                 $row->convertedRevenues++;
             }
 
-            $entries = $this->profit->entriesForDocuments([$document])[$document->cacheKey()] ?? collect();
-            $allocations = OperationalCostAllocation::whereIn('entry_id', $entries->pluck('id'))->get()->groupBy('entry_id');
-            foreach ($entries as $entry) {
-                $this->addEntry($rows, $entry, $allocations->get($entry->id, collect()), $base);
+            foreach ($entriesOf[$document->cacheKey()] ?? [] as $entry) {
+                $this->addEntry($rows, $entry, $allocationsOf[$entry->id] ?? collect(), $base);
             }
         }
 
@@ -75,6 +79,20 @@ class ProductProfitability
         }
 
         return $rows;
+    }
+
+    /**
+     * @param list<int> $entryIds
+     * @return array<int, Collection<int, OperationalCostAllocation>> by cost entry
+     */
+    private function allocationsOf(array $entryIds): array
+    {
+        $allocationsOf = [];
+        foreach (array_chunk(array_unique($entryIds), 1000) as $someEntries) {
+            $allocationsOf += OperationalCostAllocation::whereIn('entry_id', $someEntries)->orderBy('id')->get()->groupBy('entry_id')->all();
+        }
+
+        return $allocationsOf;
     }
 
     /**
