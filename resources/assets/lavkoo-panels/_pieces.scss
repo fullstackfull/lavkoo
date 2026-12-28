@@ -45,7 +45,7 @@ $calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 // ---- figures side by side, parted by a hairline: the first one leads
 .k-figs { display: grid; grid-template-columns: 1.82fr .9fr 1.06fr 1.22fr; }
 .k-fig { position: relative; display: grid; align-content: start; min-width: 0; padding-inline: 18px 6px; }
-h3.k-fig__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 24px; }
+h3.k-fig__name { display: block; line-height: 24px; text-wrap: balance; }
 .k-fig + .k-fig::before { content: ""; position: absolute; inset-block: 4px 10px; inset-inline-start: 0; width: 1px; background: linear-gradient(180deg, transparent, var(--p-line-strong) 22%, var(--p-line-strong) 78%, transparent); }
 .k-fig--lead { padding-inline-start: 0; }
 .k-fig__name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 24px; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; color: var(--p-text-2); }
