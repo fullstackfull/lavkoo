@@ -329,7 +329,11 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_EARNINGS_ARE_ONE_DRAWING = 'areas/shop-day.js draws one currency at a time from data-k-earned, which carries the same income and commission, their words and the names of the days in the reader\'s language';
 
+    /** The question is asked once for all rows, before the reasons are read in one query: App\Services\Catalog\WhyItCameBack. */
+    private const THE_REASONS_ARE_READ_TOGETHER = 'the reasons of a list are read together by WhyItCameBack, which asks for the table itself';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/product/list.blade.php :: when $product->request_status == 2 && \Illuminate\Support\Facades\Schema::hasTable(\'product_moderation_events\')' => self::THE_REASONS_ARE_READ_TOGETHER,
         'resources/views/vendor-views/order/list.blade.php :: data-placement' => 'the sentence of a hint beside the title; it stands with the figure it belongs to',
         'resources/views/vendor-views/order/list.blade.php :: data-title' => 'the same hint',
         'resources/views/vendor-views/dashboard/index.blade.php :: #brand-text' => self::NO_SCRIPT_READ_THESE_COUNTS,
@@ -549,6 +553,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/address/city-form.blade.php :: .key' => 'a class of the old lines of facts, which are a list of terms now',
         'resources/views/admin-views/address/index.blade.php :: .key' => 'a class of the old lines of facts, which are a list of terms now',
         'resources/views/admin-views/storefronts/legal-texts.blade.php :: when $text->status === StorefrontLegalDocument::STATUS_APPROVED' => 'the same question is asked where the hint of the field is given: _legal-version.blade.php warns that editing an approved text voids its approval',
+        'resources/views/admin-views/sales-channels/taxonomy.blade.php :: when $typeChoices === []' => 'it only drew the star of a field that has to be filled; the shared field draws it from the same question (:required) and the field itself still asks it (@required)',
         'resources/views/admin-views/fulfillment/index.blade.php :: .key' => 'a class of the old lines of facts, which are a list of terms now',
         'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #city-results' => self::A_CITY_IS_FOUND_AND_CHOSEN,
         'resources/views/admin-views/fulfillment/torod-matching.blade.php :: #city-search' => self::A_CITY_IS_FOUND_AND_CHOSEN,
@@ -1801,6 +1806,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: data-id' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #deleteModal{{$reason[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #offcanvasReasonEdit-{{ $reason[\'id\'] }}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .js-daterangepicker-with-range' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-id' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-type' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-off-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-off-image' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-on-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-on-image' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-url-prefix' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: field publish_date' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_sub_title' => 'BlogController reads the same setting and hands it to the page',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_title' => 'BlogController reads the same setting and hands it to the page',
     ];
 
     /**

@@ -1,37 +1,30 @@
 <form action="{{ route('vendor.products.list', ['type' => request('type')]) }}" method="GET">
-    <div class="offcanvas-sidebar" id="offcanvasProductFilter">
+    @if (request()->filled('stands'))
+        <input type="hidden" name="stands" value="{{ requestString('stands') }}">
+    @endif
+    <div class="offcanvas-sidebar k-asks" id="offcanvasProductFilter">
         <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
-
-        <div class="offcanvas-content bg-white shadow d-flex flex-column">
-            <div class="offcanvas-header bg-light d-flex justify-content-between align-items-center p-3">
-                <h3 class="text-capitalize m-0">{{ translate('Filter') }}</h3>
-                <button type="button" class="close" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+        <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="offcanvasProductFilterLabel">
+            <div class="offcanvas-header">
+                <h3 id="offcanvasProductFilterLabel">{{ translate('Filter') }}</h3>
+                <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
             </div>
-
             @php
                 $filterSections = ['sorting', 'product_type', 'product_status', 'brand', 'category'];
                 if (in_array(request('type', ''), ['new-request','denied'])) {
                     $filterSections = ['sorting', 'product_type', 'brand', 'category'];
                 }
             @endphp
-
-            <div class="offcanvas-body p-3 overflow-auto flex-grow-1">
+            <div class="offcanvas-body">
                 @include("vendor-views.partials._product-filters-sections", [
                     'filterSection' => $filterSections,
                     'productBrands' => $brands,
                     'productCategories' => $categories
                 ])
             </div>
-
-            <div class="offcanvas-footer offcanvas-footer-sticky shadow-popup d-flex gap-3 bg-white px-3 px-sm-4 py-3">
-                <a class="btn btn-secondary w-100" href="{{ route('vendor.products.list', ['type' => request('type')]) }}">
-                    {{ translate('Clear_Filter') }}
-                </a>
-                <button type="submit" class="btn btn--primary w-100">
-                    {{ translate('Apply') }}
-                </button>
+            <div class="offcanvas-footer k-asks__foot">
+                <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
+                <a class="k-btn k-btn--secondary" href="{{ route('vendor.products.list', ['type' => request('type')]) }}">{{ translate('Clear_Filter') }}</a>
             </div>
         </div>
     </div>
