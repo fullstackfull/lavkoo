@@ -68,6 +68,12 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/EmailTemplateService.php' => [
             '966' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'three digits inside the fingerprint of an old letter text, not a dialling code'],
         ],
+        'app/Services/Installation/OpeningWords.php' => [
+            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the folder the Arabic texts lie in, for a browser that asks for Arabic before there is a shop; it chooses a language, never a market'],
+        ],
+        'app/Traits/PushNotificationTrait.php' => [
+            'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'one of the codes a shop files its Arabic under, beside ae, sy and ks; it chooses the language in which "two hours ago" is said, never a market'],
+        ],
         'app/Services/Localization/LanguageFileOfTheReader.php' => [
             'sa' => ['count' => 1, 'category' => self::NOT_SAUDI, 'owner' => 'none', 'why' => 'the folder the Arabic texts lie in; it chooses a language, never a market'],
         ],
