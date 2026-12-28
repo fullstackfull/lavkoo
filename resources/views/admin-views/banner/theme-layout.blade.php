@@ -82,7 +82,7 @@
                     @endif
                     <div class="k-rail__wall">
                         @foreach ($group['cards'] as $index => $card)
-                            <article class="k-frame {{ $card['published'] ? '' : 'is-off' }}">
+                            <article @class(['k-frame', 'is-off' => !$card['published']])>
                                 <a class="k-frame__glass" href="{{ route('admin.banner.update', ['id' => $card['banner_id']]) }}" aria-label="{{ translate('edit_banner') }} #{{ $card['banner_id'] }}">
                                     @if (!empty($card['image']))
                                         <img src="{{ $card['image'] }}" alt="{{ $card['title'] ?? '' }}" loading="lazy">
