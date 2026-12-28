@@ -1673,6 +1673,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report-details.blade.php :: form GET {{ url()->full() }}' => self::THE_SEARCH_OF_A_LIST,
         'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
         'Modules/TaxModule/resources/views/6valley/report/vendor-tax-report.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .js-daterangepicker-with-range' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-id' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-element-type' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-off-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-off-image' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-on-button-text' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-on-image' => 'the window of a switch says its two words and draws its own picture by itself',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: data-url-prefix' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: field publish_date' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_sub_title' => 'BlogController reads the same setting and hands it to the page',
+        'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: setting blog_feature_title' => 'BlogController reads the same setting and hands it to the page',
     ];
 
     /**

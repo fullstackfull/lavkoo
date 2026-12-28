@@ -1,77 +1,36 @@
-<div class="card mb-3">
-    <form action="{{ route('admin.blog.intro') }}" method="post" id="blog-custom-status-form" data-id="blog-custom-status-form">
-        @csrf
-        <div class="card-body">
-            <h3 class="mb-4">{{ translate('Intro_Section') }}</h3>
-            <div class="position-relative nav--tab-wrapper">
-                <ul class="nav nav-pills nav--tab lang_tab gap-3 mb-4">
-                    @foreach($languages as $lang)
-                        <li class="nav-item text-capitalize px-0 {{$lang == $defaultLanguage ? 'active':''}}">
-                            <a class="nav-link lang-link form-system-language-tab px-2 {{$lang == $defaultLanguage ? 'active':''}}"
-                            href="javascript:"
-                            id="{{$lang}}-link">{{getLanguageName($lang).'('.strtoupper($lang).')'}}</a>
-                        </li>
+<form action="{{ route('admin.blog.intro') }}" method="post" id="blog-intro-form">
+    @csrf
+    <div class="offcanvas offcanvas-end k-mag__drawer" tabindex="-1" id="offcanvas-name-of-the-magazine" aria-labelledby="name-of-the-magazine">
+        <header class="offcanvas-header">
+            <h2 id="name-of-the-magazine">{{ translate('name_and_opening_words') }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
+        </header>
+        <div class="offcanvas-body" data-k-bench>
+            @if (count($languages) > 1)
+                <x-k.languages class="lang_tab" :label="translate('the_text_in')">
+                    @foreach ($languages as $lang)
+                        <a data-bs-toggle="pill" data-bs-target="#{{ $lang }}-form" role="tab" class="nav-link lang-link {{ $lang == $defaultLanguage ? 'active' : '' }}" id="{{ $lang }}-link">{{ languageNameForItsReaders(code: $lang, name: ucfirst(getLanguageName($lang))) }}</a>
                     @endforeach
-                </ul>
-                <div class="nav--tab__prev">
-                    <button type="button" class="btn btn-circle border-0 bg-white text-primary">
-                        <i class="fi fi-sr-angle-left"></i>
-                    </button>
-                </div>
-                <div class="nav--tab__next">
-                    <button type="button" class="btn btn-circle border-0 bg-white text-primary">
-                        <i class="fi fi-sr-angle-right"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="bg-section p-12 p-sm-20 rpunded-10">
-                @php
-                    $titleData = getWebConfig(name: 'blog_feature_title') ?? [];
-                    $subTitleData = getWebConfig(name: 'blog_feature_sub_title') ?? [];
-                @endphp
-
-                @foreach($languages as $lang)
-                    <div class="{{$lang != $defaultLanguage ? 'd-none':''}} form-system-language-form"
-                         id="{{$lang}}-form">
-                        <div class="form-group mb-3">
-                            <label class="form-label" for="en_name">
-                                {{ translate('title') }}({{strtoupper($lang)}})
-                                <span class="input-required-icon">{{ $lang == 'en' ? '*' : '' }}</span>
-                            </label>
-                            <input type="text" value="{{ $titleData[$lang] ?? '' }}" name="title[{{$lang}}]"
-                                   id="" class="form-control" data-maxlength="100"
-                                   placeholder="{{ translate('Enter_title') }}" {{$lang == $defaultLanguage ? 'required':''}}>
-                            <div class="d-flex justify-content-end">
-                                <span class="text-body-light"></span>
-                            </div>
-                        </div>
-                        <div class="form-group mb-0">
-                            <label class="form-label" for="">
-                                {{ translate('sub_title') }}({{strtoupper($lang)}})
-                            </label>
-                            <textarea name="sub_title[{{$lang}}]" id="" class="form-control h-90px" data-maxlength="200"
-                                      placeholder="{{ translate('Enter_sub_title') }}">{{ $subTitleData[$lang] ?? '' }}</textarea>
-                            <div class="d-flex justify-content-end">
-                                <span class="text-body-light"></span>
-                            </div>
-                        </div>
+                </x-k.languages>
+            @endif
+            <div class="tab-content">
+                @foreach ($languages as $lang)
+                    <div class="tab-pane fade {{ $lang == $defaultLanguage ? 'show active' : '' }} form-system-language-form" id="{{ $lang }}-form" role="tabpanel">
+                        <div class="k-mag__banner" aria-hidden="true"><b dir="auto" data-k-mirror="title[{{ $lang }}]" data-k-empty="{{ translate('Blog') }}">{{ $titleData[$lang] ?? '' }}</b><span dir="auto" data-k-mirror="sub_title[{{ $lang }}]">{{ $subTitleData[$lang] ?? '' }}</span></div>
+                        <x-k.field :label="translate('title')" :for="'intro-title-' . $lang" :required="$lang == $defaultLanguage">
+                            <input type="text" value="{{ $titleData[$lang] ?? '' }}" name="title[{{$lang}}]" id="intro-title-{{ $lang }}" class="form-control" data-maxlength="100" dir="auto" {{ $lang == $defaultLanguage ? 'required' : '' }}>
+                        </x-k.field>
+                        <x-k.field :label="translate('opening_words')" :for="'intro-words-' . $lang">
+                            <textarea name="sub_title[{{$lang}}]" id="intro-words-{{ $lang }}" class="form-control" rows="3" data-maxlength="200" dir="auto">{{ $subTitleData[$lang] ?? '' }}</textarea>
+                        </x-k.field>
                     </div>
                 @endforeach
             </div>
-            <div class="d-flex justify-content-end gap-3 mt-4">
-                <div class="d-flex gap-2 gap-sm-3">
-                    <button type="reset" class="btn btn-secondary min-w-120">
-                        {{ translate('reset') }}
-                    </button>
-                    <button type="submit" class="btn btn-primary min-w-120">
-                        @if($titleData || $subTitleData)
-                            {{ translate('update') }}
-                        @else
-                            {{ translate('save') }}
-                        @endif
-                    </button>
-                </div>
-            </div>
+            <p class="k-mag__note">{{ translate('they_stand_over_the_blog_page_of_the_shop') }}</p>
         </div>
-    </form>
-</div>
+        <footer class="offcanvas-footer k-asks__end">
+            <button type="reset" class="k-btn k-btn--secondary">{{ translate('reset') }}</button>
+            <button type="submit" class="k-btn k-btn--primary">@if($titleData || $subTitleData){{ translate('update') }}@else{{ translate('save') }}@endif</button>
+        </footer>
+    </div>
+</form>
