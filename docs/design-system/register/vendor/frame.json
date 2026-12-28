@@ -17,7 +17,8 @@
         "name": "Empty state",
         "kind": "frame",
         "old look": 1,
-        "state": "waits"
+        "state": "apart",
+        "why": "No page includes it any more; the pages of a shop draw their own empty states."
     },
     "resources/views/layouts/vendor/partials/_footer.blade.php": {
         "name": "Footer",

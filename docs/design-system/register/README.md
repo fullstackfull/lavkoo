@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 841 | 767 | 63 | 11 | 457 | 925 | 178 | 3505 | 172 |
+| **All** | 841 | 767 | 67 | 7 | 457 | 925 | 178 | 3505 | 172 |
 | [The platform panel](#the-platform-panel) | 485 | 461 | 24 | 0 | 301 | 690 | 107 | 2495 | 120 |
-| [The vendor panel](#the-vendor-panel) | 105 | 95 | 5 | 5 | 71 | 122 | 22 | 483 | 22 |
-| [The website](#the-website) | 202 | 162 | 34 | 6 | 85 | 113 | 13 | 527 | 30 |
+| [The vendor panel](#the-vendor-panel) | 105 | 95 | 6 | 4 | 71 | 122 | 22 | 483 | 22 |
+| [The website](#the-website) | 202 | 162 | 37 | 3 | 85 | 113 | 13 | 527 | 30 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 49 | 0 | 0 | 0 | 0 | 36 | 0 | 0 |
 
 ## The platform panel
@@ -92,7 +92,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [dashboard](vendor/dashboard.json) | 1 | 1 | 0 | 0 | 1 | 1 | 0 | 4 | 0 |
 | [delivery-man](vendor/delivery-man.json) | 13 | 13 | 0 | 0 | 2 | 13 | 0 | 38 | 2 |
 | [doors](vendor/doors.json) | 5 | 5 | 0 | 0 | 0 | 5 | 0 | 10 | 0 |
-| [frame](vendor/frame.json) | 8 | 2 | 5 | 1 | 2 | 1 | 0 | 1 | 0 |
+| [frame](vendor/frame.json) | 8 | 2 | 6 | 0 | 2 | 1 | 0 | 1 | 0 |
 | [marketplace](vendor/marketplace.json) | 5 | 5 | 0 | 0 | 1 | 7 | 0 | 16 | 1 |
 | [order](vendor/order.json) | 5 | 5 | 0 | 0 | 16 | 9 | 4 | 41 | 1 |
 | [partials](vendor/partials.json) | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
@@ -120,7 +120,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [errors](website/errors.json) | 11 | 11 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [order](website/order.json) | 4 | 4 | 0 | 0 | 2 | 4 | 0 | 12 | 0 |
 | [pages](website/pages.json) | 5 | 5 | 0 | 0 | 1 | 2 | 0 | 6 | 0 |
-| [partials](website/partials.json) | 8 | 4 | 1 | 3 | 0 | 1 | 0 | 6 | 0 |
+| [partials](website/partials.json) | 8 | 4 | 4 | 0 | 0 | 1 | 0 | 6 | 0 |
 | [payment](website/payment.json) | 8 | 6 | 0 | 2 | 0 | 3 | 1 | 0 | 0 |
 | [payment-methods](website/payment-methods.json) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 2 | 0 |
 | [pieces](website/pieces.json) | 37 | 6 | 31 | 0 | 43 | 31 | 2 | 212 | 12 |
