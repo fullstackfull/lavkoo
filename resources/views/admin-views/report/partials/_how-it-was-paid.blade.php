@@ -1,4 +1,5 @@
-{{-- How the orders were paid: one ribbon cut into the ways of paying, and each way with its sum. What went back to the customers is hatched. --}}
+{{-- paidWords: what the sum of the ribbon is called where it is not the amount of the payments.
+     How the orders were paid: one ribbon cut into the ways of paying, and each way with its sum. What went back to the customers is hatched. --}}
 @php
     $ways = ['cash_payment' => ['cash_payments', 2], 'digital_payment' => ['digital_payments', 1], 'wallet_payment' => ['wallet', 3], 'offline_payment' => ['offline_payments', 4], 'return_amount' => ['Returned_Amount', 5]];
 @endphp
@@ -7,7 +8,7 @@
         @foreach ($payment_blocks as $block)
             <div {{ $money->marks($block) }}><b dir="ltr">{{ orderMoneyAbbreviated(order: $block, amount: $block['statistics']['total_payment'] ?? 0) }}</b>@if (count($payment_blocks) > 1)<span class="visually-hidden">{{ orderCurrencyCode(order: $block) }}</span>@endif</div>
         @endforeach
-        <span>{{ translate('payments_Amount') }}</span>
+        <span>{{ translate($paidWords ?? 'payments_Amount') }}</span>
     </div>
     @foreach ($payment_blocks as $block)
         @php($paidInAll = array_sum(array_map(static fn (string $way): float => max(0.0, (float) ($block['statistics'][$way] ?? 0)), array_keys($ways))))

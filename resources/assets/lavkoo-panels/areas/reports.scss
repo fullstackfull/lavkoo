@@ -7,6 +7,8 @@
 .k-when__days { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .k-report-ask > .k-money { margin-inline-start: auto; }
 .k-money > button { font-variant-numeric: tabular-nums; }
+.k-who { flex: 0 1 220px; min-width: 0; margin: 0; :is(select, .select2-container) { width: 100%; } }
+.k-report-ask__back[hidden] { display: none; }
 @media (max-width: 767px) { .k-report-ask { > .k-money { margin-inline-start: 0; } .k-when, .k-when__days { width: 100%; } .k-when__days > span { flex: 1 1 130px; .k-pick { width: 100%; } } } }
 
 // ---- the figure a report answers with
@@ -50,10 +52,76 @@
   .k-cascade__part.is-nothing .k-cascade__field > i { height: auto; width: 3px; }
 }
 
+// ---- what the vendors sold for, as water: it flows together, gives its branches away, and what reaches the end is theirs
+.k-river-stage { padding: 26px 30px 28px; }
+.k-river-stage__one { display: grid; gap: 26px; > .k-empty { padding-block: 10px 20px; } }
+.k-river { display: grid; grid-template-columns: 148px minmax(0, 1fr) 96px; grid-template-rows: 268px auto; column-gap: 14px; ul { margin: 0; padding: 0; list-style: none; }
+  li { margin: 0; min-width: 0; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--p-muted); b { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--p-text); text-align: start; } }
+  .is-dry { opacity: .72; b { font-weight: 500; } }
+}
+[dir="rtl"] .k-river li b { text-align: end; }
+.k-river__comes { display: grid; grid-auto-rows: minmax(0, 1fr); align-items: center; }
+.k-river__water { display: block; width: 100%; height: 100%; overflow: visible; }
+[dir="rtl"] .k-river__water { transform: scaleX(-1); }
+.k-river__arm { fill: var(--p-em); }
+.k-river__stream { fill: var(--p-em); }
+.k-river__branch { fill: var(--p-fall); }
+.k-river__branch.is-ours { fill: var(--p-lamp-flat); }
+.k-river :is(.k-river__arm, .k-river__branch) { animation: k-flows .8s var(--p-ease) backwards; animation-delay: calc(var(--k-turn) * 90ms); }
+@keyframes k-flows { from { opacity: 0; } }
+.k-river__stays { position: relative; margin: 0; font-size: 13px; line-height: 1.35; color: var(--p-muted); display: grid; align-content: center; height: calc(var(--k-at) * 2%); b { font-size: 24px; font-weight: 300; letter-spacing: -.03em; color: var(--p-text); } }
+.k-river__goes { position: relative; grid-column: 2 / -1; min-height: 46px; padding-block-start: 8px; margin-inline-end: 110px;
+  > li { position: absolute; top: 10px; inset-inline-start: calc(var(--k-at) * 1%); max-width: 132px; } > .is-ours b { color: var(--p-lamp-flat); }
+}
+.k-river > .k-river__goes { margin: 0 0 0; margin-inline-end: 110px; min-height: 66px; }
+@media (min-width: 900px) { .k-river.is-tight li b { font-size: 12px; letter-spacing: -.02em; } }
+@media (max-width: 899px) {
+  .k-river-stage { padding: 20px 18px 20px; }
+  .k-river { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; } }
+  .k-river__comes { grid-auto-rows: auto; gap: 4px; }
+  .k-river__water { height: 170px; }
+  .k-river__stays { order: 5; height: auto; display: flex; justify-content: space-between; align-items: baseline; padding-block-start: 10px; border-block-start: 1px solid var(--p-line); font-size: 14px; color: var(--p-text); }
+  .k-river > .k-river__goes { grid-column: 1; display: grid; gap: 4px; min-height: 0; padding: 0; margin: 0; > li { position: static; max-width: none; } }
+}
+
+// ---- what the orders came to, over the days they were settled on
+.k-orders-stage { display: grid; gap: 22px; padding: 26px 30px 22px; }
+.k-orders-stage__one { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 30px; &[hidden] { display: none; } > .k-lead { padding-inline-end: 0; } }
+.k-beside-lead { display: flex; flex-wrap: wrap; gap: 6px 34px; margin: 0 0 8px; dt { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--p-muted); } dd { margin: 2px 0 0; font-size: 20px; font-weight: 500; letter-spacing: -.02em; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--p-text); text-align: start; } }
+[dir="rtl"] .k-beside-lead dd { text-align: end; }
+.k-key--hatched { background: repeating-linear-gradient(-45deg, var(--p-sand) 0 2px, transparent 2px 4.5px); }
+.k-report-sky { display: grid; gap: 12px; > [data-k-sky-field] { height: 250px; margin-inline: -8px; }
+  &.is-empty { min-height: 90px; place-content: center; > * { display: none; } &::after { content: attr(data-k-nothing); font-size: 14px; color: var(--p-muted); } }
+}
+@media (max-width: 767px) { .k-orders-stage { padding: 20px 18px 18px; } .k-orders-stage__one { grid-template-columns: minmax(0, 1fr); } .k-beside-lead dd { font-size: 17px; } }
+
+.k-report-below.is-quiet { grid-template-columns: minmax(0, 1fr); > .k-report-side { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; } }
+
+// ---- where the orders stand: three columns, each as high as its share beside the highest
+.k-stands { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 300px; }
+.k-stands__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; margin: 0; padding: 0; list-style: none;
+  > li { display: grid; grid-template-rows: minmax(110px, 1fr) auto auto; gap: 4px; margin: 0; }
+  > li > b.k-num { font-size: clamp(24px, 3vw, 36px); font-weight: 300; letter-spacing: -.04em; line-height: 1.25; color: var(--p-text); }
+  > li > span { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--p-text-2); }
+  small { margin-inline-start: auto; font-size: 13px; font-weight: 500; color: var(--p-muted); }
+}
+.k-stands__share { display: flex; align-items: end; border-block-end: 1px solid var(--p-line); margin-block-end: 8px;
+  &::before { content: ""; width: 100%; height: max(4px, var(--k-share) * 1%); border-radius: 12px 12px 0 0; background: linear-gradient(var(--k-colour, var(--p-em)), color-mix(in srgb, var(--k-colour, var(--p-em)) 45%, transparent)); transform-origin: bottom; animation: k-stands-up .7s var(--p-ease, ease-out) both; }
+}
+@keyframes k-stands-up { from { transform: scaleY(0); } }
+.k-stands__row > .is-on-the-road { --k-colour: var(--p-sand); }
+.k-stands__row > .is-gone { --k-colour: var(--p-fall); }
+@media (max-width: 575px) { .k-stands__row { gap: 0 12px; > li { grid-template-rows: 130px auto auto; align-content: start; } > li > span { flex-wrap: wrap; gap: 2px 6px; font-size: 13px; } } }
+@media (prefers-reduced-motion: reduce) { .k-stands__share::before { animation: none; } }
+
 // ---- below the stage: the same sum over its time, and how it was paid
 .k-report-below { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 34px; align-items: stretch; margin-top: 34px; }
 @media (max-width: 1099px) { .k-report-below { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
 .k-report-below > section:not(.k-pane) { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 14px; min-width: 0; padding-block-start: 16px; }
+.k-report-side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.k-leading .k-bars { margin-inline: -10px; }
+.k-paid--wordy .k-paid__ways > li { grid-template-columns: 10px minmax(0, 1fr); padding-block: 8px; .k-paid__sums { grid-column: 2; } }
+.k-paid--short { grid-template-rows: auto; .k-ribbon { height: 12px; border-radius: 6px; } .k-paid__ways > li { min-height: 32px; } }
 .k-beat-of { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-width: 0; .k-note b { font-weight: 600; color: var(--p-text); } }
 .k-beat { display: grid; grid-template-columns: repeat(var(--k-many), minmax(0, 1fr)); min-height: 190px; margin: 0 -3px; padding: 0; list-style: none; border-radius: 12px; }
 .k-beat > li.k-beat__time { display: grid; grid-template-rows: minmax(0, 1fr) 24px; min-width: 0; margin: 0; }
@@ -83,6 +151,8 @@
 .k-lines-of { margin-top: 38px; > .k-pane__head { align-items: center; margin-bottom: 8px; min-height: 40px; > .k-btn { margin-inline-start: auto; } } }
 .k-cell--sl { width: 1%; color: var(--p-muted); }
 .k-cell--place { font-weight: 600; white-space: nowrap; }
+.k-line-name { display: block; max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-lines-of__rest { display: flex; margin: 16px auto 0; &[hidden] { display: none; } }
 .k-table--folds.k-lines-table { td.k-cell--place { color: var(--p-text); } td.k-table__num { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
   td.k-cell--sum { position: relative; font-weight: 700; color: var(--p-text); &::after { content: ""; display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: linear-gradient(to right, var(--p-em) calc(var(--k-share) * 1%), var(--p-fill-2) 0); } }
   thead .k-table__num { white-space: normal; line-height: 1.35; vertical-align: bottom; }
@@ -105,7 +175,13 @@
     .k-cell--do { justify-content: flex-start; }
   }
 }
+.k-state--small { display: flex; gap: 6px; margin-top: 3px; font-size: 12.5px; font-weight: 500; color: var(--p-muted); .k-mark { --k-size: 13px; } }
+.k-table--folds.k-lines-table td.k-cell--total { font-weight: 700; color: var(--p-text); }
+.k-report-list { margin-top: 38px; }
+.k-order-lines { tbody td { height: 60px; } }
+@container k-rows (min-width: 600px) { .k-table--folds.k-order-lines td.k-table__num, .k-table--folds.k-order-lines tr[data-k-long] td.k-table__num { padding-inline: 4px; font-size: 12.5px; letter-spacing: -.015em; } .k-table--folds.k-order-lines th { padding-inline: 4px; font-size: 12.5px; } }
+@container k-rows (max-width: 599px) { .k-table.k-table--folds.k-order-lines tbody .k-cell--total { grid-area: 1 / 2; font-size: 16px; &::before { display: none; } } }
 .k-round--small { width: 36px; height: 36px; }
 @media (pointer: coarse) { .k-round--small { width: 44px; height: 44px; } }
 
-@media (prefers-reduced-motion: reduce) { .k-cascade__field > i { animation: none; } .k-beat__field > i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .k-cascade__field > i, .k-river :is(.k-river__arm, .k-river__branch) { animation: none; } .k-beat__field > i { transition: none; } }

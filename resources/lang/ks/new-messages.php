@@ -11937,4 +11937,11 @@ return [
 	'choose_a_longer_period_to_see_more' => 'اختر فترة أطول لترى المزيد.',
 	'show_the_times_without_earnings' => 'إظهار الأيام والأشهر بلا أرباح',
 	'earnings_line_by_line' => 'الأرباح سطرًا سطرًا',
+	'how_much_did_the_vendors_earn' => 'كم ربح البائعون؟',
+	'who_earned_the_most' => 'الأعلى ربحًا',
+	'show_all' => 'عرض الكل',
+	'how_much_did_the_orders_come_to' => 'كم بلغت الطلبات؟',
+	'payments_completed' => 'مدفوعات مكتملة',
+	'nothing_was_settled_in_this_period' => 'لم يُسوَّ أي طلب في هذه الفترة',
+	'where_the_orders_stand' => 'أين وصلت الطلبات',
 ];

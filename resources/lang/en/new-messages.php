@@ -15547,4 +15547,11 @@ return [
 	'choose_a_longer_period_to_see_more' => 'Choose a longer period to see more.',
 	'show_the_times_without_earnings' => 'Show the times without earnings',
 	'earnings_line_by_line' => 'Earnings line by line',
+	'how_much_did_the_vendors_earn' => 'How much did the vendors earn?',
+	'who_earned_the_most' => 'Who earned the most',
+	'show_all' => 'Show all',
+	'how_much_did_the_orders_come_to' => 'How much did the orders come to?',
+	'payments_completed' => 'Completed payments',
+	'nothing_was_settled_in_this_period' => 'Nothing was settled in this period',
+	'where_the_orders_stand' => 'Where the orders stand',
 ];

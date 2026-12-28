@@ -40,7 +40,7 @@ final class HowARiverDivides
         $steps = ['L' . self::JOINED . ' ' . self::n($bed)];
         $leaving = [];
         foreach (array_keys($branches) as $index => $name) {
-            $start = self::JOINED + 40 + $index * 160;
+            $start = self::JOINED + 22 + $index * 175;
             $width = $wide($branches[$name]);
             $leaving[$name] = ['at' => round(($start + 64) / 10, 2), 'path' => $width > 0 ? self::leaving(from: $start, bed: $bed, width: $width) : null];
             array_push($steps, 'L' . $start . ' ' . self::n($bed), 'L' . $start . ' ' . self::n($bed - $width));
@@ -53,7 +53,7 @@ final class HowARiverDivides
             'branches' => $leaving,
             'stream' => $whole > 0 ? implode(' ', [...$edge, ...array_reverse($steps)]) . ' Z' : null,
             'end' => round((self::TOP + max(0.0, $bed - self::TOP) / 2) / self::HEIGHT * 100, 2),
-            'left' => $whole > 0 ? round(max(0.0, $bed - self::TOP) / self::WIDE * 100, 2) : 0.0,
+            'left' => $whole > 0 ? round(max(0.0, $bed - self::TOP) / self::WIDE * 100, 1) : 0.0,
         ];
     }
 

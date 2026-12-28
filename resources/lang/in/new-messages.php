@@ -4638,4 +4638,11 @@ return [
 	'choose_a_longer_period_to_see_more' => 'अधिक देखने के लिए लंबी अवधि चुनें।',
 	'show_the_times_without_earnings' => 'बिना कमाई वाले समय दिखाएँ',
 	'earnings_line_by_line' => 'पंक्ति दर पंक्ति कमाई',
+	'how_much_did_the_vendors_earn' => 'विक्रेताओं ने कितना कमाया?',
+	'who_earned_the_most' => 'सबसे अधिक कमाई किसकी',
+	'show_all' => 'सभी दिखाएँ',
+	'how_much_did_the_orders_come_to' => 'ऑर्डर कुल कितने के रहे?',
+	'payments_completed' => 'पूर्ण भुगतान',
+	'nothing_was_settled_in_this_period' => 'इस अवधि में कुछ भी निपटाया नहीं गया',
+	'where_the_orders_stand' => 'ऑर्डर कहाँ तक पहुँचे',
 ];

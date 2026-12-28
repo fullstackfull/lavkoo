@@ -11945,4 +11945,11 @@ return [
 	'choose_a_longer_period_to_see_more' => 'Elige un periodo más largo para ver más.',
 	'show_the_times_without_earnings' => 'Mostrar los periodos sin ganancias',
 	'earnings_line_by_line' => 'Ganancias línea a línea',
+	'how_much_did_the_vendors_earn' => '¿Cuánto ganaron los vendedores?',
+	'who_earned_the_most' => 'Quién ganó más',
+	'show_all' => 'Mostrar todo',
+	'how_much_did_the_orders_come_to' => '¿A cuánto ascendieron los pedidos?',
+	'payments_completed' => 'Pagos completados',
+	'nothing_was_settled_in_this_period' => 'No se liquidó nada en este periodo',
+	'where_the_orders_stand' => 'En qué punto están los pedidos',
 ];

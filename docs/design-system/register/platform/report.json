@@ -56,8 +56,9 @@
         ],
         "tables": 1,
         "fields": 4,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What the orders came to on the night stage over the skyline of the period and the one before, three columns for where they stand, the ribbon of payment and the orders with all eleven amounts."
     },
     "resources/views/admin-views/report/partials/products-stock-table.blade.php": {
         "name": "Products stock table",
@@ -109,8 +110,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A river of the vendors' money: orders, shipping and tax flow in, commission, discount, refunds and the courier branch off, what stays flows on; then who earned the most, their wallets, goods and every line."
     },
     "resources/views/admin-views/report/seller-product-sale.blade.php": {
         "name": "Vendor product sale Report",

@@ -4788,4 +4788,11 @@ return [
 	'choose_a_longer_period_to_see_more' => 'আরও দেখতে দীর্ঘ সময় বেছে নিন।',
 	'show_the_times_without_earnings' => 'আয়হীন সময় দেখান',
 	'earnings_line_by_line' => 'লাইন ধরে আয়',
+	'how_much_did_the_vendors_earn' => 'বিক্রেতারা কত আয় করেছেন?',
+	'who_earned_the_most' => 'সবচেয়ে বেশি আয়',
+	'show_all' => 'সব দেখান',
+	'how_much_did_the_orders_come_to' => 'অর্ডারের মোট কত হলো?',
+	'payments_completed' => 'সম্পন্ন পেমেন্ট',
+	'nothing_was_settled_in_this_period' => 'এই সময়ে কোনো অর্ডার নিষ্পত্তি হয়নি',
+	'where_the_orders_stand' => 'অর্ডারগুলোর অবস্থা',
 ];
