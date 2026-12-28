@@ -12163,4 +12163,12 @@ return [
 	'touch_a_place_to_see_its_measures_and_what_hangs_there' => 'Toca un lugar para ver sus medidas y lo que hay ahora',
 	'show_this_banner_in_the_shop' => '¿Mostrar este banner en la tienda?',
 	'hide_this_banner_from_the_shop' => '¿Ocultar este banner de la tienda?',
+	'every_shop_must_show' => 'Cada tienda debe presentar',
+	'no_paper_is_asked_for' => 'No se pide ningún documento',
+	'payouts_wait_until_these_are_approved' => 'Los pagos esperan hasta que se aprueben',
+	'payouts_do_not_wait_for_these' => 'Los pagos no esperan por ellos',
+	'not_sent_yet' => 'Aún no enviado',
+	'no_scan_was_sent' => 'Sin escaneo adjunto',
+	'papers_sent_before' => 'Documentos enviados antes',
+	'it_ran_out_on' => 'Venció el',
 ];

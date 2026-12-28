@@ -340,16 +340,19 @@
         "kind": "page",
         "address": "/admin/marketplace/seller-verification",
         "seen by": "the head office",
+        "windows": [
+            "kyc-settings"
+        ],
         "forms": [
             "admin.marketplace.seller-verification.approve",
             "admin.marketplace.seller-verification.reject",
             "admin.marketplace.seller-verification.settings",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 5,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A folder for each shop, who waits longest on top: its papers lie side by side, a paper never sent is a dotted place, and the gate at the head says what every shop must show and whether payouts wait for it."
     },
     "resources/views/admin-views/marketplace/settlements/index.blade.php": {
         "name": "Vendor settlements",

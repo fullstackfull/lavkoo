@@ -4998,4 +4998,12 @@ return [
 	'touch_a_place_to_see_its_measures_and_what_hangs_there' => 'কোনো জায়গায় চাপ দিয়ে তার মাপ ও সেখানে কী আছে দেখুন',
 	'show_this_banner_in_the_shop' => 'এই ব্যানারটি দোকানে দেখাবেন?',
 	'hide_this_banner_from_the_shop' => 'এই ব্যানারটি দোকান থেকে লুকাবেন?',
+	'every_shop_must_show' => 'প্রতিটি দোকানকে দেখাতে হবে',
+	'no_paper_is_asked_for' => 'কোনো কাগজ চাওয়া হয় না',
+	'payouts_wait_until_these_are_approved' => 'এগুলো অনুমোদিত না হওয়া পর্যন্ত অর্থ প্রদান অপেক্ষা করে',
+	'payouts_do_not_wait_for_these' => 'অর্থ প্রদান এগুলোর জন্য অপেক্ষা করে না',
+	'not_sent_yet' => 'এখনও পাঠানো হয়নি',
+	'no_scan_was_sent' => 'কোনো স্ক্যান পাঠানো হয়নি',
+	'papers_sent_before' => 'আগে পাঠানো কাগজ',
+	'it_ran_out_on' => 'মেয়াদ শেষ হয়েছে',
 ];

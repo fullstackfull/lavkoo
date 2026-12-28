@@ -13176,4 +13176,12 @@ ____________________________________________________on_search_engines_and_see_th
 	'touch_a_place_to_see_its_measures_and_what_hangs_there' => 'اضغط على أي مكان لترى مقاساته وما هو معروض فيه الآن',
 	'show_this_banner_in_the_shop' => 'عرض هذا البانر في المتجر؟',
 	'hide_this_banner_from_the_shop' => 'إخفاء هذا البانر من المتجر؟',
+	'every_shop_must_show' => 'على كل متجر أن يقدّم',
+	'no_paper_is_asked_for' => 'لا تُطلب أي وثيقة',
+	'payouts_wait_until_these_are_approved' => 'لا تُصرف المستحقات قبل اعتمادها',
+	'payouts_do_not_wait_for_these' => 'صرف المستحقات لا ينتظرها',
+	'not_sent_yet' => 'لم يُرسل بعد',
+	'no_scan_was_sent' => 'بلا صورة مرفقة',
+	'papers_sent_before' => 'وثائق أُرسلت قبلها',
+	'it_ran_out_on' => 'انتهت صلاحيتها في',
 ];

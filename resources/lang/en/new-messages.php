@@ -15756,4 +15756,12 @@ return [
 	'touch_a_place_to_see_its_measures_and_what_hangs_there' => 'Touch a place to see its measures and what hangs there now',
 	'show_this_banner_in_the_shop' => 'Show this banner in the shop?',
 	'hide_this_banner_from_the_shop' => 'Hide this banner from the shop?',
+	'every_shop_must_show' => 'Every shop must show',
+	'no_paper_is_asked_for' => 'No paper is asked for',
+	'payouts_wait_until_these_are_approved' => 'Payouts wait until these are approved',
+	'payouts_do_not_wait_for_these' => 'Payouts do not wait for these',
+	'not_sent_yet' => 'Not sent yet',
+	'no_scan_was_sent' => 'No scan was sent',
+	'papers_sent_before' => 'Papers sent before',
+	'it_ran_out_on' => 'It ran out on',
 ];

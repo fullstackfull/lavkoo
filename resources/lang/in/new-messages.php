@@ -4848,4 +4848,12 @@ return [
 	'touch_a_place_to_see_its_measures_and_what_hangs_there' => 'किसी जगह को छूकर उसका नाप और वहाँ क्या लगा है देखें',
 	'show_this_banner_in_the_shop' => 'यह बैनर दुकान में दिखाएँ?',
 	'hide_this_banner_from_the_shop' => 'यह बैनर दुकान से छिपाएँ?',
+	'every_shop_must_show' => 'हर दुकान को दिखाना होगा',
+	'no_paper_is_asked_for' => 'कोई काग़ज़ नहीं माँगा जाता',
+	'payouts_wait_until_these_are_approved' => 'इनकी स्वीकृति तक भुगतान रुके रहते हैं',
+	'payouts_do_not_wait_for_these' => 'भुगतान इनके लिए नहीं रुकते',
+	'not_sent_yet' => 'अभी नहीं भेजा',
+	'no_scan_was_sent' => 'कोई स्कैन नहीं भेजा',
+	'papers_sent_before' => 'पहले भेजे गए काग़ज़',
+	'it_ran_out_on' => 'समाप्त हुआ',
 ];
