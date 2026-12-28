@@ -655,7 +655,7 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         );
 
         return array_map(
-            static fn (array $option): string => explode(' · ', (string) $option['label'])[0],
+            static fn (array $option): string => explode(' (', (string) $option['label'])[0],
             $response->getData(true)['options'],
         );
     }

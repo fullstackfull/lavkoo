@@ -3785,7 +3785,7 @@ return [
 	'first_sales_no_previous_period' => 'প্রথম বিক্রি, আগের সময়ে কিছু নেই',
 	'fix_product' => 'পণ্য ঠিক করুন',
 	'fix_products' => 'পণ্যগুলো ঠিক করুন',
-	'fixed_automatically_last_24h' => 'নিজে থেকে ঠিক হয়েছে · গত ২৪ ঘণ্টা',
+	'fixed_automatically_last_24h' => 'নিজে থেকে ঠিক হয়েছে, গত ২৪ ঘণ্টা',
 	'foundation' => 'ভিত্তি',
 	'fulfilment' => 'অর্ডার পূরণ',
 	'fulfilment_and_shipping' => 'অর্ডার পূরণ ও শিপিং',

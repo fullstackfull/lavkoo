@@ -670,7 +670,7 @@ if (!function_exists('accountMoneyOfEach')) {
      */
     function accountMoneyOfEach(array $account, string $figure): string
     {
-        return implode(' · ', array_map(
+        return sideBySide(array_map(
             static fn (string|int $code): string => accountMoney(currencyCode: (string) $code, amount: $account[$code][$figure] ?? 0),
             array_keys($account ?: ['' => []]),
         ));
@@ -764,7 +764,7 @@ if (!function_exists('amountOfEach')) {
         $storesOwn = getCurrencyCode();
         $isTheStoresOwn = array_diff(array_filter(array_keys($byCurrency)), [$storesOwn]) === [];
 
-        return implode(' · ', array_map(
+        return sideBySide(array_map(
             static fn (string|int $code): string => $isTheStoresOwn
                 ? amountWithoutCode(amount: $byCurrency[$code][$figure] ?? 0, currencyCode: $storesOwn)
                 : amountWithCode($byCurrency[$code][$figure], (string) $code),

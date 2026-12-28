@@ -19,7 +19,7 @@
         $isDelivered = $mapping->delivered_at || $mapping->status === ChannelOrderStatus::Delivered->value;
         $current = $decisions->firstWhere('is_current', true);
         $country = $destination['country'] ?? null;
-        $place = collect([$destination['city'] ?? null, $country && strlen($country) === 2 ? StorefrontChoice::nameOf(country: $country) : $country])->filter()->implode(', ');
+        $place = sideBySide([$destination['city'] ?? null, $country && strlen($country) === 2 ? StorefrontChoice::nameOf(country: $country) : $country]);
     @endphp
     <x-k.area name="channels" script />
     <div class="content container-fluid">

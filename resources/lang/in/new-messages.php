@@ -3635,7 +3635,7 @@ return [
 	'first_sales_no_previous_period' => 'पहली बिक्री, पिछली अवधि में कुछ नहीं',
 	'fix_product' => 'उत्पाद ठीक करें',
 	'fix_products' => 'उत्पाद ठीक करें',
-	'fixed_automatically_last_24h' => 'अपने आप ठीक हुए · पिछले 24 घंटे',
+	'fixed_automatically_last_24h' => 'अपने आप ठीक हुए, पिछले 24 घंटे',
 	'foundation' => 'आधार',
 	'fulfilment' => 'ऑर्डर पूर्ति',
 	'fulfilment_and_shipping' => 'पूर्ति और शिपिंग',

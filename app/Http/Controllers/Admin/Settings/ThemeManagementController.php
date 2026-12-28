@@ -234,7 +234,7 @@ class ThemeManagementController extends BaseController
             return;
         }
 
-        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . implode('، ', StarterContent::namesOf(kinds: $kinds)));
+        ToastMagic::info(translate('sections_were_left_out_because_the_shop_has_no_category_on_sale_for') . ': ' . sideBySide(StarterContent::namesOf(kinds: $kinds)));
     }
 
     /** Which theme customers of its storefront see. A theme with nothing published has nothing to show them, so it cannot be chosen yet. */

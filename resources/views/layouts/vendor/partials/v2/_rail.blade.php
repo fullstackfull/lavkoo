@@ -115,7 +115,7 @@
         <div class="v2-rail-foot">
             <button type="button" class="v2-rail-setup"
                     data-v2-setup-trigger
-                    data-label="{{ translate('Setup_Guide') }} · {{ $v2SetupRail['completePercent'] ?? 0 }}%"
+                    data-label="{{ translate('Setup_Guide') }} {{ $v2SetupRail['completePercent'] ?? 0 }}%"
                     aria-label="{{ translate('Setup_Guide') }} {{ $v2SetupRail['completePercent'] ?? 0 }}%">
                 @include('layouts.partials._setup-ring', ['percent' => $v2SetupRail['completePercent'] ?? 0])
             </button>

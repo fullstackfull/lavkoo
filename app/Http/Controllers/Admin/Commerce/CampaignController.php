@@ -230,7 +230,7 @@ class CampaignController extends BaseController
 
                 if ($conflicts !== []) {
                     ToastMagic::error(
-                        translate('this_would_contest_a_slot_at_equal_priority_with') . ': ' . implode(' · ', $conflicts),
+                        translate('this_would_contest_a_slot_at_equal_priority_with') . ': ' . sideBySide($conflicts),
                     );
                     return back();
                 }
@@ -257,7 +257,7 @@ class CampaignController extends BaseController
 
             if ($conflicts !== []) {
                 ToastMagic::error(
-                    translate('this_would_contest_a_slot_at_equal_priority_with') . ': ' . implode(' · ', $conflicts),
+                    translate('this_would_contest_a_slot_at_equal_priority_with') . ': ' . sideBySide($conflicts),
                 );
                 return back();
             }

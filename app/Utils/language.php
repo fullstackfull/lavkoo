@@ -559,6 +559,18 @@ if (!function_exists('dateForItsReaders')) {
     }
 }
 
+if (!function_exists('sideBySide')) {
+    /**
+     * Facts said one after the other in one line of text, parted by the comma of the script the page is read in. Where they stand in markup, the layout parts them.
+     *
+     * @param array<array-key, string|int|float|null> $facts an empty one is left out
+     */
+    function sideBySide(array $facts): string
+    {
+        return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter($facts, static fn (string|int|float|null $fact): bool => trim((string) $fact) !== ''));
+    }
+}
+
 if (!function_exists('asked')) {
     /** A question with exactly one mark at its end, in the script the page is read in, whether its text already has one, two or none. */
     function asked(?string $question): string

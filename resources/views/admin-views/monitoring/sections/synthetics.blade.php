@@ -122,7 +122,7 @@
             <ol class="k-calm">
                 @foreach ($failures['rows'] as $failure)
                     <li><b><bdi>{{ $nameOfKey($failure['key']) }}</bdi></b><span>{{ $at($failure['checked_at']) }}{{ translate('list_comma') }}{{ $saidOf($failure['status']) }}@if ($failure['duration_ms'] !== null){{ translate('list_comma') }}{{ InWords::took(milliseconds: $failure['duration_ms']) }}@endif</span>
-                        <x-mon.server-says :note="$failure['detail']" :source="empty($failure['context']) ? null : collect($failure['context'])->map(fn ($value, $name) => $name . ' ' . (is_scalar($value) ? $value : json_encode($value)))->implode(', ')" /></li>
+                        <x-mon.server-says :note="$failure['detail']" :source="empty($failure['context']) ? null : sideBySide(collect($failure['context'])->map(fn ($value, $name) => $name . ' ' . (is_scalar($value) ? $value : json_encode($value)))->all())" /></li>
                 @endforeach
             </ol>
             @if ($failures['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif

@@ -59,7 +59,7 @@
                                            data-modal-form="#feature-status{{$deal['id'] }}-form"
                                            data-on-title="{{ asked(translate('switch_this_deal_on')) }}"
                                            data-off-title="{{ asked(translate('switch_this_deal_off')) }}"
-                                           data-on-message="<p>{{ translate('customers_see_it_in_the_shop_and_the_app_while_its_days_run') }}</p>@if ($goOff->isNotEmpty())<p>{{ translate('this_will_be_switched_off_then') }}: <b>{{ e($goOff->pluck('title')->implode(', ')) }}</b></p>@endif"
+                                           data-on-message="<p>{{ translate('customers_see_it_in_the_shop_and_the_app_while_its_days_run') }}</p>@if ($goOff->isNotEmpty())<p>{{ translate('this_will_be_switched_off_then') }}: <b>{{ e(sideBySide($goOff->pluck('title')->all())) }}</b></p>@endif"
                                            data-off-message="<p>{{ translate('it_leaves_the_shop_and_the_app_and_stays_in_this_list') }}</p>"
                                            data-on-button-text="{{ translate('turn_on') }}"
                                            data-off-button-text="{{ translate('turn_off') }}">

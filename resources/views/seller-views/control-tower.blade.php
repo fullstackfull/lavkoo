@@ -110,7 +110,7 @@
                                             $heading = translate($issue['title']);
                                             $hasWords = $issue['body'] && $issue['body'] !== $heading && $issue['body'] !== $issue['title'];
                                             /* The hours of a late order are counted beside it as they are now; the sentence that was written when it was seen says older ones. */
-                                            $said = ($issue['due_at'] ?? null) !== null && $issue['entity_type'] === 'order' && $issue['entity_id'] ? translate('order') . ' ' . $issue['entity_id'] : (isset($subjects[$issue['id']], $issue['action_params']['order_id']) ? translate('order') . ' ' . $issue['action_params']['order_id'] . ' · ' . $subjects[$issue['id']]['name'] : ($hasWords ? $issue['body'] : $heading));
+                                            $said = ($issue['due_at'] ?? null) !== null && $issue['entity_type'] === 'order' && $issue['entity_id'] ? translate('order') . ' ' . $issue['entity_id'] : (isset($subjects[$issue['id']], $issue['action_params']['order_id']) ? sideBySide([translate('order') . ' ' . $issue['action_params']['order_id'], $subjects[$issue['id']]['name']]) : ($hasWords ? $issue['body'] : $heading));
                                             $detailUrl = Shell::route('seller.issues.show', $issue['id']);
                                         @endphp
                                         <li @if ($loop->index >= $shown) data-k-later hidden @endif>

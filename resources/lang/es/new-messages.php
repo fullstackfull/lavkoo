@@ -10932,7 +10932,7 @@ return [
 	'first_sales_no_previous_period' => 'Primeras ventas: no hay periodo anterior',
 	'fix_product' => 'Corregir producto',
 	'fix_products' => 'Corregir productos',
-	'fixed_automatically_last_24h' => 'Corregido solo · últimas 24 h',
+	'fixed_automatically_last_24h' => 'Corregido solo, últimas 24 h',
 	'foundation' => 'Base',
 	'fulfilment' => 'Preparación de pedidos',
 	'fulfilment_and_shipping' => 'Preparación y envío',
