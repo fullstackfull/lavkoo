@@ -183,10 +183,10 @@
 
 /* delivery (visibility) tab */
 .tb-delivery-group { margin-bottom: 1rem; }
-.tb-delivery-group > label { display: block; margin-bottom: .35rem; font-size: .875rem; font-weight: 700; color: var(--s-ink); }
+.tb-delivery-group > label:not(.tb-delivery-check) { display: block; margin-bottom: .35rem; font-size: .875rem; font-weight: 700; color: var(--s-ink); }
 .tb-delivery-group input[type="datetime-local"] { width: 100%; height: 42px; padding: 0 14px; border: 1px solid var(--s-line-strong); border-radius: 14px; background: var(--p-field); color: var(--s-ink); font-size: .875rem; }
-.tb-delivery-check { display: flex; align-items: center; gap: .6rem; min-height: 34px; margin: 0; font-size: .875rem; font-weight: 400; color: var(--s-ink); cursor: pointer; }
-.tb-delivery-check input { width: 18px; height: 18px; accent-color: var(--s-accent); }
+.tb-delivery-check { display: flex; align-items: center; gap: .6rem; min-height: 38px; margin: 0; font-size: .875rem; font-weight: 400; color: var(--s-ink); cursor: pointer; }
+.tb-delivery-check input { position: static; flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--s-accent); }
 .tb-delivery-hint { margin: .2rem 0 .8rem; font-size: .84rem; line-height: 1.6; color: var(--s-faint); }
 
 /* inspector */

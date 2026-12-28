@@ -95,7 +95,7 @@ body.lk [data-lk-pane="solid"][data-lk-pane][data-lk-pane] .ml-hero .ml-hero__ca
 body.lk [data-lk-pane="glass"][data-lk-pane][data-lk-pane] .ml-hero .ml-hero__cap { @include glass; @include glass-live; html.lk-lite & { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: var(--lk-surface); } }
 body.lk [data-lk-pane][data-lk-pane][data-lk-pane] .ml-hero .ml-hero__cap { --lk-ink: var(--lk-text); padding: clamp(20px, 3vw, 44px); color: var(--lk-text); text-shadow: none; }
 // A chosen shape of the pictures counts for every picture that stands in a row of its like. One that fills its section keeps the height it was given.
-body.lk [data-lk-ratio][data-lk-ratio][data-lk-ratio] :is(.lk-offers .lk-offer__media, .ml-vendor .ml-vendor__cover, .ml-cats--tiles .ml-cat__art, .ml-cats--rail .ml-cat__art, .ml-cat-card .ml-cat__art) { aspect-ratio: var(--lk-ratio); }
+body.lk [data-lk-ratio][data-lk-ratio][data-lk-ratio] :is(.lk-offers .lk-offer__media, .ml-vendor .ml-vendor__cover, .ml-cats--tiles .ml-cat__art, .ml-cats--rail .ml-cat__art, .ml-cat-card .ml-cat__art, .ml-posts.ml-grid .ml-post__thumb) { aspect-ratio: var(--lk-ratio); }
 body.lk [data-lk-ratio][data-lk-ratio][data-lk-ratio] :is(.ml-banners--tiles, .ml-banners--rail, .ml-banners--overlap):not(.is-alone) > .ml-tile > .lk-picture { aspect-ratio: var(--lk-ratio); }
 body.lk .ml-sections :is(.ml-split__body, .ml-news) :is(h2, h3, p, span) { unicode-bidi: plaintext; text-align: -webkit-match-parent; text-align: match-parent; }
 

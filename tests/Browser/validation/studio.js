@@ -7,7 +7,7 @@ class Studio {
         this.page = page;
         this.errors = [];
         // A new order asks for attention wherever somebody of the head office is.
-        page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('button, a').first().click());
+        page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('.ignore-check-order').click());
         page.on('pageerror', (error) => { if (!/Transition was (skipped|aborted)/.test(error.message)) this.errors.push(error.message.slice(0, 160)); });
     }
 

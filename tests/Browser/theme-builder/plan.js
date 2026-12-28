@@ -14,7 +14,7 @@ const { theme } = read('world.json');
 (async () => {
     const { browser, page } = await signIn({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     page.on('dialog', (dialog) => dialog.accept());
-    await page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('button, a').first().click());
+    await page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('.ignore-check-order').click());
     const steps = {};
     const step = async (name, work) => { try { steps[name] = await work(); } catch (error) { steps[name] = `no: ${error.message.split('\n')[0].slice(0, 240)}`; } console.log(`${name}: ${JSON.stringify(steps[name])}`); };
     const { version } = shop('draft', theme);

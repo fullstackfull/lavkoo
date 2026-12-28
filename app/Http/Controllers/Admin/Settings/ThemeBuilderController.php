@@ -555,10 +555,11 @@ class ThemeBuilderController extends BaseController
                 ->map(fn ($product) => ['value' => $product->id, 'label' => $product->name]),
             // A shop belongs to no market yet (B-09), so every shop is still offered; what is narrowed is the figure beside it, which an
             // operator reads as "how much of this storefront's catalogue this shop fills" and which used to be the platform's total.
+            // Those that sell here stand first, for a shop that does not sell here shows nothing on this storefront.
             'shop' => \App\Models\Shop::active()
                 ->when($term !== '', fn ($query) => $query->where('name', 'like', $like))
                 ->withCount(['products' => fn ($query) => $this->selection->narrowProducts($query->active())])
-                ->orderBy('name')
+                ->orderByRaw('(products_count > 0) desc')->orderBy('name')
                 ->take($limit)->get()
                 ->map(fn ($shop) => [
                     'value' => $shop->id,

@@ -351,6 +351,17 @@ class AdminThemeStorefrontSelectorTest extends TestCase
         self::assertNotSame($reason, $this->noteOf(type: 'vendor_slider', settings: ['shop_ids' => "{$saudiShop},{$emiratiShop}"]), 'one of the two sells here');
     }
 
+    public function test_the_shop_picker_begins_with_the_shops_that_sell_in_the_selected_storefront(): void
+    {
+        DB::table('sellers')->insertOrIgnore([['id' => 71, 'status' => 'approved'], ['id' => 72, 'status' => 'approved']]);
+        DB::table('shops')->insert([['name' => 'Shop 71', 'seller_id' => 71], ['name' => 'Shop 72', 'seller_id' => 72]]);
+        DB::table('products')->where('id', 1)->update(['added_by' => 'seller', 'user_id' => 71]);
+        DB::table('products')->where('id', 3)->update(['added_by' => 'seller', 'user_id' => 72]);
+
+        self::assertSame(['Shop 71', 'Shop 72'], $this->pickerLabels(resource: 'shop'));
+        self::assertSame(['Shop 72', 'Shop 71'], $this->pickerLabels(resource: 'shop', query: ['storefront' => 'AE']));
+    }
+
     // ---- F-V1: a mutation acts only on the theme of the storefront being edited -----------------------------------------------------
 
     public function test_a_builder_mutation_is_refused_on_another_markets_draft(): void
