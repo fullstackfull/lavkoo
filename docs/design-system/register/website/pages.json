@@ -9,7 +9,9 @@
         ],
         "tables": 1,
         "old look": 28,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The home of a shop that composed none: opening with a product and its price, lit deals, shelves, the arcade, shop fronts, two lists, plates and the banners of the panel in the parts every theme draws with",
+        "keeps": "the badge of the auctions wears the signs and the sheets of that add-on, which is not in this repository, and is drawn only where it is"
     },
     "resources/themes/default/web-views/maintenance-mode.blade.php": {
         "name": "Web views: maintenance mode",
