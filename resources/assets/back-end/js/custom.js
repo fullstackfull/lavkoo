@@ -1191,7 +1191,12 @@ getRequestFunctionalityRender();
 
 function getRequestFunctionality(getUrlPrefix, id, getElementType) {
     let message = $("#message-select-word").data("text");
+    // What belonged to the former choice goes at once, and an answer that a later choice overtook is not drawn.
+    const isSelect = getElementType === "select";
+    const turn = (getRequestFunctionality.turns[id] || 0) + 1;
+    getRequestFunctionality.turns[id] = turn;
     $("#sub-sub-category-select")
+        .add(isSelect ? "#" + id : [])
         .empty()
         .append(
             `<option value="null" selected disabled>---` +
@@ -1206,7 +1211,7 @@ function getRequestFunctionality(getUrlPrefix, id, getElementType) {
             $("#loading").fadeIn();
         },
         success: function (data) {
-            if (getElementType === "select") {
+            if (isSelect && turn === getRequestFunctionality.turns[id]) {
                 $("#" + id)
                     .empty()
                     .append(data.select_tag);
@@ -1226,6 +1231,7 @@ function getRequestFunctionality(getUrlPrefix, id, getElementType) {
         },
     });
 }
+getRequestFunctionality.turns = {};
 
 $(".action-print-invoice").on("click", function () {
     printDiv($(this).data("value"));
