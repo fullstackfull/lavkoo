@@ -75,6 +75,9 @@ return [
             ],
         ],
         'a percentage' => [
+            'Modules/TaxModule/resources/views/6valley/vendor/partials/_taxed-orders.blade.php' => [
+                '$orderTransaction[\'order_amount\'] > 0 ? round(min(1, max(0, $tax / $orderTransaction[\'order_amount\'])) * 100, 1) : 0',
+            ],
             'resources/themes/default/web-views/users-profile/user-wallet.blade.php' => [
                 '$bonus->bonus_amount',
             ],
@@ -92,6 +95,9 @@ return [
             ],
             'resources/views/vendor-views/promotion/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
+            ],
+            'resources/views/vendor-views/transaction/partials/_settled.blade.php' => [
+                '$transaction[\'order_amount\'] > 0 ? round(min(1, max(0, $transaction[\'vendor_net_income\'] / $transaction[\'order_amount\'])) * 100, 1) : 0',
             ],
         ],
         'units of stock' => [
@@ -425,7 +431,7 @@ return [
             'resources/views/vendor-views/product/view.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
-            'resources/views/vendor-views/report/all-product.blade.php' => [
+            'resources/views/vendor-views/report/partials/_race.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
         ],

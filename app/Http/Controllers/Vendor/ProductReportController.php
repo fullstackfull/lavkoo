@@ -7,10 +7,15 @@ use App\Exports\ProductReportExport;
 use App\Exports\ProductStockReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\OrderDetail;
+use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\SellerReportService;
+use App\Services\Reports\WhatStandsOnTheShelves;
 use App\Utils\Helpers;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -37,17 +42,22 @@ class ProductReportController extends Controller
         $search = $this->search($request);
 
         $report = $this->reports->productReport(sellerId: $sellerId, window: $window, search: $search);
-        $products = $this->reports->productQuery(sellerId: $sellerId, window: $window, search: $search)
+        $sorting = $this->orderOfTheProducts(request: $request);
+        $wanted = $sorting->of(rows: $this->mostSoldFirst(products: $this->reports->productQuery(sellerId: $sellerId, window: $window, search: $search)));
+        $products = $wanted
             ->paginate(Helpers::pagination_limit())
             ->appends([
                 'search' => $search,
                 'date_type' => $window->type,
                 'from' => $request['from'],
                 'to' => $request['to'],
-            ]);
+            ] + $sorting->inTheAddress());
 
         return view('vendor-views.report.all-product', [
             'products' => $products,
+            'sorting' => $sorting,
+            'period' => new DashboardPeriod(type: $window->type, window: $window),
+            'most_pieces' => $this->mostPiecesOfOne(products: $this->reports->productQuery(sellerId: $sellerId, window: $window, search: $search)),
             'product_count' => [
                 'reject_product_count' => $report['counts']['rejected'],
                 'active_product_count' => $report['counts']['active'],
@@ -75,6 +85,7 @@ class ProductReportController extends Controller
         return Excel::download(new ProductReportExport([
             'products' => $this->reports
                 ->productQuery(sellerId: auth('seller')->id(), window: $window, search: $this->search($request))
+                ->tap(fn (Builder $products): Builder => $this->orderOfTheProducts(request: $request)->of(rows: $this->mostSoldFirst(products: $products)))
                 ->get(),
             'search' => $this->search($request),
             'seller' => $this->vendorRepo->getFirstWhere(params: ['id' => auth('seller')->id()]),
@@ -106,6 +117,11 @@ class ProductReportController extends Controller
             'stockLimit' => $this->reports->stockLimitFor(auth('seller')->user()),
             'sort' => $sort,
             'category_id' => $categoryId ?? 'all',
+            'shelves' => WhatStandsOnTheShelves::of(
+                products: $this->reports->stockQuery(sellerId: auth('seller')->id(), search: $this->search($request), categoryId: $categoryId),
+                least: $this->reports->stockLimitFor(auth('seller')->user()),
+                many: 0,
+            ),
         ]);
     }
 
@@ -128,6 +144,30 @@ class ProductReportController extends Controller
             'sort' => $this->sort($request),
             'stock_limit' => $this->reports->stockLimitFor(auth('seller')->user()),
         ]), 'Product-stock-report.xlsx');
+    }
+
+    private function orderOfTheProducts(Request $request): OrderOfAList
+    {
+        return OrderOfAList::asked(request: $request, columns: [
+            'sold' => [$this->piecesDelivered(), OrderOfAList::FIGURES],
+            'stock' => ['current_stock', OrderOfAList::FIGURES],
+        ], byItself: '-sold');
+    }
+
+    /** The report says what sold, so what sold most stands first; what sold alike keeps the newest first. */
+    private function mostSoldFirst(Builder $products): Builder
+    {
+        return $products->reorder($this->piecesDelivered(), 'desc')->latest('created_at')->latest('id');
+    }
+
+    private function mostPiecesOfOne(Builder $products): int
+    {
+        return (int) $this->mostSoldFirst(products: $products)->first()?->orderDetails->first()?->product_quantity;
+    }
+
+    private function piecesDelivered(): Builder
+    {
+        return OrderDetail::query()->selectRaw('SUM(qty)')->whereColumn('order_details.product_id', 'products.id')->where('delivery_status', 'delivered');
     }
 
     /** Query parameters arrive as whatever the caller sent; a `?search[]=` array is not a search. */

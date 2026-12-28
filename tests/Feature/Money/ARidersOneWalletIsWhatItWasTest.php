@@ -31,6 +31,8 @@ use Tests\TestCase;
  * The seven screens were written once more on 2026-12-28, when the pages of the riders were composed anew: beside the old ones no amount is gone, only the old headings,
  * the empty window of the overview and the numbers of the rows, and the filter asks for the state an order really has, `canceled`.
  * After a second look the same day two headings read otherwise and a rider without a bank has no dashes for one; no amount, row, answer, file or push moved.
+ * The three screens of the shop were written again the same day, when its own pages about a rider were composed anew. One amount of them reads otherwise: the overview
+ * wrote SR0.00 as what the rider may take out, because the page asked for a name the controller does not send; it writes the SR3.75 of the page of the earnings now.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {
