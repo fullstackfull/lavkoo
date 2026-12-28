@@ -8838,4 +8838,8 @@ return [
 	'no_orders_with_them' => 'उनके पास कोई ऑर्डर नहीं',
 	'choose_a_role_and_its_doors_light_up' => 'कोई भूमिका चुनें, उसके दरवाज़े रोशन हो जाएँगे',
 	'every_order_and_what_it_brought_them' => 'हर ऑर्डर और उससे उनकी कमाई',
+	'all_accounts' => 'सभी खाते',
+	'in_our_draft' => 'हमारे मसौदे में',
+	'the_channel_holds_nothing_of_it_yet' => 'चैनल के पास अभी इस उत्पाद का कुछ नहीं है।',
+	'the_channels_product_types' => 'चैनल के उत्पाद प्रकार',
 ];

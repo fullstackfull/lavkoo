@@ -8986,4 +8986,8 @@ return [
 	'no_orders_with_them' => 'তার কাছে কোনো অর্ডার নেই',
 	'choose_a_role_and_its_doors_light_up' => 'একটি ভূমিকা বেছে নিন, তার দরজাগুলো আলোকিত হবে',
 	'every_order_and_what_it_brought_them' => 'প্রতিটি অর্ডার এবং তা থেকে তার আয়',
+	'all_accounts' => 'সব অ্যাকাউন্ট',
+	'in_our_draft' => 'আমাদের খসড়ায়',
+	'the_channel_holds_nothing_of_it_yet' => 'চ্যানেলে এখনও এই পণ্যের কিছু নেই।',
+	'the_channels_product_types' => 'চ্যানেলের পণ্যের ধরন',
 ];

@@ -16152,4 +16152,8 @@ return [
 	'no_orders_with_them' => 'Sin pedidos encima',
 	'choose_a_role_and_its_doors_light_up' => 'Elige un rol y se iluminan sus puertas',
 	'every_order_and_what_it_brought_them' => 'Cada pedido y lo que le dejó',
+	'all_accounts' => 'Todas las cuentas',
+	'in_our_draft' => 'En nuestro borrador',
+	'the_channel_holds_nothing_of_it_yet' => 'El canal aún no tiene nada de este producto.',
+	'the_channels_product_types' => 'Tipos de producto del canal',
 ];

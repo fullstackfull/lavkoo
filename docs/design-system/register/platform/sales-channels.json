@@ -107,10 +107,10 @@
             "admin.sales-channels.listings.publish",
             "admin.sales-channels.listings.withdraw"
         ],
-        "tables": 1,
         "fields": 6,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The channels as doors of one product; behind each door how it stands there beside how it is written here, and four hands on one line that carry it across."
     },
     "resources/views/admin-views/sales-channels/logs.blade.php": {
         "name": "Channel API Logs",
@@ -175,10 +175,10 @@
             "admin.sales-channels.products.settings",
             "admin.sales-channels.products.unignore"
         ],
-        "tables": 1,
         "fields": 16,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The listing there and our product here with the ring that joins them: closed when linked, dashed when suggested, hatched in conflict, open when not; what is kept in step below, the settings folded."
     },
     "resources/views/admin-views/sales-channels/routing.blade.php": {
         "name": "Dynamic Routing",
