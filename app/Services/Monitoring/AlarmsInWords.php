@@ -33,6 +33,17 @@ final class AlarmsInWords
         'check.up' => ['watched_success_of_the_checks', ''],
     ];
 
+    /** @var array<string, string> the key of a rule that came with the shop => what it measures; an incident keeps only the key */
+    private const MEASURED_BY = [
+        'cpu.usage' => 'server.cpu.usage_pct',
+        'memory.used' => 'server.memory.used_pct',
+        'disk.used' => 'server.disk.used_pct',
+        'queue.oldest_wait' => 'queue.oldest_wait_seconds',
+        'db.latency' => 'db.latency_ms',
+        'scheduler.late' => 'scheduler.last_run_age_minutes',
+        'check.availability' => 'check.up',
+    ];
+
     public static function name(string $name): string
     {
         return isset(self::NAMES[$name]) ? translate(self::NAMES[$name]) : $name;
@@ -49,7 +60,7 @@ final class AlarmsInWords
     /** A title of the event log or of an incident: "The disk is filling up — critical", "3 signals: CPU is saturated". @return array{0: string, 1: ?string} the name, and what became of it */
     public static function title(string $title): array
     {
-        $title = (string) preg_replace('/^\d+ signals: /', '', $title);
+        $title = (string) preg_replace('/^(\d+ signals: )+/', '', $title);
         if (preg_match('/^(.*) — (critical|warning|recovered)$/u', $title, $parts)) {
             return [self::name(name: $parts[1]), $parts[2]];
         }
@@ -59,6 +70,8 @@ final class AlarmsInWords
 
     public static function watched(string $metric): string
     {
+        $metric = self::MEASURED_BY[$metric] ?? $metric;
+
         return isset(self::WATCHED[$metric]) ? translate(self::WATCHED[$metric][0]) : $metric;
     }
 
@@ -99,7 +112,7 @@ final class AlarmsInWords
 
     private static function unit(string $metric): ?string
     {
-        return self::WATCHED[$metric][1] ?? match (true) {
+        return self::WATCHED[self::MEASURED_BY[$metric] ?? $metric][1] ?? match (true) {
             str_ends_with($metric, '_pct'), str_ends_with($metric, '_rate') => '%',
             str_ends_with($metric, '_ms') => 'ms',
             str_ends_with($metric, '_seconds') => 'seconds',

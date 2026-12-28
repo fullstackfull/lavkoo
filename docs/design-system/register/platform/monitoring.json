@@ -98,10 +98,10 @@
             "admin.monitoring.actions.incident",
             "to its own address"
         ],
-        "tables": 3,
         "fields": 6,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An incident is a tale with its hours: the gravest is told on the stage (began, noticed, taken, what was behind it, over), the others open to theirs, and what began lies as threads in time"
     },
     "resources/views/admin-views/monitoring/sections/integrations.blade.php": {
         "name": "Integrations",
