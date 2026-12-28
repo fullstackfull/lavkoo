@@ -12338,4 +12338,11 @@ return [
 	'the_firsts_of_the_shop' => 'सबसे आगे',
 	'counted_reviews' => 'समीक्षा',
 	'out_of_five' => '5 में से',
+	'from_the_shop_to_the_customer' => 'दुकान से ग्राहक तक',
+	'since_today' => 'आज से',
+	'from_3_to_7_days' => '3 से 7 दिन',
+	'a_day_or_two' => 'एक या दो दिन',
+	'how_long_they_have_been_waiting' => 'वे कब से प्रतीक्षा में हैं',
+	'every_bag_stands_for' => 'प्रति बैग ऑर्डर',
+	'time_in_the_line' => 'प्रतीक्षा का समय',
 ];

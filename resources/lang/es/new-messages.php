@@ -19655,4 +19655,11 @@ return [
 	'the_firsts_of_the_shop' => 'Los primeros',
 	'counted_reviews' => 'reseña|reseñas',
 	'out_of_five' => 'de 5',
+	'from_the_shop_to_the_customer' => 'De la tienda al cliente',
+	'since_today' => 'Desde hoy',
+	'from_3_to_7_days' => 'De 3 a 7 días',
+	'a_day_or_two' => 'Uno o dos días',
+	'how_long_they_have_been_waiting' => 'Cuánto llevan esperando',
+	'every_bag_stands_for' => 'Pedidos por cada bolsa',
+	'time_in_the_line' => 'Tiempo de espera',
 ];

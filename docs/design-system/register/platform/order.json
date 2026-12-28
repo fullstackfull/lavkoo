@@ -23,7 +23,7 @@
         "fields": 17,
         "old look": 0,
         "state": "composed",
-        "composed": "The road of the orders over the list: every state is a halt with its number, what went back leaves the road below it, and a halt filters the list; a row opens its order beside the table."
+        "composed": "The road of the orders; on a stage where somebody still has to act the line of bags at the counter: how many have waited since today, two days, a week and longer, each group narrowing the list. Every row is a parcel: the arches of what is in it with the name of the first, from the shop to the customer, the amount with its payment, and the way it has come as five stops (or how long it has waited). The side panel, the bulk bar, the filters and the export are where they were."
     },
     "resources/views/admin-views/order/order-details.blade.php": {
         "name": "Order Details",

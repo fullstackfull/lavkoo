@@ -23220,4 +23220,11 @@ return [
 	'the_firsts_of_the_shop' => 'The front row',
 	'counted_reviews' => 'review|reviews',
 	'out_of_five' => 'out of 5',
+	'from_the_shop_to_the_customer' => 'From the shop to the customer',
+	'since_today' => 'Since today',
+	'from_3_to_7_days' => '3 to 7 days',
+	'a_day_or_two' => 'A day or two',
+	'how_long_they_have_been_waiting' => 'How long they have been waiting',
+	'every_bag_stands_for' => 'Orders for each bag',
+	'time_in_the_line' => 'In line for',
 ];

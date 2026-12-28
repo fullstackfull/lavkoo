@@ -19658,4 +19658,11 @@ return [
 	'the_firsts_of_the_shop' => 'الأوائل',
 	'counted_reviews' => 'تقييم|تقييمات|تقييمًا',
 	'out_of_five' => 'من 5',
+	'from_the_shop_to_the_customer' => 'من المتجر إلى العميل',
+	'since_today' => 'منذ اليوم',
+	'from_3_to_7_days' => 'من 3 إلى 7 أيام',
+	'a_day_or_two' => 'يوم أو يومان',
+	'how_long_they_have_been_waiting' => 'منذ متى تنتظر',
+	'every_bag_stands_for' => 'عدد الطلبات لكل حقيبة',
+	'time_in_the_line' => 'مدة الانتظار',
 ];

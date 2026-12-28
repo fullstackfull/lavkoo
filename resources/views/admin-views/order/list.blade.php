@@ -95,6 +95,7 @@
 
         // A bulk action may only set statuses that need no per-order input; the
         // endpoint enforces the same list.
+        $nameOnTheLine = fn (?object $line): string => (string) (json_decode((string) $line?->getRawOriginal('product_details'), true)['name'] ?? translate('not_found'));
         $bulkStatuses = [
             'confirmed'        => translate('Confirmed'),
             'processing'       => translate('Packaging'),
@@ -117,6 +118,10 @@
 
         <x-k.journey :all="['label' => translate('all'), 'count' => $allOrdersInfo['all_orders'], 'href' => $list($currentFilters, 'all')]"
                      :at="$status" :steps="$stages" :exits="$exits" aria-label="{{ translate('where_the_orders_are') }}" />
+
+        @if ($waiting)
+            @include('admin-views.order.partials._waiting', ['waiting' => $waiting, 'list' => $list, 'without' => $without])
+        @endif
 
         <x-k.data-view :selectable="true" :order="$sorting" :names="['number' => translate('order_Date'), 'amount' => translate('amount')]"
                        searchName="searchValue" :searchValue="$searchValue"
@@ -158,20 +163,20 @@
                 @endforeach
             </x-slot:bulk>
 
-            <table class="k-table k-table--folds k-table--card" id="order-table">
+            <table class="k-table k-table--folds k-parcels" id="order-table">
                 <thead>
                 <tr>
                     <th class="k-cell--pick">
                         <input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}">
                     </th>
                     <x-k.sort :order="$sorting" by="number">{{ translate('order') }}</x-k.sort>
-                    <th class="k-cell--grows">{{ translate('customer') }}</th>
                     <th class="k-cell--goods">{{ translate('products') }}</th>
-                    <th class="k-cell--shop">{{ translate('the_shop') }}</th>
-                    <th class="k-cell--pay">{{ translate('payment') }}</th>
-                    <x-k.sort :order="$sorting" by="amount" class="k-table__num">{{ translate('amount') }}</x-k.sort>
+                    <th class="k-parcel__ends">{{ translate('from_the_shop_to_the_customer') }}</th>
+                    <x-k.sort :order="$sorting" by="amount" class="k-parcel__money">{{ translate('amount') }}</x-k.sort>
                     @if ($status == 'all')
                         <th class="k-cell--state">{{ translate('status') }}</th>
+                    @elseif ($waiting)
+                        <th class="k-cell--state">{{ translate('time_in_the_line') }}</th>
                     @endif
                     <th class="k-cell--do"></th>
                 </tr>
@@ -215,7 +220,43 @@
                             <time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}" title="{{ dateForItsReaders($placedOn, 'l j F Y g:i A') }}">{{ dateForItsReaders($placedOn, $placedOn->isToday() ? 'g:i A' : ($placedOn->isCurrentYear() ? 'j M g:i A' : 'j M Y')) }}</time>
                         </td>
 
-                        <td class="k-cell--grows">
+                        <td class="k-cell--goods">
+                            <span class="k-parcel__goods">
+                                <span class="k-goods">
+                                    @foreach ($goods->take(3) as $line)
+                                        <img src="{{ getStorageImages(path: $line->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="42" height="52" loading="lazy" data-k-flies>
+                                    @endforeach
+                                </span>
+                                <span class="k-parcel__what">
+                                    <b dir="auto">{{ $goods->first()?->productAllStatus?->translations->first()?->value ?? $goods->first()?->productAllStatus?->name ?? $nameOnTheLine($goods->first()) }}</b>
+                                    <small>
+                                        <span class="k-goods__many k-num" title="{{ translate('quantity') }}">× {{ $goods->sum('qty') }}</span>
+                                        @if ($goods->count() > 1)<span>{{ translate('and_others') }}: <span class="k-num">{{ $goods->count() - 1 }}</span></span>@endif
+                                    </small>
+                                </span>
+                            </span>
+                        </td>
+
+                        <td class="k-parcel__ends">
+                            <span class="k-parcel__end">
+                                <x-k.icon name="store" :size="16" />
+                            @if (isset($order->seller_id) && isset($order->seller_is))
+                                <a class="k-table__shop k-truncate" dir="auto"
+                                   href="{{ $order->seller_is == 'seller' && $order->seller?->shop ? route('admin.vendors.view', ['id' => $order->seller->shop->id]) : route('admin.business-settings.inhouse-shop') }}">
+                                    @if ($order->seller_is == 'seller')
+                                        {{ $order->seller?->shop?->name ?? translate('Store_not_found') }}
+                                    @else
+                                        {{ getInHouseShopConfig(key: 'name') }}
+                                    @endif
+                                </a>
+                            @else
+                                {{ translate('Store_not_found') }}
+                            @endif
+                        
+                            </span>
+                            <span class="k-parcel__end">
+                                <x-k.icon name="home" :size="16" />
+                                <span class="k-parcel__who">
                             @if ($order->is_guest)
                                 <strong>{{ translate('guest_customer') }}</strong>
                             @elseif ($order->customer_id == 0)
@@ -232,47 +273,25 @@
                             @else
                                 <x-k.badge tone="danger">{{ translate('Customer_not_found!') }}</x-k.badge>
                             @endif
-                        </td>
-
-                        <td class="k-cell--goods">
-                            <span class="k-goods">
-                                @foreach ($goods->take(3) as $line)
-                                    <img src="{{ getStorageImages(path: $line->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="34" height="34" loading="lazy" data-k-flies>
-                                @endforeach
-                                <span class="k-goods__many k-num" title="{{ translate('quantity') }}">× {{ $goods->sum('qty') }}</span>
+                        
+                                </span>
                             </span>
                         </td>
 
-                        <td class="k-cell--shop">
-                            @if (isset($order->seller_id) && isset($order->seller_is))
-                                <a class="k-table__shop k-truncate" dir="auto"
-                                   href="{{ $order->seller_is == 'seller' && $order->seller?->shop ? route('admin.vendors.view', ['id' => $order->seller->shop->id]) : route('admin.business-settings.inhouse-shop') }}">
-                                    @if ($order->seller_is == 'seller')
-                                        {{ $order->seller?->shop?->name ?? translate('Store_not_found') }}
-                                    @else
-                                        {{ getInHouseShopConfig(key: 'name') }}
-                                    @endif
-                                </a>
-                            @else
-                                {{ translate('Store_not_found') }}
-                            @endif
-                        </td>
-
-                        <td class="k-cell--pay">
+                        <td class="k-parcel__money">
+                            <b class="k-num">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}</b>
                             @if ($order->payment_status == 'paid')
                                 <span class="k-pay is-paid" title="{{ translate(str_replace('_', ' ', $order['payment_method'])) }}"><i aria-hidden="true"></i><span class="k-pay__words"><span>{{ translate('paid') }}</span>
                             @else
                                 <span class="k-pay" title="{{ translate(str_replace('_', ' ', $order['payment_method'])) }}"><i aria-hidden="true"></i><span class="k-pay__words"><span>{{ translate('unpaid') }}</span>
                             @endif
                                 <small>{{ translate(str_replace('_', ' ', $order['payment_method'])) }}</small></span></span>
-                        </td>
-
-                        <td class="k-table__num">
-                            <span class="k-num">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}</span>
+                        
                         </td>
 
                         @if ($status == 'all')
-                            <td class="k-cell--state" data-k-state>
+                            <td class="k-cell--state">
+                                <span data-k-state>
                                 <x-k.state :status="$order['order_status']">
                                     @if ($order['order_status'] == 'processing')
                                         {{ translate('packaging') }}
@@ -282,6 +301,14 @@
                                         {{ translate(str_replace('_', ' ', $order['order_status'])) }}
                                     @endif
                                 </x-k.state>
+                                </span>
+                                <i class="k-parcel__way" aria-hidden="true"></i>
+                            </td>
+                        @elseif ($waiting)
+                            @php $days = (int) $placedOn->copy()->startOfDay()->diffInDays(now()->startOfDay()); @endphp
+                            <td class="k-cell--state">
+                                <b class="k-parcel__waits">{{ $days === 0 ? translate('less_than_a_day') : countOf(of: 'day', count: $days) }}</b>
+                                <i class="k-parcel__wait" style="--k-part:{{ min(100, $days / 14 * 100) }}" aria-hidden="true"></i>
                             </td>
                         @endif
 
@@ -310,7 +337,7 @@
             </table>
 
             @if (count($orders) == 0)
-                <x-k.empty icon="orders" :title="translate('no_order_found')"
+                <x-k.empty :scene="$currentFilters ? 'search_none' : 'bag_empty'" :title="translate('no_order_found')"
                            :text="$currentFilters ? translate('no_order_matches_the_filters_you_applied') : translate('orders_will_appear_here_as_soon_as_a_customer_checks_out')">
                     @if ($currentFilters)
                         <x-slot:action>

@@ -12487,4 +12487,11 @@ return [
 	'the_firsts_of_the_shop' => 'সবার আগে যারা',
 	'counted_reviews' => 'রিভিউ',
 	'out_of_five' => '৫-এর মধ্যে',
+	'from_the_shop_to_the_customer' => 'দোকান থেকে গ্রাহকের কাছে',
+	'since_today' => 'আজ থেকে',
+	'from_3_to_7_days' => '৩ থেকে ৭ দিন',
+	'a_day_or_two' => 'এক বা দুই দিন',
+	'how_long_they_have_been_waiting' => 'কতদিন ধরে অপেক্ষা করছে',
+	'every_bag_stands_for' => 'প্রতি ব্যাগে অর্ডার',
+	'time_in_the_line' => 'অপেক্ষার সময়',
 ];
