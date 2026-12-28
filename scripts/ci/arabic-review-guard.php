@@ -38,7 +38,7 @@ final class WhatAChangeAddsInArabic
 {
     public const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 
-    /** A diff bigger than this is not read: it is reported, because an unread diff is not a clean one. */
+    /** What is read of git at once. A bigger diff is read in parts, and one file bigger than this is reported, because an unread diff is not a clean one. */
     private const MAX_BYTES = 8_000_000;
 
     /** Arabic, Persian and the Arabic presentation forms: the letters a reader would be asked to read. */
@@ -105,13 +105,10 @@ final class WhatAChangeAddsInArabic
         $from = $base === str_repeat('0', strlen($base)) ? self::EMPTY_TREE : $this->mergeBase($this->revision($base), $this->revision($head));
         // The places above are left out by git rather than after reading them: a change that brings pictures of its own screens into
         // docs/ would otherwise spend the whole reading budget on files whose lines are dropped one by one below.
-        $diff = $this->read(['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--text', '--unified=0', $from, $this->revision($head),
-            '--', ':(top)', ...array_map(static fn (string $place): string => ":(top,exclude){$place}", self::PLACES_OF_OTHER_WORDS)]);
-        if ($diff === null) {
-            throw new \RuntimeException('the difference between these revisions is too large to read.');
-        }
+        $between = [$from, $this->revision($head)];
+        $places = array_map(static fn (string $place): string => ":(top,exclude){$place}", self::PLACES_OF_OTHER_WORDS);
 
-        return $this->unreviewedIn($diff);
+        return array_values(array_filter($this->addedArabicBetween($between, [':(top)', ...$places]), fn (array $row): bool => !$this->isReviewed($row['text'])));
     }
 
     /**
@@ -129,16 +126,11 @@ final class WhatAChangeAddsInArabic
      */
     public function misfiled(string $base): array
     {
-        $diff = $this->read(['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--text', '--unified=0',
-            $this->revision($this->mergedFrom), $this->revision($base), '--', self::THE_WORDS_THE_TOOL_LISTS]);
-        if ($diff === null) {
-            throw new \RuntimeException('the difference between the merged part of the list and this base is too large to read.');
-        }
-
+        $added = $this->addedArabicBetween([$this->revision($this->mergedFrom), $this->revision($base)], [self::THE_WORDS_THE_TOOL_LISTS]);
         $landed = $this->landed;
 
         return array_values(array_filter(
-            $this->addedArabicIn($diff),
+            $added,
             static fn (array $row): bool => !str_contains($landed, trim($row['text']))
         ));
     }
@@ -160,6 +152,31 @@ final class WhatAChangeAddsInArabic
             $this->addedArabicIn($diff),
             fn (array $row): bool => !$this->isReviewed($row['text'])
         ));
+    }
+
+    /**
+     * Every added line that carries Arabic between two revisions in these places. A difference too large to be read at once is read a half of
+     * its files at a time, so a redesign of every page is read to its last line like a change of one.
+     *
+     * @param array{0: string, 1: string} $between
+     * @param list<string> $places
+     * @return list<array{path: string, line: int, text: string, key: string}>
+     */
+    private function addedArabicBetween(array $between, array $places): array
+    {
+        $diff = $this->read(['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--text', '--unified=0', ...$between, '--', ...$places]);
+        if ($diff !== null) {
+            return $this->addedArabicIn($diff);
+        }
+
+        $files = array_values(array_filter(explode("\0", (string) $this->read(['diff', '--name-only', '--no-ext-diff', '-z', ...$between, '--', ...$places]))));
+        if (count($files) < 2) {
+            throw new \RuntimeException('the difference between these revisions is too large to read in one file: ' . implode('', $files));
+        }
+
+        $halves = array_chunk($files, (int) ceil(count($files) / 2));
+
+        return array_merge(...array_map(fn (array $half): array => $this->addedArabicBetween($between, array_map(static fn (string $file): string => ":(top,literal){$file}", $half)), $halves));
     }
 
     /**

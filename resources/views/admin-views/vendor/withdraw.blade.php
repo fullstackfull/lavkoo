@@ -77,7 +77,7 @@
                                     <span class="k-table__under">{{ translate('not_found') }}</span>
                                 @endif
                             </td>
-                            <td><time class="k-quiet" datetime="{{ $withdrawRequest->created_at }}">{{ dateForItsReaders($withdrawRequest->created_at, 'j M Y g:i A') }}</time></td>
+                            <td><time class="k-quiet" datetime="{{ $withdrawRequest->created_at }}">{{ dateForItsReaders($withdrawRequest->created_at, 'j M Y, g:i A') }}</time></td>
                             <td class="k-cell--state">
                                 @if ($withdrawRequest->approved == 1)
                                     <x-k.badge tone="success">{{translate('approved')}}</x-k.badge>

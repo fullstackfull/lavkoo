@@ -76,7 +76,7 @@
                                     <a class="k-table__key k-num" href="{{ route('admin.orders.details', ['id' => $order['id']]) }}">{{ $order['id'] }}</a>
                                     @if ($order->order_type == 'POS')<x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>@endif
                                 </span>
-                                <time class="k-table__under" datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'j M Y g:i A') }}</time>
+                                <time class="k-table__under" datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'j M Y, g:i A') }}</time>
                             </td>
                             <td class="k-cell--grows">
                                 @if (isset($order->seller_id) && isset($order->seller_is))

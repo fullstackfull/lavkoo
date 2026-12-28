@@ -21191,7 +21191,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'orders_on_this_sheet' => 'الطلبات في هذه الورقة',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'يُحذف هذا السعر، ولا يُحتسب بعد ذلك على الطلبات بين هذين السوقين.',
 	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'بعض المنتجات يوشك على النفاد، وتجدها في قائمة «يوشك على النفاد».',
-	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'بعض المنتجات أوشكت على النفاد، وتجدها في قائمة المخزون المحدود.',
 	'the_units_went_back_to_stock' => 'عادت الوحدات إلى المخزون',
 	'the_units_went_back_to_stock_and_then_the_sale_was_cancelled' => 'عادت الوحدات إلى المخزون ثم أُلغيت عملية البيع',
 	'the_first_rule_to_ring_was_:rule' => 'أول تنبيه رن: :rule',

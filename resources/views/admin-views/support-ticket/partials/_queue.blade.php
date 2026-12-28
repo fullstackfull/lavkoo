@@ -54,7 +54,7 @@
                 <li class="k-parley__one {{ $isHere ? 'is-here' : '' }} {{ $isOurs ? '' : 'is-new' }}" data-k-ticket="{{ $one['id'] }}" data-k-state="{{ $one['status'] }}">
                     <a href="{{ route('admin.support-ticket.singleTicket', [$one['id']] + $asked + array_filter(['page' => request('page')])) }}" @if ($isHere) aria-current="true" @endif>
                         <x-k.avatar class="k-face" :name="$name" :src="data_get($who?->image_full_url, 'status') == 200 ? getStorageImages(path: $who->image_full_url, type: 'backend-profile') : null" />
-                        <span class="k-parley__name"><bdi>{{ $name }}</bdi>@if ($when)<time datetime="{{ $when->toIso8601String() }}" title="{{ dateForItsReaders($when, 'j F Y g:i A') }}">{{ dateForItsReaders($when, $when->isToday() ? 'g:i A' : ($when->isCurrentYear() ? 'j M' : 'j M Y')) }}</time>@endif</span>
+                        <span class="k-parley__name"><bdi>{{ $name }}</bdi>@if ($when)<time datetime="{{ $when->toIso8601String() }}" title="{{ dateForItsReaders($when, 'j F Y, g:i A') }}">{{ dateForItsReaders($when, $when->isToday() ? 'g:i A' : ($when->isCurrentYear() ? 'j M' : 'j M Y')) }}</time>@endif</span>
                         <b dir="auto">{{ $one['subject'] }}</b>
                         <span class="k-parley__first"><i data-k-ours @unless ($isOurs) hidden @endunless><x-k.icon name="check" :size="14" :label="translate('our_answer')" /></i><span dir="auto">{{ filled($words) ? Str::limit($words, 90) : translate('sent_a_picture') }}</span></span>
                         <span class="k-parley__marks">@include('admin-views.support-ticket.partials._urgency', ['priority' => $one['priority']])<span>{{ ucfirst(translateIfKnown(mb_strtolower($one['type']))) }}</span></span>

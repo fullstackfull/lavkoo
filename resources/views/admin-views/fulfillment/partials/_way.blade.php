@@ -27,7 +27,7 @@
             <ul class="k-road__exits">
                 <li class="k-road__exit" data-after="{{ $at }}" style="--k-after:{{ $at }}">
                     <i class="k-road__mark" aria-hidden="true"></i>
-                    <strong>{{ translate($parcel->status->labelKey()) }} @if ($leftOn)<time datetime="{{ $leftOn->toIso8601String() }}">{{ dateForItsReaders($leftOn, 'j M g:i A') }}</time>@endif</strong>
+                    <strong>{{ translate($parcel->status->labelKey()) }} @if ($leftOn)<time datetime="{{ $leftOn->toIso8601String() }}">{{ dateForItsReaders($leftOn, 'j M, g:i A') }}</time>@endif</strong>
                 </li>
             </ul>
         @endif

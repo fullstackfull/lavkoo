@@ -36,7 +36,7 @@
                         };
                     @endphp
                     <li class="is-{{ $tone }}">
-                        <time datetime="{{ $event->received_at }}" title="{{ translate('received') }}">{{ dateForItsReaders($event->received_at, 'j F g:i A') }}</time>
+                        <time datetime="{{ $event->received_at }}" title="{{ translate('received') }}">{{ dateForItsReaders($event->received_at, 'j F, g:i A') }}</time>
                         <div>
                             <b>{{ $outcome }}</b>
                             <span dir="ltr" title="{{ translate('event') }}">{{ $event->event_name ?? $event->event_code }}</span>

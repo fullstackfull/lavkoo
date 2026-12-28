@@ -1,4 +1,3 @@
-@use('Carbon\Carbon')
 @extends('layouts.admin.app')
 
 @section('title', translate('Inhouse_Shop'))
@@ -8,7 +7,7 @@
         $isOnHoliday = (bool) checkVendorAbility(type: 'inhouse', status: 'vacation_status');
         $state = $temporaryClose['status'] == 1 ? 'closed' : ($isOnHoliday ? 'holiday' : 'open');
         $hasDays = ($vacation['vacation_start_date'] ?? null) && ($vacation['vacation_end_date'] ?? null);
-        $dayOf = fn (string $day): string => Carbon::parse($day)->translatedFormat('j F Y');
+        $dayOf = fn (string $day): string => dateForItsReaders($day, 'j F Y');
     @endphp
     <x-k.area name="delivery" script />
     <div class="content container-fluid">

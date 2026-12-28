@@ -40,7 +40,7 @@
 @endphp
 <div class="k-glance">
     <header class="k-glance__lead">
-        <p class="k-glance__when">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</p>
+        <p class="k-glance__when">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</p>
         <div class="k-glance__tags">
             @if ($order->order_type === 'POS')
                 <x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>

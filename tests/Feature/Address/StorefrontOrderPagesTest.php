@@ -5,6 +5,8 @@ namespace Tests\Feature\Address;
 use App\Models\Order;
 use App\Models\ShippingAddress;
 use App\Services\Address\AddressSnapshot;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -136,6 +138,19 @@ class StorefrontOrderPagesTest extends StorefrontTestCase
 
         $this->assertMatchesRegularExpression('/<html\b[^>]*\sdir="ltr"/', $document, 'the invoice did not open left to right');
         $this->assertStringContainsString('text-align: left;', $document, 'the invoice body was laid out against its own direction');
+    }
+
+    /** An app holds no session, so nothing but the language it asks in can say which way its invoice is read. */
+    public function test_a_paper_asked_for_by_an_app_is_read_from_the_side_of_the_language_it_asks_in(): void
+    {
+        $this->theShopPresents(defaultCode: 'en');
+        $this->app->instance('request', Request::create('/api/v1/customer/order/generate-invoice'));
+
+        App::setLocale('sa');
+        $this->assertTrue(isReadFromTheRight());
+
+        App::setLocale('en');
+        $this->assertFalse(isReadFromTheRight());
     }
 
     #[DataProvider('pages')]

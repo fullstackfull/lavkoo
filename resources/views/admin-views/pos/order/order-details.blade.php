@@ -1,5 +1,6 @@
 {{-- A sale made at the till: its receipt lies on the counter as it was handed over, and beside it stands what can still be done with the sale. --}}
 @extends('layouts.admin.app')
+@use('App\Models\User')
 
 @section('title', translate('sale_at_the_till') . ' ' . $order['id'])
 
@@ -13,7 +14,7 @@
     $hasAddress = !empty((array) $shippingAddress);
     $shopOfTheSale = $order->seller_is === 'admin' ? null : $order->seller?->shop;
     $customer = $order->customer;
-    $isKnown = $customer && $customer['email'] !== 'walking@customer.com';
+    $isKnown = $customer && $customer['email'] !== User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT;
     // The server moves neither the status nor the payment of a sale that names nobody.
     $canMove = $order['is_guest'] || $customer;
     $isPaid = $order->payment_status === 'paid';
@@ -39,7 +40,7 @@
         <div>
             <h1>{{ translate('sale_at_the_till') }} <span class="k-num" dir="ltr">{{ $order['id'] }}</span></h1>
             <p>
-                <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</time>
+                <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</time>
                 @if ($order['storefront_country'])<span class="k-sale__market"><x-k.flag :market="$order['storefront_country']" size="18" /> {{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</span>@endif
             </p>
         </div>
