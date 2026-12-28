@@ -455,6 +455,7 @@
                 travel();
                 if (pressed && (can("add_to_cart") || pressed.matches(".ml-cart-btn"))) {
                     const button = pressed;
+                    if (button.matches(".lk-btn")) return void done(button);
                     button.classList.add("lk-done");
                     setTimeout(() => button.classList.remove("lk-done"), 1600);
                 }
@@ -472,6 +473,7 @@
         const parts = [names[pick("color")] || "", ...kinds.map((kind) => pick(kind).replaceAll(" ", ""))];
         return any || variants[(parts[0] ? parts : parts.slice(1)).join("-")];
     };
+    window.lk.costOf = costOf;
     const choices = document.getElementById("lk-choices");
     if (choices) {
         const told = JSON.parse(choices.textContent), { names } = told;

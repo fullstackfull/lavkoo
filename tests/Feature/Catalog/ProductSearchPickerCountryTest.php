@@ -121,13 +121,13 @@ class ProductSearchPickerCountryTest extends TestCase
 
     public function test_the_scripts_of_both_pickers_append_the_label_as_text(): void
     {
-        $linkScript = (string) file_get_contents(resource_path('views/admin-views/sales-channels/partials/_product-picker-script.blade.php'));
-        $costPage = (string) file_get_contents(resource_path('views/admin-views/operational-costs/product-costs/index.blade.php'));
+        $links = (string) file_get_contents(base_path('resources/assets/lavkoo-panels/areas/channels.js'));
+        $costs = (string) file_get_contents(base_path('resources/assets/lavkoo-panels/areas/costs.js'));
 
-        $this->assertStringContainsString("choice.textContent = '#' + product.id + ' ' + product.name + (product.code ? ' (' + product.code + ')' : '') + (product.country_tag || '');", $linkScript, 'a row of the listing-link picker');
-        $this->assertStringContainsString("button.textContent = '#' + product.id + ' ' + product.name + (product.code ? ' · ' + product.code : '') + (product.country_tag || '');", $costPage, 'a row of the cost-layer picker');
-        $this->assertStringContainsString("chosen.textContent = product.name + (product.country_tag || '');", $costPage, 'the product the cost form chose');
-        $this->assertStringNotContainsString('innerHTML', $linkScript . $costPage, 'the label is text, never markup');
+        $this->assertStringContainsString('choice.textContent = `#${product.id} ${product.name}${product.code ? ` (${product.code})` : \'\'}${product.country_tag || \'\'}`;', $links, 'a row of the listing-link picker');
+        $this->assertStringContainsString('button.append(...[`${product.name}${product.country_tag || \'\'}`, product.code, `#${product.id}`]', $costs, 'a row of the cost-layer picker');
+        $this->assertStringContainsString('choose(product.id, `${product.name}${product.country_tag || \'\'}`)', $costs, 'the product the cost form chose');
+        $this->assertStringNotContainsString('innerHTML', $links . $costs, 'the label is text, never markup');
     }
 
     // ---- the two helpers of the scope ------------------------------------------------------------------------------------------

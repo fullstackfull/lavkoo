@@ -11,7 +11,6 @@ use App\Models\InventoryCostConsumption;
 use App\Models\InventoryCostLayer;
 use App\Models\InventoryLocation;
 use App\Services\Catalog\ProductCodeScope;
-use App\Services\Fulfillment\Support\SafeToast;
 use App\Services\Markets\MarketRegister;
 use App\Services\OperationalCosts\Data\LayerReceipt;
 use App\Services\OperationalCosts\Exceptions\CostInputMissing;
@@ -130,9 +129,7 @@ class ProductCostController extends Controller
                 sellerId: (int) $location->seller_id,
             ));
         } catch (CostInputMissing $exception) {
-            SafeToast::error('', $exception->getMessage());
-
-            return back()->withInput();
+            return back()->withInput()->withErrors(['refused' => RefusalInWords::of($exception)]);
         }
 
         $layer->wasRecentlyCreated

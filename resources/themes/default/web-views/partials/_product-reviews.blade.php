@@ -1,130 +1,65 @@
-@foreach($productReviews as $productReview)
-    <div class="">
-        <div class="row product-review d-flex mb-3">
-            <div class="col-md-4 d-flex mb-3">
-                <div class="media media-ie-fix me-4 {{ $productReview->reply ? 'before-content-border' : '' }}">
-                    <img class="rounded-circle __img-64 object-cover"
-                         src="{{ isset($productReview->user) ? getStorageImages(path: $productReview->user->image_full_url, type: 'avatar') : theme_asset(path: 'public/assets/front-end/img/image-place-holder.png') }}"
-                         alt="{{isset($productReview->user)?$productReview->user->f_name : translate('not exist')}}"/>
-                    <div
-                        class="media-body {{Session::get('direction') === "rtl" ? 'pr-3' : 'pl-3'}} text-body">
-                        <span class="mb-0 text-body font-semi-bold fs-13">{{isset($productReview->user)?$productReview->user->f_name.' '.$productReview->user->l_name : translate('not exist')}}</span>
-                        <div class="d-flex ">
-                            <div class="me-2">
-                                <i class="sr-star czi-star-filled active"></i>
-                            </div>
-                            <div class="text-body text-nowrap">
-                                {{ isset($productReview->rating) ? $productReview->rating : 0 }} / 5
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <?php
-                    $comment = $productReview?->comment ?? '';
-                ?>
-                <p class="text-body __text-sm text-break m-0">
-                    {{ \Illuminate\Support\Str::limit($comment, 180) }}
-
-                    @if(strlen($comment) > 180)
-                        <a href="javascript:void(0)"
-                           class="text-primary ms-1"
-                           data-toggle="modal"
-                           data-target="#reviewCommentModal{{ $productReview->id }}">
-                            {{ translate('read_more') }}
-                        </a>
-                    @endif
-                </p>
-
-                @if(strlen($comment) > 180)
-                    <div class="modal fade" id="reviewCommentModal{{ $productReview->id }}" tabindex="-1">
-                        <div class="modal-dialog modal-dialog-centered modal-lg">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title mb-0 fs-16">{{ translate('Review Comment') }}</h5>
-                                    <button type="button" class="close"
-                                            data-dismiss="modal" aria-label="{{ translate('Close') }}">
-                                        <span aria-hidden="true">&times;</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <p class="mb-0 fs-14">{{ $comment }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+{{-- What those who have it say. The page of a shop lists its reviews with this too, and a long list brings more of it. --}}
+<x-lk.area name="voices" />
+@foreach ($productReviews as $productReview)
+    @php
+        $comment = trim((string) $productReview?->comment);
+        $isLong = mb_strlen($comment) > 180;
+        $writer = $productReview->user;
+        $replyText = $productReview->reply?->reply_text ?? '';
+        $plainReply = trim(html_entity_decode(strip_tags($replyText)));
+        $isLongReply = mb_strlen($plainReply) > 180;
+    @endphp
+    <article class="lk-voice">
+        <header>
+            <img src="{{ $writer ? getStorageImages(path: $writer->image_full_url, type: 'avatar') : theme_asset(path: 'public/assets/front-end/img/image-place-holder.png') }}" alt="" width="48" height="48" loading="lazy">
+            <p><b dir="auto">{{ $writer ? $writer->f_name . ' ' . $writer->l_name : translate('a_customer') }}</b> <time datetime="{{ $productReview->updated_at?->toDateString() }}">{{ dateForItsReaders(date: $productReview->updated_at, format: 'd M Y') }}</time></p>
+            @if ($productReview->rating > 0)
+                <x-lk.stars :value="$productReview->rating ?? 0" />
+            @endif
+        </header>
+        @if ($comment !== '')
+            <p class="lk-voice__said" dir="auto">{{ \Illuminate\Support\Str::limit($comment, 180) }}
+                @if ($isLong)
+                    <button type="button" data-toggle="modal" data-target="#reviewCommentModal{{ $productReview->id }}">{{ translate('read_more') }}</button>
                 @endif
-
-                <div class="d-flex flex-wrap gap-2 mt-3">
-                    @if (!empty($productReview->attachment_full_url))
-                        @foreach ($productReview->attachment_full_url as $key => $attachment)
-                            <img data-link="{{ getStorageImages(path: $attachment, type: 'product')}}"
-                                 class="cz-image-zoom __img-70 rounded border show-instant-image"
-                                 src="{{ getStorageImages(path: $attachment, type: 'product') }}"
-                                 alt="{{ translate('product') }}">
-                        @endforeach
-                    @endif
-                </div>
-            </div>
-            <div class="col-md-2 text-body">
-                <span class="float-end font-semi-bold fs-13">{{isset($productReview->updated_at) ? $productReview->updated_at->format('M-d-Y') : ''}}</span>
-            </div>
-        </div>
-    </div>
-
-    @if($productReview->reply)
-        <?php
-            $replyText = $productReview->reply->reply_text ?? '';
-            $plainReply = strip_tags($replyText);
-            $isLongReply = strlen($plainReply) > 180;
-        ?>
-        <div class="pl-md-4 mt-3 mb-3">
-            <div class="review-reply rounded bg-E9F3FF80 p-3 ml-md-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <img src="{{dynamicAsset('public/assets/front-end/img/seller-reply-icon.png')}}" alt="">
-                        <h6 class="font-bold fs-14 m-0">{{ translate('Reply_by_Seller') }}</h6>
-                    </div>
-                    <span class="opacity-50 fs-12">
-                        {{ isset($productReview->reply->created_at) ? $productReview->reply->created_at->format('M-d-Y') : '' }}
-                    </span>
-                </div>
-                <p class="fs-14">
-                    {!! \Illuminate\Support\Str::limit($plainReply, 180) !!}
-                    @if($isLongReply)
-                        <a href="javascript:void(0)"
-                           class="text-primary ms-1"
-                           data-toggle="modal"
-                           data-target="#reviewReplyModal{{ $productReview->id }}">
-                            {{ translate('read_more') }}
-                        </a>
+            </p>
+        @endif
+        @if (!empty($productReview->attachment_full_url))
+            <ul class="lk-voice__shown">
+                @foreach ($productReview->attachment_full_url as $attachment)
+                    <li><button type="button" class="show-instant-image" data-link="{{ getStorageImages(path: $attachment, type: 'product') }}" aria-label="{{ translate('photo') }} {{ $loop->iteration }}"><img src="{{ getStorageImages(path: $attachment, type: 'product') }}" alt="" width="84" height="100" loading="lazy"></button></li>
+                @endforeach
+            </ul>
+        @endif
+        @if ($productReview->reply)
+            <div class="lk-voice__reply">
+                <p><b>{{ translate('Reply_by_Seller') }}</b> <time datetime="{{ $productReview->reply->created_at?->toDateString() }}">{{ dateForItsReaders(date: $productReview->reply->created_at, format: 'd M Y') }}</time></p>
+                <p dir="auto">{{ \Illuminate\Support\Str::limit($plainReply, 180) }}
+                    @if ($isLongReply)
+                        <button type="button" data-toggle="modal" data-target="#reviewReplyModal{{ $productReview->id }}">{{ translate('read_more') }}</button>
                     @endif
                 </p>
-            </div>
-        </div>
-
-        @if($isLongReply)
-            <div class="modal fade" id="reviewReplyModal{{ $productReview->id }}" tabindex="-1">
-                <div class="modal-dialog modal-dialog-centered modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title mb-0 fs-16">
-                                {{ translate('Vendor Reply') }}
-                            </h5>
-                            <button type="button" class="close"
-                                    data-dismiss="modal" aria-label="{{ translate('Close') }}">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <p class="mb-0 fs-14">
-                                {!! $replyText !!}
-                            </p>
-                        </div>
-                    </div>
-                </div>
             </div>
         @endif
+    </article>
+    @if ($isLong)
+        <div class="modal fade" id="reviewCommentModal{{ $productReview->id }}" tabindex="-1" role="dialog" aria-label="{{ translate('review') }}">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="lk-window__head"><div><h2 class="lk-window__title">{{ translate('review') }}</h2></div><button type="button" class="lk-window__shut" data-dismiss="modal" aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button></div>
+                    <div class="lk-window__body lk-voice__whole" dir="auto">{{ $comment }}</div>
+                </div>
+            </div>
+        </div>
+    @endif
+    @if ($isLongReply)
+        <div class="modal fade" id="reviewReplyModal{{ $productReview->id }}" tabindex="-1" role="dialog" aria-label="{{ translate('Reply_by_Seller') }}">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="lk-window__head"><div><h2 class="lk-window__title">{{ translate('Reply_by_Seller') }}</h2></div><button type="button" class="lk-window__shut" data-dismiss="modal" aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button></div>
+                    <div class="lk-window__body lk-voice__whole" dir="auto">{{ $plainReply }}</div>
+                </div>
+            </div>
+        </div>
     @endif
 @endforeach

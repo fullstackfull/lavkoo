@@ -1,62 +1,25 @@
-@if(isset($product))
+@if (isset($product))
 @php($overallRating = getOverallRating($product?->reviews))
-<div class="flash_deal_product rtl cursor-pointer mb-2 get-view-by-onclick"
-    data-link="{{ route('product',$product->slug) }}">
-    @if($product->discount > 0)
-    <div class="d-flex position-absolute z-2">
-        <span class="for-discount-value p-1 pl-2 pr-2 font-bold fs-13">
-            <span class="direction-ltr d-block">
-                @if ($product->discount_type == 'percent')
-                    -{{ round($product->discount,(!empty($decimalPointSettings) ? $decimalPointSettings: 0))}}%
-                @elseif($product->discount_type =='flat')
-                    <bdi dir="ltr">-{{ webCurrencyConverter(amount: $product->discount) }}</bdi>
-                @endif
-            </span>
-        </span>
-    </div>
+<article class="lk-low-one get-view-by-onclick" data-link="{{ route('product', $product->slug) }}">
+    <span class="lk-arch"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}" alt="" width="180" height="225" loading="lazy"></span>
+    @if ($product->discount > 0)
+        <span class="lk-low-one__off"><bdi dir="ltr">
+            @if ($product->discount_type == 'percent')
+                -{{ round($product->discount, (!empty($decimalPointSettings) ? $decimalPointSettings : 0)) }}%
+            @elseif ($product->discount_type =='flat')
+                -{{ webCurrencyConverter(amount: $product->discount) }}
+            @endif
+        </bdi></span>
     @endif
-    <div class="d-flex">
-        <div class="d-flex align-items-center justify-content-center p-2">
-            <div class="image-default-bg-color">
-                <img loading="lazy" class="__img-100" alt="" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'product') }}">
-            </div>
-        </div>
-        <div class=" flash_deal_product_details pl-2 pr-3 pr-1 d-flex align-items-center">
-            <div class="w-100">
-                <div>
-                    <h3 class="flash-product-title">
-                        {{$product['name']}}
-                    </h3>
-                </div>
-                <h4 class="d-flex flex-wrap gap-8 align-items-center row-gap-0 mb-0 fs-14 line-height-base">
-                    @if($product->discount > 0)
-                        <del class="category-single-product-price">
-                            {{ webCurrencyConverter(amount: $product->unit_price) }}
-                        </del>
-                    @endif
-                    <span class="flash-product-price fw-semibold text-dark">
-                        {{ webCurrencyConverter(amount: $product->unit_price-getProductDiscount(product: $product, price: $product->unit_price)) }}
-                    </span>
-                </h4>
-                @if($overallRating[0] != 0 )
-                <div class="flash-product-review">
-                    @for($inc=1;$inc<=5;$inc++)
-                        @if ($inc <=(int)$overallRating[0]) <i class="tio-star text-warning">
-                        </i>
-                        @elseif ($overallRating[0] != 0 && $inc <= (int)$overallRating[0] + 1.1 && $overallRating[0]>
-                            ((int)$overallRating[0]))
-                            <i class="tio-star-half text-warning"></i>
-                        @else
-                            <i class="tio-star-outlined text-warning"></i>
-                        @endif
-                    @endfor
-                    <label class="badge-style2">
-                        ( {{ count($product->reviews) }} )
-                    </label>
-                </div>
-                @endif
-            </div>
-        </div>
-    </div>
-</div>
+    <h3 class="lk-low-one__name" dir="auto"><a href="{{ route('product', $product->slug) }}">{{ $product['name'] }}</a></h3>
+    @if ($overallRating[0] != 0)
+        <x-lk.stars :value="$overallRating[0]" :count="count($product->reviews)" />
+    @endif
+    <p class="lk-low-one__price">
+        <bdi>{{ webCurrencyConverter(amount: $product->unit_price - getProductDiscount(product: $product, price: $product->unit_price)) }}</bdi>
+        @if ($product->discount > 0)
+            <del>{{ webCurrencyConverter(amount: $product->unit_price) }}</del>
+        @endif
+    </p>
+</article>
 @endif
