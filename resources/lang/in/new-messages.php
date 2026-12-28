@@ -8677,4 +8677,6 @@ return [
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'सर्वर अभी इतनी बड़ी फ़ाइल नहीं लेता',
 	'who_shows_this_key' => 'कौन इस्तेमाल करता है',
 	'who_is_in_the_group' => 'इस सेगमेंट में कौन है',
+	'the_customer_writes' => 'ग्राहक लिखता है',
+	'twenty_four_hours_later' => '24 घंटे बाद',
 ];

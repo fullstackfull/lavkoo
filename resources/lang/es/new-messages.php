@@ -15991,4 +15991,6 @@ return [
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'El servidor aún no acepta un archivo tan grande',
 	'who_shows_this_key' => 'Lo usa',
 	'who_is_in_the_group' => 'Quién está en este segmento',
+	'the_customer_writes' => 'El cliente escribe',
+	'twenty_four_hours_later' => '24 horas después',
 ];

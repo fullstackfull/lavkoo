@@ -8825,4 +8825,6 @@ return [
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'সার্ভার এখনও এত বড় ফাইল নেয় না',
 	'who_shows_this_key' => 'কে ব্যবহার করে',
 	'who_is_in_the_group' => 'এই সেগমেন্টে কারা আছেন',
+	'the_customer_writes' => 'গ্রাহক লেখেন',
+	'twenty_four_hours_later' => '24 ঘণ্টা পরে',
 ];

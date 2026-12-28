@@ -17106,4 +17106,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'الخادم لا يقبل ملفًا بهذا الحجم بعد',
 	'who_shows_this_key' => 'من يستخدمه',
 	'who_is_in_the_group' => 'من في هذه الشريحة؟',
+	'the_customer_writes' => 'كتب العميل',
+	'twenty_four_hours_later' => 'بعد 24 ساعة',
 ];
