@@ -57,7 +57,8 @@ class HelpTopicRepository implements HelpTopicRepositoryInterface
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
                 $query->orderBy(key($orderBy), current($orderBy));
-            });
+            })
+            ->when(!isset($orderBy['id']), fn ($query) => $query->orderBy('id'));
 
         $filters += ['searchValue' => $searchValue];
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
@@ -65,18 +66,21 @@ class HelpTopicRepository implements HelpTopicRepositoryInterface
 
     public function update(string $id, array $data): bool
     {
-        return $this->helpTopic->where('id', $id)->update($data);
+        return $this->updateWhere(params: ['id' => $id], data: $data);
     }
 
+    /** The apps read the questions from the cache; a query says nothing to it. */
     public function updateWhere(array $params, array $data): bool
     {
         $this->helpTopic->where($params)->update($data);
+        cacheRemoveByType(type: 'help_topics');
         return true;
     }
 
     public function delete(array $params): bool
     {
         $this->helpTopic->where($params)->delete();
+        cacheRemoveByType(type: 'help_topics');
         return true;
     }
 }

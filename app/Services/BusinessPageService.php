@@ -22,7 +22,12 @@ class BusinessPageService
     /** A page of the platform keeps its address whatever its title becomes; any other page takes the address of its title. */
     public function getPageSlug(string $title, ?string $currentSlug = null): string
     {
-        return in_array($currentSlug, self::DEFAULT_PAGES, true) ? $currentSlug : Str::slug($title);
+        return $this->keepsItsAddress(slug: $currentSlug) ? $currentSlug : Str::slug($title);
+    }
+
+    public function keepsItsAddress(?string $slug): bool
+    {
+        return in_array($slug, self::DEFAULT_PAGES, true);
     }
 
     public function getPageAddData(object|array $request): array

@@ -56,10 +56,6 @@ body.v2-active .k-film > input[class] { padding-left: 44px; padding-right: 16px;
 // A paragraph is read in the direction of its own first letter, whatever the panel is read in.
 .k-written .ql-editor > * { unicode-bidi: plaintext; text-align: start; }
 
-// The bar of the text, whose lists carry their mark at the end in both directions.
-.k-written .ql-toolbar .ql-picker-label { display: flex; align-items: center; padding-inline: 8px 4px; }
-.k-written .ql-toolbar .ql-picker:not(.ql-color-picker, .ql-icon-picker) .ql-picker-label > svg { position: static; margin: 0; margin-inline-start: auto; }
-
 // ---- price and stock
 body.v2-active .k-costs__price[class] { font-size: 21px; font-weight: 800; min-height: 54px; }
 .k-costs { --k-field: 250px; .k-field__named > .k-segments { padding: 2px; margin-block: -4px; > label { min-height: 26px; padding-inline: 11px; font-size: 13px; } } }
