@@ -6,7 +6,7 @@
         "seen by": "a vendor",
         "old look": 0,
         "state": "composed",
-        "composed": "The diary of the shop by day: who did what in words, repeated entries told once, changes as was and is."
+        "composed": "The diary of the shop by day: who did what in words, repeated entries told once, changes as was and is; what was done is told in words"
     },
     "resources/views/seller-views/automation/builder.blade.php": {
         "name": "Automation: builder",
@@ -38,7 +38,7 @@
         ],
         "old look": 0,
         "state": "composed",
-        "composed": "The runs by day as a thread; one run opens in a drawer with what it changed and why it stopped."
+        "composed": "The runs by day as a thread; one run opens in a drawer with what it changed and why it stopped; the filter of the centre wears the same sheet as the other lists"
     },
     "resources/views/seller-views/automation/index.blade.php": {
         "name": "Nav automation rules",
@@ -71,7 +71,7 @@
         "seen by": "a vendor",
         "old look": 0,
         "state": "composed",
-        "composed": "Lamps by area over the four queues; every cause is one line of time on which its orders lie as beads before and after now, opened in place"
+        "composed": "Lamps by area over the four queues; every cause is one line of time on which its orders lie as beads before and after now, opened in place; the scale reads whole in English on a small desk"
     },
     "resources/views/seller-views/foundation.blade.php": {
         "name": "Foundation",
@@ -96,7 +96,7 @@
         "seen by": "a vendor",
         "old look": 0,
         "state": "composed",
-        "composed": "What was sold stands day by day beside the same days earlier, one currency at a time with its own sum; the lamp beside it says what needs the seller today, the best sellers stand in niches, the purses are jars and three meters show how near the limits are."
+        "composed": "What was sold stands day by day beside the same days earlier, one currency at a time with its own sum; the lamp beside it says what needs the seller today, the best sellers stand in niches, the purses are jars and three meters show how near the limits are; money is drawn only for whoever may read it"
     },
     "resources/views/seller-views/inventory/index.blade.php": {
         "name": "Nav inventory",
@@ -174,7 +174,7 @@
         "fields": 8,
         "old look": 0,
         "state": "composed",
-        "composed": "Three clocks for the hour each order has to leave, tabs with their counts, rows that begin with the time left; filters in a drawer, a bar for the chosen, folded into order cards on the phone."
+        "composed": "Three clocks for the hour each order has to leave, tabs with their counts, rows that begin with the time left; filters in a drawer, a bar for the chosen, folded into order cards on the phone; its filter is the floating sheet of the other lists, a bottom sheet on the phone, and names stay whole in English on a small desk"
     },
     "resources/views/seller-views/orders/labels.blade.php": {
         "name": "Orders: labels",

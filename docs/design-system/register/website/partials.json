@@ -3,7 +3,8 @@
         "name": "BlogSEOMetaContentData",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Words in the head of an article for search engines and for shared links; a reader never sees them."
     },
     "resources/themes/default/web-views/partials/_category-list-ajax.blade.php": {
         "name": "Partials: category list ajax",
@@ -31,7 +32,8 @@
         "name": "ProductSEOMetaContentData",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Words in the head of a product for search engines and for shared links; a reader never sees them."
     },
     "resources/themes/default/web-views/partials/_quick-view-data.blade.php": {
         "name": "Quick view data",
@@ -48,7 +50,8 @@
         "name": "RobotsMetaContentData",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Tells a search engine what it may read; a reader never sees it."
     },
     "resources/themes/default/web-views/partials/_search-result.blade.php": {
         "name": "Search result",

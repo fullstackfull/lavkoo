@@ -10,9 +10,9 @@
     @endif
 
     @if($metaContentData?->description)
-        <meta name="description" content="{!! Str::limit($metaContentData?->description, 160) !!}">
-        <meta property="og:description" content="{!! Str::limit($metaContentData?->description, 160) !!}">
-        <meta name="twitter:description" content="{!! Str::limit($metaContentData?->description, 160) !!}">
+        <meta name="description" content="{{ Str::limit($metaContentData?->description, 160) }}">
+        <meta property="og:description" content="{{ Str::limit($metaContentData?->description, 160) }}">
+        <meta name="twitter:description" content="{{ Str::limit($metaContentData?->description, 160) }}">
     @else
         <meta name="description" content="@foreach(explode(' ',$productDetails['name']) as $keyword) {{$keyword.' , '}} @endforeach">
         <meta property="og:description" content="@foreach(explode(' ',$productDetails['name']) as $keyword) {{$keyword.' , '}} @endforeach">

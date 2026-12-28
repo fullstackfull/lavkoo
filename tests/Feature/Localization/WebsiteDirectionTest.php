@@ -59,8 +59,6 @@ class WebsiteDirectionTest extends ApiAddressTestCase
         'resources/views/auction-time-form.blade.php' => 'a form of the admin panel',
         'resources/views/components/letter/' => 'the frame of every e-mail, which opens in the direction of its recipient',
         'resources/views/components/paper/' => 'the sheet of a printed report of the panels, whose direction is that of the panel',
-        'resources/views/file-exports/' => 'a spreadsheet',
-        'Modules/TaxModule/resources/views/6valley/file-exports/' => 'a spreadsheet',
         'resources/views/payment-methods/mtn-cash/payment.blade.php' => 'written in Arabic alone, and right-to-left whatever the session holds',
     ];
 

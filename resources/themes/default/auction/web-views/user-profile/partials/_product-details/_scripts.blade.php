@@ -141,8 +141,8 @@
             // copy, button colors and reverseButtons orientation so the dialog
             // feels native to the rest of the storefront.
             Swal.fire({
-                title: '{{ translate('are_you_sure') }}?',
-                text: '{{ translate('Do you want to update the delivery status') }}?',
+                title: '{{ asked(translate('are_you_sure')) }}',
+                text: '{{ asked(translate('Do you want to update the delivery status')) }}',
                 type: 'warning',
                 icon: 'warning',
                 showCancelButton: true,
@@ -227,8 +227,8 @@
             if (!newStatus || newStatus === previousStatus) return;
 
             Swal.fire({
-                title: '{{ translate('are_you_sure') }}?',
-                text: '{{ translate('Do you want to update the payment status') }}?',
+                title: '{{ asked(translate('are_you_sure')) }}',
+                text: '{{ asked(translate('Do you want to update the payment status')) }}',
                 type: 'warning',
                 icon: 'warning',
                 showCancelButton: true,
@@ -301,8 +301,8 @@
             if (newStatus === previousStatus) return;
 
             Swal.fire({
-                title: '{{ translate('are_you_sure') }}?',
-                text: '{{ translate('Do you want to update the auction status') }}?',
+                title: '{{ asked(translate('are_you_sure')) }}',
+                text: '{{ asked(translate('Do you want to update the auction status')) }}',
                 type: 'warning',
                 icon: 'warning',
                 showCancelButton: true,

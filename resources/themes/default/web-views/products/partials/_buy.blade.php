@@ -17,7 +17,7 @@
     <input type="hidden" name="id" value="{{ $product->id }}">
     @include('web-views.products.partials._cost')
     @if ($__viewers)
-        <p class="lk-buy__seen"><x-lk.icon name="eye" size="18" />{{ translate('there_are') }} <b>{{ $__viewers }}</b> {{ translate('people_viewing_this_product_right_now') }}</p>
+        <p class="lk-buy__seen"><x-lk.icon name="eye" size="18" />{{ translate('looking_at_this_product_now') }}: <b>{{ countOf(of: 'person', count: $__viewers) }}</b></p>
     @endif
     @if ($__shortDescription)
         <p class="lk-buy__short" dir="auto">{{ $__shortDescription }} @if ($__hasMore)<a href="#overview">{{ translate('read_more') }}</a>@endif</p>

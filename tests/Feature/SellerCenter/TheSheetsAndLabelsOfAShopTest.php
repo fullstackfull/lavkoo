@@ -3,6 +3,8 @@
 namespace Tests\Feature\SellerCenter;
 
 use App\Models\Seller;
+use App\Services\Marketplace\SellerPrincipal;
+use App\Services\SellerCenter\Counts;
 use App\Services\SellerCenter\Lists\OrderList;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +13,7 @@ use Illuminate\Testing\TestResponse;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsSellerMarketWorld;
 use Tests\TestCase;
@@ -36,6 +39,8 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
             $table->unsignedBigInteger('user_id')->nullable();
             $table->boolean('request_status')->default(false);
             $table->boolean('status')->default(true);
+            $table->string('product_type', 20)->default('physical');   // 2022_08_11_172839
+            $table->integer('current_stock')->nullable();   // installation/backup/database.sql
         });
         Schema::dropIfExists('stock_movements');
         Schema::create('stock_movements', static function (Blueprint $table): void {
@@ -74,6 +79,20 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
         $this->assertStringContainsString('/vendor/inventory/movements/export?type=sale"', $movements);
     }
 
+    public function test_the_menu_counts_the_low_goods_as_the_list_it_leads_to_counts_them(): void
+    {
+        DB::table('sellers')->where('id', self::SELLER)->update(['stock_limit' => 5]);
+        foreach ([0, 1, 5, 6] as $left) {
+            DB::table('products')->insert(['name' => "Left {$left}", 'added_by' => 'seller', 'user_id' => self::SELLER, 'current_stock' => $left]);
+        }
+        DB::table('products')->insert(['name' => 'A file', 'added_by' => 'seller', 'user_id' => self::SELLER, 'current_stock' => 1, 'product_type' => 'digital']);
+
+        $counts = app(Counts::class)->for(SellerPrincipal::owner(seller: Seller::query()->findOrFail(self::SELLER)));
+
+        $this->assertSame(2, $counts['inventory_low']);
+        $this->assertSame(1, $counts['orders_ready']);
+    }
+
     /** @return array<string, array{string, list<int>}> */
     public static function whatTheScreenShows(): array
     {
@@ -107,7 +126,7 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
         $page = (string) $this->get('/vendor/orders' . str_replace('&page=2', '', $query))->assertOk()->getContent();
 
         foreach ([101, 102, 103, 104, 105] as $order) {
-            $this->assertSame(in_array($order, $expected, true), str_contains($page, '#' . $order . '</span>'), "order {$order}");
+            $this->assertSame(in_array($order, $expected, true), str_contains($page, '<span>' . $order . '</span>'), "order {$order}");
         }
     }
 
@@ -192,18 +211,35 @@ final class TheSheetsAndLabelsOfAShopTest extends TestCase
         $this->withSession(['seller_staff_id' => $staff])->get($address)->assertForbidden();
     }
 
-    /** @return list<list<mixed>> */
-    private function rowsOf(TestResponse $answer): array
+    public function test_a_sheet_says_what_it_is_what_it_was_asked_for_and_in_which_money(): void
+    {
+        $sheet = $this->sheetOf($this->get('/vendor/orders/export?status=confirmed&date_from=2026-10-15'));
+        $head = implode("\n", array_map(static fn (int $row): string => $sheet->getCell('A' . $row)->getFormattedValue() . $sheet->getCell('C' . $row)->getFormattedValue(), [1, 2]));
+
+        foreach ([translate('order_List'), translate('confirmed'), translate('placed_from') . ': ' . dateForItsReaders(date: '2026-10-15', format: 'j F Y')] as $said) {
+            $this->assertStringContainsString($said, $head);
+        }
+        $this->assertMatchesRegularExpression('/202\.00/', $sheet->getCell('G4')->getFormattedValue());
+    }
+
+    private function sheetOf(TestResponse $answer): Worksheet
     {
         $answer->assertOk();
-
         Cell::setValueBinder(new DefaultValueBinder());
+
+        return IOFactory::load($answer->baseResponse->getFile()->getPathname())->getActiveSheet();
+    }
+
+    /** @return list<list<mixed>> the headings and what stands under them */
+    private function rowsOf(TestResponse $answer): array
+    {
         $rows = [];
-        foreach (IOFactory::load($answer->baseResponse->getFile()->getPathname())->getActiveSheet()->getRowIterator() as $row) {
+        foreach ($this->sheetOf($answer)->getRowIterator() as $row) {
             $rows[] = array_map(static fn (Cell $cell): mixed => $cell->getValue(), iterator_to_array($row->getCellIterator(), preserve_keys: false));
         }
+        $headings = array_key_first(array_filter($rows, static fn (array $row): bool => filled($row[0]) && filled($row[1])));
 
-        return $rows;
+        return array_slice($rows, $headings);
     }
 
     private function anAddress(string $name): string

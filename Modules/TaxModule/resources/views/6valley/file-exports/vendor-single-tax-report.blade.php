@@ -1,116 +1,55 @@
-<div class="row">
-    <div class="col-lg-12 text-center ">
-        <h1>{{ translate('Vendor_Vat_Report') }}</h1>
-    </div>
-    <div class="col-lg-12">
-        <table>
-            <thead>
-                <tr>
-                    <th>{{ translate('Summary') }}</th>
-                    <th></th>
-                    <th></th>
-                    <th>
-                        @if (isset($data['totalOrders']))
-                            <br>
-                            {{ translate('total_orders') }}
-                            - {{ $data['totalOrders'] }}
-                        @endif
-                        @if (isset($data['totalOrderAmount']))
-                            <br>
-                            {{ translate('total_order_amount') }}
-                            - {{ $data['reportMoney']->printed(figures: $data['totalOrderAmount']) }}
-                        @endif
-                        @if (isset($data['totalTax']))
-                            <br>
-                            {{ translate('total_tax') }}
-                            - {{ $data['reportMoney']->printed(figures: $data['totalTax']) }}
-                        @endif
-                        @if (isset($data['startDate']))
-                            <br>
-                            {{ translate('from') }}
-                            - {{ $data['startDate']->format('m/d/Y') }}
-                        @endif
-                        @if (isset($data['endDate']))
-                            <br>
-                            {{ translate('to') }}
-                            - {{ $data['endDate']->format('m/d/Y') }}
-                        @endif
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('store_Name') => $data['shop']['name'] ?? null,
+            translate('from') => SheetFacts::day(date: $data['startDate'] ?? null),
+            translate('to') => SheetFacts::day(date: $data['endDate'] ?? null),
+            translate('total_orders') => $data['totalOrders'] ?? null,
+            translate('search') => $data['search'] ?? null,
+        ],
+        ...isset($data['totalOrderAmount']) ? [translate('total_order_amount') => SheetFacts::amounts(written: $data['reportMoney']->printed(figures: $data['totalOrderAmount']))] : [],
+        ...isset($data['totalTax']) ? [translate('total_tax') => SheetFacts::amounts(written: $data['reportMoney']->printed(figures: $data['totalTax']))] : [],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate('Vendor_Vat_Report')" :facts="$facts"/>
+        <tr>
+            <th>{{ translate('SL') }}</th>
+            <th>{{ translate('Order_ID') }}</th>
+            <th>{{ translate('Order_Date') }}</th>
+            <th>{{ translate('Order_Amount') }}</th>
+            <th>{{ translate('VAT_Type') }}</th>
+            <th>{{ translate('VAT_Amount') }}</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach($data['orderTransactions'] as $key => $orderTransaction)
+        @php($record = $data['reportMoney']->recordOf(transaction: $orderTransaction))
+        @php($taxes = $orderTransaction?->orderTaxes)
+        <tr>
+            <td>{{ $key + 1 }}</td>
+            <td>{{ '#'.$orderTransaction['order_id'] }}</td>
+            <td>{{ $orderTransaction?->order?->created_at?->format('d M, Y') ?? translate('N/A') }}</td>
+            <td>{{ orderMoney(order: $record, amount: $orderTransaction['order_amount']) }}</td>
+            <td>
+                @if($orderTransaction?->order?->tax_model == 'include')
+                    {{ translate('Tax_Included') }}
+                @else
+                    {{ translate($taxes?->first()?->tax_type ?? 'order_wise') }}
+                @endif
+            </td>
+            <td>
+                {{ translate('Total') }}: {{ orderMoney(order: $record, amount: count($taxes) > 0 ? $taxes->sum('tax_amount') : $orderTransaction?->order?->total_tax_amount) }}
+                @foreach($taxes->groupBy('tax_on')->sortKeys() as $chargedOn => $taxesOfOne)
+                    @foreach($taxesOfOne->groupBy('tax_name') as $taxName => $taxesOfOneName)
                         <br>
-                        {{ translate('search_Bar_Content') }}- {{ $data['search'] ?? translate('N/A') }}
-                        <br>
-                    </th>
-                    <th></th>
-                    <th></th>
-                    <th></th>
-                    <th></th>
-                </tr>
-                <tr>
-                    <th class="border-0">{{ translate('SL') }}</th>
-                    <th class="border-0">{{ translate('Order_ID') }}</th>
-                    <th class="border-0">{{ translate('Order_Date') }}</th>
-                    <th class="border-0">{{ translate('Order_Amount') }}</th>
-                    <th class="border-0">{{ translate('VAT_Type') }}</th>
-                    <th class="border-0">{{ translate('VAT_Amount') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-            @foreach($data['orderTransactions'] as $key => $orderTransaction)
-                <tr>
-                    <td>{{ $key + 1 }}</td>
-                    <td>
-                        {{ '#'.$orderTransaction['order_id'] }}
-                    </td>
-                    <td>
-                        {{ $orderTransaction?->order?->created_at?->format('d M, Y') ?? "N/a" }}
-                    </td>
-                    <td>
-                        {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $orderTransaction), amount: $orderTransaction['order_amount']) }}
-                    </td>
-                    <td>
-                        @if($orderTransaction?->order?->tax_model == 'include')
-                            {{ translate('Tax_Included') }}
-                        @else
-                            {{ translate($orderTransaction?->orderTaxes?->first()?->tax_type ?? 'Order_Wise') }}
-                        @endif
-                    </td>
-                    <td>
-                        <div>
-                            <div class="d-flex gap-2">
-                                <span class="min-w-40"> {{ translate('Total') }} : </span>
-                                @if(count($orderTransaction?->orderTaxes) > 0)
-                                    <span>
-                                        {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $orderTransaction), amount: $orderTransaction?->orderTaxes?->sum('tax_amount')) }}
-                                    </span>
-                                @else
-                                    <span>
-                                        {{ orderMoney(order: $data['reportMoney']->recordOf(transaction: $orderTransaction), amount: $orderTransaction?->order?->total_tax_amount) }}
-                                    </span>
-                                @endif
-                            </div>
-                            @foreach($orderTransaction?->orderTaxes->groupBy('tax_on')->sortKeys() as $orderTaxItemKey => $orderTaxItem)
-                                <br />
-                                <br />
-                                @if($orderTaxItemKey == 'basic')
-                                    <span class="fs-12 fw-semibold">{{ ucwords('Order Tax') }} : </span>
-                                @else
-                                    <span class="fs-12 fw-semibold">{{ ucwords(translateIfKnown(str_replace('_', ' ', $orderTaxItemKey))) }} : </span>
-                                @endif
-                                @foreach($orderTaxItem->groupBy('tax_name') as $taxItemKey => $orderTaxItem)
-                                    <br />
-                                    <br />
-                                    <div class="d-flex gap-2 fs-12 text-body">
-                                        <span class="min-w-40"> {{ ucwords($taxItemKey) }} : </span>
-                                        <span>
-                                            {{ $data['taxLines'][$orderTransaction['id']][$orderTaxItemKey . '|' . $taxItemKey] }}
-                                        </span>
-                                    </div>
-                                @endforeach
-                            @endforeach
-                        </div>
-                    </td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+                        {{ $chargedOn == 'basic' ? translate('order_tax') : ucwords(translateIfKnown(str_replace('_', ' ', $chargedOn))) }} – {{ ucwords($taxName) }}: {{ $data['taxLines'][$orderTransaction['id']][$chargedOn . '|' . $taxName] }}
+                    @endforeach
+                @endforeach
+            </td>
+        </tr>
+    @endforeach
+    </tbody>
+</table>

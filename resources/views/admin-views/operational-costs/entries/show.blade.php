@@ -14,7 +14,7 @@
     @php
         $costComponent = $entry->component();
         $drill = $entry->external_order_mapping_id !== null ? ['channel_order', $entry->external_order_mapping_id] : ($entry->order_id !== null ? ['order', $entry->order_id] : null);
-        $moment = static fn ($at): string => $at ? dateForItsReaders($at, 'j M Y, H:i') : CostFormat::DASH;
+        $moment = static fn ($at): string => $at ? dateForItsReaders($at, 'j M Y, g:i A') : CostFormat::DASH;
     @endphp
     <div class="content container-fluid k-costs k-overview">
         <x-k.page-header :title="translate('cost_entry') . ' #' . $entry->id" :subtitle="CostLabels::listed([$costComponent ? translate($costComponent->labelKey()) : $entry->cost_component, dateForItsReaders($entry->period_date, 'j M Y')])" :back="route('admin.operational-costs.entries.index')" :back-label="translate('cost_entries')">
@@ -55,7 +55,7 @@
                         <div><dt>{{ translate('approved') }}</dt><dd>{{ $entry->approved_at ? $moment($entry->approved_at) : translate('not_yet') }}@if ($entry->approved_at)<small><bdi>{{ $approver ?? '#' . $entry->approved_by }}</bdi></small>@endif</dd></div>
                         <div><dt>{{ translate('allocation') }}</dt><dd>{{ CostLabels::of('allocation_status', $entry->allocation_status) }}</dd></div>
                         @if ($entry->missing_reason)<div><dt>{{ translate('missing_reason') }}</dt><dd>{{ CostLabels::of('missing_reason', $entry->missing_reason) }}</dd></div>@endif
-                        @if ($entry->note)<div class="is-wide"><dt>{{ translate('note') }}</dt><dd><bdi>{{ $entry->note }}</bdi></dd></div>@endif
+                        @if ($entry->note)<div class="is-wide"><dt>{{ translate('note') }}</dt><dd><bdi>{{ CostLabels::noteSaid($entry->note) }}</bdi></dd></div>@endif
                     </dl>
                 </div>
                 <details class="k-voucher__identity"><summary>{{ translate('identity') }}<x-k.icon name="chevron-down" :size="15" /></summary><code dir="ltr">{{ $entry->dedupe_key }}</code></details>
@@ -195,7 +195,7 @@
                                 <td>@include('admin-views.operational-costs.partials._cost-state', ['state' => $other->state])</td>
                                 <td class="k-table__num">@include('admin-views.operational-costs.partials._entry-amount', ['entry' => $other])</td>
                                 <td>{{ CostLabels::of('entry_source', $other->source) }}</td>
-                                <td><bdi>{{ $other->note ?? '—' }}</bdi></td>
+                                <td><bdi>{{ $other->note ? CostLabels::noteSaid($other->note) : '—' }}</bdi></td>
                             </tr>
                         @endforeach
                         </tbody>

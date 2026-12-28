@@ -7,10 +7,11 @@
 # a conditional decrement's affected-row count, a decimal's scale, an ascii_bin comparison, a json
 # column's key order -- have finished before the slow catalogue and storefront chunks are half done.
 #
-# PARTIAL by design, so run it with --partial. The seven children CI also does not run on a real engine
+# PARTIAL by design, so run it with --partial. The eight children CI also does not run on a real engine
 # are left out and each has its own reason: tests/Unit/Ci and tests/Feature/StrictModeTest have their
 # own jobs, tests/Unit/Deploy has a root job of its own, tests/Feature/DeepLink touches no engine
-# behaviour, tests/Unit/Money is string arithmetic over decimal text with no database at all, and the
+# behaviour, tests/Feature/Installation draws the pages of the installer before there is a database at
+# all, tests/Unit/Money is string arithmetic over decimal text with no database at all, and the
 # two ExampleTest files are the framework's stubs.
 #
 # The list of names above is the whole of the exception: a child that is NOT on it and NOT in a chunk is
@@ -54,4 +55,4 @@ staff-scope-and-reports	tests/Feature/StaffScope tests/Feature/Reports tests/Fea
 notifications-localization-queue	tests/Feature/Notifications tests/Feature/Retention tests/Feature/Localization tests/Feature/Queue tests/Feature/Marketing
 marketplace-and-channels	tests/Feature/Marketplace tests/Unit/Marketplace tests/Feature/SalesChannels tests/Unit/SalesChannels
 catalogue	tests/Feature/Catalog tests/Feature/Catalogue tests/Feature/Blog tests/Feature/Web
-storefront-and-platform-admin	tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Unit/PlatformAdmin tests/Feature/Seeders tests/Feature/Customer tests/Unit/Customer tests/Unit/Architecture tests/Unit/Utils
+storefront-and-platform-admin	tests/Unit/Storefront tests/Feature/Storefront tests/Feature/PlatformAdmin tests/Unit/PlatformAdmin tests/Feature/Seeders tests/Feature/Customer tests/Unit/Customer tests/Unit/Architecture tests/Unit/Utils tests/Feature/AI tests/Feature/Analytics tests/Feature/Banner tests/Feature/Deals tests/Feature/Support

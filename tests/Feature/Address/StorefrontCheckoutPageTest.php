@@ -190,7 +190,7 @@ class StorefrontCheckoutPageTest extends StorefrontTestCase
         $page = $this->get(route('checkout-details'))->assertOk();
 
         $page->assertSee('class="selected_shippingAddress0" value="' . e((string) $saved->fresh()) . '"', false);
-        $page->assertDontSee('needs_completion')->assertDontSee('badge badge-warning', false);
+        $page->assertDontSee('needs_completion')->assertDontSee('lk-parcel-label__wants', false);
     }
 
     public function test_a_guest_checkout_page_has_the_same_fields(): void

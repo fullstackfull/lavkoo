@@ -70,7 +70,7 @@
                                         @if ($entry['correlation_id'])<span>{{ translate('belongs_to_request') }} <code dir="ltr">{{ $entry['correlation_id'] }}</code></span>@endif
                                         @if ($entry['request_id'] && $entry['request_id'] !== $entry['correlation_id'])<code dir="ltr">{{ $entry['request_id'] }}</code>@endif
                                     </small>
-                                    @if ($entry['detail'])<details class="k-mr-says"><summary>{{ $entry['has_trace'] ? translate('the_way_that_led_there') : translate('what_belongs_to_it') }}</summary><pre class="k-mr-raw" dir="ltr">{{ $entry['detail'] }}</pre></details>@endif
+                                    @if ($entry['detail'])<details class="k-mr-says"><summary>{{ $entry['has_trace'] ? translate('the_way_that_led_there') : translate('what_belongs_to_it') }}</summary><x-mon.raw :text="$entry['detail']" /></details>@endif
                                 </div>
                             </li>
                         @endforeach

@@ -8,6 +8,7 @@ use App\Models\PaymentRequest;
 use App\Services\MyFatoorah\PaymentInitiationService;
 use App\Services\MyFatoorah\PaymentSettlementService;
 use App\Services\MyFatoorah\PaymentVerificationService;
+use App\Services\MyFatoorah\SaidByMyFatoorah;
 use App\Traits\Processor;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -72,7 +73,7 @@ class MyFatoorahController extends Controller
             ]);
 
             // Same shape the other gateways use for a refusal, so the existing checkout and app handle it.
-            return $this->failureResponse($paymentRequest, (string) ($result['error'] ?? 'This payment could not be started.'));
+            return $this->failureResponse($paymentRequest, SaidByMyFatoorah::of($result['error'] ?? 'This payment could not be started.'));
         }
 
         return redirect()->away($result['payment_url']);

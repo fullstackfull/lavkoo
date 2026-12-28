@@ -106,7 +106,7 @@ class AShopsCouponScreensHoldItsOwnCouponsTest extends TestCase
 
         $this->assertSame(array_keys(self::OF_THE_PLATFORM), $this->codesOf($page->viewData('platformCoupons')));
         foreach (self::OF_THE_PLATFORM as $code => $bearer) {
-            $this->assertMatchesRegularExpression('#' . $code . '</strong>(?:(?!</tr>).)*' . ($bearer === 'seller' ? translate('your_shop') : translate('admin')) . '</td>#s', $block);
+            $this->assertMatchesRegularExpression('#' . $code . '</code>(?:(?!</li>).)*: ' . ($bearer === 'seller' ? translate('your_shop') : translate('admin')) . '</span>\s*</li>#s', $block);
         }
         $this->assertStringNotContainsString('<button', $block);
         $this->assertStringNotContainsString('<a ', $block);
@@ -168,6 +168,14 @@ class AShopsCouponScreensHoldItsOwnCouponsTest extends TestCase
         $this->putJson('/api/v3/seller/coupon/update/' . $id, $this->editOf('MINE'))->assertOk();
         $this->deleteJson('/api/v3/seller/coupon/delete/' . $id)->assertOk();
         $this->assertArrayNotHasKey('MINE', $this->storedCoupons());
+    }
+
+    public function test_a_refused_coupon_is_told_in_the_words_of_its_form(): void
+    {
+        $this->from(route('vendor.coupon.index'))->post(route('vendor.coupon.add'), ['title' => 'Test', 'code' => ''])
+            ->assertRedirect(route('vendor.coupon.index'))->assertSessionHasErrors('code');
+
+        $this->assertStringContainsString(translate('coupon_code'), session('errors')->first('code'));
     }
 
     /** With the setting off the answer has neither the flag nor the second list: an installed app reads what it has always read. */

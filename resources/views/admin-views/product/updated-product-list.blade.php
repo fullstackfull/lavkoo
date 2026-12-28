@@ -23,7 +23,7 @@
                         <span class="k-ware">
                             <img class="k-ware__niche" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="56" height="68" loading="lazy">
                             <span class="k-ware__said">
-                                <a class="k-table__key" dir="auto" href="{{ route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]) }}">{{ $product['name'] }}</a>
+                                <a class="k-table__key" dir="auto" href="{{ route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]) }}">{{ $product->nameForItsReader() }}</a>
                                 @if ($product->seller?->shop)<span class="k-table__under"><bdi>{{ $product->seller->shop->name }}</bdi></span>@endif
                             </span>
                         </span>
@@ -36,9 +36,9 @@
 
                         <div class="k-shift__do">
                             <button type="button" class="k-btn k-btn--secondary update-status" data-id="{{ $product['id'] }}"
-                                    data-message="{{ translate('want_to_deny_this_update_request') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}" data-status="2">{{ translate('deny') }}</button>
+                                    data-message="{{ asked(translate('want_to_deny_this_update_request')) }}" data-status="2">{{ translate('deny') }}</button>
                             <button type="button" class="k-btn k-btn--primary update-status" data-id="{{ $product['id'] }}"
-                                    data-message="{{ translate('want_to_approve_this_update_request') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}" data-status="1">{{ translate('Approve') }}</button>
+                                    data-message="{{ asked(translate('want_to_approve_this_update_request')) }}" data-status="1">{{ translate('Approve') }}</button>
                         </div>
                     </li>
                 @endforeach

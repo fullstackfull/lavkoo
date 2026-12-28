@@ -48,7 +48,7 @@ class StaffLoginController extends Controller
             ->first(fn ($candidate) => $candidate->password && Hash::check($request->input('password'), $candidate->password));
 
         if (!$staff) {
-            ToastMagic::error(translate('credentials_doesnt_match') . '!');
+            ToastMagic::error(translate('credentials_doesnt_match'));
 
             return back()->withInput($request->only('email'));
         }

@@ -17,8 +17,10 @@ use App\Services\Fulfillment\Data\SubmissionResult;
 use App\Services\Fulfillment\Exceptions\ProviderUnavailableException;
 use App\Services\Fulfillment\FulfillmentCancellation;
 use App\Services\Fulfillment\OperatorActions;
+use App\Services\Fulfillment\ParcelsOnTheRoad;
 use App\Services\Fulfillment\ProviderOrderDispatcher;
 use App\Services\Fulfillment\ProviderRegistry;
+use App\Services\Fulfillment\RoadOfAParcel;
 use App\Services\Fulfillment\ShipmentAccounts;
 use App\Services\Fulfillment\ShipmentTracker;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
@@ -51,6 +53,7 @@ class ProviderFulfillmentController extends Controller
         private readonly ProviderRegistry $registry,
         private readonly ShipmentTracker $tracker,
         private readonly ShipmentAccounts $accounts,
+        private readonly ParcelsOnTheRoad $road,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a provider shipment follows the order it carries. Inert while the switch is off.
         $this->middleware(ScopeIntegrationsToStaffCountries::class);
@@ -60,9 +63,13 @@ class ProviderFulfillmentController extends Controller
     {
         // Named when the list is opened from an account's own page. Without one it is every shipment, whatever account each travels under.
         $account = $request->filled(AccountOfThePage::FIELD) ? (AccountOfThePage::in($request) ?? abort(404)) : null;
-        $query = ProviderFulfillment::with('items')
+        $parcels = ProviderFulfillment::query()
             ->when($account !== null, static fn ($builder) => ShipmentAccounts::ofTheCountry($builder, $account->country))
-            ->when($request->filled('provider'), static fn ($builder) => $builder->where('provider', $request->query('provider')))
+            ->when($request->filled('provider'), static fn ($builder) => $builder->where('provider', $request->query('provider')));
+        $stop = filter_var($request->query('stop'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => count(RoadOfAParcel::STOPS) - 1]]);
+        $stop = $stop === false ? null : $stop;
+        $query = (clone $parcels)->with('items.product')
+            ->when($stop !== null, fn ($builder) => $this->road->standingAt(parcels: $builder, stop: $stop))
             ->when($request->filled('status'), static fn ($builder) => $builder->where('status', $request->query('status')))
             ->when($request->boolean('attention'), static fn ($builder) => $builder->where(static fn ($attention) => $attention
                 ->whereIn('status', [
@@ -77,7 +84,8 @@ class ProviderFulfillmentController extends Controller
 
         return view('admin-views.fulfillment.fulfillments', [
             'fulfillments' => $query->orderByDesc('id')->paginate(25)->withQueryString(),
-            'filters' => $request->only(['provider', 'status', 'q', 'attention', AccountOfThePage::FIELD]),
+            'filters' => $request->only(['provider', 'status', 'q', 'attention', AccountOfThePage::FIELD]) + array_filter(['stop' => $stop], static fn (?int $asked): bool => $asked !== null),
+            'counts' => $this->road->counts(parcels: $parcels),
             'statuses' => FulfillmentStatus::cases(),
             'providers' => ProviderCode::cases(),
         ]);
@@ -85,7 +93,7 @@ class ProviderFulfillmentController extends Controller
 
     public function show(int $id): View
     {
-        $fulfillment = ProviderFulfillment::with(['items', 'events' => static fn ($query) => $query->latest('id')->limit(50)])->findOrFail($id);
+        $fulfillment = ProviderFulfillment::with(['items.product', 'events' => static fn ($query) => $query->latest('id')->limit(50)])->findOrFail($id);
 
         return view('admin-views.fulfillment.fulfillment-show', [
             'fulfillment' => $fulfillment,

@@ -12,13 +12,13 @@
     $aside = $heaps->except($road);
     $tallest = max(1, (int) $heaps->max());
     $height = fn (int $orders): string => $orders === 0 ? '0' : round(max(3, $orders / $tallest * 100), 1);
-    $moneyOf = fn (array $sums): string => collect($sums)->map(fn (array $sum) => amountWithCode(amount: $sum['amount'], currencyCode: $sum['currency']))->implode(translate('list_comma'));
     $stamp = fn (?string $at): string => $at === null ? '—' : dateForItsReaders(date: $at, format: 'j M, H:i');
     $disagreements = collect($panel['findings'])->map(fn (array $finding) => [
         'key' => $finding['key'], 'count' => $finding['count'], 'exact' => $finding['count_exact'], 'state' => $finding['state'] === 'no_data' ? 'ok' : $finding['state'],
         'loud' => $finding['severity'] === 'minor' ? 'info' : $finding['severity'],
         'note' => implode(' ', array_filter([$finding['note'], $finding['meaning'], $finding['action'], $finding['caveat']])) ?: null, 'remedy' => $finding['remedy'], 'source' => implode(', ', array_filter([$finding['source'], $finding['index']])),
-        'said' => empty($finding['money']) ? null : strtr(translate('money_in_them_:money'), [':money' => $moneyOf($finding['money'])]), 'truncated' => $finding['truncated'],
+        'said' => null, 'truncated' => $finding['truncated'],
+        'money' => collect($finding['money'] ?? [])->map(fn (array $sum) => amountWithCode(amount: $sum['amount'], currencyCode: $sum['currency']))->all(),
         'columns' => [translate('order'), translate('it_stands_at'), translate('payment'), translate('amount'), translate('placed'), translate('last_touched')],
         'rows' => collect($finding['rows'])->map(fn (array $row) => [
             ['text' => '#' . $row['id'], 'href' => route('admin.orders.details', ['id' => $row['id']])],
@@ -26,13 +26,17 @@
             ['text' => $row['amount'] === null ? '—' : amountWithCode(amount: $row['amount'], currencyCode: $row['currency']), 'small' => $row['currency'] === null && $row['amount'] !== null ? translate('without_a_currency') : null], $stamp($row['created_at']), ['text' => $stamp($row['updated_at']), 'more' => $row['detail']],
         ])->all(),
     ]);
+    // Every comparison lists its own orders and stops at its limit: together they are at least as many as the longest of them.
+    $contradicting = max((int) $summary['orders_implicated'], (int) collect($panel['findings'])->max('count'));
+    // The orders of less than a week are never looked at alone, so the road says the time it really covers.
+    $covered = $panel['scope']['floor_applied'] ? InWords::inTheLast(minutes: $panel['scope']['floor_days'] * 1440) : InWords::lately(range: $range);
 @endphp
 <x-k.area name="machine-watch" script />
 
 <section class="k-path k-pane k-night k-stage" aria-labelledby="k-path-title">
     <header>
-        <h2 id="k-path-title">{{ match (true) { $summary['checks_ran'] === 0 => translate('the_orders_could_not_be_compared'), $summary['orders_implicated'] === 0 => translate('no_order_contradicts_itself'), default => strtr(translate('orders_that_contradict_themselves_:count'), [':count' => InWords::figure(value: $summary['orders_implicated']) . ($summary['orders_implicated_exact'] ? '' : '+')]) } }}</h2>
-        <p>{{ $volume['state'] === 'ok' ? strtr(translate('orders_placed_:count_time_shown_:range'), [':count' => InWords::figure(value: $volume['total']), ':range' => InWords::range(range: $range)]) : translate('the_orders_could_not_be_counted') }}</p>
+        <h2 id="k-path-title">{{ match (true) { $summary['checks_ran'] === 0 => translate('the_orders_could_not_be_compared'), $contradicting === 0 => translate('no_order_contradicts_itself'), default => strtr(translate($summary['orders_implicated_exact'] ? 'orders_that_contradict_themselves_:count' : 'orders_that_contradict_themselves_:count_or_more'), [':count' => InWords::figure(value: $contradicting)]) } }}</h2>
+        <p>{{ $volume['state'] === 'ok' ? strtr(translate(':orders_were_placed_:lately'), [':orders' => InWords::counted(of: 'order', count: $volume['total']), ':lately' => lcfirst($covered)]) . ($panel['scope']['floor_applied'] ? ' ' . translate('less_than_that_is_never_looked_at_here') : '') : translate('the_orders_could_not_be_counted') }}</p>
     </header>
     @if ($volume['state'] === 'ok' && $heaps->isNotEmpty())
         <ol class="k-path__stops">

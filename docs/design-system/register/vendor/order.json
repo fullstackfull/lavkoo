@@ -23,7 +23,7 @@
         "fields": 10,
         "old look": 0,
         "state": "composed",
-        "composed": "the parcels that must leave today hang from a rail with their next step, the road of the shop's orders, the list with a look at the side"
+        "composed": "the parcels that must leave today hang from a rail with their next step, the road of the shop's orders, the list with a look at the side; its counts and words agree with the menu and the bar under the thumb"
     },
     "resources/views/vendor-views/order/order-details.blade.php": {
         "name": "Order Details",
@@ -59,7 +59,7 @@
         "uploads": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "what has to be packed stands on wooden shelves with the note of the customer and a tick for each thing found; under it the label of the parcel, who carries it, what happened, and the receipt whose foot says what the shop earns"
+        "composed": "what has to be packed stands on wooden shelves with the note of the customer and a tick for each thing found; under it the label of the parcel, who carries it, what happened, and the receipt whose foot says what the shop earns; an employee who may only look finds no control that is refused, and earnings only with the right to the money"
     },
     "resources/views/vendor-views/order/partials/_glance.blade.php": {
         "name": "Glance",

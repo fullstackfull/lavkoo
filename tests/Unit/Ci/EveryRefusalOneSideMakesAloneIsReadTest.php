@@ -96,6 +96,8 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'Both halves refuse a line they cannot reach and the REASON differs, which is why the words do. `Admin/Order/OrderController::uploadDigitalFileAfterSell` reads `order_details` by id alone, so its refusal means the line is not there.',
         "Order/OrderController.php::uploadDigitalFileAfterSell\tright only: access_Denied" =>
             'The other half: `Vendor/Order/OrderController::uploadDigitalFileAfterSell` reads `OrderDetail::ofSeller(auth(\'seller\')->id())->find(...)`, so its refusal means the line is not THEIRS -- it covers a line that is missing and a line that is somebody else\'s with one sentence, deliberately.',
+        "DashboardController.php::getEarningStatistics\tright only: you_do_not_have_permission_for_this_action" =>
+            'A shop splits its rights finer than the platform splits its modules. A shop has a right of its own for its money (`finance.view`), and an employee without it opens the dashboard and is not given the earnings, which `Vendor/DashboardController::getEarningStatistics` asks `OpenDoors` about. The platform has one module for its whole dashboard, and the route of the admin\'s twin stands behind that module.',
         "DashboardController.php::getRealTimeActivities\tleft only: New_Message" =>
             'Not a missing feature: the two panels organise the same one differently. `Admin/DashboardController::getRealTimeActivities` folds the unseen-chat count into the activities poll, while the vendor panel has an endpoint of its own for it -- `vendor.messages.new-notification`, `Vendor/ChattingController::getNewNotification`, which answers the same `newMessagesExist` and `message` keys and is what the vendor layout\'s `#getChattingNewNotificationCheckRoute` names.',
         "Product/ProductController.php::update\tleft only: stock_is_set_by_the_warehouse_sync" =>
@@ -168,8 +170,8 @@ class EveryRefusalOneSideMakesAloneIsReadTest extends TestCase
             'Added by the commit that closed the admin half of this row, so both sides now refuse a method they cannot reach and the words differ for the reason the ROLES entry below gives: `Admin/Shipping/ShippingMethodController::getUpdateView` refuses a method that is not THERE, the vendor one that is not THEIRS. The key is the one `RestAPI/v1/ShippingMethodController` and `Customer/SystemController` already answer for a method that cannot be served.',
         "Shipping/ShippingMethodController.php::delete\tright only: Shipping_method_deleted_successfully" =>
             'One side is silent, which the census cannot tell from one side being different: `Vendor/Shipping/ShippingMethodController::delete` says the method was deleted, and `Admin/Shipping/ShippingMethodController::delete` returns `redirect()->back()` with no message of any kind.',
-        "DashboardController.php::getRealTimeActivities\tleft only: products_have_restock_request" =>
-            'Two spellings of the activity feed\'s plural line: `Admin/DashboardController::getRealTimeActivities` builds it from `products_have_restock_request`, the vendor\'s from `more_products_have_restock_request`.',
+        "DashboardController.php::getRealTimeActivities\tleft only: you_have_:messages_to_read" =>
+            'The operator\'s feed also counts the letters of customers that nobody opened, `Admin/DashboardController::getRealTimeActivities`; the feed of a shop has no such line. The two sentences about awaited products are the same on both sides now.',
         "ProfileController.php::getUpdateView\tleft only: access_Denied" =>
             'Both panels ask the same question -- `auth()->id() != $id`, a profile that is not the signed-in one -- and refuse. `Admin/ProfileController::getUpdateView` says `access_Denied` as an error and redirects to the dashboard.',
         "ProfileController.php::getUpdateView\tright only: you_can_not_change_others_profile" =>

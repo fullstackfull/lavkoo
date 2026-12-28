@@ -40,10 +40,8 @@
                        @unless ($isOver)
                            data-modal-type="input-change-form"
                            data-modal-form="#bonus-setup-{{ $item->id }}-form"
-                           data-on-image="{{ dynamicAsset(path: 'public/assets/back-end/img/modal/bonus-turn-on.png') }}"
-                           data-off-image="{{ dynamicAsset(path: 'public/assets/back-end/img/modal/bonus-turn-off.png') }}"
-                           data-on-title="{{ translate('are_you_sure_to_turn_on_this_bonus_status') . '?' }}"
-                           data-off-title="{{ translate('are_you_sure_to_turn_off_this_bonus_status') . '?' }}"
+                           data-on-title="{{ asked(translate('are_you_sure_to_turn_on_this_bonus_status')) }}"
+                           data-off-title="{{ asked(translate('are_you_sure_to_turn_off_this_bonus_status')) }}"
                            data-on-message="<p>{{ translate('when_you_turn_on_the_bonus,_customer_will_receive_this_bonus_&_enjoy_it') . '.' }}</p>"
                            data-off-message="<p>{{ translate('when_you_turn_off_the_bonus,_this_bonus_offer_will_be_hidden_for_all_customer') . '.' }}</p>"
                            data-on-confirm-text="{{ translate('turn_on') }}"

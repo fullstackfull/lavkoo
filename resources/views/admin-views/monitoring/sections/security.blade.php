@@ -9,6 +9,8 @@
     use App\Services\Monitoring\EventsInWords;
     use App\Services\Monitoring\InWords;
     use App\Services\Monitoring\ReadingNames;
+    use App\Services\Monitoring\RulesInWords;
+    use Illuminate\Support\Str;
 
     $collection = $panel['collection'];
     $refusals = $panel['refusals'];
@@ -34,7 +36,8 @@
     $deeds = collect(TheTrailAsAStory::of(lines: collect($activity['rows'] ?? [])->map($lineOf)))->flatten(1);
     $fieldsOf = collect($activity['rows'] ?? [])->keyBy(fn (array $row) => $row['occurred_at'] . $row['action'] . $row['subject_id']);
     $fields = fn (AuditLog $line): array => $fieldsOf->get($line->getAttributes()['created_at'] . $line->action . $line->subject_id)['changed_fields'] ?? [];
-    $sentence = fn (array $told): string => str_replace('_', ' ', implode(' ', array_filter([lcfirst((string) $told['deed']), lcfirst((string) $told['kind']), $told['kind'] ? $told['thing'] : null])));
+    $namesOf = fn (AuditLog $line): string => collect($fields($line))->reject(fn ($field) => Str::endsWith((string) $field, ['updated_at', 'created_at', 'updated_by', 'created_by']))->map(fn ($field) => Str::startsWith((string) $line->action, 'monitoring.settings') ? RulesInWords::of(path: (string) $field) : TheTrailAsAStory::nameOf(field: (string) $field))->unique()->implode(translate('list_comma'));
+    $sentence = fn (array $told): string => str_replace('_', ' ', implode(' ', array_filter([lcfirst((string) $told['deed']), lcfirst((string) $told['kind']), $told['kind'] && mb_strlen((string) $told['thing']) <= 40 && !preg_match('/^#[0-9a-f-]{16,}$/', (string) $told['thing']) ? $told['thing'] : null])));
     $neverWritten = array_keys(array_filter($coverage['families'] ?? [], static fn ($present) => $present === false));
 @endphp
 <x-k.area name="machine-watch" script />
@@ -42,14 +45,14 @@
 <section class="k-gates k-pane k-night k-stage" aria-labelledby="k-gates-title">
     <header>
         <h2 id="k-gates-title">{{ match (true) { $turned === null => translate('who_knocked_could_not_be_counted'), $turned === 0 => translate('nobody_was_turned_away'), default => strtr(translate('turned_away_at_the_doors_:count'), [':count' => InWords::figure(value: $turned)]) } }}</h2>
-        <p>{{ $turned && $refusals['rate_pct'] !== null ? strtr(translate(':share_of_all_requests_time_shown_:range'), [':share' => InWords::share(percent: $refusals['rate_pct']), ':range' => InWords::range(range: $range)]) : strtr(translate('time_shown_:range'), [':range' => InWords::range(range: $range)]) }}</p>
+        <p>{{ $turned && $refusals['rate_pct'] !== null ? strtr(translate(':share_of_all_requests_:lately'), [':share' => InWords::share(percent: $refusals['rate_pct']), ':lately' => lcfirst(InWords::lately(range: $range))]) : InWords::lately(range: $range) }}</p>
     </header>
     <ol>
         @foreach ($doors as $status => [$name, $meaning, $sign])
             @php $knocked = $countOf($status); @endphp
             <li data-knocked="{{ $knocked === null ? 'unknown' : ($knocked > 0 ? 'yes' : 'no') }}">
                 <span class="k-gates__door" aria-hidden="true"><x-k.icon :name="$sign" :size="26" /></span>
-                <b class="k-num">{{ $knocked === null ? '—' : InWords::figure(value: $knocked) }}</b>
+                @if ($knocked !== null || $turned !== null)<b class="k-num">{{ $knocked === null ? '—' : InWords::figure(value: $knocked) }}</b>@endif
                 <strong>{{ translate($name) }}</strong>
                 <small>{{ translate($meaning) }}</small>
             </li>
@@ -79,7 +82,7 @@
                 @php $told = $deed['first']; $line = $told['line']; @endphp
                 <li @if ($loop->index >= 10) data-k-later hidden @endif>
                     <span class="k-hands__who" aria-hidden="true"><x-k.icon :name="['admin' => 'user', 'seller' => 'store', 'customer' => 'user'][$line->actor_type] ?? 'cpu'" :size="17" /></span>
-                    <p><b><bdi>{{ $told['who'] ?? translate('the_system_itself') }}</bdi></b> {{ $sentence($told) }}@if ($fields($line) !== []) <small>{{ strtr(translate('fields_changed_:names'), [':names' => collect($fields($line))->map(fn ($field) => TheTrailAsAStory::nameOf(field: (string) $field))->implode(translate('list_comma'))]) }}</small>@endif
+                    <p><b><bdi>{{ $told['who'] ?? translate('the_system_itself') }}</bdi></b> {{ $sentence($told) }}@if (!preg_match('/(created|added|deleted|removed)$/', (string) $line->action) && ($names = $namesOf($line)) !== '') <small>{{ strtr(translate('fields_changed_:names'), [':names' => $names]) }}</small>@endif
                         @if ($deed['more'] !== [])<small>{{ strtr(translate('and_the_same_again_:count'), [':count' => count($deed['more'])]) }}</small>@endif</p>
                     <time>{{ $at($line->getAttributes()['created_at']) }}</time>
                 </li>

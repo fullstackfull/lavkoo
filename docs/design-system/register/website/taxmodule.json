@@ -4,35 +4,40 @@
         "kind": "sheet",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A tax statement: its period and its filters in cream, each total on a row of its own with the currencies side by side, then the lines with every tax by its name"
     },
     "Modules/TaxModule/resources/views/6valley/file-exports/admin_tax_report_details.blade.php": {
         "name": "Admin tax report details",
         "kind": "sheet",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A tax statement: its period and its filters in cream, each total on a row of its own with the currencies side by side, then the lines with every tax by its name"
     },
     "Modules/TaxModule/resources/views/6valley/file-exports/tax_list_export.blade.php": {
         "name": "Tax list export",
         "kind": "sheet",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The tax sheet reads from its period to its totals, one line for each currency and each tax, and the CSV holds the same rows."
     },
     "Modules/TaxModule/resources/views/6valley/file-exports/vendor-single-tax-report.blade.php": {
         "name": "Vendor single tax report",
         "kind": "sheet",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A tax statement: its period and its filters in cream, each total on a row of its own with the currencies side by side, then the lines with every tax by its name"
     },
     "Modules/TaxModule/resources/views/6valley/file-exports/vendor-wise-tax-report.blade.php": {
         "name": "File exports: vendor wise tax report",
         "kind": "sheet",
         "tables": 1,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A tax statement: its period and its filters in cream, each total on a row of its own with the currencies side by side, then the lines with every tax by its name"
     },
     "Modules/TaxModule/resources/views/6valley/report/admin-tax-report-details.blade.php": {
         "name": "Admin Tax Report",

@@ -1,11 +1,10 @@
 // The rooms of an account.
 (function () {
     "use strict";
-    var lk = window.lk;
     var all = function (sel, at) { return Array.prototype.slice.call((at || document).querySelectorAll(sel)); };
 
     // A window the page came back for: what was typed in it was not taken.
-    all("dialog[data-lk-now]").forEach(function (window) { lk.open(window.id); });
+    window.addEventListener("load", function () { all("dialog[data-lk-now]").forEach(function (one) { window.lk.open(one.id); }); });
 
     // Two days as one range, the way the ledger of the wallet and of the points asks for it (d/m/Y - d/m/Y).
     all("[data-lk-days]").forEach(function (part) {
@@ -13,9 +12,23 @@
         var written = function (day) { return day.split("-").reverse().join("/"); };
         var keep = function () {
             var from = days[0].value || days[1].value, until = days[1].value || from;
+            faces.forEach(function (tell) { tell(); });
             range.value = from ? written(from) + " - " + written(until) : "";
             chips.forEach(function (chip) { chip.setAttribute("aria-pressed", String(!!from && chip.dataset.days === from + "/" + until)); });
         };
+        // A browser writes a day in its own language; the reader reads theirs.
+        var said = new Intl.DateTimeFormat(document.documentElement.lang + "-u-nu-latn-ca-gregory", { day: "numeric", month: "short", year: "numeric" });
+        var faces = days.map(function (day) {
+            var holder = day.parentElement, face = holder.querySelector("span");
+            holder.dataset.said = "";
+            day.addEventListener("click", function () { if (day.showPicker) { day.showPicker(); } });
+            day.addEventListener("keydown", function (event) { if (/^[0-9]$|^Arrow|^Backspace$|^Delete$/.test(event.key)) { holder.classList.add("is-typing"); } });
+            day.addEventListener("blur", function () { holder.classList.remove("is-typing"); });
+            return function () {
+                holder.classList.toggle("is-empty", !day.value);
+                face.textContent = day.value ? said.format(new Date(day.value + "T00:00")) : day.dataset.none;
+            };
+        });
         part.addEventListener("change", keep);
         chips.forEach(function (chip) {
             chip.addEventListener("click", function () {

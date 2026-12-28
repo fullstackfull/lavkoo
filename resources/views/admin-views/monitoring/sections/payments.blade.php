@@ -37,13 +37,13 @@
 <section class="k-toll k-pane k-night k-stage" aria-labelledby="k-toll-title">
     <header>
         <h2 id="k-toll-title">{{ $totals === null || $volume['state'] === 'failed' ? translate('the_payments_could_not_be_read') : ($totals['settled'] === 0 ? translate('nobody_paid_in_this_time') : strtr(translate('payments_taken_:count'), [':count' => InWords::figure(value: $totals['succeeded'])])) }}</h2>
-        <p>{{ $totals && $totals['captured'] ? $moneyOf($totals['captured']) . translate('list_comma') : '' }}{{ strtr(translate('time_shown_:range'), [':range' => InWords::range(range: $range)]) }}</p>
+        <p>{{ InWords::lately(range: $range) }}@if ($totals && $totals['captured']): {{ $moneyOf($totals['captured']) }}@endif</p>
     </header>
     @if ($totals !== null && $volume['state'] !== 'failed')
         <ol class="k-toll__gates">
-            <li><b class="k-num">{{ $recording['starts_recorded'] ? InWords::figure(value: $totals['started']) : '—' }}</b><strong>{{ translate('tried') }}</strong><small>{{ translate($recording['starts_recorded'] ? 'went_to_a_payment_house' : 'nobody_writes_down_who_set_out') }}</small></li>
-            <li data-refused="{{ $totals['failed'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ InWords::figure(value: $totals['settled']) }}</b><strong>{{ translate('the_payment_house_answered') }}</strong><small>{{ strtr(translate('refused_:count'), [':count' => InWords::figure(value: $totals['failed'])]) }}</small></li>
-            <li><b class="k-num">{{ $unbookedCount === null ? '—' : InWords::figure(value: $unbookedCount) }}</b><strong>{{ translate('paid_and_not_booked') }}</strong><small>{{ $unbookedCount === null ? translate('the_books_could_not_be_compared') : strtr(translate('orders_looked_at_:count'), [':count' => InWords::figure(value: $panel['scope']['orders_examined'])]) }}</small></li>
+            <li data-went="{{ $recording['starts_recorded'] && $totals['started'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ $recording['starts_recorded'] ? InWords::figure(value: $totals['started']) : '—' }}</b><strong>{{ translate('tried') }}</strong><small>{{ translate($recording['starts_recorded'] ? 'went_to_a_payment_house' : 'nobody_writes_down_who_set_out') }}</small></li>
+            <li data-went="{{ $totals['settled'] > 0 ? 'yes' : 'no' }}" data-refused="{{ $totals['failed'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ InWords::figure(value: $totals['settled']) }}</b><strong>{{ translate('the_payment_house_answered') }}</strong><small>{{ strtr(translate('refused_:count'), [':count' => InWords::figure(value: $totals['failed'])]) }}</small></li>
+            <li data-went="{{ $totals['settled'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ $unbookedCount === null ? '—' : InWords::figure(value: $unbookedCount) }}</b><strong>{{ translate('paid_and_not_booked') }}</strong><small>{{ $unbookedCount === null ? translate('the_books_could_not_be_compared') : strtr(translate('orders_looked_at_:count'), [':count' => InWords::figure(value: $panel['scope']['orders_examined'])]) }}</small></li>
         </ol>
         @if ($lanes->isNotEmpty())
             <ul class="k-toll__lanes">
@@ -125,7 +125,7 @@
     <x-mon.fold :title="translate('how_this_is_compared')">
         <p class="k-mr-lead">{{ strtr(translate('of_the_newest_orders_:count_are_looked_at'), [':count' => InWords::figure(value: $panel['scope']['limit'])]) }}@if ($panel['scope']['oldest_order_at']) {{ strtr(translate('from_:start_to_:end'), [':start' => $stamp($panel['scope']['oldest_order_at']), ':end' => $stamp($panel['scope']['newest_order_at'])]) }}@endif</p>
         @if ($scans['state'] === 'ok')
-            <x-mon.table :columns="[translate('book'), translate('was_it_read'), translate('lines_about')]" :rows="collect($scans['rows'])->map(fn (array $row) => [$row['table'], ['text' => translate($row['state'] === 'ok' ? 'yes' : 'no'), 'tone' => $row['state'] === 'ok' ? null : 'warn'], ['text' => InWords::figure(value: $row['estimated_rows']) ?? '—', 'more' => trim(($row['note'] ?? '') . ' ' . ($row['remedy'] ?? '')) ?: null]])->all()" />
+            <x-mon.table :columns="[translate('book'), translate('was_it_read'), translate('lines_about')]" :rows="collect($scans['rows'])->map(fn (array $row) => [$row['table'], ['text' => translate($row['state'] === 'ok' ? 'yes' : 'no'), 'tone' => $row['state'] === 'ok' ? null : 'warn'], ['text' => InWords::figure(value: $row['estimated_rows']) ?? '—', 'more' => trim(($row['note'] ?? '') . ' ' . ($row['remedy'] ?? '')) ?: null, 'how' => \App\Services\Monitoring\RemedyInWords::of(remedy: $row['remedy'] ?? null)]])->all()" />
             <p class="k-mr-lead">{{ strtr(translate('a_book_of_more_than_:count_lines_is_not_opened_so_the_shop_stays_fast'), [':count' => InWords::figure(value: $scans['ceiling'])]) }}</p>
         @else
             <x-mon.missing :state="$scans['state']" :title="translate('the_size_of_the_books_could_not_be_read')" :note="$scans['note']" />

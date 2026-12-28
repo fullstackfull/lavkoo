@@ -13,8 +13,8 @@
             ])
         </div>
         <div class="offcanvas-footer k-asks__foot">
-            <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
             <a class="k-btn k-btn--secondary" href="{{ route('admin.pos.index') }}">{{ translate('Clear_Filter') }}</a>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('Apply') }}</button>
         </div>
     </div>
 </form>

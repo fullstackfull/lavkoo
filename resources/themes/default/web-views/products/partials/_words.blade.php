@@ -1,5 +1,7 @@
+@use('App\Services\Catalog\FilmOfAProduct')
+@use('App\Services\Fulfillment\Support\HtmlSanitizer')
 {{-- What is written about it: by the shop, and by those who have it. --}}
-@php($plays = $product->video_url != null && str_contains($product->video_url, 'youtube.com/embed/'))
+@php($film = FilmOfAProduct::addressOf($product->video_url))
 <div class="lk-words-of-it">
     <ul class="nav lk-line-of-tabs" role="tablist" data-lk-pill>
         <li role="presentation"><a class="nav-link tab_link active" data-toggle="tab" href="#overview" role="tab" aria-controls="overview">{{ translate('overview') }}</a></li>
@@ -8,14 +10,14 @@
 
     <div class="tab-content">
         <div class="tab-pane fade show active" id="overview" role="tabpanel">
-            @if ($plays || $product['details'])
+            @if ($film || $product['details'])
                 <div class="lk-telling details-content-wrap">
-                    @if ($product->video_url != null && (str_contains($product->video_url, "youtube.com/embed/")))
-                        <div class="lk-telling__film"><iframe src="{{ $product->video_url }}" title="{{ $product->name }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+                    @if ($film)
+                        <div class="lk-telling__film"><iframe src="{{ $film }}" title="{{ $product->name }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
                     @endif
                     @if ($product['details'])
                         <h2 class="lk-unseen">{{ translate('Detail_Description') }}</h2>
-                        <div class="p-details-description rich-editor-html-content" dir="auto">{!! $product['details'] !!}</div>
+                        <div class="p-details-description rich-editor-html-content" dir="auto">{!! HtmlSanitizer::ofAnEditor($product['details']) !!}</div>
                     @endif
                 </div>
                 <button type="button" class="lk-btn is-text see-more-details" hidden aria-expanded="false">{{ translate('see_more') }}</button>

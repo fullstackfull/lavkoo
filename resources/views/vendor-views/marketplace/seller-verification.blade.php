@@ -11,17 +11,17 @@
             'verified' => translate('verified'), 'pending' => translate('waits_for_an_answer'), 'rejected' => translate('rejected'),
             'unverified' => translate('unverified'), 'not_required' => translate('not_required'),
         ];
-        $scene = match ($overallStatus) { 'verified', 'not_required' => 'door_open', 'pending' => 'hourglass', default => 'card' };
+        $missing = $overallStatus === 'not_required' ? collect() : collect($requiredDocuments)->diff($documents->pluck('document_type'));
+        $scene = match ($overallStatus) { 'verified', 'not_required' => 'door_open', 'pending' => $missing->isEmpty() ? 'hourglass' : 'card', default => 'card' };
         $lead = match ($overallStatus) {
             'verified' => translate('your_papers_are_in_order'),
             'not_required' => translate('no_paper_is_asked_of_you'),
-            'pending' => translate('we_are_reading_your_papers'),
+            'pending' => $missing->isEmpty() ? translate('we_are_reading_your_papers') : translate('some_papers_are_still_missing'),
             'rejected' => translate('a_paper_came_back_look_why_and_send_it_again'),
             default => translate('some_papers_are_still_missing'),
         };
         // The newest of a kind lies on the table, what was sent of it before lies under it.
         $lying = $documents->sortByDesc('id')->groupBy(fn ($doc): string => $doc->document_type . '|' . $doc->country);
-        $missing = $overallStatus === 'not_required' ? collect() : collect($requiredDocuments)->diff($documents->pluck('document_type'));
     @endphp
     <x-k.area name="shop-self" script />
     <div class="content container-fluid">
@@ -81,7 +81,7 @@
                             @endif
                             @if ($ofAKind->count() > 1)
                                 <details>
-                                    <summary>{{ translate('papers_sent_before') }}: <span class="k-num">{{ $ofAKind->count() - 1 }}</span></summary>
+                                    <summary>{{ translate('papers_sent_before') }}: <span class="k-num">{{ $ofAKind->count() - 1 }}</span><x-k.icon name="chevron-down" :size="16" /></summary>
                                     <ul>
                                         @foreach ($ofAKind->skip(1) as $old)
                                             <li>
@@ -135,7 +135,7 @@
                         </div>
                         <label class="k-scan" for="doc-file" data-k-scan>
                             <x-k.icon name="camera" :size="24" />
-                            <span><b data-k-scan-name>{{ translate('lay_the_scan_or_photo_down_here') }}</b><small>PDF, JPG, PNG</small></span>
+                            <span><b data-k-scan-name>{{ translate('lay_the_scan_or_photo_down_here') }}</b></span>
                             <input type="file" data-picture="vendor_document" id="doc-file" name="document_file" accept=".pdf,.jpg,.jpeg,.png">
                         </label>
                         <x-media-guide for="vendor_document" />

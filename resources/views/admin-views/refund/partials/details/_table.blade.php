@@ -1,3 +1,4 @@
+@use('App\Models\User')
 {{-- What the customer sent, laid on a light table: the photographs, their words, and the thing that comes back. Expects $refund and $order. --}}
 @php
     $photographs = array_map(static fn (mixed $photo): string => getStorageImages(path: $photo, type: 'backend-basic'), $refund->images_full_url ?? []);
@@ -5,7 +6,7 @@
     $name = $customer ? trim($customer->f_name . ' ' . $customer->l_name) : translate('Customer_not_found!');
     $line = $refund->orderDetails;
     $written = json_decode((string) $line->product_details, true);
-    $isTillCustomer = $customer?->email === 'walking@customer.com';
+    $isTillCustomer = $customer?->email === User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT;
 @endphp
 <section @class(['k-return__table', 'has-photographs' => count($photographs) > 0, 'is-long' => mb_strlen((string) $refund->refund_reason) > 140]) aria-label="{{ translate('what_the_customer_sent') }}">
     @if (count($refund->images_full_url) > 0)
@@ -44,7 +45,7 @@
         <img src="{{ getStorageImages(path: ($refund->product ? $refund->product->thumbnail_full_url : ''),type: 'backend-product') }}" alt="" width="84" height="84">
         <div>
             @if ($refund->product!=null)
-                <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'),'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->name }}</a>
+                <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'),'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->nameForItsReader() }}</a>
             @else
                 <b dir="auto">{{ $written['name'] ?? translate('product_not_found') }}</b>
                 <small>{{ translate('Product_has_been_deleted') }}</small>

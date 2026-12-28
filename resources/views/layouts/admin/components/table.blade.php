@@ -52,9 +52,8 @@
                                             <input type="checkbox" class="switcher_input toggle-switch-message"
                                                 id="shipping-methods-1" name="status" value="1" checked
                                                 data-modal-id="toggle-status-modal" data-toggle-id="shipping-methods-1"
-                                                data-on-image="category-status-on.png" data-off-image="category-status-off.png"
-                                                data-on-title="{{ translate('want_to_Turn_ON_This_Shipping_Method') . '?' }}"
-                                                data-off-title="{{ translate('want_to_Turn_OFF_This_Shipping_Method') . '?' }}"
+                                                data-on-title="{{ asked(translate('want_to_Turn_ON_This_Shipping_Method')) }}"
+                                                data-off-title="{{ asked(translate('want_to_Turn_OFF_This_Shipping_Method')) }}"
                                                 data-on-message="<p>{{ translate('if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>"
                                                 data-off-message="<p>{{ translate('if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>">
                                             <span class="switcher_control"></span>
@@ -95,29 +94,29 @@
                                 </li>
                                 <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
                                 <li class="page-item"><a class="page-link"
-                                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2">2</a>
+                                        href="#">2</a>
                                 </li>
                                 <li class="page-item"><a class="page-link"
-                                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=3">3</a>
+                                        href="#">3</a>
                                 </li>
                                 <li class="page-item"><a class="page-link"
-                                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=4">4</a>
+                                        href="#">4</a>
                                 </li>
                                 <li class="page-item"><a class="page-link"
-                                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=5">5</a>
+                                        href="#">5</a>
                                 </li>
                                 <li class="page-item"><a class="page-link"
-                                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=6">6</a>
+                                        href="#">6</a>
                                 </li>
                                 <li class="page-item"><a class="page-link"
-                                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=7">7</a>
+                                        href="#">7</a>
                                 </li>
                                 <li class="page-item"><a class="page-link"
-                                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=8">8</a>
+                                        href="#">8</a>
                                 </li>
                                 <li class="page-item">
                                     <a class="page-link"
-                                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2"
+                                        href="#"
                                         rel="next" aria-label="Next »">›</a>
                                 </li>
                             </ul>
@@ -189,9 +188,8 @@
                                 <input type="checkbox" class="switcher_input toggle-switch-message"
                                     id="shipping-methods-1" name="status" value="1" checked
                                     data-modal-id="toggle-status-modal" data-toggle-id="shipping-methods-1"
-                                    data-on-image="category-status-on.png" data-off-image="category-status-off.png"
-                                    data-on-title="{{ translate('want_to_Turn_ON_This_Shipping_Method') . '?' }}"
-                                    data-off-title="{{ translate('want_to_Turn_OFF_This_Shipping_Method') . '?' }}"
+                                    data-on-title="{{ asked(translate('want_to_Turn_ON_This_Shipping_Method')) }}"
+                                    data-off-title="{{ asked(translate('want_to_Turn_OFF_This_Shipping_Method')) }}"
                                     data-on-message="<p>{{ translate('if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>"
                                     data-off-message="<p>{{ translate('if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>">
                                 <span class="switcher_control"></span>
@@ -232,29 +230,29 @@
                     </li>
                     <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
                     <li class="page-item"><a class="page-link"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2">2</a>
+                            href="#">2</a>
                     </li>
                     <li class="page-item"><a class="page-link"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=3">3</a>
+                            href="#">3</a>
                     </li>
                     <li class="page-item"><a class="page-link"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=4">4</a>
+                            href="#">4</a>
                     </li>
                     <li class="page-item"><a class="page-link"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=5">5</a>
+                            href="#">5</a>
                     </li>
                     <li class="page-item"><a class="page-link"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=6">6</a>
+                            href="#">6</a>
                     </li>
                     <li class="page-item"><a class="page-link"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=7">7</a>
+                            href="#">7</a>
                     </li>
                     <li class="page-item"><a class="page-link"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=8">8</a>
+                            href="#">8</a>
                     </li>
                     <li class="page-item">
                         <a class="page-link"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2"
+                            href="#"
                             rel="next" aria-label="Next »">›</a>
                     </li>
                 </ul>
@@ -327,7 +325,7 @@
                                         <td class="d-flex justify-content-center">
                                             <div class="avatar-60 d-flex align-items-center rounded">
                                                 <img class="img-fluid" alt=""
-                                                    src="http://localhost/Backend-6Valley-eCommerce-CMS/storage/app/public/category/2025-03-17-67d7b1ec80932.webp">
+                                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/placeholder-1-1.png') }}">
                                             </div>
                                         </td>
                                         <td>demoo</td>
@@ -336,15 +334,14 @@
                                         </td>
                                         <td class="text-center">
 
-                                            <form action="http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/status"
+                                            <form action="#"
                                                 method="post" id="category-status294-form">
-                                                <input type="hidden" name="_token" value="WZ8YNBCiXnK0cq5yxNSoDIy8EG9hxlLfdBsUMUYt"
+                                                <input type="hidden" name="_token" value=""
                                                     autocomplete="off"> <input type="hidden" name="id" value="294">
                                                 <label class="switcher mx-auto">
                                                     <input type="checkbox" class="switcher_input toggle-switch-message"
                                                         name="home_status" id="category-status294" value="1"
                                                         data-modal-id="toggle-status-modal" data-bs-toggle-id="category-status294"
-                                                        data-on-image="category-status-on.png" data-off-image="category-status-off.png"
                                                         data-on-title="Want to Turn ON demoo Status"
                                                         data-off-title="Want to Turn OFF demoo Status"
                                                         data-on-message="<p>If enabled this category it will be visible from the category wise product section in the website and customer app in the homepage</p>"
@@ -356,7 +353,7 @@
                                         <td>
                                             <div class="d-flex justify-content-center gap-3">
                                                 <a class="btn btn-outline-info icon-btn edit" title="Edit"
-                                                    href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/update/294">
+                                                    href="#">
                                                     <i class="fi fi-sr-pencil"></i>
                                                 </a>
                                                 <a class="btn btn-outline-danger icon-btn delete-category" title="Delete"
@@ -382,29 +379,29 @@
                                         </li>
                                         <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2">2</a>
+                                                href="#">2</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=3">3</a>
+                                                href="#">3</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=4">4</a>
+                                                href="#">4</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=5">5</a>
+                                                href="#">5</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=6">6</a>
+                                                href="#">6</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=7">7</a>
+                                                href="#">7</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=8">8</a>
+                                                href="#">8</a>
                                         </li>
                                         <li class="page-item">
                                             <a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2"
+                                                href="#"
                                                 rel="next" aria-label="Next »">›</a>
                                         </li>
                                     </ul>
@@ -482,7 +479,7 @@
                         <td class="d-flex justify-content-center">
                             <div class="avatar-60 d-flex align-items-center rounded">
                                 <img class="img-fluid" alt=""
-                                    src="http://localhost/Backend-6Valley-eCommerce-CMS/storage/app/public/category/2025-03-17-67d7b1ec80932.webp">
+                                    src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/placeholder-1-1.png') }}">
                             </div>
                         </td>
                         <td>demoo</td>
@@ -491,15 +488,14 @@
                         </td>
                         <td class="text-center">
 
-                            <form action="http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/status"
+                            <form action="#"
                                 method="post" id="category-status294-form">
-                                <input type="hidden" name="_token" value="WZ8YNBCiXnK0cq5yxNSoDIy8EG9hxlLfdBsUMUYt"
+                                <input type="hidden" name="_token" value=""
                                     autocomplete="off"> <input type="hidden" name="id" value="294">
                                 <label class="switcher mx-auto">
                                     <input type="checkbox" class="switcher_input toggle-switch-message"
                                         name="home_status" id="category-status294" value="1"
                                         data-modal-id="toggle-status-modal" data-bs-toggle-id="category-status294"
-                                        data-on-image="category-status-on.png" data-off-image="category-status-off.png"
                                         data-on-title="Want to Turn ON demoo Status"
                                         data-off-title="Want to Turn OFF demoo Status"
                                         data-on-message="<p>If enabled this category it will be visible from the category wise product section in the website and customer app in the homepage</p>"
@@ -511,7 +507,7 @@
                         <td>
                             <div class="d-flex justify-content-center gap-3">
                                 <a class="btn btn-outline-info icon-btn edit" title="Edit"
-                                    href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/update/294">
+                                    href="#">
                                     <i class="fi fi-sr-pencil"></i>
                                 </a>
                                 <a class="btn btn-outline-danger icon-btn delete-category" title="Delete"
@@ -537,29 +533,29 @@
                         </li>
                         <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
                         <li class="page-item"><a class="page-link"
-                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2">2</a>
+                                href="#">2</a>
                         </li>
                         <li class="page-item"><a class="page-link"
-                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=3">3</a>
+                                href="#">3</a>
                         </li>
                         <li class="page-item"><a class="page-link"
-                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=4">4</a>
+                                href="#">4</a>
                         </li>
                         <li class="page-item"><a class="page-link"
-                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=5">5</a>
+                                href="#">5</a>
                         </li>
                         <li class="page-item"><a class="page-link"
-                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=6">6</a>
+                                href="#">6</a>
                         </li>
                         <li class="page-item"><a class="page-link"
-                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=7">7</a>
+                                href="#">7</a>
                         </li>
                         <li class="page-item"><a class="page-link"
-                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=8">8</a>
+                                href="#">8</a>
                         </li>
                         <li class="page-item">
                             <a class="page-link"
-                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2"
+                                href="#"
                                 rel="next" aria-label="Next »">›</a>
                         </li>
                     </ul>
@@ -602,7 +598,7 @@
                                     <td class="d-flex justify-content-center">
                                         <div class="avatar-60 d-flex align-items-center rounded">
                                             <img class="img-fluid" alt=""
-                                                src="http://localhost/Backend-6Valley-eCommerce-CMS/storage/app/public/category/2025-03-17-67d7b1ec80932.webp">
+                                                src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/placeholder-1-1.png') }}">
                                         </div>
                                     </td>
                                     <td>demoo</td>
@@ -611,15 +607,14 @@
                                     </td>
                                     <td class="text-center">
 
-                                        <form action="http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/status" method="post"
+                                        <form action="#" method="post"
                                             id="category-status294-form">
-                                            <input type="hidden" name="_token" value="WZ8YNBCiXnK0cq5yxNSoDIy8EG9hxlLfdBsUMUYt"
+                                            <input type="hidden" name="_token" value=""
                                                 autocomplete="off"> <input type="hidden" name="id" value="294">
                                             <label class="switcher mx-auto">
                                                 <input type="checkbox" class="switcher_input toggle-switch-message" name="home_status"
                                                     id="category-status294" value="1" data-modal-id="toggle-status-modal"
-                                                    data-bs-toggle-id="category-status294" data-on-image="category-status-on.png"
-                                                    data-off-image="category-status-off.png" data-on-title="Want to Turn ON demoo Status"
+                                                    data-bs-toggle-id="category-status294" data-on-title="Want to Turn ON demoo Status"
                                                     data-off-title="Want to Turn OFF demoo Status"
                                                     data-on-message="<p>If enabled this category it will be visible from the category wise product section in the website and customer app in the homepage</p>"
                                                     data-off-message="<p>If disabled this category it will be hidden from the category wise product section in the website and customer app in the homepage</p>">
@@ -630,7 +625,7 @@
                                     <td>
                                         <div class="d-flex justify-content-center gap-3">
                                             <a class="btn btn-outline-info icon-btn edit" title="Edit"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/update/294">
+                                                href="#">
                                                 <i class="fi fi-sr-pencil"></i>
                                             </a>
                                             <a class="btn btn-outline-danger icon-btn delete-category" title="Delete" data-product-count="0"
@@ -679,7 +674,7 @@
                 <td class="d-flex justify-content-center">
                     <div class="avatar-60 d-flex align-items-center rounded">
                         <img class="img-fluid" alt=""
-                            src="http://localhost/Backend-6Valley-eCommerce-CMS/storage/app/public/category/2025-03-17-67d7b1ec80932.webp">
+                            src="{{ dynamicAsset(path: 'public/assets/back-end/img/placeholder/placeholder-1-1.png') }}">
                     </div>
                 </td>
                 <td>demoo</td>
@@ -688,15 +683,14 @@
                 </td>
                 <td class="text-center">
 
-                    <form action="http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/status" method="post"
+                    <form action="#" method="post"
                         id="category-status294-form">
-                        <input type="hidden" name="_token" value="WZ8YNBCiXnK0cq5yxNSoDIy8EG9hxlLfdBsUMUYt"
+                        <input type="hidden" name="_token" value=""
                             autocomplete="off"> <input type="hidden" name="id" value="294">
                         <label class="switcher mx-auto">
                             <input type="checkbox" class="switcher_input toggle-switch-message" name="home_status"
                                 id="category-status294" value="1" data-modal-id="toggle-status-modal"
-                                data-bs-toggle-id="category-status294" data-on-image="category-status-on.png"
-                                data-off-image="category-status-off.png" data-on-title="Want to Turn ON demoo Status"
+                                data-bs-toggle-id="category-status294" data-on-title="Want to Turn ON demoo Status"
                                 data-off-title="Want to Turn OFF demoo Status"
                                 data-on-message="<p>If enabled this category it will be visible from the category wise product section in the website and customer app in the homepage</p>"
                                 data-off-message="<p>If disabled this category it will be hidden from the category wise product section in the website and customer app in the homepage</p>">
@@ -707,7 +701,7 @@
                 <td>
                     <div class="d-flex justify-content-center gap-3">
                         <a class="btn btn-outline-info icon-btn edit" title="Edit"
-                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/category/update/294">
+                            href="#">
                             <i class="fi fi-sr-pencil"></i>
                         </a>
                         <a class="btn btn-outline-danger icon-btn delete-category" title="Delete" data-product-count="0"
@@ -745,29 +739,29 @@
                                         </li>
                                         <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2">2</a>
+                                                href="#">2</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=3">3</a>
+                                                href="#">3</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=4">4</a>
+                                                href="#">4</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=5">5</a>
+                                                href="#">5</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=6">6</a>
+                                                href="#">6</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=7">7</a>
+                                                href="#">7</a>
                                         </li>
                                         <li class="page-item"><a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=8">8</a>
+                                                href="#">8</a>
                                         </li>
                                         <li class="page-item">
                                             <a class="page-link"
-                                                href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2"
+                                                href="#"
                                                 rel="next" aria-label="Next »">›</a>
                                         </li>
                                     </ul>
@@ -802,29 +796,29 @@
                 </li>
                 <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
                 <li class="page-item"><a class="page-link"
-                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2">2</a>
+                        href="#">2</a>
                 </li>
                 <li class="page-item"><a class="page-link"
-                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=3">3</a>
+                        href="#">3</a>
                 </li>
                 <li class="page-item"><a class="page-link"
-                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=4">4</a>
+                        href="#">4</a>
                 </li>
                 <li class="page-item"><a class="page-link"
-                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=5">5</a>
+                        href="#">5</a>
                 </li>
                 <li class="page-item"><a class="page-link"
-                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=6">6</a>
+                        href="#">6</a>
                 </li>
                 <li class="page-item"><a class="page-link"
-                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=7">7</a>
+                        href="#">7</a>
                 </li>
                 <li class="page-item"><a class="page-link"
-                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=8">8</a>
+                        href="#">8</a>
                 </li>
                 <li class="page-item">
                     <a class="page-link"
-                        href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2"
+                        href="#"
                         rel="next" aria-label="Next »">›</a>
                 </li>
             </ul>
@@ -868,29 +862,29 @@
                                     </li>
                                     <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
                                     <li class="page-item"><a class="page-link"
-                                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2">2</a>
+                                            href="#">2</a>
                                     </li>
                                     <li class="page-item"><a class="page-link"
-                                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=3">3</a>
+                                            href="#">3</a>
                                     </li>
                                     <li class="page-item"><a class="page-link"
-                                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=4">4</a>
+                                            href="#">4</a>
                                     </li>
                                     <li class="page-item"><a class="page-link"
-                                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=5">5</a>
+                                            href="#">5</a>
                                     </li>
                                     <li class="page-item"><a class="page-link"
-                                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=6">6</a>
+                                            href="#">6</a>
                                     </li>
                                     <li class="page-item"><a class="page-link"
-                                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=7">7</a>
+                                            href="#">7</a>
                                     </li>
                                     <li class="page-item"><a class="page-link"
-                                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=8">8</a>
+                                            href="#">8</a>
                                     </li>
                                     <li class="page-item">
                                         <a class="page-link"
-                                            href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2"
+                                            href="#"
                                             rel="next" aria-label="Next »">›</a>
                                     </li>
                                 </ul>
@@ -936,29 +930,29 @@
              </li>
              <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
              <li class="page-item"><a class="page-link"
-                     href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2">2</a>
+                     href="#">2</a>
              </li>
              <li class="page-item"><a class="page-link"
-                     href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=3">3</a>
+                     href="#">3</a>
              </li>
              <li class="page-item"><a class="page-link"
-                     href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=4">4</a>
+                     href="#">4</a>
              </li>
              <li class="page-item"><a class="page-link"
-                     href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=5">5</a>
+                     href="#">5</a>
              </li>
              <li class="page-item"><a class="page-link"
-                     href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=6">6</a>
+                     href="#">6</a>
              </li>
              <li class="page-item"><a class="page-link"
-                     href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=7">7</a>
+                     href="#">7</a>
              </li>
              <li class="page-item"><a class="page-link"
-                     href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=8">8</a>
+                     href="#">8</a>
              </li>
              <li class="page-item">
                  <a class="page-link"
-                     href="http://localhost/Backend-6Valley-eCommerce-CMS/admin/report/inhouse-product-sale?added_by=in_house&amp;page=2"
+                     href="#"
                      rel="next" aria-label="Next »">›</a>
              </li>
          </ul>

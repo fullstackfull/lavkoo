@@ -5,7 +5,7 @@
 <x-k.data-view class="k-report-list" :title="translate('total_Orders')" :count="number_format($orders->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_by_order_id')">
     <x-slot:actions>
         <a class="k-btn k-btn--secondary" href="{{ route('vendor.report.order-report-pdf', $asked) }}"><x-k.icon name="download" :size="15" /> {{ translate('Download_PDF') }}</a>
-        <a class="k-btn k-btn--secondary" href="{{ route('vendor.report.order-report-excel', $asked) }}"><x-k.icon name="download" :size="15" /> {{ translate('Excel') }}</a>
+        <a class="k-btn k-btn--secondary" href="{{ route('vendor.report.order-report-excel', $asked) }}"><x-k.icon name="download" :size="15" /> {{ translate('export') }}</a>
     </x-slot:actions>
 
     @if (count($orders))
@@ -31,7 +31,7 @@
                     $tax = $order->total_tax_amount ?? $order->details_sum_tax;
                 @endphp
                 <tr data-k-line>
-                    <td class="k-cell--place"><a class="k-num" href="{{ route('vendor.orders.details', [$order->id]) }}">#{{ $order->id }}</a><small class="k-line-by">{{ dateForItsReaders($order->created_at, 'j F Y') }}</small></td>
+                    <td class="k-cell--place"><a class="k-num" href="{{ route('vendor.orders.details', [$order->id]) }}">{{ $order->id }}</a><small class="k-line-by">{{ dateForItsReaders($order->created_at, 'j F Y') }}</small></td>
                     <td><x-k.state :status="$order['order_status']">{{ translate($stands) }}</x-k.state></td>
                     <td class="k-table__num" @if (!(float) $tax) data-k-nothing @endif>{{ orderMoney(order: $order, amount: $tax) }}</td>
                     <td class="k-table__num" @if (!(float) $order->admin_commission) data-k-nothing @endif>{{ orderMoney(order: $order, amount: $order->admin_commission) }}</td>

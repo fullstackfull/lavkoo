@@ -1,6 +1,7 @@
 <?php
 
 use App\Utils\RequestArea;
+use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
@@ -69,7 +70,8 @@ if (!function_exists('translate')) {
             report($exception);
             $message = ucfirst(str_replace('_', ' ', removeSpecialCharacters(str_replace("\'", "'", $key))));
         }
-        return $local == 'en' ? ucfirst($message) : $message;
+        // A name that begins small on purpose (iPhone, cURL) stays as it is written, and so does the word that only ever stands between two figures.
+        return $local == 'en' && !preg_match('/^(?:[a-z][A-Z]|of$)/', (string) $message) ? ucfirst($message) : $message;
     }
 }
 
@@ -511,6 +513,11 @@ if (!function_exists('getLanguageCode')) {
 if (!function_exists('getLanguageCode')) {
     function getLanguageCode(string $country_code): string
     {
+        // The Arabic of Kuwait is kept under `ks`, which is the code of no country: without this its dates and refusals are written in English.
+        if (strtolower($country_code) === 'ks') {
+            return 'ar';
+        }
+
         $scripts = [];
         if (Str::contains($country_code, '-')) {
             $countryCodeArr = explode('-', $country_code);
@@ -558,6 +565,50 @@ if (!function_exists('dateForItsReaders')) {
     }
 }
 
+if (!function_exists('waitingTime')) {
+    /** How long somebody still has to wait, as the reader says it: "دقيقتين 5 ثواني". The shop's Arabic is called `sa`, which is Sanskrit to the library that writes the times. */
+    function waitingTime(int|float $seconds): string
+    {
+        return CarbonInterval::seconds($seconds)->cascade()->locale(getLanguageCode(country_code: getDefaultLanguage()))->forHumans();
+    }
+}
+
+if (!function_exists('sideBySide')) {
+    /**
+     * Facts said one after the other in one line of text, parted by the comma of the script the page is read in. Where they stand in markup, the layout parts them.
+     *
+     * @param array<array-key, string|int|float|null> $facts an empty one is left out
+     */
+    function sideBySide(array $facts): string
+    {
+        return implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_filter($facts, static fn (string|int|float|null $fact): bool => trim((string) $fact) !== ''));
+    }
+}
+
+if (!function_exists('asked')) {
+    /** A question with exactly one mark at its end, in the script the page is read in, whether its text already has one, two or none. */
+    function asked(?string $question): string
+    {
+        return preg_replace('/[\s?؟.!:]+$/u', '', (string) $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
+    }
+}
+
+if (!function_exists('isReadFromTheRight')) {
+    /**
+     * Whether the reader's language is written from the right. It asks for the language first, because a visit that has chosen none holds no
+     * direction until somebody does; an app holds no session at all, so its direction is the one of the language it asks in.
+     */
+    function isReadFromTheRight(): bool
+    {
+        $language = getDefaultLanguage();
+        if (RequestArea::isApi()) {
+            return collect(webConfigList(name: 'language'))->pluck('direction', 'code')->get($language) === 'rtl';
+        }
+
+        return Session::get('direction') === 'rtl';
+    }
+}
+
 if (!function_exists('directionOfWords')) {
     /**
      * Which way words are read that somebody wrote in a language of his own: an English question on an Arabic page keeps its mark at its end.
@@ -591,9 +642,17 @@ if (!function_exists('countedWord')) {
 }
 
 if (!function_exists('countOf')) {
-    /** The number and its word: "5 أيام", "14 يومًا", "1 day". */
+    /** The number and its word: "5 أيام", "14 يومًا", "1 day". Arabic says one and two with the word alone and writes no figure: "يوم واحد", "يومين". */
     function countOf(string $of, int|float $count): string
     {
+        $forms = formsOfACountedWord(of: $of);
+        if (count($forms) === 3 && ($count == 1 || $count == 2)) {
+            $isFeminine = str_ends_with($forms[0], 'ة');
+            $dual = in_array($of, ['second', 'minute', 'hour', 'day', 'week', 'month', 'time'], true) ? 'ين' : 'ان';
+
+            return $count == 1 ? $forms[0] . "\u{00A0}" . ($isFeminine ? 'واحدة' : 'واحد') : ($isFeminine ? mb_substr($forms[0], 0, -1) . 'ت' : $forms[0]) . $dual;
+        }
+
         return rtrim(rtrim(number_format($count, 1), '0'), '.') . "\u{00A0}" . countedWord(of: $of, count: $count);
     }
 }
@@ -619,9 +678,19 @@ if (!function_exists('formsOfACountedWord')) {
             'order' => translate('counted_orders'),
             'product' => translate('counted_products'),
             'customer' => translate('counted_customers'),
+            'person' => translate('counted_people'),
             'time' => translate('counted_times'),
             'file' => translate('counted_files'),
             'article' => translate('counted_articles'),
+            'review' => translate('counted_reviews'),
+            'section' => translate('counted_sections'),
+            'change' => translate('counted_changes'),
+            'message' => translate('counted_messages'),
+            'seller' => translate('counted_sellers'),
+            'settlement' => translate('counted_settlements'),
+            'value' => translate('counted_values'),
+            'text' => translate('counted_words'),
+            'style' => translate('counted_styles'),
         }));
     }
 }

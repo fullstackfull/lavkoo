@@ -16,7 +16,7 @@
         @foreach ($moments as $place => $moment)
             @php([$icon, $name] = $told[(string) $moment['status']] ?? ['info', translate(str_replace('_', ' ', $moment['status']))])
             <x-k.moment :name="$name" :icon="$icon" :state="in_array($moment['status'], ['canceled', 'failed', 'returned'], true) ? 'bad' : ($loop->first ? 'now' : null)"
-                        :when="dateForItsReaders($moment['when'], 'j F Y g:i A') . ($moment['by'] ? $comma . $moment['by'] : '')">
+                        :when="dateForItsReaders($moment['when'], 'j F Y, g:i A') . ($moment['by'] ? $comma . $moment['by'] : '')">
                 @if ($moment['why'])<q dir="auto">{{ $moment['why'] }}</q>@endif
                 @if ($place === $isShownWith)
                     <button type="button" class="k-order__films" data-bs-toggle="modal" data-bs-target="#order_verification_modal" aria-label="{{ translate('order_verification_images') }}">

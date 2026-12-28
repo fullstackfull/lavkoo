@@ -22,10 +22,10 @@
                     <span class="k-between__goods" data-k-many="{{ min($order->details->count(), 2) }}">@foreach ($order->details->take(2) as $line)<img src="{{ getStorageImages(path: $line->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="60" loading="lazy">@endforeach</span>
                     <span class="k-between__said">
                         <b class="k-num">{{ $order['id'] }}</b>
-                        <small>{{ dateForItsReaders($order['created_at'], $order['created_at']->isCurrentYear() ? 'j M' : 'j M Y') }}</small>
+                        <span class="k-between__sum k-num">{{ orderMoney(order: $order, amount: $order['order_amount']) }}</span>
                         @include('vendor-views.order.partials._state', ['status' => $order['order_status']])
+                        <small>{{ dateForItsReaders($order['created_at'], $order['created_at']->isCurrentYear() ? 'j M' : 'j M Y') }}</small>
                     </span>
-                    <span class="k-between__sum k-num">{{ orderMoney(order: $order, amount: $order['order_amount']) }}</span>
                 </a>
             </li>
         @endforeach

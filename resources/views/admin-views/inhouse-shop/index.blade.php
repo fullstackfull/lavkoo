@@ -1,4 +1,3 @@
-@use('Carbon\Carbon')
 @extends('layouts.admin.app')
 
 @section('title', translate('Inhouse_Shop'))
@@ -8,7 +7,7 @@
         $isOnHoliday = (bool) checkVendorAbility(type: 'inhouse', status: 'vacation_status');
         $state = $temporaryClose['status'] == 1 ? 'closed' : ($isOnHoliday ? 'holiday' : 'open');
         $hasDays = ($vacation['vacation_start_date'] ?? null) && ($vacation['vacation_end_date'] ?? null);
-        $dayOf = fn (string $day): string => Carbon::parse($day)->translatedFormat('j F Y');
+        $dayOf = fn (string $day): string => dateForItsReaders($day, 'j F Y');
     @endphp
     <x-k.area name="delivery" script />
     <div class="content container-fluid">
@@ -61,10 +60,8 @@
                                 {{ $temporaryClose['status'] == 0 ? 'checked' : '' }}
                                 data-modal-type="input-change-form"
                                 data-modal-form="#shop-availability-status-form"
-                                data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/store-temporary-close-off.png') }}"
-                                data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/store-temporary-close-on.png') }}"
-                                data-on-title="{{ translate('Are_you_sure_to_turn_on_the_Store_Availability_status') }}?"
-                                data-off-title="{{ translate('Are_you_sure_to_turn_off_the_Store_Availability_status') }}?"
+                                data-on-title="{{ asked(translate('Are_you_sure_to_turn_on_the_Store_Availability_status')) }}"
+                                data-off-title="{{ asked(translate('Are_you_sure_to_turn_off_the_Store_Availability_status')) }}"
                                 data-on-message="<p>{{ translate('If_you_turn_on_this_option_your_store_will_be_available_from_the_customer_app_and_website') }}.</p>"
                                 data-off-message="<p>{{ translate('If_you_turn_off_this_option_your_store_will_be_temporarily_close_from_the_customer_app_and_website') }}.</p>"
                                 data-on-button-text="{{ translate('Turn_On') }}"

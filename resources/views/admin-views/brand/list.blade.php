@@ -27,7 +27,7 @@
                     <x-slot:action><a class="k-btn k-btn--secondary" href="{{ route('admin.brand.list') }}">{{ translate('show_all_brands') }}</a></x-slot:action>
                 </x-k.empty>
             @else
-                <x-k.empty scene="first_product" :title="translate('no_brand_stands_in_the_window_yet')" :text="translate('add_the_first_brand_and_then_choose_it_when_you_add_a_product')">
+                <x-k.empty scene="shelf" :title="translate('no_brand_stands_in_the_window_yet')" :text="translate('add_the_first_brand_and_then_choose_it_when_you_add_a_product')">
                     <x-slot:action><a class="k-btn k-btn--primary" href="{{ route('admin.brand.add-new') }}">{{ translate('add_new_brand') }}</a></x-slot:action>
                 </x-k.empty>
             @endif

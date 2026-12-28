@@ -176,7 +176,7 @@
 @media (max-width: 1240px) { .k-payday { grid-template-columns: 260px minmax(0, 1fr); gap: 24px 32px; } .k-heard { grid-template-columns: 300px minmax(0, 1fr); gap: 28px 36px; } .k-counter { grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr) 110px; padding-inline: 18px; } .k-help-line { gap: 30px 40px; } .k-cashbook { gap: 30px; } }
 @media (max-width: 860px) {
   .k-file-head { grid-template-columns: minmax(0, 1fr); } .k-file-head__face.k-avatar { display: none; }
-  .k-counter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; padding: 20px 14px 0; &::before { top: 136px; } h2 { margin-top: 32px; } strong { font-size: 21px; font-weight: 500; & + strong { font-size: 19px; } } p { font-size: 13px; } .k-btn { padding-inline: 14px; } }
+  .k-counter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; padding: 20px 14px 0; &::before { top: 136px; } h2 { margin-top: 32px; } strong { font-size: 21px; font-weight: 500; & + strong { font-size: 19px; } } p { font-size: 13px; } .k-btn { max-width: 100%; padding-inline: 10px; font-size: 13px; white-space: normal; line-height: 1.3; } }
   .k-counter__shop, .k-counter__rider { display: none; } .k-counter__thing { height: 116px; .k-satchel { width: 118px; } .k-lane__packet { width: 112px; height: 90px; } }
   .k-payday, .k-cashbook, .k-heard, .k-help-line { grid-template-columns: minmax(0, 1fr); }
   .k-payday__fees li { grid-template-columns: 70px minmax(0, 1fr) auto; gap: 8px; }

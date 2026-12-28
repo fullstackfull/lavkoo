@@ -17,11 +17,9 @@
                            {{ $data_smtp['status'] == 1 ? 'checked':'' }}
                            data-modal-type="input-change-form"
                            data-modal-form="#smtp-mail-config-form"
-                           data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-on.png') }}"
-                           data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/maintenance_mode-off.png') }}"
-                           data-on-title="{{translate('want_to_Turn_ON_the_smtp_mail_config_option').'?'}}"
-                           data-off-title="{{translate('want_to_Turn_OFF_the_smtp_mail_config_option').'?'}}"
-                           data-on-message="<p>{{translate('enabling_mail_configuration_services_will_allow_the_system_to_send_emails').'.'.translate('please_ensure_that_you_have_correctly_configured_the_SMTP_settings_to_avoid_potential_issues_with_email_delivery')}}</p>"
+                           data-on-title="{{asked(translate('want_to_Turn_ON_the_smtp_mail_config_option'))}}"
+                           data-off-title="{{asked(translate('want_to_Turn_OFF_the_smtp_mail_config_option'))}}"
+                           data-on-message="<p>{{translate('enabling_mail_configuration_services_will_allow_the_system_to_send_emails') . '. ' . translate('please_ensure_that_you_have_correctly_configured_the_SMTP_settings_to_avoid_potential_issues_with_email_delivery')}}</p>"
                            data-off-message="<p>{{translate('disabling_SMTP_mail_configuration_services_stops_email_sending')}}</p>">
                     <span class="switcher_control"></span>
                 </label>

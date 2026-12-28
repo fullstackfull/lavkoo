@@ -1,7 +1,9 @@
 @php
     use App\Services\SellerCenter\Shell;
     $scSeller = auth('seller')->user();
-    $scName = trim(($scSeller->f_name ?? '') . ' ' . ($scSeller->l_name ?? ''));
+    $doors = app(\App\Services\Marketplace\OpenDoors::class);
+    $scStaff = $doors->person()?->staff;
+    $scName = $scStaff?->name ?? trim(($scSeller->f_name ?? '') . ' ' . ($scSeller->l_name ?? ''));
 @endphp
 <header class="v2-header">
     <div class="v2-header-brand">
@@ -42,8 +44,8 @@
 
         <div class="v2-dropdown">
             <button class="v2-avatar-wrap" type="button" data-v2-dropdown-toggle data-v2-tooltip="{{ translate('account') }}" aria-label="{{ translate('account') }} {{ $scName }}">
-                <span class="v2-avatar"><img src="{{ getStorageImages(path: $scSeller->image_full_url ?? '', type: 'backend-profile') }}" alt=""></span>
-                <span class="v2-profile-inline" aria-hidden="true"><span class="v2-profile-inline-name">{{ $scSeller->f_name ?? '' }}</span><span class="v2-profile-inline-role">{{ $scRoleLabel ?? translate('owner') }}</span></span>
+                <span class="v2-avatar"><img src="{{ getStorageImages(path: $scStaff ? '' : ($scSeller->image_full_url ?? ''), type: 'backend-profile') }}" alt=""></span>
+                <span class="v2-profile-inline" aria-hidden="true"><span class="v2-profile-inline-name" dir="auto">{{ $scStaff?->name ?? $scSeller->f_name ?? '' }}</span><span class="v2-profile-inline-role">{{ $scRoleLabel ?? translate('owner') }}</span></span>
                 <span class="v2-avatar-caret" aria-hidden="true"><x-k.icon name="chevron-down" :size="12" /></span>
             </button>
             <div class="v2-dropdown-menu k-account">
@@ -60,7 +62,9 @@
                     </div>
                 </div>
 
-                <a class="v2-dropdown-item" href="{{ url('vendor/profile/index') }}"><x-k.icon name="user" :size="16" />{{ translate('my_profile') }}</a>
+                @if ($doors->open(url('vendor/profile/index')))
+                    <a class="v2-dropdown-item" href="{{ url('vendor/profile/index') }}"><x-k.icon name="user" :size="16" />{{ translate('my_profile') }}</a>
+                @endif
                 @if ($scSettingsUrl = \App\Services\SellerCenter\Shell::route('seller.settings.index'))
                     <a class="v2-dropdown-item" href="{{ $scSettingsUrl }}"><x-k.icon name="languages" :size="16" />{{ translate('language_and_numerals') }}</a>
                     <a class="v2-dropdown-item" href="{{ $scSettingsUrl }}?section=notifications"><x-k.icon name="bell" :size="16" />{{ translate('notification_preferences') }}</a>

@@ -1,5 +1,6 @@
 {{-- A sale made at the shop's own till: the finished receipt runs out of the counter, what was handed over and given back stands beside its slot, and what can still be done lies on the desk under it. --}}
 @extends('layouts.vendor.app')
+@use('App\Models\User')
 
 @section('title', translate('sale_at_the_till') . ' ' . $order['id'])
 
@@ -16,7 +17,7 @@
     $shippingAddress = $order['shipping_address_data'] ?? null;
     $hasAddress = !empty((array) $shippingAddress);
     $customer = $order->customer;
-    $isKnown = $customer && $customer['email'] !== 'walking@customer.com';
+    $isKnown = $customer && $customer['email'] !== User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT;
     // The server moves neither the status nor the payment of a sale that names nobody.
     $canMove = $order['is_guest'] || $customer;
     $next = $canMove ? app(NextStepOfAParcel::class)->of(order: $order) : null;
@@ -34,7 +35,7 @@
                 <a @class(['k-round k-round--small', 'is-off' => !$previousOrder]) @if ($previousOrder) href="{{ route('vendor.orders.details', [$previousOrder['id']]) }}" @else aria-disabled="true" @endif aria-label="{{ translate('earlier_sale') }}" data-k-tip="{{ translate('earlier_sale') }}"><x-k.icon name="chevron-start" :size="17" /></a>
                 <a @class(['k-round k-round--small', 'is-off' => !$nextOrder]) @if ($nextOrder) href="{{ route('vendor.orders.details', [$nextOrder['id']]) }}" @else aria-disabled="true" @endif aria-label="{{ translate('later_sale') }}" data-k-tip="{{ translate('later_sale') }}"><x-k.icon name="chevron-end" :size="17" /></a>
             </nav>
-            <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</time>
+            <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</time>
         </header>
 
         <div class="k-slip__till">
@@ -161,9 +162,9 @@
     @endif
 @endif
 
-<span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') }}" data-message="{{ translate('you_want_to_change_this_payment_status').'?' }}"></span>
+<span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') }}" data-message="{{ asked(translate('you_want_to_change_this_payment_status')) }}"></span>
 <span id="payment-status-alert-message" data-message="{{ translate('you_can_not_change_the_payment_status_after_paid') }}"></span>
-<span id="message-status-title-text" data-text="{{ translate("are_you_sure_change_this") }}"></span>
+<span id="message-status-title-text" data-text="{{ asked(translate("are_you_sure_change_this")) }}"></span>
 <span id="message-status-subtitle-text" data-text="{{ translate("you_will_not_be_able_to_revert_this") }}!"></span>
 <span id="message-status-confirm-text" data-text="{{ translate("yes_change_it") }}!"></span>
 <span id="message-status-cancel-text" data-text="{{ translate("cancel") }}"></span>

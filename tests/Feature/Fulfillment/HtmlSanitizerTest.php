@@ -125,4 +125,40 @@ class HtmlSanitizerTest extends TestCase
 
         $this->assertSame($once, HtmlSanitizer::clean($once));
     }
+
+    #[DataProvider('attacks')]
+    public function test_nothing_that_can_run_survives_in_the_words_of_a_product_either(string $attack): void
+    {
+        $clean = strtolower(HtmlSanitizer::ofAnEditor($attack));
+
+        foreach (['<script', 'javascript:', 'vbscript:', 'data:text', 'data:image/svg', 'onerror', 'onload', 'onmouseover', '<iframe', '<svg', '<math', '<style', '<object', '<embed', '<form', '<input', '<meta', '<link', '<base', 'position', 'srcdoc'] as $forbidden) {
+            $this->assertStringNotContainsString($forbidden, $clean, "'{$forbidden}' survived in: {$clean}");
+        }
+    }
+
+    public function test_what_the_editor_of_the_product_forms_writes_is_kept_as_it_was_written(): void
+    {
+        $written = '<h2 class="ql-align-center">السيروم</h2><p class="ql-align-right ql-direction-rtl"><span style="color: rgb(230, 0, 0); background-color: #fff;">أحمر</span> <s>قديم</s></p>'
+            . '<ol><li class="ql-indent-1" data-list="bullet">نقطة</li></ol><p><img src="data:image/png;base64,iVBORw0KGgo="></p><p><img src="/storage/words/cream.webp" alt="كريم"></p>';
+
+        $this->assertSame($written, HtmlSanitizer::ofAnEditor($written));
+        $this->assertSame($written, HtmlSanitizer::ofAnEditor(HtmlSanitizer::ofAnEditor($written)));
+    }
+
+    public function test_a_youtube_film_in_the_words_is_kept_and_no_other_frame(): void
+    {
+        $film = HtmlSanitizer::ofAnEditor('<iframe class="ql-video" src="https://www.youtube.com/embed/abc" onload="x()"></iframe>');
+
+        $this->assertStringContainsString('src="https://www.youtube.com/embed/abc"', $film);
+        $this->assertStringNotContainsString('onload', $film);
+        $this->assertSame($film, HtmlSanitizer::ofAnEditor($film));
+        $this->assertSame('', HtmlSanitizer::ofAnEditor('<iframe src="https://films.example/youtube.com/embed/abc"></iframe>'));
+    }
+
+    public function test_a_style_loads_nothing_and_covers_nothing(): void
+    {
+        $clean = HtmlSanitizer::ofAnEditor('<p class="ql-align-left modal show" style="position:fixed; inset:0; background-color: url(https://evil.example/x); z-index:9; text-align: center">x</p>');
+
+        $this->assertSame('<p class="ql-align-left" style="text-align: center;">x</p>', $clean);
+    }
 }

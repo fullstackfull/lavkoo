@@ -21,6 +21,7 @@
     </summary>
     <div class="k-mr-reading__more">
         @isset($hint)<p>{{ $hint }}</p>@endisset
+        @if ($metric?->remedy)<p class="k-mr-says__how">{{ \App\Services\Monitoring\RemedyInWords::of(remedy: $metric->remedy) }}</p>@endif
         <div dir="ltr" lang="en">
             @if ($metric?->note)<p>{{ $metric->note }}</p>@endif
             @if ($metric?->remedy)<p class="k-mr-says__do">{{ $metric->remedy }}</p>@endif

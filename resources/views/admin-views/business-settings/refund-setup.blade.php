@@ -59,10 +59,8 @@
                         <label class="switcher" for="wallet_add_refund">
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="wallet_add_refund" id="wallet_add_refund" {{ $walletAddRefund ? 'checked' : '' }}
                                    data-modal-type="input-change"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/wallet-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/wallet-off.png') }}"
-                                   data-on-title="{{ translate('want_to_Turn_ON_Refund_to_Wallet_option') }}?"
-                                   data-off-title="{{ translate('Are_you_sure_you_want_to_turn_OFF_Wallet_option') }}?"
+                                   data-on-title="{{ asked(translate('want_to_Turn_ON_Refund_to_Wallet_option')) }}"
+                                   data-off-title="{{ asked(translate('Are_you_sure_you_want_to_turn_OFF_Wallet_option')) }}"
                                    data-on-message="<p>{{ translate('If_enabled,_the_Customer_Wallet_payment_method_will_appear_on_the_Admin_Refund_page_when_processing_order_refunds.') }}</p>"
                                    data-off-message="<p>{{ translate('If_disabled,_the_Customer_Wallet_payment_method_will_not_appear_on_the_Admin_Refund_page_during_order_refunds.') }}</p>">
                             <span class="switcher_control"></span>

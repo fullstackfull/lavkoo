@@ -36,11 +36,11 @@ class OrderList
         'ship_today' => ['label' => 'ship_today', 'tone' => 'high', 'statuses' => ['confirmed', 'processing']],
         'sla_risk' => ['label' => 'sla_risk', 'tone' => 'high', 'statuses' => ['pending', 'confirmed', 'processing']],
         'late' => ['label' => 'late', 'tone' => 'critical', 'statuses' => ['pending', 'confirmed', 'processing']],
-        'new_orders' => ['label' => 'new_orders', 'tone' => 'neutral', 'statuses' => ['pending']],
-        'ready_to_ship' => ['label' => 'ready_to_ship', 'tone' => 'neutral', 'statuses' => ['processing']],
-        'shipped' => ['label' => 'shipped', 'tone' => 'neutral', 'statuses' => ['out_for_delivery']],
+        'new_orders' => ['label' => 'pending', 'tone' => 'neutral', 'statuses' => ['pending']],
+        'ready_to_ship' => ['label' => 'packaging', 'tone' => 'neutral', 'statuses' => ['processing']],
+        'shipped' => ['label' => 'out_for_delivery', 'tone' => 'neutral', 'statuses' => ['out_for_delivery']],
         'delivered' => ['label' => 'delivered', 'tone' => 'neutral', 'statuses' => ['delivered']],
-        'cancelled' => ['label' => 'cancelled', 'tone' => 'neutral', 'statuses' => ['canceled', 'failed']],
+        'cancelled' => ['label' => 'cancelled_or_not_delivered', 'tone' => 'neutral', 'statuses' => ['canceled', 'failed']],
         'cod' => ['label' => 'cod', 'tone' => 'neutral', 'statuses' => null],
         'all' => ['label' => 'all', 'tone' => 'neutral', 'statuses' => null],
     ];
@@ -170,10 +170,10 @@ class OrderList
             'status' => ['label' => 'status', 'type' => 'enum', 'group' => 'order', 'options' => [
                 ['value' => 'pending', 'label' => translate('pending')],
                 ['value' => 'confirmed', 'label' => translate('confirmed')],
-                ['value' => 'processing', 'label' => translate('processing')],
+                ['value' => 'processing', 'label' => translate('packaging')],
                 ['value' => 'out_for_delivery', 'label' => translate('out_for_delivery')],
                 ['value' => 'delivered', 'label' => translate('delivered')],
-                ['value' => 'canceled', 'label' => translate('cancelled')],
+                ['value' => 'canceled', 'label' => translate('canceled')],
                 ['value' => 'returned', 'label' => translate('returned')],
             ]],
             'payment' => ['label' => 'payment', 'type' => 'enum', 'group' => 'finance', 'options' => [

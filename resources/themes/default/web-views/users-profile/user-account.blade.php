@@ -85,10 +85,11 @@
 
             <div class="lk-profile__end">
                 <x-lk.button kind="main" type="submit">{{ translate('save_Changes') }}</x-lk.button>
-                <x-lk.button kind="text" class="call-route-alert" :data-route="route('account-delete', [$customerDetail['id']])" :data-message="translate('your_account_and_what_is_in_it_go_for_good')">{{ translate('delete_account') }}</x-lk.button>
+                <x-lk.button kind="text" data-lk-open="account-goes">{{ translate('delete_account') }}</x-lk.button>
             </div>
         </form>
     </x-lk.room>
+    @include('web-views.partials._account-goes')
 @endsection
 
 @push('phone_input_assets')

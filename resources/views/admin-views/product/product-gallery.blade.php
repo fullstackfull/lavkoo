@@ -21,7 +21,8 @@
             'filter_brand_ids' => [translate('Brand'), $say('filter_brand_ids', collect($productBrands)->pluck('default_name', 'id')->all())],
         ]), $asked);
         // The market a product is priced for, where markets are told apart at all.
-        $marketOf = static fn ($product): string => ltrim(app(ProductCodeScope::class)->countryTag(product: $product), ' ·');
+        $codeScope = app(ProductCodeScope::class);
+        $marketOf = static fn ($product): ?string => $codeScope->enabled() ? $codeScope->countryOfProduct(product: $product) : null;
         $openCategories = array_map('strval', Arr::wrap(request('filter_category_ids', [])));
     @endphp
 
@@ -61,9 +62,9 @@
                 @foreach ($products as $product)
                     <article class="k-hung product-gallery-item" id="product-gallery-item-{{ $product->id }}">
                         <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="400" height="400" loading="lazy">
-                        <button type="button" class="k-hung__open" data-bs-toggle="offcanvas" data-bs-target="#offcanvasProductGalleryDetails{{ $product['id'] }}" aria-label="{{ translate('View_Details') }}: {{ $product['name'] }}"></button>
+                        <button type="button" class="k-hung__open" data-bs-toggle="offcanvas" data-bs-target="#offcanvasProductGalleryDetails{{ $product['id'] }}" aria-label="{{ translate('View_Details') }}: {{ $product->nameForItsReader() }}"></button>
                         <div class="k-hung__said">
-                            <h3><bdi title="{{ $product['name'] }}">{{ $product['name'] }}</bdi>@if ($market = $marketOf($product))<span class="k-hung__land" title="{{ StorefrontChoice::nameOf(country: $market) }}"><x-k.flag :market="$market" size="18" /><span class="visually-hidden">{{ StorefrontChoice::nameOf(country: $market) }}</span></span>@endif</h3>
+                            <h3><bdi title="{{ $product->nameForItsReader() }}">{{ $product->nameForItsReader() }}</bdi>@if ($market = $marketOf($product))<span class="k-hung__land" title="{{ StorefrontChoice::nameOf(country: $market) }}"><x-k.flag :market="$market" size="18" /><span class="visually-hidden">{{ StorefrontChoice::nameOf(country: $market) }}</span></span>@endif</h3>
                             <p>
                                 <span>{{ isset($product->category) ? $product->category->default_name : translate('category_not_available') }}</span>
                                 @if (!empty($product['variation']) && count(json_decode($product['variation'])) > 0)

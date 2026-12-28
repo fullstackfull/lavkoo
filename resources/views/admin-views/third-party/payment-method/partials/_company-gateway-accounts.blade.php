@@ -16,7 +16,8 @@
                 })
                 <li data-gateway-account="{{ $gatewayAccount['id'] }}">
                     <p>
-                        <b><bdi>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $gatewayAccount['market']) }}</bdi> · <bdi>{{ $gatewayAccount['company'] ?? translate('not_registered') }}</bdi></b>
+                        <b><bdi>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $gatewayAccount['market']) }}</bdi></b>
+                        <span><bdi>{{ $gatewayAccount['company'] ?? translate('not_registered') }}</bdi></span>
                         <span>{{ $environmentLabel }}</span>
                     </p>
                     <p>{{ translate('webhook_secret') }} <x-k.badge :tone="$gatewayAccount['has_webhook_secret'] ? 'success' : 'warning'">{{ $gatewayAccount['has_webhook_secret'] ? translate('saved') : translate('missing') }}</x-k.badge></p>

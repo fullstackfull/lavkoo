@@ -44,13 +44,7 @@
                       height="0" width="0" class="d-none"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
 @endif
-<div class="row">
-    <div class="col-12 position-fixed z-9999 mt-10rem">
-        <div id="loading" class="d--none">
-            <div id="loader"></div>
-        </div>
-    </div>
-</div>
+<div id="loading" class="k-page-waits d--none"><x-k.waiting /></div>
 @include('layouts.vendor.partials.v2._body')
 
     <span class="d-none" id="text-validate-translate"
@@ -90,37 +84,6 @@
         <script src="{{ dynamicAsset(path: 'public/js/demo.js')}}"></script>
     @endif
 
-    <script>
-        $('.notification-data-view').on('click',function (){
-            let id= $(this).data('id');
-            $.ajaxSetup({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                }
-            });
-            $.post({
-                url: "{{route('vendor.notification.index')}}",
-                data: {
-                    _token: '{{csrf_token()}}',
-                    id: id,
-                },
-                beforeSend: function () {
-                },
-                success: function (data) {
-                    $('.notification_data_new_badge'+id).fadeOut();
-                    $('#NotificationModalContent').empty().html(data.view);
-                    $('#NotificationModal').modal('show');
-                    let notificationDataCount = $('.notification_data_new_count');
-                    let notificationCount = parseInt(data.notification_count);
-                    notificationCount === 0 ? notificationDataCount.fadeOut() : notificationDataCount.html(notificationCount);
-                },
-                complete: function () {
-                },
-            });
-        })
-        if (/MSIE \d|Trident.*rv:/.test(navigator.userAgent)) document.write(
-            '<script src="{{ dynamicAsset(path: 'public/assets/back-end') }}/vendor/babel-polyfill/polyfill.min.js"><\/script>');
-    </script>
     @if(config('app.mode') == 'demo')
         <script>
             'use strict'

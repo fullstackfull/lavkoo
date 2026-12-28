@@ -168,7 +168,8 @@ class TransactionReportController extends Controller
         $from = $request['from'];
         $to = $request['to'];
         $dateType = ReportWindow::typeAsked(request: $request);
-        $vendor = $request['seller_id'] != 'all' ? $this->vendorRepo->getFirstWhere(params: ['id' => $request['seller_id']]) : 'all';
+        $sellerId = $request['seller_id'] ?? 'all';
+        $vendor = in_array($sellerId, ['all', 'inhouse'], true) ? $sellerId : $this->vendorRepo->getFirstWhere(params: ['id' => $sellerId]);
         $customer = isset($request['customer_id']) && $request['customer_id'] != 'all' ? $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]) : 'all';
         $transactions = $this->orderOfTheTransactions(request: $request)->of(rows: self::order_transaction_table_data_filter($request)->latest('created_at'))->get();
         $transactionsTableData = $this->transactionReportService->getOrderTransactionListFormatedData($transactions);

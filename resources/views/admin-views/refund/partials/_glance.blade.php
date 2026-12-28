@@ -17,7 +17,7 @@
 <div class="k-glance">
     <header class="k-glance__lead">
         <strong class="k-glance__figure k-num">{{ orderMoney(order: $refund, amount: $refund->amount) }}</strong>
-        <p class="k-glance__when">{{ dateForItsReaders($refund['created_at'], 'l j F Y g:i A') }}</p>
+        <p class="k-glance__when">{{ dateForItsReaders($refund['created_at'], 'l j F Y, g:i A') }}</p>
     </header>
 
     <ol class="k-stages{{ $isTurnedDown ? ' has-left' : '' }}">

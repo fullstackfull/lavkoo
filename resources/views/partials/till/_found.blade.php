@@ -6,8 +6,8 @@
         <span>
             @if ($soldIn)<i title="{{ $soldIn }}"><x-k.flag :market="$product['storefront_country']" size="16" /><span class="visually-hidden">{{ $soldIn }}</span></i>@endif
             <bdi class="k-found__code">{{ $product->code ?? translate('sku_not_found') }}</bdi>
-            @if ($product?->brand)<bdi>{{ $product->brand->name }}</bdi>@endif
-            @if ($product->category)<bdi>{{ $product->category->name }}</bdi>@endif
+            @if ($product?->brand)<bdi>{{ $product->brand->default_name }}</bdi>@endif
+            @if ($product->category)<bdi>{{ $product->category->default_name }}</bdi>@endif
             @if ($soldBy ?? null)<bdi class="k-found__shop">{{ $soldBy }}</bdi>@endif
         </span>
     </span>

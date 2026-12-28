@@ -44,7 +44,7 @@
         <div class="lk-pocket">
             <div class="lk-pocket__card">
                 <span>{{ translate('your_balance') }}</span>
-                <strong><bdi>{{ webCurrencyConverter(amount: $totalWalletBalance ?? 0) }}</bdi></strong>
+                <x-lk.price :now="webCurrencyConverter(amount: $totalWalletBalance ?? 0)" />
             </div>
             <div class="lk-pocket__front" data-lk-scheme="dark">
                 <p>{{ translate('it_pays_for_your_next_orders_at_the_till') }}</p>
@@ -57,7 +57,7 @@
         @if ($addFundsToWalletStatus && count($addFundBonusList) > 0)
             <section class="lk-bonuses" aria-label="{{ translate('bonus') }}">
                 @foreach ($addFundBonusList as $bonus)
-                    <x-lk.ticket>
+                    <x-lk.ticket quiet>
                         <strong><bdi>{{ $bonus->title }}</bdi></strong>
                         <p>{{ strtr(translate('add_this_much_or_more_and_this_comes_on_top'), [
                             ':amount' => webCurrencyConverter(amount: $bonus->min_add_money_amount),
@@ -87,7 +87,7 @@
                     <input type="hidden" value="{{ url()->current() }}" name="external_redirect_link">
                     <x-lk.field :label="translate('how_much_do_you_want_to_add')" for="add-fund-amount-input" class="lk-fund__much">
                         <input type="number" class="form-control only-number-input-with-decimal-point" id="add-fund-amount-input" name="amount" required step="any" min="0" inputmode="decimal" placeholder="100" dir="ltr">
-                        <span class="lk-fund__money" aria-hidden="true">{{ getCurrencySymbol(currencyCode: session('currency_code'), type: 'web') }}</span>
+                        <span class="lk-fund__money" aria-hidden="true">{{ getCurrencySymbol(type: 'web') }}</span>
                     </x-lk.field>
                     <fieldset id="add-fund-list-area">
                         <legend>{{ translate('pay_with') }}</legend>

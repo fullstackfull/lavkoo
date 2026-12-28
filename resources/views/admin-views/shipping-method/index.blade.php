@@ -74,7 +74,7 @@
 
     @include("layouts.admin.partials.offcanvas._shipping-method")
 
-    <span id="order-wise-shipping-method-delete-content" data-text="{{ translate('customers_no_longer_find_it_at_the_checkout_and_it_cannot_be_brought_back') }}" data-confirm="{{ translate('yes_delete_it') }}" data-cancel="{{ translate('cancel') }}" data-done="{{ translate('successfully_deleted') }}" data-failed="{{ translate('something_went_wrong') }}" aria-hidden="true"></span>
+    <span id="order-wise-shipping-method-delete-content" data-text="{{ translate('customers_no_longer_find_it_at_the_checkout_and_it_cannot_be_brought_back') }}" data-confirm="{{ translate('delete_this_way_of_sending') }}" data-cancel="{{ translate('cancel') }}" data-done="{{ translate('successfully_deleted') }}" data-failed="{{ translate('something_went_wrong') }}" aria-hidden="true"></span>
 @endsection
 
 @push('script')

@@ -1,7 +1,3 @@
-@php
-    // A question ends with the mark of its own script, once, whether the text already has one or not.
-    $asks = static fn (string $question): string => preg_replace('/[\s?؟]+$/u', '', $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
-@endphp
 <span id="call-demo-message" data-title="{{ translate('Information') }}" data-text="{{ translate("this_option_is_disabled_for_demo").'!' }}"></span>
 
 <span id="get-update-status-message" data-text="{{ translate("status_updated_successfully") }}"
@@ -9,15 +5,15 @@
 </span>
 <span id="get-update-success-message" data-text="{{ translate("updated_successfully") }}"></span>
 <span id="get-deleted-message" data-text="{{ translate("deleted_successfully") }}"></span>
-<span id="get-confirm-and-cancel-button-text" data-sure="{{ $asks(translate('are_you_sure')) }}"
+<span id="get-confirm-and-cancel-button-text" data-sure="{{ asked(translate('are_you_sure')) }}"
       data-delete-text="{{ translate('once_deleted_you_will_not_be_able_to_recover_this').'!' }}"
       data-confirm="{{ translate('yes') }}" data-cancel="{{ translate('no') }}"></span>
 <span id="get-confirm-and-cancel-button-text-for-delete"
-      data-sure="{{ $asks(translate('are_you_sure_you_want_to_delete_this')) }}"
+      data-sure="{{ asked(translate('are_you_sure_you_want_to_delete_this')) }}"
       data-text="{{ translate('you_will_not_be_able_to_revert_this').'!' }}"
       data-confirm="{{ translate('yes_delete_it') }}" data-cancel="{{ translate('cancel') }}"></span>
 <span id="get-confirm-and-cancel-button-text-for-blog-category-delete"
-      data-sure="{{ $asks(translate('are_you_sure_to_delete_this_category')) }}"
+      data-sure="{{ asked(translate('are_you_sure_to_delete_this_category')) }}"
       data-image="{{dynamicAsset(path: 'public/assets/back-end/img/delete-blog-category.png') }}"
       data-text="{{ translate('once_you_delete_it_this_will_permanently_remove_it_from_the_Category_list_and_cannot_be_accessed').'!' }}"
       data-confirm="{{ translate('yes_delete') }}" data-cancel="{{ translate('not_now') }}" data-cancel-color="#F4F4F4"
@@ -43,11 +39,11 @@
       data-on-size-err="{{ translate('file_size_too_big') }}">
 </span>
 
-<span id="get-logout-text" data-title="{{ $asks(translate('do_you_want_to_sign_out')) }}"
+<span id="get-logout-text" data-title="{{ asked(translate('do_you_want_to_sign_out')) }}"
       data-confirm="{{ translate('yes') }}" data-cancel="{{ translate('no') }}"
       data-deny="{{ translate('do_not_Logout') }}"></span>
 <span id="get-select-product-text" data-text="{{ translate('select_product') }}"></span>
-<span id="change-language-message" data-text="{{ $asks(translate('want_to_change_this_language')) }}"></span>
+<span id="change-language-message" data-text="{{ asked(translate('want_to_change_this_language')) }}"></span>
 <span id="get-quantity-check-message"
       data-warning="{{ translate('please_enter_a_valid_integer_for_current_stock') }}"></span>
 <span id="password-error-message" data-max-character="{{ translate('at_least_8_characters').'.' }}"
@@ -60,8 +56,8 @@
 <span id="get-example-text" data-example="{{ translate('ex') }}"></span>
 <span id="download-path-not-found-message" data-message="{{ translate('file_not_found').'!!!' }}"></span>
 <span id="get-product-stock-message"
-      data-out-of-stock="{{ translate('out_of_stock').'.'.translate('please_check_your_inventory_and_update') }}"
-      data-limited-stock="{{ translate('There_is_not_enough_quantity_on_stock').'.'.translate('please_check_your_inventory') }}">
+      data-out-of-stock="{{ translate('out_of_stock') . '. ' . translate('please_check_your_inventory_and_update') }}"
+      data-limited-stock="{{ translate('There_is_not_enough_quantity_on_stock') . '. ' . translate('please_check_your_inventory') }}">
 </span>
 
 <span id="message-loading-word" data-text="{{ translate('Loading') }}"></span>
@@ -70,10 +66,10 @@
 <span id="message-no-word" data-text="{{ translate('no') }}"></span>
 <span id="message-cancel-word" data-text="{{ translate('cancel') }}"></span>
 <span id="message-ok-word" data-text="{{ translate('ok') }}"></span>
-<span id="message-are-you-sure" data-text="{{ $asks(translate('are_you_sure')) }}"></span>
+<span id="message-are-you-sure" data-text="{{ asked(translate('are_you_sure')) }}"></span>
 <span id="message-invalid-date-range" data-text="{{ translate('invalid_date_range') }}"></span>
 <span id="message-status-change-successfully" data-text="{{ translate('status_change_successfully') }}"></span>
-<span id="message-are-you-sure-delete-this" data-text="{{ $asks(translate('are_you_sure_to_delete_this')) }}"></span>
+<span id="message-are-you-sure-delete-this" data-text="{{ asked(translate('are_you_sure_to_delete_this')) }}"></span>
 <span id="message-you-will-not-be-able-to-revert-this"
       data-text="{{ translate('you_will_not_be_able_to_revert_this') }}"></span>
 
@@ -84,28 +80,26 @@
 
 <span id="get-product-stock-limit-title" data-title="{{ translate('warning') }}"></span>
 <span id="get-product-stock-limit-image" data-warning-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/warning-2.png') }}"></span>
-<span id="get-product-stock-limit-message" data-message-for-multiple="{{ translate('there_is_not_enough_quantity_on_stock') . ' . ' . translate('please_check_products_in_limited_stock') . '.' }}"
+<span id="get-product-stock-limit-message" data-message-for-multiple="{{ translate('some_products_are_about_to_run_out_the_list_of_limited_stock_names_them') }}"
       data-message-for-three-plus-product="{{ translate('_more_products_have_low_stock') }}"
       data-message-for-one-product="{{ translate('this_product_is_low_on_stock') }}">
         </span>
 
 <span class="system-default-country-code" data-value="{{ getWebConfig(name: 'country_code') ?? 'us' }}"></span>
 <span id="get-confirm-and-cancel-button-text-for-delete-all-products"
-      data-sure ="{{ $asks(translate('are_you_sure')) }}"
-      data-text="{{ translate('want_to_clear_all_stock_clearance_products?') . '!' }}"
+      data-sure ="{{ asked(translate('are_you_sure')) }}"
+      data-text="{{ asked(translate('want_to_clear_all_stock_clearance_products?')) }}"
       data-confirm="{{ translate('yes_delete_it') }}" data-cancel="{{ translate('cancel') }}"></span>
-<span id="get-confirm-and-cancel-button-text-for-delete-country-name" data-sure ="{{ $asks(translate('are_you_sure')) }}"
-      data-text="{{ translate('want_to_remove_country_name?').'!' }}"
+<span id="get-confirm-and-cancel-button-text-for-delete-country-name" data-sure ="{{ asked(translate('are_you_sure')) }}"
+      data-text="{{ asked(translate('want_to_remove_country_name?')) }}"
       data-confirm="{{ translate('yes_delete_it') }}" data-cancel="{{ translate('cancel') }}"></span>
-<span id="get-confirm-and-cancel-button-text-for-delete" data-sure ="{{ $asks(translate('are_you_sure_you_want_to_delete_this')) }}"
+<span id="get-confirm-and-cancel-button-text-for-delete" data-sure ="{{ asked(translate('are_you_sure_you_want_to_delete_this')) }}"
       data-text="{{ translate('you_will_not_be_able_to_revert_this').'!' }}"
       data-confirm="{{ translate('yes_delete_it') }}" data-cancel="{{ translate('cancel') }}"></span>
-<span id="get-confirm-and-cancel-button-text" data-sure ="{{ $asks(translate('are_you_sure')) }}"
+<span id="get-confirm-and-cancel-button-text" data-sure ="{{ asked(translate('are_you_sure')) }}"
       data-delete-text="{{ translate('once_deleted_you_will_not_be_able_to_recover_this').'!' }}"
       data-confirm="{{ translate('yes') }}" data-cancel="{{ translate('no') }}"></span>
 
-<span id="get-root-path-for-toggle-modal-image"
-      data-path="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal') }}"></span>
 <span id="get-decimal-point" data-decimal-point="{{ getWebConfig('decimal_point_settings') }}"></span>
 
 <span id="check-offcanvas-setup-guide" data-value="{{ request('offcanvasShow') && request('offcanvasShow') == 'offcanvasSetupGuide' }}"></span>

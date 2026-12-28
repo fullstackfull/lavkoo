@@ -113,7 +113,7 @@
                                     <button class="k-round" type="submit" aria-label="{{ translate('save') }}" title="{{ translate('save') }}"><x-k.icon name="check" :size="17" /></button></span></form>
                             @if ($mapping->status->value === 'approved')
                                 <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.retire', [$mapping->id]) }}">@csrf
-                                    <button class="k-btn k-btn--quiet" type="submit" data-k-sure="{{ translate('are_you_sure') }}">{{ translate('retire') }}</button></form>
+                                    <button class="k-btn k-btn--quiet" type="submit" data-k-sure="{{ asked(translate('are_you_sure')) }}">{{ translate('retire') }}</button></form>
                             @endif
                         </li>
                     @endforeach

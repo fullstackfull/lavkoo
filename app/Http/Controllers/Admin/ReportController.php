@@ -98,12 +98,13 @@ class ReportController extends Controller
      * What this report says the platform earned, for the dashboard: read by the report itself, so the two cannot say different numbers.
      *
      * The report asks the database some twenty times for every currency of a period, so its answer is kept for a few minutes for the readers who
-     * see the same markets, and says when it was read.
+     * see the same markets, and says when it was read. Who sees the same ones is asked twice: a role may read the money of every country beside the orders of some.
      */
     public function earningFigures(DashboardPeriodRequest $request, EarningFigures $figures, StaffCountryScope $staffScope): JsonResponse
     {
         $period = $request->period();
-        $readers = [$period->type, $period->window->from->toDateString(), $period->window->to->toDateString(), $period->market, app()->getLocale(), $staffScope->boundCountries()];
+        $readers = [$period->type, $period->window->from->toDateString(), $period->window->to->toDateString(), $period->market, app()->getLocale(),
+            $staffScope->boundCountries(), $staffScope->narrowedCountries(subject: StaffCountryScope::SUBJECT_ORDER_TRANSACTIONS), $staffScope->narrowedCountries(subject: StaffCountryScope::SUBJECT_REFUND_TRANSACTIONS)];
 
         return response()->json(Cache::remember(
             key: 'dashboard_earning_figures_' . md5((string) json_encode($readers)),

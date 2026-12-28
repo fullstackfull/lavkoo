@@ -20,6 +20,19 @@ final class AlarmsInWords
         'A health check is failing' => 'alarm_a_check_fails',
     ];
 
+    /** What the shipped rules say about themselves, as they were stored. A sentence somebody wrote stays as it was written. */
+    private const ABOUT = [
+        'The share of requests returning 5xx, measured per minute.' => 'alarm_about_the_failed_requests',
+        'The 95th percentile response time, interpolated from the latency histogram.' => 'alarm_about_the_slow_pages',
+        'Sustained CPU usage across all cores.' => 'alarm_about_the_processor',
+        'Memory in use, excluding reclaimable cache.' => 'alarm_about_the_memory',
+        'A full disk takes the database down with it, and it fills slowly enough to be caught.' => 'alarm_about_the_disk',
+        'How long the oldest waiting job has been waiting — the honest measure of a stalled worker.' => 'alarm_about_the_queue',
+        'Round trip for select 1: connection health with no query in the way.' => 'alarm_about_the_database',
+        'Minutes since the scheduler last ran. Rollups, reminders and cleanup all stop when this climbs.' => 'alarm_about_the_planned_tasks',
+        'Any component probe that has been reporting down for five minutes.' => 'alarm_about_the_checks',
+    ];
+
     /** @var array<string, array{0: string, 1: string}> metric => the word for it, and the unit it is counted in */
     public const WATCHED = [
         'http.error_rate' => ['watched_share_of_failed_requests', '%'],
@@ -47,6 +60,19 @@ final class AlarmsInWords
     public static function name(string $name): string
     {
         return isset(self::NAMES[$name]) ? translate(self::NAMES[$name]) : $name;
+    }
+
+    /** What stands under a rule or under an event of one. A sentence of this build is said in the language of the reader, what somebody wrote by hand stays as it was written. */
+    public static function about(?string $description): ?string
+    {
+        if (preg_match('/^First signal: (.+)$/', (string) $description, $first)) {
+            return strtr(translate('the_first_rule_to_ring_was_:rule'), [':rule' => $first[1]]);
+        }
+        if (preg_match('/^([a-z][\w.]+) (>=?|<=?|==) (-?[\d.]+)$/', (string) $description, $limit)) {
+            return Str::ucfirst(self::watched(metric: $limit[1])) . ' ' . self::beyond(metric: $limit[1], operator: $limit[2], limit: $limit[3]);
+        }
+
+        return isset(self::ABOUT[$description]) ? translate(self::ABOUT[$description]) : $description;
     }
 
     /** What the bell of a rule stands for: the trouble while it rings, and what it listens to while it does not. @param  array<string, mixed>  $rule */

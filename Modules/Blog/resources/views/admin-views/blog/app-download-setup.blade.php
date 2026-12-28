@@ -54,8 +54,8 @@
                                {{ $downloadAppStatus == 1 ? 'checked' : '' }}
                                data-modal-type="input-change-form"
                                data-modal-form="#blog-app-download-status-form"
-                               data-on-title="{{ translate('show_the_invitation_to_the_app') }}"
-                               data-off-title="{{ translate('take_the_invitation_to_the_app_away') }}"
+                               data-on-title="{{ asked(translate('show_the_invitation_to_the_app')) }}"
+                               data-off-title="{{ asked(translate('take_the_invitation_to_the_app_away')) }}"
                                data-on-message="<p>{{ translate('it_stands_beside_every_article_and_the_list_of_articles_on_the_website') }}</p>"
                                data-off-message="<p>{{ translate('readers_no_longer_see_it_and_everything_you_wrote_stays_here') }}</p>">
                         <span class="switcher_control"></span>

@@ -161,7 +161,7 @@ class SettlementController extends BaseController
             return back();
         }
 
-        ToastMagic::success(count($settlements) . ' ' . translate('settlement(s)_calculated_and_awaiting_approval'));
+        ToastMagic::success(strtr(translate(':settlements_were_calculated_and_wait_for_your_approval'), [':settlements' => countOf(of: 'settlement', count: count($settlements))]));
 
         return back();
     }

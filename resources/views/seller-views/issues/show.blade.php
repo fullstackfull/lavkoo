@@ -6,6 +6,7 @@
     use App\Services\SellerCenter\Copy;
     use App\Services\SellerCenter\IssueAction;
     use App\Services\SellerCenter\Moment;
+    use App\Services\SellerCenter\Shell;
     use Illuminate\Support\Carbon;
 
     $action = IssueAction::resolve($issue->action_key, $issue->action_params);
@@ -22,7 +23,7 @@
     <article class="k-pane k-epistle is-{{ $issue->severity }}">
         <header>
             <x-k.scene :name="$scenes[$issue->category] ?? 'bell'" :height="104" />
-            <p class="k-epistle__when">{{ translate('noticed_on') }} {{ dateForItsReaders($issue->first_detected_at, 'l j F, H:i') }}</p>
+            <p class="k-epistle__when">{{ translate('noticed_on') }} {{ dateForItsReaders($issue->first_detected_at, 'l j F, g:i A') }}</p>
             <span class="k-epistle__stamp">{{ translate($issue->isLive() ? $issue->severity : $issue->status) }}</span>
         </header>
 
@@ -55,7 +56,7 @@
                 @if ($touched['products']->isNotEmpty())
                     <ul class="k-epistle__goods">
                         @foreach ($touched['products'] as $product)
-                            <li><a href="{{ route('seller.products.index', ['ids' => $product->id]) }}">
+                            <li><a @if ($goodsUrl = Shell::route('seller.products.index', ['ids' => $product->id])) href="{{ $goodsUrl }}" @endif>
                                 <img src="{{ getStorageImages(path: $touched['pictures'][$product->id] ?? null, type: 'backend-product') }}" alt="" width="52" height="62" loading="lazy">
                                 <b dir="auto">{{ $product->getRawOriginal('name') }}</b>
                                 <span>{{ translate('stock') }}: <span class="k-num">{{ number_format((int) $product->current_stock) }}</span></span>
@@ -66,7 +67,7 @@
                 @endif
                 @if ($touched['orders'] !== [])
                     <ul class="k-epistle__orders">
-                        @foreach (array_slice($touched['orders'], 0, 20) as $orderId)<li><a class="k-chip" href="{{ route('seller.orders.show', $orderId) }}">{{ translate('order') }} <bdi class="k-num">{{ $orderId }}</bdi></a></li>@endforeach
+                        @foreach (array_slice($touched['orders'], 0, 20) as $orderId)<li><a class="k-chip" @if ($orderUrl = Shell::route('seller.orders.show', $orderId)) href="{{ $orderUrl }}" @endif>{{ translate('order') }} <bdi class="k-num">{{ $orderId }}</bdi></a></li>@endforeach
                         @if (count($touched['orders']) > 20 && $action['href'])<li><a href="{{ $action['href'] }}">{{ Copy::line('and_n_more', ['count' => count($touched['orders']) - 20]) }}</a></li>@endif
                     </ul>
                 @endif

@@ -14,10 +14,8 @@
                     <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status" id="delivery-available-zip-code-status" {{ isset($zipCodeAreaRestrictionStatus) && $zipCodeAreaRestrictionStatus->value == 1 ? 'checked' : '' }}
                            data-modal-type="input-change-form"
                            data-modal-form="#delivery-available-zip-code-status-form"
-                           data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/zip-code-on.png') }}"
-                           data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/zip-code-off.png') }}"
-                           data-on-title="{{ translate('want_to_Turn_ON_Delivery_Available_Zip_Code_Area') . '?' }}"
-                           data-off-title="{{ translate('want_to_Turn_OFF_Delivery_Available_Zip_Code_Area') . '?' }}"
+                           data-on-title="{{ asked(translate('want_to_Turn_ON_Delivery_Available_Zip_Code_Area')) }}"
+                           data-off-title="{{ asked(translate('want_to_Turn_OFF_Delivery_Available_Zip_Code_Area')) }}"
                            data-on-message="<p>{{ translate('if_enabled_deliveries_will_be_available_only_in_the_added_zip_code_areas') }}</p>"
                            data-off-message="<p>{{ translate('if_disabled_there_will_be_no_delivery_restrictions_based_on_zip_code_areas') }}</p>"
                            data-on-button-text="{{ translate('turn_on') }}"
@@ -36,8 +34,8 @@
                     <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status" id="zip-code-field-status" {{ $zipCodeFieldStatus ? 'checked' : '' }}
                            data-modal-type="input-change-form"
                            data-modal-form="#zip-code-field-status-form"
-                           data-on-title="{{ translate('want_to_Turn_ON_Zip_Code_Field') }}"
-                           data-off-title="{{ translate('want_to_Turn_OFF_Zip_Code_Field') }}"
+                           data-on-title="{{ asked(translate('want_to_Turn_ON_Zip_Code_Field')) }}"
+                           data-off-title="{{ asked(translate('want_to_Turn_OFF_Zip_Code_Field')) }}"
                            data-on-message="<p>{{ translate('if_enabled_the_zip_field_is_asked_for_in_every_address_form') }}</p>"
                            data-off-message="<p>{{ translate('if_disabled_the_zip_field_is_hidden_everywhere_and_never_required') }}</p>"
                            data-on-button-text="{{ translate('turn_on') }}"

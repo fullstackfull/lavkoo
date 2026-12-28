@@ -15,6 +15,8 @@ use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\WithdrawRequest;
 use App\Repositories\OrderTransactionRepository;
 use App\Services\DashboardService;
+use App\Services\Marketplace\OpenDoors;
+use App\Services\Marketplace\PayoutService;
 use App\Services\Marketplace\VendorLedger;
 use App\Services\Marketplace\VendorWithdrawalMethod;
 use App\Services\Money\MoneyOfABalance;
@@ -53,6 +55,7 @@ class DashboardController extends BaseController
         private readonly WhatABalanceIsCountedIn                     $countedIn,
         private readonly VendorLedger                                $ledger,
         private readonly ParcelsOnTheTable                           $parcels,
+        private readonly PayoutService                               $payouts,
     )
     {
     }
@@ -157,6 +160,7 @@ class DashboardController extends BaseController
             'vendorWallet' => $vendorWallet,
             'walletMoney' => $walletMoney,
             'account' => $walletMoney->addsSeveralCurrencies() ? $this->ledger->account(sellerId: $vendorId) : [],
+            'whyClosed' => $this->payouts->whyTheOldWithdrawalIsClosed(sellerId: $vendorId),
             'withdrawRequests' => $withdrawRequests,
             'vendorWithdrawMethods' => $vendorWithdrawMethods,
 
@@ -192,6 +196,8 @@ class DashboardController extends BaseController
      */
     public function getEarningStatistics(Request $request): JsonResponse
     {
+        abort_unless(app(OpenDoors::class)->may('finance.view'), 403, translate('you_do_not_have_permission_for_this_action'));
+
         $dateType = $request->input('type', 'yearEarn');
         $dateTypeArray = $this->dashboardService->getDateTypeData(dateType: $dateType);
         $from = $dateTypeArray['from'];
@@ -443,14 +449,14 @@ class DashboardController extends BaseController
             $count = $products?->sum('restock_product_customers_count') ?? 0;
             $restockProduct = [
                 'title' => $firstProduct?->product?->name ?? '',
-                'body' => $count < 100 ? translate('This_product_has') . ' ' . $count . ' ' . translate('restock_request') : translate('This_product_has') . ' 99+ ' . translate('restock_request'),
+                'body' => strtr(translate('this_product_is_awaited_by_:customers'), [':customers' => $count < 100 ? countOf(of: 'customer', count: $count) : '99+ ' . countedWord(of: 'customer', count: 99)]),
                 'image' => getStorageImages(path: $firstProduct?->product?->thumbnail_full_url ?? '', type: 'product'),
                 'route' => route('vendor.products.request-restock-list')
             ];
         } elseif (count($restockProductList) > 1) {
             $restockProduct = [
                 'title' => translate('Restock_Request'),
-                'body' => (count($restockProductList) < 100 ? count($restockProductList) : '99 +') . ' ' . translate('more_products_have_restock_request'),
+                'body' => strtr(translate('customers_want_:products_back'), [':products' => count($restockProductList) < 100 ? countOf(of: 'product', count: count($restockProductList)) : '99+ ' . countedWord(of: 'product', count: 99)]),
                 'image' => dynamicAsset(path: 'public/assets/back-end/img/icons/restock-request-icon.svg'),
                 'route' => route('vendor.products.request-restock-list')
             ];

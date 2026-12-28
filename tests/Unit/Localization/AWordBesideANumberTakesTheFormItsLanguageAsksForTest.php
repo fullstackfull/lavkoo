@@ -32,9 +32,23 @@ class AWordBesideANumberTakesTheFormItsLanguageAsksForTest extends TestCase
         $this->assertSame(countedWord(of: 'day', count: 1), countedWord(of: 'day', count: 7));
     }
 
+    public function test_arabic_says_one_and_two_without_a_figure(): void
+    {
+        session()->put('local', 'sa');
+        $said = static fn (string $of, int $count): string => str_replace("\u{00A0}", ' ', countOf(of: $of, count: $count));
+
+        $this->assertSame(['يوم واحد', 'يومين', 'ساعة واحدة', 'ساعتين'], [$said('day', 1), $said('day', 2), $said('hour', 1), $said('hour', 2)]);
+        $this->assertSame(['طلب واحد', 'طلبان', 'قطعة واحدة', 'قطعتان'], [$said('order', 1), $said('order', 2), $said('piece', 1), $said('piece', 2)]);
+        $this->assertSame(['3 طلبات', '11 طلبًا', '100 طلب'], [$said('order', 3), $said('order', 11), $said('order', 100)]);
+
+        session()->put('local', 'en');
+        $this->assertSame(['1 day', '2 days'], [$said('day', 1), $said('day', 2)]);
+    }
+
     public function test_every_word_has_the_number_of_forms_its_language_asks_for(): void
     {
-        $words = ['second', 'minute', 'hour', 'day', 'week', 'month', 'piece', 'point', 'order', 'product', 'customer', 'time', 'file', 'article'];
+        $words = ['second', 'minute', 'hour', 'day', 'week', 'month', 'piece', 'point', 'order', 'product', 'customer', 'time', 'file', 'article', 'review', 'section', 'change', 'message',
+            'seller', 'settlement', 'value', 'text', 'style', 'person'];
         foreach (['sa' => 3, 'ae' => 3, 'ks' => 3, 'en' => 2, 'es' => 2, 'bd' => 1, 'in' => 1] as $language => $forms) {
             session()->put('local', $language);
             foreach ($words as $word) {

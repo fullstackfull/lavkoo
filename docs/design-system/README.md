@@ -4,7 +4,7 @@ How the screens of LAVKOO are drawn, and with what. It covers the two panels of 
 
 Read it before you draw a screen. Every part named here is on show at `/admin/design-system`, the playground: each with its variants and the line that uses it, ready to copy, and with switches for the light, the direction and less motion.
 
-Why it is so: [what stood before](what-stood-before.md) keeps the review of the old design with its pictures and says which part answers each weak point ([in Arabic](what-stood-before.ar.md)), and [three directions](three-directions.md) shows the two that were not chosen.
+Why it is so: [what stood before](what-stood-before.md) keeps the review of the old design with its pictures and says which part answers each weak point ([in Arabic](what-stood-before.ar.md)), and [three directions](three-directions.md) shows the two that were not chosen. [What was repaired](what-was-repaired.md) on the way says how the pages behave now.
 
 ## 1. The look: the garden at night
 
@@ -156,6 +156,12 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `.custom-modal-plugin` on a switch | the question before a switch turns: its lamp lights up or goes out over the words (`<x-k.turn>`). The pictures `data-on-image` / `data-off-image` of the old template are no longer read |
 | `<x-k.scene name height>` | one of our pictures |
 | `<x-k.icon name>` | a line icon; the font icons of the old template (`tio-*`, `fi-*`) are not used in new markup |
+
+### What leaves the house
+
+- **A letter** is `<x-letter>` with the parts under `components/letter/`: an opening with its picture, words, one press, a code or a ticket, facts, the road of an order. Mail programs drop a style sheet, so the look comes from `App\Services\Notification\LetterLook` and stands on each element. The page of the mail settings shows the same template with sample words.
+- **A paper** is `<x-paper>`; an invoice of an order is `<x-paper.invoice>`, one for the platform, its shops and their customers.
+- **A sheet** is an export that extends `App\Exports\HouseSheet` and a view that begins with `<x-sheet.head :title :facts>`: a title, then rows of facts. The view writes plain cells: amounts by the shared writer, days in one of the hands of `App\Services\Documents\SheetValue`. `SheetDress` turns them into real figures and real days that read letter for letter the same, and draws title, headings, widths, direction and the paper it is printed on. Text that begins with an equals sign, telephones and long numbers stay text. A small picture of a row comes from `pictures()` and stands in column B.
 
 ### The order of a list
 

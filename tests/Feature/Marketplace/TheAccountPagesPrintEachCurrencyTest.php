@@ -80,7 +80,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->earnAndAskForAPayout(currency: 'KWD', cleared: 12.22, commission: 0.917, pending: 7.005, asked: 5.125, paidAs: ['BHD', 6.278, 1.225]);
 
         $this->assertPageSays(
-            ['Waiting for the return period to end 7.005KD', 'Available 11.303KD', 'Reserved for payouts 5.125KD', 'Withdrawable now 6.178KD', '5.125KD → 6.278 BHD'],
+            ['Waiting for the return period to end 7.005KD', 'Past its return period 11.303KD', 'Reserved for payouts 5.125KD', 'You can ask for 6.178KD', '5.125KD Paid as: 6.278 BHD'],
             $this->payoutsOfTheVendorPanel(),
         );
         $this->assertPageSays(['5.125KD 6.278 BHD Exchange rate: 1.225'], $this->payoutsOfTheAdminPanel());
@@ -93,9 +93,9 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             ],
             $this->ledgerOfTheAdminPanel(),
         );
-        $this->assertPageSays(['6.178 KWD Withdrawable', 'Pending: 7.005 KWD'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(['6.178KD Withdrawable', 'Pending 7.005KD'], $this->overviewOfTheVendorPanel());
         $this->assertPageSays(
-            ['6.178 KWD · Withdrawable now', 'Pending clearance 7.005', 'Reserved (open payout) 5.125'],
+            ['6.178KD Withdrawable now Past its return period 11.303KD', 'Waiting for the return period to end 7.005KD', 'Reserved for payouts 5.125KD'],
             $this->homeOfTheSellerCenter(),
         );
     }
@@ -105,7 +105,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->earnAndAskForAPayout(currency: 'SAR', cleared: 98.4, commission: 7.38, pending: 1200.55, asked: 41.01, paidAs: ['USD', 10.9361, 0.266667]);
 
         $this->assertPageSays(
-            ['Waiting for the return period to end 1,200.55SR', 'Available 91.02SR', 'Reserved for payouts 41.01SR', 'Withdrawable now 50.01SR', '41.01SR → 10.94 USD'],
+            ['Waiting for the return period to end 1,200.55SR', 'Past its return period 91.02SR', 'Reserved for payouts 41.01SR', 'You can ask for 50.01SR', '41.01SR Paid as: 10.94 USD'],
             $this->payoutsOfTheVendorPanel(),
         );
         $this->assertPageSays(['41.01SR 10.94 USD Exchange rate: 0.266667'], $this->payoutsOfTheAdminPanel());
@@ -118,19 +118,19 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             ],
             $this->ledgerOfTheAdminPanel(),
         );
-        $this->assertPageSays(['50.01 Withdrawable', 'Pending: 1,200.55'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(['50.01SR Withdrawable', 'Pending 1,200.55SR'], $this->overviewOfTheVendorPanel());
         $this->assertPageSays(
-            ['50.01 SAR · Withdrawable now', 'Pending clearance 1,200.55', 'Reserved (open payout) 41.01'],
+            ['50.01SR Withdrawable now Past its return period 91.02SR', 'Waiting for the return period to end 1,200.55SR', 'Reserved for payouts 41.01SR'],
             $this->homeOfTheSellerCenter(),
         );
     }
 
     public function test_an_account_with_nothing_on_it_is_a_zero_of_the_stores_own_money(): void
     {
-        $this->assertPageSays(['Available 0.00SR', 'Withdrawable now 0.00SR'], $this->payoutsOfTheVendorPanel());
+        $this->assertPageSays(['Past its return period 0.00SR', 'You can ask for 0.00SR'], $this->payoutsOfTheVendorPanel());
         $this->assertPageSays(['Total balance 0.00SR'], $this->ledgerOfTheAdminPanel());
-        $this->assertPageSays(['0.00 Withdrawable', 'Pending: 0.00'], $this->overviewOfTheVendorPanel());
-        $this->assertPageSays(['0.00 SAR · Withdrawable now', 'Paid out 0.00'], $this->homeOfTheSellerCenter());
+        $this->assertPageSays(['Finance No earnings yet'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(['0.00SR Withdrawable now', 'Paid out 0.00SR'], $this->homeOfTheSellerCenter());
     }
 
     /** Neither page may print the sum, and the running balance beside an entry is that of the entry's own currency. */
@@ -144,7 +144,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $overview = $this->overviewOfTheVendorPanel();
         $home = $this->homeOfTheSellerCenter();
 
-        $this->assertPageSays(['Available 11.303KD · 91.02SR', 'Withdrawable now 11.303KD · 91.02SR'], $payouts);
+        $this->assertPageSays(['You can ask for 11.303KD Past its return period 11.303KD', 'You can ask for 91.02SR Past its return period 91.02SR', 'Your balance is in more than one currency'], $payouts);
         $this->assertPageSays(
             [
                 'Total balance 11.303KD', 'Total balance 91.02SR',
@@ -154,8 +154,8 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             ],
             $ledger,
         );
-        $this->assertPageSays(['11.303 KWD · 91.02 SAR Withdrawable'], $overview);
-        $this->assertPageSays(['11.303 · 91.02 KWD · SAR · Withdrawable now'], $home);
+        $this->assertPageSays(['11.303KD Withdrawable 91.02SR Withdrawable'], $overview);
+        $this->assertPageSays(['(KWD) 11.303KD Withdrawable now', '(SAR) 91.02SR Withdrawable now'], $home);
         foreach ([$payouts, $ledger, $overview, $home] as $page) {
             $this->assertStringNotContainsString('102.32', $page, 'riyals and dinars added together');
         }
@@ -171,9 +171,9 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->earn(currency: 'SAR', orderLine: 2, cleared: 100.55, commission: 7.5413);
         DB::table('vendor_ledger_entries')->where('reference_id', 2)->update(['currency' => 'KWD']);
 
-        $this->assertPageSays(['Available 184.03SR', 'Withdrawable now 184.03SR'], $this->payoutsOfTheVendorPanel());
+        $this->assertPageSays(['Past its return period 184.03SR', 'You can ask for 184.03SR'], $this->payoutsOfTheVendorPanel());
         $this->assertMatchesRegularExpression(
-            '/step="0\.01" min="0\.01" max="184\.0287"[^>]*id="amount" name="amount"\s+required/',
+            '/step="0\.01" min="0\.01" max="184\.0287"[^>]*id="amount" name="amount"[^>]*\s+required>/',
             $this->theVendorsPayoutForm(),
         );
         $this->assertPageSays(
@@ -184,21 +184,21 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             ],
             $this->ledgerOfTheAdminPanel(),
         );
-        $this->assertPageSays(['184.03 Withdrawable'], $this->overviewOfTheVendorPanel());
-        $this->assertPageSays(['184.03 SAR · Withdrawable now'], $this->homeOfTheSellerCenter());
+        $this->assertPageSays(['184.03SR Withdrawable'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(['184.03SR Withdrawable now'], $this->homeOfTheSellerCenter());
     }
 
     /** What the form lets a seller type is a coin of their own account, and an account of two currencies is asked for nothing it cannot name. */
     public function test_the_payout_form_takes_the_coins_of_the_account(): void
     {
         $this->earn(currency: 'KWD', orderLine: 1, cleared: 12.22, commission: 0.917);
-        $this->assertMatchesRegularExpression('/step="0\.001" min="0\.01" max="11\.303"[^>]*id="amount" name="amount"\s+required/', $this->theVendorsPayoutForm());
+        $this->assertMatchesRegularExpression('/step="0\.001" min="0\.01" max="11\.303"[^>]*id="amount" name="amount"[^>]*\s+required>/', $this->theVendorsPayoutForm());
 
         $this->earn(currency: 'SAR', orderLine: 2, cleared: 98.4, commission: 7.38);
-        $this->assertMatchesRegularExpression('/max=""[^>]*id="amount" name="amount"\s+disabled required/', $this->theVendorsPayoutForm());
+        $this->assertStringNotContainsString('name="amount"', $this->theVendorsPayoutForm());
 
         DB::table('vendor_ledger_entries')->where('currency', 'KWD')->delete();
-        $this->assertMatchesRegularExpression('/step="0\.01" min="0\.01" max="91\.02"[^>]*id="amount" name="amount"\s+required/', $this->theVendorsPayoutForm());
+        $this->assertMatchesRegularExpression('/step="0\.01" min="0\.01" max="91\.02"[^>]*id="amount" name="amount"[^>]*\s+required>/', $this->theVendorsPayoutForm());
     }
 
     /** While the balances are told apart the form is open to an account of two, and asks which of them pays (E-17.2). */
@@ -212,7 +212,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $form = $this->theVendorsPayoutForm();
 
         $this->assertMatchesRegularExpression('/<option value="KWD"[^>]*>\s*11\.303KD\s*<\/option>\s*<option value="SAR"[^>]*>\s*91\.02SR\s*<\/option>/', $form);
-        $this->assertMatchesRegularExpression('/id="amount" name="amount"\s+required/', $form);
+        $this->assertMatchesRegularExpression('/id="amount" name="amount"[^>]*\s+required>/', $form);
     }
 
     /** A payout asked for and refused before payouts were written in the money of their account: two entries in riyals, which come to nothing. */
@@ -222,7 +222,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->enter(VendorLedgerEntry::TYPE_PAYOUT, VendorLedgerEntry::STATUS_RESERVED, 'SAR', debit: 5, reference: ['payout_reserve', 1]);
         $this->enter(VendorLedgerEntry::TYPE_MANUAL_ADJUSTMENT, VendorLedgerEntry::STATUS_AVAILABLE, 'SAR', credit: 5, reference: ['payout_release', 1]);
 
-        $this->assertMatchesRegularExpression('/step="0\.001" min="0\.01" max="11\.303"[^>]*id="amount" name="amount"\s+required/', $this->theVendorsPayoutForm());
+        $this->assertMatchesRegularExpression('/step="0\.001" min="0\.01" max="11\.303"[^>]*id="amount" name="amount"[^>]*\s+required>/', $this->theVendorsPayoutForm());
         $this->assertPageSays(
             [
                 'Total balance 11.303KD',
@@ -231,7 +231,7 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
             ],
             $this->ledgerOfTheAdminPanel(),
         );
-        $this->assertPageSays(['11.303 KWD Withdrawable'], $this->overviewOfTheVendorPanel());
+        $this->assertPageSays(['11.303KD Withdrawable'], $this->overviewOfTheVendorPanel());
     }
 
     /** With the figures told which money they are in (E-18), the home prints a week of dinars to the fils, and a week of riyals to the halala. */
@@ -242,14 +242,14 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $this->insertSellerProduct(id: 502, sellerId: self::SELLER, market: 'SA', stock: 3, unitPrice: 1150.75);
 
         $this->aDeliveredSale(orderId: 1, amount: 12.831, currency: 'KWD', on: now()->subDay());
-        $this->assertPageSays(['Sales 12.831 KWD', 'Avg order value 12.831 KWD', 'Product 501 CODE501 1 12.831 3'], $this->homeOfTheSellerCenter());
+        $this->assertPageSays(['What was sold 12.831 KWD', 'Avg order value 12.831 KWD', 'Sold: 1 Product 501 12.831 KWD In stock: 3'], $this->homeOfTheSellerCenter());
 
         $this->aDeliveredSale(orderId: 2, amount: 1150.75, currency: 'SAR', on: now()->subDay());
-        $this->assertPageSays(['12.831 KWD · 1,150.75 SAR'], $this->homeOfTheSellerCenter());
+        $this->assertPageSays(['What was sold SAR KWD 1,150.75 SAR 12.831 KWD', 'Totals of different currencies are not added'], $this->homeOfTheSellerCenter());
 
         DB::table('orders')->where('id', 1)->update(['order_status' => 'canceled']);
         DB::table('order_details')->where('order_id', 1)->delete();
-        $this->assertPageSays(['Sales 1,150.75 SAR', 'Product 502 CODE502 1 1,150.75 3'], $this->homeOfTheSellerCenter());
+        $this->assertPageSays(['What was sold 1,150.75 SAR', 'Sold: 1 Product 502 1,150.75 SAR In stock: 3'], $this->homeOfTheSellerCenter());
     }
 
     public function test_the_order_pages_print_a_dinar_order_to_the_fils_and_a_riyal_order_to_the_halala(): void
@@ -260,13 +260,13 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
 
         $orders = $this->textOf(app(OrderController::class)->index(request()));
 
-        $this->assertPageSays(['#1 12.831 1 items', '#2 1,150.75 1 items', '#3 99.50 1 items'], $orders);
+        $this->assertPageSays(['3 14 Mar, 12:00 PM × 1 Customer One Paid Cash on delivery 99.50SR', '2 14 Mar, 12:00 PM × 1 Customer One Paid Cash on delivery 1,150.75SR', '1 14 Mar, 12:00 PM × 1 Customer One Paid Cash on delivery 12.831KD'], $orders);
         $this->assertPageSays(
-            ['1 12.831 12.831', 'Items subtotal 12.831', 'Customer pays (COD) 12.831 KWD'],
+            ['Product 1 1 × 12.831KD 12.831KD', 'Total 12.831KD'],
             $this->textOf(app(OrderController::class)->show(request(), 1)),
         );
         $this->assertPageSays(
-            ['1 1,150.75 1,150.75', 'Items subtotal 1,150.75', 'Customer pays (COD) 1,150.75 SAR'],
+            ['Product 2 1 × 1,150.75SR 1,150.75SR', 'Total 1,150.75SR'],
             $this->textOf(app(OrderController::class)->show(request(), 2)),
         );
     }
@@ -279,8 +279,8 @@ class TheAccountPagesPrintEachCurrencyTest extends TestCase
         $packer = SellerPrincipal::staff(seller: Seller::findOrFail(self::SELLER), staff: new SellerStaff(), permissions: ['orders.view']);
         request()->attributes->set(SellerApiAuthMiddleware::PRINCIPAL, $packer);
 
-        $this->assertPageSays(['Customer pays (COD) 12.831 KWD'], $this->textOf(app(OrderController::class)->show(request(), 1)));
-        $this->assertPageSays(['Customer pays (COD) 1,150.75 SAR'], $this->textOf(app(OrderController::class)->show(request(), 2)));
+        $this->assertPageSays(['Total 12.831KD'], $this->textOf(app(OrderController::class)->show(request(), 1)));
+        $this->assertPageSays(['Total 1,150.75SR'], $this->textOf(app(OrderController::class)->show(request(), 2)));
     }
 
     /**

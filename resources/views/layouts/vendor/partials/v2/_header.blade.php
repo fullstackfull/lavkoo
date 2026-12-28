@@ -2,6 +2,12 @@
     use App\Models\Seller;
     use Illuminate\Support\Facades\Session;
     $v2Vendor = Seller::with(['shop'])->where('id', auth('seller')->id())->first();
+    // Whoever signed in stands here: an employee reads their own name and role, not the name and the address of the owner.
+    $doors = app(\App\Services\Marketplace\OpenDoors::class);
+    $v2Person = $doors->person()?->staff;
+    $v2PersonName = $v2Person?->name ?? $v2Vendor?->f_name ?? '';
+    $v2PersonNote = $v2Person ? ($v2Person->role?->name ?? translate('staff')) : ($v2Vendor?->email ?? '');
+    $v2PersonPhoto = getStorageImages(path: $v2Person ? '' : ($v2Vendor?->image_full_url ?? ''), type: 'backend-profile');
     $v2Direction = Session::get('direction');
     $v2Local = session()->has('local') ? session('local') : 'en';
     $v2LangRow = \App\Models\BusinessSetting::where('type', 'language')->first();
@@ -225,6 +231,7 @@
                 ->take(5)
                 ->get();
         @endphp
+        @if ($doors->may('orders.view'))
         <div class="v2-dropdown">
             <button class="v2-icon-btn" type="button" data-v2-dropdown-toggle
                     data-v2-tooltip="{{ translate('pending_Orders') }}"
@@ -320,6 +327,7 @@
                 </div>
             </div>
         </div>
+        @endif
 
         {{-- Language switcher --}}
         <div class="v2-dropdown">
@@ -395,15 +403,15 @@
         {{-- Profile dropdown --}}
         <div class="v2-dropdown">
             <button class="v2-avatar-wrap" type="button" data-v2-dropdown-toggle
-                    data-v2-tooltip="{{ $v2Vendor->f_name ?? '' }}" aria-label="{{ $v2Vendor->f_name ?? '' }} {{ $v2Vendor->email ?? '' }}">
+                    data-v2-tooltip="{{ $v2PersonName }}" aria-label="{{ $v2PersonName }} {{ $v2PersonNote }}">
                 <span class="v2-avatar">
-                    <img src="{{ getStorageImages(path: $v2Vendor->image_full_url ?? '', type: 'backend-profile') }}"
+                    <img src="{{ $v2PersonPhoto }}"
                          alt="{{ translate('image_description') }}">
                     <span class="v2-avatar-status" aria-hidden="true"></span>
                 </span>
                 <span class="v2-profile-inline" aria-hidden="true">
-                    <span class="v2-profile-inline-name">{{ $v2Vendor->f_name ?? '' }}</span>
-                    <span class="v2-profile-inline-role">{{ $v2Vendor->email ?? '' }}</span>
+                    <span class="v2-profile-inline-name" dir="auto">{{ $v2PersonName }}</span>
+                    <span class="v2-profile-inline-role">{{ $v2PersonNote }}</span>
                 </span>
                 <span class="v2-avatar-caret" aria-hidden="true">
                     <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor"
@@ -412,22 +420,24 @@
             </button>
             <div class="v2-dropdown-menu">
                 <div class="v2-dropdown-header">
-                    <img src="{{ getStorageImages(path: $v2Vendor->image_full_url ?? '', type: 'backend-profile') }}"
+                    <img src="{{ $v2PersonPhoto }}"
                          alt="{{ translate('image_description') }}">
                     <div>
-                        <div class="v2-profile-name">{{ $v2Vendor->f_name ?? '' }}</div>
-                        <div class="v2-profile-role">{{ $v2Vendor->email ?? '' }}</div>
+                        <div class="v2-profile-name" dir="auto">{{ $v2PersonName }}</div>
+                        <div class="v2-profile-role">{{ $v2PersonNote }}</div>
                     </div>
                 </div>
-                <a class="v2-dropdown-item"
-                   href="{{ route('vendor.profile.update', [$v2Vendor->id ?? '']) }}">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>
-                    </svg>
-                    <span>{{ translate('settings') }}</span>
-                </a>
+                @if (!$doors->isStaff())
+                    <a class="v2-dropdown-item"
+                       href="{{ route('vendor.profile.update', [$v2Vendor->id ?? '']) }}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>
+                        </svg>
+                        <span>{{ translate('settings') }}</span>
+                    </a>
+                @endif
                 <div class="v2-dropdown-divider"></div>
                 <a class="v2-dropdown-item v2-dropdown-item-danger" href="javascript:"
                    data-toggle="modal" data-target="#sign-out-modal">

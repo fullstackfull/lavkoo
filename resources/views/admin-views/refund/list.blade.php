@@ -86,7 +86,7 @@
                             <q dir="auto"><bdi>{{ $refund->refund_reason }}</bdi></q>
                             <p @class(['is-gone' => $refund->product === null])>
                                 @if($refund->product !== null)
-                                    <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'), 'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->name }}</a>
+                                    <a href="{{ route('admin.products.view',['addedBy'=>($refund->product->added_by =='seller'?'vendor' : 'in-house'), 'id'=>$refund->product->id]) }}" dir="auto">{{ $refund->product->nameForItsReader() }}</a>
                                 @else
                                     <bdi dir="auto" data-k-tip="{{ translate('Product_has_been_deleted') }}">{{ $written['name'] ?? translate('product_name_not_found') }}</bdi>
                                 @endif
@@ -105,7 +105,7 @@
 
                         <div class="k-claim__when">
                             <a class="k-num" href="{{route('admin.refund-section.refund.details', ['id' => $refund['id']]) }}" aria-label="{{ translate('refund_request') }} {{ $refund->id }}">{{ $refund->id}}</a>
-                            <time datetime="{{ $refund['created_at'] }}" title="{{ dateForItsReaders($refund['created_at'], 'l j F Y g:i A') }}">{{ dateForItsReaders($refund['created_at'], 'j M Y') }}</time>
+                            <time datetime="{{ $refund['created_at'] }}" title="{{ dateForItsReaders($refund['created_at'], 'l j F Y, g:i A') }}">{{ dateForItsReaders($refund['created_at'], 'j M Y') }}</time>
                             <small>{{ translate('order') }} <a class="k-num" href="{{route('admin.orders.details',['id'=>$refund->order_id]) }}">{{ $refund->order_id }}</a></small>
                         </div>
 

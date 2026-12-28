@@ -107,7 +107,7 @@ class AdminRealTimeActivitiesTest extends TestCase
             'restockProductCount' => 1,
             'restockProduct' => [
                 'title' => 'First product',
-                'body' => translate('This_product_has') . ' 2 ' . translate('restock_request'),
+                'body' => strtr(translate('this_product_is_awaited_by_:customers'), [':customers' => countOf(of: 'customer', count: 2)]),
                 'route' => route('admin.products.request-restock-list'),
             ],
         ]);
@@ -135,7 +135,7 @@ class AdminRealTimeActivitiesTest extends TestCase
             'new_order_count' => $orders ? 2 : 0,
             'restockProductCount' => $restock ? 2 : 0,
             'newMessagesExist' => $chat ? 2 : 0,
-            'message' => $chat ? '2 ' . translate('New_Message') : translate('New_Message'),
+            'message' => $chat ? strtr(translate('you_have_:messages_to_read'), [':messages' => countOf(of: 'message', count: 2)]) : translate('New_Message'),
         ]);
         $this->assertEquals($restock ? $this->restockAlert() : [], $response->json('restockProduct'));
     }
@@ -145,7 +145,7 @@ class AdminRealTimeActivitiesTest extends TestCase
     {
         return [
             'title' => translate('Restock_Request'),
-            'body' => '2 ' . translate('products_have_restock_request'),
+            'body' => strtr(translate('customers_want_:products_back'), [':products' => countOf(of: 'product', count: 2)]),
             'image' => dynamicAsset(path: 'public/assets/back-end/img/icons/restock-request-icon.svg'),
             'route' => route('admin.products.request-restock-list'),
         ];

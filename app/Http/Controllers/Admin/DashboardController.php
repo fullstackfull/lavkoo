@@ -10,9 +10,9 @@ use App\Contracts\Repositories\OrderTransactionRepositoryInterface;
 use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Contracts\Repositories\RestockProductRepositoryInterface;
 use App\Contracts\Repositories\VendorRepositoryInterface;
-use App\Contracts\Repositories\VendorWalletRepositoryInterface;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\Dashboard\TheFirstOfTheirKind;
 use App\Services\DashboardService;
 use App\Services\Money\WhatABalanceIsCountedIn;
 use App\Services\Reports\ReportWindow;
@@ -42,11 +42,11 @@ class DashboardController extends BaseController
         private readonly DeliveryManRepositoryInterface      $deliveryManRepo,
         private readonly OrderRepositoryInterface            $orderRepo,
         private readonly VendorRepositoryInterface           $vendorRepo,
-        private readonly VendorWalletRepositoryInterface     $vendorWalletRepo,
         private readonly RestockProductRepositoryInterface   $restockProductRepo,
         private readonly DashboardService                    $dashboardService,
         private readonly ChattingRepositoryInterface          $chattingRepo,
         private readonly WhatABalanceIsCountedIn             $countedIn,
+        private readonly TheFirstOfTheirKind                 $firsts,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -65,22 +65,21 @@ class DashboardController extends BaseController
         app(StaffCountryScope::class)->readFor(request: request(), admin: auth('admin')->user(), module: 'dashboard');
 
         $mostRatedProducts = $this->productRepo->getTopRatedList(filters: ['added_by' => 'admin'])->take(DASHBOARD_DATA_LIMIT);
-        $topSellProduct = $this->productRepo->getTopSellList(filters: ['added_by' => 'in_house'], relations: ['orderDetails', 'refundRequest'])->take(DASHBOARD_TOP_SELL_DATA_LIMIT);
+        $topSellProduct = $this->firsts->productsBySoldPieces(addedBy: 'admin', many: DASHBOARD_TOP_SELL_DATA_LIMIT);
         $vendorMostRatedProducts = $this->productRepo->getTopRatedList(filters: ['added_by' => 'seller', 'request_status' => 1])->take(DASHBOARD_DATA_LIMIT);
-        $vendorTopSellProduct = $this->productRepo->getTopSellList(filters: ['added_by' => 'seller', 'request_status' => 1], relations: ['orderDetails', 'refundRequest'])->take(DASHBOARD_TOP_SELL_DATA_LIMIT);
+        $vendorTopSellProduct = $this->firsts->productsBySoldPieces(addedBy: 'seller', many: DASHBOARD_TOP_SELL_DATA_LIMIT);
 
         $topCustomer = $this->customerRepo->getListWhereBetween(
+            orderBy: ['orders_count' => 'desc'],
             filters: [
                 'is_active' => 1,
-                'sort_by' => 'order_amount',
                 'avoid_walking_customer' => 1,
             ],
-            relations: ['orders'],
             dataLimit: DASHBOARD_DATA_LIMIT,
         );
         $topRatedDeliveryMan = $this->deliveryManRepo->getTopRatedList(filters: ['seller_id' => 0, 'sort_by' => 'rating'], relations: ['deliveredOrders', 'rating', 'review'], dataLimit: 'all')->take(DASHBOARD_DATA_LIMIT);
         $walletFiguresHidden = app(StaffCountryScope::class)->restricts();
-        $topVendorByEarning = $walletFiguresHidden ? collect() : $this->vendorWalletRepo->getListWhere(orderBy: ['total_earning' => 'desc'], filters: [['column' => 'total_earning', 'operator' => '>', 'value' => 0]], relations: ['seller.shop'])->take(DASHBOARD_DATA_LIMIT);
+        $topVendorByEarning = $walletFiguresHidden ? collect() : $this->firsts->shopsByTheirOrders(many: DASHBOARD_DATA_LIMIT);
         $topVendorListByWishlist = $this->vendorRepo->getTopVendorListByWishlist(relations: ['shop'], dataLimit: 'all')->take(DASHBOARD_DATA_LIMIT);
 
         if (empty(session('statistics_type'))) {
@@ -366,14 +365,14 @@ class DashboardController extends BaseController
             $count = $products?->sum('restock_product_customers_count') ?? 0;
             $restockProduct = [
                 'title' => $firstProduct?->product?->name ?? '',
-                'body' => $count < 100 ? translate('This_product_has') . ' ' . $count . ' ' . translate('restock_request') : translate('This_product_has') . ' 99+ ' . translate('restock_request'),
+                'body' => strtr(translate('this_product_is_awaited_by_:customers'), [':customers' => $count < 100 ? countOf(of: 'customer', count: $count) : '99+ ' . countedWord(of: 'customer', count: 99)]),
                 'image' => getStorageImages(path: $firstProduct?->product?->thumbnail_full_url ?? '', type: 'product'),
                 'route' => route('admin.products.request-restock-list')
             ];
         } elseif (count($restockProductList) > 1) {
             $restockProduct = [
                 'title' => translate('Restock_Request'),
-                'body' => count($restockProductList) < 100 ? (count($restockProductList) . ' ' . translate('products_have_restock_request')) : ('99 +' . ' ' . translate('more_products_have_restock_request')),
+                'body' => strtr(translate('customers_want_:products_back'), [':products' => count($restockProductList) < 100 ? countOf(of: 'product', count: count($restockProductList)) : '99+ ' . countedWord(of: 'product', count: 99)]),
                 'image' => dynamicAsset(path: 'public/assets/back-end/img/icons/restock-request-icon.svg'),
                 'route' => route('admin.products.request-restock-list')
             ];
@@ -399,7 +398,7 @@ class DashboardController extends BaseController
             'restockProductCount' => $restockProductList->count(),
             'restockProduct' => $restockProduct,
             'newMessagesExist' => $chatting,
-            'message' => $chatting > 1 ? $chatting . ' ' . translate('New_Message') : translate('New_Message'),
+            'message' => $chatting > 1 ? strtr(translate('you_have_:messages_to_read'), [':messages' => countOf(of: 'message', count: $chatting)]) : translate('New_Message'),
         ]);
     }
 }

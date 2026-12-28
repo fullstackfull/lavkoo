@@ -6,7 +6,7 @@
         <ul class="k-sockets">
             @foreach ($gateways as $gateway)
                 <li data-gateway="{{ $gateway['name'] }}" data-offered="{{ $gateway['refusal'] === null ? 'yes' : 'no' }}">
-                    <i aria-hidden="true"></i><b dir="ltr">{{ ucwords(str_replace('_', ' ', $gateway['name'])) }}</b>
+                    <i aria-hidden="true"></i><b dir="ltr">{{ \App\Services\Payments\NameOfAGateway::shown(key: $gateway['name']) }}</b>
                     <small>{{ $gateway['refusal'] === null ? translate('confirmed') : translate('not_confirmed_so_it_is_not_offered') }}</small>
                 </li>
             @endforeach

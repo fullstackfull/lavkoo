@@ -42,13 +42,13 @@
                                     <svg class="k-rate__trail" viewBox="0 0 100 24" width="100" height="24" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ $trails[$c->id] }}" /></svg>
                                 @endisset
                                 <span class="k-rate__sum">
-                                    <input type="number" step="0.000001" min="0" name="rates[{{ $c->id }}]" id="rate-{{ $c->id }}" value="{{ $c->exchange_rate }}" class="form-control" inputmode="decimal">
+                                    <input type="number" step="0.000001" min="0" name="rates[{{ $c->id }}]" id="rate-{{ $c->id }}" value="{{ $c->exchange_rate }}" class="form-control" inputmode="decimal" data-k-name="{{ $nameOf($c) }}">
                                     <span class="k-num">{{ $c->code }}</span>
                                 </span>
                             </li>
                         @endforeach
                     </ul>
-                    <button class="k-btn k-btn--primary">{{ translate('update_rates') }}</button>
+                    <x-k.save><button class="k-btn k-btn--primary">{{ translate('update_rates') }}</button></x-k.save>
                 </form>
 
                 <section class="k-bureau__told">

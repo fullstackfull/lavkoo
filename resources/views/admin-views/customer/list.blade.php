@@ -1,4 +1,5 @@
 @extends('layouts.admin.app')
+@use('App\Models\User')
 
 @section('title', translate('Customer_List'))
 
@@ -18,7 +19,6 @@
         ] + $sorting->inTheAddress();
         $kept = array_filter($currentFilters, fn ($value) => !is_null($value) && $value !== '');
         $without = fn (string ...$names): string => route('admin.customer.list', array_diff_key($kept, array_flip($names)));
-        $asks = Session::get('direction') === 'rtl' ? '؟' : '?';
         $hasFilters = collect($kept)->except(['searchValue', ...array_keys($sorting->inTheAddress())])->isNotEmpty();
 
         // What the drawer narrowed the list to, in its own words. The state and the standing are said by the buttons that are pressed.
@@ -108,7 +108,7 @@
                 <tbody data-k-rows>
                 @foreach ($customers as $customer)
                     @php
-                        $isWalkIn = $customer['email'] == 'walking@customer.com';
+                        $isWalkIn = $customer['email'] == User::EMAIL_OF_THE_TILLS_OWN_ACCOUNT;
                         $name = trim($customer['f_name'] . ' ' . $customer['l_name']);
                         $bought = WhatACustomerBought::of(orders: $customer->orders ?? []);
                     @endphp
@@ -145,7 +145,7 @@
                             @include('admin-views.customer.partials._beats')
                             <span class="k-table__under">
                                 @if ($bought->last)
-                                    <time datetime="{{ $bought->last->toIso8601String() }}" title="{{ dateForItsReaders($bought->last, 'l j F Y g:i A') }}">{{ translate('last_order_placed') }} {{ dateForItsReaders($bought->last, $bought->last->isCurrentYear() ? 'j F' : 'j F Y') }}</time>
+                                    <time datetime="{{ $bought->last->toIso8601String() }}" title="{{ dateForItsReaders($bought->last, 'l j F Y, g:i A') }}">{{ translate('last_order_placed') }} {{ dateForItsReaders($bought->last, $bought->last->isCurrentYear() ? 'j F' : 'j F Y') }}</time>
                                 @else
                                     {{ translate('joined') }} {{ dateForItsReaders($customer['created_at'], 'j F Y') }}
                                 @endif
@@ -178,10 +178,8 @@
                                                aria-label="{{ translate('may_sign_in') }} {{ $name }}"
                                                data-modal-type="input-change-form"
                                                data-modal-form="#customer-status{{ $customer['id'] }}-form"
-                                               data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/customer-block-on.png') }}"
-                                               data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/customer-block-off.png') }}"
-                                               data-on-title="{{ translate('want_to_unblock') . ' ' . $customer['f_name'] . ' ' . $customer['l_name'] . $asks }}"
-                                               data-off-title="{{ translate('want_to_block') . ' ' . $customer['f_name'] . ' ' . $customer['l_name'] . $asks }}"
+                                               data-on-title="{{ asked(translate('want_to_unblock') . ' ' . $customer['f_name'] . ' ' . $customer['l_name']) }}"
+                                               data-off-title="{{ asked(translate('want_to_block') . ' ' . $customer['f_name'] . ' ' . $customer['l_name']) }}"
                                                data-on-message="<p>{{ translate('they_can_sign_in_again_and_are_told_by_email') }}</p>"
                                                data-off-message="<p>{{ translate('they_are_signed_out_now_cannot_sign_in_and_are_told_by_email') }}</p><p>{{ translate('their_orders_their_wallet_and_their_points_stay_as_they_are') }}</p>"
                                                data-on-confirm-text="{{ translate('unblock') }}"
@@ -254,8 +252,7 @@
             var endpoint = @json(route('admin.customer.bulk-status'));
             var csrf = document.querySelector('meta[name="csrf-token"]');
             var labels = {
-                confirm: @json(translate('apply_this_to')),
-                customers: @json(translate('customers')),
+                confirm: @json(translate('apply_this_to_the_:count_chosen')),
                 notice: @json(translate('each_customer_is_emailed_about_the_change')),
                 working: @json(translate('updating_customers')),
                 failed: @json(translate('could_not_update_the_customers')),
@@ -268,7 +265,7 @@
                 var ids = Kohl.selectedIds(view);
                 if (!ids.length) return;
                 // The email is the part people do not expect, so it is in the confirmation.
-                if (!confirm(labels.confirm + ' ' + ids.length + ' ' + labels.customers + '?\n' + labels.notice)) return;
+                if (!confirm(labels.confirm.replace(':count', ids.length) + '\n' + labels.notice)) return;
 
                 trigger.disabled = true;
                 Kohl.toast({title: labels.working, duration: 2000});

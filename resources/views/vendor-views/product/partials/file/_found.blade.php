@@ -1,8 +1,10 @@
+@use('App\Services\Catalog\FilmOfAProduct')
 {{-- What would help it to be found and bought, as a short list for the shop to work off, and how it looks where people search. --}}
 @php
     $metaTitle = $product?->seoInfo?->title ?? $product->meta_title;
     $metaWords = $product?->seoInfo?->description ?? $product->meta_description;
     $metaImageOfIt = $product?->seoInfo?->image_full_url['path'] ? $product?->seoInfo?->image_full_url : ($product->meta_image_full_url['path'] ? $product->meta_image_full_url : null);
+    $film = FilmOfAProduct::addressOf($product['video_url']);
     $missing = array_keys(array_filter([
         translate('more_than_one_photograph') => count($photographs) < 2,
         translate('words_about_the_product') => trim(strip_tags((string) $product['details'])) === '',
@@ -34,8 +36,10 @@
         @endif
     </div>
 
-    @if ($product['video_url'])
+    @if ($film)
         <a class="k-found__film" href="#video-view-modal" data-toggle="modal"><span class="k-round"><x-k.icon name="play" :size="17" /></span><span>{{ $product['video_provider'] . ' ' . translate('video_link') }}</span></a>
-        <a class="k-found__link" dir="ltr" href="{{ str_contains($product->video_url, 'https://') || str_contains($product->video_url, 'http://') ? $product['video_url'] : 'javascript:' }}" target="_blank">{{ $product['video_url'] }}</a>
+        <a class="k-found__link" dir="ltr" href="{{ $film }}" target="_blank" rel="noopener">{{ $film }}</a>
+    @elseif ($product['video_url'])
+        <p class="k-note">{{ translate('the_address_of_the_film_is_no_youtube_film') }}: <bdi dir="ltr">{{ $product['video_url'] }}</bdi></p>
     @endif
 </section>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\PagedList;
 use App\Services\Analytics\Analytics;
 use App\Http\Controllers\Controller;
 use App\Models\Author;
@@ -271,7 +272,7 @@ class ShopViewController extends Controller
         }
         abort_unless(view()->exists('theme-views.product._ajax-products'), 404);
 
-        $singlePageProductCount = $request['per_page_product'] ?? 25;
+        $singlePageProductCount = PagedList::sizeOrTheShopsDefault(asked: $request['per_page_product'] ?? 25);
         if ($request->has('shop_id')) {
             $shopID = $request['shop_id'];
             self::checkShopExistence($shopID);

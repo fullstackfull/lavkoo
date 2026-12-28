@@ -138,7 +138,7 @@
         "fields": 4,
         "old look": 0,
         "state": "composed",
-        "composed": "A slip for each thing customers asked for hangs on a rail, the thicker the more people wait, and is filled from there"
+        "composed": "A slip for each thing customers asked for hangs on a rail, the thicker the more people wait, and is filled from there; its times read in twelve hours like every other list"
     },
     "resources/views/vendor-views/product/stock-limit-list.blade.php": {
         "name": "Stock limit products",

@@ -19,10 +19,8 @@
             <label class="switcher" for="vendor-pos">
                 <input class="switcher_input" type="checkbox" value="1" name="seller_pos" id="vendor-pos" {{ $sellerPos == 1 ? 'checked' : '' }}
                        data-modal-type="input-change"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/pos-seller-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/pos-seller-off.png') }}"
-                       data-on-title="{{ translate('want_to_Turn_ON_POS_for_Vendor') }}"
-                       data-off-title="{{ translate('want_to_Turn_OFF_POS_for_Vendor') }}"
+                       data-on-title="{{ asked(translate('want_to_Turn_ON_POS_for_Vendor')) }}"
+                       data-off-title="{{ asked(translate('want_to_Turn_OFF_POS_for_Vendor')) }}"
                        data-on-message="<p>{{ translate('if_enabled_POS_option_will_be_available_on_the_vendor_panel_and_vendor_app') }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_POS_option_will_be_hidden_from_the_Vendor_Panel_and_vendor_app') }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"
@@ -39,10 +37,8 @@
             <label class="switcher" for="minimum-order-amount-by-vendor">
                 <input class="switcher_input" type="checkbox" value="1" name="minimum_order_amount_by_seller" id="minimum-order-amount-by-vendor" {{ $minimumOrderAmountBySeller == 1 ? 'checked' : '' }}
                        data-modal-type="input-change"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/minimum-order-amount-feature-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/minimum-order-amount-feature-off.png') }}"
-                       data-on-title="{{ translate('want_to_Turn_ON_the_Set_Minimum_Order_Amount_option') . '?' }}"
-                       data-off-title="{{ translate('want_to_Turn_OFF_the_Set_Minimum_Order_Amount_option') . '?' }}"
+                       data-on-title="{{ asked(translate('want_to_Turn_ON_the_Set_Minimum_Order_Amount_option')) }}"
+                       data-off-title="{{ asked(translate('want_to_Turn_OFF_the_Set_Minimum_Order_Amount_option')) }}"
                        data-on-message="<p>{{ translate('if_enabled_Vendors_can_set_minimum_order_amount_for_their_stores_by_themselves') . '.' }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_Vendors_cannot_set_the_minimum_order_amount_for_their_store_and_the_admin_will_set_it') . '.' }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"
@@ -60,10 +56,8 @@
                 <input class="switcher_input" type="checkbox" value="1" name="seller_registration" id="vendor-registration" {{ $vendorRegistration == 1 ? 'checked' : '' }}
                        data-modal-type="input-change"
                        data-modal-form="#update-vendor-settings-form"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/self-registrations-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/self-registrations-off.png') }}"
-                       data-on-title="{{ translate('want_to_Turn_ON_Self_Registration') . '?' }}"
-                       data-off-title="{{ translate('want_to_Turn_OFF_Self_Registration') . '?' }}"
+                       data-on-title="{{ asked(translate('want_to_Turn_ON_Self_Registration')) }}"
+                       data-off-title="{{ asked(translate('want_to_Turn_OFF_Self_Registration')) }}"
                        data-on-message="<p>{{ translate('Enabling_this_option_allows_vendors_to_send_requests_to_become_registered') }}</p>"
                        data-off-message="<p>{{ translate('Disabling_this_option_will_not_allow_vendors_to_send_requests_to_become_registered.') }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"
@@ -80,10 +74,8 @@
             <label class="switcher" for="vendor-review-reply-status">
                 <input class="switcher_input" type="checkbox" value="1" name="vendor_review_reply_status" id="vendor-review-reply-status" {{ $vendorReviewReplyStatus == 1 ? 'checked' : '' }}
                        data-modal-type="input-change"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/vendor-review-reply-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/vendor-review-reply-off.png') }}"
-                       data-on-title="{{ translate('By_Turning_On_Vendor_Review_Reply_Option') . '?' }}"
-                       data-off-title="{{ translate('By_Turning_Off_Vendor_Review_Reply_Option') . '?' }}"
+                       data-on-title="{{ asked(translate('By_Turning_On_Vendor_Review_Reply_Option')) }}"
+                       data-off-title="{{ asked(translate('By_Turning_Off_Vendor_Review_Reply_Option')) }}"
                        data-on-message="<p>{{ translate('If_you_turn_on_this_seller_will_be_able_to_reply_of_review') . '.' }}</p>"
                        data-off-message="<p>{{ translate('If_you_turn_off_this_seller_will_not_be_able_to_reply_of_review') . '.' }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"
@@ -100,10 +92,8 @@
             <label class="switcher" for="vendor-can-edit-order">
                 <input class="switcher_input" type="checkbox" value="1" name="vendor_can_edit_order" id="vendor-can-edit-order" {{ $vendorCanEditOrderStatus == 1 ? 'checked' : '' }}
                        data-modal-type="input-change"
-                       data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/vendor-review-reply-on.png') }}"
-                       data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/vendor-review-reply-off.png') }}"
-                       data-on-title="{{ translate('By_Turning_On_Vendor_Edit_Order_Option') . '?' }}"
-                       data-off-title="{{ translate('By_Turning_Off_Vendor_Edit_Order_Option') . '?' }}"
+                       data-on-title="{{ asked(translate('By_Turning_On_Vendor_Edit_Order_Option')) }}"
+                       data-off-title="{{ asked(translate('By_Turning_Off_Vendor_Edit_Order_Option')) }}"
                        data-on-message="<p>{{ translate('If_you_turn_on_this_vendor_will_be_able_to_edit_his_orders') . '.' }}</p>"
                        data-off-message="<p>{{ translate('If_you_turn_off_this_vendor_will_not_be_able_to_edit_his_orders') . '.' }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"
@@ -122,8 +112,8 @@
                        {{ getWebConfig(name: 'auction_feature_status') == 1 && $activeAuctionForVendor == 1 ? 'checked' : '' }}
                        @if (getWebConfig(name: 'auction_feature_status') != 1) disabled @endif
                        data-modal-type="input-change"
-                       data-on-title="{{ translate('want_to_Turn_ON_Auction_for_Vendor') . '?' }}"
-                       data-off-title="{{ translate('want_to_Turn_OFF_Auction_for_Vendor') . '?' }}"
+                       data-on-title="{{ asked(translate('want_to_Turn_ON_Auction_for_Vendor')) }}"
+                       data-off-title="{{ asked(translate('want_to_Turn_OFF_Auction_for_Vendor')) }}"
                        data-on-message="<p>{{ translate('if_enabled_vendors_will_be_able_to_create_auctions') . '.' }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_vendors_will_not_be_able_to_create_new_auctions') . '.' }}</p>"
                        data-on-button-text="{{ translate('turn_on') }}"

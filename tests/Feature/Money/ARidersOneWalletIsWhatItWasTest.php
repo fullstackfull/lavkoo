@@ -34,6 +34,8 @@ use Tests\TestCase;
  * The three screens of the shop were written again the same day, when its own pages about a rider were composed anew. One amount of them reads otherwise: the overview
  * wrote SR0.00 as what the rider may take out, because the page asked for a name the controller does not send; it writes the SR3.75 of the page of the earnings now.
  * Two of them once more: the pay slip names what waits and what is held back too, so that its lines add up to its sum, and the cash is counted beside its currency.
+ *
+ * The heads of the two files were written again on 2026-12-28, when every sheet took one head: a name and its figure stand with a colon between them. No figure moved.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

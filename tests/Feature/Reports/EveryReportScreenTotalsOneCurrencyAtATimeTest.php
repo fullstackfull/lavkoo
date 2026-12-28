@@ -440,7 +440,7 @@ class EveryReportScreenTotalsOneCurrencyAtATimeTest extends ApiAddressTestCase
     /** @return list<string> the currencies the page names beside its totals, or the ones its reader opens one at a time */
     private function captionsIn(string $html): array
     {
-        preg_match_all('#<(?:div class="fs-12 text-muted"|button type="button" value="[^"]*" aria-pressed="(?:true|false)"|dt(?: class="visually-hidden")?)>([A-Z]{3})</#', $html, $captions);
+        preg_match_all('#<(?:div class="fs-12 text-muted"|button type="button" value="[^"]*" aria-pressed="(?:true|false)"|dt(?: class="visually-hidden")?)>(?!VAT<)([A-Z]{3})</#', $html, $captions);
 
         return $captions[1];
     }

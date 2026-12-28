@@ -9,6 +9,7 @@ use App\Services\OperationalCosts\Reports\CostFalls;
 use App\Services\OperationalCosts\Reports\ProfitFilters;
 use App\Services\OperationalCosts\Reports\ProfitLine;
 use App\Services\OperationalCosts\Returns\ReturnDecisionService;
+use App\Services\OperationalCosts\Sales\SaleCostService;
 use Illuminate\Support\Facades\Session;
 
 /**
@@ -208,6 +209,23 @@ final class CostLabels
         return str_starts_with($reference, ReturnDecisionService::CLAIM_PREFIX)
             ? translate('claim') . ' ' . substr($reference, strlen(ReturnDecisionService::CLAIM_PREFIX))
             : $reference;
+    }
+
+    /** The note of a cost entry: the ones the ledger wrote itself in the language of the reader, a person's own as they are. */
+    public static function noteSaid(string $note): string
+    {
+        foreach ([
+            SaleCostService::NOTE_RESTOCKED => translate('the_units_went_back_to_stock'),
+            SaleCostService::NOTE_RESTOCK_CANCELLED => translate('the_units_went_back_to_stock_and_then_the_sale_was_cancelled'),
+        ] as $written => $said) {
+            if (str_starts_with($note, $written)) {
+                $reference = substr($note, strlen($written));
+
+                return str_starts_with($reference, ReturnDecisionService::MANUAL_PREFIX) ? (string) $said : self::listed([(string) $said, self::layerReference($reference)]);
+            }
+        }
+
+        return $note;
     }
 
     /** What a figure left out for want of an exchange rate, in words: "no exchange rate for EUR, USD". */

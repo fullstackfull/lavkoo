@@ -18,7 +18,7 @@
         </div>
     </div>
     <div class="offcanvas-footer k-asks__foot">
-        <button type="button" id="print_invoice" class="k-btn k-btn--primary action-print-pos-invoice" data-print="#printableArea"><x-k.icon name="print" :size="18" /> {{ translate('print_the_receipt') }}</button>
         <button type="button" class="k-btn k-btn--secondary" data-bs-dismiss="offcanvas">{{ translate('new_sale') }}</button>
+        <button type="button" id="print_invoice" class="k-btn k-btn--primary action-print-pos-invoice" data-print="#printableArea"><x-k.icon name="print" :size="18" /> {{ translate('print_the_receipt') }}</button>
     </div>
 </div>

@@ -32,10 +32,8 @@
                                data-verification="firebase-auth"
                                data-key="firebase"
                                data-modal-type="input-change"
-                               data-on-image="{{ dynamicAsset(path: 'public/assets/back-end/img/firebase-settings.png') }}"
-                               data-off-image="{{ dynamicAsset(path: 'public/assets/back-end/img/firebase-settings.png') }}"
-                               data-on-title="{{ translate('Turn_ON_Firebase_otp_Verification').'?' }}"
-                               data-off-title="{{ translate('Turn_OFF_Firebase_otp_Verification').'?' }}"
+                               data-on-title="{{ asked(translate('Turn_ON_Firebase_otp_Verification')) }}"
+                               data-off-title="{{ asked(translate('Turn_OFF_Firebase_otp_Verification')) }}"
                                data-on-message="<p>{{ translate('Firebase_Auth_Verification') }}</p>"
                                data-off-message="<p>{{ translate('Firebase_Auth_Verification_off') }}</p>">
                             <span class="switcher_control"></span>

@@ -11,7 +11,7 @@
             <span class="k-going__app {{ empty($report['withheld']) ? '' : 'is-short' }}"
                   title="{{ empty($report['withheld'])
                       ? translate('every_section_of_this_draft_renders_in_the_mobile_app')
-                      : translate('sections_the_app_cannot_show') . ': ' . collect($report['withheld'])->map(fn ($gap) => translate($gap['label']) . ($gap['count'] > 1 ? ' ×' . $gap['count'] : ''))->implode(', ') }}">
+                      : translate('sections_the_app_cannot_show') . ': ' . sideBySide(collect($report['withheld'])->map(fn ($gap) => translate($gap['label']) . ($gap['count'] > 1 ? ' ×' . $gap['count'] : ''))->all()) }}">
                 {{ translate('App') }} {{ $report['app_supported'] }}/{{ $report['sections'] }}
             </span>
         @endif
@@ -51,8 +51,8 @@
         @else
             <form action="{{ route('admin.theme.version.publish') }}" method="post" class="k-going__now"
                   onsubmit="return confirm('{{ !empty($report['withheld'])
-                      ? translate('publish_this_draft') . '? ' . count($report['withheld']) . ' ' . translate('section_types_will_not_appear_in_the_mobile_app')
-                      : translate('publish_this_draft') . '?' }}')">
+                      ? asked(translate('publish_this_draft')) . ' ' . strtr(translate('the_app_will_not_show_:sections'), [':sections' => countOf(of: 'section', count: count($report['withheld']))])
+                      : asked(translate('publish_this_draft')) }}')">
                 @csrf
                 <input type="hidden" name="version_id" value="{{ $latestDraft->id }}">
                 {{-- The sentence that makes a rollback three months from now a choice rather than a guess between two version numbers. --}}

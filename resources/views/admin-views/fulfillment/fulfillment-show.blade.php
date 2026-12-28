@@ -60,7 +60,7 @@
                         <button class="k-btn k-btn--quiet" type="submit" data-k-sure="{{ translate('cancel_at_provider_confirmation') }}">{{ translate('cancel_at_provider') }}</button></form>
                 @endif
             </div>
-            @include('admin-views.fulfillment.partials._road', ['parcel' => $fulfillment, 'named' => true])
+            @include('admin-views.fulfillment.partials._way', ['parcel' => $fulfillment])
         </section>
 
         <div class="k-parcel__parts">
@@ -71,7 +71,7 @@
                     <ul>
                         @foreach ($fulfillment->items as $item)
                             <li>
-                                <b class="k-num">{{ $item->quantity }}×</b>
+                                <span class="k-goods"><img src="{{ getStorageImages(path: $item->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="62" loading="lazy"><b class="k-num" dir="ltr">×{{ $item->quantity }}</b></span>
                                 <div><h3><bdi>{{ $item->name }}</bdi></h3><p>@if ($item->variant_key !== '')<span>{{ $item->variant_key }}</span>@endif<span>{{ translate('SKU') }}: <bdi class="k-num">{{ $item->external_sku ?? $item->sku ?? '—' }}</bdi></span><span>{{ translate('provider_product_id') }}: <bdi class="k-num">{{ $item->external_product_id ?? '—' }}</bdi></span></p></div>
                                 <span class="k-num">{{ besideItsCode(written: number_format((float) $item->line_total, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</span>
                             </li>
@@ -172,7 +172,7 @@
                                 <details><summary>{{ translate($label) }}<x-k.icon name="chevron-down" :size="17" /></summary>
                                     <form method="POST" action="{{ $action($name) }}">@csrf
                                         <x-k.field :label="translate('reason_recorded_in_audit_log')" for="reason-{{ $name }}" required><input class="form-control" id="reason-{{ $name }}" name="reason" required maxlength="255"></x-k.field>
-                                        <button class="k-btn k-btn--secondary" type="submit" data-k-sure="{{ translate('are_you_sure') }}">{{ translate($label) }}</button></form></details>
+                                        <button class="k-btn k-btn--secondary" type="submit" data-k-sure="{{ asked(translate('are_you_sure')) }}">{{ translate($label) }}</button></form></details>
                             @endforeach
                         @endif
                     </section>

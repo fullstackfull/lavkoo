@@ -59,7 +59,7 @@
                                     <span>{{ $mostDemanded['status'] == 1 ? translate('customers_see_it_now') : translate('hidden') }}</span>
                                     <a class="k-round k-round--sm edit" title="{{ translate('edit') }}" aria-label="{{ translate('edit') }}" href="{{ route('admin.most-demanded.edit', [$mostDemanded['id']]) }}"><x-k.icon name="edit" :size="16" /></a>
                                     <button type="button" class="k-round k-round--sm most-demanded-product-delete-button" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}"
-                                            data-warning-text="{{ translate('are_you_sure_delete_this_most_demanded_product') }}"
+                                            data-warning-text="{{ asked(translate('are_you_sure_delete_this_most_demanded_product')) }}"
                                             data-text="{{ translate('you_will_not_be_able_to_revert_this') }}" data-picture="{{ $picture }}" data-yes="{{ translate('delete') }}"
                                             id="{{ $mostDemanded['id'] }}"><x-k.icon name="trash" :size="16" /></button>
                                 </div>

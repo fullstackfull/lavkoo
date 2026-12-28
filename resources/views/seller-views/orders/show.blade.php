@@ -36,7 +36,7 @@
     <x-k.area name="shop-day" />
     <div class="k-one">
         <x-k.page-header :title="translate('order') . ' ' . $order->id" :back="route('seller.orders.index')" :backLabel="translate('nav_all_orders')"
-                         :subtitle="translate('placed') . ' ' . dateForItsReaders($order->created_at, 'l j F, H:i')">
+                         :subtitle="translate('placed') . ' ' . dateForItsReaders($order->created_at, 'l j F, g:i A')">
             <x-slot:actions>
                 @if ($isCancelled)
                     @include('vendor-views.order.partials._state', ['status' => $order->order_status])
@@ -91,7 +91,7 @@
                                 {{-- Hidden on purpose; the courier gets the whole number when the parcel is handed over. --}}
                                 <div><dt>{{ translate('phone') }}</dt><dd><bdi class="k-num" dir="ltr">{{ Str::mask((string) ($order->shippingAddress->phone ?? ''), '•', 5, 5) }}</bdi></dd></div>
                             @endif
-                            <div><dt>{{ translate('who_brings_it') }}</dt><dd dir="auto">{{ $order->deliveryMan ? trim($order->deliveryMan->f_name . ' ' . $order->deliveryMan->l_name) : ($order->order_type === 'POS' ? translate('taken_along_in_the_shop') : ($order->shipping_type ? translate($order->shipping_type) : translate('nobody_yet'))) }}</dd></div>
+                            <div><dt>{{ translate('who_brings_it') }}</dt><dd dir="auto">{{ $order->deliveryMan ? trim($order->deliveryMan->f_name . ' ' . $order->deliveryMan->l_name) : ($order->order_type === 'POS' ? translate('taken_along_in_the_shop') : ($order->delivery_service_name ?: translate('nobody_yet'))) }}</dd></div>
                             @if ($order->expected_delivery_date)<div><dt>{{ translate('promised_delivery') }}</dt><dd>{{ dateForItsReaders(Carbon::parse($order->expected_delivery_date), 'j M') }}</dd></div>@endif
                         </x-k.facts>
                         <p class="k-one__quiet">{{ translate('disclaimer_customer_contact') }}</p>
@@ -107,7 +107,7 @@
                             @foreach ($moments as $event)
                                 @php $by = in_array($event['key'], $automatic, true) || ($event['actor'] ?? null) === 'system' ? 'system' : ($event['actor'] ?? null); @endphp
                                 <x-k.moment :name="translate($event['key'])" :icon="$icons[$event['key']] ?? 'info'" :state="in_array($event['key'], ['status_canceled', 'status_failed', 'status_returned'], true) ? 'bad' : ($loop->first ? 'now' : null)"
-                                            :when="dateForItsReaders(Carbon::parse($event['at']), 'j F, H:i') . ($by ? ' (' . translate($by) . ')' : '')">
+                                            :when="dateForItsReaders(Carbon::parse($event['at']), 'j F, g:i A') . ($by ? ' (' . translate($by) . ')' : '')">
                                     @if ($event['note'])<q dir="auto">{{ $event['note'] }}</q>@endif
                                 </x-k.moment>
                             @endforeach

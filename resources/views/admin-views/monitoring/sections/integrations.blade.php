@@ -38,6 +38,9 @@
     $strangers = $called->except($plates->flatMap(fn (array $plate) => $plate['recorded_as'])->all());
     $plates = $plates->sortBy(fn (array $plate) => [['bad' => 0, 'silent' => 1, 'good' => 2, 'unwatched' => 3][$plate['state']], $plate['enabled'] === true ? 0 : ($plate['enabled'] === null ? 1 : 2)])->values();
     $refusing = $plates->where('state', 'bad')->count() + $strangers->filter(fn (array $row) => $answerOf([$row])[0] === 'bad')->count();
+    // Where nobody writes the answers down there is nothing to tell but whether it is switched on: said once for all of them, and never as a good answer.
+    $quiet = $plates->where('state', 'unwatched')->groupBy(fn (array $plate) => $plate['enabled'] === null ? -1 : (int) $plate['enabled']);
+    $plates = $plates->where('state', '!==', 'unwatched');
     $lamps = [1 => 'switched_on', 0 => 'switched_off', -1 => 'nobody_knows_whether_it_is_on'];
 @endphp
 <x-k.area name="machine-watch" script />
@@ -47,6 +50,7 @@
         <h2 id="k-houses-title">{{ match (true) { $refusing > 0 => strtr(translate('houses_our_last_call_did_not_reach_:count'), [':count' => $refusing]), $called->isEmpty() => translate('no_call_to_another_house_was_written_down'), default => translate('every_house_we_heard_of_answered_well') } }}</h2>
         <p>{{ strtr(translate('houses_this_shop_can_call_:all_heard_of_:heard'), [':all' => $catalogue['totals']['dependencies'], ':heard' => $catalogue['totals']['instrumented']]) }}</p>
     </header>
+    @if ($plates->isNotEmpty() || $strangers->isNotEmpty())
     <ol>
         @foreach ($plates as $plate)
             @php $lamp = $plate['enabled'] === null ? -1 : (int) $plate['enabled']; @endphp
@@ -78,6 +82,35 @@
             </li>
         @endforeach
     </ol>
+    @endif
+    @if ($quiet->isNotEmpty())
+        <div class="k-houses__quiet">
+            <h3 class="k-title">{{ translate('services_whose_answers_nobody_writes_down') }}</h3>
+            <p class="k-mr-lead">{{ translate('whether_they_answer_is_not_known_here_only_whether_they_are_switched_on') }}</p>
+            <div>
+                @foreach ([1, -1, 0] as $lamp)
+                    @continue (!$quiet->has($lamp))
+                    <section>
+                        <h4 class="k-houses__lamp" data-lamp="{{ $lamp }}">{{ translate($lamps[$lamp]) }} <b class="k-num">{{ $quiet[$lamp]->count() }}</b></h4>
+                        <ul>
+                            @foreach ($quiet[$lamp] as $plate)
+                                <li>
+                                    <details>
+                                        <summary><span class="k-houses__sign" aria-hidden="true"><x-k.icon :name="$signs[$plate['category']] ?? 'link'" :size="18" /></span><b>{{ translate('house_' . $plate['key']) }}</b><x-k.icon name="chevron-down" :size="16" /></summary>
+                                        <div>
+                                            <p>{{ translate('what_for_' . $plate['key']) }}</p>
+                                            @if ($plate['recorded'])<p>{{ strtr(translate('calls_:calls_not_through_:failed'), [':calls' => InWords::figure(value: $plate['calls']), ':failed' => InWords::figure(value: $plate['failures'])]) }}</p>@endif
+                                            <x-mon.server-says :note="implode(' ', array_filter([$plate['name'] . '.', $plate['detail'], $plate['enabled_detail'], $plate['client']]))" :remedy="$plate['recorded'] ? null : $plate['recorder']" :source="implode(', ', array_filter([$plate['seam'], $plate['enabled_source'], implode(', ', $plate['recorded_as'])]))" />
+                                        </div>
+                                    </details>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endforeach
+            </div>
+        </div>
+    @endif
 </section>
 
 <ul class="k-warns">

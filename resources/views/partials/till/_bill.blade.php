@@ -35,7 +35,7 @@
                         <p class="k-bill__name"><span><bdi>{{ $item['name'] }}</bdi></span>@if ($item['variant'])<small><bdi>{{ $item['variant'] }}</bdi></small>@endif</p>
                         <span class="k-times qty-input-group">
                             <button type="button" class="qty-count qty-count--minus" data-action="minus" aria-label="{{ translate('one_less') }}"><x-k.icon name="minus" :size="14" /></button>
-                            <input class="product-qty action-pos-update-quantity" type="number" name="product-qty" min="1" max="600" value="{{ $item['quantity'] }}" data-key="{{ $key }}"
+                            <input class="product-qty action-pos-update-quantity" type="number" name="product-qty" min="1" value="{{ $item['quantity'] }}" data-key="{{ $key }}"
                                    data-product-key="{{ $item['id'] }}" data-product-variant="{{ $item['variant'] }}" aria-label="{{ translate('quantity') }}: {{ $item['name'] }}">
                             <button type="button" class="qty-count qty-count--add" data-action="plus" aria-label="{{ translate('one_more') }}"><x-k.icon name="plus" :size="14" /></button>
                         </span>

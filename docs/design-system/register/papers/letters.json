@@ -2,7 +2,7 @@
     "resources/views/email-templates/abandoned-cart-reminder.blade.php": {
         "name": "Abandoned cart reminder",
         "kind": "letter",
-        "tables": 1,
+        "tables": 2,
         "old look": 0,
         "state": "composed",
         "composed": "The bag as it was left: every product with its arched photograph on a torn slip, the total, and one button back to the basket"
@@ -90,7 +90,7 @@
         "kind": "letter",
         "old look": 0,
         "state": "composed",
-        "composed": "The hourglass in the dusk: back soon, what is being done, and who to ask meanwhile"
+        "composed": "The hourglass in the dusk: what is being done, when the shop is back, and who to ask meanwhile"
     },
     "resources/views/email-templates/newsletter.blade.php": {
         "name": "Newsletter",

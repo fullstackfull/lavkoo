@@ -25,7 +25,6 @@ use App\Traits\CustomerTrait;
 use App\Utils\Helpers;
 use App\Utils\RequestText;
 use App\Utils\SMSModule;
-use Carbon\CarbonInterval;
 use Firebase\JWT\JWT;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -143,7 +142,7 @@ class CustomerAPIAuthController extends Controller
 
                 $errors = [];
                 $errors[] = ['code' => 'login_block_time',
-                    'message' => translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans()
+                    'message' => translate('please_try_again_after_') . waitingTime(seconds: $time)
                 ];
                 return response()->json(['errors' => $errors], 403);
             }
@@ -196,7 +195,7 @@ class CustomerAPIAuthController extends Controller
                 if (isset($user->temp_block_time) && Carbon::parse($user->temp_block_time)->diffInSeconds() <= $tempBlockTime) {
                     $time = $tempBlockTime - Carbon::parse($user->temp_block_time)->diffInSeconds();
                     $code = 'login_block_time';
-                    $errorMsg = translate('please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                    $errorMsg = translate('please_try_again_after_') . waitingTime(seconds: $time);
                 } elseif ($user['is_temp_blocked'] == 1 && Carbon::parse($user['temp_block_time'])->diffInSeconds() >= $tempBlockTime) {
                     $this->customerRepo->updateWhere(params: ['id' => $user['id']], data: $this->customerAuthService->getCustomerLoginDataReset());
                     $errorMsg = translate('credentials_doesnt_match');
@@ -208,7 +207,7 @@ class CustomerAPIAuthController extends Controller
                     ]);
                     $time = $tempBlockTime - Carbon::parse($user['temp_block_time'])->diffInSeconds();
                     $code = 'login_temp_blocked';
-                    $errorMsg = translate('too_many_attempts._please_try_again_after_') . CarbonInterval::seconds($time)->cascade()->forHumans();
+                    $errorMsg = translate('too_many_attempts._please_try_again_after_') . waitingTime(seconds: $time);
                 }
                 $user = $this->customerRepo->getByIdentity(filters: ['identity' => $request['email_or_phone']]);
                 $this->customerRepo->updateWhere(params: ['id' => $user['id']], data: [
@@ -251,7 +250,7 @@ class CustomerAPIAuthController extends Controller
             $errors = [];
             $errors[] = [
                 'code' => 'otp',
-                'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')
+                'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)
             ];
             return response()->json([
                 'errors' => $errors
@@ -336,7 +335,7 @@ class CustomerAPIAuthController extends Controller
                 $errors = [];
                 $errors[] = [
                     'code' => 'otp',
-                    'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')
+                    'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)
                 ];
                 return response()->json([
                     'errors' => $errors
@@ -890,7 +889,7 @@ class CustomerAPIAuthController extends Controller
 
             if (isset($passwordVerificationData) && app(OneTimeCodeResendInterval::class)->tooSoonAfter($passwordVerificationData?->created_at)) {
                 $time = app(OneTimeCodeResendInterval::class)->remainingSecondsAfter($passwordVerificationData?->created_at);
-                return response()->json(['errors' => [['code' => 'otp', 'message' => translate('please_try_again_after_') . $time . ' ' . translate('seconds')]]], 403);
+                return response()->json(['errors' => [['code' => 'otp', 'message' => translate('please_try_again_after_') . countOf(of: 'second', count: $time)]]], 403);
             }
 
             $token = (config('app.mode') == 'live') ? random_int(100000, 999999) : 123456;

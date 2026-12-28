@@ -7,6 +7,8 @@
         $hasPayoutCurrencies = isset($payoutCurrencies) && $payoutCurrencies->count() > 1;
         $choosesBalance = count($balances) > 1;
         $nothingToAskFor = $inCoolingPeriod || ($choosesBalance ? max(array_column($balances, 'withdrawable')) <= 0 : $withdrawable <= 0);
+        $isInSeveralCurrencies = !$choosesBalance && count(array_filter($account, static fn (array $held): bool => $held['withdrawable'] > 0)) > 0 && $withdrawable === null;
+        $isInASettlement = collect($account)->contains(static fn (array $held): bool => \App\Services\Marketplace\VendorLedger::rowsOf(held: $held)['settling'] > 0);
         $road = ['requested' => translate('you_asked_for_this_payout'), 'under_review' => translate('under_review'), 'approved' => translate('approved'), 'processing' => translate('is_being_sent'), 'paid' => translate('sent_to_you')];
     @endphp
     <x-k.area name="shop-day" />
@@ -16,32 +18,16 @@
 
         <section class="k-mine k-night {{ count($account) > 1 ? 'is-many' : '' }}" aria-label="{{ translate('vendor_Wallet') }}">
             @foreach ($account ?: ['' => ['pending' => 0, 'available' => 0, 'reserved' => 0, 'withdrawable' => 0, 'balance' => 0]] as $code => $held)
-                @php
-                    $inASettlement = round($held['balance'] - $held['pending'] - $held['withdrawable'], 4);
-                @endphp
-                <div class="k-mine__one">
-                    {{-- The ledger writes what is held back for a payout with a minus: how much that is, is the figure without it. --}}
-                    @include('vendor-views.dashboard.partials._jar', ['key' => $code ?: 'one', 'free' => $held['available'], 'held' => $held['pending'], 'away' => abs($held['reserved'])])
-                    <div class="k-purse__said">
-                        <h2>{{ $held['withdrawable'] < 0 ? translate('comes_off_your_next_earnings') : translate('you_can_ask_for') }}</h2>
-                        <p class="k-mine__figure k-num">{{ accountMoney((string) $code, abs($held['withdrawable'])) }}</p>
-                        <dl>
-                            <div class="is-free"><dt>{{ translate('available') }}</dt><dd class="k-num">{{ accountMoney((string) $code, $held['available']) }}</dd></div>
-                            @if ($inASettlement > 0)
-                                <div class="is-within"><dt>{{ translate('in_a_settlement_being_prepared') }}</dt><dd class="k-num">{{ accountMoney((string) $code, $inASettlement) }}</dd></div>
-                            @endif
-                            <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney((string) $code, $held['pending']) }}</dd></div>
-                            <div class="is-away"><dt>{{ translate('reserved_for_payouts') }}</dt><dd class="k-num">{{ accountMoney((string) $code, abs($held['reserved'])) }}</dd></div>
-                        </dl>
-                    </div>
-                </div>
+                @include('vendor-views.partials._account-held', ['code' => (string) $code])
             @endforeach
         </section>
 
         @if ($inCoolingPeriod)
             <p class="k-payout-shut"><x-k.scene name="lock" :height="86" />{{ translate('your_bank_details_changed_recently_so_payouts_are_paused_briefly_for_your_security') }}</p>
+        @elseif ($isInSeveralCurrencies)
+            <p class="k-payout-shut"><x-k.scene name="lock" :height="86" />{{ translate('your_money_is_in_more_than_one_currency_and_cannot_be_asked_for_here_yet_write_to_the_administration') }}</p>
         @elseif ($nothingToAskFor)
-            <p class="k-payout-shut"><x-k.scene name="sand_turn" :height="86" />{{ translate('there_is_nothing_to_ask_for_today_your_earnings_open_when_the_return_period_of_each_order_ends') }}</p>
+            <p class="k-payout-shut"><x-k.scene name="sand_turn" :height="86" />{{ $isInASettlement ? translate('your_earnings_are_in_a_settlement_that_the_administration_is_preparing_and_reach_you_with_it') : translate('there_is_nothing_to_ask_for_today_your_earnings_open_when_the_return_period_of_each_order_ends') }}</p>
         @else
             <form action="{{ route('vendor.business-settings.payouts.store') }}" method="post" class="k-pane k-payout-ask" data-k-bench>
                 @csrf
@@ -90,9 +76,10 @@
                 @foreach ($requests as $payout)
                     @php
                         $refused = in_array($payout->status, ['rejected', 'failed'], true);
+                        $takenBack = $payout->wasTakenBack();
                         $moments = ['requested' => $payout->created_at, 'approved' => $payout->reviewed_at, 'paid' => $payout->paid_at];
                         $stops = $refused
-                            ? [[$road['requested'], $payout->created_at], [$payout->status === 'failed' ? translate('did_not_arrive') : translate('denied'), $payout->reviewed_at ?? $payout->updated_at]]
+                            ? [[$road['requested'], $payout->created_at], [$takenBack ? translate('you_took_it_back') : ($payout->status === 'failed' ? translate('did_not_arrive') : translate('denied')), $payout->reviewed_at ?? $payout->updated_at]]
                             : array_map(static fn (string $stop): array => [$road[$stop], $moments[$stop] ?? null], array_keys($road));
                     @endphp
                     <li>
@@ -107,7 +94,7 @@
                         @include('vendor-views.partials._road-of-a-payout', [
                             'stops' => $stops,
                             'at' => $refused ? 1 : (int) array_search($payout->status, array_keys($road), true),
-                            'end' => $refused ? 'refused' : ($payout->status === 'paid' ? 'paid' : null),
+                            'end' => $refused ? ($takenBack ? 'back' : 'refused') : ($payout->status === 'paid' ? 'paid' : null),
                         ])
                         <div class="k-draws__do">
                             @if ($payout->isOpen())
@@ -116,6 +103,7 @@
                                     <button type="button" class="k-round show-delete-data-alert" aria-label="{{ translate('take_the_request_back') }}: {{ $payout->reference }}" data-k-tip="{{ translate('take_the_request_back') }}"
                                             data-alert-title="{{ translate('do_you_take_this_request_back') }}"
                                             data-alert-text="{{ translate('the_amount_returns_to_your_balance_and_you_can_ask_for_it_again') }}"
+                                            data-alert-confirm="{{ translate('yes_take_it_back') }}" data-alert-cancel="{{ translate('leave_the_request') }}"
                                             data-id="k-take-back-{{ $payout->id }}"><x-k.icon name="trash" :size="17" /></button>
                                 </form>
                             @endif

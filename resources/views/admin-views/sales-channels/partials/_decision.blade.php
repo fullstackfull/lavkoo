@@ -11,7 +11,7 @@
         translate('status') => $labels->orderStatus($inputs['order_status'] ?? null),
         translate('who_pays_the_carrier') => $labels->carrierPayer($inputs['carrier_payer'] ?? null),
         translate('cash_on_delivery') => ($inputs['cod'] ?? false) ? translate('yes') : translate('no'),
-        translate('destination') => collect([$inputs['city'] ?? null, strlen((string) ($inputs['country'] ?? '')) === 2 ? StorefrontChoice::nameOf(country: $inputs['country']) : ($inputs['country'] ?? null)])->filter()->implode(', '),
+        translate('destination') => sideBySide([$inputs['city'] ?? null, strlen((string) ($inputs['country'] ?? '')) === 2 ? StorefrontChoice::nameOf(country: $inputs['country']) : ($inputs['country'] ?? null)]),
         translate('order_total') => isset($inputs['order_total']) ? amountWithCode(amount: $inputs['order_total'], currencyCode: $currency ?? null) : null,
     ], static fn (?string $value): bool => filled($value) && $value !== '—');
 @endphp

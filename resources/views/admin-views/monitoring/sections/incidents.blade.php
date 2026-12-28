@@ -23,6 +23,8 @@
     $going = collect($open['rows'] ?? [])->sortBy(fn (array $incident) => [$loud[$incident['severity']] ?? 4, -strtotime((string) $incident['started_at'])])->values();
     $first = $going->first();
     $nameOf = fn (array $incident): string => AlarmsInWords::title(title: $incident['title'])[0];
+    $alike = $going->slice(1)->groupBy($nameOf);
+    $threads = collect($history['rows'] ?? [])->groupBy($nameOf);
     $places = fn (array $incident): ?string => $incident['affected_services']['state'] === 'ok' ? collect($incident['affected_services']['rows'])->map(fn (string $service) => EventsInWords::place(service: $service))->implode(translate('list_comma')) : null;
     $factsOf = fn (array $incident, bool $inFull = false): string => collect([
         strtr(translate('incident_:number'), [':number' => $incident['id']]),
@@ -76,32 +78,35 @@
     <section aria-labelledby="k-going-title" data-k-named>
         <h2 class="k-title" id="k-going-title">{{ translate('what_also_still_goes_on') }}</h2>
         <ol class="k-cases">
-            @foreach ($going->slice(1)->values() as $incident)
-                <li class="k-case" id="k-case-{{ $incident['id'] }}" data-k-line data-loud="{{ $incident['severity'] }}" @if ($loop->index >= 6) data-k-later hidden @endif>
-                    <details>
-                        <summary>
-                            <i class="k-case__light" aria-hidden="true"></i>
-                            <span class="k-case__what"><b><bdi>{{ $nameOf($incident) }}</bdi></b><small>{{ $factsOf($incident) }}</small></span>
-                            <span class="k-case__since">{{ $incident['age_minutes'] === null ? translate('nobody_knows_when') : strtr(translate('for_:time'), [':time' => InWords::lasting(seconds: $incident['age_minutes'] * 60)]) }}<small>{{ dateForItsReaders(date: $incident['started_at'], format: 'j M, H:i') }}</small></span>
-                            <span class="k-case__taken">{{ $incident['acknowledged_at'] ? translate('somebody_took_it') : translate('nobody_has_taken_it_yet') }}</span>
-                            <x-k.icon name="chevron-down" :size="18" />
-                        </summary>
-                        <div class="k-case__more">
-                            @include('admin-views.monitoring.partials._tale', ['incident' => $incident])
-                            @include('admin-views.monitoring.partials._signs', ['incident' => $incident])
-                            @include('admin-views.monitoring.actions._incident', ['incident' => $incident, 'permissions' => $permissions])
-                        </div>
-                    </details>
-                </li>
+            {{-- The same trouble that came again and again is one line, and its incidents stand in it. --}}
+            @foreach ($alike as $name => $incidents)
+                @if ($incidents->count() === 1)
+                    @include('admin-views.monitoring.partials._incident-line', ['incident' => $incidents->first(), 'isLater' => $loop->index >= 6])
+                @else
+                    <li class="k-case" id="k-alike-{{ $loop->index }}" data-k-line data-loud="{{ $incidents->first()['severity'] }}" @if ($loop->index >= 6) data-k-later hidden @endif>
+                        <details>
+                            <summary>
+                                <i class="k-case__light" aria-hidden="true"></i>
+                                <span class="k-case__what"><b><bdi>{{ $name }}</bdi></b><small>{{ strtr(translate('it_happened_:times_and_each_still_goes_on'), [':times' => InWords::counted(of: 'time', count: $incidents->count())]) }}</small></span>
+                                <span class="k-case__since">{{ strtr(translate('for_:time'), [':time' => InWords::lasting(seconds: (int) $incidents->max('age_minutes') * 60)]) }}<small>{{ strtr(translate('the_last_one_:time'), [':time' => dateForItsReaders(date: $incidents->max('started_at'), format: 'j M, H:i')]) }}</small></span>
+                                <span class="k-case__taken">{{ $incidents->whereNotNull('acknowledged_at')->isEmpty() ? translate('nobody_has_taken_it_yet') : strtr(translate('taken_:some_of_:all'), [':some' => $incidents->whereNotNull('acknowledged_at')->count(), ':all' => $incidents->count()]) }}</span>
+                                <x-k.icon name="chevron-down" :size="18" />
+                            </summary>
+                            <ol class="k-cases k-cases--within">
+                                @foreach ($incidents as $incident)@include('admin-views.monitoring.partials._incident-line', ['incident' => $incident, 'isLater' => false, 'numbered' => strtr(translate('incident_:number'), [':number' => $incident['id']]), 'beside' => $places($incident) ?? ''])@endforeach
+                            </ol>
+                        </details>
+                    </li>
+                @endif
             @endforeach
         </ol>
-        @if ($going->count() > 7)<button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-show-later>{{ strtr(translate('show_the_others_:count'), [':count' => $going->count() - 7]) }}</button>@endif
+        @if ($alike->count() > 6)<button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-show-later>{{ strtr(translate('show_the_others_:count'), [':count' => $alike->count() - 6]) }}</button>@endif
         @if ($open['truncated'])<p class="k-mr-lead">{{ strtr(translate('more_are_open_than_stand_here_:shown_of_:total'), [':shown' => $open['limit'], ':total' => $open['total']]) }}</p>@endif
     </section>
 @endif
 
 <section aria-labelledby="k-threads-title">
-    <h2 class="k-title" id="k-threads-title">{{ strtr(translate('what_began_in_:range'), [':range' => InWords::range(range: $range)]) }}</h2>
+    <h2 class="k-title" id="k-threads-title">{{ strtr(translate('what_began_:lately'), [':lately' => lcfirst(InWords::lately(range: $range))]) }}</h2>
     @if ($resolution['state'] === 'ok')
         <dl class="k-mr-figures">
             <div><dt>{{ translate('they_began') }}</dt><dd><b class="k-num">{{ InWords::figure(value: $resolution['started']) }}</b></dd></div>
@@ -130,16 +135,27 @@
         <div class="k-threads">
             <p class="k-threads__hours" aria-hidden="true">@foreach ($strip->marks() as $mark)<i style="--k-at: {{ $mark['at'] }}%">{{ dateForItsReaders(date: $mark['moment'], format: $mark['format']) }}</i>@endforeach</p>
             <ol>
-                @foreach ($history['rows'] as $incident)
-                    @php $isListed = $going->contains('id', $incident['id']); @endphp
-                    <li data-loud="{{ $incident['severity'] }}" @if ($incident['is_open']) data-goes-on @endif @if ($loop->index >= 14) data-k-later hidden @endif>
-                        <span class="k-threads__what">@if ($isListed)<a href="#k-case-{{ $incident['id'] }}"><bdi>{{ $nameOf($incident) }}</bdi></a>@else<b><bdi>{{ $nameOf($incident) }}</bdi></b>@endif</span>
-                        <span class="k-threads__line" aria-hidden="true"><i style="--k-at: {{ $strip->at(moment: $incident['started_at']) }}%; --k-long: {{ $strip->length(from: $incident['started_at'], to: $incident['is_open'] ? null : ($incident['resolved_at'] ?? $incident['started_at'])) }}%"></i></span>
-                        <span class="k-threads__long">{{ $incident['resolve_seconds'] !== null ? InWords::lasting(seconds: $incident['resolve_seconds']) : ($incident['is_open'] ? translate('it_still_goes_on') : translate('not_measured_here')) }}<small>{{ dateForItsReaders(date: $incident['started_at'], format: 'j M, H:i') }}</small></span>
+                {{-- One thread for each trouble: whatever came again lies on the same thread, and is told one by one when it is opened. --}}
+                @foreach ($threads as $name => $incidents)
+                    @php $goesOn = $incidents->where('is_open', true); $only = $incidents->count() === 1 ? $incidents->first() : null; @endphp
+                    <li data-loud="{{ $incidents->sortBy(fn (array $incident) => $loud[$incident['severity']] ?? 4)->first()['severity'] }}" @if ($loop->index >= 14) data-k-later hidden @endif>
+                        <{{ $only ? 'div' : 'details' }}>
+                            <{{ $only ? 'div' : 'summary' }} class="k-threads__row">
+                                <span class="k-threads__what">@if ($only && $going->contains('id', $only['id']))<a href="#k-case-{{ $only['id'] }}"><bdi>{{ $name }}</bdi></a>@else<b><bdi>{{ $name }}</bdi></b>@endif<small>{{ $only ? dateForItsReaders(date: $only['started_at'], format: 'j M, H:i') : InWords::counted(of: 'time', count: $incidents->count()) }}</small></span>
+                                <span class="k-threads__line" aria-hidden="true">@foreach ($incidents as $incident)<i data-loud="{{ $incident['severity'] }}" @if ($incident['is_open']) data-goes-on @endif style="--k-at: {{ $strip->at(moment: $incident['started_at']) }}%; --k-long: {{ $strip->length(from: $incident['started_at'], to: $incident['is_open'] ? null : ($incident['resolved_at'] ?? $incident['started_at'])) }}%"></i>@endforeach</span>
+                                <span class="k-threads__long">{{ match (true) { $goesOn->isNotEmpty() => $only ? translate('it_still_goes_on') : strtr(translate('still_going_on_:count'), [':count' => $goesOn->count()]), $only === null => translate('all_of_them_are_over'), $only['resolve_seconds'] !== null => InWords::lasting(seconds: $only['resolve_seconds']), default => translate('not_measured_here') } }}</span>
+                                @unless ($only)<x-k.icon name="chevron-down" :size="18" />@endunless
+                            </{{ $only ? 'div' : 'summary' }}>
+                            @unless ($only)
+                                <ul class="k-threads__each">
+                                    @foreach ($incidents as $incident)<li>@if ($going->contains('id', $incident['id']))<a href="#k-case-{{ $incident['id'] }}">{{ strtr(translate('incident_:number'), [':number' => $incident['id']]) }}</a>@else<b>{{ strtr(translate('incident_:number'), [':number' => $incident['id']]) }}</b>@endif<time>{{ dateForItsReaders(date: $incident['started_at'], format: 'j M, H:i') }}</time><span>{{ $incident['resolve_seconds'] !== null ? strtr(translate('over_after_:time'), [':time' => InWords::lasting(seconds: $incident['resolve_seconds'])]) : ($incident['is_open'] ? translate('it_still_goes_on') : translate('not_measured_here')) }}</span></li>@endforeach
+                                </ul>
+                            @endunless
+                        </{{ $only ? 'div' : 'details' }}>
                     </li>
                 @endforeach
             </ol>
-            @if (count($history['rows']) > 14)<button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-show-later>{{ strtr(translate('show_the_others_:count'), [':count' => count($history['rows']) - 14]) }}</button>@endif
+            @if ($threads->count() > 14)<button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-show-later>{{ strtr(translate('show_the_others_:count'), [':count' => $threads->count() - 14]) }}</button>@endif
         </div>
         @if ($history['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif
     @else
@@ -163,7 +179,7 @@
         @if ($events['state'] === 'ok' && !empty($events['rows']))
             <ol class="k-mr-lines">
                 @foreach ($events['rows'] as $event)
-                    <li data-loud="{{ $event['severity'] }}"><span class="k-mr-lines__what"><b><bdi>{{ EventsInWords::said(title: $event['title']) }}</bdi></b>@if ($event['description'] && !str_starts_with($event['description'], 'First signal'))<small dir="auto">{{ $event['description'] }}</small>@endif</span><time>{{ dateForItsReaders(date: $event['occurred_at'], format: 'j M, H:i') }}</time></li>
+                    <li data-loud="{{ $event['severity'] }}"><span class="k-mr-lines__what"><b><bdi>{{ EventsInWords::said(title: $event['title']) }}</bdi></b>@if ($event['description'] && !str_starts_with($event['description'], 'First signal'))<small dir="auto">{{ AlarmsInWords::about(description: $event['description']) }}</small>@endif</span><time>{{ dateForItsReaders(date: $event['occurred_at'], format: 'j M, H:i') }}</time></li>
                 @endforeach
             </ol>
             @if ($events['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif

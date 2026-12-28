@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Models\Order;
+use CreateOrderStatusHistoriesTable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -28,6 +29,9 @@ trait BuildsStorefrontOrderPages
             $table->timestamps();
         });
         DB::table('currencies')->insert(['id' => 1, 'name' => 'Saudi Riyal', 'code' => 'SAR', 'symbol' => 'SAR', 'exchange_rate' => 1, 'status' => 1]);
+
+        require_once database_path('migrations/2022_10_17_114744_create_order_status_histories_table.php');
+        (new CreateOrderStatusHistoriesTable())->up();
 
         Schema::create('order_details', function (Blueprint $table) {
             $table->id();

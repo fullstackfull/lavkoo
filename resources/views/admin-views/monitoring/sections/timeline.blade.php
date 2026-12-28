@@ -35,6 +35,7 @@
         'said' => $close->take(4)->map(fn (array $entry) => EventsInWords::said(title: $entry['title']))->unique()->implode("\n"),
         'when' => dateForItsReaders(date: $close->last()['at'], format: 'j M, H:i'),
     ]));
+    $sameAs = fn (array $entry): string => implode('|', [$entry['type'], $entry['severity'], EventsInWords::said(title: $entry['title']), $entry['related_id']]);
     $toIncident = fn (int $id): string => route('admin.monitoring.section', ['section' => 'incidents', 'range' => $range]) . '#k-case-' . $id;
     $written = fn (?bool $isOnAxis): array => match ($isOnAxis) { true => ['text' => translate('yes')], false => ['text' => translate('it_is_missing_there'), 'tone' => 'warn'], null => ['text' => translate('not_measured_here')] };
 @endphp
@@ -43,7 +44,7 @@
 <section class="k-lanes k-pane k-night k-stage" aria-labelledby="k-lanes-title" data-k-named>
     <header>
         <div>
-            <h2 id="k-lanes-title">{{ strtr(translate('what_happened_in_:range'), [':range' => InWords::range(range: $range)]) }}</h2>
+            <h2 id="k-lanes-title">{{ strtr(translate('what_happened_:lately'), [':lately' => lcfirst(InWords::lately(range: $range))]) }}</h2>
             <p>
                 @if ($counts['known']){{ strtr(translate('events_written_down_:count'), [':count' => InWords::figure(value: $counts['total'])]) }}@if (!empty($counts['truncated'])) {{ translate('or_more') }}@endif @else{{ translate('how_many_there_are_could_not_be_read') }}@endif
                 @if ($filters['active'])<a href="{{ $clearUrl }}">{{ translate('show_everything') }}</a>@endif
@@ -83,34 +84,14 @@
             <section @if ($number >= 30) data-k-later hidden @endif>
                 <h2 class="k-title">{{ $day['date'] === '' ? translate('without_a_date') : ($day['is_today'] ? translate('Today') : dateForItsReaders(date: $day['date'], format: 'l j F')) }}<small class="k-num">{{ InWords::figure(value: $day['count']) }}</small></h2>
                 <ol>
-                    @foreach ($day['entries'] as $entry)
-                        @php $said = EventsInWords::said(title: $entry['title']); $hasMore = $entry['description'] || $entry['context'] || ($entry['key'] && !str_contains($entry['title'], $entry['key'])); @endphp
-                        <li id="k-event-{{ $entry['id'] }}" data-k-line data-loud="{{ $entry['severity'] }}" @if (++$number > 30) data-k-later hidden @endif>
-                            <time class="k-num">{{ $entry['time'] ? mb_substr($entry['time'], 0, 5) : '' }}</time>
-                            <i aria-hidden="true"><x-k.icon :name="EventsInWords::icon(kind: $entry['type'])" :size="16" /></i>
-                            <div>
-                                <b><bdi>{{ $said }}</bdi></b>
-                                @if ($entry['related_table'] === 'monitoring_incidents' && $entry['related_id'])<a href="{{ $toIncident((int) $entry['related_id']) }}">{{ strtr(translate('incident_:number'), [':number' => $entry['related_id']]) }}</a>@endif
-                                @if ($hasMore)
-                                    <details class="k-mr-says">
-                                        <summary>{{ translate('more_about_it') }}</summary>
-                                        <div>
-                                            @if ($entry['description'])<p dir="auto">{{ $entry['description'] }}</p>@endif
-                                            @if (!empty($entry['context']))
-                                                <dl dir="ltr">@foreach ($entry['context'] as $pair)<dt>{{ $pair['key'] }}</dt><dd>{{ $pair['value'] === null ? '—' : (is_bool($pair['value']) ? ($pair['value'] ? 'yes' : 'no') : $pair['value']) }}</dd>@endforeach</dl>
-                                                @if ($entry['context_truncated'])<p>{{ translate('more_was_kept_than_stands_here') }}</p>@endif
-                                            @endif
-                                            @if ($entry['key'] || $entry['related_table'])<small dir="ltr">{{ $entry['key'] }} @if ($entry['related_table']){{ $entry['related_table'] }} {{ $entry['related_id'] }}@endif</small>@endif
-                                        </div>
-                                    </details>
-                                @endif
-                            </div>
-                        </li>
+                    {{-- The same event right after itself is one line that says how often: ten equal lines hide the one between them. --}}
+                    @foreach (collect($day['entries'])->values()->chunkWhile(fn (array $entry, int $key, $before) => $sameAs($entry) === $sameAs($before->last())) as $alike)
+                        @include('admin-views.monitoring.partials._event', ['entry' => $alike->first(), 'again' => $alike->slice(1), 'isLater' => ++$number > 30])
                     @endforeach
                 </ol>
             </section>
         @endforeach
-        @if ($axis['entries'] > 30)<button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-show-later>{{ strtr(translate('show_the_others_:count'), [':count' => $axis['entries'] - 30]) }}</button>@endif
+        @if ($number > 30)<button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-show-later>{{ strtr(translate('show_the_others_:count'), [':count' => $number - 30]) }}</button>@endif
         @if ($axis['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif
     </div>
 @else

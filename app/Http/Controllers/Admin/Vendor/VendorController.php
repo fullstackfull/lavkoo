@@ -209,7 +209,7 @@ class VendorController extends BaseController
         if (count($ids) > self::BULK_LIMIT) {
             return response()->json([
                 'status' => 0,
-                'message' => translate('select_no_more_than') . ' ' . self::BULK_LIMIT . ' ' . translate('vendors'),
+                'message' => translate('select_no_more_than') . ' ' . countOf(of: 'seller', count: self::BULK_LIMIT),
             ], 422);
         }
 
@@ -609,7 +609,8 @@ class VendorController extends BaseController
 
     private function orderOfTheSales(Request $request, int|string $sellerId, bool $areSettlements = false): OrderOfAList
     {
-        $markets = $this->marketsOfTheReader->ofRows(rows: Order::query()->where(['seller_id' => $sellerId, 'seller_is' => 'seller']));
+        $ordersOfTheShop = Order::query()->where(['seller_id' => $sellerId, 'seller_is' => 'seller']);
+        $markets = $this->marketsOfTheReader->ofRows(rows: $ordersOfTheShop);
         $areOfOneMoney = $this->marketsOfTheReader->shareOneMoney(markets: $markets);
 
         return OrderOfAList::asked(request: $request, columns: [

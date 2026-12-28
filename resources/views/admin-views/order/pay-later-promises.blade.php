@@ -36,7 +36,7 @@
                         <header>
                             <p class="k-promise__asked k-num" dir="ltr">{{ $promise->requested_amount }} <small>{{ $promise->requested_currency }}</small></p>
                             <p class="k-promise__whose"><b>{{ Str::headline($promise->provider) }}</b> <span>{{ StorefrontChoice::nameOf(country: (string) $promise->storefront_country) }}</span></p>
-                            @if ($promise->created_at)<time datetime="{{ $promise->created_at->toIso8601String() }}">{{ $promise->created_at->translatedFormat('j F Y') }}</time>@endif
+                            @if ($promise->created_at)<time datetime="{{ $promise->created_at->toIso8601String() }}">{{ dateForItsReaders($promise->created_at, 'j F Y') }}</time>@endif
                         </header>
 
                         <div class="k-promise__told">
@@ -75,7 +75,7 @@
                                     <div class="k-promise__ways">
                                         @if ($isRefunded)
                                             <form method="POST" action="{{ route('admin.orders.pay-later-promises.refund', ['attempt' => $promise->id]) }}"
-                                                  onsubmit="return confirm(@js(translate('Are_you_sure')))">
+                                                  onsubmit="return confirm(@js(asked(translate('Are_you_sure'))))">
                                                 @csrf
                                                 <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <div class="k-field">
@@ -93,7 +93,7 @@
                                         @endif
                                         @if ($isGivenUp)
                                             <form method="POST" action="{{ route('admin.orders.pay-later-promises.cancel', ['attempt' => $promise->id]) }}"
-                                                  onsubmit="return confirm(@js(translate('Are_you_sure')))">
+                                                  onsubmit="return confirm(@js(asked(translate('Are_you_sure'))))">
                                                 @csrf
                                                 <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <x-k.step-up :id="'promise-cancel-' . $promise->id" />

@@ -4,7 +4,8 @@
         "kind": "answer",
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What a way of being paid asks for before the amount: a saved way is read as facts, any other is written in fields; the amount stands beside its currency."
     },
     "resources/views/vendor-views/withdraw/index.blade.php": {
         "name": "Withdraw Request",

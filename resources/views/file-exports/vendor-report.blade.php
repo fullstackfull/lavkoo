@@ -1,33 +1,22 @@
-<html>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('store') => SheetFacts::shop(shop: $data['vendor'] ?? null),
+            ...SheetFacts::period(type: $data['dateType'] ?? null, from: $data['from'] ?? null, to: $data['to'] ?? null),
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th>{{translate('vendor_Report')}}</th>
-    </tr>
-    <tr>
-        <th>{{ translate('filter_Criteria') .' '.'-'}}</th>
-        <th></th>
-        <th>
-            {{translate('search_Bar_Content').' '.'-'.' '. $data['search'] ?? 'N/A'}}
-            <br>
-            {{translate('store').' '.'-'.' '.ucwords(($data['vendor'] != 'all') ? $data['vendor']?->shop->name : translate('all') )}}
-            <br>
-            {{translate('date_type').' '.'-'.' '.translate($data['dateType'])}}
-            <br>
-            @if($data['from'] && $data['to'])
-                {{translate('from').' '.'-'.' '.date('d M, Y',strtotime($data['from']))}}
-                <br>
-                {{translate('to').' '.'-'.' '.date('d M, Y',strtotime($data['to']))}}
-                <br>
-            @endif
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('vendor_Report')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}</td>
         @if($data['vendor'] == 'all')
         <td> {{translate('vendor_Info')}}    </td>
         @endif
-        <td> {{translate('total_Order')}}    </td>
+        <td> {{translate('total_Order_Amount')}}    </td>
         <td> {{translate('commission')}}</td>
         <td> {{translate('refund_Rate')}}</td>
     </tr>
@@ -50,4 +39,3 @@
     @endforeach
     </thead>
 </table>
-</html>

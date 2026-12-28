@@ -4,7 +4,7 @@
 @php
     $countryChoices = ['all' => translate('all_stores'), ...$countries];
     $customerChoices = collect(['all' => translate('All_Customers')])->union($customers->mapWithKeys(static fn ($customer): array => [$customer->id => $customer->f_name . ' ' . $customer->l_name]));
-    $wayChoices = collect(['all' => translate('all_payment_methods')])->union($paymentMethods->mapWithKeys(static fn (string $method): array => [$method => ucwords(translateIfKnown(str_replace('_', ' ', $method)))]));
+    $wayChoices = collect(['all' => translate('all_payment_methods')])->union($paymentMethods->mapWithKeys(static fn (string $method): array => [$method => \App\Services\Payments\NameOfAGateway::shown(key: $method)]));
 @endphp
 
 @section('content')

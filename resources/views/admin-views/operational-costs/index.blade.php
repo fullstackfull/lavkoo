@@ -107,12 +107,12 @@
                 <div>
                     <dt>{{ translate('estimated_profit') }}</dt>
                     <dd class="k-num">{{ $money($totals->estimatedProfit()) }}</dd>
-                    <dd class="k-stays__more"><span>{{ translate('margin') }}: {{ CostFormat::percent($totals->estimatedMarginPercent()) }}</span><span>{{ CostLabels::completeness($totals->incompleteEstimated, $totals->missingCosts, hasGaps: ! $totals->gaps->isEmpty()) }}</span></dd>
+                    <dd class="k-stays__more"><span>{{ CostFormat::margin($totals->estimatedMarginPercent()) }}</span><span>{{ CostLabels::completeness($totals->incompleteEstimated, $totals->missingCosts, hasGaps: ! $totals->gaps->isEmpty()) }}</span></dd>
                 </div>
                 <div>
                     <dt>{{ translate('actual_profit') }}</dt>
                     <dd class="k-num">{{ $money($totals->actualProfit()) }}</dd>
-                    <dd class="k-stays__more"><span>{{ translate('margin') }}: {{ CostFormat::percent($totals->actualMarginPercent()) }}</span><span>{{ CostLabels::completeness($totals->incompleteActual, $totals->missingCosts, hasGaps: ! $totals->gaps->isEmpty()) }}</span></dd>
+                    <dd class="k-stays__more"><span>{{ CostFormat::margin($totals->actualMarginPercent()) }}</span><span>{{ CostLabels::completeness($totals->incompleteActual, $totals->missingCosts, hasGaps: ! $totals->gaps->isEmpty()) }}</span></dd>
                 </div>
             </dl>
             @include('admin-views.operational-costs.partials._uncosted-notice', ['report' => $report])

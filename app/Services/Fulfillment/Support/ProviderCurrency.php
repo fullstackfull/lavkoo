@@ -48,6 +48,16 @@ final class ProviderCurrency
     ) {
     }
 
+    /** The same converter for many amounts of one piece of work: it asks for the rates once and not for every amount. */
+    public function forManyAmounts(): self
+    {
+        $converter = new self(rates: new RatesReadOnce($this->rates), currencies: $this->currencies, markets: $this->markets);
+        $converter->storedIn = $this->storedIn;
+        $converter->rateIsUnknown = $this->rateIsUnknown;
+
+        return $converter;
+    }
+
     /** The converter of one order's amounts. */
     public function forOrder(?Order $order): self
     {

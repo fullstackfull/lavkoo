@@ -1,6 +1,7 @@
 {{-- Every payment that was begun with this provider, and what can be done with it. --}}
 @php
     use App\Enums\MyFatoorah\AttemptStatus;
+    use App\Services\MyFatoorah\SaidByMyFatoorah;
 
     $statusWord = static fn (string $status): string => match ($status) {
         AttemptStatus::Created->value => translate('begun_without_an_invoice'),
@@ -83,18 +84,19 @@
                             <td class="k-cell--stands">
                                 <span class="k-state {{ $statusMark($attempt->status) === 'gone' ? 'is-gone' : '' }}"><i class="k-mark k-mark--{{ $statusMark($attempt->status) }}" aria-hidden="true"></i><span>{{ $statusWord($attempt->status) }}</span></span>
                                 @if($isStranded($attempt))<span class="k-table__under is-bad">{{ translate('no_order_created') }}</span>@endif
-                                <span class="k-table__under">{{ $attempt->mode === 'live' ? translate('live') : translate('test') }}{{ $attempt->platform ? ' · ' . $attempt->platform : '' }}</span>
+                                <span class="k-table__under">{{ sideBySide([$attempt->mode === 'live' ? translate('live') : translate('test'), $attempt->platform]) }}</span>
                             </td>
                             <td class="k-cell--grows">
                                 <code class="k-table__key" dir="ltr" title="{{ $attempt->external_identifier }}">{{ $attempt->external_identifier }}</code>
                                 <span class="k-table__under">{{ translate('payment_request') }}: <code dir="ltr" title="{{ $attempt->payment_request_id }}">{{ Str::limit($attempt->payment_request_id, 10, '…') }}</code></span>
                                 @if($attempt->invoice_id || $attempt->payment_id)
-                                    <span class="k-table__under">{{ translate('invoice') }}: <code dir="ltr">{{ $attempt->invoice_id ?? '—' }}</code> · {{ translate('payment_id') }}: <code dir="ltr">{{ $attempt->payment_id ?? '—' }}</code></span>
+                                    <span class="k-table__under">{{ translate('invoice') }}: <code dir="ltr">{{ $attempt->invoice_id ?? '—' }}</code></span>
+                                    <span class="k-table__under">{{ translate('payment_id') }}: <code dir="ltr">{{ $attempt->payment_id ?? '—' }}</code></span>
                                 @endif
                             </td>
                             <td class="k-cell--when" data-k-name="{{ translate('created') }}">
-                                <span><time datetime="{{ $attempt->created_at }}">{{ dateForItsReaders($attempt->created_at, 'j F g:i A') }}</time>
-                                <span class="k-table__under">{{ translate('last_checked') }}: {{ $attempt->last_verified_at ? dateForItsReaders($attempt->last_verified_at, 'j F g:i A') : '—' }}</span></span>
+                                <span><time datetime="{{ $attempt->created_at }}">{{ dateForItsReaders($attempt->created_at, 'j F, g:i A') }}</time>
+                                <span class="k-table__under">{{ translate('last_checked') }}: {{ $attempt->last_verified_at ? dateForItsReaders($attempt->last_verified_at, 'j F, g:i A') : '—' }}</span></span>
                             </td>
                             <td class="k-cell--do">
                                 <div class="k-taken__do">
@@ -124,9 +126,9 @@
                                         @if($why = $whyItFailed($attempt))
                                             <span>{{ $why }}</span>
                                         @elseif($attempt->last_error_code)
-                                            <code dir="ltr">{{ $attempt->last_error_code }}</code> <span dir="auto">{{ Str::limit($attempt->last_error_message, 90) }}</span>
+                                            <code dir="ltr">{{ $attempt->last_error_code }}</code> <span dir="auto">{{ Str::limit(SaidByMyFatoorah::of($attempt->last_error_message), 90) }}</span>
                                         @else
-                                            <span dir="auto">{{ Str::limit($attempt->hook_error, 90) }}</span>
+                                            <span dir="auto">{{ Str::limit(SaidByMyFatoorah::of($attempt->hook_error), 90) }}</span>
                                         @endif
                                     </p>
                                 </td>

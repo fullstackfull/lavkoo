@@ -83,7 +83,7 @@
 
 @if ($copies->isNotEmpty())
     <section aria-labelledby="k-copies-title">
-        <h2 class="k-title" id="k-copies-title">{{ strtr(translate('copies_reported_in_:range'), [':range' => InWords::range(range: $range)]) }}</h2>
+        <h2 class="k-title" id="k-copies-title">{{ $copies->every(fn (array $copy) => $copy['in_window']) ? strtr(translate('copies_reported_:lately'), [':lately' => lcfirst(InWords::lately(range: $range))]) : translate('the_last_copies') }}</h2>
         <ol class="k-cases k-copies">
             @foreach ($copies as $copy)
                 <li class="k-case" id="k-copy-{{ $loop->index }}" data-k-line data-looks="{{ $looks($copy) }}" @if ($loop->index >= 8) data-k-later hidden @endif>
@@ -112,8 +112,6 @@
         @if ($copies->count() > 8)<button type="button" class="k-btn k-btn--ghost k-btn--sm" data-k-show-later>{{ strtr(translate('show_the_others_:count'), [':count' => $copies->count() - 8]) }}</button>@endif
         @if ($history['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif
     </section>
-@elseif ($freshness['verdict'] !== 'never_recorded')
-    <x-mon.missing :state="$history['state']" :title="strtr(translate('no_copy_was_reported_in_:range'), [':range' => InWords::range(range: $range)])" :note="$history['note'] ?? null" :remedy="$history['remedy'] ?? null" />
 @endif
 @include('admin-views.monitoring.actions._backups', ['permissions' => $permissions])
 

@@ -34,7 +34,7 @@
 
 <section class="k-watt" aria-labelledby="k-watt-title">
     <div class="k-watt__case" data-counts="{{ $isCounted ? 'yes' : 'no' }}">
-        <p class="k-watt__drums" @if (!$isCounted) aria-hidden="true" @endif>
+        <p class="k-watt__drums k-night" @if (!$isCounted) aria-hidden="true" @endif>
             @if ($isCounted)<bdi class="k-num">{{ InWords::figure(value: round($counted['kwh'], $counted['kwh'] < 10 ? 2 : 1)) }}</bdi>@else<span></span><span></span><span></span><span></span>@endif
             <small>kWh</small>
         </p>
@@ -44,7 +44,7 @@
     </div>
     <div>
         <h2 id="k-watt-title">{{ $isCounted ? strtr(translate('used_in_this_time_:energy'), [':energy' => InWords::figure(value: round($counted['kwh'], 2)) . ' kWh']) : translate($basis['measured'] || $basis['estimated'] ? 'nothing_was_counted_in_this_time' : 'nobody_can_ask_this_machine_what_it_draws') }}</h2>
-        <p>{{ strtr(translate('time_shown_:range'), [':range' => InWords::range(range: $range)]) }}</p>
+        <p>{{ InWords::lately(range: $range) }}</p>
         @if ($isCounted)
             <dl class="k-alarm__facts">
                 <div><dt>{{ translate('it_drew_on_average') }}</dt><dd class="k-num">{{ round($counted['average_watts'], 1) }} W</dd></div>

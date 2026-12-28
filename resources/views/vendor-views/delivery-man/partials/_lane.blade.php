@@ -4,7 +4,6 @@
     $name = trim($deliveryMan['f_name'] . ' ' . $deliveryMan['l_name']);
     $phone = $deliveryMan['country_code'] . $deliveryMan['phone'];
     $average = $deliveryMan->rating[0]->average ?? null;
-    $asks = session('direction') === 'rtl' ? '؟' : '?';
     $out = $now['parcels'];
     $shown = $out->count() > 4 ? 3 : 4;
     $stand = match (true) {
@@ -65,7 +64,7 @@
             <svg class="k-lane__packet" viewBox="0 0 120 96" aria-hidden="true">@if ($owed->isNotEmpty())<path class="is-note" d="M20 8h80v60H20z"/><circle class="is-coin" cx="60" cy="26" r="10"/>@endif<path class="is-back" d="M8 34h104v56H8z"/><path class="is-front" d="M8 34l52 34 52-34v56H8z"/></svg>
             <h3>{{ translate('what_you_owe_them') }}</h3>
             @forelse ($owed as $line)<b class="k-num">{{ $money($line, 'current_balance') }}</b>@empty<span>{{ translate('you_owe_them_nothing') }}</span>@endforelse
-            @if ($now['asks'])<a class="is-asked" href="{{ route('vendor.delivery-man.withdraw.index', ['status' => 'pending']) }}">{{ translate('they_ask_to_be_paid') }}</a>@endif
+            @if ($now['asks'] && app(\App\Services\Marketplace\OpenDoors::class)->named('vendor.delivery-man.withdraw.index'))<a class="is-asked" href="{{ route('vendor.delivery-man.withdraw.index', ['status' => 'pending']) }}">{{ translate('they_ask_to_be_paid') }}</a>@endif
         </section>
     </div>
 
@@ -77,8 +76,8 @@
                        {{ $deliveryMan->is_active == 1 ? 'checked':'' }} aria-label="{{ translate('may_work') }}: {{ $name }}"
                        data-modal-id="toggle-status-modal"
                        data-toggle-id="deliveryman_status{{$deliveryMan['id']}}"
-                       data-on-title="{{ translate('let_this_rider_work_again') . ' ' . $name . $asks }}"
-                       data-off-title="{{ translate('stop_this_rider') . ' ' . $name . $asks }}"
+                       data-on-title="{{ asked(translate('let_this_rider_work_again') . ' ' . $name) }}"
+                       data-off-title="{{ asked(translate('stop_this_rider') . ' ' . $name) }}"
                        data-on-message="<p>{{translate('if_enabled_this_deliveryman_can_log_in_to_the_system_and_deliver_products')}}</p>"
                        data-off-message="<p>{{translate('if_disabled_this_deliveryman_cannot_log_in_to_the_system_and_deliver_any_products')}}</p>@if ($out->isNotEmpty())<p>{{ translate('orders_with_them_now') }}: {{ $out->count() }}</p>@endif">
                 <span class="switcher_control"></span>

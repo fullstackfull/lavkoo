@@ -47,13 +47,13 @@
                         @if ($contact['seen'])
                             <p><x-k.icon name="check" :size="17" /> {{ translate('letter_is_read') }}</p>
                         @else
-                            <button type="button" class="k-btn k-btn--secondary form-alert" data-id="submit-form" data-message="{{ translate('want_check_this_message') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"><x-k.icon name="check" :size="17" /> {{ translate('mark_letter_as_read') }}</button>
+                            <button type="button" class="k-btn k-btn--secondary form-alert" data-id="submit-form" data-message="{{ asked(translate('want_check_this_message')) }}"><x-k.icon name="check" :size="17" /> {{ translate('mark_letter_as_read') }}</button>
                         @endif
                     </form>
                 </article>
                 @foreach ($answers as $answer)
                     <article class="k-letter__answer">
-                        <p>{{ translate('our_answer') }}@if ($at = Letters::sentAt(answer: $answer))<time datetime="{{ $at->toIso8601String() }}">{{ dateForItsReaders($at, 'j F Y g:i A') }}</time>@endif</p>
+                        <p>{{ translate('our_answer') }}@if ($at = Letters::sentAt(answer: $answer))<time datetime="{{ $at->toIso8601String() }}">{{ dateForItsReaders($at, 'j F Y, g:i A') }}</time>@endif</p>
                         <h2 dir="auto">{{ $answer['subject'] }}</h2>
                         <div class="k-letter__words" dir="auto">{{ $answer['body'] }}</div>
                     </article>

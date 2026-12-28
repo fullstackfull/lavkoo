@@ -10,8 +10,6 @@ $('#submit-create-role').on('submit', function (e) {
     if (fields.length === 0) {
         toastMagic.warning($('#select-minimum-one-box-message').data('warning'));
         return false;
-    } else {
-        $(this).submit();
     }
 });
 $("#select-all-module").on('change', function () {

@@ -1,24 +1,14 @@
-<html>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            ...SheetFacts::period(type: $data['dateType'] ?? null, from: $data['from'] ?? null, to: $data['to'] ?? null),
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th>{{translate('vendor_Earning_Report')}}</th>
-    </tr>
-    <tr>
-
-        <th>{{ translate('filter_Criteria') .' '.'-'}}</th>
-        <th></th>
-        <th>
-            {{translate('date_type').' '.'-'.' '.translate($data['dateType'])}}
-            <br>
-            @if($data['from'] && $data['to'])
-                {{translate('from').' '.'-'.' '.date('d M, Y',strtotime($data['from']))}}
-                <br>
-                {{translate('to').' '.'-'.' '.date('d M, Y',strtotime($data['to']))}}
-                <br>
-            @endif
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('vendor_Earning_Report')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}</td>
         <td> {{translate('vendor_Info')}}    </td>
@@ -33,7 +23,7 @@
     </tr>
    @foreach($data['vendorEarnTable'] as $key=>$seller_earn)
         <tr>
-            <td>{{$loop->iteration++}}</td>
+            <td>{{$loop->iteration}}</td>
             <td>{{ $seller_earn['vendor_info'] }}</td>
             <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['earn_from_order']) }}</td>
             <td>{{orderMoney(order: $seller_earn, amount: $seller_earn['earn_from_shipping']) }}</td>
@@ -47,4 +37,3 @@
     @endforeach
     </thead>
 </table>
-</html>

@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Enums\PagedList;
 use App\Services\Deals\TheLastPieces;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Http\Requests\Request;
@@ -764,7 +765,7 @@ class ProductManager
 
     public static function get_seller_products($slug, $request)
     {
-        $limit = $request['limit'] ?? 10;
+        $limit = PagedList::sizeOrTheShopsDefault(asked: $request['limit'] ?? 10);
         $offset = $request['offset'];
         $user = Helpers::getCustomerInformation($request);
         $shop = Shop::where('slug', $slug)->first();
@@ -1156,6 +1157,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
+                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
                 $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
                 $totalSize = $query->count();
                 $results = $query->forPage($currentPage, $dataLimit);
@@ -1171,7 +1173,7 @@ class ProductManager
         $query = $query->where(['featured' => 1])->orderBy('id', 'desc');
 
         if ($dataLimit != 'all') {
-            return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
+            return $query->paginate(PagedList::sizeOrTheShopsDefault(asked: $dataLimit), ['*'], 'page', request()->get('page', $offset));
         }
 
         return $query->orderBy('id', 'desc')->get();
@@ -1241,6 +1243,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
+                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
                 $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
                 $totalSize = $query->count();
                 $results = $query->forPage($currentPage, $dataLimit);
@@ -1256,7 +1259,7 @@ class ProductManager
         $query = $query->orderBy('reviews_count', 'desc');
 
         if ($dataLimit != 'all') {
-            return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
+            return $query->paginate(PagedList::sizeOrTheShopsDefault(asked: $dataLimit), ['*'], 'page', request()->get('page', $offset));
         }
 
         return $query->get();
@@ -1307,6 +1310,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
+                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
                 $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
                 $totalSize = $query->count();
                 $results = $query->forPage($currentPage, $dataLimit);
@@ -1322,7 +1326,7 @@ class ProductManager
         $query = $query->orderBy('order_details_count', 'desc');
 
         if ($dataLimit != 'all') {
-            return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
+            return $query->paginate(PagedList::sizeOrTheShopsDefault(asked: $dataLimit), ['*'], 'page', request()->get('page', $offset));
         }
 
         return $query->get();
@@ -1384,6 +1388,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
+                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
                 $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
                 $totalSize = $query->count();
                 $results = $query->forPage($currentPage, $dataLimit);
@@ -1399,7 +1404,7 @@ class ProductManager
         $query = $query->orderBy('id', 'desc');
 
         if ($dataLimit != 'all') {
-            return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
+            return $query->paginate(PagedList::sizeOrTheShopsDefault(asked: $dataLimit), ['*'], 'page', request()->get('page', $offset));
         }
 
         return $query->get();
@@ -1465,6 +1470,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
+                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
                 $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
                 $totalSize = $query->count();
                 $results = $query->forPage($currentPage, $dataLimit);
@@ -1480,7 +1486,7 @@ class ProductManager
         $query = $query->orderBy('order_details_count', 'desc');
 
         if ($dataLimit != 'all') {
-            return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
+            return $query->paginate(PagedList::sizeOrTheShopsDefault(asked: $dataLimit), ['*'], 'page', request()->get('page', $offset));
         }
 
         return $query->get();
@@ -1549,6 +1555,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
+                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
                 $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
                 $totalSize = $query->count();
                 $results = $query->forPage($currentPage, $dataLimit);
@@ -1575,7 +1582,7 @@ class ProductManager
         }
 
         if ($dataLimit != 'all') {
-            return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
+            return $query->paginate(PagedList::sizeOrTheShopsDefault(asked: $dataLimit), ['*'], 'page', request()->get('page', $offset));
         }
 
         return $query->orderBy('id', 'desc')->get();
@@ -1614,6 +1621,7 @@ class ProductManager
         }
 
         if ($dataLimit != 'all') {
+            $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
             $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
             $totalSize = $query->count();
             $results = $query->forPage($currentPage, $dataLimit);
@@ -2546,6 +2554,7 @@ class ProductManager
             }
 
             if ($dataLimit != 'all') {
+                $dataLimit = PagedList::sizeOrTheShopsDefault(asked: $dataLimit);
                 $currentPage = $offset ?? Paginator::resolveCurrentPage('page');
                 $totalSize = $query->count();
                 $results = $query->forPage($currentPage, $dataLimit);
@@ -2559,7 +2568,7 @@ class ProductManager
         }
 
         if ($dataLimit != 'all') {
-            return $query->paginate($dataLimit, ['*'], 'page', request()->get('page', $offset));
+            return $query->paginate(PagedList::sizeOrTheShopsDefault(asked: $dataLimit), ['*'], 'page', request()->get('page', $offset));
         }
 
         return $query->get();

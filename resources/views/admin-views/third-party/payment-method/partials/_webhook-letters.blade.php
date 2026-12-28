@@ -36,11 +36,11 @@
                         };
                     @endphp
                     <li class="is-{{ $tone }}">
-                        <time datetime="{{ $event->received_at }}" title="{{ translate('received') }}">{{ dateForItsReaders($event->received_at, 'j F g:i A') }}</time>
+                        <time datetime="{{ $event->received_at }}" title="{{ translate('received') }}">{{ dateForItsReaders($event->received_at, 'j F, g:i A') }}</time>
                         <div>
                             <b>{{ $outcome }}</b>
                             <span dir="ltr" title="{{ translate('event') }}">{{ $event->event_name ?? $event->event_code }}</span>
-                            @if ($event->process_note)<p dir="auto">{{ Str::limit($event->process_note, 70) }}</p>@endif
+                            @if ($event->process_note)<p dir="auto">{{ Str::limit(\App\Services\MyFatoorah\SaidByMyFatoorah::of($event->process_note), 90) }}</p>@endif
                             <div class="k-letters__facts">
                                 @if ($event->invoice_id)<span>{{ translate('invoice') }}: <b dir="ltr">{{ $event->invoice_id }}</b></span>@endif
                                 @if ($event->invoice_status)<span>{{ translate('invoice_status') }}: <b dir="ltr">{{ $event->invoice_status }}</b></span>@endif

@@ -24,12 +24,12 @@ class ProductList
     /** Saved views over the same query, not separate screens. */
     public const VIEWS = [
         'all' => ['label' => 'all', 'tone' => 'neutral'],
-        'active' => ['label' => 'active', 'tone' => 'neutral'],
-        'draft' => ['label' => 'drafts', 'tone' => 'neutral'],
-        'under_review' => ['label' => 'under_review', 'tone' => 'medium'],
-        'rejected' => ['label' => 'rejected', 'tone' => 'critical'],
-        'issues' => ['label' => 'product_issues', 'tone' => 'high'],
-        'out_of_stock' => ['label' => 'out_of_stock', 'tone' => 'critical'],
+        'active' => ['label' => 'is_offered', 'tone' => 'neutral'],
+        'draft' => ['label' => 'is_hidden', 'tone' => 'neutral'],
+        'under_review' => ['label' => 'waits_for_the_platform', 'tone' => 'medium'],
+        'rejected' => ['label' => 'was_turned_down', 'tone' => 'critical'],
+        'issues' => ['label' => 'nav_product_issues', 'tone' => 'high'],
+        'out_of_stock' => ['label' => 'is_sold_out', 'tone' => 'critical'],
     ];
 
     public function __construct(private readonly ListingQualityProducer $scale)
@@ -142,11 +142,11 @@ class ProductList
     {
         return [
             'status' => ['label' => 'status', 'type' => 'enum', 'group' => 'catalog', 'options' => [
-                ['value' => 'active', 'label' => translate('active')],
-                ['value' => 'draft', 'label' => translate('draft')],
-                ['value' => 'under_review', 'label' => translate('under_review')],
-                ['value' => 'rejected', 'label' => translate('rejected')],
-                ['value' => 'out_of_stock', 'label' => translate('out_of_stock')],
+                ['value' => 'active', 'label' => translate('is_offered')],
+                ['value' => 'draft', 'label' => translate('is_hidden')],
+                ['value' => 'under_review', 'label' => translate('waits_for_the_platform')],
+                ['value' => 'rejected', 'label' => translate('was_turned_down')],
+                ['value' => 'out_of_stock', 'label' => translate('is_sold_out')],
             ]],
             'ids' => ['label' => 'the_ones_you_came_for', 'type' => TableFilters::IDS],
             'issues' => ['label' => 'issues', 'type' => 'enum', 'group' => 'catalog', 'tone' => 'high', 'options' => [

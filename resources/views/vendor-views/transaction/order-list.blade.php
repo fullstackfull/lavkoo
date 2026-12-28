@@ -19,7 +19,7 @@
             @include('admin-views.report.partials._period')
             <label class="k-who" data-k-who>
                 <select class="custom-select" name="customer_id" aria-label="{{ translate('select_customer') }}">
-                    <option value="all" @selected($customer_id == 'all')>{{ translate('all_customer') }}</option>
+                    <option value="all" @selected($customer_id == 'all')>{{ translate('All_Customer') }}</option>
                     @foreach ($customers as $customer)
                         <option value="{{ $customer['id'] }}" @selected($customer_id == $customer['id'])>{{ $customer['f_name'] . ' ' . $customer['l_name'] }}</option>
                     @endforeach

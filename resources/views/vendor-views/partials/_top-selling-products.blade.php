@@ -18,7 +18,7 @@
                         <span class="k-niche__value">{{ translate('sold') }}: <span class="sold-count k-num">{{ $product->total_qty_sold ?? 0 }}</span></span>
                         <span class="k-niche__arch"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy"></span>
                         <span class="k-niche__name"><bdi>{{ $product['name'] }}</bdi></span>
-                        <span class="k-niche__money k-num" data-k-tip="{{ translate('Total_Sold_Price') }}">{{ productMoney(product: $product, amount: $product->totalSoldAmount) }}</span>
+                        @if (app(\App\Services\Marketplace\OpenDoors::class)->may('finance.view'))<span class="k-niche__money k-num" data-k-tip="{{ translate('Total_Sold_Price') }}">{{ productMoney(product: $product, amount: $product->totalSoldAmount) }}</span>@endif
                     </a>
                 </li>
             @endforeach

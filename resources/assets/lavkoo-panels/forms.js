@@ -197,11 +197,13 @@
         const stood = new Map();
         // A hidden field a picker writes into says so with data-k-counts.
         const fields = () => [...form.elements].filter((field) => isAsked(field) && field.name !== '_token' && field.name !== '_method' && (field.hasAttribute('data-k-counts') || !['hidden', 'submit', 'button', 'reset', 'fieldset'].includes(field.type)));
+        const isBelow = ({ min, value }) => Boolean(min) && Number(value) < Number(min);
         // data-k-needs names a group of which one field has to be filled. A choice of pictures is seen for its select, so a field counts as asked for when its line can be seen.
         const missing = () => [...new Set(fields().filter((field) => {
             const line = field.closest(LINE);
             const isNeeded = field.required || line?.querySelector(':scope > .k-field__label .k-field__required, :scope > .k-field__named .k-field__required, .k-line__must');
-            return isNeeded && !field.disabled && (line || field).offsetParent !== null && !isTick(field) && String((field.tagName === 'SELECT' ? field.selectedOptions[0]?.disabled ? '' : field.value : field.value) ?? '').trim() === '';
+            if (!isNeeded || field.disabled || isTick(field) || (line || field).offsetParent === null) return false;
+            return String((field.tagName === 'SELECT' && field.selectedOptions[0]?.disabled ? '' : field.value) ?? '').trim() === '' || isBelow(field);
         }).map(nameOf).concat([...form.querySelectorAll('[data-k-needs]')].filter((group) => group.offsetParent !== null && ![...group.querySelectorAll('input')].some((field) => field.value !== '')).map((group) => group.dataset.kNeeds)))].filter(Boolean);
         const compare = () => {
             const changed = new Set();
@@ -371,7 +373,7 @@
     // ---- a day as its reader writes it. The browser writes a day in the language it was installed in (mm/dd/yyyy), so the day stands in words over its field, and the field
     // only opens the calendar and takes what is typed. A script of the page may change the field without a word: what is written over it follows every change.
     const DAYS = [DAY, { ...DAY, month: 'short' }, { day: 'numeric', month: 'numeric', year: 'numeric' }];
-    const HOUR = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+    const HOUR = { hour: 'numeric', minute: '2-digit', hour12: true };
     const WORDS = JSON.parse(document.getElementById('k-panel-words')?.textContent || '{}');
     const followsItsDay = (field, tell) => {
         const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
@@ -429,7 +431,72 @@
         }, true);
     };
 
-    Object.assign(panels, { mirror, whenChanged, valueOf, saidBy });
+    // A choice that reads the page anew keeps what was typed beside it: in this tab alone and never in the address, a password and a file not at all.
+    const keepTyped = (choice) => {
+        const place = `k-typed:${location.pathname}`, NEVER = ['password', 'file', 'hidden', 'submit', 'button', 'reset'];
+        const fields = () => [...choice.form.elements].filter((field) => field.name && field !== choice && !NEVER.includes(field.type));
+        const isKept = (field, state) => stateOf(field) === state;
+        const give = (field, state) => {
+            if (isTick(field)) field.checked = state === 'true';
+            else if (field.multiple) [...field.options].forEach((option) => { option.selected = state.split('|').includes(option.value); });
+            else field.value = state;
+        };
+        const giveBack = () => {
+            const typed = JSON.parse(sessionStorage.getItem(place) || '[]');
+            sessionStorage.removeItem(place);
+            // One answer may open or empty another, so whoever lost its own in the first round gets it back in the second.
+            [1, 2].forEach(() => fields().forEach((field, at) => {
+                const [name, state] = typed[at] ?? [];
+                if (name !== field.name || isKept(field, state)) return;
+                give(field, state);
+                ['input', 'change'].forEach((what) => field.dispatchEvent(new Event(what, { bubbles: true })));
+            }));
+        };
+        choice.addEventListener('change', () => sessionStorage.setItem(place, JSON.stringify(fields().map((field) => [field.name, stateOf(field)]))));
+        if (document.readyState === 'complete') giveBack(); else window.addEventListener('load', giveBack);
+    };
+
+    // ---- what the browser finds wrong. Its own bubble speaks the language it was installed in and wears its own dress, so the words stand under the field, and the first one is brought before the eyes.
+    // A field is also asked while somebody still writes; only what a press on the button found is told.
+    let pressedAt = -Infinity, isFirst = true;
+    const whatIsWrong = ({ validity, type, tagName, min, max, minLength, title, validationMessage }) => {
+        if (validity.valueMissing) return WORDS[tagName === 'SELECT' || ['radio', 'checkbox', 'file', 'date'].includes(type) ? 'choose_this_first' : 'write_this_first'];
+        if (validity.typeMismatch) return WORDS[type === 'url' ? 'write_the_whole_link' : 'write_an_email_like'];
+        if (validity.rangeUnderflow) return `${WORDS.the_least_here_is}: ${type === 'number' ? min : asDay(min)}`;
+        if (validity.rangeOverflow) return `${WORDS.the_most_here_is}: ${type === 'number' ? max : asDay(max)}`;
+        if (validity.tooShort) return `${WORDS.the_fewest_letters_here}: ${minLength}`;
+        return validity.customError ? validationMessage : title || WORDS.this_does_not_fit_here;
+    };
+    const quiet = (field) => { field.removeAttribute('aria-invalid'); const line = field.closest(LINE); line?.classList.remove('k-field--invalid'); line?.querySelector(':scope > [data-k-found]')?.remove(); };
+    // The words stand under the field and take the place of what stood there before; without a line to stand on nothing is said.
+    const tell = (field, words = whatIsWrong(field)) => {
+        quiet(field);
+        field.setAttribute('aria-invalid', 'true');
+        const line = field.closest(LINE);
+        if (!line) return false;
+        const said = create('span', 'k-field__error', words);
+        said.dataset.kFound = '';
+        said.setAttribute('role', 'alert');
+        line.append(said);
+        line.classList.add('k-field--invalid');
+        return true;
+    };
+    addEventListener('click', ({ target }) => { if (target.closest?.('button:not([type="button"], [type="reset"]), [type="submit"]')) [pressedAt, isFirst] = [performance.now(), true]; }, true);
+    addEventListener('keydown', ({ key, target }) => { if (key === 'Enter' && target.matches?.('input')) [pressedAt, isFirst] = [performance.now(), true]; }, true);
+    addEventListener('invalid', (event) => {
+        const field = event.target, line = field.closest(LINE);
+        if (!line || !WORDS.write_this_first || performance.now() - pressedAt > 900) return;
+        event.preventDefault();
+        tell(field);
+        if (!isFirst) return;
+        isFirst = false;
+        const folded = field.closest('details:not([open])');
+        if (folded) folded.open = true;
+        requestAnimationFrame(() => { line.scrollIntoView({ block: 'center', behavior: isStill() ? 'auto' : 'smooth' }); field.focus({ preventScroll: true }); });
+    }, true);
+    ['input', 'change'].forEach((kind) => addEventListener(kind, ({ target }) => { if (target.getAttribute?.('aria-invalid') && target.validity?.valid) quiet(target); }, true));
+
+    Object.assign(panels, { mirror, whenChanged, valueOf, saidBy, tell, quiet, whatIsWrong });
 
     onStart('form[data-k-asks]', asksFirst);
     onStart('[data-k-choose]', choose);
@@ -446,4 +513,5 @@
     onStart('[data-k-langs]', langs);
     onStart('[data-k-contents]', contents);
     onStart('[data-k-maker]', maker);
+    onStart('select[data-k-keeps-typed]', keepTyped);
 })();

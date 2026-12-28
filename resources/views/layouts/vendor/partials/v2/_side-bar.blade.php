@@ -4,6 +4,7 @@
     use App\Enums\ViewPaths\Vendor\Review;
     use App\Models\Order;
     use App\Models\RefundRequest;
+    $doors = app(\App\Services\Marketplace\OpenDoors::class);
     $v2Seller = auth('seller')->user();
     $v2SellerId = $v2Seller['id'] ?? 0;
     $v2SellerPOS = getWebConfig('seller_pos');
@@ -45,28 +46,8 @@
 @endphp
 
 <aside class="v2-ctxpanel" id="v2-ctxpanel">
-    @php
-        $v2ShopOfTheMenu = auth('seller')->user()?->shop;
-        $v2ShopLogoOfTheMenu = $v2ShopOfTheMenu?->image_full_url;
-        $v2HasALogoOfItsOwn = is_array($v2ShopLogoOfTheMenu) && ($v2ShopLogoOfTheMenu['status'] ?? 0) === 200 && !empty($v2ShopLogoOfTheMenu['path']);
-        $v2BrandLogoSrc = $v2HasALogoOfItsOwn ? $v2ShopLogoOfTheMenu['path'] : getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo');
-        $v2BrandLogoAlt = $v2ShopOfTheMenu?->name ?: translate('logo');
-        // The same question the page of the shop asks: closed by hand, away for its holiday, or open.
-        $v2ShopStandsAs = match (true) {
-            $v2ShopOfTheMenu?->temporary_close == 1 => 'closed',
-            (bool) checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $v2ShopOfTheMenu) => 'holiday',
-            default => 'open',
-        };
-        $v2ShopStandsAsWords = ['open' => translate('the_shop_is_open_now'), 'closed' => translate('the_shop_is_closed_now'), 'holiday' => translate('the_shop_is_on_holiday_now')];
-    @endphp
     <div class="v2-menu-top">
-        <div class="v2-shop-of-the-menu is-{{ $v2ShopStandsAs }}">
-            <a class="v2-brand-logo" href="{{ route('vendor.dashboard.index') }}" title="{{ $v2BrandLogoAlt }}">
-                <img src="{{ $v2BrandLogoSrc }}" alt="{{ $v2ShopOfTheMenu?->name ? '' : $v2BrandLogoAlt }}">
-                @if ($v2ShopOfTheMenu?->name)<b dir="auto">{{ $v2ShopOfTheMenu->name }}</b>@endif
-            </a>
-            <a class="v2-shop-lamp" href="{{ route('vendor.shop.index') }}">{{ $v2ShopStandsAsWords[$v2ShopStandsAs] }}</a>
-        </div>
+        @include('layouts.vendor.partials.v2._shop-of-the-menu', ['shop' => auth('seller')->user()?->shop, 'home' => route('vendor.dashboard.index')])
         <label class="v2-menu-filter">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
@@ -91,10 +72,12 @@
                 <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dashboard" aria-label="{{ translate('pin') }}"></button></div>
             </a>
             @if ($v2HasPOS)
-                <a class="v2-nav-item {{ Request::is('vendor/pos*') ? 'v2-is-active' : '' }}" data-item="v-pos" href="{{ route('vendor.pos.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('POS') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-pos" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
+                @if ($doors->open(route('vendor.pos.index')))
+                    <a class="v2-nav-item {{ Request::is('vendor/pos*') ? 'v2-is-active' : '' }}" data-item="v-pos" href="{{ route('vendor.pos.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('POS') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-pos" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
             @endif
         </div>
 
@@ -112,6 +95,7 @@
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('sales') }}</span></div>
 
+            @if ($doors->open(route('vendor.orders.list', ['all'])))
             <div class="v2-nav-item v2-has-children {{ Request::is('vendor/orders*') ? 'v2-is-active' : '' }}" data-item="v-orders">
                 <a class="v2-nav-btn" href="{{ route('vendor.orders.list', ['all']) }}">
                     <span class="v2-nav-label">{{ translate('orders') }}</span>
@@ -174,7 +158,9 @@
                     <span class="v2-nav-child-count" data-tone="danger">{{ $v2OrderCountCanceled }}</span>
                 </a>
             </div>
+            @endif
 
+            @if ($doors->open(route('vendor.refund.index', ['pending'])))
             <div class="v2-nav-item v2-has-children {{ Request::is('vendor/refund*') ? 'v2-is-active' : '' }}" data-item="v-refunds">
                 <a class="v2-nav-btn" href="{{ route('vendor.refund.index', ['pending']) }}">
                     <span class="v2-nav-label">{{ translate('refund_Requests') }}</span>
@@ -193,7 +179,7 @@
             <div class="v2-nav-children v2-is-collapsed" data-children-for="v-refunds">
                 <a class="v2-nav-child {{ Request::is('vendor/refund/' . Refund::INDEX[URI] . '/pending') ? 'v2-is-on' : '' }}" href="{{ route('vendor.refund.index', ['pending']) }}">
                     <span class="v2-nav-child-dot" data-tone="primary"></span>
-                    <span class="v2-nav-child-label">{{ translate('pending') }}</span>
+                    <span class="v2-nav-child-label">{{ translate('wait_for_your_answer') }}</span>
                     <span class="v2-nav-child-count" data-tone="primary">{{ $v2RefundPending }}</span>
                 </a>
                 <a class="v2-nav-child {{ Request::is('vendor/refund/' . Refund::INDEX[URI] . '/approved') ? 'v2-is-on' : '' }}" href="{{ route('vendor.refund.index', ['approved']) }}">
@@ -203,7 +189,7 @@
                 </a>
                 <a class="v2-nav-child {{ Request::is('vendor/refund/' . Refund::INDEX[URI] . '/refunded') ? 'v2-is-on' : '' }}" href="{{ route('vendor.refund.index', ['refunded']) }}">
                     <span class="v2-nav-child-dot" data-tone="success"></span>
-                    <span class="v2-nav-child-label">{{ translate('refunded') }}</span>
+                    <span class="v2-nav-child-label">{{ translate('money_given_back') }}</span>
                     <span class="v2-nav-child-count" data-tone="success">{{ $v2RefundRefunded }}</span>
                 </a>
                 <a class="v2-nav-child {{ Request::is('vendor/refund/' . Refund::INDEX[URI] . '/rejected') ? 'v2-is-on' : '' }}" href="{{ route('vendor.refund.index', ['rejected']) }}">
@@ -212,6 +198,7 @@
                     <span class="v2-nav-child-count" data-tone="danger">{{ $v2RefundRejected }}</span>
                 </a>
             </div>
+            @endif
         </div>
     </div>
 
@@ -225,50 +212,70 @@
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('products') }}</span></div>
 
-            <a class="v2-nav-item {{ (Request::is('vendor/products/list/all') || Request::is('vendor/products/update*') || Request::is('vendor/products/view*')) ? 'v2-is-active' : '' }}" data-item="v-products" href="{{ route('vendor.products.list', ['type' => 'all']) }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_list') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/products/list/approved') ? 'v2-is-active' : '' }}" data-item="v-products-approved" href="{{ route('vendor.products.list', ['type' => 'approved']) }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('approved_product_list') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products-approved" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/products/list/new-request') ? 'v2-is-active' : '' }}" data-item="v-products-new" href="{{ route('vendor.products.list', ['type' => 'new-request']) }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('new_product_request') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products-new" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/products/list/denied') ? 'v2-is-active' : '' }}" data-item="v-products-denied" href="{{ route('vendor.products.list', ['type' => 'denied']) }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('denied_product_request') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products-denied" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ (Request::is('vendor/products/add') || (Request::is('vendor/products/update/*') && request()->has('product-gallery'))) ? 'v2-is-active' : '' }}" data-item="v-products-add" href="{{ route('vendor.products.add') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('add_new_product') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products-add" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/products/product-gallery') ? 'v2-is-active' : '' }}" data-item="v-product-gallery" href="{{ route('vendor.products.product-gallery') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_gallery') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-product-gallery" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/products/stock-limit-list') ? 'v2-is-active' : '' }}" data-item="v-limited-stock" href="{{ route('vendor.products.stock-limit-list') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Limited_Stocks') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-limited-stock" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/products/bulk-import') ? 'v2-is-active' : '' }}" data-item="v-bulk-import" href="{{ route('vendor.products.bulk-import') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('bulk_import') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-bulk-import" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/products/request-restock-list') ? 'v2-is-active' : '' }}" data-item="v-restock" href="{{ route('vendor.products.request-restock-list') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Request_Restock_List') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-restock" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
+            @if ($doors->open(route('vendor.products.list', ['type' => 'all'])))
+                <a class="v2-nav-item {{ (Request::is('vendor/products/list/all') || Request::is('vendor/products/update*') || Request::is('vendor/products/view*')) ? 'v2-is-active' : '' }}" data-item="v-products" href="{{ route('vendor.products.list', ['type' => 'all']) }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_list') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.products.list', ['type' => 'approved'])))
+                <a class="v2-nav-item {{ Request::is('vendor/products/list/approved') ? 'v2-is-active' : '' }}" data-item="v-products-approved" href="{{ route('vendor.products.list', ['type' => 'approved']) }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('approved_product_list') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products-approved" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.products.list', ['type' => 'new-request'])))
+                <a class="v2-nav-item {{ Request::is('vendor/products/list/new-request') ? 'v2-is-active' : '' }}" data-item="v-products-new" href="{{ route('vendor.products.list', ['type' => 'new-request']) }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('new_product_request') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products-new" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.products.list', ['type' => 'denied'])))
+                <a class="v2-nav-item {{ Request::is('vendor/products/list/denied') ? 'v2-is-active' : '' }}" data-item="v-products-denied" href="{{ route('vendor.products.list', ['type' => 'denied']) }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('denied_product_request') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products-denied" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.products.add')))
+                <a class="v2-nav-item {{ (Request::is('vendor/products/add') || (Request::is('vendor/products/update/*') && request()->has('product-gallery'))) ? 'v2-is-active' : '' }}" data-item="v-products-add" href="{{ route('vendor.products.add') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('add_new_product') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-products-add" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.products.product-gallery')))
+                <a class="v2-nav-item {{ Request::is('vendor/products/product-gallery') ? 'v2-is-active' : '' }}" data-item="v-product-gallery" href="{{ route('vendor.products.product-gallery') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_gallery') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-product-gallery" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.products.stock-limit-list')))
+                <a class="v2-nav-item {{ Request::is('vendor/products/stock-limit-list') ? 'v2-is-active' : '' }}" data-item="v-limited-stock" href="{{ route('vendor.products.stock-limit-list') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Limited_Stocks') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-limited-stock" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.products.bulk-import')))
+                <a class="v2-nav-item {{ Request::is('vendor/products/bulk-import') ? 'v2-is-active' : '' }}" data-item="v-bulk-import" href="{{ route('vendor.products.bulk-import') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('bulk_import') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-bulk-import" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.products.request-restock-list')))
+                <a class="v2-nav-item {{ Request::is('vendor/products/request-restock-list') ? 'v2-is-active' : '' }}" data-item="v-restock" href="{{ route('vendor.products.request-restock-list') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Request_Restock_List') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-restock" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
         </div>
 
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('product_Reviews') }}</span></div>
-            <a class="v2-nav-item {{ Request::is('vendor/reviews/' . Review::INDEX[URI] . '*') ? 'v2-is-active' : '' }}" data-item="v-reviews" href="{{ route('vendor.reviews.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_Reviews') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-reviews" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
+            @if ($doors->open(route('vendor.reviews.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/reviews/' . Review::INDEX[URI] . '*') ? 'v2-is-active' : '' }}" data-item="v-reviews" href="{{ route('vendor.reviews.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_Reviews') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-reviews" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
         </div>
     </div>
 
@@ -306,15 +313,17 @@
                                     || Request::is('vendor/auction/products/recreate/*'));
                             $v2AuctionIsActive = strstr(Request::url(), $v2AuctionRoute['path']) || $v2IsAllAuctionFallback;
                         @endphp
-                        <a class="v2-nav-item {{ $v2AuctionIsActive ? 'v2-is-active' : '' }}" data-item="v-auction-{{ $v2Slug }}" href="{{ $v2AuctionRoute['url'] }}">
-                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate($v2AuctionRoute['name']) }}</span></span>
-                            <div class="v2-nav-right">
-                                @if ($badgeData['is_status_route'])
-                                    <span data-v2-tag="{{ $v2Tone }}">{{ $badgeData['count'] }}</span>
-                                @endif
-                                <button class="v2-pin-btn" type="button" data-pin="v-auction-{{ $v2Slug }}" aria-label="{{ translate('pin') }}"></button>
-                            </div>
-                        </a>
+                        @if ($doors->open($v2AuctionRoute['url']))
+                            <a class="v2-nav-item {{ $v2AuctionIsActive ? 'v2-is-active' : '' }}" data-item="v-auction-{{ $v2Slug }}" href="{{ $v2AuctionRoute['url'] }}">
+                                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate($v2AuctionRoute['name']) }}</span></span>
+                                <div class="v2-nav-right">
+                                    @if ($badgeData['is_status_route'])
+                                        <span data-v2-tag="{{ $v2Tone }}">{{ $badgeData['count'] }}</span>
+                                    @endif
+                                    <button class="v2-pin-btn" type="button" data-pin="v-auction-{{ $v2Slug }}" aria-label="{{ translate('pin') }}"></button>
+                                </div>
+                            </a>
+                        @endif
                         @endif
                     @endforeach
                 </div>
@@ -322,10 +331,12 @@
 
             <div class="v2-ctx-group">
                 <div class="v2-ctx-group-head"><span>{{ translate('Finance') }}</span></div>
-                <a class="v2-nav-item {{ Request::is('vendor/auction/auction-withdraw*') ? 'v2-is-active' : '' }}" data-item="auction-withdraw" href="{{ route('vendor.auction.auction-withdraw') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Withdraw_List') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="auction-withdraw" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
+                @if ($doors->open(route('vendor.auction.auction-withdraw')))
+                    <a class="v2-nav-item {{ Request::is('vendor/auction/auction-withdraw*') ? 'v2-is-active' : '' }}" data-item="auction-withdraw" href="{{ route('vendor.auction.auction-withdraw') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Withdraw_List') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="auction-withdraw" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
             </div>
         </div>
     @endif
@@ -339,20 +350,26 @@
         </div>
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('promotion_management') }}</span></div>
-            <a class="v2-nav-item {{ Request::is('vendor/coupon*') ? 'v2-is-active' : '' }}" data-item="v-coupons" href="{{ route('vendor.coupon.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('coupons') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-coupons" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            @if (\App\Services\DiscountShares\DiscountAgreements::areKept())
-                <a class="v2-nav-item {{ Request::is('vendor/platform-offers*') ? 'v2-is-active' : '' }}" data-item="v-platform-offers" href="{{ route('vendor.platform-offers.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('offers_of_the_platform') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-platform-offers" aria-label="{{ translate('pin') }}"></button></div>
+            @if ($doors->open(route('vendor.coupon.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/coupon*') ? 'v2-is-active' : '' }}" data-item="v-coupons" href="{{ route('vendor.coupon.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('coupons') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-coupons" aria-label="{{ translate('pin') }}"></button></div>
                 </a>
             @endif
-            <a class="v2-nav-item {{ Request::is('vendor/clearance-sale*') ? 'v2-is-active' : '' }}" data-item="v-clearance" href="{{ route('vendor.clearance-sale.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Clearance_Sale') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-clearance" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
+            @if (\App\Services\DiscountShares\DiscountAgreements::areKept())
+                @if ($doors->open(route('vendor.platform-offers.index')))
+                    <a class="v2-nav-item {{ Request::is('vendor/platform-offers*') ? 'v2-is-active' : '' }}" data-item="v-platform-offers" href="{{ route('vendor.platform-offers.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('offers_of_the_platform') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-platform-offers" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
+            @endif
+            @if ($doors->open(route('vendor.clearance-sale.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/clearance-sale*') ? 'v2-is-active' : '' }}" data-item="v-clearance" href="{{ route('vendor.clearance-sale.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Clearance_Sale') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-clearance" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
         </div>
     </div>
 
@@ -365,22 +382,30 @@
         </div>
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('reports_&_analytics') }}</span></div>
-            <a class="v2-nav-item {{ (Request::is('vendor/transaction/order-list') || Request::is('vendor/transaction/expense-list') || Request::is('vendor/transaction/order-history-log*')) ? 'v2-is-active' : '' }}" data-item="v-transactions" href="{{ route('vendor.transaction.order-list') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('transactions_Report') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-transactions" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ (Request::is('vendor/report/all-product') || Request::is('vendor/report/stock-product-report')) ? 'v2-is-active' : '' }}" data-item="v-product-report" href="{{ route('vendor.report.all-product') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_report') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-product-report" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/report/order-report') ? 'v2-is-active' : '' }}" data-item="v-order-report" href="{{ route('vendor.report.order-report') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('order_Report') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-order-report" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/analytics') ? 'v2-is-active' : '' }}" data-item="v-analytics" href="{{ route('vendor.analytics.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('my_analytics') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-analytics" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
+            @if ($doors->open(route('vendor.transaction.order-list')))
+                <a class="v2-nav-item {{ (Request::is('vendor/transaction/order-list') || Request::is('vendor/transaction/expense-list') || Request::is('vendor/transaction/order-history-log*')) ? 'v2-is-active' : '' }}" data-item="v-transactions" href="{{ route('vendor.transaction.order-list') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('transactions_Report') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-transactions" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.report.all-product')))
+                <a class="v2-nav-item {{ (Request::is('vendor/report/all-product') || Request::is('vendor/report/stock-product-report')) ? 'v2-is-active' : '' }}" data-item="v-product-report" href="{{ route('vendor.report.all-product') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('product_report') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-product-report" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.report.order-report')))
+                <a class="v2-nav-item {{ Request::is('vendor/report/order-report') ? 'v2-is-active' : '' }}" data-item="v-order-report" href="{{ route('vendor.report.order-report') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('order_Report') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-order-report" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.analytics.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/analytics') ? 'v2-is-active' : '' }}" data-item="v-analytics" href="{{ route('vendor.analytics.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('my_analytics') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-analytics" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
 
             @if ($v2Tax)
                 @foreach ($v2TaxReportRoutes as $v2TaxRoute)
@@ -393,32 +418,40 @@
                         }
                         $v2TaxSlug = preg_replace('/[^a-z0-9\-]+/i', '-', strtolower($v2TaxRoute['name']));
                     @endphp
-                    <a class="v2-nav-item {{ $v2TaxActive ? 'v2-is-active' : '' }}" data-item="v-tax-{{ $v2TaxSlug }}" href="{{ $v2TaxRoute['url'] }}">
-                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate($v2TaxRoute['name']) }}</span></span>
-                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-tax-{{ $v2TaxSlug }}" aria-label="{{ translate('pin') }}"></button></div>
-                    </a>
+                    @if ($doors->open($v2TaxRoute['url']))
+                        <a class="v2-nav-item {{ $v2TaxActive ? 'v2-is-active' : '' }}" data-item="v-tax-{{ $v2TaxSlug }}" href="{{ $v2TaxRoute['url'] }}">
+                            <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate($v2TaxRoute['name']) }}</span></span>
+                            <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-tax-{{ $v2TaxSlug }}" aria-label="{{ translate('pin') }}"></button></div>
+                        </a>
+                    @endif
                 @endforeach
             @endif
         </div>
         @if ($v2Auction)
             <div class="v2-ctx-group">
                 <div class="v2-ctx-group-head"><span>{{ translate('auction_Report') }}</span></div>
-                <a class="v2-nav-item {{ Request::is('vendor/auction/reports/sales') ? 'v2-is-active' : '' }}" data-item="v-auction-sales-report" href="{{ route('vendor.auction.reports.sales') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Auction_Sales_Report') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-auction-sales-report" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
-                <a class="v2-nav-item {{ Request::is('vendor/auction/reports/vat-report*') ? 'v2-is-active' : '' }}" data-item="v-auction-vat-report" href="{{ route('vendor.auction.reports.vat-report') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Auction_VAT_Report') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-auction-vat-report" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
-                <a class="v2-nav-item {{ Request::is('vendor/auction/reports/transaction-history*') ? 'v2-is-active' : '' }}" data-item="v-auction-transaction-history" href="{{ route('vendor.auction.reports.transaction-history') }}">
-                    <span class="v2-nav-btn">
-                        <span class="v2-nav-label">
-                            {{ translate('Transaction_with_Admin') }}
+                @if ($doors->open(route('vendor.auction.reports.sales')))
+                    <a class="v2-nav-item {{ Request::is('vendor/auction/reports/sales') ? 'v2-is-active' : '' }}" data-item="v-auction-sales-report" href="{{ route('vendor.auction.reports.sales') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Auction_Sales_Report') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-auction-sales-report" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
+                @if ($doors->open(route('vendor.auction.reports.vat-report')))
+                    <a class="v2-nav-item {{ Request::is('vendor/auction/reports/vat-report*') ? 'v2-is-active' : '' }}" data-item="v-auction-vat-report" href="{{ route('vendor.auction.reports.vat-report') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('Auction_VAT_Report') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-auction-vat-report" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
+                @if ($doors->open(route('vendor.auction.reports.transaction-history')))
+                    <a class="v2-nav-item {{ Request::is('vendor/auction/reports/transaction-history*') ? 'v2-is-active' : '' }}" data-item="v-auction-transaction-history" href="{{ route('vendor.auction.reports.transaction-history') }}">
+                        <span class="v2-nav-btn">
+                            <span class="v2-nav-label">
+                                {{ translate('Transaction_with_Admin') }}
+                            </span>
                         </span>
-                    </span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-auction-transaction-history" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-auction-transaction-history" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
             </div>
         @endif
     </div>
@@ -432,59 +465,80 @@
         </div>
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('business_section') }}</span></div>
-            <a class="v2-nav-item {{ Request::is('vendor/business-settings/shipping-method*') ? 'v2-is-active' : '' }}" data-item="v-shipping" href="{{ route('vendor.business-settings.shipping-method.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('shipping_methods') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-shipping" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/business-settings/withdraw*') ? 'v2-is-active' : '' }}" data-item="v-withdraws" href="{{ route('vendor.business-settings.withdraw.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('requests_to_be_paid') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-withdraws" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ (Request::is('vendor/profile/' . Profile::INDEX[URI]) || Request::is('vendor/profile/' . Profile::BANK_INFO_UPDATE[URI] . '/*')) ? 'v2-is-active' : '' }}" data-item="v-bank" href="{{ route('vendor.profile.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('bank_Information') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-bank" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/profile/' . Profile::UPDATE[URI] . '/*') ? 'v2-is-active' : '' }}" data-item="v-my-card" href="{{ route('vendor.profile.update', [auth('seller')->id()]) }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('my_card') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-my-card" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/shop*') ? 'v2-is-active' : '' }}" data-item="v-shop" href="{{ route('vendor.shop.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('shop_Settings') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-shop" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
+            @if ($doors->open(route('vendor.business-settings.shipping-method.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/business-settings/shipping-method*') ? 'v2-is-active' : '' }}" data-item="v-shipping" href="{{ route('vendor.business-settings.shipping-method.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('shipping_methods') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-shipping" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.business-settings.withdraw.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/business-settings/withdraw*') ? 'v2-is-active' : '' }}" data-item="v-withdraws" href="{{ route('vendor.business-settings.withdraw.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('requests_to_be_paid') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-withdraws" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.profile.index')))
+                <a class="v2-nav-item {{ (Request::is('vendor/profile/' . Profile::INDEX[URI]) || Request::is('vendor/profile/' . Profile::BANK_INFO_UPDATE[URI] . '/*')) ? 'v2-is-active' : '' }}" data-item="v-bank" href="{{ route('vendor.profile.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('bank_Information') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-bank" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            {{-- The card is the owner's, and only the owner may change it. --}}
+            @if (!$doors->isStaff())
+                <a class="v2-nav-item {{ Request::is('vendor/profile/' . Profile::UPDATE[URI] . '/*') ? 'v2-is-active' : '' }}" data-item="v-my-card" href="{{ route('vendor.profile.update', [auth('seller')->id()]) }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('my_card') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-my-card" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.shop.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/shop*') ? 'v2-is-active' : '' }}" data-item="v-shop" href="{{ route('vendor.shop.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('shop_Settings') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-shop" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
         </div>
 
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('marketplace') }}</span></div>
             @if (Route::has('vendor.business-settings.seller-center.index'))
-                <a class="v2-nav-item {{ Request::is('vendor/business-settings/seller-center*') ? 'v2-is-active' : '' }}" data-item="v-seller-center" href="{{ route('vendor.business-settings.seller-center.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('seller_center') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-seller-center" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
+                @if ($doors->open(route('vendor.business-settings.seller-center.index')))
+                    <a class="v2-nav-item {{ Request::is('vendor/business-settings/seller-center*') ? 'v2-is-active' : '' }}" data-item="v-seller-center" href="{{ route('vendor.business-settings.seller-center.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('seller_center') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-seller-center" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
             @endif
             @if (Route::has('vendor.business-settings.staff.index'))
-                <a class="v2-nav-item {{ Request::is('vendor/business-settings/staff*') ? 'v2-is-active' : '' }}" data-item="v-staff-roles" href="{{ route('vendor.business-settings.staff.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('staff_and_roles') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-staff-roles" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
+                @if ($doors->open(route('vendor.business-settings.staff.index')))
+                    <a class="v2-nav-item {{ Request::is('vendor/business-settings/staff*') ? 'v2-is-active' : '' }}" data-item="v-staff-roles" href="{{ route('vendor.business-settings.staff.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('staff_and_roles') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-staff-roles" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
             @endif
             @if (Route::has('vendor.business-settings.payouts.index'))
-                <a class="v2-nav-item {{ Request::is('vendor/business-settings/payouts*') ? 'v2-is-active' : '' }}" data-item="v-payouts" href="{{ route('vendor.business-settings.payouts.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('payouts') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-payouts" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
+                @if ($doors->open(route('vendor.business-settings.payouts.index')))
+                    <a class="v2-nav-item {{ Request::is('vendor/business-settings/payouts*') ? 'v2-is-active' : '' }}" data-item="v-payouts" href="{{ route('vendor.business-settings.payouts.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('payouts') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-payouts" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
             @endif
             @if (Route::has('vendor.business-settings.seller-verification.index'))
-                <a class="v2-nav-item {{ Request::is('vendor/business-settings/seller-verification*') ? 'v2-is-active' : '' }}" data-item="v-verification" href="{{ route('vendor.business-settings.seller-verification.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('account_verification') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-verification" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
+                @if ($doors->open(route('vendor.business-settings.seller-verification.index')))
+                    <a class="v2-nav-item {{ Request::is('vendor/business-settings/seller-verification*') ? 'v2-is-active' : '' }}" data-item="v-verification" href="{{ route('vendor.business-settings.seller-verification.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('account_verification') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-verification" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
             @endif
             @if (Route::has('vendor.business-settings.seller-scorecard.index'))
-                <a class="v2-nav-item {{ Request::is('vendor/business-settings/seller-scorecard*') ? 'v2-is-active' : '' }}" data-item="v-performance" href="{{ route('vendor.business-settings.seller-scorecard.index') }}">
-                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('performance') }}</span></span>
-                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-performance" aria-label="{{ translate('pin') }}"></button></div>
-                </a>
+                @if ($doors->open(route('vendor.business-settings.seller-scorecard.index')))
+                    <a class="v2-nav-item {{ Request::is('vendor/business-settings/seller-scorecard*') ? 'v2-is-active' : '' }}" data-item="v-performance" href="{{ route('vendor.business-settings.seller-scorecard.index') }}">
+                        <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('performance') }}</span></span>
+                        <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-performance" aria-label="{{ translate('pin') }}"></button></div>
+                    </a>
+                @endif
             @endif
         </div>
     </div>
@@ -503,30 +557,40 @@
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('deliveryman') }}</span></div>
 
-            <a class="v2-nav-item {{ Request::is('vendor/delivery-man/index') ? 'v2-is-active' : '' }}" data-item="v-dm-add" href="{{ route('vendor.delivery-man.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('add_new') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dm-add" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ (Request::is('vendor/delivery-man/list') || Request::is('vendor/delivery-man/update/*') || Request::is('vendor/delivery-man/rating/*') || Request::is('vendor/delivery-man/wallet*')) ? 'v2-is-active' : '' }}" data-item="v-delivery-man" href="{{ route('vendor.delivery-man.list') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('delivery_men') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-delivery-man" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/delivery-man/withdraw/*') ? 'v2-is-active' : '' }}" data-item="v-dm-withdraw" href="{{ route('vendor.delivery-man.withdraw.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('requests_to_be_paid') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dm-withdraw" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
-            <a class="v2-nav-item {{ Request::is('vendor/delivery-man/emergency-contact/*') ? 'v2-is-active' : '' }}" data-item="v-dm-emergency" href="{{ route('vendor.delivery-man.emergency-contact.index') }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('emergency_contact') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dm-emergency" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
+            @if ($doors->open(route('vendor.delivery-man.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/delivery-man/index') ? 'v2-is-active' : '' }}" data-item="v-dm-add" href="{{ route('vendor.delivery-man.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('add_new') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dm-add" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.delivery-man.list')))
+                <a class="v2-nav-item {{ (Request::is('vendor/delivery-man/list') || Request::is('vendor/delivery-man/update/*') || Request::is('vendor/delivery-man/rating/*') || Request::is('vendor/delivery-man/wallet*')) ? 'v2-is-active' : '' }}" data-item="v-delivery-man" href="{{ route('vendor.delivery-man.list') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('delivery_men') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-delivery-man" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.delivery-man.withdraw.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/delivery-man/withdraw/*') ? 'v2-is-active' : '' }}" data-item="v-dm-withdraw" href="{{ route('vendor.delivery-man.withdraw.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('requests_to_be_paid') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dm-withdraw" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
+            @if ($doors->open(route('vendor.delivery-man.emergency-contact.index')))
+                <a class="v2-nav-item {{ Request::is('vendor/delivery-man/emergency-contact/*') ? 'v2-is-active' : '' }}" data-item="v-dm-emergency" href="{{ route('vendor.delivery-man.emergency-contact.index') }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('emergency_contact') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-dm-emergency" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
         </div>
 
         <div class="v2-ctx-group">
             <div class="v2-ctx-group-head"><span>{{ translate('support') }}</span></div>
-            <a class="v2-nav-item {{ Request::is('vendor/messages*') ? 'v2-is-active' : '' }}" data-item="v-inbox" href="{{ route('vendor.messages.index', ['type' => 'customer']) }}">
-                <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('inbox') }}</span></span>
-                <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-inbox" aria-label="{{ translate('pin') }}"></button></div>
-            </a>
+            @if ($doors->open(route('vendor.messages.index', ['type' => 'customer'])))
+                <a class="v2-nav-item {{ Request::is('vendor/messages*') ? 'v2-is-active' : '' }}" data-item="v-inbox" href="{{ route('vendor.messages.index', ['type' => 'customer']) }}">
+                    <span class="v2-nav-btn"><span class="v2-nav-label">{{ translate('inbox') }}</span></span>
+                    <div class="v2-nav-right"><button class="v2-pin-btn" type="button" data-pin="v-inbox" aria-label="{{ translate('pin') }}"></button></div>
+                </a>
+            @endif
         </div>
     </div>
 
@@ -535,7 +599,7 @@
     {{-- Setup guide footer (pinned at bottom when ctxpanel is visible) --}}
     @php
         $v2Setup = function_exists('checkSetupGuideRequirements') ? checkSetupGuideRequirements(panel: 'vendor') : ['completePercent' => 100, 'totalSteps' => 0];
-        $v2ShowSetupGuide = ($v2Setup['completePercent'] ?? 100) < 100;
+        $v2ShowSetupGuide = ($v2Setup['completePercent'] ?? 100) < 100 && $doors->may('shop_settings.manage');
     @endphp
     @if ($v2ShowSetupGuide)
         <div class="v2-ctx-foot">

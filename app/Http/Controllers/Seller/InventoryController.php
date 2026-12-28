@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Seller;
 
 use App\Exports\SellerCenterSheet;
+use App\Models\Shop;
 use App\Models\StockMovement;
+use App\Services\Documents\SheetFacts;
 use App\Services\SellerCenter\Lists\InventoryList;
 use App\Services\SellerCenter\TableFilters;
 use Generator;
@@ -74,9 +76,20 @@ class InventoryController extends SellerCenterController
             translate('note'),
             translate('by'),
         ];
-        $movements = $this->inventory->allMovements($this->sellerId($request), $request)->with(['product' => static fn (Relation $products) => $products->withoutGlobalScope('translate')]);
+        $sellerId = $this->sellerId($request);
+        $movements = $this->inventory->allMovements($sellerId, $request)->with(['product' => static fn (Relation $products) => $products->withoutGlobalScope('translate')]);
 
-        return Excel::download(new SellerCenterSheet(headings: $headings, rows: $this->rowsOfTheSheet($movements)), 'stock-movements.xlsx');
+        return Excel::download(new SellerCenterSheet(
+            title: translate('nav_movements'),
+            facts: [
+                translate('store') => Shop::query()->where('seller_id', $sellerId)->value('name'),
+                translate('type') => SheetFacts::chosen(choice: requestString('type')),
+                translate('product') => $request->query('product_id') ? (clone $movements)->first()?->product?->getRawOriginal('name') : translate('all'),
+                translate('all_the_movements') => (string) (clone $movements)->count(),
+            ],
+            headings: $headings,
+            rows: $this->rowsOfTheSheet($movements),
+        ), 'stock-movements.xlsx');
     }
 
     /**

@@ -42,14 +42,14 @@
                     <x-k.field class="vacation-time-required" :label="translate('the_holiday_begins')" for="custom_time_range_start">
                         <input type="datetime-local" class="form-control" name="vacation_start_date"
                             id="custom_time_range_start" step="any" min="{{ now()->format('Y-m-d') }}T00:00"
-                            value="{{ old('start_date', $shopStartDate->format('Y-m-d\TH:i')) }}" required>
+                            value="{{ old('vacation_start_date', $shopStartDate->format('Y-m-d\TH:i')) }}" required>
                     </x-k.field>
                     <x-k.field class="vacation-time-required" :label="translate('the_holiday_ends')" for="custom_time_range_end">
                         <input type="datetime-local" class="form-control" name="vacation_end_date"
                             id="custom_time_range_end" step="any" min="{{ now()->format('Y-m-d') }}T00:00"
-                            value="{{ old('end_date', $shopEndDate->format('Y-m-d\TH:i')) }}" required>
+                            value="{{ old('vacation_end_date', $shopEndDate->format('Y-m-d\TH:i')) }}" required>
                     </x-k.field>
-                    <p id="dateError" class="k-field__error" role="alert" style="display: none;">{{ translate('start_date_cannot_be_greater_than_end_date.') }}</p>
+                    <p id="dateError" class="k-field__error" role="alert" hidden>{{ translate('start_date_cannot_be_greater_than_end_date.') }}</p>
                 </div>
                 @include('vendor-views.shop.partials._days-away', ['follows' => true, 'away' => $shop['vacation_status'] == 1, 'from' => $shopStartDate, 'to' => $shopEndDate])
 
