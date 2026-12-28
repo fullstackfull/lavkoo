@@ -34,7 +34,7 @@
             @else
                 <span>{{ translate('customer_removed') }}</span>
             @endif
-            <time class="k-num" datetime="{{ $review->created_at }}">{{ date('d M Y', strtotime($review->created_at)) }}</time>
+            <time datetime="{{ $review->created_at }}">{{ dateForItsReaders(date: $review->created_at, format: 'd M Y') }}</time>
         </header>
 
         @if ($review->comment)

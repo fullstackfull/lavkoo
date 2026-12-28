@@ -23,7 +23,7 @@
             <header>
                 <img src="{{ getStorageImages(path: $review?->customer?->image_full_url, type: 'backend-profile') }}" alt="" width="30" height="30" loading="lazy">
                 <b><bdi>{{ ($review->customer?->f_name || $review->customer?->l_name) ? ($review->customer->f_name . ' ' . $review->customer->l_name) : translate('Customer') }}</bdi></b>
-                <time class="k-num">{{ date('d M Y, h:i A', strtotime($review->created_at)) }}</time>
+                <time>{{ dateForItsReaders(date: $review->created_at, format: 'd M Y h:i A') }}</time>
             </header>
             <p dir="auto">{{ $review->comment ?? translate('no_comment_found') }}</p>
             @if(count($review->attachment_full_url) > 0)
@@ -45,7 +45,7 @@
                         <img src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'logo') }}" alt="" width="30" height="30" loading="lazy">
                         <b><bdi>{{ getInHouseShopConfig(key: 'name') }}</bdi></b>
                     @endif
-                    <time class="k-num">{{ date('d M Y, h:i A', strtotime($review->reply->created_at)) }}</time>
+                    <time>{{ dateForItsReaders(date: $review->reply->created_at, format: 'd M Y h:i A') }}</time>
                 </header>
                 <p dir="auto">{{ $review->reply->reply_text }}</p>
             </div>

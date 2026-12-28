@@ -27,7 +27,7 @@
         @if ($product->barcode)
             <div><dt>{{ translate('product_barcode') }}</dt><dd class="k-num">{{ $product->barcode }}</dd></div>
         @endif
-        <div><dt>{{ translate('Created_At') }}</dt><dd class="k-num">{{ date('d M Y', strtotime($product['created_at'])) }}</dd></div>
+        <div><dt>{{ translate('Created_At') }}</dt><dd>{{ dateForItsReaders(date: $product['created_at'], format: 'd F Y') }}</dd></div>
     </x-k.facts>
     @if (count($product->tags) > 0)
         <h3 class="k-file__tags">{{ translate('tags') }}</h3>

@@ -11946,7 +11946,7 @@ return [
 	'nobody_waits_for_a_product' => 'لا أحد ينتظر منتجًا',
 	'when_customers_ask_for_a_sold_out_product_they_stand_here' => 'حين يطلب العملاء منتجًا نفدت كميته يظهر طلبهم هنا',
 	'every_bottle_is_full_enough' => 'لا يوجد منتج يوشك على النفاد',
-	'shipping_cost_the_shops_ask_for' => 'تكلفة شحن جديدة طلبتها المتاجر',
+	'shipping_cost_the_shops_ask_for' => 'تكاليف شحن جديدة طلبتها المتاجر',
 	'no_change_waits_for_an_answer' => 'لا يوجد تعديل ينتظر ردك',
 	'how_much_did_the_platform_earn' => 'كم ربحت المنصة؟',
 	'how_it_came_to_this' => 'كيف وصل المبلغ إلى هذا الرقم',
