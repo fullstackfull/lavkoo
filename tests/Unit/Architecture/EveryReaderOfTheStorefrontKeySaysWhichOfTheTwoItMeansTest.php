@@ -129,6 +129,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/PlatformAdmin/PlatformLegalEntities.php' => 'a selling company is registered once for a country',
         'app/Services/PlatformAdmin/PlatformMarketOperations.php' => 'counts the employees of the country; everything else it counts is the shop\'s and handed on by its key',
         'app/Services/PlatformAdmin/PlatformReportService.php' => 'a settlement is its company\'s, so it is reported once for the country the company sells in',
+        'app/Services/Reports/MoneyOnThePage.php' => 'a line in one currency is called by the country that trades in it',
         'app/Services/Reports/WalletBonusReport.php' => 'a wallet belongs to a country, and an employee is given countries: the report is narrowed by one',
         'app/Services/Retention/HistoricalRecords.php' => 'a record is kept for as long as the country that asks for the longest',
         'app/Services/Returns/CrossBorderReturn.php' => 'a parcel comes back from a country to a country, both read out of the rows of the order',

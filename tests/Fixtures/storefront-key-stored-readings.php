@@ -238,6 +238,7 @@ return [
     'app/Services/ProductService.php' => ['STOREFRONT' => ['getAddProductData' => 2, 'getImportBulkProductData' => 3]],
     'app/Services/Refund/CancellationRefund.php' => ['STOREFRONT' => ['record' => 1]],
     'app/Services/Refund/HowAReturnReachesTheWallet.php' => ['STOREFRONT' => ['posting' => 1]],
+    'app/Services/Reports/MoneyOnThePage.php' => ['COUNTRY' => ['countryOf' => 1]],
     'app/Services/Reports/WalletBonusReport.php' => ['STOREFRONT' => ['totalsPerCurrency' => 2]],
     'app/Services/SellerIntelligence/InsightMoney.php' => ['STOREFRONT' => ['sum' => 1, 'currencyOf' => 1]],
     'app/Services/SellerIntelligence/Producers/FinanceIntegrityProducer.php' => ['STOREFRONT' => ['produce' => 2]],

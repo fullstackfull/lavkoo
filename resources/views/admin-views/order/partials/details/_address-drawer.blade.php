@@ -41,12 +41,12 @@
                     </select>
                 </x-k.field>
                 <div class="col-md-3"@if($unifiedAddress) data-ua-other @endif>
-                    <x-k.field :label="translate('city')" :for="$drawer . '-city'">
+                    <x-k.field :label="translate('city')" :for="$drawer . '-city'" required>
                         <input type="text" name="city" id="{{ $drawer }}-city" value="{{$copy->city ?? ''}}" class="form-control" dir="auto" required>
                     </x-k.field>
                 </div>
                 <div class="col-md-3"@if($unifiedAddress) data-ua-other @endif>
-                    <x-k.field :label="translate('zip')" :for="$drawer . '-zip'">
+                    <x-k.field :label="translate('zip')" :for="$drawer . '-zip'" :required="!$unifiedAddress">
                         @if($zipRestrictStatus == 1)
                             <select name="zip" id="{{ $drawer }}-zip" class="form-control" data-live-search="true" @if(!$unifiedAddress) required @endif>
                                 @forelse($zipCodes as $code)
@@ -72,7 +72,7 @@
         </div>
         <footer class="offcanvas-footer k-order__ends">
             <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="offcanvas">{{translate('cancel')}}</button>
-            <button type="submit" class="k-btn k-btn--primary">{{translate('update')}}</button>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('save_the_address') }}</button>
         </footer>
     </form>
 </div>

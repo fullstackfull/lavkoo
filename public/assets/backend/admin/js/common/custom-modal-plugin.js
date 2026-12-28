@@ -129,8 +129,8 @@ document.querySelector("body").addEventListener("click", function(event) {
         const offTitle = event.target.dataset.offTitle;
         const onMessage = event.target.dataset.onMessage;
         const offMessage = event.target.dataset.offMessage;
-        const onConfirmText = event.target.dataset.onConfirmText;
-        const offConfirmText = event.target.dataset.offConfirmText;
+        const onConfirmText = event.target.dataset.onConfirmText ?? event.target.dataset.onButtonText;
+        const offConfirmText = event.target.dataset.offConfirmText ?? event.target.dataset.offButtonText;
         const onCancelText = event.target.dataset.onCancelText;
         const offCancelText = event.target.dataset.offCancelText;
         const modalType = event.target.dataset.modalType;

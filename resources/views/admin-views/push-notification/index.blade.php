@@ -14,11 +14,7 @@
     @php($road = ['userType' => $userType, 'platformMessages' => $platformMessages, 'shownLanguage' => $shownLanguage])
     <x-k.area name="messages" script />
     <div class="content container-fluid k-messages">
-        <x-k.page-header :title="translate('Notification_Messages')" :subtitle="translate('the_words_the_phone_shows_at_every_stop')">
-            <x-slot:actions>
-                <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#docsModal">{{ translate('what_can_be_filled_in') }}</button>
-            </x-slot:actions>
-        </x-k.page-header>
+        <x-k.page-header :title="translate('Notification_Messages')" :subtitle="translate('the_words_the_phone_shows_at_every_stop')" />
         <div class="k-route__whose">
             @include('admin-views.push-notification._push-notification-inline-menu')
             @include('admin-views.push-notification.partials._market-chooser')

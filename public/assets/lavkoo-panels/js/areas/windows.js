@@ -120,13 +120,22 @@
             if (frame) strip.scrollBy({ left: frame.getBoundingClientRect().left + frame.offsetWidth / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2, behavior: isStill() ? 'auto' : 'smooth' });
         };
         const count = () => {
+            fillTheEmptyWindow();
             dots.replaceChildren(...[...strip.children].map(() => create('i')));
             form.querySelectorAll('[data-k-turn]').forEach((turn) => { turn.hidden = strip.children.length < 2; });
             mark();
         };
         const lost = (picture) => picture.replaceWith(create('span', '', picture.dataset.kLost));
         reel.querySelectorAll('img[data-k-lost]').forEach((picture) => (picture.complete && !picture.naturalWidth ? lost(picture) : picture.addEventListener('error', () => lost(picture), { once: true })));
-        strip.querySelectorAll('img').forEach((picture) => (picture.complete && !picture.naturalWidth ? picture.remove() : picture.addEventListener('error', () => picture.remove(), { once: true })));
+        const says = (words) => create('li', 'is-lost', words);
+        const lostInTheWindow = (picture) => picture.parentElement.replaceWith(says(strip.dataset.kLost));
+        strip.querySelectorAll('img').forEach((picture) => (picture.complete && !picture.naturalWidth ? lostInTheWindow(picture) : picture.addEventListener('error', () => { lostInTheWindow(picture); mark(); }, { once: true })));
+        /** A window without a picture says so, until the first one is chosen. */
+        const fillTheEmptyWindow = () => {
+            const isEmpty = [...strip.children].every((frame) => frame.dataset.kNone !== undefined);
+            if (isEmpty && !strip.children.length) { const none = says(strip.dataset.kNone); none.dataset.kNone = ''; strip.append(none); }
+            else if (!isEmpty) strip.querySelector('[data-k-none]')?.remove();
+        };
 
         let waits;
         strip.addEventListener('scroll', () => { cancelAnimationFrame(waits); waits = requestAnimationFrame(mark); }, { passive: true });

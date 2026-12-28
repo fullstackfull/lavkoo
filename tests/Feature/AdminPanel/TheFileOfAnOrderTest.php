@@ -97,6 +97,21 @@ class TheFileOfAnOrderTest extends TestCase
         $this->assertTrue($story->every(static fn (array $moment): bool => $moment['when'] instanceof Carbon));
     }
 
+    public function test_what_happened_within_one_minute_is_told_in_the_order_it_happened(): void
+    {
+        $story = $this->file->story(order: $this->anOrder('canceled', [['confirmed', '08:00'], ['canceled', '08:00']]));
+
+        $this->assertSame(['canceled', 'confirmed', 'pending'], $story->pluck('status')->all());
+    }
+
+    public function test_only_an_address_with_coordinates_has_a_place_on_the_map(): void
+    {
+        $this->assertTrue(FileOfAnOrder::hasAPlace((object) ['latitude' => '21.54', 'longitude' => '39.17']));
+        foreach ([null, (object) [], (object) ['latitude' => '0', 'longitude' => 0], (object) ['latitude' => null, 'longitude' => '']] as $address) {
+            $this->assertFalse(FileOfAnOrder::hasAPlace($address));
+        }
+    }
+
     public function test_an_address_is_the_same_only_when_every_line_of_it_is(): void
     {
         $home = ['contact_person_name' => 'Salma', 'phone' => '1', 'city' => 'Jeddah', 'address' => 'Street 1'];

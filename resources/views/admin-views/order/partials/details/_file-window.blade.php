@@ -6,7 +6,7 @@
     $keptKind = ['jpg' => 'image', 'jpeg' => 'image', 'png' => 'image', 'gif' => 'image', 'pdf' => 'pdf', 'zip' => 'zip'][strtolower(pathinfo($keptKey, PATHINFO_EXTENSION))] ?? 'file';
     $isOurs = ($soldProduct['added_by'] == 'admin') && $detail->seller_id == 1;
 @endphp
-<x-k.dialog id="fileUploadModal-{{ $detail->id }}" :title="translate('File_Upload')" :lead="translate('Upload_the_product_file_that_customers_will_receive.')">
+<x-k.dialog id="fileUploadModal-{{ $detail->id }}" :title="translate('File_Upload')" :lead="$isOurs ? translate('Upload_the_product_file_that_customers_will_receive.') : null">
     <form action="{{ route('admin.orders.digital-file-upload-after-sell') }}" method="post" enctype="multipart/form-data"
           class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
         @csrf

@@ -76,7 +76,7 @@
             <header>
                 <h2 class="k-title">{{ translate('banner_layout') }}</h2>
                 <p>{{ translate('the_grid_banner_types_ask_how_wide_each_banner_should_sit_priority_orders_them') }}</p>
-                @if ($grid)<p class="k-widths__for">{{ implode(app()->getLocale() === 'en' ? ', ' : '، ', array_map(fn ($place) => $bannerTypes[$place], $grid)) }}</p>@endif
+                @if ($grid)<p class="k-widths__for">{{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(fn ($place) => $bannerTypes[$place], $grid)) }}</p>@endif
             </header>
             @foreach (['full', 'half', 'slider'] as $layout)
                 <figure class="k-width is-{{ $layout }}">

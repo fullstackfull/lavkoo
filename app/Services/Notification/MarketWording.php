@@ -73,19 +73,28 @@ final class MarketWording
     }
 
     /**
-     * Writes what the screen submitted for ONE market: a row where there are words, no row where there are none.
+     * Writes what the screen submitted for ONE market: a row where there are words or a switch of its own, no row where there is neither.
+     *
+     * A text in one language only is kept: the row then holds no English of its own, and the resolver reads the platform's English for it.
      *
      * @param list<string> $keys the platform's keys for this user type, which are the only keys a market may have wording for
      * @param array<string, mixed> $submitted the form, as `message_<key>` (a list by locale), `status_<key>` and `lang_<key>`
      */
     public function save(string $market, string $userType, array $keys, array $submitted): void
     {
+        $platform = NotificationMessage::query()
+            ->where('user_type', $userType)
+            ->where($this->resolver->thePlatformsOwnRow())
+            ->pluck('status', 'key');
+
         foreach ($keys as $key) {
             $locales = (array) ($submitted['lang_' . $key] ?? []);
             $messages = (array) ($submitted['message_' . $key] ?? []);
-            $base = $this->wordsOf(locales: $locales, messages: $messages, locale: 'en');
+            $words = array_filter(array_map(static fn (mixed $written): string => trim((string) $written), $messages));
+            $status = (int) (bool) ($submitted['status_' . $key] ?? 0);
+            $hasItsOwnSwitch = $locales !== [] && $status !== (int) ($platform[$key] ?? $status);
 
-            if ($base === null) {
+            if ($words === [] && !$hasItsOwnSwitch) {
                 $this->forget(market: $market, userType: $userType, key: $key);
 
                 continue;
@@ -95,26 +104,23 @@ final class MarketWording
                 market: $market,
                 userType: $userType,
                 key: $key,
-                message: $base,
-                status: (int) (bool) ($submitted['status_' . $key] ?? 0),
+                message: (string) $this->wordsOf(locales: $locales, messages: $messages, locale: 'en'),
+                status: $status,
             );
 
             foreach ($locales as $index => $locale) {
-                $words = $this->wordsOf(locales: $locales, messages: $messages, locale: (string) $locale);
-
-                if ($locale === 'en' || $words === null) {
+                if ($locale === 'en') {
                     continue;
                 }
 
-                Translation::query()->updateOrCreate(
-                    [
-                        'translationable_type' => NotificationMessage::class,
-                        'translationable_id' => $row->id,
-                        'locale' => (string) $locale,
-                        'key' => 'message',
-                    ],
-                    ['value' => $words],
-                );
+                $words = $this->wordsOf(locales: $locales, messages: $messages, locale: (string) $locale);
+                $translation = ['translationable_type' => NotificationMessage::class, 'translationable_id' => $row->id, 'locale' => (string) $locale, 'key' => 'message'];
+
+                if ($words === null) {
+                    Translation::query()->where($translation)->delete();
+                } else {
+                    Translation::query()->updateOrCreate($translation, ['value' => $words]);
+                }
             }
         }
     }

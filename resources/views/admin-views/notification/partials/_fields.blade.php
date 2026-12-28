@@ -2,7 +2,7 @@
 @php $picture = $notification && !empty($notification['image']) ? getStorageImages(path: $notification->image_full_url, type: 'backend-basic') : null; @endphp
 <x-k.part :title="translate('what_does_it_say')">
     <div class="k-part__fields">
-        <x-k.field :label="translate('title')" for="notification-title" required :hint="translate('a_phone_shows_about_forty_letters_of_a_title')">
+        <x-k.field :label="translate('commerce_word_title')" for="notification-title" required :hint="translate('a_phone_shows_about_forty_letters_of_a_title')">
             <input type="text" name="title" id="notification-title" class="form-control" dir="auto" value="{{ $notification['title'] ?? old('title') }}" placeholder="{{ translate('new_notification') }}" required>
         </x-k.field>
         <x-k.field :label="translate('description')" for="notification-description" required>

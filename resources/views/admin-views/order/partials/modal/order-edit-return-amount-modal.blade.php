@@ -28,7 +28,7 @@
         </div>
         <div class="modal-footer">
             <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('Cancel') }}</button>
-            <button type="submit" class="k-btn k-btn--primary">{{ translate('Submit') }}</button>
+            <button type="submit" class="k-btn k-btn--primary">{{ translate('record_the_return') }}</button>
         </div>
     </form>
 </x-k.dialog>
