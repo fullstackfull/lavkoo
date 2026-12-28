@@ -139,6 +139,11 @@ return [
         ],
     ],
     'decimals' => [
+        'a number of things beside its word: days, pieces, people' => [
+            'app/Utils/language.php' => [
+                'number_format($count, 1)',
+            ],
+        ],
         'a part of the hash that names the terms of a discount, read by nobody' => [
             'app/Services/DiscountShares/DiscountTerms.php' => [
                 'number_format($this->shopPercent, 2, \'.\', \'\')',

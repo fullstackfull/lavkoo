@@ -50,6 +50,9 @@
         });
         $(form).on('click', '.remove-addition-image-for-product-gallery', (event) => $(event.currentTarget).closest('.upload-file').remove());
 
+        // Pictures, editors, tags and kinds are drawn by many hands: to begin again is to open the empty page again.
+        if (isNew) form.addEventListener('reset', () => location.replace(location.pathname + location.search));
+
         // What comes from the server later is started like the rest of the page.
         new MutationObserver(() => start(form)).observe(form.querySelector('#sku_combination'), { childList: true });
 
@@ -117,10 +120,11 @@
     onStart('[data-k-stage]', (room) => {
         const form = document.getElementById('product_form');
         const part = (name) => room.querySelector(`[data-k-stage-${name}]`);
-        const [off, gone, colours, sizes, stock, left, state] = ['off', 'gone', 'colours', 'sizes', 'stock', 'left', 'state'].map(part);
+        const [off, gone, colours, sizes, stock, left, state, handed, papers] = ['off', 'gone', 'colours', 'sizes', 'stock', 'left', 'state', 'handed', 'papers'].map(part);
         const buttons = [...room.closest('.k-look').querySelectorAll('[data-k-stage-view]')];
         const bottle = stock.querySelector('[data-k-bottle]');
         const limit = Number(stock.dataset.limit);
+        const brand = room.querySelector('.k-stage__brand');
         let stood = '';
 
         // The same thing in another frame: the photograph travels from where it hung to where it hangs now.
@@ -156,10 +160,12 @@
                     now.textContent = said.price;
                     before.hidden = said.before === null;
                     before.firstElementChild.textContent = said.before ?? '';
+                    off.hidden = said.off === null;
+                    off.firstElementChild.textContent = said.off ?? '';
                     form.querySelectorAll('[data-k-sign]').forEach((sign) => { sign.textContent = said.sign; });
-                    const off = form.querySelector('.discount-amount-symbol');
-                    off.dataset.currency = said.sign;
-                    if (valueOf('discount_type', room) === 'flat') off.textContent = said.sign;
+                    const unit = form.querySelector('.discount-amount-symbol');
+                    unit.dataset.currency = said.sign;
+                    if (valueOf('discount_type', room) === 'flat') unit.textContent = said.sign;
                 } catch (stopped) {
                     if (stopped.name !== 'AbortError') throw stopped;
                 } finally {
@@ -171,10 +177,6 @@
         const follow = () => {
             askThePrice();
             const isThing = valueOf('product_type', room) !== 'digital';
-            const discount = valueOf('discount', room);
-            off.hidden = !(Number(discount) > 0);
-            const sign = form.querySelector('.discount-amount-symbol');
-            off.firstElementChild.textContent = valueOf('discount_type', room) === 'percent' ? `−${discount}%` : `−${sign.dataset.currency} ${discount}`;
 
             const chosen = isThing && document.getElementById('product-color-switcher').checked ? [...document.getElementById('colors-selector-input').selectedOptions] : [];
             colours.replaceChildren(...chosen.slice(0, 7).map((option) => { const dot = create('i'); dot.style.setProperty('--k-colour', option.value); return dot; }), ...(chosen.length > 7 ? [create('b', '', `+${chosen.length - 7}`)] : []));
@@ -182,6 +184,16 @@
             sizes.replaceChildren(...kinds.slice(0, 6).map((value) => create('i', '', value)));
 
             stock.hidden = !isThing;
+            handed.hidden = isThing;
+            brand.hidden = !isThing; // a file is kept without a brand
+            if (!isThing) {
+                const file = form.querySelector('[name="digital_file_ready"]')?.files[0]?.name ?? form.querySelector('.document-existing-file')?.dataset.fileName ?? '';
+                const endings = (kinds.length ? kinds : [file.split('.').slice(1).pop() ?? '']).slice(0, 3);
+                if (papers.dataset.shows !== endings.join()) {
+                    papers.dataset.shows = endings.join();
+                    papers.replaceChildren(...endings.map((ending) => { const paper = create('span', 'k-file__paper'); paper.append(create('b', '', ending.slice(0, 5).toUpperCase())); return paper; }));
+                }
+            }
             const count = Math.max(0, parseInt(valueOf('current_stock', room), 10) || 0);
             gone.hidden = !isThing || count > 0;
             const now = count === 0 ? 'gone' : count <= limit ? 'low' : 'full';
@@ -191,6 +203,10 @@
             stock.dataset.state = now;
             if (stood !== `${now}${level}`) { stood = `${now}${level}`; pour(bottle, { level: now === 'gone' ? 0 : Math.round(level * 100) / 100, state: now }); }
         };
+        const called = room.querySelector('.k-stage__name');
+        const measure = () => { called.classList.remove('is-cut'); called.classList.toggle('is-cut', called.scrollHeight > called.clientHeight + 2); };
+        new MutationObserver(measure).observe(called, { childList: true });
+        new ResizeObserver(measure).observe(called.parentElement);
         whenChanged(form, follow);
         // The stock of a product that comes in kinds is their sum, which the page writes into its field without a word.
         $(document).on('ajaxComplete', () => setTimeout(follow, 30));
@@ -260,7 +276,12 @@
             name.append(words, total);
             const sum = () => {
                 const [price, stock] = ['price_', 'qty_'].map((field) => row.querySelector(`[name^="${field}"]`).value || '…');
-                total.replaceChildren(create('span', 'k-num', price), create('span', '', `${matrix.dataset.kStock}: ${stock}`));
+                const money = create('span', 'k-num'), sign = create('i', '', row.querySelector('.k-unit__of').textContent);
+                sign.dataset.kSign = '';
+                money.append(sign, `\u00a0${price}`);
+                const amount = create('span', '', `${matrix.dataset.kStock}\u00a0`);
+                amount.append(create('b', 'k-num', stock));
+                total.replaceChildren(money, amount);
             };
             row.addEventListener('input', sum);
             sum();

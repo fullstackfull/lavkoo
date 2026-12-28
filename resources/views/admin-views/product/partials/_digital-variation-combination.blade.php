@@ -19,7 +19,7 @@
                         <span class="k-unit">
                             <input type="number" name="digital_product_price[{{ $combination['unique_key'] }}]" value="{{ $prefill->amount($combination['price']) }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                    class="form-control variation-price-input remove-symbol" inputmode="decimal" required placeholder="{{ translate('ex').': 100' }}">
-                            <span class="k-unit__of">{{ $sign }}</span>
+                            <span class="k-unit__of" data-k-sign>{{ $sign }}</span>
                         </span>
                     </label>
                     <label class="k-field"><span class="k-field__label">{{ translate('SKU') }}</span>
