@@ -8,8 +8,9 @@
             "vendor.auth.forgot-password.index"
         ],
         "fields": 2,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The first of three doors back into the shop: who are you."
     },
     "resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php": {
         "name": "Forgot password: reset password view",
@@ -18,8 +19,9 @@
             "vendor.auth.forgot-password.reset-password"
         ],
         "fields": 2,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The third door: a new password, and what it still needs."
     },
     "resources/views/vendor-views/auth/forgot-password/verify-otp-view.blade.php": {
         "name": "Forgot password: verify otp view",
@@ -31,7 +33,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The second of three doors: the code, a box for each digit."
     },
     "resources/views/vendor-views/auth/login.blade.php": {
         "name": "Auth: login",
@@ -42,8 +45,9 @@
             "vendor.auth.login"
         ],
         "fields": 3,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The front of the shop in the evening, its light on and its door ajar; the staff find their own door from here."
     },
     "resources/views/vendor-views/auth/staff-login.blade.php": {
         "name": "Auth: staff login",
@@ -55,6 +59,7 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The way behind the counter: a lit door for every work of the shop."
     }
 }

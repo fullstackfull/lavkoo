@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature\Monitoring;
+
+use App\Services\Monitoring\AlarmsInWords;
+use App\Services\Monitoring\EventsInWords;
+use App\Services\Monitoring\Support\StripOfTime;
+use App\Services\Monitoring\Support\WallOfDays;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/** The diary of the monitoring keeps English titles; the panel tells them as sentences, and a day nobody looked at is no good day. */
+class WhatHappenedIsToldInSentencesTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Schema::dropIfExists('business_settings');
+        Schema::create('business_settings', function (Blueprint $table): void {
+            $table->id();
+            $table->string('type')->nullable();
+            $table->text('value')->nullable();
+            $table->timestamps();
+        });
+        clearWebConfigCacheKeys();
+    }
+
+    protected function tearDown(): void
+    {
+        Schema::dropIfExists('business_settings');
+        clearWebConfigCacheKeys();
+        parent::tearDown();
+    }
+
+    public function test_the_title_of_an_incident_is_freed_of_what_was_piled_on_it(): void
+    {
+        $this->assertSame([translate('alarm_the_processor_is_overrun'), 'critical'], AlarmsInWords::title(title: '3 signals: 2 signals: CPU is saturated — critical'));
+        $this->assertSame(['Test bell', null], AlarmsInWords::title(title: 'Test bell'), 'a name somebody gave stays as it was given');
+    }
+
+    #[DataProvider('titles')]
+    public function test_a_title_of_the_diary_becomes_a_sentence(string $title, string $sentence, string $name): void
+    {
+        $this->assertSame(strtr(translate($sentence), [':name' => $name]), EventsInWords::said(title: $title));
+    }
+
+    public static function titles(): array
+    {
+        return [
+            'a closed incident' => ['Incident #7 resolved', 'incident_:name_was_closed_by_hand', '7'],
+            'a new version' => ['Deployed 1.0.1', 'version_:name_was_put_in_place', '1.0.1'],
+            'a bell' => ['Alert rule created: Test bell', 'a_bell_was_hung_:name', 'Test bell'],
+            'a check' => ['Test stop is failing', 'a_check_does_not_succeed_:name', 'Test stop'],
+        ];
+    }
+
+    public function test_what_somebody_wrote_by_hand_stays_as_it_was_written(): void
+    {
+        $this->assertSame('We moved to a larger server', EventsInWords::said(title: 'We moved to a larger server'));
+    }
+
+    public function test_a_day_nobody_looked_at_has_no_stone(): void
+    {
+        $this->assertSame(['none', 'broken', 'cracked', 'whole'], array_map(WallOfDays::stone(...), [null, 89.9, 98.9, 99.0]));
+    }
+
+    public function test_a_moment_stands_where_it_belongs_on_the_strip(): void
+    {
+        $strip = new StripOfTime(since: '2026-03-10 00:00:00', until: '2026-03-11 00:00:00');
+
+        $this->assertSame([0.0, 25.0, 100.0], [$strip->at(moment: '2026-03-09 12:00:00'), $strip->at(moment: '2026-03-10 06:00:00'), $strip->at(moment: null)]);
+        $this->assertSame(75.0, $strip->length(from: '2026-03-10 06:00:00', to: null), 'what has no end is still going on');
+        $this->assertLessThanOrEqual(6, count($strip->marks()));
+    }
+}

@@ -97,7 +97,8 @@ function pay_offline_method_field(method_id, edit_due_amount = null, isModalShow
         processData: false,
         contentType: false,
         beforeSend: function () {
-            showGlobalLoader();
+            // Unfolding inside its plate it waits there; only a window that opens over the page dims it.
+            isModalShow ? showGlobalLoader() : $(targetSelector).empty().addClass("is-waiting");
         },
         success: function (response) {
             $(targetSelector).html(response.methodHtml);
@@ -109,7 +110,7 @@ function pay_offline_method_field(method_id, edit_due_amount = null, isModalShow
             console.error("Failed to fetch offline payment method.");
         },
         complete: function () {
-            hideGlobalLoader();
+            isModalShow ? hideGlobalLoader() : $(targetSelector).removeClass("is-waiting");
         }
     });
 }

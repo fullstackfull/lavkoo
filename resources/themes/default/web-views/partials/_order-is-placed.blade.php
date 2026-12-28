@@ -9,12 +9,16 @@
     <{{ isset($titleId) ? 'h2' : 'h1' }} class="lk-placed__title" @isset($titleId) id="{{ $titleId }}" @endisset>{{ $isNewCustomer ? translate('Order_placed_&_Account_Created_Successfully') : translate('Thank_you_for_your_purchase!') }}</{{ isset($titleId) ? 'h2' : 'h1' }}>
     <p class="lk-placed__text">{{ translate('the_shop_has_your_order_and_gets_it_ready') }}@if (!$signedIn) {{ translate('we_have_sent_the_details_to_your_email_too') }}@endif</p>
 
-    <ul class="lk-placed__orders" aria-label="{{ count($numbers) > 1 ? translate('your_order_numbers') : translate('your_order_number') }}">
+    @if (count($numbers) > 1)
+        {{-- Every shop has an order of its own: one paper with a line for each, so that what happens next stays in sight. --}}
+        <p class="lk-placed__text">{{ translate('every_shop_sends_its_own_order_so_each_has_its_number') }}</p>
+    @endif
+    <ul class="lk-placed__orders {{ count($numbers) > 1 ? 'is-many' : '' }}" aria-label="{{ count($numbers) > 1 ? translate('your_order_numbers') : translate('your_order_number') }}">
         @foreach ($numbers as $number)
             <li><x-lk.ticket :quiet="true">
-                <small>{{ translate('your_order_number') }}</small>
+                @if (count($numbers) === 1)<small>{{ translate('your_order_number') }}</small>@endif
                 <button type="button" class="lk-placed__number click-to-copy-data-value" data-value="{{ $number }}" aria-label="{{ translate('copy') }}: {{ $number }}"><bdi class="order-id-text">{{ $number }}</bdi><x-lk.icon name="copy" size="18" /></button>
-                <x-slot:stub><a class="lk-btn is-small" target="_blank" href="{{ route('generate-invoice', [$number]) }}">{{ translate('invoice') }}</a></x-slot:stub>
+                <x-slot:stub><a class="lk-btn is-small" target="_blank" href="{{ route('generate-invoice', [$number]) }}" aria-label="{{ translate('invoice') }}: {{ $number }}">{{ translate('invoice') }}</a></x-slot:stub>
             </x-lk.ticket></li>
         @endforeach
     </ul>

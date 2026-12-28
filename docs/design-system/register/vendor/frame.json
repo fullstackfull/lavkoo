@@ -9,14 +9,16 @@
     "resources/views/layouts/vendor/app.blade.php": {
         "name": "Vendor: app",
         "kind": "frame",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop's own picture and name stand at the head of its places with a lamp for open, closed or on holiday; the way through the set-up is a ring, and what runs low is told once and then waits behind a button."
     },
     "resources/views/layouts/vendor/partials/_footer.blade.php": {
         "name": "Footer",
         "kind": "frame",
         "old look": 1,
-        "state": "waits"
+        "state": "apart",
+        "why": "No page includes it any more: the frame of the shop's panel is drawn by partials/v2, which the row of app.blade.php speaks for."
     },
     "resources/views/layouts/vendor/partials/_header.blade.php": {
         "name": "Header",
@@ -25,14 +27,16 @@
             "to its own address"
         ],
         "old look": 12,
-        "state": "waits"
+        "state": "apart",
+        "why": "No page includes it any more: the frame of the shop's panel is drawn by partials/v2, which the row of app.blade.php speaks for."
     },
     "resources/views/layouts/vendor/partials/_side-bar.blade.php": {
         "name": "Side bar",
         "kind": "frame",
         "fields": 1,
         "old look": 92,
-        "state": "waits"
+        "state": "apart",
+        "why": "No page includes it any more: the frame of the shop's panel is drawn by partials/v2, which the row of app.blade.php speaks for."
     },
     "resources/views/layouts/vendor/partials/offcanvas/_add-new-product.blade.php": {
         "name": "Add new product",
@@ -41,7 +45,8 @@
             "offcanvasSetupGuide"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "No page includes this drawer; the drawers that do open unfold line by line already."
     },
     "resources/views/layouts/vendor/partials/offcanvas/_shop-info-other-setup.blade.php": {
         "name": "Shop info other setup",
@@ -50,6 +55,7 @@
             "offcanvasSetupGuide"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "No page includes this drawer; the drawers that do open unfold line by line already."
     }
 }

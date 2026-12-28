@@ -21,7 +21,7 @@
          above still leads to signing in, and this stays closed. --}}
     <div class="k-cart-drawer lk-bag" role="dialog" aria-modal="true" aria-label="{{ translate('my_cart') }}">
         <header class="lk-bag__head">
-            <h2>{{ translate('my_cart') }}@if ($cart->count() > 0)<small>{{ translate('products') }}: {{ $cart->count() }}</small>@endif</h2>
+            <h2>{{ translate('my_cart') }} @if ($cart->count() > 0)<small>{{ translate('products') }}: {{ $cart->count() }}</small>@endif</h2>
             <button type="button" class="lk-window__shut" id="cart_dropdown_close" aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button>
         </header>
         @if ($cart->count() > 0)

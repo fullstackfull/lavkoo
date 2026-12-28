@@ -64,7 +64,7 @@
         </div>
 
         <div id="product_wise_note" @style(['display: none' => $shippingType !== 'product_wise'])>
-            <x-k.empty scene="bottle_full" :title="translate('the_price_stands_with_each_product')" :text="translate('please_ensure_that_the_delivery_cost_for_each_product_is_updated_from_the_product_add/update_page.')">
+            <x-k.empty scene="bottle_full" :title="translate('the_price_stands_with_each_product')" :text="translate('open_a_product_and_write_its_delivery_price_there')">
                 @if (Helpers::module_permission_check('catalog'))
                     <x-slot:action><x-k.button :href="route('admin.products.list', ['in-house'])" icon="bottle">{{ translate('open_the_products') }}</x-k.button></x-slot:action>
                 @endif
@@ -74,7 +74,7 @@
 
     @include("layouts.admin.partials.offcanvas._shipping-method")
 
-    <span id="order-wise-shipping-method-delete-content" data-sure="{{ translate('are_you_sure_to_delete_this_order_wise_shipping_method') }}?" data-text="{{ translate('once_deleted') }}, {{ translate('_the_option_will_remove_this_shipping_option_for_selection_during_the_shipping_method_selection_process') }}" data-confirm="{{ translate('yes_delete_it') }}" data-cancel="{{ translate('cancel') }}" aria-hidden="true"></span>
+    <span id="order-wise-shipping-method-delete-content" data-text="{{ translate('customers_no_longer_find_it_at_the_checkout_and_it_cannot_be_brought_back') }}" data-confirm="{{ translate('yes_delete_it') }}" data-cancel="{{ translate('cancel') }}" data-done="{{ translate('successfully_deleted') }}" data-failed="{{ translate('something_went_wrong') }}" aria-hidden="true"></span>
 @endsection
 
 @push('script')
