@@ -2398,7 +2398,7 @@ return [
 	'if_enabled_deliveries_will_be_available_only_in_the_added_zip_code_areas' => 'if enabled deliveries will be available only in the added zip code areas',
 	'if_disabled_there_will_be_no_delivery_restrictions_based_on_zip_code_areas' => 'if disabled there will be no delivery restrictions based on zip code areas',
 	'if_you_do_not_enter_a_specific' => 'if you do not enter a specific',
-	'ZIP_Code' => 'ZIP Code',
+	'ZIP_Code' => 'Código postal',
 	'from_a_country' => 'from a country',
 	'that_area_would_not_be_available_for_delivery.' => 'that area would not be available for delivery.',
 	'enter_zip_code' => 'enter zip code',
