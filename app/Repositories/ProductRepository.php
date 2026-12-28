@@ -20,6 +20,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Services\Catalog\ProductCodeScope;
 use App\Services\Catalog\ProductShelf;
+use App\Services\Catalog\ShopWindow;
 use App\Services\Fulfillment\ProductSource;
 
 class ProductRepository implements ProductRepositoryInterface
@@ -406,6 +407,7 @@ class ProductRepository implements ProductRepositoryInterface
             })
             ->when(isset($filters['is_shipping_cost_updated']), static fn ($query) => $query->where('is_shipping_cost_updated', $filters['is_shipping_cost_updated']))
             ->when(isset($filters['shelf']), static fn ($query) => ProductShelf::narrow(products: $query, state: $filters['shelf']))
+            ->when(isset($filters['window']), static fn ($query) => ShopWindow::narrow(products: $query, state: $filters['window']))
             ->when(isset($filters['brand_id']), function ($query) use ($filters) {
                 return $query->where(['brand_id' => $filters['brand_id']]);
             })->when(isset($filters['category_id']), function ($query) use ($filters) {
