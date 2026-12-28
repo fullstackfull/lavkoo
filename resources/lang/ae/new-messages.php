@@ -22421,4 +22421,12 @@ return [
 	'look_at_the_picture' => 'عرض الصورة',
 	'change_the_picture' => 'تغيير الصورة',
 	'remove_the_picture' => 'إزالة الصورة',
+	'how_much_did_the_platform_earn' => 'كم ربحت المنصة؟',
+	'how_it_came_to_this' => 'كيف وصل المبلغ إلى هذا الرقم',
+	'what_stays' => 'ما يبقى',
+	'the_best_time' => 'الأعلى',
+	'nothing_was_earned_in_this_period' => 'لا أرباح في هذه الفترة',
+	'choose_a_longer_period_to_see_more' => 'اختر فترة أطول لترى المزيد.',
+	'show_the_times_without_earnings' => 'إظهار الأيام والأشهر بلا أرباح',
+	'earnings_line_by_line' => 'الأرباح سطرًا سطرًا',
 ];

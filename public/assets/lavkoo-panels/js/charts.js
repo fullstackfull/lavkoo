@@ -903,7 +903,131 @@
         host.replaceChildren(sheet);
     };
 
-    Object.assign(panels, { words: WORDS, sum, short, skyline, spark, heat, road, goal, shelf, bottle, ring, linked, falls, table, whenSeen });
+    // ==== Lines over time, for the pages that hand over their series ready made: { series: [{ name, data }], labels, written }.
+    // Each line wears its colour, its name stands above, and every place says all its figures under a hand or from the keyboard.
+    const lineChart = (host, { series, labels, written }) => {
+        const room = { end: 12, top: 14, foot: 30 }, count = labels.length;
+        const colours = series.map((line, index) => `var(--p-chart-${(index % 6) + 1})`);
+        let on = -1, start = 48, paint = null;
+        const across = (index, width) => {
+            const place = start + (count < 2 ? .5 : index / (count - 1)) * (width - start - room.end);
+            return isRtl(host) ? width - place : place;
+        };
+        const draw = (pen, width, height) => {
+            const inks = inksOf(host), all = series.flatMap(({ data }) => known(data).map(Number)), most = Math.max(...all, 0) || 1, least = Math.min(...all, 0);
+            const base = height - room.foot, y = (value) => base - ((value - least) / (most - least)) * (base - room.top);
+            const marks = [0, ...steps(most, 3)];
+            pen.font = `500 12px ${inks.font}`;
+            start = Math.ceil(Math.max(...marks.map((value) => pen.measureText(short(value)).width))) + 16;
+            pen.textBaseline = 'middle';
+            pen.textAlign = isRtl(host) ? 'right' : 'left';
+            marks.forEach((value) => {
+                pen.fillStyle = ink(inks('--p-muted'));
+                pen.fillText(short(value), isRtl(host) ? width : 0, y(value));
+                pen.fillStyle = ink(inks('--p-line'));
+                pen.fillRect(isRtl(host) ? room.end : start, Math.round(y(value)), width - start - room.end, 1);
+            });
+            pen.textAlign = 'center';
+            const every = Math.max(1, Math.ceil(count / Math.max(1, Math.floor((width - start) / 74))));
+            labels.forEach((label, index) => {
+                if (index % every) return;
+                const half = pen.measureText(label).width / 2;
+                pen.fillStyle = ink(inks('--p-muted'));
+                pen.fillText(label, clamp(across(index, width), half, width - half), height - 9);
+            });
+            if (on >= 0) {
+                pen.fillStyle = ink(inks('--p-line-strong'));
+                pen.fillRect(Math.round(across(on, width)), room.top - 6, 1, base - room.top + 6);
+            }
+            series.forEach(({ data }, index) => {
+                const colour = inks(`--p-chart-${(index % 6) + 1}`), points = data.map((value, at) => [across(at, width), y(Number(value) || 0)]);
+                const way = new Path2D();
+                points.forEach(([x, top], at) => {
+                    if (!at) return way.moveTo(x, top);
+                    const [beforeX, beforeTop] = points[at - 1], half = (beforeX + x) / 2;
+                    return way.bezierCurveTo(half, beforeTop, half, top, x, top);
+                });
+                if (!index && points.length > 1) {
+                    const under = new Path2D(way), fill = pen.createLinearGradient(0, room.top, 0, base);
+                    under.lineTo(points.at(-1)[0], y(0));
+                    under.lineTo(points[0][0], y(0));
+                    fill.addColorStop(0, ink(colour, .22));
+                    fill.addColorStop(1, ink(colour, 0));
+                    pen.fillStyle = fill;
+                    pen.fill(under);
+                }
+                pen.strokeStyle = ink(colour);
+                pen.lineWidth = 2;
+                pen.lineJoin = 'round';
+                pen.stroke(way);
+                (on >= 0 ? [points[on]] : points.length === 1 ? points : []).forEach(([x, top]) => {
+                    [[6.5, inks('--p-surface')], [4.5, colour]].forEach(([radius, tint]) => {
+                        pen.fillStyle = ink(tint);
+                        pen.beginPath();
+                        pen.arc(x, top, radius, 0, 7);
+                        pen.fill();
+                    });
+                });
+            });
+        };
+        const pick = (index) => {
+            if (index === on) return;
+            on = index;
+            paint?.();
+            if (on < 0) return untip();
+            const box = host.querySelector('.k-lines__field').getBoundingClientRect();
+            tip({ title: labels[on], lines: series.map(({ name, data }, at) => [name, written(Number(data[on]) || 0), { colour: colours[at] }]) }, box.left + across(on, box.width), box.top + 10);
+        };
+        const render = () => {
+            host.classList.add('k-lines');
+            const names = create('ul', 'k-legend'), field = create('div', 'k-lines__field'), figures = create('div', 'visually-hidden');
+            names.append(...series.map(({ name }, index) => {
+                const line = create('li'), mark = create('i', 'k-key');
+                mark.style.setProperty('--p-key', colours[index]);
+                line.append(mark, name);
+                return line;
+            }));
+            table(figures, { caption: series.map(({ name }) => name).join(', '), heads: ['', ...series.map(({ name }) => name)], rows: labels.map((label, index) => [label, ...series.map(({ data }) => written(Number(data[index]) || 0))]) });
+            host.replaceChildren(names, field, figures);
+            field.tabIndex = 0;
+            field.setAttribute('role', 'img');
+            field.setAttribute('aria-label', series.map(({ name }) => name).join(', '));
+            paint = canvas(field, draw);
+            field.addEventListener('pointermove', (event) => {
+                const box = field.getBoundingClientRect(), place = isRtl(host) ? box.right - event.clientX : event.clientX - box.left;
+                pick(clamp(Math.round(((place - start) / Math.max(1, box.width - start - room.end)) * (count - 1)), 0, count - 1));
+            });
+            ['pointerleave', 'blur'].forEach((event) => field.addEventListener(event, () => pick(-1)));
+            field.addEventListener('keydown', (event) => {
+                const forward = isRtl(host) ? -1 : 1, by = { ArrowRight: forward, ArrowLeft: -forward }[event.key];
+                if (event.key === 'Escape') return pick(-1);
+                if (!by) return;
+                event.preventDefault();
+                pick(clamp(on + by, 0, count - 1));
+            });
+        };
+        return { render };
+    };
+
+    // ==== Parts of a whole beside a legend the page writes itself: its nth line wears the nth colour. { series: [value], labels: [words] }
+    const donut = (host, { series, labels }) => ({
+        render: () => {
+            const all = sum(series.map(Number)) || 1, parts = series.filter((value) => Number(value) > 0).length, gap = parts > 1 ? .05 : 0, turn = isRtl(host) ? -1 : 1;
+            let from = -Math.PI / 2;
+            const sheet = svg('svg', { viewBox: '0 0 220 220', class: 'k-donut', role: 'img', 'aria-label': labels.join(', ') });
+            sheet.append(svg('circle', { cx: 110, cy: 110, r: 88, class: 'k-donut__rest' }), ...series.map((value, index) => {
+                const span = Math.min((Number(value) / all) * Math.PI * 2, Math.PI * 2 - .001);
+                if (!(span > 0)) return null;
+                const trim = Math.min(gap, span * .4) / 2, part = svg('path', { d: arc(110, 110, 88, from + turn * trim, from + turn * (span - trim)), stroke: `var(--p-chart-${(index % 6) + 1})` });
+                part.dataset.kTip = labels[index];
+                from += turn * span;
+                return part;
+            }).filter(Boolean));
+            host.replaceChildren(sheet);
+        },
+    });
+
+    Object.assign(panels, { words: WORDS, sum, short, skyline, spark, heat, road, goal, shelf, bottle, ring, linked, falls, table, lineChart, donut, whenSeen });
 
     onStart('[data-k-spark]', (host) => spark(host, { kind: host.dataset.kKind, colour: host.dataset.kColour })(JSON.parse(host.dataset.kSpark)));
     onStart('[data-k-road]', (host) => { host.kRoad = road(host); });

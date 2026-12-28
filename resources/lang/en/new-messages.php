@@ -15539,4 +15539,12 @@ return [
 	'look_at_the_picture' => 'Look at the picture',
 	'change_the_picture' => 'Change the picture',
 	'remove_the_picture' => 'Remove the picture',
+	'how_much_did_the_platform_earn' => 'How much did the platform earn?',
+	'how_it_came_to_this' => 'How it came to this',
+	'what_stays' => 'What stays',
+	'the_best_time' => 'Best',
+	'nothing_was_earned_in_this_period' => 'Nothing was earned in this period',
+	'choose_a_longer_period_to_see_more' => 'Choose a longer period to see more.',
+	'show_the_times_without_earnings' => 'Show the times without earnings',
+	'earnings_line_by_line' => 'Earnings line by line',
 ];

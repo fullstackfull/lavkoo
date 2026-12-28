@@ -16,8 +16,9 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "سؤال واحد «كم ربحت المنصة؟» يجيبه مبلغ كبير على المسرح الليلي، وتحته شلال: كل جزء يبدأ حيث انتهى ما قبله، وما يُخصم معلّق مخطط، والعمود الأخير ما يبقى؛ ثم الأشهر أعمدة، والدفع شريط واحد، والسطور بعملة واحدة تختارها"
     },
     "resources/views/admin-views/report/all-product.blade.php": {
         "name": "Product Report",

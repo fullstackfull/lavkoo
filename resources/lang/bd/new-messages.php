@@ -4780,4 +4780,12 @@ return [
 	'change_the_picture' => 'ছবিটি বদলান',
 	'remove_the_picture' => 'ছবিটি সরান',
 	'languages' => 'ভাষাসমূহ',
+	'how_much_did_the_platform_earn' => 'প্ল্যাটফর্ম কত আয় করেছে?',
+	'how_it_came_to_this' => 'কীভাবে এই অঙ্কে পৌঁছাল',
+	'what_stays' => 'যা থাকে',
+	'the_best_time' => 'সেরা',
+	'nothing_was_earned_in_this_period' => 'এই সময়ে কোনো আয় হয়নি',
+	'choose_a_longer_period_to_see_more' => 'আরও দেখতে দীর্ঘ সময় বেছে নিন।',
+	'show_the_times_without_earnings' => 'আয়হীন সময় দেখান',
+	'earnings_line_by_line' => 'লাইন ধরে আয়',
 ];

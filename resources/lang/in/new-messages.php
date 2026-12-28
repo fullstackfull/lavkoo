@@ -4630,4 +4630,12 @@ return [
 	'change_the_picture' => 'तस्वीर बदलें',
 	'remove_the_picture' => 'तस्वीर हटाएँ',
 	'languages' => 'भाषाएँ',
+	'how_much_did_the_platform_earn' => 'प्लेटफ़ॉर्म ने कितना कमाया?',
+	'how_it_came_to_this' => 'यह राशि कैसे बनी',
+	'what_stays' => 'जो बचता है',
+	'the_best_time' => 'सबसे अच्छा',
+	'nothing_was_earned_in_this_period' => 'इस अवधि में कोई कमाई नहीं हुई',
+	'choose_a_longer_period_to_see_more' => 'अधिक देखने के लिए लंबी अवधि चुनें।',
+	'show_the_times_without_earnings' => 'बिना कमाई वाले समय दिखाएँ',
+	'earnings_line_by_line' => 'पंक्ति दर पंक्ति कमाई',
 ];

@@ -11937,4 +11937,12 @@ return [
 	'change_the_picture' => 'Cambiar la imagen',
 	'remove_the_picture' => 'Quitar la imagen',
 	'languages' => 'Idiomas',
+	'how_much_did_the_platform_earn' => '¿Cuánto ganó la plataforma?',
+	'how_it_came_to_this' => 'Cómo se llegó a esta cifra',
+	'what_stays' => 'Lo que queda',
+	'the_best_time' => 'Mejor',
+	'nothing_was_earned_in_this_period' => 'No hubo ganancias en este periodo',
+	'choose_a_longer_period_to_see_more' => 'Elige un periodo más largo para ver más.',
+	'show_the_times_without_earnings' => 'Mostrar los periodos sin ganancias',
+	'earnings_line_by_line' => 'Ganancias línea a línea',
 ];

@@ -123,7 +123,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
     }
 
     /** The cases above read what a person sees. This one sees the blanks too, which a line holding nothing but a directive leaves in the page. */
-    public function test_as_it_ships_the_markup_of_the_panel_is_what_it_was_to_the_byte(): void
+    public function test_as_it_ships_the_markup_of_the_panel_is_this_to_the_byte(): void
     {
         $this->aStore();
         $this->delivered(amount: 7150.37, paidBy: 'cash_on_delivery');
@@ -131,40 +131,40 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
             static fn (string $key): string => translate($key),
             ['payments_Amount', 'cash_payments', 'digital_payments', 'wallet', 'offline_payments', 'Returned_Amount'],
         );
-        $theNextCard = '<div class="card">';
 
         self::assertSame(
             <<<HTML
-            <div class="total--orders">
-                                            <h3>SR7.2K+</h3>
-                                            <span>{$total}</span>
-                                        </div>
-                                    </div>
-                                    <div class="apex-legends">
-                                        <div data-k-slice="2">
-                                            <span>{$cash} (SR7,150.37)</span>
-                                        </div>
-                                        <div data-k-slice="1">
-                                            <span>{$digital} (SR0.00) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                                        </div>
-                                        <div data-k-slice="3">
-                                            <span>{$wallet} (SR0.00)</span>
-                                        </div>
-                                        <div data-k-slice="4">
-                                            <span>{$offline} (SR0.00)</span>
-                                        </div>
-                                        <div data-k-slice="5">
-                                            <span>{$returned} (SR0.00)</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="card">
+            <div class="k-paid__all" data-k-paid-total>
+                                <div ><b dir="ltr">SR7.2K+</b></div>
+                            <span>{$total}</span>
+                </div>
+                                <div class="k-ribbon" aria-hidden="true" >
+                                                            <i class="k-ribbon__part" data-k-slice="2" style="--k-share: 100" data-k-tip="{$cash}" data-k-tip-note="100%"></i>
+                                                                                                                                                                </div>
+                    <ul class="k-paid__ways" data-k-paid-ways>
+                                <li data-k-slice="2">
+                            <span>{$cash}</span>
+                            <span class="k-paid__sums"><b >SR7,150.37</b></span>
+                        </li>
+                                <li data-k-slice="1">
+                            <span>{$digital}</span>
+                            <span class="k-paid__sums"><b >SR0.00</b></span>
+                        </li>
+                                <li data-k-slice="3">
+                            <span>{$wallet}</span>
+                            <span class="k-paid__sums"><b >SR0.00</b></span>
+                        </li>
+                                <li data-k-slice="4">
+                            <span>{$offline}</span>
+                            <span class="k-paid__sums"><b >SR0.00</b></span>
+                        </li>
+                                <li data-k-slice="5">
+                            <span>{$returned}</span>
+                            <span class="k-paid__sums"><b >SR0.00</b></span>
+                        </li>
+                        </ul>
             HTML,
-            $this->partOf($this->page(), from: '<div class="total--orders">', to: $theNextCard) . $theNextCard,
+            $this->partOf($this->page(), from: '<div class="k-paid__all"', to: '</ul>') . '</ul>',
         );
     }
 
@@ -288,7 +288,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
             'today' => ['filter' => ['date_type' => 'today'], 'partOfIt' => 'Wednesday'],
             'this week' => ['filter' => ['date_type' => 'this_week'], 'partOfIt' => 'Wednesday'],
             'days of one month' => ['filter' => self::OCTOBER, 'partOfIt' => '14'],
-            'months of one year' => ['filter' => ['from' => '2026-02-01'] + self::OCTOBER, 'partOfIt' => 'Oct'],
+            'months of one year' => ['filter' => ['from' => '2026-02-01'] + self::OCTOBER, 'partOfIt' => 'October'],
             'days of two years' => ['filter' => ['from' => '2025-11-01'] + self::OCTOBER, 'partOfIt' => '2026'],
         ];
     }
@@ -403,22 +403,23 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
         self::assertSame('SR150.00 SAR SR500.00 SAR ' . translate('payments_Amount'), $this->ringIn($this->page()));
     }
 
-    /** The cards beside the panel: a block keeps its distance from the one below it, and as they ship there is none below. */
-    public function test_a_block_of_the_cards_keeps_a_distance_only_from_a_block_below_it(): void
+    /** One currency has nothing to choose. Of several one is open, and what is counted in the others is in the page and waits to be asked for. */
+    public function test_every_currency_has_its_block_and_only_one_is_open(): void
     {
         config(['gcc.reports.how_a_total_over_many_currencies_is_printed' => 'as_today']);
         $this->aStore();
         $this->oneOrderIn('SAR', 'KWD');
-        $figures = 'class="coupon__discount d-flex flex-wrap justify-content-around';
 
         $asItShips = $this->page();
-        self::assertSame(1, substr_count($asItShips, $figures . '"'), 'The attribute as it was, to the character.');
-        self::assertSame(1, substr_count($asItShips, $figures));
+        self::assertSame(1, substr_count($asItShips, '<div class="k-earned-stage__one"'));
+        self::assertStringNotContainsString('data-k-of="', $asItShips, 'Nothing to choose, nothing marked and nothing hidden.');
+        self::assertStringNotContainsString('data-k-money', $asItShips);
 
         $this->theDecisionIsOn();
         $perCurrency = $this->page();
-        self::assertSame(1, substr_count($perCurrency, $figures . ' mb-4"'));
-        self::assertSame(1, substr_count($perCurrency, $figures . '"'));
+        self::assertSame(1, preg_match_all('#<div class="k-earned-stage__one" data-k-of="KWD\|[^"]*" hidden>#', $perCurrency));
+        self::assertSame(1, preg_match_all('#<div class="k-earned-stage__one" data-k-of="SAR\|[^"]*">#', $perCurrency), "The store's own is the one that is open.");
+        self::assertSame(2, preg_match_all('#<button type="button" value="[A-Z]{3}\|#', $perCurrency));
     }
 
     /** The ring's total as the page wrote it before it had blocks. */
@@ -442,21 +443,25 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
     /** Everything a reader sees in the ring, in order. */
     private function ringIn(string $page): string
     {
-        return $this->textOf($this->partOf($page, from: '<div class="total--orders">', to: '<div class="apex-legends">'));
+        return $this->textOf('<div ' . $this->partOf($page, from: 'data-k-paid-total>', to: '<div class="k-ribbon"'));
     }
 
     /** @return list<string> the money beside each way of paying, in the order the page lists them */
     private function legendsIn(string $page): array
     {
-        preg_match_all('/<span>[^<(]*(\([^<]*\))/', $this->partOf($page, from: '<div class="apex-legends">', to: '<table'), $legends);
+        preg_match_all('#<li data-k-slice="\d">.*?</li>#s', $this->partOf($page, from: 'data-k-paid-ways>', to: '</ul>'), $ways);
 
-        return $legends[1];
+        return array_map(static function (string $way): string {
+            preg_match_all('#<b [^>]*>([^<]*)</b>#', $way, $amounts);
+
+            return implode('', array_map(static fn (string $amount): string => '(' . $amount . ')', $amounts[1]));
+        }, $ways[0]);
     }
 
     /** @return list<string> what each block of the cards says was earned in all */
     private function cardsIn(string $page): array
     {
-        preg_match_all('#<h4 class="subtitle h1">([^<]*)</h4>#', $this->partOf($page, from: 'img/cart.svg', to: 'img/products.svg'), $cards);
+        preg_match_all('#<b [^>]*data-k-earned[^>]*>([^<]*)</b>#', $page, $cards);
 
         return $cards[1];
     }
@@ -464,7 +469,7 @@ class ThePaymentPanelReadsOnceAndAbbreviatesItsTotalTest extends TestCase
     /** @return list<string> the lines of the table that hold a figure: which part of the period, and its eight amounts */
     private function linesIn(string $page): array
     {
-        preg_match_all('#<td>\d+</td>\s*((?:<td>[^<]*</td>\s*){9})#', $this->partOf($page, from: '<tbody>', to: '</tbody>'), $lines);
+        preg_match_all('#<td[^>]*>\d+</td>\s*((?:<td[^>]*>[^<]*</td>\s*){9})#', $this->partOf($page, from: '<tbody>', to: '</tbody>'), $lines);
         self::assertNotSame([], $lines[1], 'The table no longer holds a line this test can read.');
 
         return array_values(array_filter(
