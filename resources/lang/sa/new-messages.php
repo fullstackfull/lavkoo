@@ -21055,4 +21055,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'after_:time_or_a_second_page' => ':time أو صفحة ثانية',
 	'and_:values_more' => 'و:values أخرى',
 	'the_pixel_of_x' => 'بكسل إكس (تويتر)',
+	'switch_it_off_and_customers_see_that_you_are_closed_and_cannot_order_until_you_open_again' => 'عند إيقافه يرى العملاء أن متجرك مغلق، ولا يستطيعون الطلب حتى تفتحه من جديد.',
+	'holiday_of_the_shop' => 'إجازة المتجر',
+	'during_a_holiday_customers_see_your_products_but_cannot_order_until_it_ends' => 'في الإجازة يرى العملاء منتجاتك، ولا يستطيعون الطلب حتى تنتهي.',
+	'your_shop_opens_on_the_website_as_customers_see_it' => 'يفتح متجرك في الموقع كما يراه العملاء.',
+	'change_the_name_the_pictures_the_telephone_and_the_address_there' => 'غيّر هناك الاسم والصور ورقم الهاتف والعنوان.',
 ];
