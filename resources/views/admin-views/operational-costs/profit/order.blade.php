@@ -131,7 +131,7 @@
 
         @if (count($entries) > 0)
             <x-k.pane class="k-sheeted k-behind" :title="translate('the_cost_entries_behind_this_result')">
-                <div class="k-table-wrap">
+                <div class="k-table-wrap table-responsive">
                     <table class="k-table k-table--folds">
                         <thead><tr>
                             <th>{{ translate('component') }}</th><th>{{ translate('state') }}</th><th class="k-table__num">{{ translate('amount') }}</th>

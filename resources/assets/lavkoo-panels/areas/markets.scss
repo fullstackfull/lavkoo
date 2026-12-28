@@ -1,0 +1,20 @@
+// The countries the shop sells in: the street of their doors, the clock of each, the road to an opening, the papers they need, and their regions and cities.
+@import "../mixins";
+@import "markets/street";
+@import "markets/register";
+@import "markets/toward";
+@import "markets/desk";
+@import "markets/places";
+
+.content.container-fluid form > .k-save { margin-inline: 0; }
+.content.container-fluid ol > li { margin-bottom: 0; }
+[dir="rtl"] .content.container-fluid bdi { text-align: right; }
+[dir="ltr"] .content.container-fluid bdi { text-align: left; }
+.content.container-fluid .k-badge { font-size: 12.5px; }
+
+// What may be done to a market: one line for each deed, and the deed itself unfolds under it.
+.k-deed { border-bottom: 1px solid var(--p-line);
+  > summary { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 4px; font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--p-text); list-style: none; cursor: pointer; > svg { flex: none; color: var(--p-sand); } &::-webkit-details-marker { display: none; } &::after { content: ""; flex: none; width: 12px; height: 12px; margin-inline-start: auto; background: var(--p-chevron) center / contain no-repeat; transition: rotate var(--p-base) var(--p-ease); } &:hover { color: var(--p-link); } }
+  &[open] > summary::after { rotate: 180deg; }
+  > form { display: grid; gap: 16px; margin: 0; padding: 6px 4px 22px; > .k-btn { justify-self: start; min-height: 44px; padding-inline: 24px; } }
+}

@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Marketing;
 
+use App\Exceptions\WhatsAppNotSentException;
 use App\Http\Controllers\Admin\IntegrationTemplateController;
 use App\Models\NotificationTemplateMapping;
+use App\Services\ChatwootService;
 use App\Services\Marketing\MarketingConsent;
 use App\Services\Marketing\MarketingUnsubscribeLink;
 use Illuminate\Support\Facades\Route;
@@ -90,6 +92,18 @@ class AWhatsAppMarketingMessageCarriesAWayOutTest extends TwoShopsTestCase
     private function saysWhichFieldToMap(string $reason): bool
     {
         return str_contains($reason, MarketingUnsubscribeLink::TEMPLATE_FIELD);
+    }
+
+    public function test_a_shop_that_is_not_linked_opens_the_templates_and_reads_why_there_are_none(): void
+    {
+        $this->openTheTemplatesScreen();
+        $this->app->bind(ChatwootService::class, static fn () => throw new WhatsAppNotSentException('Chatwoot integration is not enabled.'));
+
+        $this->get('/templates-under-test')
+            ->assertOk()
+            ->assertViewHas('templates', static fn ($templates): bool => $templates->isEmpty());
+        $this->assertStringNotContainsString('Chatwoot integration is not enabled.', (string) session('error'));
+        $this->assertNotSame('', (string) session('error'));
     }
 
     /** The screen has no route in this application (EveryControllerIsReachableTest says so), so it is given one here. */

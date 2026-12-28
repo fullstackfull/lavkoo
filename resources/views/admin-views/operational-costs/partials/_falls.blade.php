@@ -5,9 +5,9 @@
 @use('App\Services\OperationalCosts\Reports\CostFalls')
 @php $drawn = $falls->drawnAgainst($revenue); @endphp
 <ol @class(['k-costfalls', 'is-cut' => $drawn['cutAt'] !== null, 'is-loss' => $drawn['isLoss'], 'is-dry' => $revenue->isZero() && $falls->steps === []]) aria-label="{{ translate('from_what_was_sold_to_what_stays') }}">
-    <li class="is-sold" style="--k-turn:0"><span class="k-costfalls__name">{{ translate('sold') }}</span><span class="k-costfalls__track" aria-hidden="true"><i class="k-costfalls__rest" style="--k-wide:100"></i></span><b class="k-num">{{ CostFormat::amount($revenue) }}</b></li>
+    <li class="is-sold" style="--k-turn:0"><span class="k-costfalls__name">{{ translate('sold') }}</span><span class="k-costfalls__track" aria-hidden="true"><i class="k-costfalls__rest" style="--k-wide:{{ $drawn['sold'] }}"></i></span><b class="k-num">{{ CostFormat::amount($revenue) }}</b></li>
     @foreach ($drawn['steps'] as ['step' => $step, 'from' => $from, 'wide' => $wide])
-        <li @class(['is-back' => $step->key === CostFalls::RETURNS]) style="--k-turn:{{ $loop->iteration }};--k-from:{{ $from }};--k-wide:{{ $wide }};--k-sure:{{ $step->settledShare() }}">
+        <li @class(['is-back' => $step->key === CostFalls::RETURNS, 'is-given-back' => $step->estimated->isNegative()]) style="--k-turn:{{ $loop->iteration }};--k-from:{{ $from }};--k-wide:{{ $wide }};--k-sure:{{ $step->settledShare() }}">
             <span class="k-costfalls__name">
                 @if (isset($range) && CostClass::tryFrom($step->key))<a href="{{ route('admin.operational-costs.entries.index', ['class' => $step->key] + $range) }}">{{ $kinds[$step->key] }}</a>@else{{ $kinds[$step->key] }}@endif
                 @if ($step->missing > 0)<small>{{ translate('missing') }}: {{ $step->missing }}</small>@endif

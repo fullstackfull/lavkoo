@@ -1,11 +1,11 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('SEO_Redirects'))
+@section('title', translate('moved_addresses'))
 
 @section('content')
     <x-k.area name="system" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('addresses_that_moved')" :subtitle="translate('whoever_comes_to_the_old_address_is_led_to_the_new_one')">
+        <x-k.page-header :title="translate('moved_addresses')" :subtitle="translate('whoever_comes_to_the_old_address_is_led_to_the_new_one')">
             <x-slot:actions>
                 <button type="button" class="k-btn k-btn--primary" data-k-road-new><x-k.icon name="plus" :size="17" /> {{ translate('a_new_road') }}</button>
             </x-slot:actions>

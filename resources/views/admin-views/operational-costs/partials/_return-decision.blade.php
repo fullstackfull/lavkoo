@@ -1,8 +1,10 @@
 {{-- What came back of one order line and what was decided about it: the decisions made, and the form for the units nobody has decided about.
-     Expects $line (ExternalOrderLine), $standing (ReturnDecisionService::standing()), $locations (the active locations of the order's seller) and $canDecide (may this admin decide). --}}
+     Expects $line (ExternalOrderLine), $standing (ReturnDecisionService::standing()), $locations (the active locations of the order's seller) and $canDecide (may this admin decide). $cost, what the units cost, is given only where
+     the reader may see costs. --}}
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Services\OperationalCosts\Returns\ReturnDecisionService')
 @php
+    $cost ??= null;
     $awaiting = $standing['awaiting'];
     $recording = $awaiting === [] && $standing['canRecordAReturn'];
     $defaultLocation = old('location_id', $line->inventory_location_id);

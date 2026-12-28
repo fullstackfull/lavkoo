@@ -506,6 +506,124 @@
     // ---- a picture that is no longer where it was leaves its place, not a torn sign
     const missing = (picture) => { const leave = () => { picture.hidden = true; }; picture.addEventListener('error', leave); if (picture.complete && picture.getAttribute('src') && picture.naturalWidth === 0) leave(); };
 
+    // ---- a message on the phone of a customer: each thing it is filled with, as the one who is ticked would read it
+    const leftBaskets = (form) => {
+        const [template, all, bubble, chosen, market] = [form.querySelector('[name="mapping_id"]'), document.getElementById('select-all'), form.querySelector('[data-k-bubble]'), form.querySelector('[data-k-chosen]'), document.getElementById('cart-marketing-market')];
+        const [ticks, send] = [[...form.querySelectorAll('.customer-checkbox')], chosen.closest('button')];
+        const isClosed = send.disabled;
+        const follow = () => {
+            const ticked = ticks.filter(({ checked }) => checked);
+            const says = JSON.parse(template.selectedOptions[0]?.dataset.kSays || '[]');
+            const person = JSON.parse((ticked[0] || ticks[0])?.dataset.kSays || '{}');
+            chosen.textContent = ticked.length;
+            chosen.hidden = !ticked.length;
+            send.disabled = isClosed || !ticked.length;
+            if (all) [all.checked, all.indeterminate] = [ticked.length === ticks.length, ticked.length > 0 && ticked.length < ticks.length];
+            bubble.replaceChildren(...(template.value ? says.map(({ field, word }) => {
+                const line = document.createElement('p');
+                const [name, value] = [document.createElement('small'), document.createElement('bdi')];
+                [name.textContent, value.textContent] = [word, person[field] ?? '\u2026'];
+                line.append(name, value);
+                return line;
+            }) : []));
+            if (!bubble.childElementCount) bubble.textContent = template.value ? template.selectedOptions[0].text : bubble.dataset.kEmpty;
+        };
+        all?.addEventListener('change', () => { ticks.forEach((tick) => { tick.checked = all.checked; }); follow(); });
+        form.addEventListener('change', follow);
+        // The same market posts with the send, so what is seen and what is sent to are one choice.
+        market?.addEventListener('change', () => window.location.assign(`${market.dataset.index}?market=${encodeURIComponent(market.value)}`));
+        follow();
+    };
+
+    // ---- the words of a field, taken along to where they can be sent
+    const copies = (button) => button.addEventListener('click', async () => {
+        const field = document.getElementById(button.dataset.kCopies);
+        await (navigator.clipboard?.writeText(field.value) ?? Promise.reject()).catch(() => { field.select(); document.execCommand('copy'); });
+        button.querySelector('span').textContent = button.dataset.kDone;
+    });
+
+    // ---- a code as it arrives, by text message or by WhatsApp, and only the fields its way needs
+    const code = (form) => {
+        const [type, mode, words] = ['zender_type', 'sms_mode', 'zender_message'].map((id) => document.getElementById(id));
+        const [sms, whatsapp, device, gateway] = ['sms-settings', 'whatsapp-settings', 'device-settings', 'gateway-settings'].map((id) => document.getElementById(id));
+        const [phone, bubble, lost, door] = ['phone', 'bubble', 'lost', 'door'].map((name) => form.querySelector(`[data-k-code-${name}]`));
+        const [mark, sample] = ['{{otp}}', '482913'];
+        const follow = () => {
+            const isText = type.value === 'sms';
+            [sms.hidden, whatsapp.hidden, device.hidden, gateway.hidden] = [!isText, isText, mode.value !== 'devices', mode.value !== 'credits'];
+            phone.classList.toggle('is-sms', isText);
+            phone.classList.toggle('is-whatsapp', !isText);
+            door.textContent = door.dataset[type.value];
+            lost.hidden = words.value.includes(mark);
+            const parts = (words.value.includes(mark) ? words.value : `${words.value.trim()} ${mark}`).split(mark);
+            bubble.replaceChildren(...parts.flatMap((part, index) => {
+                if (!index) return [part];
+                const digits = document.createElement('b');
+                digits.textContent = sample;
+                return [digits, part];
+            }));
+        };
+        form.querySelector('[data-k-code-in]').addEventListener('click', () => {
+            words.setRangeText(mark, words.selectionStart, words.selectionEnd, 'end');
+            words.focus();
+            tell(words);
+        });
+        form.addEventListener('input', follow);
+        form.addEventListener('change', follow);
+        follow();
+    };
+    const trial = (form) => {
+        const [phone, button, answer] = ['zender_test_phone', 'zender_test_button', 'zender-test-alert'].map((id) => document.getElementById(id));
+        const says = (text, isGood) => {
+            const word = document.createElement('div');
+            word.className = `k-word k-word--${isGood ? 'good' : 'danger'}`;
+            word.textContent = text;
+            answer.replaceChildren(word);
+        };
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const name = button.textContent;
+            [button.disabled, button.textContent] = [true, form.dataset.sending];
+            answer.replaceChildren();
+            try {
+                const response = await fetch(form.dataset.url, { method: 'POST', headers: { ...HEADERS.headers, Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value }, body: JSON.stringify({ phone: phone.value.trim() }) });
+                const data = await response.json();
+                const told = data.data && typeof data.data === 'object' ? data.data.message : null;
+                says([data.message, data.error, told].filter((part) => typeof part === 'string').join('. '), response.ok && data.success);
+            } catch { says(form.dataset.lost, false); }
+            [button.disabled, button.textContent] = [false, name];
+        });
+    };
+
+    // ---- the way of a message to WhatsApp, a station lit for every field that is filled
+    const road = (form) => {
+        const has = (name) => form.elements[name].value.trim() !== '';
+        const follow = () => {
+            const stations = [...form.querySelectorAll('[data-k-station]')];
+            stations.forEach((station) => station.classList.toggle('is-there', has(station.dataset.kStation)
+                && (station.dataset.kStation !== 'account_id' || form.dataset.kChatroad === 'has-key' || has('api_access_token'))));
+            form.querySelector('[data-k-station-end]').classList.toggle('is-there', stations.every((station) => station.classList.contains('is-there')));
+        };
+        form.addEventListener('input', follow);
+    };
+    // ---- an approved letter: its gaps are filled in the bubble as they are chosen
+    const letter = (form) => {
+        const bubble = form.parentElement.querySelector('.k-bubble');
+        form.addEventListener('change', ({ target }) => {
+            if (target.matches('.notification-event-select')) document.getElementById(`order-status-condition-${target.dataset.template}`).hidden = target.value !== 'order_status_changed';
+            if (!target.dataset.kGap) return;
+            bubble.querySelectorAll('[data-k-fill]').forEach((gap) => {
+                if (gap.dataset.kFill === target.dataset.kGap) gap.textContent = target.value ? target.selectedOptions[0].text : gap.dataset.kEmpty;
+            });
+        });
+    };
+
+    onStart('[data-k-chatroad]', road);
+    onStart('[data-k-sendoff]', letter);
+    onStart('#zender-form', code);
+    onStart('#zender-test-form', trial);
+    onStart('[data-k-copies]', copies);
+    onStart('[data-k-left-baskets]', leftBaskets);
     onStart('.k-hung__picture > img, .k-front:not(.k-front--made) img, .k-hanging__place > img', missing);
     onStart('.k-more[popover]', more);
     onStart('[data-k-campaign]', campaign);

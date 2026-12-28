@@ -7,7 +7,7 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', translate('language_Translate'))
+@section('title', translate('the_texts_of') . ': ' . $itsName)
 
 @push('css_or_js')
     <link href="{{dynamicAsset(path: 'public/assets/new/back-end/libs/datatables/datatables.min.css')}}" rel="stylesheet">
@@ -64,9 +64,9 @@
                 <thead>
                 <tr>
                     <th>{{ translate('SL') }}</th>
-                    <th>{{ $isEnglish ? translate('key') : translate('english') }}</th>
+                    <th>{{ $isEnglish ? translate('the_original_text') : translate('english') }}</th>
                     <th>{{ $itsName }}</th>
-                    <th>{{ translate('update') }}</th>
+                    <th><span class="visually-hidden">{{ translate('update') }}</span></th>
                 </tr>
                 </thead>
                 <tbody>

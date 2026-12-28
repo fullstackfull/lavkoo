@@ -7,3 +7,6 @@
         <code dir="ltr">{{ $setting }}</code>
     </p>
 @endforeach
+@unless ($conditionOne && $conditionTwo)
+    <p class="k-update__why">{{ translate('no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them') }}</p>
+@endunless

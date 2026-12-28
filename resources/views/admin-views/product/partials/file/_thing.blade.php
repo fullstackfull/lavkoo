@@ -59,7 +59,7 @@
             <x-k.languages>
                 @foreach ($languages as $language)
                     <a class="nav-link action-for-lang-tab {{ $language == $defaultLanguage ? 'active' : '' }}" href="javascript:" data-bs-toggle="pill" role="tab"
-                       data-target-tab="#{{ $language }}-page-form" data-target-group=".language-wise-details" id="{{ $language }}-link">{{ ucfirst(getLanguageName($language)) }}</a>
+                       data-target-tab="#{{ $language }}-page-form" data-target-group=".language-wise-details" id="{{ $language }}-link">{{ languageNameForItsReaders(code: $language, name: ucfirst(getLanguageName($language))) }}</a>
                 @endforeach
             </x-k.languages>
             <button type="button" class="k-btn k-btn--ghost k-btn--sm" data-bs-toggle="offcanvas" data-bs-target="#offcanvasProductDetails">{{ translate('See_More') }}</button>

@@ -7,7 +7,7 @@
             @include('admin-views.telemetry.developer._endpoint-row', ['endpoint' => $endpoint])
             <ul>
                 @foreach (array_filter($endpoint['body'], fn (array $field): bool => ($field['type'] ?? null) === 'file') as $field)
-                    <li><code dir="ltr">{{ $field['name'] }}</code> <span>{{ implode('، ', array_map(Words::ofRule(...), $field['constraints'] ?? [])) ?: translate('neither_kind_nor_size_is_checked') }}</span>@if (!empty($field['required'])) <b>{{ translate('required') }}</b>@endif</li>
+                    <li><code dir="ltr">{{ $field['name'] }}</code> @forelse ($field['constraints'] ?? [] as $constraint)<span>{{ Words::ofRule(rule: $constraint) }}</span>@empty<span>{{ translate('neither_kind_nor_size_is_checked') }}</span>@endforelse @if (!empty($field['required'])) <b>{{ translate('required') }}</b>@endif</li>
                 @endforeach
             </ul>
         </div>

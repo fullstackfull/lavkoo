@@ -197,6 +197,7 @@ return [
         ],
     ],
     'app/Services/Notification/SellerPhones.php' => ['STOREFRONT' => ['marketOfOrder' => 1, 'marketOfProduct' => 1]],
+    'app/Services/OperationalCosts/Reports/ProductNames.php' => ['STOREFRONT' => ['readBy' => 1]],
     'app/Services/OperationalCosts/Support/StockLocationResolver.php' => ['STOREFRONT' => ['locations' => 1]],
     'app/Services/Orders/Reconciliation/OrderJudge.php' => ['STOREFRONT' => ['againstOnePayment' => 1]],
     'app/Services/Orders/Reconciliation/OrderMoney.php' => ['STOREFRONT' => ['from' => 1]],

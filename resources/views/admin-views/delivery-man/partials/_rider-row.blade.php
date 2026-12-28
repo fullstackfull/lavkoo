@@ -19,7 +19,7 @@
             <span>
                 <a class="k-table__key" dir="auto" title="{{ $name }}" href="{{ $file }}">{{ $name }}</a>
                 <span class="k-table__under">
-                    <a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a>
+                    @if ($phone)<a dir="ltr" href="tel:{{ $phone }}">{{ $phone }}</a>@endif
                     <a class="k-riders__mail" href="mailto:{{ $deliveryMen['email'] }}" data-k-tip="{{ $deliveryMen['email'] }}" aria-label="{{ $deliveryMen['email'] }}"><x-k.icon name="mail" :size="15" /></a>
                 </span>
             </span>

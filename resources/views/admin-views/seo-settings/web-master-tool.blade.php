@@ -1,6 +1,6 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('Webmaster_tools'))
+@section('title', translate('who_owns_the_site'))
 
 @php
     $engines = [
@@ -14,7 +14,7 @@
 @section('content')
     <x-k.area name="system" />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('show_the_search_engines_that_the_shop_is_yours')" :subtitle="translate('each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools')" />
+        <x-k.page-header :title="translate('who_owns_the_site')" :subtitle="translate('each_search_engine_gives_you_this_code_when_you_add_your_site_to_its_webmaster_tools')" />
         @include('admin-views.seo-settings._inline-menu')
 
         <form action="{{route('admin.seo-settings.web-master-tool')}}" method="post">

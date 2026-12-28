@@ -6,7 +6,7 @@
     @include('admin-views.telemetry.developer._verb', ['method' => $method])
     <span class="k-endpoint__says">
         @include('admin-views.telemetry.developer._address', ['path' => $endpoint['path']])
-        <small dir="auto">{{ $endpoint['summary'] }}</small>
+        @if ($endpoint['documented'])<small dir="auto">{{ $endpoint['summary'] }}</small>@endif
     </span>
     <span class="k-endpoint__marks">
         @if ($endpoint['deprecated'])<b class="is-going">{{ translate('it_will_go_away') }}</b>@endif

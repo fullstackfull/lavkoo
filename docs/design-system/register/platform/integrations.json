@@ -7,10 +7,10 @@
         "forms": [
             "admin.integrations.cart-marketing.send"
         ],
-        "tables": 1,
         "fields": 4,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Who left a basket stands in the order of the time that passed, the phone beside it shows what the message is filled with for the one who is ticked, and a strip says whether WhatsApp is linked in each market."
     },
     "resources/views/admin-views/integrations/index.blade.php": {
         "name": "Integrations",
@@ -19,8 +19,9 @@
             "admin.integrations.chatwoot.save"
         ],
         "fields": 5,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The way of a message from the shop to the customer's phone stands beside the form and lights a station for every thing that is filled; the plate above names what is still missing. No address of the panel opens it: seen through a route made for the look."
     },
     "resources/views/admin-views/integrations/manual-message.blade.php": {
         "name": "Manual Message",
@@ -32,8 +33,9 @@
             "admin.integrations.manual-message.send"
         ],
         "fields": 2,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The number is asked for first, the 24 hours WhatsApp leaves open are drawn an hour to a stroke, the words appear in the bubble on the phone, and the page says itself that it cannot send yet."
     },
     "resources/views/admin-views/integrations/otpsettings.blade.php": {
         "name": "Zender Settings",
@@ -44,12 +46,13 @@
             "zender"
         ],
         "forms": [
-            "#zender-test-form",
-            "admin.zender.settings.update"
+            "admin.zender.settings.update",
+            "admin.zender.test"
         ],
         "fields": 13,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The code arrives on the phone as a text message or in WhatsApp while its words are written; the plate above says what is missing before Zender can send, and only the fields of the chosen way are open."
     },
     "resources/views/admin-views/integrations/templates.blade.php": {
         "name": "WhatsApp Template Automations",
@@ -58,7 +61,8 @@
             "admin.integrations.templates.save"
         ],
         "fields": 5,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every approved message is a line that opens: what starts it, who gets it, what fills its gaps, and the bubble that takes the chosen words at once. No address of the panel opens it: seen through a route made for the look."
     }
 }

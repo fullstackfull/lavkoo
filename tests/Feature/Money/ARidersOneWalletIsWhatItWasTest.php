@@ -27,6 +27,9 @@ use Tests\TestCase;
  * the default currency once more, because its decimals are read from the currency. No amount, row, answer, file or push moved.
  *
  * Seven headings of the two files were written again the same day, in plainer words. Every figure under them is still the one recorded then.
+ *
+ * The seven screens were written once more on 2026-12-28, when the pages of the riders were composed anew: beside the old ones no amount is gone, only the old headings,
+ * the empty window of the overview and the numbers of the rows, and the filter asks for the state an order really has, `canceled`.
  */
 class ARidersOneWalletIsWhatItWasTest extends TestCase
 {

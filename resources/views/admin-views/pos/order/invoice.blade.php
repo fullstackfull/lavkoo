@@ -80,6 +80,6 @@
     <footer>
         <i aria-hidden="true">{!! DNS1DFacade::getBarcodeSVG((string) $order['id'], 'C128', 1.6, 40, '#000', false) !!}</i>
         <p>{{ translate('thank_you_for_buying._please_visit') }} {{ $company }} <span class="is-again">{{ translate('again') }}</span>.</p>
-        <p>{{ translate('Powered_by') }} {{ $company }}, {{ translate('phone') }}: <span dir="ltr">{{ getWebConfig('company_phone') }}</span></p>
+        <p>{{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}, {{ translate('phone') }}: <span dir="ltr">{{ getWebConfig('company_phone') }}</span></p>
     </footer>
 </article>

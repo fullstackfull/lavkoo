@@ -448,7 +448,7 @@
     "resources/views/theme-sections/types/store_banner.blade.php": {
         "name": "Store banner",
         "kind": "answer",
-        "old look": 12,
+        "old look": 13,
         "state": "composed",
         "composed": "The banners of the panel in the six layouts of the theme: the photograph stays clear and the words stand under it on green, one banner alone lies wide with its words beside it",
         "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"

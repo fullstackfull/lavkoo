@@ -22,6 +22,7 @@ class HowMuchOfTheShopCanBeReadInALanguageTest extends TestCase
             $far = HowFarALanguageIs::of(code: $code);
             $this->assertSame($far['all'], $far['told'] + $far['english'] + $far['unmet'], $code);
             $this->assertGreaterThan(0, $far['told'], $code);
+            $this->assertSame(floor($far['told'] / ($far['told'] + $far['english']) * 1000) / 10, $far['share'], $code . ': what no page has asked for in it yet takes nothing from its share.');
         }
         $this->assertSame(100.0, HowFarALanguageIs::of(code: 'en')['share']);
     }

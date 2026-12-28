@@ -54,14 +54,14 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 .k-ledge > .k-ledge__taken.k-ledge__taken { inset-inline-end: auto; width: auto; position: absolute; z-index: 2; top: 2px; inset-inline-start: 12px; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; border: 3px solid var(--p-canvas); border-radius: 16px; background: var(--p-lamp); color: var(--p-lamp-ink); font-size: 14px; &.d-none { display: none; } }
 .k-ledge:has(.k-ledge__taken:not(.d-none)) .k-ledge__arch::after { box-shadow: inset 0 0 0 3px var(--p-em); }
 .k-till__goods .k-empty { margin: auto; }
-.k-till__pages { flex: none; display: flex; justify-content: center; nav, .pagination { margin: 0; } }
+.k-till__pages { flex: none; display: flex; justify-content: center; nav, .pagination { margin: 0; } .pagination { flex-wrap: nowrap; } }
 
 // ---- the narrow side: the counter is dark, the slot is in it, and the paper comes out
 .k-till__bill { position: relative; min-width: 0; color: var(--p-text); background: radial-gradient(70% 34% at 50% 0, rgb(223 189 141 / .22), transparent), linear-gradient(180deg, #0c3a2a, #052016); }
 .k-till__roll { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 .k-till__slot, .k-done__slot { position: relative; z-index: 1; flex: none; height: 12px; border-radius: 6px; background: #010b07; box-shadow: inset 0 3px 5px #000, 0 1px 0 rgb(255 255 255 / .16); }
 .k-bill__who { @include ink; position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: 10px; margin: -6px 12px 0; padding: 18px 14px 10px; background: linear-gradient(180deg, rgb(4 30 20 / .42), transparent 12px), #fffefa; > .admin-pos-customer-info { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; } }
-.k-served { display: grid; min-width: 0; line-height: 1.5; b { font-size: 15.5px; font-weight: 800; overflow-wrap: anywhere; } :is(a, span) { justify-self: start; font-size: 13.5px; color: var(--p-text-2); text-decoration: none; } a:hover { text-decoration: underline; } }
+.k-served { display: grid; min-width: 0; line-height: 1.5; b { font-size: 15.5px; font-weight: 800; overflow-wrap: anywhere; } :is(a, span) { justify-self: start; font-size: 13.5px; color: var(--p-text-2); text-decoration: none; } a:hover { text-decoration: underline; } a + span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 .k-served__mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--p-fill); }
 .k-whom { position: static; flex: none; }
 .k-whom > .k-whom__menu { position: absolute; width: auto; height: auto; z-index: 20; top: calc(100% + 4px); inset-inline: 0; display: none; padding: 12px; border-radius: 20px; background: #fffefa; box-shadow: 0 26px 50px -18px rgb(0 0 0 / .6), 0 0 0 1px var(--p-line-strong); > .k-btn { width: 100%; margin-top: 10px; justify-content: center; } }
@@ -84,7 +84,18 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 .k-times.k-times--large { flex: none; width: max-content; max-inline-size: none; overflow: visible; button { width: 46px; height: 46px; } input { width: 52px; height: 46px; font-size: 18px; } border-radius: 23px; }
 .k-bill__sums { padding-top: 8px; > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; font-size: 14px; } dt { margin: 0; font-weight: 500; color: var(--p-text-2); } dd { display: flex; align-items: center; gap: 4px; margin: 0; font-weight: 700; color: var(--p-text); white-space: nowrap; } }
 .k-bill__sums > .k-bill__total { margin-top: 6px; padding-top: 10px; border-top: 2px solid var(--p-text); dt, dd { font-weight: 800; color: var(--p-text); } dd { font-size: 21px; letter-spacing: -.02em; } }
+.k-bill__sums > .k-bill__lets { display: inline-flex; margin-inline-end: 18px; min-height: 36px; .k-bill__write { margin-inline: -8px 0; } }
 .k-bill__write { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-inline-end: -8px; padding: 0 8px; border: 0; border-radius: 16px; background: none; font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; &:hover { background: var(--p-fill); } &.is-out { margin: 0; color: var(--p-bad); } &:focus-visible { outline: 2px solid var(--p-focus); } }
+
+// Where the counter is high enough the goods roll behind the sums, so that what is to be paid never leaves the paper.
+@media (min-width: 768px) and (min-height: 860px) {
+  .k-bill .k-bill__sums { position: sticky; z-index: 1; bottom: -22px; margin: 0 -14px -22px; padding: 6px 14px 24px; background: #fcf9f0; box-shadow: 0 -10px 12px -10px rgb(10 50 33 / .3); > div { min-height: 28px; } > .k-bill__lets { min-height: 32px; } > .k-bill__total { margin-top: 2px; padding-top: 6px; } }
+  .k-bill__line { scroll-margin-bottom: 200px; padding: 6px 0; }
+  .k-bill__fold { min-height: 34px; }
+}
+
+// a message of the till covers neither the receipt nor its customer
+@media (min-width: 768px) { body:has(.k-till--counter) > .toast-container { inset: auto auto 84px auto; inset-inline-end: calc(clamp(332px, 27vw, 404px) + 34px); } body:has(.k-till--counter):has(#print-invoice.show) > .toast-container { inset-inline-end: 500px; } }
 
 // what lies under the paper: how it leaves, how it is paid, and the lamp
 .k-cash { flex: none; display: grid; gap: 10px; margin-top: auto; padding-top: 14px; .d-none { display: none !important; } }
@@ -97,7 +108,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 .k-cash__cash.is-short .k-cash__box { box-shadow: inset 0 0 0 2px var(--p-fall); }
 .k-cash__back { flex: 1 1 auto; b { display: flex; align-items: center; min-height: 50px; font-size: 21px; font-weight: 600; white-space: nowrap; color: var(--p-sand-hi); } }
 .k-cash__cash.is-short .k-cash__back b { color: var(--p-fall-lo); }
-.k-cash__notes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; &[hidden] { display: none; } button { flex: 1 1 auto; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: var(--p-fill); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--p-text); cursor: pointer; &:hover { background: var(--p-fill-2); } &[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--p-sand); } &:focus-visible { outline: 2px solid var(--p-focus); } } }
+.k-cash__notes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; &[hidden] { display: none; } button { text-align: center; flex: 1 1 auto; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: var(--p-fill); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--p-text); cursor: pointer; &:hover { background: var(--p-fill-2); } &[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--p-sand); } &:focus-visible { outline: 2px solid var(--p-focus); } } }
 .k-cash__said { display: flex; align-items: center; gap: 10px; min-height: 50px; font-size: 14px; line-height: 1.55; color: var(--p-text-2); > svg { flex: none; } > span { flex: 1; } strong:not(:empty) { display: block; color: var(--p-fall-lo); } b { font-size: 16px; color: var(--p-text); white-space: nowrap; } }
 .k-cash__end { display: flex; align-items: center; gap: 8px; .k-round { width: 46px; height: 46px; &:disabled { opacity: .55; box-shadow: none; cursor: default; } } .place-order-wrapper { flex: 1; min-width: 0; } }
 .k-cash__lamp { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 12px; width: 100%; min-height: 58px; padding: 6px 18px; border: 0; border-radius: 29px; background: $sand-lamp; box-shadow: 0 0 0 1px rgb(255 240 214 / .45) inset, 0 16px 44px -14px rgb(223 189 141 / .55); color: #0a2a1e; line-height: 1.35; cursor: pointer; transition: filter var(--p-fast), scale var(--p-fast); span { font-size: 17px; font-weight: 800; } b { font-size: 15px; font-weight: 700; white-space: nowrap; } &:hover:not(:disabled) { filter: brightness(1.05); } &:active:not(:disabled) { scale: .985; } &:disabled { background: var(--p-fill-2); box-shadow: none; color: var(--p-text-2); cursor: default; } &:focus-visible { outline: 3px solid #f8e8cc; outline-offset: 3px; } }
@@ -110,6 +121,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
   .k-till--counter > .k-till__shelf { max-height: none; }
   .k-till__goods { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 0 14px !important; scrollbar-width: thin; scrollbar-color: var(--p-line-strong) transparent; > .k-ledges { flex: 1; } }
 }
+@media (min-width: 768px) and (max-width: 1279px) { .k-till__rail { display: none; } .k-till__pages .page-link { min-width: 34px; padding-inline: 4px; } }
 @media (min-width: 768px) and (max-width: 1699px) { .k-till__acts > .k-btn.action-new-order > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
 // On a phone the receipt lies at the foot of the page, with its count and its sum on the edge, and is pulled up by it.
@@ -147,7 +159,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 .k-inhand__state { gap: 6px 16px !important; > span { display: inline-flex; align-items: center; gap: 6px; } }
 .k-stands { font-weight: 700; color: var(--p-ok); &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; } &.is-gone { color: var(--p-bad); } }
 .k-inhand__warns { display: flex; align-items: center; gap: 10px; padding: 10px 14px !important; border-radius: 16px; background: var(--p-warn-soft); font-size: 14px; line-height: 1.6; color: var(--p-warn); > span { flex: 1; } &.d-none { display: none; } }
-.k-inhand--till .k-inhand__end { :is(.d-none, .d--none) { display: none; } .k-btn { min-height: 48px; padding-inline: 26px; } }
+.k-inhand--till .k-inhand__end { :is(.d-none, .d--none) { display: none; } .k-btn { flex: 1 0 100%; min-height: 54px; font-size: 16px; } }
 
 // ---- the receipt, 80 mm wide. Black on white with its own measures, for the printer of the counter prints this element without the rest of the page.
 .k-receipt.k-receipt { box-sizing: border-box; width: 100%; max-width: 363px; margin: 0 auto; padding: 26px 20px 34px; background: #fffefa; color: #111; font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; -webkit-mask: $torn; mask: $torn;
@@ -163,7 +175,7 @@ body.v2-active :is(.k-scan, .k-whom__find, .k-holds__find, .k-times, .k-cash__bo
 @media print { .k-receipt.k-receipt :is(li, dl, footer) { break-inside: avoid; } .k-receipt.k-receipt { max-width: 363px; padding: 10px 6px 8px; background: #fff; color: #000; -webkit-mask: none; mask: none; } body.v2-active:not(:has(.k-till, .k-sale)):has(.k-receipt) { display: block; height: auto; min-height: 0; margin: 0; padding: 0; overflow: visible; background: #fff; &::before, &::after { content: none; } .k-done__paper { margin: 0; padding: 0; overflow: visible; } } }
 
 // ---- the sale is done: its paper comes out of the slot
-body.v2-active .offcanvas.k-done.k-done { background: radial-gradient(70% 30% at 50% 0, rgb(223 189 141 / .22), transparent), linear-gradient(180deg, #0c3a2a, #052016); .offcanvas-header, .k-asks__foot { background: none; } .offcanvas-body { display: block; padding-top: 6px; } h2 { color: #f7f4ea; } .k-round { background: rgb(247 244 234 / .16); color: #f7f4ea; } .k-asks__foot { border-color: rgb(247 244 234 / .16); } }
+body.v2-active .offcanvas.k-done.k-done { background: radial-gradient(70% 30% at 50% 0, rgb(223 189 141 / .22), transparent), linear-gradient(180deg, #0c3a2a, #052016); .offcanvas-header, .k-asks__foot { background: none; } .offcanvas-body { display: block; padding-top: 6px; } .offcanvas-header h2 { color: #f7f4ea; } .k-round { background: rgb(247 244 234 / .16); color: #f7f4ea; } .k-asks__foot { border-color: rgb(247 244 234 / .16); } }
 .k-done__paper { position: relative; margin: -6px auto 0; padding: 0 12px 24px; overflow: hidden; }
 .k-done.show .k-done__paper > .k-receipt { animation: k-comes-out 900ms cubic-bezier(.3, .7, .2, 1) .15s backwards; }
 .k-done__back { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 14px; margin: 0 0 16px; padding: 0 4px; font-size: 15px; color: #e6efe7; b { font-size: 30px; font-weight: 500; line-height: 1.4; white-space: nowrap; color: #f8e8cc; } }
@@ -174,7 +186,7 @@ body.v2-active .offcanvas.k-done.k-done { background: radial-gradient(70% 30% at
 .k-newcomer .offcanvas-body > section:last-child { display: grid; gap: 14px; margin-top: 26px; }
 
 @media (prefers-reduced-motion: reduce) { .k-done.show .k-done__paper > .k-receipt { animation: none; } :is(.k-hang, .k-arches__one > i, .k-ledge__price, .k-ledge__arch img) { transition: none; } }
-@media (max-width: 767px) { .k-inhand { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px !important; } .k-inhand__niche { width: 62%; margin-inline: auto; } .k-inhand--till .k-inhand__end .k-btn { flex: 1 0 100%; } }
+@media (max-width: 767px) { .k-inhand { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px !important; } .k-inhand__niche { width: 62%; margin-inline: auto; } }
 .k-done.k-done .k-asks__foot { .k-btn--primary { background: $sand-lamp; box-shadow: none; color: #0a2a1e; } .k-btn--secondary { background: rgb(247 244 234 / .14); box-shadow: none; color: #f7f4ea; } }
 
 // ---- a sale that is over: its receipt lies on the counter, and beside it stands what can still be done
@@ -201,7 +213,7 @@ body.v2-active .offcanvas.k-done.k-done { background: radial-gradient(70% 30% at
   p { padding: 0 8px; b { white-space: nowrap; color: var(--p-text); } } > a > .k-ledge__name { color: var(--p-text); } .k-btn { max-width: calc(100% - 8px); height: auto; min-height: 36px; margin-top: 8px; white-space: normal; }
   &.is-gone { .k-ledge__arch img { filter: grayscale(.85); opacity: .5; } small { font-size: 13px; font-weight: 600; color: var(--p-bad); } }
 }
-.k-sale__board { height: 9px; margin-bottom: 12px; border-radius: 2px; background: linear-gradient(180deg, var(--p-shelf), color-mix(in srgb, var(--p-shelf) 72%, #06281b)); box-shadow: 0 9px 12px -6px rgb(6 40 26 / .34); }
+.k-sale__board { height: 9px; margin-bottom: 12px; background: linear-gradient(180deg, var(--p-shelf), color-mix(in srgb, var(--p-shelf) 72%, #06281b)); box-shadow: 0 9px 12px -6px rgb(6 40 26 / .34); }
 
 .k-sale__stands { padding: 22px 26px 24px; border-radius: 26px; background: var(--p-surface); box-shadow: var(--p-lift);
   > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }

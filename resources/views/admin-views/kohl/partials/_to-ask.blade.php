@@ -85,6 +85,12 @@
         <x-k.part :title="translate('internal_note')"><x-k.field :label="translate('internal_note')" for="k-demo-chapter-note"><textarea id="k-demo-chapter-note" class="k-textarea" rows="2"></textarea></x-k.field></x-k.part>
     </div>
 @endcomponent
+@component('admin-views.kohl.partials._specimen', ['name' => 'turn', 'says' => translate('a_switch_shows_what_it_will_do_before_it_is_answered'), 'use' => '&lt;input class="custom-modal-plugin" type="checkbox" data-modal-type="input-change-form" data-on-title="…" data-off-title="…" data-on-message="…">'])
+    <div class="k-specimen__row">
+        <x-k.turn id="k-demo-turn-on" />
+        <x-k.turn id="k-demo-turn-off" data-k-turn="off" />
+    </div>
+@endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'maker', 'says' => translate('what_makes_a_new_one_unfolds_at_the_head_of_the_list'), 'use' => '&lt;button data-k-make>…&lt;/button> &lt;x-k.maker>…&lt;/x-k.maker>'])
     <button type="button" class="k-btn k-btn--primary k-specimen__start" data-k-make><x-k.icon name="plus" :size="15" /> {{ translate('add_new') }}</button>
     <x-k.maker><x-k.field :label="translate('brand')" for="k-demo-brand"><input id="k-demo-brand" class="k-input" type="text"></x-k.field></x-k.maker>

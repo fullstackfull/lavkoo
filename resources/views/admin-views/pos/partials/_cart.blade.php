@@ -52,15 +52,16 @@
                 @if ($cartItems['discountOnProduct'] > 0)
                     <div><dt>{{ translate('product_Discount') }}</dt><dd class="k-num">{{ cartMoney(cart: $cartItems, amount: asTheTillRoundsIt(cart: $cartItems, amount: $cartItems['discountOnProduct'])) }}</dd></div>
                 @endif
-                <div>
-                    <dt>{{ translate('coupon_Discount') }}</dt>
-                    <dd><button id="coupon_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-coupon-discount">@if ($cartItems['couponDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['couponDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate('add') }}@endif</button></dd>
+                @php $isNothingLetGo = $cartItems['couponDiscount'] <= 0 && $cartItems['extraDiscount'] <= 0; @endphp
+                <div @class(['k-bill__lets' => $isNothingLetGo])>
+                    <dt @class(['visually-hidden' => $isNothingLetGo])>{{ translate('coupon_Discount') }}</dt>
+                    <dd><button id="coupon_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-coupon-discount">@if ($cartItems['couponDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['couponDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate($isNothingLetGo ? 'coupon' : 'add') }}@endif</button></dd>
                 </div>
-                <div>
-                    <dt>{{ translate('extra_Discount') }}</dt>
+                <div @class(['k-bill__lets' => $isNothingLetGo])>
+                    <dt @class(['visually-hidden' => $isNothingLetGo])>{{ translate('extra_Discount') }}</dt>
                     <dd>
                         @if ($cartItems['extraDiscount'] > 0)<button type="button" class="k-bill__write is-out" id="pos-extra-discount-remove-admin" title="{{ translate('remove') }}" aria-label="{{ translate('remove') }}: {{ translate('extra_Discount') }}"><x-k.icon name="trash" :size="14" /></button>@endif
-                        <button id="extra_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-discount">@if ($cartItems['extraDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['extraDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate('add') }}@endif</button>
+                        <button id="extra_discount" type="button" class="k-bill__write" data-bs-toggle="modal" data-bs-target="#add-discount">@if ($cartItems['extraDiscount'] > 0)<span class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['extraDiscount']) }}</span> <x-k.icon name="edit" :size="14" />@else<x-k.icon name="plus" :size="14" /> {{ translate($isNothingLetGo ? 'extra_Discount' : 'add') }}@endif</button>
                     </dd>
                 </div>
                 @if (($systemTaxConfig['SystemTaxVat']['is_active'] ?? false) && !$systemTaxConfig['is_included'])
@@ -109,8 +110,8 @@
             @isset($cartItems['walletBalance'])<b class="k-num">{{ cartMoney(cart: $cartItems, amount: $cartItems['walletBalance']) }}</b>@endisset
         </div>
         <div class="k-cash__end">
-            <button type="button" class="k-round pos-clear-cart-btn" data-bs-toggle="modal" data-bs-target="#clearCartModal" title="{{ translate($canBeSold ? 'clear_Cart' : 'no_product_added_in_the_cart') }}" aria-label="{{ translate('clear_Cart') }}" @disabled(!$canBeSold)><x-k.icon name="trash" :size="18" /></button>
-            <button type="button" class="k-round pos-hold-btn" data-bs-toggle="modal" data-bs-target="#holdOrderModal" title="{{ translate($canBeSold ? 'hold_this_sale' : 'no_product_added_in_the_cart_to_hold_order') }}" aria-label="{{ translate('hold_this_sale') }}" @disabled(!$canBeSold)><x-k.icon name="pause" :size="18" /></button>
+            <button type="button" class="k-round pos-clear-cart-btn" data-bs-toggle="modal" data-bs-target="#clearCartModal" title="{{ translate($canBeSold ? 'empty_this_receipt' : 'the_receipt_is_empty') }}" aria-label="{{ translate('empty_this_receipt') }}" @disabled(!$canBeSold)><x-k.icon name="trash" :size="18" /></button>
+            <button type="button" class="k-round pos-hold-btn" data-bs-toggle="modal" data-bs-target="#holdOrderModal" title="{{ translate($canBeSold ? 'hold_this_sale' : 'the_receipt_is_empty') }}" aria-label="{{ translate('hold_this_sale') }}" @disabled(!$canBeSold)><x-k.icon name="pause" :size="18" /></button>
             <div class="place-order-wrapper">
                 <button id="submit_order" type="button" class="k-cash__lamp action-form-submit" data-message="{{ translate('complete_this_sale_now') }}" @disabled(!$canBeSold)>
                     <span>{{ translate('complete_the_sale') }}</span>@if (!$isEmpty)<b class="k-num">{{ $total }}</b>@endif

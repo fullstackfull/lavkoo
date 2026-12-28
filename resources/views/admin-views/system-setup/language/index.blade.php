@@ -3,7 +3,7 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', translate('language'))
+@section('title', translate('languages'))
 
 @section('content')
     <x-k.area name="system" />
@@ -38,7 +38,6 @@
                 <p class="k-tongues__key">
                     <span><i class="is-told"></i>{{ translate('told_in_this_language') }}</span>
                     <span><i class="is-english"></i>{{ translate('still_in_english') }}</span>
-                    <span><i class="is-unmet"></i>{{ translate('no_page_with_it_was_opened_yet') }}</span>
                 </p>
             @endif
         </section>

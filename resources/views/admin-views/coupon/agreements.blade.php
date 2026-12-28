@@ -22,7 +22,14 @@
         @forelse ($inOrder as $offer)
             @include('admin-views.coupon.partials._offer-to-the-shops', ['onStage' => $loop->first])
         @empty
-            <x-k.empty scene="rings_apart" :title="translate('no_offer_asks_a_shop_to_pay')" :text="translate('make_a_coupon_that_the_platform_and_the_shop_pay_together_and_the_answer_of_the_shop_stands_here')" />
+            <section class="k-pane k-night k-stage k-pact k-pact--none">
+                @include('admin-views.coupon.partials._rings', ['shop' => 0, 'linked' => false])
+                <div>
+                    <h2>{{ translate('no_offer_asks_a_shop_to_pay') }}</h2>
+                    <p>{{ translate('make_a_coupon_that_the_platform_and_the_shop_pay_together_and_the_answer_of_the_shop_stands_here') }}</p>
+                    <x-k.button variant="primary" icon="plus" :href="route('admin.coupon.add') . '#new'">{{ translate('new_coupon') }}</x-k.button>
+                </div>
+            </section>
         @endforelse
 
         @if ($standing->isNotEmpty())

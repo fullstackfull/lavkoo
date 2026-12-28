@@ -13,6 +13,8 @@
         'forward' => translate('next'),
         'format' => translate('text_format'),
         'choose' => translate('select'),
+        'turn_on' => translate('turn_on'),
+        'turn_off' => translate('turn_off'),
         'whole_period' => translate('whole_period'),
         'start_of_the_period' => translate('start_of_the_period'),
         'end_of_the_period' => translate('end_of_the_period'),
@@ -24,6 +26,8 @@
         'retry' => translate('retry'),
         'pin' => translate('pin'),
         'did_not_open' => translate('it_did_not_open'),
+        'choose_a_day' => translate('choose_a_day'),
+        'choose_a_day_and_an_hour' => translate('choose_a_day_and_an_hour'),
     ];
 @endphp
 <script type="application/json" id="k-panel-words">@json($panelWords)</script>
