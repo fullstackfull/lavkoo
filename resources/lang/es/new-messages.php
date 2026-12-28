@@ -20087,4 +20087,6 @@ return [
 	'orders_on_this_sheet' => 'Pedidos en esta hoja',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'Este precio se elimina y ya no se aplica a los pedidos entre estos dos mercados.',
 	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'Algunos productos están a punto de agotarse. La lista de existencias limitadas los muestra.',
+	'the_units_went_back_to_stock' => 'Las unidades volvieron al inventario',
+	'the_units_went_back_to_stock_and_then_the_sale_was_cancelled' => 'Las unidades volvieron al inventario y después se canceló la venta',
 ];

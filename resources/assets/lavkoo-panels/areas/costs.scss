@@ -122,7 +122,7 @@
 .k-cost-figure { display: inline-grid; justify-items: end; gap: 0; line-height: 1.4; > b { font-weight: 600; white-space: nowrap; } }
 .k-cost-figure__share { font-size: 13px; font-weight: 500; }
 .k-costs .k-cost-figure__share.k-num { color: var(--p-muted); }
-.k-cost-figure__state { max-width: 150px; white-space: normal; text-align: end; text-wrap: balance; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--p-ok); &.is-open { color: var(--p-warn); } }
+.k-cost-figure__state { max-width: 260px; white-space: normal; text-align: end; text-wrap: balance; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--p-ok); &.is-open { color: var(--p-warn); } }
 .k-made-by { padding: 16px 12px 10px; }
 .k-made-by__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px 6px; padding-inline-end: 14px; }
 .k-made-by__part { &[hidden] { display: none; } > .k-title { padding: 8px 14px 2px; } .is-parted > & > .k-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
