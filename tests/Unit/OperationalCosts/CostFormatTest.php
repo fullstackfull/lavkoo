@@ -32,6 +32,8 @@ class CostFormatTest extends TestCase
         $this->assertSame('1.255 KWD', CostFormat::amount('1.255', 'KWD'));
         $this->assertSame('1.01', CostFormat::amount('1.005'));
         $this->assertSame('-3.20 USD', CostFormat::amount('-3.2', 'USD'));
+        $this->assertSame('19,314,300.30 SAR', CostFormat::amount('19314300.3', 'SAR'), 'A long figure is written in groups.');
+        $this->assertSame('-1,250.125 KWD', CostFormat::amount('-1250.125', 'KWD'));
         $this->assertSame('0.00 SAR', CostFormat::amount(Money::zero(), 'SAR'), 'A zero that really is one is shown.');
     }
 

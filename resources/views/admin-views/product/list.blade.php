@@ -21,7 +21,7 @@
             'searchValue'          => requestString('searchValue'),
             'seller_id'            => request('seller_id'),
             'shelf'                => $atShelf,
-            'filter_sort_by'       => request('filter_sort_by'),
+            'filter_sort_by'       => $sorting->isAsked() ? null : request('filter_sort_by'),
             'filter_product_types' => request('filter_product_types'),
             'product_status'       => request('product_status'),
             'filter_shop_ids'      => request('filter_shop_ids'),
@@ -34,7 +34,7 @@
 
         // The list itself, before anything was asked of it: whose goods, and for the goods of the shops which of the three piles.
         $ofThisList = ['type' => request('type')] + array_intersect_key($currentFilters, array_flip(['request_status', 'seller_id']));
-        $list = static fn (array $filters): string => route('admin.products.list', $ofThisList + $filters);
+        $list = static fn (array $filters): string => route('admin.products.list', $ofThisList + $filters + (isset($filters['filter_sort_by']) ? [] : $sorting->inTheAddress()));
         $without = static fn (string ...$names): array => array_diff_key($currentFilters, array_flip($names));
 
         // What is asked for most stands open, one press each; the rest is behind the button.
@@ -70,7 +70,7 @@
         <x-k.page-header :title="$title">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download"
-                            :href="route('admin.products.export-excel', ['type' => request('type')] + $currentFilters)">
+                            :href="route('admin.products.export-excel', ['type' => request('type')] + $currentFilters + $sorting->inTheAddress())">
                     {{ translate('export') }}
                 </x-k.button>
                 @if ($isInHouse)
@@ -93,7 +93,7 @@
             @include('admin-views.product.partials.list._shelf')
         @endif
 
-        <x-k.data-view class="k-shelf-list" :title="translate('product_List')" :count="number_format($products->total())" :selectable="true"
+        <x-k.data-view class="k-shelf-list" :title="translate('product_List')" :count="number_format($products->total())" :selectable="true" :order="$sorting" :names="['stock' => translate('stock')]"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_Product_Name')">
 
@@ -140,7 +140,7 @@
                         <th class="k-cell--land">{{ translate('product_country') }}</th>
                     @endif
                     <th class="k-table__num">{{ translate('unit_price') }}</th>
-                    <th class="k-cell--stock">{{ translate('stock') }}</th>
+                    <x-k.sort :order="$sorting" by="stock" class="k-cell--stock">{{ translate('stock') }}</x-k.sort>
                     @if ($productWiseTax)
                         <th class="k-cell--tax">{{ translate('Vat/Tax') }}</th>
                     @endif
@@ -176,7 +176,7 @@
                         <span class="k-num">{{ $products->firstItem() }}–{{ $products->lastItem() }}</span>
                         {{ translate('of') }} <span class="k-num">{{ number_format($products->total()) }}</span>
                     </span>
-                    <div>{!! $products->appends($currentFilters)->links() !!}</div>
+                    <div>{!! $products->appends($currentFilters + $sorting->inTheAddress())->links() !!}</div>
                 </x-slot:pager>
             @endif
         </x-k.data-view>

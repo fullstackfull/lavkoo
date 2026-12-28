@@ -3,8 +3,8 @@
 @use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @use('App\Http\Controllers\Admin\OperationalCosts\CostLabels')
 @if ($entry->state === CostState::Missing || $entry->amount === null)
-    <span class="text-muted" aria-label="{{ translate('no_amount') }}">{{ CostFormat::DASH }}</span>
-    <div class="fs-10 text-danger">{{ translate('cost_state_missing') }}@if ($entry->missing_reason) · {{ CostLabels::of('missing_reason', $entry->missing_reason) }}@endif</div>
+    <span class="k-cost-none" aria-label="{{ translate('no_amount') }}">{{ CostFormat::DASH }}</span>
+    <span class="k-table__under">{{ $entry->missing_reason ? CostLabels::of('missing_reason', $entry->missing_reason) : translate('cost_state_missing') }}</span>
 @else
     <span class="k-num">{{ CostFormat::amount($entry->amount, $entry->currency) }}</span>
 @endif

@@ -10,6 +10,10 @@
     @if ($ways === [])
         @include('admin-views.analytics.sections._empty', ['state' => 'no_traffic'])
     @else
+        <header class="k-threads__head">
+            <p>{{ translate('walked_most_often') }}<strong>@foreach ($ways[0]['steps'] as $step)@if (!$loop->first)<x-k.icon name="chevron-end" :size="20" :directional="true" />@endif<bdi>{{ WordsOfTheVisits::ofKindOfPage($step) }}</bdi>@endforeach</strong></p>
+            @if (count($ways[0]['steps']) === 1)<p class="k-threads__and">{{ translate('and_nothing_after_it') }}</p>@endif
+        </header>
         <ol>
             @foreach ($ways as $way)
                 <li style="--k-thick: {{ round(2 + 12 * $way['visits'] / $most, 1) }}px">

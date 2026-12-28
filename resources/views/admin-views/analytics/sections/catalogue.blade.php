@@ -36,7 +36,7 @@
     @endforeach
 </div>
 <div class="k-visits__two is-even">
-    @foreach ([['banners', translate('banner_clicks'), translate('banner'), 'banner'], ['sections', translate('section_views'), translate('section'), 'theme_section']] as [$part, $title, $called, $dimension])
+    @foreach ([['banners', translate('banner_clicks'), translate('banner'), 'banner'], ['sections', translate('parts_of_the_pages_that_were_seen'), translate('part_of_a_page'), 'theme_section']] as [$part, $title, $called, $dimension])
         @include('admin-views.analytics.sections._breakdown', ['breakdown' => $data[$part], 'title' => $title, 'label' => $called, 'dimension' => $dimension, 'first' => 6, 'counts' => 'events', 'showEngagement' => false, 'showOrders' => false, 'showRevenue' => false])
     @endforeach
 </div>

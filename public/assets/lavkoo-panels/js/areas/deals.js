@@ -106,14 +106,18 @@
         const partOfTheDay = (hour) => { const [, h, m, , half] = hour.match(/(\d+):(\d+):(\d+) (AM|PM)/) || []; return h ? ((Number(h) % 12) + (half === 'PM' ? 12 : 0)) * 60 + Number(m) : null; };
         const clock = (minutes) => `${two(minutes / 60)}:${two(minutes % 60)}`;
         const at = { duration: rules.elements.clearance_sale_duration, hours: rules.elements.offer_active_range };
+        const [saidDays, saidHours] = [at.duration, at.hours].map((field) => field.parentElement.appendChild(Object.assign(document.createElement('span'), { className: 'k-with-mark__said', ariaHidden: 'true' })));
+        const daysOf = (written) => written.split(' - ').map((day) => new Date(day.split(' ')[0]));
         let days = at.duration.value;
         whenChanged(rules, () => {
+            const span = daysOf(at.duration.value);
+            saidDays.textContent = span.length === 2 && span.every(Number) ? span.map((day) => asTheySay.format(day)).join(' – ') : '';
             const kind = rules.elements.discount_type.value;
             tag.querySelector('[data-k-off]').textContent = rules.elements.discount_amount.value.trim() || '0';
             tag.querySelectorAll('[data-k-off-for]').forEach((said) => { said.hidden = said.dataset.kOffFor !== kind; });
             if (at.duration.value !== days) {
                 days = at.duration.value;
-                const [from, until] = days.split(' - ').map((day) => new Date(day.split(' ')[0]));
+                const [from, until] = daysOf(days);
                 [['[data-k-day-from]', from], ['[data-k-day-until]', until]].forEach(([place, day]) => { tag.querySelector(place).textContent = Number.isNaN(Number(day)) ? '–' : asTheySay.format(day); });
             }
             const some = rules.elements.offer_active_time.value === 'specific_time';
@@ -125,6 +129,7 @@
             show('[data-k-hours-whole]', !some);
             show('[data-k-hours-some]', some);
             if (isKnown) tag.querySelector('[data-k-hours-some]').textContent = `${clock(from)} – ${clock(until)}`;
+            saidHours.textContent = isKnown ? `\u2066${clock(from)} – ${clock(until)}\u2069` : '';
             show('[data-k-hours-wrong]', isKnown && until <= from);
             show('[data-k-at-home]', rules.elements.show_in_homepage.checked);
         });

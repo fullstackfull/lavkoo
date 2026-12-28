@@ -8,6 +8,8 @@ use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\ExpenseTransactionReportExport;
 use App\Exports\OrderTransactionReportExport;
 use App\Services\Dashboard\DashboardPeriod;
+use App\Services\Panel\MarketsOfTheReader;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
@@ -41,6 +43,7 @@ class ExpenseTransactionReportController extends Controller
         private readonly CustomerRepositoryInterface $customerRepo,
         private readonly ExpenseReportService        $expenseReportService,
         private readonly WhatWasSoldOverTime         $overTime,
+        private readonly MarketsOfTheReader          $marketsOfTheReader,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -154,19 +157,21 @@ class ExpenseTransactionReportController extends Controller
         $baseQuery = self::getFormatDateWiseQueryFilter(query: $baseQuery, dateType: $dateType, from: $from, to: $to);
 
         $orders = $baseQuery->get();
-        $expenseTransactionsTable = self::getExpenseTransactionTable(request: $request, query: $orders);
+        $sorting = $this->orderOfTheExpenses(request: $request);
+        $expenseTransactionsTable = self::getExpenseTransactionTable(request: $request, query: $this->inOrder(orders: $orders, sorting: $sorting));
 
         $expenseBlocks = $this->expenseReportService->expenseBorneByInBlocks(orders: $orders, couponBearer: 'inhouse');
         $period = new DashboardPeriod(type: $dateType, window: ReportWindow::make(type: $dateType, from: $from, to: $to));
         $sold = $this->overTime->ofRead(
             orders: $orders,
             period: $period,
-            amountOf: fn (object $order): float => $this->expenseReportService->expenseBorneBy(orders: [$order], couponBearer: 'inhouse')['total_expense'],
+            amountOf: $this->expenseOf(...),
         );
 
         $expenseTransactionChart = self::getExpenseTransactionChartFilter($request);
 
         return view('admin-views.transaction.expense-list', [
+            'sorting' => $sorting,
             'expenseTransactionsTable' => $expenseTransactionsTable,
             'expenseTransactionChart' => $expenseTransactionChart,
             'expenseBlocks' => $expenseBlocks,
@@ -177,6 +182,28 @@ class ExpenseTransactionReportController extends Controller
             'to' => $to,
             'date_type' => $dateType,
         ]);
+    }
+
+    private function expenseOf(object $order): float
+    {
+        return $this->expenseReportService->expenseBorneBy(orders: [$order], couponBearer: 'inhouse')['total_expense'];
+    }
+
+    private function orderOfTheExpenses(Request $request): OrderOfAList
+    {
+        $areOfOneMoney = $this->marketsOfTheReader->shareOneMoney(markets: $this->marketsOfTheReader->of(admin: auth('admin')->user()));
+
+        return OrderOfAList::asked(request: $request, columns: [
+            'number' => ['created_at', OrderOfAList::DAYS],
+            'date' => ['updated_at', OrderOfAList::DAYS],
+            'expense' => $areOfOneMoney ? ['expense', OrderOfAList::FIGURES] : null,
+        ], byItself: '-number');
+    }
+
+    /** The orders are read whole for the totals over the list, and what the platform bore of one stands in no column, so they are put in order here. */
+    private function inOrder(Collection $orders, OrderOfAList $sorting): Collection
+    {
+        return $sorting->ofRead(rows: $orders, figures: ['expense' => $this->expenseOf(...)]);
     }
 
     public function generateOrderWiseExpenseTransactionPdf(Request $request)
@@ -211,7 +238,7 @@ class ExpenseTransactionReportController extends Controller
             'from' => $from,
             'to' => $to,
             'dateType' => $dateType,
-            'transactions' => $transactions,
+            'transactions' => $this->inOrder(orders: $transactions, sorting: $this->orderOfTheExpenses(request: $request)),
         ];
         return Excel::download(new ExpenseTransactionReportExport($data), Report::EXPENSE_TRANSACTION_REPORT_LIST);
     }

@@ -10,7 +10,7 @@
             'overlay' => 0,
         ])->all();
     @endphp
-    <section class="tbs tbs-hero_banner is-home">
+    <section class="tbs tbs-hero_banner is-home is-opening">
         @include('theme-sections.partials.hero', ['slides' => $__slides, 'settings' => [], 'index' => 0])
     </section>
 @endif

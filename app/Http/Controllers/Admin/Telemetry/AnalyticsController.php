@@ -11,6 +11,7 @@ use App\Services\Analytics\Reporting\AnalyticsNavigation;
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\Analytics\CampaignService;
 use App\Services\Analytics\Reporting\AnalyticsReporting;
+use App\Services\Analytics\Reporting\RealTraffic;
 use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Reporting\ThingsOfTheVisits;
 use App\Services\Analytics\Reporting\VisitsOverTime;
@@ -148,9 +149,13 @@ class AnalyticsController extends BaseController
 
         $answer = redirect()->route('admin.analytics.section', ['section' => 'campaigns']);
 
-        return $result['ok']
-            ? $answer->with('success', translate('campaign_link_created'))
-            : $answer->withInput()->with('error', translate((string) $result['error']));
+        if ($result['ok']) {
+            return $answer->with('success', translate('campaign_link_created'));
+        }
+
+        $why = translate((string) $result['error']);
+
+        return $answer->withInput()->with('error', $why)->withErrors(isset($result['field']) ? [$result['field'] => $why] : []);
     }
 
     public function toggleCampaign(Request $request, int $id): RedirectResponse
@@ -252,7 +257,7 @@ class AnalyticsController extends BaseController
                 // since it was built and no section asked for it, so the day-by-day series was
                 // reachable only by guessing the export URL — while this page read lifetime
                 // counters off analytics_campaigns and could not answer "which day did it work".
-                'per_day' => $this->withCampaignNames($this->reporting->breakdown($window, 'campaign_link', 50)),
+                'per_day' => $this->withCampaignNames($this->reporting->breakdown($window, 'campaign_link', 500)),
                 'earned' => $this->earnedBy('campaign_id', Window::between(now()->subDays(729)->toDateString(), now()->toDateString())),
             ],
             'acquisition' => [
@@ -263,6 +268,7 @@ class AnalyticsController extends BaseController
                 'landing' => $this->reporting->breakdown($window, 'landing_path', 20),
                 'earned' => $this->earnedBy('source', $window),
                 'earned_by_campaign' => $this->earnedBy('campaign', $window),
+                'bought' => $this->reporting->ready() ? app(RealTraffic::class)->visitsThatBought(way: 'source', window: $window) : [],
             ],
             'audience' => [
                 'devices' => $this->reporting->breakdown($window, 'device', 10),
@@ -346,7 +352,7 @@ class AnalyticsController extends BaseController
             $event->currency = $this->takings->codeOf(recorded: $event->currency);
         }
 
-        return $live + ['names' => $this->things->goodsOf($live['events'] ?? [])];
+        return $live + ['names' => $this->things->namesIn($live['events'] ?? [])];
     }
 
     /** @return array<string, mixed> */
@@ -420,7 +426,7 @@ class AnalyticsController extends BaseController
         return [
             'visitor' => $visitorId,
             'journey' => $journey,
-            'names' => $this->things->goodsOf(collect($journey['events'] ?? [])->flatten()),
+            'names' => $this->things->namesIn(collect($journey['events'] ?? [])->flatten()),
             'has_one_money' => $this->reporting->hasOnlyEverSoldInOneCurrency(),
             'currency_code' => $this->reporting->currencyOfEverythingSold(),
         ];

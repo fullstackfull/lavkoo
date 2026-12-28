@@ -40,12 +40,17 @@ class DeliveryManCashCollectController extends BaseController
     /**
      * @param Request|null $request
      * @param string|null $type
-     * @return View Index function is the starting point of a controller
+     * @return View|RedirectResponse Index function is the starting point of a controller
      * Index function is the starting point of a controller
      */
-    public function index(Request|null $request, ?string $type = null): View
+    public function index(Request|null $request, ?string $type = null): View|RedirectResponse
     {
         $deliveryMan = $this->deliveryManRepo->getFirstWhere(params: ['id'=>$request['id']], relations: ['wallet']);
+        if (!$deliveryMan) {
+            ToastMagic::warning(translate('delivery_man_not_found'));
+            return redirect()->route('admin.delivery-man.list');
+        }
+
         $transactions = $this->deliveryManTransactionRepo->getListWhere(
             orderBy: ['id'=>'desc'],
             filters: ['delivery_man_id'=>$request['id']],

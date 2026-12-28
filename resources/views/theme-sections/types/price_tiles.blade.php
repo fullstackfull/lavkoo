@@ -16,7 +16,8 @@
                 @if (!empty($band['image']))<img src="{{ $band['image'] }}" alt="" loading="lazy" decoding="async">@endif
                 <span class="ml-price-tile__label">
                     @if (!empty($band['label'])){{ $band['label'] }}
-                    @elseif ($max > 0)<bdi>{{ webCurrencyConverter(amount: $min) }}</bdi> - <bdi>{{ webCurrencyConverter(amount: $max) }}</bdi>
+                    @elseif ($max > 0 && $min <= 0)<small>{{ translate('up_to') }}</small> <bdi>{{ webCurrencyConverter(amount: $max) }}</bdi>
+                    @elseif ($max > 0)<small><bdi>{{ webCurrencyConverter(amount: $min) }}</bdi></small><i> - </i><bdi>{{ webCurrencyConverter(amount: $max) }}</bdi>
                     @else<bdi>{{ webCurrencyConverter(amount: $min) }}+</bdi>@endif
                 </span>
             </a>

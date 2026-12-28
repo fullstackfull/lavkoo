@@ -9,7 +9,8 @@
         ],
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The basket that was left and the reminder that goes to it, drawn as the hours between the two; a window that is the wrong way round is said before saving"
     },
     "resources/views/admin-views/business-settings/db-index.blade.php": {
         "name": "Clean database",
@@ -39,7 +40,8 @@
         ],
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The rider's phone at the door: the picture as proof on one side, how he gets back in after a lost password on the other"
     },
     "resources/views/admin-views/business-settings/delivery-restriction.blade.php": {
         "name": "Delivery Zone",
@@ -58,7 +60,8 @@
         ],
         "fields": 9,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Where we deliver: countries are stamps with their flag, postcodes are number plates; the sentence at the side says what the switch means now"
     },
     "resources/views/admin-views/business-settings/email-template/admin-mail-template/order-received.blade.php": {
         "name": "Order received",
@@ -231,7 +234,8 @@
         "fields": 9,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The invoice itself is the form: logo, number and terms are filled in on the paper where they will be printed"
     },
     "resources/views/admin-views/business-settings/order-settings/index.blade.php": {
         "name": "Order settings",
@@ -243,7 +247,8 @@
         ],
         "fields": 8,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The road of an order from the basket to the door with five stops, and at each stop the one rule that belongs to it"
     },
     "resources/views/admin-views/business-settings/priority-setup/index.blade.php": {
         "name": "Priority Setup",
@@ -255,7 +260,8 @@
         ],
         "fields": 131,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Eleven lists of the shop, each one line with the rule it follows now; opened it shows an example shelf that puts itself in the chosen order"
     },
     "resources/views/admin-views/business-settings/product-settings.blade.php": {
         "name": "Product settings",
@@ -267,7 +273,8 @@
         ],
         "fields": 13,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The page of a product and its shelf are drawn, and every rule stands where the customer or the seller meets it; what depends on a switch waits for it"
     },
     "resources/views/admin-views/business-settings/refund-setup.blade.php": {
         "name": "Refund Setup",
@@ -279,7 +286,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One sentence with the day in it, a sheet of the calendar that opens as far as that day, and the three ways the money goes back side by side"
     },
     "resources/views/admin-views/business-settings/seller-settings.blade.php": {
         "name": "Vendors",
@@ -291,19 +299,22 @@
         ],
         "fields": 8,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A house of shops: at its door who may come in, inside what a shop may do itself, and the key it gets when the password is lost"
     },
     "resources/views/admin-views/business-settings/system-settings-inline-menu.blade.php": {
         "name": "System settings inline menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "nothing in the repository draws it: the pages include the menus of system-setup and third-party instead"
     },
     "resources/views/admin-views/business-settings/third-party-payment-method-menu.blade.php": {
         "name": "Third party payment method menu",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "nothing in the repository draws it: the pages include the menus of system-setup and third-party instead"
     },
     "resources/views/admin-views/business-settings/vendor-registration-setting/business-process.blade.php": {
         "name": "Business Process",
@@ -424,7 +435,8 @@
         ],
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The sentence stands above a small shop window with the shop's own logo and goods in its arches; two small pots of colour and the word whether they can be read lie in one row beneath the sentence"
     },
     "resources/views/admin-views/business-settings/website-info.blade.php": {
         "name": "General Settings",
@@ -442,7 +454,8 @@
         ],
         "fields": 43,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The facts of the shop beside what a customer sees of them; the door of the shop at the head opens the window of the maintenance"
     },
     "resources/views/admin-views/business-settings/website-setup.blade.php": {
         "name": "Website Setup",
@@ -455,6 +468,7 @@
         "fields": 6,
         "uploads": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The shop's face: a small phone and browser at the head wear the logos, colours and app links while they are chosen; marks on plates with air, colours as pots"
     }
 }

@@ -9,23 +9,23 @@
 
         $currentFilters = [
             'buys'                   => requestString('buys') ?: null,
-            'sort_by'                => request('sort_by'),
+            'sort_by'                => $sorting->isAsked() ? null : request('sort_by'),
             'choose_first'           => request('choose_first'),
             'is_active'              => request('is_active'),
             'order_date'             => request('order_date'),
             'customer_joining_date'  => request('customer_joining_date'),
             'searchValue'            => request('searchValue'),
-        ];
+        ] + $sorting->inTheAddress();
         $kept = array_filter($currentFilters, fn ($value) => !is_null($value) && $value !== '');
         $without = fn (string ...$names): string => route('admin.customer.list', array_diff_key($kept, array_flip($names)));
         $asks = Session::get('direction') === 'rtl' ? '؟' : '?';
-        $hasFilters = collect($kept)->except('searchValue')->isNotEmpty();
+        $hasFilters = collect($kept)->except(['searchValue', ...array_keys($sorting->inTheAddress())])->isNotEmpty();
 
         // What the drawer narrowed the list to, in its own words. The state and the standing are said by the buttons that are pressed.
         $applied = array_filter([
             'order_date' => isset($kept['order_date']) ? [translate('Order_Date'), requestString('order_date')] : null,
             'customer_joining_date' => isset($kept['customer_joining_date']) ? [translate('Customer_Joining_Date'), requestString('customer_joining_date')] : null,
-            'sort_by' => match (requestString('sort_by')) {
+            'sort_by' => $sorting->isAsked() ? null : match (requestString('sort_by')) {
                 'order_amount' => [translate('Sort_By'), translate('Sort_By_Order_Amount')],
                 'asc' => [translate('Sort_By'), translate('Sort_By_Oldest')],
                 'desc' => [translate('Sort_By'), translate('Sort_By_Newest')],
@@ -54,7 +54,7 @@
             @include('admin-views.customer.partials._how-they-buy', ['kept' => array_diff_key($kept, ['buys' => null])])
         @endif
 
-        <x-k.data-view :selectable="true"
+        <x-k.data-view :selectable="true" :order="$sorting" :names="['orders' => translate('orders')]"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_Name_or_Email_or_Phone')">
 
@@ -98,7 +98,7 @@
                     </th>
                     <th class="k-cell--grows">{{ translate('customer') }}</th>
                     <th class="k-cell--beats">{{ translate('the_last_half_year') }}</th>
-                    <th class="k-table__num">{{ translate('orders') }}</th>
+                    <x-k.sort :order="$sorting" by="orders" class="k-table__num">{{ translate('orders') }}</x-k.sort>
                     <th class="k-table__num k-cell--spent">{{ translate('spent_on_them') }}</th>
                     <th class="k-cell--switch">{{ translate('may_sign_in') }}</th>
                     <th class="k-cell--do"><span class="visually-hidden">{{ translate('action') }}</span></th>

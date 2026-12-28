@@ -1,45 +1,27 @@
-{{-- One row in any endpoint list. Shared by the explorer and every per-audience section so the
-     four screens cannot drift into showing different things about the same endpoint. --}}
-@php($method = $endpoint['methods'][0] ?? 'GET')
-<a class="dev-row" href="{{ route('admin.developer.endpoint', ['id' => $endpoint['id']]) }}">
-    <span class="dev-method dev-method--{{ strtolower($method) }}">{{ $method }}</span>
-
-    <span class="dev-row__path">
-        <code>{{ $endpoint['path'] }}</code>
-        <small>{{ $endpoint['summary'] }}</small>
+@use('App\Services\DeveloperPortal\WordsOfTheManual', 'Words')
+{{-- One line of any list of endpoints. `usual` is the key every line of the list asks for; only what differs from it is said. --}}
+@php($method = count($endpoint['methods']) > 3 ? 'ANY' : ($endpoint['methods'][0] ?? 'GET'))
+@php($mechanism = $endpoint['auth']['required'] ? $endpoint['auth']['mechanism'] : (($endpoint['auth']['optional_auth'] ?? false) ? 'optional' : 'public'))
+<a class="k-endpoint" href="{{ route('admin.developer.endpoint', ['id' => $endpoint['id']]) }}">
+    @include('admin-views.telemetry.developer._verb', ['method' => $method])
+    <span class="k-endpoint__says">
+        @include('admin-views.telemetry.developer._address', ['path' => $endpoint['path']])
+        <small dir="auto">{{ $endpoint['summary'] }}</small>
     </span>
-
-    <span class="dev-row__tags">
-        @if ($endpoint['auth']['required'])
-            <x-k.badge tone="info">{{ translate($endpoint['auth']['mechanism']) }}</x-k.badge>
-        @elseif ($endpoint['auth']['optional_auth'] ?? false)
-            <x-k.badge tone="neutral">{{ translate('guest_or_customer') }}</x-k.badge>
-        @else
-            <x-k.badge tone="neutral">{{ translate('Public') }}</x-k.badge>
+    <span class="k-endpoint__marks">
+        @if ($endpoint['deprecated'])<b class="is-going">{{ translate('it_will_go_away') }}</b>@endif
+        @if (($usual ?? null) !== $mechanism)
+            <span><x-k.icon :name="$mechanism === 'public' ? 'globe' : 'key'" :size="14" />{{ $mechanism === 'optional' ? translate('with_a_key_or_without') : Words::ofAuth(mechanism: $mechanism)['name'] }}</span>
         @endif
-
-        @if ($endpoint['deprecated'])
-            <x-k.badge tone="warning">{{ translate('deprecated') }}</x-k.badge>
-        @endif
-
-        @if (($endpoint['rate_limit']['requests'] ?? null) !== null)
-            <span class="dev-row__limit" title="{{ translate('rate_limit') }}">
-                {{ $endpoint['rate_limit']['requests'] }}/{{ $endpoint['rate_limit']['minutes'] }}m
-            </span>
-        @endif
+        @if (($endpoint['rate_limit']['requests'] ?? null) !== null)<span title="{{ translate('rate_limit') }}"><x-k.icon name="clock" :size="14" />{{ Words::ofLimit(requests: $endpoint['rate_limit']['requests'], minutes: $endpoint['rate_limit']['minutes']) }}</span>@endif
     </span>
-
-    {{-- Health, where it has been measured. An endpoint nobody has called shows a dash rather
-         than a green tick: no traffic is not the same as no errors. --}}
-    <span class="dev-row__health" data-state="{{ $endpoint['health']['status'] ?? 'no_traffic' }}">
+    {{-- No call is not the same as no fault, so an endpoint nobody called shows neither a tick nor a zero. --}}
+    <span class="k-endpoint__pulse" data-state="{{ $endpoint['health']['status'] ?? 'no_traffic' }}">
         @if ($endpoint['health']['measured'] ?? false)
-            <strong>{{ number_format($endpoint['health']['hits']) }}</strong>
-            <small>
-                {{ $endpoint['health']['error_rate'] }}% · p95 {{ $endpoint['health']['p95'] ?? '—' }}ms
-            </small>
+            <b class="k-num">{{ number_format($endpoint['health']['hits']) }}</b>
+            <small>@if ($endpoint['health']['error_rate'] > 0){{ translate('errors') }}: <bdi>{{ $endpoint['health']['error_rate'] }}%</bdi>@else<bdi>{{ $endpoint['health']['p95'] !== null ? number_format($endpoint['health']['p95']) . ' ms' : '' }}</bdi>@endif</small>
         @else
-            <strong class="dev-muted">—</strong>
-            <small class="dev-muted">{{ translate('no_traffic') }}</small>
+            <small>{{ translate('no_calls') }}</small>
         @endif
     </span>
 </a>

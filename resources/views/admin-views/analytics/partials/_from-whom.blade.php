@@ -31,7 +31,7 @@
                         <td>{{ number_format($line['orders']) }}</td>
                         @foreach ($columns as $code)
                             @php($took = $isAnAmount ? $line['revenue'] : ($earned[$line['key']][$code]['revenue'] ?? 0))
-                            <td @class(['is-money', 'is-none' => !$took, 'is-top' => $took > 0 && $took >= $tops[$code]]) dir="ltr">{{ $took ? amountWithoutCode(amount: $took, currencyCode: $code) : '·' }}</td>
+                            <td @class(['is-money', 'is-none' => !$took, 'is-top' => $took > 0 && $took >= $tops[$code]])>@if ($took)<bdi dir="ltr">{{ amountWithoutCode(amount: $took, currencyCode: $code) }}</bdi>@else—@endif</td>
                         @endforeach
                     </tr>
                 @endforeach

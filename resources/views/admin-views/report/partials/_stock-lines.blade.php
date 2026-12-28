@@ -1,8 +1,8 @@
 {{-- Every product with what is left of it, the bar beside it as long as its stock next to the most of the page. --}}
 @php($most = max(1, (int) $products->max('current_stock')))
-<x-k.data-view class="k-report-list" :title="translate('total_Products')" :count="number_format($products->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_Product_Name')">
+<x-k.data-view class="k-report-list" :order="$sorting" :names="['stock' => translate('current_Stock'), 'changed' => translate('last_Updated_Stock')]" :title="translate('total_Products')" :count="number_format($products->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_Product_Name')">
     <x-slot:actions>
-        <a class="k-btn k-btn--secondary" href="{{ route('admin.stock.product-stock-export', ['sort' => request('sort'), 'category_id' => request('category_id'), 'seller_id' => request('seller_id'), 'search' => request('search')]) }}"><x-k.icon name="download" :size="15" /> {{ translate('export') }}</a>
+        <a class="k-btn k-btn--secondary" href="{{ route('admin.stock.product-stock-export', ['sort' => request('sort'), 'category_id' => request('category_id'), 'seller_id' => request('seller_id'), 'search' => request('search')] + $sorting->inTheAddress()) }}"><x-k.icon name="download" :size="15" /> {{ translate('export') }}</a>
     </x-slot:actions>
 
     <table class="k-table k-table--folds k-lines-table k-stock-lines">
@@ -10,8 +10,8 @@
         <tr>
             <th>{{ translate('product_Name') }}</th>
             <th>{{ translate('status') }}</th>
-            <th>{{ translate('last_Updated_Stock') }}</th>
-            <th class="k-table__num">{{ translate('current_Stock') }}</th>
+            <x-k.sort :order="$sorting" by="changed">{{ translate('last_Updated_Stock') }}</x-k.sort>
+            <x-k.sort :order="$sorting" by="stock" class="k-table__num">{{ translate('current_Stock') }}</x-k.sort>
         </tr>
         </thead>
         <tbody>

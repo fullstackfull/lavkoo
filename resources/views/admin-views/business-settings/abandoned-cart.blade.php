@@ -29,13 +29,13 @@
                     <li class="form-group">
                         <x-k.scene name="bell" :height="104" />
                         <h3><label for="idle-hours">{{ translate('the_reminder_goes_out_after') }}</label></h3>
-                        <span class="k-basketroad__hours"><input type="number" class="form-control" id="idle-hours" name="idle_hours" min="1" max="720" required data-k-name="{{ translate('idle_hours_before_a_cart_is_considered_abandoned') }}" value="{{ old('idle_hours', $idleHours) }}"> {{ translate('hour') }}</span>
+                        <span class="k-basketroad__hours"><input type="number" class="form-control" id="idle-hours" name="idle_hours" min="1" max="720" required data-k-name="{{ translate('idle_hours_before_a_cart_is_considered_abandoned') }}" value="{{ old('idle_hours', $idleHours) }}"> <x-k.counted of="hour" field="idle_hours" :count="old('idle_hours', $idleHours)" /></span>
                         <p data-k-in-days="idle_hours" data-word="{{ translate('in_days') }}" hidden></p>
                     </li>
                     <li class="form-group">
                         <x-k.scene name="candle_out" :height="104" />
                         <h3><label for="max-age-hours">{{ translate('and_none_is_sent_any_more_after') }}</label></h3>
-                        <span class="k-basketroad__hours"><input type="number" class="form-control" id="max-age-hours" name="max_age_hours" min="2" max="8760" required data-k-name="{{ translate('stop_reminding_after_hours') }}" value="{{ old('max_age_hours', $maxAgeHours) }}"> {{ translate('hour') }}</span>
+                        <span class="k-basketroad__hours"><input type="number" class="form-control" id="max-age-hours" name="max_age_hours" min="2" max="8760" required data-k-name="{{ translate('stop_reminding_after_hours') }}" value="{{ old('max_age_hours', $maxAgeHours) }}"> <x-k.counted of="hour" field="max_age_hours" :count="old('max_age_hours', $maxAgeHours)" /></span>
                         <p data-k-in-days="max_age_hours" data-word="{{ translate('in_days') }}" hidden></p>
                     </li>
                 </ol>
@@ -87,7 +87,7 @@
             </div>
 
             <details class="k-machine">
-                <summary>{{ translate('for_whoever_looks_after_the_server') }}</summary>
+                <summary>{{ translate('for_whoever_looks_after_the_server') }}<x-k.icon name="chevron-down" :size="16" /></summary>
                 <h3>{{ translate('test_without_sending') }}</h3>
                 <pre dir="ltr" tabindex="0"><code>php artisan cart:remind-abandoned --dry-run</code></pre>
                 <h3>{{ translate('run_it_from_cron') }}</h3>

@@ -16,10 +16,9 @@ class POSService
         $totalHoldOrders = 0;
         if (session()->has(SessionKey::CART_NAME)) {
             foreach (session(SessionKey::CART_NAME) as $item) {
-                if (session()->has($item) && count(session($item)) > 1) {
-                    if (isset(session($item)[0]) && is_array(session($item)[0]) && isset(session($item)[0]['customerOnHold']) && session($item)[0]['customerOnHold']) {
-                        $totalHoldOrders++;
-                    }
+                // The first line that is still there answers for the cart: the one it began with may have been taken out of it.
+                if (collect((array) session($item))->first(fn (mixed $line): bool => is_array($line))['customerOnHold'] ?? false) {
+                    $totalHoldOrders++;
                 }
             }
         }

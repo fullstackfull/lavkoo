@@ -12,6 +12,7 @@ use App\Models\OperationalCostEntry;
 use App\Models\OperationalCostInvoice;
 use App\Models\OperationalCostReconciliation;
 use App\Services\OperationalCosts\Profit\ProfitAggregator;
+use App\Services\OperationalCosts\Reports\CostFalls;
 use App\Services\OperationalCosts\Reports\ProfitFilters;
 use App\Services\OperationalCosts\Reports\ProfitReportBuilder;
 use App\Services\OperationalCosts\Support\FxConverter;
@@ -55,6 +56,8 @@ class OverviewController extends Controller
             'sellers' => SellerScope::options('operational_cost_entries'),
             'report' => $report,
             'totals' => $byChannel->totals,
+            'falls' => CostFalls::of($report->results),
+            'kinds' => CostLabels::kindsOfCost(),
             'byChannel' => $byChannel->lines,
             'byProvider' => $this->reports->table($report, ProfitAggregator::BY_PROVIDER)->lines,
             'missingCount' => (clone $missingInPeriod)->count(),

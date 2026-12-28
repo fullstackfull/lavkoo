@@ -2,7 +2,8 @@
 {{-- Equal tiles in a responsive grid — the classic promotional row, with an optional text overlay. --}}
 @php
     $cards = array_values(array_filter($cards ?? [], fn ($card) => !empty($card['image']) || !empty($card['title'])));
-    $columns = max(1, (int) ($columns ?? 2));
+    // Fewer banners than places share the row; none stands beside an empty one.
+    $columns = min(max(1, (int) ($columns ?? 2)), max(1, count($cards)));
     $gap = max(0, (int) ($gap ?? 24));
     $ratio = $settings['ratio'] ?? 'wide';
     $showText = (bool) ($settings['overlay'] ?? true);
@@ -33,7 +34,7 @@
          @if ($swipe)
              style="--ml-sh:{{ max(120, (int) ($settings['height'] ?? 240)) }}px;gap:{{ $gap }}px"
          @elseif ($style !== 'rail')
-             style="grid-template-columns:repeat(var(--tb-cols,{{ $columns }}),minmax(0,1fr));gap:{{ $gap }}px"
+             style="grid-template-columns:repeat({{ count($cards) <= $columns ? $columns : "var(--tb-cols,{$columns})" }},minmax(0,1fr));gap:{{ $gap }}px"
          @endif>
         @foreach ($cards as $card)
             @php
@@ -46,7 +47,7 @@
             <a class="ml-tile ml-reveal {{ count($frames) > 1 ? 'ml-tile--frames' : '' }} {{ $swipe && $shape ? 'ml-tile--' . $shape : '' }}"
                data-delay="{{ $loop->index % 6 }}" @if (count($frames) > 1) data-rotate="{{ $rotateMs }}" @endif
                @if (!empty($card['link'])) href="{{ $card['link'] }}" @endif
-               style="{{ $aspect !== 'auto' && !$swipe ? 'aspect-ratio:' . $aspect . ';' : '' }}">
+               style="{{ $aspect !== 'auto' && !$swipe ? "--lk-shape:{$aspect}" : '' }}">
                 @if (count($frames) < 2)
                     @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder, 'class' => 'ml-tile__frame is-on'])
                 @else

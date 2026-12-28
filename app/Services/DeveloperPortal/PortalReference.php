@@ -4,6 +4,7 @@ namespace App\Services\DeveloperPortal;
 
 use App\Models\SellerWebhook;
 use App\Models\VendorPayoutRequest;
+use App\Services\DeveloperPortal\Support\EndpointClassifier;
 use App\Services\Marketplace\SellerWebhookDispatcher;
 use App\Services\Payments\GatewayReadiness;
 use Illuminate\Support\Facades\Route;
@@ -91,7 +92,7 @@ class PortalReference
         foreach (Route::getRoutes() as $route) {
             $uri = $route->uri();
 
-            if (!$this->isInbound($uri)) {
+            if (!EndpointClassifier::isDialledFromOutside(uri: $uri)) {
                 continue;
             }
 
@@ -114,14 +115,6 @@ class PortalReference
                 'webhook_events' => SellerWebhookDispatcher::EVENTS,
             ],
         ];
-    }
-
-    private function isInbound(string $uri): bool
-    {
-        return str_contains($uri, 'callback')
-            || str_contains($uri, 'webhook')
-            || str_contains($uri, 'update-status')
-            || str_contains($uri, 'ipn');
     }
 
     private function isGuarded(\Illuminate\Routing\Route $route): bool

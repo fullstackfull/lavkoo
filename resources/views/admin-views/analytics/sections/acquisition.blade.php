@@ -2,17 +2,18 @@
     use App\Services\Analytics\Reporting\VisitsAsRivers;
     use App\Services\Analytics\Reporting\WordsOfTheVisits;
 
-    $rivers = VisitsAsRivers::drawn(rows: $data['sources']['rows'] ?? []);
+    $rivers = VisitsAsRivers::drawn(rows: $data['sources']['rows'] ?? [], bought: $data['bought']);
     $visits = max(1, array_sum(array_column($rivers['springs'], 'visits')));
     $ends = [VisitsAsRivers::ORDERED => translate('ended_with_an_order'), VisitsAsRivers::LOOKED => translate('looked_around'), VisitsAsRivers::LEFT => translate('left_at_the_first_page')];
     $nameOf = static fn (?string $key): string => $key === null ? translate('other_sources') : WordsOfTheVisits::of(dimension: 'source', key: $key);
-    $bestSeller = collect($data['sources']['rows'] ?? [])->filter(static fn (array $row): bool => $row['orders'] > 1)->sortByDesc('conversion_rate')->first();
+    $oftenBought = static fn (array $row): float => $row['sessions'] > 0 ? round(100 * min($data['bought'][$row['key']] ?? 0, $row['sessions']) / $row['sessions'], 1) : 0.0;
+    $bestSeller = collect($data['sources']['rows'] ?? [])->filter(static fn (array $row): bool => ($data['bought'][$row['key']] ?? 0) > 1)->sortByDesc($oftenBought)->first();
 @endphp
 <section class="k-pane k-night k-stage k-rivers" aria-label="{{ translate('sources') }}">
     @if ($rivers['springs'])
         <header class="k-rivers__head">
             <p>{{ translate('most_come_from') }}<strong>{{ $nameOf($rivers['springs'][0]['key']) }}</strong></p>
-            @if ($bestSeller)<p>{{ translate('buys_most_often') }}<strong>{{ $nameOf((string) $bestSeller['key']) }} <small class="k-num">{{ $bestSeller['conversion_rate'] }}%</small></strong></p>@endif
+            @if ($bestSeller)<p>{{ translate('buys_most_often') }}<strong>{{ $nameOf((string) $bestSeller['key']) }} <small class="k-num">{{ $oftenBought($bestSeller) }}%</small></strong></p>@endif
         </header>
         <div class="k-rivers__field" data-k-rivers>
             <ol class="k-rivers__springs">
@@ -22,7 +23,7 @@
             </ol>
             <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
                 @foreach ($rivers['arms'] as $arm)
-                    <path class="is-{{ $arm['mouth'] }}" data-k-spring="{{ $arm['spring'] }}" d="{{ $arm['path'] }}" data-k-tip="{{ $nameOf($rivers['springs'][$arm['spring']]['key']) }} · {{ $ends[$arm['mouth']] }}: {{ number_format($arm['visits']) }}" />
+                    <path class="is-{{ $arm['mouth'] }}" data-k-spring="{{ $arm['spring'] }}" d="{{ $arm['path'] }}" data-k-tip="{{ $nameOf($rivers['springs'][$arm['spring']]['key']) }}" data-k-tip-note="{{ $ends[$arm['mouth']] }}: {{ number_format($arm['visits']) }}" />
                 @endforeach
             </svg>
             <ul class="k-rivers__mouths">

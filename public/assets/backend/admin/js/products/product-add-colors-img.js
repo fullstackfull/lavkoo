@@ -58,8 +58,8 @@ function colorWiseImageFunctionality(t) {
         // One print for each colour: its photograph, and under it the dot and the name it is bound to.
         let generateHtml =
             `<div class="upload-file k-print k-print--of-colour" style="--k-colour: ${colorCode}">
-                <input type="file" name="${color}" class="single_file_input upload-file__input action-upload-color-image" aria-label="${colorName}"
-                    id="color-img-upload-${key}" data-index="1" data-imgpreview="additional_Image_${key}" data-k-name="${colorName}"
+                <input type="file" name="${color}" class="single_file_input upload-file__input action-upload-color-image" aria-label="${colorName}" data-k-name="${($('#message-photo-of-a-colour').data('text') ?? ':colour').replace(':colour', colorName)}"
+                    id="color-img-upload-${key}" data-index="1" data-imgpreview="additional_Image_${key}"
                     data-validation-error-msg="${inTheirWords('Only these kinds of files are allowed:')} .jpg, .jpeg, .png, .webp"
                     accept=".jpg, .webp, .png, .jpeg" data-max-size="${maxFileSizeLimit}" ${imagePath ? '' : 'required'}>
                 <label for="color-img-upload-${key}" class="upload-file__wrapper">
@@ -91,6 +91,7 @@ function uploadColorImage(thisData = null) {
     if (thisData) {
         const acceptAttr = thisData.getAttribute("accept");
         const file = thisData.files[0];
+        if (!file) return;
         if (acceptAttr) {
             const allowedExtensions = acceptAttr.split(',').map(ext => ext.trim().toLowerCase());
             const fileExtension = '.' + file.name.split('.').pop().toLowerCase();

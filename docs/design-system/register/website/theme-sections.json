@@ -133,7 +133,7 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "The departments as an arcade: arches, circles or tiles over their names",
+        "composed": "The departments as an arcade: arches, circles, tiles or a mosaic whose rows close for any number",
         "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/category_showcase.blade.php": {
@@ -287,7 +287,7 @@
         "kind": "answer",
         "old look": 3,
         "state": "composed",
-        "composed": "The offers of the month on one line of days, the running one lit",
+        "composed": "The offers of the month on one line of days, the running one lit; one without a picture gets a drawn scene",
         "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/page_core.blade.php": {
@@ -303,7 +303,7 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "Large numbers as doors: everything up to one sum",
+        "composed": "Price bands as doors: the lower sum small, a short line, the upper sum large; from nothing it says up to",
         "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/product_slider.blade.php": {
@@ -409,7 +409,7 @@
         "kind": "answer",
         "old look": 17,
         "state": "composed",
-        "composed": "The banners of the panel in the six layouts of the theme, each drawn like the section of the same kind; words on a chosen ground are read in the dark",
+        "composed": "The banners of the panel in the six layouts of the theme: the photograph stays clear and the words stand under it on green, one banner alone lies wide with its words beside it",
         "keeps": "the crop, focal point and shape of a picture, the colours of its shades and the lengths of a section are the merchant's own numbers, given as variables; card is the name of the variable the picture is handed over in"
     },
     "resources/views/theme-sections/types/stories.blade.php": {
