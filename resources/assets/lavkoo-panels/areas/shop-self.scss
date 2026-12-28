@@ -197,7 +197,7 @@
 .k-mybank__says { h2 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.4; color: var(--p-text); } p { margin: 10px 0 24px; max-width: 46ch; font-size: 15.5px; line-height: 1.85; color: var(--p-text-2); } > div { display: flex; flex-wrap: wrap; gap: 10px; } }
 .k-mybank--written { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: 34px 44px; padding: 18px 0 40px; }
 .k-mybank__stage { display: grid; gap: 22px; position: sticky; top: 18px; > p { margin: 0 6px; max-width: 48ch; font-size: 14.5px; line-height: 1.8; color: var(--p-text-2); } }
-.k-mybank__asks { display: grid; gap: 20px; padding: 26px; .k-field { margin: 0; } .k-num { [dir="rtl"] & { text-align: right; } } }
+.k-mybank__asks { display: grid; gap: 20px; padding: 26px; .k-field { margin: 0; } input.k-num { text-align: left; } }
 @media (max-width: 991px) { .k-mybank, .k-mybank--written { grid-template-columns: minmax(0, 1fr); padding-inline: 0; } .k-mybank__stage { position: static; } .k-mybank__asks { padding: 20px 16px; } .k-bankcard.k-paycard { padding: 20px 22px; } }
 
 // ---- how I am doing: the verdict, a dial for each mark with its good zone, and where the orders ended

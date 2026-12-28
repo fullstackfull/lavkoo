@@ -330,6 +330,8 @@ $("input").each(function () {
                 target.setCustomValidity(
                     $el.data("errorRequired") || errorMessages.valueMissing
                 );
+                // Once something is written the reproach is over: left standing, it swallows the next press of the button.
+                $el.one("input change", () => target.setCustomValidity(""));
             }
         }
     });
