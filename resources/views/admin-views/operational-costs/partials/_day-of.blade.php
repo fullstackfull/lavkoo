@@ -1,2 +1,0 @@
-{{-- One day of a form, written out, with the browser's calendar behind it. Expects $name, $value (?string, Y-m-d), $label (string, for who only hears it); optional $id and $required. --}}
-<label class="k-day k-cost-day"><span class="visually-hidden">{{ $label }}</span><b class="k-day__said" data-nothing="{{ translate('choose_a_day') }}">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" @isset($id) id="{{ $id }}" @endisset name="{{ $name }}" value="{{ $value }}" aria-label="{{ $label }}" @required($required ?? false)></label>

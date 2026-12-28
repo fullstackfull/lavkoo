@@ -62,7 +62,7 @@
             part('level').hidden = !isLevel;
             part('pasted').hidden = form.elements.pasted_lines.value.trim() === '';
             pane.classList.toggle('is-level', isLevel);
-            pane.style.setProperty('--k-apart', both && says ? Math.max(-1, Math.min(1, (apart / Math.abs(says)) * 4)).toFixed(3) : 0);
+            pane.style.setProperty('--k-apart', both && says ? Math.round(Math.max(-1, Math.min(1, (apart / Math.abs(says)) * 4)) * 1000) / 1000 : 0);
         };
         // On a phone the blank lines beyond the third wait until they are asked for; more can always be added.
         [...form.querySelectorAll('[data-repeat="items"] tbody > tr')].slice(3).forEach((line) => line.classList.toggle('is-spare', [...line.querySelectorAll('input, select')].every((field) => field.value === '')));

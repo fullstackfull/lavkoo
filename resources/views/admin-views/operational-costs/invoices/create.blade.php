@@ -54,7 +54,7 @@
                             <input class="k-input" id="invoice_number" name="invoice_number" value="{{ old('invoice_number') }}" maxlength="120" required>
                         </x-k.field>
                         <x-k.field :label="translate('Invoice_Date')" for="invoice_date" required :error="$errors->first('invoice_date')">
-                            @include('admin-views.operational-costs.partials._day-of', ['name' => 'invoice_date', 'id' => 'invoice_date', 'value' => old('invoice_date'), 'label' => translate('Invoice_Date'), 'required' => true])
+                            <label class="k-day k-cost-day">@include('admin-views.operational-costs.partials._day-said', ['label' => translate('Invoice_Date')])<input type="date" id="invoice_date" name="invoice_date" value="{{ old('invoice_date') }}" required></label>
                         </x-k.field>
                     </div>
                 </header>
@@ -73,10 +73,10 @@
                         </select>
                     </x-k.field>
                     <x-k.field :label="translate('period_start')" for="period_start" :error="$errors->first('period_start')">
-                        @include('admin-views.operational-costs.partials._day-of', ['name' => 'period_start', 'id' => 'period_start', 'value' => old('period_start'), 'label' => translate('period_start'), 'required' => false])
+                        <label class="k-day k-cost-day">@include('admin-views.operational-costs.partials._day-said', ['label' => translate('period_start')])<input type="date" id="period_start" name="period_start" value="{{ old('period_start') }}"></label>
                     </x-k.field>
                     <x-k.field :label="translate('period_end')" for="period_end" :error="$errors->first('period_end')">
-                        @include('admin-views.operational-costs.partials._day-of', ['name' => 'period_end', 'id' => 'period_end', 'value' => old('period_end'), 'label' => translate('period_end'), 'required' => false])
+                        <label class="k-day k-cost-day">@include('admin-views.operational-costs.partials._day-said', ['label' => translate('period_end')])<input type="date" id="period_end" name="period_end" value="{{ old('period_end') }}"></label>
                     </x-k.field>
                 </div>
 
@@ -106,7 +106,7 @@
                                     <summary>{{ translate('more_about_this_line') }}</summary>
                                     <div>
                                         <label>{{ translate('line_reference') }}<input class="k-input{{ $wrong($index, 'external_reference') }}" name="items[{{ $index }}][external_reference]" maxlength="191" value="{{ $line['external_reference'] ?? '' }}" dir="ltr"></label>
-                                        <div>{{ translate('service_date') }}@include('admin-views.operational-costs.partials._day-of', ['name' => "items[$index][service_date]", 'value' => $line['service_date'] ?? null, 'label' => translate('service_date')])</div>
+                                        <div>{{ translate('service_date') }}<label class="k-day k-cost-day">@include('admin-views.operational-costs.partials._day-said', ['label' => translate('service_date')])<input type="date" name="items[{{ $index }}][service_date]" value="{{ $line['service_date'] ?? '' }}"></label></div>
                                         <label>{{ translate('product_id') }}<input class="k-input{{ $wrong($index, 'product_id') }}" type="number" min="1" step="1" name="items[{{ $index }}][product_id]" value="{{ $line['product_id'] ?? '' }}"></label>
                                         <label>{{ translate('variant_key') }}<input class="k-input{{ $wrong($index, 'variant_key') }}" name="items[{{ $index }}][variant_key]" maxlength="191" value="{{ $line['variant_key'] ?? '' }}"></label>
                                         <label>{{ translate('purchase_order_line') }}<input class="k-input{{ $wrong($index, 'purchase_order_item_id') }}" type="number" min="1" step="1" name="items[{{ $index }}][purchase_order_item_id]" value="{{ $line['purchase_order_item_id'] ?? '' }}"></label>
