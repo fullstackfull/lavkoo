@@ -254,7 +254,7 @@
             "admin.business-settings.priority-setup.index"
         ],
         "fields": 131,
-        "old look": 65,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/product-settings.blade.php": {
@@ -441,7 +441,7 @@
             "admin.business-settings.web-config.update"
         ],
         "fields": 43,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/website-setup.blade.php": {
