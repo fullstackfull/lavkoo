@@ -46,7 +46,7 @@
         ],
         "fields": 11,
         "uploads": 2,
-        "old look": 7,
+        "old look": 0,
         "state": "composed",
         "composed": "The courier with name and stars, a message and a rating window, and the rating one has already given; an order on its way says that he is still to be chosen, an old one that none was noted.",
         "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
@@ -68,7 +68,7 @@
         ],
         "fields": 7,
         "uploads": 2,
-        "old look": 7,
+        "old look": 0,
         "state": "composed",
         "composed": "What the customer said of each piece, with pictures and the answer of the shop under it; a delivered piece not yet rated stands there with the button that opens its stars.",
         "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
@@ -114,7 +114,7 @@
         ],
         "fields": 7,
         "uploads": 2,
-        "old look": 7,
+        "old look": 0,
         "state": "composed",
         "composed": "The whole garden standing upright beside a sheet that names the goods, says where the order is and holds the code for the courier; the parcels and the address stand under it; an order that came back turns away at the door.",
         "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account"
@@ -145,9 +145,9 @@
             "refund-store",
             "review.store"
         ],
-        "fields": 11,
+        "fields": 13,
         "uploads": 2,
-        "old look": 9,
+        "old look": 0,
         "state": "composed",
         "composed": "The file of one order: the garden road with a lamp and the time at each station, what is still open, the parcels, the pieces with what can be done with each, the sand-coloured label with the address, and the receipt with a torn edge.",
         "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account, and in the window that pays an order (partials/_choose-payment-method-order-details), which is composed with the paying pages"
@@ -164,8 +164,8 @@
         "forms": [
             "customer.customer-order-edit-pay-amount"
         ],
-        "fields": 6,
-        "old look": 9,
+        "fields": 8,
+        "old look": 0,
         "state": "composed",
         "composed": "The order nearest to the door leads as one night stage with its road through the garden; what is over stands on shelves, month by month, with its goods, state and sum.",
         "keeps": "the marks left stand in the menu of the account beside the page (partials/_profile-aside), which is composed with the pages of the account, and in the window that pays an order (partials/_choose-payment-method-order-details), which is composed with the paying pages"

@@ -19100,7 +19100,6 @@ return [
 	'turn_them' => 'Convertir',
 	'save_changes' => 'Guardar cambios',
 	'what_place_is_it' => '¿Qué lugar es?',
-	'who_receives_it' => 'Quién recibe el paquete',
 	'what_is_it_for' => '¿Para qué es?',
 	'where_shall_we_bring_your_order' => '¿Dónde entregamos tu pedido?',
 	'keep_your_home_or_your_work_here_and_the_checkout_knows_the_way' => 'Guarda tu casa o tu trabajo y estará listo al pagar.',
@@ -19392,4 +19391,5 @@ return [
 	'reading_variant_stock_index' => 'Acceso rápido al stock de variantes',
 	'reading_stored_inventory_history' => 'Cómo estaba el stock antes',
 	'what_paytabs_answered_could_not_be_read' => 'No se pudo leer lo que respondió PayTabs',
+	'source' => 'Origen',
 ];
