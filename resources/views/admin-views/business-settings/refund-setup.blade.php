@@ -20,7 +20,7 @@
                         <label for="refund_day_limit">{{ translate('from_the_day_an_order_arrives_the_customer_may_ask_for_his_money_back_for') }}</label>
                         <span class="k-moneyback__days form-group">
                             <input type="number" class="form-control" name="refund_day_limit" id="refund_day_limit" step="1" min="0" data-k-name="{{ translate('Refund_Order_Validity') }}" aria-describedby="refund-days-hint" placeholder="{{ translate('ex') . ': ' . '10' }}" value="{{ $refundDayLimit ?? 0 }}">
-                            <span>{{ translate('Days') }}</span>
+                            <x-k.counted of="day" field="refund_day_limit" :count="$refundDayLimit ?? 0" />
                         </span>
                     </h2>
                     <p id="refund-days-hint">{{ translate('Set_the_refund_validity_to_0_days_to_disable_the_refund_option_for_customers.') }}</p>
