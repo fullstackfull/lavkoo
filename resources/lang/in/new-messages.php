@@ -6905,7 +6905,6 @@ return [
 	'in_the_basket' => 'टोकरी में',
 	'who_is_ordering' => 'कौन ऑर्डर कर रहा है',
 	'where_to' => 'कहाँ',
-	'on_the_road' => 'रास्ते में',
 	'at_the_door' => 'दरवाज़े पर',
 	'each_shop_sets_its_own_amount_and_pays_the_delivery_itself' => 'हर दुकान अपनी राशि तय करती है और डिलीवरी खुद चुकाती है।',
 	'it_counts_at_once_without_the_button_below' => 'पुष्टि करते ही सहेजा जाता है।',

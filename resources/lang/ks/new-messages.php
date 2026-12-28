@@ -14207,7 +14207,6 @@ return [
 	'in_the_basket' => 'في السلة',
 	'who_is_ordering' => 'من يطلب',
 	'where_to' => 'إلى أين',
-	'on_the_road' => 'في الطريق',
 	'at_the_door' => 'عند الباب',
 	'each_shop_sets_its_own_amount_and_pays_the_delivery_itself' => 'يحدد كل بائع مبلغه من لوحته ويتحمل تكلفة التوصيل.',
 	'it_counts_at_once_without_the_button_below' => 'يُحفظ فورًا عند تأكيدك.',

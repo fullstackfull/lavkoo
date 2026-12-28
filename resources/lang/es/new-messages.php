@@ -14220,7 +14220,6 @@ return [
 	'in_the_basket' => 'En la cesta',
 	'who_is_ordering' => 'Quién pide',
 	'where_to' => 'Adónde',
-	'on_the_road' => 'En camino',
 	'at_the_door' => 'En la puerta',
 	'each_shop_sets_its_own_amount_and_pays_the_delivery_itself' => 'Cada tienda fija su importe y paga ella misma el envío.',
 	'it_counts_at_once_without_the_button_below' => 'Se guarda en cuanto confirmas.',

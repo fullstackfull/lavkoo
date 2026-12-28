@@ -17794,7 +17794,6 @@ return [
 	'in_the_basket' => 'In the basket',
 	'who_is_ordering' => 'Who is ordering',
 	'where_to' => 'Where to',
-	'on_the_road' => 'On the road',
 	'at_the_door' => 'At the door',
 	'each_shop_sets_its_own_amount_and_pays_the_delivery_itself' => 'Each shop sets its own amount and pays the delivery itself.',
 	'it_counts_at_once_without_the_button_below' => 'It is saved at once when you confirm.',

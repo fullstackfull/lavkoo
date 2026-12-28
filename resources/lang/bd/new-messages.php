@@ -7054,7 +7054,6 @@ return [
 	'in_the_basket' => 'ঝুড়িতে',
 	'who_is_ordering' => 'কে অর্ডার করছেন',
 	'where_to' => 'কোথায়',
-	'on_the_road' => 'পথে',
 	'at_the_door' => 'দরজায়',
 	'each_shop_sets_its_own_amount_and_pays_the_delivery_itself' => 'প্রতিটি দোকান নিজের পরিমাণ ঠিক করে এবং ডেলিভারির খরচ নিজে দেয়।',
 	'it_counts_at_once_without_the_button_below' => 'নিশ্চিত করলেই সংরক্ষিত হয়।',
