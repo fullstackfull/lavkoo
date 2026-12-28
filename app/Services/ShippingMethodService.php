@@ -16,9 +16,10 @@ class ShippingMethodService
      * @param object $request
      * @param string $addedBy
      * @param string|null $market the market that was added from the panel the method is for, or null for a method that names none
+     * @param string|null $pricedIn the market of a method that stands already: its cost was shown in the money its customers pay, so what is sent back is that money
      * @return array
      */
-    public function addShippingMethodData(object $request, string $addedBy, ?string $market = null): array
+    public function addShippingMethodData(object $request, string $addedBy, ?string $market = null, ?string $pricedIn = null): array
     {
         $country = $market ?? $this->marketOfANewMethod();
 
@@ -27,7 +28,9 @@ class ShippingMethodService
             'creator_type' => $addedBy,
             'title' => $request['title'],
             'duration' => $request['duration'],
-            'cost' => $this->newMarkets->inItsMoney(storefront: $country, callback: static fn (): float|int => currencyConverter($request['cost'])),
+            'cost' => $pricedIn === null
+                ? $this->newMarkets->inItsMoney(storefront: $country, callback: static fn (): float|int => currencyConverter($request['cost']))
+                : $this->newMarkets->asItsCustomersPay(storefront: $pricedIn, callback: static fn (): float|int => currencyConverter($request['cost'])),
             'created_at' => now(),
             'updated_at' => now()
         ] + ($country === null ? [] : [StorefrontShippingMethods::COLUMN => $country]);
