@@ -47,6 +47,7 @@
             <x-k.icon name="chevron-down" :size="16" />
         </summary>
         <div class="k-alarm__more">
+            @if ($rule['description'])<p class="k-alarm__about" dir="auto">{{ AlarmsInWords::about(description: $rule['description']) }}</p>@endif
             @if ($rule['state'] === 'disabled' && in_array($rule['stored_state'], ['warning', 'critical'], true))
                 <p class="k-alarm__word">{{ translate('it_was_silenced_while_it_rang_so_nobody_knows_whether_it_is_over') }}</p>
             @endif
@@ -83,7 +84,7 @@
                     </details>
                 @endif
             </div>
-            <p class="k-alarm__code" dir="ltr" lang="en"><code>{{ $rule['key'] }}</code> <code>{{ $metric }}{{ $rule['label'] !== '' ? '@' . $rule['label'] : '' }}</code>@if ($rule['description']) {{ $rule['description'] }}@endif</p>
+            <x-mon.server-says :source="collect([$rule['key'], $metric . ($rule['label'] === '' ? '' : '@' . $rule['label'])])->unique()->implode(' ')" />
         </div>
     </details>
 </li>
