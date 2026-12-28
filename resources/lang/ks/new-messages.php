@@ -16131,7 +16131,7 @@ return [
 	'their_time_ends_today' => 'ينتهي وقتها اليوم',
 	'should_have_left_by' => 'كان موعده',
 	'leaves_before' => 'يخرج قبل',
-	'all_that_wait_the_oldest_first' => 'كل ما ينتظر، الأقدم أولا',
+	'all_that_wait_the_oldest_first' => 'كل ما ينتظر، الأقدم أولًا',
 	'nothing_has_to_leave_today' => 'لا طلب ينتظر الخروج اليوم',
 	'where_were_they_sold' => 'أين بيعت؟',
 	'who_is_in_the_group' => 'من في هذه الشريحة؟',
