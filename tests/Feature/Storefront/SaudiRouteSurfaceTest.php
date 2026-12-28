@@ -129,6 +129,8 @@ class SaudiRouteSurfaceTest extends TestCase
         'GET admin/customer/quick-view/{id} | admin.customer.quick-view',
         'GET admin/products/quick-view/{id} | admin.products.quick-view',
         'GET admin/refund-section/refund/quick-view/{id} | admin.refund-section.refund.quick-view',
+        // The hall of a customer's own account, for whoever is signed in as one. It is only read.
+        'GET my-account | my-account',
         // The same of a shop beside its own list, of its own orders only. It is only read.
         'GET vendor/orders/quick-view/{id} | vendor.orders.quick-view',
         // One of its own products, read by a shop beside its list. It writes nothing.
