@@ -1,0 +1,2 @@
+{{-- The term of a contract, a version of it or one of its rules, written out. Expects $from and $to (?CarbonInterface); $open is what stands for a missing end. --}}
+<span class="k-from-to">@if ($from)<time datetime="{{ $from->toDateString() }}">{{ dateForItsReaders($from, 'j M Y') }}</time>@else<span>…</span>@endif – @if ($to)<time datetime="{{ $to->toDateString() }}">{{ dateForItsReaders($to, 'j M Y') }}</time>@else<span>{{ $open ?? translate('open_ended') }}</span>@endif</span>

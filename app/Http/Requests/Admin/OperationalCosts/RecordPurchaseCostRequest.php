@@ -66,6 +66,7 @@ class RecordPurchaseCostRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'currency.regex' => translate('enter_a_currency_code_such_as_sar'),
             'regex' => translate('enter_a_plain_number_such_as_12_50'),
         ];
     }
