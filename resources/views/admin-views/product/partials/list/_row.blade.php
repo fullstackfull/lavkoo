@@ -7,7 +7,7 @@
         'addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house',
         'id' => $product['id'],
     ]);
-    $price = productMoney($product, $product['unit_price']);
+    $before = productMoney($product, $product['unit_price']);
     $reduced = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string', price: $product->unit_price, from: 'panel');
     $isPhysical = $product['product_type'] === 'physical';
     $limit = $isPhysical ? ProductShelf::limitOf(product: $product) : 1;
@@ -50,11 +50,11 @@
     </td>
 
     @if ($tracksCountry)
-        <td class="k-cell--land"><span class="k-num">{{ $product['storefront_country'] }}</span></td>
+        <td class="k-cell--land k-num">{{ $product['storefront_country'] }}</td>
     @endif
 
     <td class="k-table__num">
-        <span class="k-price"><span class="k-num">{{ $reduced }}</span>@if ($reduced !== $price)<del class="k-num">{{ $price }}</del>@endif</span>
+        <span class="k-price"><span class="k-num">{{ $reduced }}</span>@if ($reduced !== $before)<del class="k-num">{{ $before }}</del>@endif</span>
     </td>
 
     <td class="k-cell--stock">

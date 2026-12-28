@@ -965,7 +965,7 @@ function updateProductQuantityByKeyUp() {
             total_qty += parseInt(qty_elements.eq(i).val());
             totalQtyCheck += qty_elements.eq(i).val();
         }
-        $('input[name="current_stock"]').val(total_qty);
+        $(this).closest("form").find('input[name="current_stock"]').val(total_qty);
         if (totalQtyCheck % 1) {
             toastMagic.warning(
                 $("#get-quantity-check-message").data("warning")

@@ -90,6 +90,12 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      */
     private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1570;
 
+    /** @var array{asked: array<string, list<string>>, dynamic: array<string, string>}|null the tree is read once for all the questions of this class */
+    private static ?array $callsOfTheTree = null;
+
+    /** @var array<string, list<string>>|null */
+    private static ?array $keysOfTheLanguageFiles = null;
+
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.
      *
@@ -2063,6 +2069,12 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
     /** @return array{asked: array<string, list<string>>, dynamic: array<string, string>} */
     private function theTranslateCallsTheTreeMakes(): array
     {
+        return self::$callsOfTheTree ??= $this->readTheTranslateCallsOfTheTree();
+    }
+
+    /** @return array{asked: array<string, list<string>>, dynamic: array<string, string>} */
+    private function readTheTranslateCallsOfTheTree(): array
+    {
         $asked = [];
         $dynamic = [];
         foreach (self::DIRECTORIES_THAT_ASK_FOR_WORDS as $directory) {
@@ -2375,6 +2387,12 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
 
     /** @return array<string, list<string>> every key the language files hold, and the files that hold it */
     private function keysTheLanguageFilesHold(): array
+    {
+        return self::$keysOfTheLanguageFiles ??= $this->readTheKeysOfTheLanguageFiles();
+    }
+
+    /** @return array<string, list<string>> */
+    private function readTheKeysOfTheLanguageFiles(): array
     {
         $held = [];
         foreach (glob(base_path('resources/lang/*/*.php')) as $path) {

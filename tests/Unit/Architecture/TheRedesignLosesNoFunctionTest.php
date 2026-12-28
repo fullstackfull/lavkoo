@@ -75,7 +75,63 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_CHOICE_OF_THE_PERIOD = 'the period is chosen once, at the head of the page, in a row that shows every period there is, and also between two days; the old address still answers and remembers it';
 
+    private const THE_SEARCH_CARRIES_WHAT_WAS_ASKED = 'the search of the list surface sends along everything the page is narrowed to, these three among it, as often as they were asked for';
+
+    private const THE_WORDS_STAND_THERE_WHOLE = 'the whole text is shown, or opened in the drawer or fold beside it, so no script has to cut it and give it back';
+
+    private const ONLY_AN_OLD_LOOK = 'a class of the old look of the same tab or line; the tabs are the languages of the panel now and scroll by themselves';
+
+    private const THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS = 'every photograph is there: on the page of a product areas/shelf.js turns them in the niche, in the gallery they lie side by side, and a press opens each large';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-div' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .easyzoom' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .expandable-btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .extra-tag' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .less' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .more' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .quickviewSlider2' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .quickviewSliderThumb2' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .swiper-button-next' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .swiper-button-prev' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .swiper-slide' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/product-gallery.blade.php :: .view--more' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/product-gallery.blade.php :: field brand_id' => self::THE_SEARCH_CARRIES_WHAT_WAS_ASKED,
+        'resources/views/admin-views/product/product-gallery.blade.php :: field category_id' => self::THE_SEARCH_CARRIES_WHAT_WAS_ASKED,
+        'resources/views/admin-views/product/product-gallery.blade.php :: field vendor_id' => self::THE_SEARCH_CARRIES_WHAT_WAS_ASKED,
+        'resources/views/admin-views/product/view.blade.php :: .blurry-div' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/view.blade.php :: .image' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .imgView-slider' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .key' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/view.blade.php :: .nav--tab' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/view.blade.php :: .nav--tab__next' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/view.blade.php :: .nav--tab__prev' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/admin-views/product/view.blade.php :: .quickviewSlider2' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .quickviewSliderThumb2' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/view.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/view.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/view.blade.php :: .swiper-button-next' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .swiper-button-prev' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .swiper-quickview-button-next' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .swiper-quickview-button-prev' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .swiper-slide' => self::THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS,
+        'resources/views/admin-views/product/view.blade.php :: .text_editor_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/view.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/view.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/product/view.blade.php :: when $product?->clearanceSale?->discount_type == \'percentage\' ? \'-\' : \'\'' => 'the condition stood around nothing; the discount is written as before, with the market of the product',
+        'resources/views/admin-views/reviews/list.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/reviews/list.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/reviews/list.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/reviews/list.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/reviews/list.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/vendor/view/review.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/vendor/view/review.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/vendor/view/review.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/vendor/view/review.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/admin-views/vendor/view/review.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .edit' => 'the same link opens the times of the maintenance; the scripts that look for .edit belong to the social links and the vendor registration',
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
