@@ -38,6 +38,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_WINDOW_THAT_WAS_NEVER_WRITTEN = 'the switch that has to stay on opened #currency-modal, which no page held; that window stands there now and names the way to pay that needs this currency';
 
+    private const ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH = 'Google, Facebook and Apple are drawn by one line, which names its field and its id after the house and says of each whether it is linked; TheWaysToSignInTest reads all three on the page';
+
+    private const A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH = 'the same field stands once for every phone, app or company, written by one line that puts its name together; ThePagesOfTheBackRoomKeepEveryFieldTest renders them and reads every name, and the slides of a window nothing opened went with it';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -154,6 +158,24 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const A_LINE_OF_THE_RECEIPT = 'the lines of the sum are gathered in one list at the head of the part, where the same question is asked in the same words';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: .instruction-carousel' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: .instruction-pagination-custom' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: .swiper-slide' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: field for_android[link]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: field for_android[status]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: field for_android[version]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: field for_ios[link]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: field for_ios[status]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/apps-settings.blade.php :: field for_ios[version]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: #apple_login' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: #facebook_login' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: #google_login' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: field apple_login' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: field facebook_login' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: field google_login' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: when !$configStatus[\'apple\']' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: when !$configStatus[\'facebook\']' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
+        'resources/views/admin-views/system-setup/login-settings/customer-login-setup.blade.php :: when !$configStatus[\'google\']' => self::ONE_LINE_FOR_EVERY_HOUSE_TO_SIGN_IN_WITH,
         'resources/views/admin-views/system-setup/currency/view.blade.php :: data-modal-id' => self::A_WINDOW_THAT_WAS_NEVER_WRITTEN,
         'resources/views/admin-views/system-setup/currency/view.blade.php :: data-toggle-id' => self::A_WINDOW_THAT_WAS_NEVER_WRITTEN,
         'resources/views/admin-views/system-setup/language/translate.blade.php :: .progress-circle' => self::A_RING_THAT_ALWAYS_SAID_87,
