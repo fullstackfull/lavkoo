@@ -91,9 +91,10 @@ return [
             'resources/views/admin-views/deal/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
             ],
-            'resources/views/admin-views/vendor/view/clearance_sale.blade.php' => [
+            'resources/views/admin-views/vendor/partials/_clearance.blade.php' => [
                 '$clearanceConfig?->discount_amount',
-                '$clearanceProduct->discount_amount',
+            ],
+            'resources/views/admin-views/vendor/view/clearance_sale.blade.php' => [
                 '$clearanceProduct->discount_amount. \' %\'',
             ],
             'resources/views/file-exports/vendor-report.blade.php' => [
