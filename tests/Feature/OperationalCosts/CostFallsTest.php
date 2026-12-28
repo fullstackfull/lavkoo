@@ -88,6 +88,17 @@ class CostFallsTest extends TestCase
         $this->assertSame(['0.00', '20.00'], [$drawn['staysFrom'], $drawn['stays']]);
     }
 
+    public function test_a_cost_that_was_given_back_rises_and_the_drawing_stays_within_its_frame(): void
+    {
+        $falls = CostFalls::of([$this->sale('100', [['cogs', 'product_cost', '-100', '-100']])]);
+        $drawn = $falls->drawnAgainst(Money::of('100'));
+
+        $this->assertSame('50.00', $drawn['sold']);
+        $this->assertSame([['50.00', '50.00']], array_map(static fn (array $step): array => [$step['from'], $step['wide']], $drawn['steps']));
+        $this->assertSame(['0.00', '100.00', false], [$drawn['staysFrom'], $drawn['stays'], $drawn['isLoss']]);
+        $this->assertSame('100.00', $falls->steps[0]->settledShare(), 'What was given back is settled too.');
+    }
+
     public function test_without_a_cost_there_is_nothing_to_draw_but_what_was_sold(): void
     {
         $falls = CostFalls::of([$this->sale('80', [])]);

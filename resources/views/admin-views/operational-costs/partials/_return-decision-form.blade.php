@@ -1,8 +1,11 @@
 {{-- One return decision: units to put back on the shelf and where, and damaged units to write off. For a claim the channel accepted the two numbers must add up to the units it
      has not had decided ($units); for a return a person records ($claim is null) the token is the number of units already decided on the line, the same for every form opened at the
-     same moment, so a double submit and two people recording one parcel are one decision. Expects $line, $locations, $claim, $token, $units, $restockUnits and $defaultLocation. --}}
+     same moment, so a double submit and two people recording one parcel are one decision. Expects $line, $locations, $claim, $token, $units, $restockUnits and $defaultLocation; with $cost (WhatTheUnitsCost, for who may see costs) each way also says what it does to
+     the money while one chooses. --}}
+@use('App\Http\Controllers\Admin\OperationalCosts\CostFormat')
 @php $of = $line->id . '-' . ($claim ?? 'manual'); @endphp
-<form method="POST" action="{{ route('admin.operational-costs.returns.decide', $line->id) }}" class="k-return__form" data-return-form @if ($units !== null) data-k-return-of="{{ $units }}" @endif>@csrf
+<form method="POST" action="{{ route('admin.operational-costs.returns.decide', $line->id) }}" class="k-return__form" data-return-form @if ($units !== null) data-k-return-of="{{ $units }}" @endif
+      @if ($cost['each'] ?? null) data-k-each="{{ $cost['each']->toScale(6) }}" data-k-money="{{ $cost['currency'] }}" @endif>@csrf
     @if ($claim !== null)<input type="hidden" name="claim" value="{{ $claim }}">@else<input type="hidden" name="token" value="{{ $token }}">@endif
     <p class="k-return__asked">
         <b>{{ $claim !== null ? translate('return_accepted_by_the_channel') : translate('return_received') }}</b>
@@ -10,11 +13,11 @@
         <span class="k-return__units" data-k-return-units aria-hidden="true"></span>
     </p>
     <label class="k-return__way is-kept" for="restock-{{ $of }}">
-        <x-k.icon name="warehouse" :size="20" /><span>{{ translate('units_to_put_back_on_the_shelf') }}</span>
+        <x-k.icon name="warehouse" :size="20" /><span>{{ translate('units_to_put_back_on_the_shelf') }}@if ($cost['each'] ?? null)<small>{{ translate('goes_back_into_stock') }}: <b class="k-num" data-k-goes="kept">{{ CostFormat::amount($cost['each']->times($restockUnits), $cost['currency']) }}</b></small>@endif</span>
         <input class="k-input" type="number" min="0" step="1" inputmode="numeric" id="restock-{{ $of }}" name="units_restocked" value="{{ $restockUnits }}" required>
     </label>
     <label class="k-return__way is-gone" for="writeoff-{{ $of }}">
-        <x-k.icon name="trash" :size="20" /><span>{{ translate('damaged_units_to_write_off') }}</span>
+        <x-k.icon name="trash" :size="20" /><span>{{ translate('damaged_units_to_write_off') }}@if ($cost['each'] ?? null)<small>{{ translate('stays_in_the_profit_as_a_cost') }}: <b class="k-num" data-k-goes="gone">{{ CostFormat::amount('0', $cost['currency']) }}</b></small>@endif</span>
         <input class="k-input" type="number" min="0" step="1" inputmode="numeric" id="writeoff-{{ $of }}" name="units_written_off" value="0" required>
     </label>
     <x-k.field class="k-return__where" :label="translate('put_back_at')" for="location-{{ $of }}">

@@ -23,12 +23,12 @@ class GoodsAtCost
     }
 
     /**
-     * @param iterable<InventoryCostLayer> $layers
+     * @param iterable<object> $rows whatever names a product by its `product_id`
      * @return Collection<int, Product> by id; a product that is gone, or that the reader may not see, is not among them
      */
-    public function of(iterable $layers): Collection
+    public function of(iterable $rows): Collection
     {
-        return Product::query()->whereIn('id', Collection::make($layers)->pluck('product_id')->unique()->values())->get()->keyBy('id');
+        return Product::query()->whereIn('id', Collection::make($rows)->pluck('product_id')->filter()->unique()->values())->get()->keyBy('id');
     }
 
     public function besideThePrice(InventoryCostLayer $layer, ?Product $product): CostBesidePrice
