@@ -18713,7 +18713,7 @@ return [
 	'no_earnings_yet' => 'لا أرباح بعد',
 	'delivery_failed' => 'تعذّر توصيلها',
 	'could_not_be_delivered' => 'تعذّر توصيلها',
-	'share_of_cancelled_orders' => 'معدّل الإلغاء',
+	'share_of_cancelled_orders' => 'معدل الإلغاء',
 	'strikes_of_the_moderation' => 'مخالفات الإشراف',
 	'waits_for_an_answer' => 'بانتظار الرد',
 	'offers_and_coupons' => 'العروض والقسائم',

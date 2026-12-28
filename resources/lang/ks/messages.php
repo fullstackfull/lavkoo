@@ -9171,7 +9171,7 @@ return [
 	"cleared" => "مُنتهية",
 	"sla_policy_updated" => "حُدّثت سياسة الخدمة",
 	"evaluated" => "قُيّم",
-	"cancellation_rate" => "معدّل الإلغاء",
+	"cancellation_rate" => 'معدل الإلغاء',
 	"return_rate" => "معدّل الإرجاع",
 	"refund_rate" => "معدّل الاسترداد",
 	"avg_rating" => "متوسّط التقييم",
