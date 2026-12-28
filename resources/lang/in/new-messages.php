@@ -11290,4 +11290,5 @@ return [
 	'where_this_comes_from' => 'यह कहाँ से आता है',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'कौन-सा संस्करण चल रहा है पढ़ा नहीं जा सका, इसलिए तुलना नहीं हो सकती।',
 	'the_source_code' => 'कोड',
+	'it_is_read_in' => 'पढ़ने में',
 ];

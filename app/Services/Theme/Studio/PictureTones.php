@@ -47,7 +47,7 @@ final class PictureTones
     /** The one point in this many at either end that is left out: a petal beside the bottle does not move it. */
     private const STRAY = .04;
 
-    private const REMEMBERED_AS = 'picture-tones:3:';
+    private const REMEMBERED_AS = 'picture-tones:4:';
 
     private const ASKED_AGAIN_AFTER = 3600;
 

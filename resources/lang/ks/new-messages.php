@@ -18617,4 +18617,5 @@ return [
 	'where_this_comes_from' => 'من أين يأتي هذا',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'تعذرت معرفة الإصدار الذي يعمل، فلا يمكن مقارنته.',
 	'the_source_code' => 'شيفرة المتجر',
+	'it_is_read_in' => 'تُقرأ في',
 ];

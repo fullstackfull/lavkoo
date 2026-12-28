@@ -558,6 +558,17 @@ if (!function_exists('dateForItsReaders')) {
     }
 }
 
+if (!function_exists('directionOfWords')) {
+    /**
+     * Which way words are read that somebody wrote in a language of his own: an English question on an Arabic page keeps its mark at its end.
+     * One Arabic letter is enough for "rtl", because a sentence that only begins with the name of a brand is still an Arabic one.
+     */
+    function directionOfWords(?string $words): string
+    {
+        return preg_match('/\p{Arabic}/u', (string) $words) === 1 ? 'rtl' : 'ltr';
+    }
+}
+
 if (!function_exists('countedWord')) {
     /** The word beside a number in the form its language asks for: "أيام" beside 5, "يومًا" beside 14, "day" beside 1. */
     function countedWord(string $of, int|float $count): string

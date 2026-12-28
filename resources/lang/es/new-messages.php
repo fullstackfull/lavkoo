@@ -18607,4 +18607,5 @@ return [
 	'where_this_comes_from' => 'De dónde sale esto',
 	'which_version_runs_could_not_be_read_so_it_cannot_be_compared' => 'No se pudo leer qué versión funciona, así que no puede compararse.',
 	'the_source_code' => 'El código',
+	'it_is_read_in' => 'Se lee en',
 ];
