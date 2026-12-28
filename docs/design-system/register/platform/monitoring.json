@@ -46,14 +46,18 @@
     "resources/views/admin-views/monitoring/sections/backups.blade.php": {
         "name": "Backups",
         "kind": "answer",
+        "windows": [
+            "k-copy",
+            "k-tried"
+        ],
         "forms": [
             "admin.monitoring.actions.backups.recorded",
             "admin.monitoring.actions.backups.restore-tested"
         ],
-        "tables": 2,
         "fields": 8,
-        "old look": 10,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The copies as volumes on a shelf: the height is the size, a seal means it was tried back, a dashed one never said how big it is; above it the age of the newest good copy, below it what is wrong"
     },
     "resources/views/admin-views/monitoring/sections/database.blade.php": {
         "name": "Database",
@@ -254,9 +258,9 @@
     "resources/views/admin-views/monitoring/sections/sla.blade.php": {
         "name": "Sla",
         "kind": "answer",
-        "tables": 6,
-        "old look": 12,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The last year as a wall with one stone for each day: whole, cracked, broken or missing because nobody looked; above it how long the shop was there, below it part by part against its aim"
     },
     "resources/views/admin-views/monitoring/sections/storage.blade.php": {
         "name": "Storage",
@@ -268,14 +272,17 @@
     "resources/views/admin-views/monitoring/sections/synthetics.blade.php": {
         "name": "Synthetics",
         "kind": "answer",
+        "windows": [
+            "k-stop"
+        ],
         "forms": [
             "admin.monitoring.actions.synthetics.add",
             "admin.monitoring.actions.synthetics.remove"
         ],
-        "tables": 5,
         "fields": 5,
-        "old look": 17,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An automatic visitor on a path of stones joined by his footprints: each stone says how often the page opened, the cracked red one is where he stumbled, and a stop is added and taken away here"
     },
     "resources/views/admin-views/monitoring/sections/timeline.blade.php": {
         "name": "Timeline",

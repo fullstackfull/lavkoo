@@ -21,10 +21,6 @@ return [
                 '$priceFilterSign',
                 '$priceFilterSign',
             ],
-            'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
-                '$minutes($row[\'budget_minutes_at_probe_interval\'])',
-                'number_format((float) $row[\'budget_probes\'], 2)',
-            ],
             'resources/views/admin-views/operational-costs/entries/show.blade.php' => [
                 '$costComponent ? translate($costComponent->costClass()->labelKey()) : $entry->cost_class',
             ],
@@ -174,20 +170,6 @@ return [
             ],
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
-                'number_format($seconds / 3600, 1)',
-                'number_format($seconds / 60, 1)',
-                'number_format($seconds, 1)',
-                'number_format((float) $row[\'budget_probes\'], 2)',
-                'number_format((float) $value / 60, 1)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 3, \'.\', \',\')',
-            ],
-            'resources/views/admin-views/monitoring/sections/synthetics.blade.php' => [
-                'number_format((float) $value, 1)',
-                'number_format((float) $value, 2, \'.\', \',\')',
             ],
         ],
         'a key or an exact figure that is compared or stored, printed for nobody' => [
