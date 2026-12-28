@@ -102,8 +102,8 @@ return [
         ],
         'units of stock' => [
             'resources/views/seller-views/inventory/movements.blade.php' => [
-                '$movement->balance_after === null ? \'—\' : (int) $movement->balance_after',
-                '$movement->balance_after === null ? \'—\' : (int) $movement->balance_after - (int) $movement->qty_change',
+                'number_format($balance - $change)',
+                'number_format($balance)',
             ],
         ],
         'the price of electricity, in the currency and the decimals an operator typed for it' => [
@@ -284,13 +284,9 @@ return [
             ],
             'resources/views/seller-views/home.blade.php' => [
                 'number_format($kpi[\'value\'], 1)',
-                'number_format((float) $row[\'limit\'] * 100, 1)',
-                'number_format((float) $row[\'value\'] * 100, 1)',
-                'number_format((float) $row[\'value\'] * 100, 1)',
+                'number_format((float) $rate * 100, 1)',
             ],
             'resources/views/seller-views/inventory/index.blade.php' => [
-                'number_format($cover, 1)',
-                'number_format($cover, 1)',
                 'number_format($daily, 1)',
             ],
             'resources/views/vendor-views/marketplace/seller-center.blade.php' => [
@@ -396,9 +392,6 @@ return [
             ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
-            ],
-            'resources/views/vendor-views/product/view.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],
             'resources/views/vendor-views/report/partials/_race.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',

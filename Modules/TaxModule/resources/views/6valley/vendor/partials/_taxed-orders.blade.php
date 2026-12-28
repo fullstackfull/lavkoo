@@ -21,7 +21,7 @@
                 @php
                     $record = $reportMoney->recordOf(transaction: $orderTransaction);
                     $taxes = $orderTransaction->orderTaxes;
-                    $kinds = $taxes->groupBy(fn (object $one): string => $one['tax_on'] . '|' . $one['tax_name'])->sortKeys();
+                    $kinds = $taxes->sortBy('tax_on')->groupBy(fn (object $one): string => $one['tax_on'] . '|' . $one['tax_name']);
                     $tax = count($taxes) > 0 ? $taxes->sum('tax_amount') : $orderTransaction->order?->total_tax_amount;
                 @endphp
                 <tr style="--k-share: {{ $orderTransaction['order_amount'] > 0 ? round(min(1, max(0, $tax / $orderTransaction['order_amount'])) * 100, 1) : 0 }}">

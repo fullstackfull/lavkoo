@@ -21,6 +21,7 @@ final class InWords
     public static function lasting(int|float $seconds): string
     {
         return match (true) {
+            $seconds > 0 && $seconds < 1 => self::took(milliseconds: $seconds * 1000),
             $seconds < 90 => countOf(of: 'second', count: (int) round($seconds)),
             $seconds < 5400 => countOf(of: 'minute', count: (int) round($seconds / 60)),
             $seconds < 172800 => countOf(of: 'hour', count: (int) round($seconds / 3600)),

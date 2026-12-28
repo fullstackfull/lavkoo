@@ -50,7 +50,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
     ];
 
     /** What the page of one product prints of it, from the top. */
-    private const ONE_PRODUCT = ['sold', 'price', 'delivery', 'discount', 'variation'];
+    private const ONE_PRODUCT = ['price in the offer', 'price', 'offer', 'variation', 'sold', 'delivery', 'discount'];
 
     protected function setUp(): void
     {
@@ -246,11 +246,14 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             'vendor-views/product/barcode' => 1,
             'vendor-views/product/barcode-pdf' => 1,
             'vendor-views/product/partials/_glance' => 1,
+            'vendor-views/product/partials/file/_counter' => 3,
+            'vendor-views/product/partials/file/_facts' => 2,
+            'vendor-views/product/partials/file/_sells' => 1,
             'vendor-views/product/partials/list/_row' => 1,
-            'vendor-views/product/partials/offcanvas/_product-gallery-details-offcanvas' => 4,
+            'vendor-views/product/partials/offcanvas/_product-gallery-details-offcanvas' => 2,
+            'vendor-views/product/partials/_update-stock' => 1,
             'vendor-views/product/request-restock-list' => 1,
             'vendor-views/product/stock-limit-list' => 1,
-            'vendor-views/product/view' => 6,
             'vendor-views/report/all-product' => 3,
         ];
 

@@ -5,6 +5,8 @@ namespace App\Services\SellerCenter\Lists;
 use App\Models\Product;
 use App\Models\SellerInsight;
 use App\Services\SellerCenter\Status;
+use App\Services\SellerCenter\TableFilters;
+use App\Services\SellerIntelligence\Producers\ListingQualityProducer;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
@@ -30,11 +32,15 @@ class ProductList
         'out_of_stock' => ['label' => 'out_of_stock', 'tone' => 'critical'],
     ];
 
+    public function __construct(private readonly ListingQualityProducer $scale)
+    {
+    }
+
     public function paginate(int $sellerId, Request $request): LengthAwarePaginator
     {
         $view = $this->view($request);
 
-        $query = Product::withoutGlobalScope('translate')
+        $query = Product::withoutGlobalScope('translate')->with(['brand', 'category'])
             ->where(['added_by' => 'seller', 'user_id' => $sellerId]);
 
         $search = trim((string) $request->query('q', ''));
@@ -45,10 +51,16 @@ class ProductList
             });
         }
 
+        $ids = TableFilters::idsOf($request->query('ids'));
+        if ($ids !== []) {
+            $query->whereIn('id', $ids);
+        }
+
         match ($view) {
             'active' => $query->where(['status' => 1, 'request_status' => 1]),
-            'draft' => $query->where('request_status', 0),
-            'under_review' => $query->where('request_status', 0)->where('status', 1),
+            // The same answers as statusOf(), or a line would say another state than the place it was found in.
+            'draft' => $query->where(['request_status' => 1, 'status' => 0]),
+            'under_review' => $query->where('request_status', 0),
             'rejected' => $query->where('request_status', 2),
             'out_of_stock' => $query->where('current_stock', '<=', 0),
             'issues' => $query->whereIn('id', $this->productIdsWithIssues($sellerId)),
@@ -105,25 +117,16 @@ class ProductList
     }
 
     /**
-     * Listing quality as a percentage of the fields a complete listing carries.
+     * How much of a listing is told, and what still lacks. Weighed by the same scale as the message about it, so a line never calls
+     * complete what the message under it calls unfinished.
      *
-     * Counted from the row rather than stored, and deliberately simple: every part of the score is
-     * something the seller can see and fix on the product page.
+     * @return array{int, list<string>}
      */
-    public function listingQuality(Product $product): int
+    public function listingQuality(Product $product): array
     {
-        $checks = [
-            trim((string) $product->getRawOriginal('name')) !== '',
-            trim((string) $product->getRawOriginal('details')) !== '',
-            !empty($product->thumbnail),
-            count(json_decode((string) $product->images, true) ?: []) > 1,
-            !empty($product->code),
-            (float) $product->unit_price > 0,
-            !empty($product->category_ids) && $product->category_ids !== '[]',
-            !empty($product->brand_id),
-        ];
+        [$score, $missing] = $this->scale->score($product);
 
-        return (int) round((count(array_filter($checks)) / count($checks)) * 100);
+        return [$score, array_values(array_diff($missing, in_array('description', $missing, true) ? ['details'] : []))];
     }
 
     public function qualityTone(int $percent): string
@@ -145,6 +148,7 @@ class ProductList
                 ['value' => 'rejected', 'label' => translate('rejected')],
                 ['value' => 'out_of_stock', 'label' => translate('out_of_stock')],
             ]],
+            'ids' => ['label' => 'the_ones_you_came_for', 'type' => TableFilters::IDS],
             'issues' => ['label' => 'issues', 'type' => 'enum', 'group' => 'catalog', 'tone' => 'high', 'options' => [
                 ['value' => 'any', 'label' => translate('any')],
             ]],
@@ -154,11 +158,15 @@ class ProductList
     /** The view a request is asking for, accepting the Control Tower's `?issues=any` drill-down. */
     public function view(Request $request): string
     {
+        // A message that names its products leads to those, whatever else is told about them.
+        if (TableFilters::idsOf($request->query('ids')) !== []) {
+            return 'all';
+        }
         if ($request->query('issues') === 'any') {
             return 'issues';
         }
 
-        $view = (string) ($request->query('view') ?? $request->query('status') ?? 'all');
+        $view = (string) ($request->query('status') ?: $request->query('view') ?: 'all');
 
         return array_key_exists($view, self::VIEWS) ? $view : 'all';
     }

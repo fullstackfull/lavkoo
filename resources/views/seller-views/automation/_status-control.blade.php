@@ -1,20 +1,17 @@
-{{-- Pause, resume, or nothing at all.
-
-     A rule the marketplace stopped gets no resume control, because the server refuses one: a button
-     that always fails is worse than its absence (handoff 08 A1). The seller is pointed at support
-     instead. --}}
+{{-- A rule the platform stopped gets no resume control, because the server refuses one: the shop is led to the support instead. --}}
 @php($statusUrl = \App\Services\SellerCenter\Shell::route('seller.automation.status', $rule['id']))
 
 @if ($rule['stopped_by_marketplace'])
     @if ($helpUrl = \App\Services\SellerCenter\Shell::route('seller.help'))
-        <a class="sc-btn sc-btn--ghost sc-btn--sm" href="{{ $helpUrl }}">{{ translate('contact_support') }}</a>
+        <a class="k-btn k-btn--secondary k-btn--sm" href="{{ $helpUrl }}">{{ translate('contact_support') }}</a>
     @endif
 @elseif ($statusUrl)
-    <form method="POST" action="{{ $statusUrl }}" style="display:inline">
+    <form method="POST" action="{{ $statusUrl }}">
         @csrf
         @method('PUT')
         <input type="hidden" name="status" value="{{ $rule['status'] === 'active' ? 'paused' : 'active' }}">
-        <button type="submit" class="sc-btn sc-btn--ghost sc-btn--sm">
+        <button type="submit" class="k-btn k-btn--{{ $rule['status'] === 'active' ? 'ghost' : 'secondary' }} k-btn--sm">
+            <x-k.icon :name="$rule['status'] === 'active' ? 'pause' : 'play'" :size="15" />
             {{ $rule['status'] === 'active' ? translate('pause') : ($rule['may_resume'] ? translate('resume') : translate('activate')) }}
         </button>
     </form>

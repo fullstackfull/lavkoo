@@ -30,13 +30,15 @@
         "name": "Apis",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Every address of the API is a lamp, grouped by version and lit when it was called; clicking a version narrows the room, the most called stand under it, the unused, the leaving and the unknown are folded."
     },
     "resources/views/admin-views/monitoring/sections/application.blade.php": {
         "name": "Application",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "What makes the shop fast is a string of six lamps, lit where it is prepared; under it what the shop runs on and how long the monitoring remembers."
     },
     "resources/views/admin-views/monitoring/sections/backups.blade.php": {
         "name": "Backups",
@@ -54,7 +56,8 @@
         "name": "Database",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The questions that keep the database busiest stand on one scale of time, the usual as a bar and the longest once as a line; its connections are seats, the taken ones lit, and all it says of itself is folded."
     },
     "resources/views/admin-views/monitoring/sections/deployments.blade.php": {
         "name": "Deployments",
@@ -82,7 +85,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Each kind of error is one row: how often as loudly as it is, what broke in plain words, and a bar from its first to its last hour; an opened one tells its story from first to last, with its trace and each time it happened."
     },
     "resources/views/admin-views/monitoring/sections/incidents.blade.php": {
         "name": "Incidents",
@@ -129,7 +133,8 @@
         "name": "Live",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The pulse of the shop: requests per minute as one large beat with the breaks marked on it, beneath it what was answered, what is asked for and with what people come; what cannot be felt is a flat line that says why."
     },
     "resources/views/admin-views/monitoring/sections/logs.blade.php": {
         "name": "Logs",
@@ -139,7 +144,8 @@
         ],
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The log is read as a diary: a sheet per day, a line per event with its hour and weight, repeats counted, the trace folded under it, with search, day, file and level above."
     },
     "resources/views/admin-views/monitoring/sections/network.blade.php": {
         "name": "Network",
@@ -180,25 +186,29 @@
             "admin.monitoring.failed-job"
         ],
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The work that waits is a line of people before its counters, with how long the first one waits and who serves; work that failed can go back into the line or be let go after a question."
     },
     "resources/views/admin-views/monitoring/sections/redis.blade.php": {
         "name": "Redis",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A glass of the fast memory, filled as far as it is, with the mark of the most it ever held, beside it who relies on it; its keys, slow commands and own words are folded."
     },
     "resources/views/admin-views/monitoring/sections/requests.blade.php": {
         "name": "Requests",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "How many pages were asked for and how long people waited, over the hours; the four audiences as doors as wide as their share, and folded under them where the time of the server goes."
     },
     "resources/views/admin-views/monitoring/sections/scheduler.blade.php": {
         "name": "Scheduler",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The plan of the tasks is a clock of the day with an inner ring of the hour; each task is a bead in its state, and what did not run on time stands under it with its last and next run."
     },
     "resources/views/admin-views/monitoring/sections/search.blade.php": {
         "name": "Search",
@@ -206,8 +216,9 @@
         "forms": [
             "admin.monitoring.search.rebuild"
         ],
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One search field says how many products are found; a shelf of cards shows the found, the outdated and the missing ones, and the whole index is written anew from beside it."
     },
     "resources/views/admin-views/monitoring/sections/security.blade.php": {
         "name": "Security",
@@ -280,19 +291,22 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Kept requests stand on a departures board; an opened one is a flight over the time it took, coloured by what it waited for, its longest stops numbered and listed, the whole way step by step folded under it."
     },
     "resources/views/admin-views/monitoring/sections/web-vitals.blade.php": {
         "name": "Web vitals",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Five phones show how a page arrives, from the white screen to the calm page, each with its time and the share of good visits; under them which pages make people wait, and the readings over time."
     },
     "resources/views/admin-views/monitoring/sections/webserver.blade.php": {
         "name": "Webserver",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The hall at the door, with a seat for every request it is answering; under it the connections, the workers who build the pages and the code ready in memory, each said to be unmeasured where it is."
     }
 }

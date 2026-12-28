@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Web;
 
+use App\Models\Attribute;
 use App\Services\Theme\StorefrontThemeRenderer;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -98,9 +99,24 @@ class AProductsPageTellsItsChoicesAsTheLookAsksTest extends TestCase
         DB::table('products')->where('id', 8)->update(['details' => '<h2>What it is</h2><p>' . str_repeat('A light cream. ', 40) . '</p>']);
 
         $short = $this->pageOf(7);
-        $this->assertStringContainsString('What it is A light cream.', $short);
+        $this->assertMatchesRegularExpression('/<p class="lk-buy__short" dir="auto">A light cream\.\s*<\/p>/', $short, 'a heading is read on into the sentence under it');
         $this->assertStringNotContainsString('href="#overview">' . translate('read_more'), $short);
         $this->assertStringContainsString('href="#overview">' . translate('read_more'), $this->pageOf(8));
+    }
+
+    public function test_a_kind_of_choice_is_called_as_its_attribute_is_in_the_language_of_the_reader(): void
+    {
+        $this->wear([]);
+        DB::table('attributes')->insert([['id' => 1, 'name' => 'Size']]);
+        DB::table('translations')->insert(['translationable_type' => Attribute::class, 'translationable_id' => 1, 'locale' => getDefaultLanguage(), 'key' => 'name', 'value' => 'المقاس']);
+        $heading = '/<p class="lk-kind__head"><bdi>(.+?)<\/bdi><\/p>/u';
+
+        preg_match($heading, $this->pageOf(7), $found);
+        $this->assertSame('المقاس', $found[1]);
+
+        DB::table('attributes')->where('id', 1)->update(['name' => 'Voltage']);
+        preg_match($heading, $this->pageOf(7), $found);
+        $this->assertSame('Size', $found[1], 'the attribute means something else by now');
     }
 
     /**

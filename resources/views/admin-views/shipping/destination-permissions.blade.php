@@ -11,7 +11,8 @@
     @endphp
     <x-k.area name="delivery" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('shipping_permissions')" :subtitle="translate('shipping_permissions_subtitle')">
+        <x-k.page-header :title="translate('shipping_permissions')" :subtitle="translate('shipping_permissions_subtitle')"
+                         :back="request()->filled('product_id') ? route('admin.shipping.destination-permissions.index') : null">
             <x-slot:actions>
                 {{-- A product is found by its name or its number; what is asked for is its number, and finding it grants nothing. --}}
                 <form action="{{ route('admin.shipping.destination-permissions.index') }}" method="GET" class="k-passport__which" role="search" data-k-finds-product="{{ route('admin.products.picker-options') }}" data-k-none="{{ translate('no_product_has_this_name') }}">

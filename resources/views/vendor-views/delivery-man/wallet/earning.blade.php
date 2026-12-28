@@ -35,7 +35,7 @@
                     </form>
                 </header>
                 @if (count($orders) > 0)
-                    <ol id="set-rows">
+                    <ol id="set-rows" data-k-rows>
                         @foreach($orders as $order)
                             <li @class(['is-theirs' => $order['order_status'] === 'delivered'])>
                                 <a class="k-num" href="{{route('vendor.orders.details',$order['id'])}}" aria-label="{{ translate('order_no') }} {{ $order['id'] }}">{{$order['id']}}</a>

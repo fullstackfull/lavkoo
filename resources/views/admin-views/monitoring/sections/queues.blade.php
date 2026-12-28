@@ -26,10 +26,10 @@
     <x-mon.missing :state="$panel['backend']['state']" :title="translate('the_queue_cannot_be_read')" :note="$panel['backend']['note'] ?? null" :remedy="$panel['backend']['remedy'] ?? null" />
 @endif
 
-<section class="k-lines k-pane k-night k-stage" aria-labelledby="k-lines-title">
+<section class="k-queueing k-pane k-night k-stage" aria-labelledby="k-queueing-title">
     <header>
         <div>
-            <h2 id="k-lines-title">{{ match ($workers['verdict']) {
+            <h2 id="k-queueing-title">{{ match ($workers['verdict']) {
                 'consuming' => translate('somebody_serves_the_queue'),
                 'stalled' => translate('nobody_serves_the_queue'),
                 'not_processing' => translate('no_worker_is_set_up_for_the_queue'),
@@ -39,7 +39,7 @@
             <x-mon.server-says :note="$workers['note'] ?? null" :remedy="$workers['remedy'] ?? null" :source="$workers['source'] ?? null" />
         </div>
         @if ($throughput['state'] === 'ok')
-            <p class="k-lines__done"><b class="k-num">{{ $figure($totals['processed']) }}</b><span>{{ translate('done_in_this_time') }}</span>
+            <p class="k-queueing__done"><b class="k-num">{{ $figure($totals['processed']) }}</b><span>{{ translate('done_in_this_time') }}</span>
                 @if ($totals['failed'])<span>{{ strtr(translate(':count_of_them_failed'), [':count' => $figure($totals['failed'])]) }}</span>@endif</p>
         @endif
     </header>
@@ -49,8 +49,8 @@
             $more = (int) $row['pending'] - $people;
             $tone = match ($row['lag_state']) { 'critical' => 'bad', 'degraded' => 'warn', default => null };
         @endphp
-        <article class="k-line {{ $isServed && $row['paused'] !== true ? 'is-served' : '' }}" @if ($tone) data-tone="{{ $tone }}" @endif>
-            <div class="k-line__desk">
+        <article class="k-queue-line {{ $isServed && $row['paused'] !== true ? 'is-served' : '' }}" @if ($tone) data-tone="{{ $tone }}" @endif>
+            <div class="k-queue-line__desk">
                 <span aria-hidden="true"><x-k.icon :name="$row['paused'] === true ? 'pause' : ($isServed ? 'user' : 'moon')" :size="24" />@for ($person = 0; $person < min(4, (int) $row['reserved']); $person++)<svg viewBox="0 0 20 34"><use href="#k-person" /></svg>@endfor</span>
                 <b><bdi>{{ $row['queue'] }}</bdi></b>
                 <small>
@@ -63,12 +63,12 @@
                 </small>
             </div>
             @if ($row['pending'] === null)
-                <p class="k-line__calm">{{ $row['in_backend'] ? InWords::missing(state: $queues['columns']['pending']['state'] ?? null) : translate('it_worked_in_this_time_and_is_not_in_the_list_now') }}</p>
+                <p class="k-queue-line__calm">{{ $row['in_backend'] ? InWords::missing(state: $queues['columns']['pending']['state'] ?? null) : translate('it_worked_in_this_time_and_is_not_in_the_list_now') }}</p>
             @elseif ($people === 0)
-                <p class="k-line__calm">{{ translate('nobody_waits') }}</p>
+                <p class="k-queue-line__calm">{{ translate('nobody_waits') }}</p>
             @else
-                <div class="k-line__people">
-                    @if ($row['oldest_wait_seconds'] !== null)<p class="k-line__first"><b>{{ $waited($row['oldest_wait_seconds']) }}</b> <span>{{ translate('the_first_has_waited') }}</span></p>@endif
+                <div class="k-queue-line__people">
+                    @if ($row['oldest_wait_seconds'] !== null)<p class="k-queue-line__first"><b>{{ $waited($row['oldest_wait_seconds']) }}</b> <span>{{ translate('the_first_has_waited') }}</span></p>@endif
                     <div aria-hidden="true">@for ($person = 0; $person < $people; $person++)<svg viewBox="0 0 20 34"><use href="#k-person" /></svg>@endfor</div>
                     <p>{{ strtr(translate('in_line_:count'), [':count' => $figure($row['pending'])]) }}@if ($more > 0)<span>{{ strtr(translate('not_drawn_:count'), [':count' => $figure($more)]) }}</span>@endif
                         @if (($row['delayed'] ?? 0) > 0)<span>{{ strtr(translate('come_back_later_:count'), [':count' => $figure($row['delayed'])]) }}</span>@endif</p>
@@ -79,7 +79,7 @@
     @if (empty($queues['rows']))
         <x-mon.missing :state="$queues['state'] === 'ok' ? 'no_data' : $queues['state']" :title="translate('no_line_can_be_seen')" :note="$queues['note'] ?? null" :remedy="$queues['remedy'] ?? null" />
     @endif
-    <svg class="k-lines__shape" aria-hidden="true"><symbol id="k-person" viewBox="0 0 20 34"><circle cx="10" cy="6.4" r="5.6" /><path d="M1 32.5V22.4a9 9 0 0 1 18 0v10.1a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 1 32.5Z" /></symbol></svg>
+    <svg class="k-queueing__shape" aria-hidden="true"><symbol id="k-person" viewBox="0 0 20 34"><circle cx="10" cy="6.4" r="5.6" /><path d="M1 32.5V22.4a9 9 0 0 1 18 0v10.1a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 1 32.5Z" /></symbol></svg>
 </section>
 
 <section class="k-fallen" aria-labelledby="k-fallen-title">
