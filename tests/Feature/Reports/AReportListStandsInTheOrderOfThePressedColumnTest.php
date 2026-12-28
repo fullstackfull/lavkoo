@@ -60,6 +60,42 @@ class AReportListStandsInTheOrderOfThePressedColumnTest extends ApiAddressTestCa
         $this->assertSame([62, 63, 61], $this->goodsOf('/admin/stock/product-stock?sorted=-changed'));
     }
 
+    public function test_the_settlements_stand_by_what_their_orders_came_to(): void
+    {
+        $this->assertSame([3, 2, 1], $this->ordersOf('/admin/transaction/order-transaction-list?date_type=this_year', 'transactions', 'order_id'), 'by itself: the newest first');
+
+        DB::table('orders')->where('id', 1)->update(['order_amount' => 30]);
+        DB::table('orders')->where('id', 3)->update(['order_amount' => 20]);
+
+        $byAmount = '/admin/transaction/order-transaction-list?date_type=this_year&sorted=-amount';
+        $this->assertSame([3, 2, 1], $this->ordersOf($byAmount, 'transactions', 'order_id'), 'the markets trade in several currencies: no order by amount');
+        config(['gcc.storefronts.enabled' => false]);
+        $this->assertSame([1, 3, 2], $this->ordersOf($byAmount, 'transactions', 'order_id'));
+        $this->assertSame([1, 2, 3], $this->ordersOf('/admin/transaction/order-transaction-list?date_type=this_year&sorted=number', 'transactions', 'order_id'));
+    }
+
+    public function test_what_the_platform_bore_stands_by_how_much_it_was(): void
+    {
+        foreach ([1 => 4.0, 2 => 9.0, 3 => 6.0] as $order => $borne) {
+            DB::table('orders')->where('id', $order)->update([
+                'order_status' => 'delivered', 'order_type' => 'default_type', 'coupon_code' => 'OURS', 'coupon_discount_bearer' => 'inhouse', 'discount_amount' => $borne, 'discount_type' => 'coupon_discount',
+            ]);
+        }
+        $list = '/admin/transaction/expense-transaction-list?date_type=this_year';
+        config(['gcc.storefronts.enabled' => false]);
+
+        $this->assertSame([3, 2, 1], $this->ordersOf($list, 'expenseTransactionsTable', 'id'));
+        $this->assertSame([2, 3, 1], $this->ordersOf($list . '&sorted=-expense', 'expenseTransactionsTable', 'id'));
+        $this->assertSame([1, 3, 2], $this->ordersOf($list . '&sorted=expense', 'expenseTransactionsTable', 'id'));
+        $this->assertSame([1, 2, 3], $this->ordersOf($list . '&sorted=date', 'expenseTransactionsTable', 'id'));
+    }
+
+    /** @return list<int> */
+    private function ordersOf(string $address, string $list, string $number): array
+    {
+        return $this->get($address)->assertOk()->viewData($list)->getCollection()->pluck($number)->map(static fn (mixed $order): int => (int) $order)->all();
+    }
+
     /** @return list<int> the products of this test in the order the page shows them */
     private function goodsOf(string $address): array
     {

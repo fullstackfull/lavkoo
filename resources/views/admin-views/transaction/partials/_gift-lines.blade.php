@@ -1,7 +1,7 @@
 {{-- Every gift: to whom, with which payment it came, what was paid in and what the platform laid on top. --}}
 @use('App\Utils\Helpers')
 @if ($bonuses->total() > 0 || $filters['search'])
-<x-k.data-view class="k-report-list" :title="translate('total_transactions')" :count="number_format($bonuses->total())" searchName="search" :searchValue="$filters['search']" :searchPlaceholder="translate('search_by_Name_or_Email_or_Phone')">
+<x-k.data-view class="k-report-list" :order="$sorting" :names="['date' => translate('transaction_date'), 'paid_in' => translate('add_fund'), 'bonus' => translate('bonus_amount')]" :title="translate('total_transactions')" :count="number_format($bonuses->total())" searchName="search" :searchValue="$filters['search']" :searchPlaceholder="translate('search_by_Name_or_Email_or_Phone')">
     <x-slot:actions>
         <a class="k-btn k-btn--secondary" href="{{ route('admin.transaction.wallet-bonus-pdf', request()->except('page')) }}"><x-k.icon name="download" :size="15" /> <span class="text">{{ translate('download_PDF') }}</span></a>
         <a class="k-btn k-btn--secondary" href="{{ route('admin.transaction.wallet-bonus-export-excel', request()->except('page')) }}"><x-k.icon name="download" :size="15" /> {{ translate('export') }}</a>
@@ -13,10 +13,10 @@
             <th class="k-cell--sl">{{ translate('SL') }}</th>
             <th>{{ translate('Customer_Name') }}</th>
             <th>{{ translate('transaction_ID') }}</th>
-            <th>{{ translate('transaction_date') }}</th>
+            <x-k.sort :order="$sorting" by="date">{{ translate('transaction_date') }}</x-k.sort>
             <th>{{ translate('payment_method') }}</th>
-            <th class="k-table__num">{{ translate('add_fund') }}</th>
-            <th class="k-table__num">{{ translate('bonus_amount') }}</th>
+            <x-k.sort :order="$sorting" by="paid_in" class="k-table__num">{{ translate('add_fund') }}</x-k.sort>
+            <x-k.sort :order="$sorting" by="bonus" class="k-table__num">{{ translate('bonus_amount') }}</x-k.sort>
             <th><span class="visually-hidden">{{ translate('action') }}</span></th>
         </tr>
         </thead>

@@ -3,9 +3,9 @@
     use App\Services\DiscountShares\WhoBoreTheDiscounts;
 
     $whoBore = app(WhoBoreTheDiscounts::class);
-    $asked = ['search'=>request('search'), 'date_type'=>request('date_type'), 'from'=>request('from'), 'to'=>request('to')];
+    $asked = ['search'=>request('search'), 'date_type'=>request('date_type'), 'from'=>request('from'), 'to'=>request('to')] + $sorting->inTheAddress();
 @endphp
-<x-k.data-view class="k-report-list" :title="translate('total_Transactions')" :count="number_format($expenseTransactionsTable->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_by_Order_ID_or_Transaction_ID')">
+<x-k.data-view class="k-report-list" :order="$sorting" :names="['number' => translate('order_ID'), 'date' => translate('transaction_Date'), 'expense' => translate('expense_Amount')]" :title="translate('total_Transactions')" :count="number_format($expenseTransactionsTable->total())" searchName="search" :searchValue="$search" :searchPlaceholder="translate('search_by_Order_ID_or_Transaction_ID')">
     <x-slot:actions>
         <a class="k-btn k-btn--secondary" href="{{ route('admin.transaction.expense-transaction-summary-pdf', $asked) }}"><x-k.icon name="download" :size="15" /> {{ translate('download_PDF') }}</a>
         <a class="k-btn k-btn--secondary" href="{{ route('admin.transaction.expense-transaction-export-excel', $asked) }}"><x-k.icon name="download" :size="15" /> {{ translate('export') }}</a>
@@ -15,11 +15,11 @@
         <thead>
         <tr>
             <th class="k-cell--sl">{{ translate('SL') }}</th>
-            <th>{{ translate('order_ID') }}</th>
+            <x-k.sort :order="$sorting" by="number">{{ translate('order_ID') }}</x-k.sort>
             <th>{{ translate('XID') }}</th>
-            <th>{{ translate('transaction_Date') }}</th>
+            <x-k.sort :order="$sorting" by="date">{{ translate('transaction_Date') }}</x-k.sort>
             <th>{{ translate('expense_Type') }}</th>
-            <th class="k-table__num">{{ translate('expense_Amount') }}</th>
+            <x-k.sort :order="$sorting" by="expense" class="k-table__num">{{ translate('expense_Amount') }}</x-k.sort>
             <th><span class="visually-hidden">{{ translate('action') }}</span></th>
         </tr>
         </thead>

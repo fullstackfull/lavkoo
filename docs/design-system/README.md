@@ -120,7 +120,7 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `<x-k.choose for="selectId">` with `<x-k.choice value scene more>` | few answers, seen as pictures or words; the select keeps the answer |
 | `.k-choices > .k-choice(--pictured)`, `.k-segments--fields` | the same for raw radio buttons |
 | `.k-unit > input + .k-unit__of` | a figure with its unit inside the field |
-| `<x-k.counted of="day" field="days" :count="$days" />` | the word beside a typed number, in the form its language asks for (`forms.js` turns it while the number is typed); in a sentence `countOf(of: 'day', count: 14)`. Words: second, minute, hour, day, week, month, piece, point, order, product, customer, time, file |
+| `<x-k.counted class="k-unit__of" of="day" field="days" :count="$days" />` | the word beside a typed number (inside a `.k-unit`, as here, or after the field), in the form its language asks for (`forms.js` turns it while the number is typed); in a sentence `countOf(of: 'day', count: 14)`. Words: second, minute, hour, day, week, month, piece, point, order, product, customer, time, file |
 | `.k-day` round `<span>`, `.k-day__said`, an icon and `<input type="date">` or `datetime-local` | a day, or a day with its hour, written in the language of the reader; the raw date field lies under it, so a press opens the calendar (`forms.js`) |
 | `<x-k.languages>` | the languages a text is asked for in, one tab each, with a bead that fills |
 | `<x-k.drop shape="2/1" :src>` | the place a picture is laid down in; the raw file field in the slot; `<x-media-guide for="…">` under it |
