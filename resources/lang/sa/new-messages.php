@@ -17760,4 +17760,9 @@ ____________________________________________________on_search_engines_and_see_th
 	'pay_online_or_on_delivery' => 'الدفع إلكترونيًا أو عند الاستلام',
 	'ask_the_shop' => 'اسأل المتجر',
 	'your_message' => 'رسالتك',
+	'who_sends_the_orders_and_what_was_read' => 'من يرسل الطلبات، والاتصال، وآخر مزامنة',
+	'a_person_has_to_decide_here' => 'يحتاج إلى قرار شخص',
+	'name_of_the_reason' => 'اسم السبب في النظام',
+	'name_of_our_brand_or_category' => 'اسم العلامة أو التصنيف لدينا',
+	'entered_by_hand' => 'أُدخلت يدويًا',
 ];

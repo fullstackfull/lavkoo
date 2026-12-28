@@ -9343,4 +9343,9 @@ return [
 	'pay_online_or_on_delivery' => 'ऑनलाइन या डिलीवरी पर भुगतान',
 	'ask_the_shop' => 'दुकान से पूछें',
 	'your_message' => 'आपका संदेश',
+	'who_sends_the_orders_and_what_was_read' => 'ऑर्डर कौन भेजता है, कनेक्शन और पिछला सिंक',
+	'a_person_has_to_decide_here' => 'किसी व्यक्ति को निर्णय लेना है',
+	'name_of_the_reason' => 'सिस्टम में कारण का नाम',
+	'name_of_our_brand_or_category' => 'हमारे ब्रांड या श्रेणी का नाम',
+	'entered_by_hand' => 'हाथ से दर्ज',
 ];

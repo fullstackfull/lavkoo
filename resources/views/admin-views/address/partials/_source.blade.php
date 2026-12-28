@@ -6,6 +6,7 @@
         AddressCatalogEditor::ADMIN_SOURCE => translate('address_source_admin'),
         'nad_snapshot_2022', SplLookupsConverter::SOURCE => translate('address_source_national_address'),
         SplLookupsConverter::ALIASES_SOURCE => translate('address_source_collected_names'),
+        'manual' => translate('entered_by_hand'),
         default => null,
     };
 @endphp

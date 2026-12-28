@@ -20287,4 +20287,9 @@ return [
 	'pay_online_or_on_delivery' => 'Pay online or on delivery',
 	'ask_the_shop' => 'Ask the shop',
 	'your_message' => 'Your message',
+	'who_sends_the_orders_and_what_was_read' => 'Who sends the orders, the connection and the last sync',
+	'a_person_has_to_decide_here' => 'A person has to decide',
+	'name_of_the_reason' => 'Name of the reason in the system',
+	'name_of_our_brand_or_category' => 'Our name for the brand or category',
+	'entered_by_hand' => 'Entered by hand',
 ];

@@ -15,7 +15,6 @@ use App\Services\Storefront\StorefrontResolver;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -67,7 +66,7 @@ class ChannelTaxonomyController extends Controller
 
         return view('admin-views.sales-channels.taxonomy', [
             'rows' => $rows,
-            'ourNames' => $this->ourNames(rows: $rows),
+            'ourNames' => $this->ourNames(),
             'filters' => ['channel' => $channel, 'kind' => $kind],
             'channels' => SalesChannel::connectable(),
             'kinds' => ChannelTaxonomyMap::KINDS,
@@ -157,18 +156,15 @@ class ChannelTaxonomyController extends Controller
     }
 
     /**
-     * What our side of each recorded thread is called: a brand's name for a brand, a category's for a product type.
+     * What our own brands and categories are called, by their number: one is found by its name in the form, and the list says whose mapping a row is.
      *
-     * @param Collection<int, object{kind: string, local_id: string}> $rows
-     * @return array<string, array<int|string, string>>
+     * @return array<string, array<int, string>>
      */
-    private function ourNames(Collection $rows): array
+    private function ourNames(): array
     {
-        $idsOf = static fn (string $kind): Collection => $rows->where('kind', $kind)->pluck('local_id')->unique()->values();
-
         return [
-            ChannelTaxonomyMap::BRAND => DB::table('brands')->whereIn('id', $idsOf(ChannelTaxonomyMap::BRAND))->pluck('name', 'id')->all(),
-            ChannelTaxonomyMap::PRODUCT_TYPE => DB::table('categories')->whereIn('id', $idsOf(ChannelTaxonomyMap::PRODUCT_TYPE))->pluck('name', 'id')->all(),
+            ChannelTaxonomyMap::BRAND => DB::table('brands')->orderBy('name')->pluck('name', 'id')->all(),
+            ChannelTaxonomyMap::PRODUCT_TYPE => DB::table('categories')->orderBy('name')->pluck('name', 'id')->all(),
         ];
     }
 

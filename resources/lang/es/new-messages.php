@@ -16657,4 +16657,9 @@ return [
 	'pay_online_or_on_delivery' => 'Paga en línea o al recibirlo',
 	'ask_the_shop' => 'Pregunta a la tienda',
 	'your_message' => 'Tu mensaje',
+	'who_sends_the_orders_and_what_was_read' => 'Quién envía los pedidos, la conexión y la última sincronización',
+	'a_person_has_to_decide_here' => 'Una persona tiene que decidir',
+	'name_of_the_reason' => 'Nombre del motivo en el sistema',
+	'name_of_our_brand_or_category' => 'Nuestro nombre de la marca o categoría',
+	'entered_by_hand' => 'Introducido a mano',
 ];

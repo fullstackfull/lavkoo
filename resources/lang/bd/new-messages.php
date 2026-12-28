@@ -9491,4 +9491,9 @@ return [
 	'pay_online_or_on_delivery' => 'অনলাইনে বা ডেলিভারির সময় পেমেন্ট',
 	'ask_the_shop' => 'দোকানকে জিজ্ঞাসা করুন',
 	'your_message' => 'আপনার বার্তা',
+	'who_sends_the_orders_and_what_was_read' => 'কে অর্ডার পাঠায়, সংযোগ এবং সর্বশেষ সিঙ্ক',
+	'a_person_has_to_decide_here' => 'একজন ব্যক্তিকে সিদ্ধান্ত নিতে হবে',
+	'name_of_the_reason' => 'সিস্টেমে কারণটির নাম',
+	'name_of_our_brand_or_category' => 'আমাদের ব্র্যান্ড বা বিভাগের নাম',
+	'entered_by_hand' => 'হাতে লেখা',
 ];
