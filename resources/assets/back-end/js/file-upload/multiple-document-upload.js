@@ -312,6 +312,5 @@ async function renderPDFThumbnail(preview, url) {
         thumbnail.src = canvas.toDataURL();
     } catch (error) {
         console.error("PDF Render Failed:", error);
-        thumbnail.src = blankThumbnail;
     }
 }
