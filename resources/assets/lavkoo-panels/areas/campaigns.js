@@ -506,6 +506,44 @@
     // ---- a picture that is no longer where it was leaves its place, not a torn sign
     const missing = (picture) => { const leave = () => { picture.hidden = true; }; picture.addEventListener('error', leave); if (picture.complete && picture.getAttribute('src') && picture.naturalWidth === 0) leave(); };
 
+    // ---- a message on the phone of a customer: each thing it is filled with, as the one who is ticked would read it
+    const leftBaskets = (form) => {
+        const [template, all, bubble, chosen, market] = [form.querySelector('[name="mapping_id"]'), document.getElementById('select-all'), form.querySelector('[data-k-bubble]'), form.querySelector('[data-k-chosen]'), document.getElementById('cart-marketing-market')];
+        const [ticks, send] = [[...form.querySelectorAll('.customer-checkbox')], chosen.closest('button')];
+        const isClosed = send.disabled;
+        const follow = () => {
+            const ticked = ticks.filter(({ checked }) => checked);
+            const says = JSON.parse(template.selectedOptions[0]?.dataset.kSays || '[]');
+            const person = JSON.parse((ticked[0] || ticks[0])?.dataset.kSays || '{}');
+            chosen.textContent = ticked.length;
+            chosen.hidden = !ticked.length;
+            send.disabled = isClosed || !ticked.length;
+            if (all) [all.checked, all.indeterminate] = [ticked.length === ticks.length, ticked.length > 0 && ticked.length < ticks.length];
+            bubble.replaceChildren(...(template.value ? says.map(({ field, word }) => {
+                const line = document.createElement('p');
+                const [name, value] = [document.createElement('small'), document.createElement('bdi')];
+                [name.textContent, value.textContent] = [word, person[field] ?? '\u2026'];
+                line.append(name, value);
+                return line;
+            }) : []));
+            if (!bubble.childElementCount) bubble.textContent = template.value ? template.selectedOptions[0].text : bubble.dataset.kEmpty;
+        };
+        all?.addEventListener('change', () => { ticks.forEach((tick) => { tick.checked = all.checked; }); follow(); });
+        form.addEventListener('change', follow);
+        // The same market posts with the send, so what is seen and what is sent to are one choice.
+        market?.addEventListener('change', () => window.location.assign(`${market.dataset.index}?market=${encodeURIComponent(market.value)}`));
+        follow();
+    };
+
+    // ---- the words of a field, taken along to where they can be sent
+    const copies = (button) => button.addEventListener('click', async () => {
+        const field = document.getElementById(button.dataset.kCopies);
+        await (navigator.clipboard?.writeText(field.value) ?? Promise.reject()).catch(() => { field.select(); document.execCommand('copy'); });
+        button.querySelector('span').textContent = button.dataset.kDone;
+    });
+
+    onStart('[data-k-copies]', copies);
+    onStart('[data-k-left-baskets]', leftBaskets);
     onStart('.k-hung__picture > img, .k-front:not(.k-front--made) img, .k-hanging__place > img', missing);
     onStart('.k-more[popover]', more);
     onStart('[data-k-campaign]', campaign);

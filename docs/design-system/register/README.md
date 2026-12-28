@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 851 | 361 | 50 | 440 | 464 | 925 | 418 | 3619 | 183 |
-| [The platform panel](#the-platform-panel) | 488 | 322 | 18 | 148 | 296 | 691 | 242 | 2512 | 124 |
+| **All** | 851 | 359 | 50 | 442 | 468 | 932 | 420 | 3635 | 188 |
+| [The platform panel](#the-platform-panel) | 488 | 320 | 18 | 150 | 300 | 698 | 244 | 2528 | 129 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
 | [The website](#the-website) | 205 | 39 | 32 | 134 | 96 | 117 | 48 | 610 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
@@ -31,7 +31,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [blog](platform/blog.json) | 7 | 0 | 0 | 7 | 9 | 22 | 4 | 85 | 16 |
 | [brand](platform/brand.json) | 3 | 0 | 0 | 3 | 5 | 6 | 2 | 24 | 13 |
 | [business-settings](platform/business-settings.json) | 46 | 18 | 2 | 26 | 11 | 42 | 10 | 304 | 13 |
-| [category](platform/category.json) | 4 | 4 | 0 | 0 | 4 | 6 | 0 | 49 | 16 |
+| [category](platform/category.json) | 4 | 0 | 0 | 4 | 8 | 13 | 3 | 65 | 21 |
 | [chatting](platform/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [commerce](platform/commerce.json) | 5 | 5 | 0 | 0 | 4 | 13 | 0 | 36 | 0 |
 | [contacts](platform/contacts.json) | 2 | 2 | 0 | 0 | 0 | 3 | 0 | 3 | 0 |
@@ -47,7 +47,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [fulfillment](platform/fulfillment.json) | 8 | 8 | 0 | 0 | 5 | 9 | 0 | 92 | 0 |
 | [inhouse-shop](platform/inhouse-shop.json) | 3 | 0 | 0 | 3 | 3 | 4 | 0 | 13 | 2 |
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
-| [integrations](platform/integrations.json) | 5 | 0 | 0 | 5 | 1 | 7 | 1 | 29 | 0 |
+| [integrations](platform/integrations.json) | 5 | 2 | 0 | 3 | 1 | 7 | 0 | 29 | 0 |
 | [kohl](platform/kohl.json) | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 37 | 4 |
 | [marketplace](platform/marketplace.json) | 32 | 32 | 0 | 0 | 16 | 78 | 2 | 145 | 0 |
 | [monitoring](platform/monitoring.json) | 35 | 0 | 0 | 35 | 0 | 20 | 103 | 61 | 0 |
