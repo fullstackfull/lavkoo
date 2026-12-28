@@ -1,7 +1,7 @@
 // A list of a panel: its bar, its filters, its rows and its pages. It stands on the open ground without a box, and light falls on two rows only: the one under the hand and the one that is read beside the list.
 .k-view { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .k-view__toolbar { gap: 10px; padding: 4px 0 12px; border: 0; }
-.k-card__title { font-size: 16px; font-weight: 700; }
+.k-card__title { flex: none; max-width: 100%; font-size: 16px; font-weight: 700; }
 .k-view__toolbar:has(> .k-view__quick) { flex-wrap: nowrap; }
 .k-view__toolbar-grow { flex: 0 1 340px; min-width: 210px; }
 .k-view__quick { flex: 1 1 200px; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; > * { flex: none; } }
@@ -34,11 +34,9 @@
 .k-table tbody a { color: var(--p-text-2); }
 .k-table tbody a:hover { color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; }
 .k-table__key { font-weight: 600; color: var(--p-text) !important; display: inline-block; max-inline-size: 220px; }
-.k-table__who { display: grid; min-width: 0; line-height: 1.4; }
 .k-table__shop { display: block; max-inline-size: 220px; }
 .k-table__num { font-weight: 600; .k-num { color: var(--p-text); } }
-.k-table__paid, .k-table__unpaid { font-size: 13px; font-weight: 500; color: var(--p-ok); }
-.k-table__unpaid { color: var(--p-bad); }
+
 .k-row--tight { gap: 6px; }
 .k-table .k-table__actions { opacity: 1; }
 .k-table__actions .k-btn { color: var(--p-muted); width: 36px; height: 36px; border-radius: 50%; }
@@ -71,7 +69,6 @@
   .k-cell--pick { width: 40px; input { display: block; } }
   .k-cell--key { width: 1%; white-space: nowrap; }
   .k-cell--grows { max-width: 0; width: 34%; :is(.k-table__key, .k-table__under, strong) { display: block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .k-table__under { width: fit-content; } }
-  .k-cell--shop { max-width: 0; width: 20%; .k-table__shop { display: -webkit-box; max-inline-size: 100%; overflow: hidden; font-size: 13.5px; line-height: 1.4; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } }
   .k-cell--goods, .k-cell--pay, .k-cell--state { width: 1%; white-space: nowrap; }
   .k-cell--goods { padding-inline-end: 22px; }
   .k-table__num { width: 1%; text-align: end; }
@@ -106,7 +103,7 @@
 .k-stages__stage.is-now { font-weight: 700; color: var(--p-text); .k-mark { outline: 1.5px solid var(--p-sand); outline-offset: 3px; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--p-sand) 45%, transparent)); } }
 .k-stages__stage.is-left { font-weight: 700; color: var(--p-bad); .k-mark { outline: 1.5px solid var(--p-fall); outline-offset: 3px; } }
 
-@container k-rows (max-width: 1040px) { .k-table--folds .k-cell--shop { display: none; } .k-table--folds .k-cell--grows { width: 46%; } }
+@container k-rows (max-width: 1040px) { .k-table--folds .k-cell--grows { width: 46%; } }
 @container k-rows (max-width: 960px) { .k-table--folds .k-pay__words small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container k-rows (max-width: 860px) { .k-table--folds .k-pay__words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @container k-rows (max-width: 700px) { .k-table--folds .k-cell--goods { display: none; } }
@@ -114,6 +111,8 @@
 .k-sorts[aria-sort]:not([aria-sort="none"]) { color: var(--p-text); font-weight: 700; }
 .k-sort { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-inline: -10px; padding-inline: 10px 7px; border-radius: 16px; color: inherit; text-decoration: none; transition: background-color var(--p-fast), color var(--p-fast); &:hover { background: var(--p-fill); color: var(--p-text); } }
 .k-sort__way { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; opacity: 0; transition: opacity var(--p-fast); > svg { rotate: 90deg; } }
+// Over a column of figures the arrow stands before the word, so the word ends where the figures end.
+.k-table__num > .k-sort { flex-direction: row-reverse; padding-inline: 7px 10px; }
 .k-sort:is(:hover, :focus-visible) .k-sort__way { opacity: .55; }
 [aria-sort="ascending"] > .k-sort .k-sort__way > svg { rotate: -90deg; }
 [aria-sort]:not([aria-sort="none"]) > .k-sort .k-sort__way { opacity: 1; background: var(--p-sand); color: var(--p-canvas); > svg { animation: k-way-turns 420ms cubic-bezier(.22, 1, .36, 1) backwards; } }

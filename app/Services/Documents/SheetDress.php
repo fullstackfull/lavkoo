@@ -24,7 +24,7 @@ final class SheetDress
     private const GREEN = '053522';
     private const GOLD = 'C9A77E';
     private const CREAM = 'F7F4EA';
-    private const SAND = 'E9E1CE';
+    public const SAND = 'E9E1CE';
     private const INK = '16211C';
     private const QUIET = '5C6A63';
     private const LINE = 'E4DDCB';
@@ -148,7 +148,7 @@ final class SheetDress
 
             $this->sheet->getStyle($this->across(row: $row))->applyFromArray([
                 'fill' => $this->filled(colour: self::CREAM),
-                'alignment' => $this->aligned(isFigure: false, vertical: Alignment::VERTICAL_TOP, indent: 1),
+                'alignment' => $this->aligned(isFigure: false, vertical: Alignment::VERTICAL_CENTER, indent: 1),
                 'borders' => ['bottom' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['rgb' => self::LINE]]],
             ]);
             $this->sheet->getRowDimension($row)->setRowHeight($lines * self::LINE_HEIGHT_OF_FACTS + 9);

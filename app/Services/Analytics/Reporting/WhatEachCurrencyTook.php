@@ -58,11 +58,7 @@ final class WhatEachCurrencyTook
     private function daysOf(string $from, string $to): array
     {
         $today = Carbon::today()->toDateString();
-        $days = [];
-
-        foreach ($this->rolledUp(from: $from, to: $to)->where('dimension', TakingsByCurrency::DIMENSION)->where('revenue', '>', 0)->get(['date', 'dimension_key', 'revenue']) as $row) {
-            $days[substr((string) $row->date, 0, 10)][(string) $row->dimension_key] = (float) $row->revenue;
-        }
+        $days = $this->takings->byDay($this->rolledUp(from: $from, to: $to));
 
         if ($from <= $today && $today <= $to) {
             $days[$today] = $this->takings->ofOrders($this->traffic->events(from: Carbon::today()->startOfDay(), to: Carbon::today()->endOfDay()));

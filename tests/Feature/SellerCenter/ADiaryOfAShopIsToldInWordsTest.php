@@ -3,6 +3,8 @@
 namespace Tests\Feature\SellerCenter;
 
 use App\Services\SellerCenter\Diary;
+use Illuminate\Support\Carbon;
+use Locale;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\TestCase;
 
@@ -57,6 +59,31 @@ class ADiaryOfAShopIsToldInWordsTest extends TestCase
         $this->assertCount(1, $lines[1]['changes'], 'what was left empty is no news');
         $this->assertStringNotContainsString('{', $lines[1]['changes'][0]['is']);
         $this->assertStringContainsString('3', $lines[1]['changes'][0]['is']);
+    }
+
+    public function test_a_value_is_told_as_a_person_says_it(): void
+    {
+        $line = $this->told([$this->entry('promotion.coupon_created', '2026-12-28 18:00:00', ['after' => [
+            'id' => 9, 'seller_id' => 7, 'added_by' => 'seller', 'customer_id' => 0,
+            'start_date' => '2026-12-29 00:00:00', 'expire_date' => '2027-01-31 23:59:59', 'offer_active_range_start' => '22:00:59',
+            'discount' => '25.50000000', 'min_purchase' => '150.00000000', 'limit' => '10', 'markets' => ['SY' => null],
+        ]])])['2026-12-28'][0];
+
+        $this->assertNull($line['code']);
+        $this->assertSame([
+            dateForItsReaders(Carbon::parse('2026-12-29'), 'j M Y'), dateForItsReaders(Carbon::parse('2027-01-31'), 'j M Y'),
+            dateForItsReaders(Carbon::parse('22:00'), 'g:i A'), '25.5', '150', '10', Locale::getDisplayRegion('-SY', app()->getLocale()),
+        ], array_column($line['changes'], 'is'));
+    }
+
+    public function test_a_switch_is_told_as_on_or_off_and_a_state_by_its_name(): void
+    {
+        $changes = fn (array $before, array $after): array => $this->told([$this->entry('promotion.coupon_updated', '2026-12-28 18:00:00', ['before' => $before, 'after' => $after])])['2026-12-28'][0]['changes'];
+
+        [$switched] = $changes(['status' => 1], ['status' => '0']);
+        $this->assertSame([translate('switched_on'), translate('switched_off')], [$switched['was'], $switched['is']]);
+        [$approved] = $changes(['status' => 'pending'], ['status' => 'approved']);
+        $this->assertSame([translate('pending'), translate('approved')], [$approved['was'], $approved['is']]);
     }
 
     public function test_an_action_without_words_is_told_beside_its_code(): void

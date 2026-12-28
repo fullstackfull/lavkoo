@@ -11,5 +11,4 @@
 <x-paper :title="translate('refund_Transaction_Summary_Report')" :subject="$data['duration']">
     <x-paper.answer :figures="$totals" :says="$severalMonies ? translate('total_refund_amount') : null"/>
     <x-paper.facts :facts="[translate('duration') => translateIfKnown($data['duration'])]"/>
-    <x-paper.rows :rows="$totals" :heading="$severalMonies ? translate('total_refund_amount') : null"/>
 </x-paper>

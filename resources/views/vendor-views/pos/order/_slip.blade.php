@@ -28,7 +28,7 @@
                     <li @class(['is-gone' => $isGone])>
                         <img src="{{ getStorageImages(path: $detail->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="52" height="58" loading="lazy">
                         <span>
-                            <a href="{{ route('vendor.products.view', [$sold['id'] ?? '']) }}" dir="auto">{{ $sold['name'] ?? '' }}</a>
+                            <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$sold['id'] ?? '']) }}" @endif dir="auto">{{ $sold['name'] ?? '' }}</a>
                             @if (!empty($detail['variant']))<small dir="auto">{{ $detail['variant'] }}</small>@endif
                             <small class="k-num" dir="ltr">{{ $detail['qty'] }} × {{ orderMoney(order: $order, amount: $detail['price']) }}</small>
                             @if ($detail['discount'] > 0)<small>{{ translate('discount') }} <span class="k-num" dir="ltr">- {{ orderMoney(order: $order, amount: $detail['discount']) }}</span></small>@endif

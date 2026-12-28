@@ -1367,7 +1367,7 @@ function updateProductQuantityByKeyUp() {
             total_qty += parseInt(qty_elements.eq(i).val());
             totalQtyCheck += qty_elements.eq(i).val();
         }
-        $('input[name="current_stock"]').val(total_qty);
+        $(this).closest("form").find('input[name="current_stock"]').val(total_qty);
         if (totalQtyCheck % 1) {
             toastMagic.warning($("#get-quantity-check-message").data("warning"));
             $(this).val(parseInt($(this).val()));
@@ -1622,8 +1622,7 @@ function productStockLimitStatus() {
                         .attr("src", response.thumbnail);
                     $(".product-limited-stock-alert .image").attr("width", 50);
                     $(".product-limited-stock-alert .title")
-                        .empty()
-                        .html(response.product.name);
+                        .text(response.product.name);
                     $(".product-limited-stock-alert .message")
                         .empty()
                         .html(getMessage.data("message-for-one-product"));
@@ -1841,9 +1840,9 @@ $(document).on("click", ".product-restock-request-alert-hide", function () {
 
 function productRestockStockLimitStatus(response) {
     let mainElement = $(".product-restock-stock-alert");
-    mainElement.find(".title").html(response?.title);
+    mainElement.find(".title").text(response?.title);
     mainElement.find(".image").attr("width", 50).attr("src", response?.image);
-    mainElement.find(".message").html(response?.body);
+    mainElement.find(".message").text(response?.body);
     mainElement.find(".product-link").attr("data-link", response?.route);
     mainElement.addClass("active");
 }
@@ -1976,15 +1975,16 @@ $(".clearance-product-add-submit").on("click", function () {
 
 $(".stock-clearance-delete-data").on("click", function () {
     let getText = $("#get-confirm-and-cancel-button-text-for-delete");
+    let ofItsOwn = $(this).data();
     Swal.fire({
-        title: getText.data("sure"),
-        text: getText.data("text"),
+        title: ofItsOwn.sure ?? getText.data("sure"),
+        text: ofItsOwn.text ?? getText.data("text"),
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#1455AC",
         cancelButtonColor: "#d33",
         cancelButtonText: getText.data("cancel"),
-        confirmButtonText: getText.data("confirm"),
+        confirmButtonText: ofItsOwn.confirm ?? getText.data("confirm"),
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {
@@ -2067,8 +2067,8 @@ $("#payment-methods-settings-form").on("submit", function (event) {
                 location.reload();
             } else if (response?.status === "warning") {
                 let modal = $("#minimum-one-digital-payment");
-                modal.find(".modal-title").html(response?.title);
-                modal.find(".modal-message").html(response?.message);
+                modal.find(".modal-title").text(response?.title);
+                modal.find(".modal-message").text(response?.message);
 
                 if (response?.error_type === "minimum-one-digital-payment") {
                     $(".minimum-one-digital-payment").show();

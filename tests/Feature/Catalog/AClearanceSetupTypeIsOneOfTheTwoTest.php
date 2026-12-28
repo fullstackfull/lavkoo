@@ -103,6 +103,15 @@ class AClearanceSetupTypeIsOneOfTheTwoTest extends TestCase
         $this->assertArrayHasKey('discount_type', $this->refusalOfTheSetupForm([]));
     }
 
+    /** The form of a clearance never set up stands empty, so an empty discount is missing for all goods at once and not read where each has its own. */
+    public function test_an_empty_discount_is_missing_for_one_discount_and_not_read_where_each_good_has_its_own(): void
+    {
+        $form = ['setup_by' => 'vendor', 'discount_amount' => null, 'offer_active_time' => 'always', 'clearance_sale_duration' => '12/01/2026 01:00:00 AM - 12/30/2026 01:00:00 AM'];
+
+        $this->assertSame(['discount_amount'], array_keys($this->refusalOfTheWholeForm(['discount_type' => 'flat', ...$form])));
+        $this->assertSame([], $this->refusalOfTheWholeForm(['discount_type' => 'product_wise', ...$form]));
+    }
+
     #[DataProvider('wordsThatAreNotASetupType')]
     public function test_the_seller_api_refuses_a_word_the_app_never_sends(string $word): void
     {
@@ -184,6 +193,20 @@ class AClearanceSetupTypeIsOneOfTheTwoTest extends TestCase
                 $writer . ' does not bound the word by the vocabulary',
             );
         }
+    }
+
+    private function refusalOfTheWholeForm(array $posted): array
+    {
+        $request = ClearanceSaleSetupRequest::create('/clearance-sale/update-config', 'POST', $posted);
+        $request->setContainer(app())->setRedirector(app('redirect'));
+
+        try {
+            $request->validateResolved();
+        } catch (ValidationException $refusal) {
+            return $refusal->errors();
+        }
+
+        return [];
     }
 
     private function refusalOfTheSetupForm(array $posted): array

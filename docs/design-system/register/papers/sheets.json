@@ -191,6 +191,14 @@
         "state": "composed",
         "composed": "Title, facts and sand headings of the house, each row with its small picture in its own column, telephones and codes as text, figures and days as real ones."
     },
+    "resources/views/file-exports/seller-center-list.blade.php": {
+        "name": "Seller center list",
+        "kind": "sheet",
+        "tables": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The two lists of the seller's centre as a sheet of the house: whose shop, what it was narrowed to, one row a line, amounts that can be added up."
+    },
     "resources/views/file-exports/subscriber-list.blade.php": {
         "name": "Subscriber list",
         "kind": "sheet",

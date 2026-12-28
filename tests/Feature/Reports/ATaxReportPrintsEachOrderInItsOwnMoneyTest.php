@@ -84,17 +84,17 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
         foreach (['excel', 'csv'] as $format) {
             $cells = $this->cellsOf($this->asTheAdmin($behindTheCommissions . '&export_type=' . $format));
             $this->assertSame(['#203', '0.555KD', "Total Tax (20%): 0.111KD\nVAT (15%): 0.083KD\nMunicipality fee (5%): 0.028KD"],
-                [$cells['B4'], $cells['D4'], $cells['E4']], $format);
-            $this->assertSame(['#201', '1.064KD', "Total Tax (20%): 0.212KD\nVAT (15%): 0.159KD\nMunicipality fee (5%): 0.053KD"],
                 [$cells['B6'], $cells['D6'], $cells['E6']], $format);
+            $this->assertSame(['#201', '1.064KD', "Total Tax (20%): 0.212KD\nVAT (15%): 0.159KD\nMunicipality fee (5%): 0.053KD"],
+                [$cells['B8'], $cells['D8'], $cells['E8']], $format);
             $this->assertSame(['#101', '37.54SR', "Total Tax (20%): 7.50SR\nVAT (15%): 5.63SR\nMunicipality fee (5%): 1.87SR"],
-                [$cells['B10'], $cells['D10'], $cells['E10']], $format);
+                [$cells['B12'], $cells['D12'], $cells['E12']], $format);
 
             $cells = $this->cellsOf($this->asTheAdmin($behindTheDeliveryCharges . '&export_type=' . $format));
             $this->assertSame(['#203', '0.444KD', "Total Tax (5%): 0.022KD\nMunicipality fee (5%): 0.022KD"],
-                [$cells['B4'], $cells['D4'], $cells['E4']], $format);
+                [$cells['B6'], $cells['D6'], $cells['E6']], $format);
             $this->assertSame(['#101', '20.37SR', "Total Tax (5%): 1.01SR\nMunicipality fee (5%): 1.01SR"],
-                [$cells['B11'], $cells['D11'], $cells['E11']], $format);
+                [$cells['B13'], $cells['D13'], $cells['E13']], $format);
 
             foreach ([
                 $this->asTheAdmin('vendor-tax-export?shop_id=7&export_type=' . $format),
@@ -102,9 +102,9 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
             ] as $sheet) {
                 $cells = $this->cellsOf($sheet);
                 $this->assertSame(['#201', '12.619KD', ['1.646KD', '1.234KD', '0.412KD']],
-                    [$cells['B4'], $cells['D4'], $this->amountsIn($cells['F4'])], $format);
-                $this->assertSame(['#101', '432.49SR', ['56.41SR', '42.30SR', '14.10SR']],
                     [$cells['B6'], $cells['D6'], $this->amountsIn($cells['F6'])], $format);
+                $this->assertSame(['#101', '432.49SR', ['56.41SR', '42.30SR', '14.10SR']],
+                    [$cells['B8'], $cells['D8'], $this->amountsIn($cells['F8'])], $format);
             }
         }
     }
@@ -127,11 +127,11 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
             array_slice($this->amountsOn($this->asTheVendor('get-vat-report')), 3));
 
         $cells = $this->cellsOf($this->asTheAdmin('tax-details-report-export?export_type=excel&source=' . $behindTheCommissions));
-        $this->assertSame(['3.045KD', '0.609KD', '0.456KD', '0.153KD'], $this->amountsIn($cells['D4'] . ' ' . $cells['E4']));
+        $this->assertSame(['3.045KD', '0.609KD', '0.456KD', '0.153KD'], $this->amountsIn($cells['D6'] . ' ' . $cells['E6']));
         $cells = $this->cellsOf($this->asTheAdmin('tax-details-report-export?export_type=excel&source=' . $behindTheDeliveryCharges));
-        $this->assertSame(['0.750KD', '0.037KD', '0.037KD'], $this->amountsIn($cells['D4'] . ' ' . $cells['E4']));
+        $this->assertSame(['0.750KD', '0.037KD', '0.037KD'], $this->amountsIn($cells['D6'] . ' ' . $cells['E6']));
         $cells = $this->cellsOf($this->asTheVendor('get-vat-report-export?export_type=excel'));
-        $this->assertSame($asTheVendorOwesIt, $this->amountsIn($cells['D4'] . ' ' . $cells['F4']));
+        $this->assertSame($asTheVendorOwesIt, $this->amountsIn($cells['D6'] . ' ' . $cells['F6']));
     }
 
     /**
@@ -147,7 +147,7 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
         $this->assertSame([...$theOrder, ...$theOrder], array_slice($this->amountsOn($this->asTheVendor('get-vat-report')), 2));
         $this->assertSame($theOrder, array_slice($this->amountsOn($this->asTheAdmin('vendor-tax-report?shop_id=7')), 2));
         $cells = $this->cellsOf($this->asTheVendor('get-vat-report-export?export_type=excel'));
-        $this->assertSame($theOrder, [...$this->amountsIn($cells['D4']), ...$this->amountsIn($cells['F4'])]);
+        $this->assertSame($theOrder, [...$this->amountsIn($cells['D6']), ...$this->amountsIn($cells['F6'])]);
 
         $this->sell(order: 105, shop: self::OTHER_SHOP, money: [77.7777, 7.7777, 1.1111, 9.9999]);
         $this->assertSame(['291.66SR', '37.49SR'], array_slice($this->amountsOn($this->asTheAdmin('vendor-tax-report?shop_id=8')), 2));
@@ -166,7 +166,7 @@ class ATaxReportPrintsEachOrderInItsOwnMoneyTest extends TestCase
         $this->assertSame(['7.673KD', '1.001KD', '0.333KD', '0.334KD', '0.334KD'],
             array_slice($this->amountsOn($this->asTheAdmin('vendor-tax-report?shop_id=7')), 2));
         $this->assertSame(['1.001KD', '0.333KD', '0.334KD', '0.334KD'],
-            $this->amountsIn($this->cellsOf($this->asTheVendor('get-vat-report-export?export_type=excel'))['F4']));
+            $this->amountsIn($this->cellsOf($this->asTheVendor('get-vat-report-export?export_type=excel'))['F6']));
     }
 
     /**

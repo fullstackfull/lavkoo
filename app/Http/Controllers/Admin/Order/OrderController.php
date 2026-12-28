@@ -50,6 +50,7 @@ use Illuminate\Http\Request;
 use App\Enums\GlobalConstant;
 use App\Traits\CustomerTrait;
 use App\Services\Orders\OrderAtAGlance;
+use App\Services\Orders\OrdersByTheirWait;
 use App\Services\OrderService;
 use App\Events\OrderStatusEvent;
 use App\Models\ReferralCustomer;
@@ -134,6 +135,7 @@ class OrderController extends BaseController
         private readonly WhatAnEditGivesBack                             $editReturn,
         private readonly MoneyHeldUntilDelivery                          $moneyHeld,
         private readonly MarketsOfTheReader                              $marketsOfTheReader,
+        private readonly OrdersByTheirWait                               $ordersByTheirWait,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -247,7 +249,8 @@ class OrderController extends BaseController
             return response()->json(['orders' => $orders]);
         }
 
-        $orders->loadMissing('details.productAllStatus');
+        $orders->loadMissing(['details.productAllStatus', 'details.productAllStatus.translations' => fn ($translations) => $translations->where(['locale' => getDefaultLanguage(), 'key' => 'name'])]);
+        $waiting = $this->ordersByTheirWait->of(stage: $status, filters: $filters, whereIn: $filterWhereIn, searchValue: $searchValue);
         $deliveryMan = $request['delivery_man_id'] ? $this->deliveryManRepo->getFirstWhere(params: ['id' => $request['delivery_man_id']]) : null;
 
         return view('admin-views.order.list', compact(
@@ -271,6 +274,7 @@ class OrderController extends BaseController
             'customers',
             'orderTypes',
             'deliveryMan',
+            'waiting',
         ));
     }
 

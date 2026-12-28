@@ -38,20 +38,23 @@
                 </select>
             </x-slot:actions>
 
-            <ul class="k-lows">
+            {{-- In its own order the list begins with what is gone and is asked for most: those three stand in front, in the same words and with the same count to correct. --}}
+            @php $hasFirsts = $sortOrderQty === 'quantity_asc' && !$searchValue && $products->currentPage() === 1 && $products->count() > 5; @endphp
+            @if ($hasFirsts)<h2 class="k-title k-lows__first">{{ translate('to_be_filled_first') }}</h2>@endif
+            <ul @class(['k-lows', 'has-firsts' => $hasFirsts])>
                 @foreach($products as $product)
                     @php
                         $left = max(0, (int) $product['current_stock']);
                         $kinds = json_decode($product['variation'] ?? '[]', true) ?: [];
                         $viewUrl = route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]);
                     @endphp
-                    <li @class(['k-low', 'is-gone' => $left === 0])>
+                    <li @class(['k-low', 'is-gone' => $left === 0, 'is-first' => $hasFirsts && $loop->index < 3])>
                         <i class="k-low__bottle" data-k-bottle="{{ ['drop', 'square', 'round', 'pump'][$product['id'] % 4] }}" data-k-level="{{ round($left / max(1, (int) $stockLimit) * .5, 2) }}" data-k-state="{{ $left === 0 ? 'gone' : 'low' }}" aria-hidden="true"></i>
 
                         <span class="k-ware">
                             <img class="k-ware__niche" src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy">
                             <span class="k-ware__said">
-                                <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</a>
+                                <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product->nameForItsReader() }}">{{ $product->nameForItsReader() }}</a>
                                 <span class="k-table__under"><span class="k-num">{{ productMoney(product: $product, amount: $product['unit_price']) }}</span> <span>{{ translate('orders') }}: <span class="k-num">{{ $product['order_details_count'] }}</span></span></span>
                             </span>
                         </span>
@@ -68,7 +71,7 @@
                                     <input type="hidden" name="product_id" value="{{ $product['id'] }}">
                                     <span class="k-tally__box">
                                         <button type="button" data-k-less aria-label="{{ translate('decrease') }}">−</button>
-                                        <input class="k-num" type="number" name="current_stock" value="{{ $left }}" min="0" step="1" required inputmode="numeric" aria-label="{{ translate('quantity') }}: {{ $product['name'] }}">
+                                        <input class="k-num" type="number" name="current_stock" value="{{ $left }}" min="0" step="1" required inputmode="numeric" aria-label="{{ translate('quantity') }}: {{ $product->nameForItsReader() }}">
                                         <button type="button" data-k-more aria-label="{{ translate('increase') }}">+</button>
                                     </span>
                                     <button type="submit" class="k-btn k-btn--primary k-btn--sm">{{ translate('save') }}</button>
@@ -83,12 +86,12 @@
                                     <input type="hidden" name="id" value="{{ $product['id'] }}">
                                     <label class="switcher" for="product-status{{ $product['id'] }}">
                                         <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status"
-                                               id="product-status{{ $product['id'] }}" aria-label="{{ translate('status') }}: {{ $product['name'] }}"
+                                               id="product-status{{ $product['id'] }}" aria-label="{{ translate('status') }}: {{ $product->nameForItsReader() }}"
                                                {{ $product['status'] == 1 ? 'checked' : '' }}
                                                data-modal-type="input-change-form"
                                                data-modal-form="#product-status{{ $product['id'] }}-form"
-                                               data-on-title="{{ asked(translate('Want_to_Turn_ON').' '.$product['name']) }}"
-                                               data-off-title="{{ asked(translate('Want_to_Turn_OFF').' '.$product['name']) }}"
+                                               data-on-title="{{ asked(translate('Want_to_Turn_ON').' '.$product->nameForItsReader()) }}"
+                                               data-off-title="{{ asked(translate('Want_to_Turn_OFF').' '.$product->nameForItsReader()) }}"
                                                data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                                                data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>"
                                                data-on-button-text="{{ translate('turn_on') }}"

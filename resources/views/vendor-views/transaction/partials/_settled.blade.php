@@ -29,7 +29,7 @@
             <tbody>
             @foreach ($transactionsTableData as $transaction)
                 <tr data-k-line style="--k-share: {{ $transaction['order_amount'] > 0 ? round(min(1, max(0, $transaction['vendor_net_income'] / $transaction['order_amount'])) * 100, 1) : 0 }}">
-                    <td class="k-cell--place"><a class="k-num" href="{{ route('vendor.orders.details', $transaction['order_id']) }}">#{{ $transaction['order_id'] }}</a></td>
+                    <td class="k-cell--place"><a class="k-num" href="{{ route('vendor.orders.details', $transaction['order_id']) }}">{{ $transaction['order_id'] }}</a></td>
                     <td>
                         @if (!$transaction['is_guest'] && $transaction['customer_id'])
                             <span dir="auto">{{ $transaction['customer_name'] }}</span>

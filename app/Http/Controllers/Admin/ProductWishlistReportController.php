@@ -59,7 +59,7 @@ class ProductWishlistReportController extends Controller
     {
         $sort = $request['sort'] ?? 'ASC';
 
-        $products = $this->orderOfTheProducts(request: $request)->of(rows: self::common_query_filter($request))->where(['request_status'=>1])->get();
+        $products = $this->orderOfTheProducts(request: $request)->of(rows: self::common_query_filter($request)->withoutEagerLoads())->where(['request_status'=>1])->get();
         $seller = $request->has('seller_id') && $request['seller_id'] != 'inhouse' && $request['seller_id'] != 'all' ? (Seller::with('shop')->find($request->seller_id)) : ($request['seller_id'] ?? 'all');
 
         $data = [

@@ -24,6 +24,8 @@
 
 .k-tip { position: fixed; top: 0; left: 0; z-index: 1090; max-width: 280px; padding: 9px 13px; border-radius: 13px; pointer-events: none; opacity: 0; background: var(--p-pane-over); box-shadow: 0 0 0 1px var(--p-line-strong), var(--p-float); color: var(--p-text); font: 500 13px/1.55 var(--p-font); transition: opacity .16s, transform .12s ease-out; }
 .k-tip.is-on { opacity: 1; }
+// the name of a button has nothing to add once its menu is open, and lies over it
+body:has([data-v2-dropdown-toggle][aria-expanded="true"]) .v2-tooltip { visibility: hidden; }
 .k-tip b { font-weight: 700; }
 .k-tip dl { display: grid; grid-template-columns: auto auto; gap: 3px 18px; align-items: center; margin: 4px 0 0; }
 .k-tip dt { display: flex; align-items: center; gap: 7px; margin: 0; font-weight: 500; color: var(--p-text-2); }

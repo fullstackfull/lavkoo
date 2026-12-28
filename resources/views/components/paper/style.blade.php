@@ -1,8 +1,10 @@
 <style>
+    @page { margin-bottom: 26mm; footer: html_paper; }
     body { font-family: tajawal; font-size: 10.5px; color: #0B2E22; }
     table { border-collapse: collapse; }
     .paper-head td { vertical-align: middle; padding: 0 0 12px; border-bottom: 1.5px solid #C9A77E; }
     .paper-title { font-size: 21px; font-weight: bold; color: #053522; }
+    .paper-mark { font-size: 15px; font-weight: bold; color: #053522; }
     .paper-quiet { font-size: 10px; color: #4F6B60; }
     .paper-answer { background-color: #053522; color: #F7F4EA; margin-top: 16px; }
     .paper-answer td { padding: 14px 16px; vertical-align: top; }

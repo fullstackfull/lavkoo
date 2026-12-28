@@ -23,7 +23,7 @@
         <x-k.story>
             @foreach($moments as $moment)
                 <x-k.moment :name="translate($moment['key'])" :icon="$icons[$moment['key']] ?? 'info'" :state="in_array($moment['key'], ['status_canceled', 'status_failed', 'status_returned'], true) ? 'bad' : ($loop->first ? 'now' : null)"
-                            :when="dateForItsReaders($moment['at'], 'j F Y g:i A') . ($moment['by'] ? $comma . $moment['by'] : '')">
+                            :when="dateForItsReaders($moment['at'], 'j F Y, g:i A') . ($moment['by'] ? $comma . $moment['by'] : '')">
                     @if ($moment['note'])<q dir="auto">{{ $moment['note'] }}</q>@endif
                 </x-k.moment>
             @endforeach

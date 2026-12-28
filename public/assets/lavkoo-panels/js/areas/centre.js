@@ -124,9 +124,6 @@
         });
     });
 
-    // ---- "more" of the bar under the thumb opens the places of the house
-    onStart('[data-k-more-places]', (button) => button.addEventListener('click', () => setTimeout(() => document.getElementById('v2-sidebar-toggle')?.click())));
-
     // ---- what was done leaves by itself; what was not stays until it is read
     onStart('#k-toasts > .k-toast', (note) => {
         const leave = () => note.remove();

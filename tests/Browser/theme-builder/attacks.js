@@ -39,6 +39,33 @@ const alive = (id) => {
     return [...new Set(found)];
 };
 
+/* A server reads an address of eight thousand signs and no longer one: what is more than that is asked for in several, and every setting still gets every attack. */
+const LONGEST = 7600;
+const asked = (component, trials) => {
+    const url = new URL(BASE);
+    url.searchParams.set('studio_version', plan.version);
+    url.searchParams.set('component', component);
+    url.searchParams.set('trials', JSON.stringify(trials.map(({ settings, cards, kept }) => ({ settings: { ...settings, ...kept }, cards }))));
+    return url.toString();
+};
+const fits = (component, trials) => asked(component, trials).length <= LONGEST;
+const cut = (component, trial) => {
+    if (fits(component, [trial])) return [trial];
+    const all = [...Object.entries(trial.settings).map((one) => [null, one]), ...Object.entries(trial.cards).flatMap(([kind, own]) => Object.entries(own).map((one) => [kind, one]))];
+    const middle = Math.ceil(all.length / 2);
+    return [all.slice(0, middle), all.slice(middle)].flatMap((part) => cut(component, {
+        ...trial,
+        settings: Object.fromEntries(part.filter(([kind]) => !kind).map(([, one]) => one)),
+        cards: Object.fromEntries(Object.keys(trial.cards).map((kind) => [kind, Object.fromEntries(part.filter(([of]) => of === kind).map(([, one]) => one))])),
+    }));
+};
+/* As many at a time as fit into one address, four at most. */
+const packed = (component, trials) => trials.reduce((packs, trial) => {
+    const last = packs[packs.length - 1];
+    if (last && last.length < 4 && fits(component, [...last, trial])) last.push(trial); else packs.push([trial]);
+    return packs;
+}, []);
+
 (async () => {
     const { browser, context, page } = await signIn({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
     await page.goto(`${BASE}/admin/theme/builder/components?version=${plan.version}`, { waitUntil: 'domcontentloaded' });
@@ -50,29 +77,26 @@ const alive = (id) => {
         const all = Object.fromEntries(section.offered.map((key) => [key, section.own[key] || plan.common[key]]));
         const filled = (keys, value) => Object.fromEntries(keys.map((key) => [key, value]));
         const trials = [];
-        Object.values(ATTACKS).forEach((attack) => {
+        Object.entries(ATTACKS).forEach(([name, attack]) => {
             // Once where only free text is wrong, so that the component is drawn, and once with the attack in every setting there is.
-            trials.push({ settings: { ...filled(free(all), attack), ...FIRST[section.type]?.settings }, cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(free(plan.cards[kind]), attack)])) });
-            trials.push({ settings: filled(Object.keys(all), attack), cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(Object.keys(plan.cards[kind]), attack)])) });
+            trials.push({ name, kept: FIRST[section.type]?.settings, settings: filled(free(all), attack), cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(free(plan.cards[kind]), attack)])) });
+            trials.push({ name, settings: filled(Object.keys(all), attack), cards: Object.fromEntries(section.cards.map((kind) => [kind, filled(Object.keys(plan.cards[kind]), attack)])) });
         });
         const shop = await context.newPage();
         await shop.addInitScript(() => { window.setInterval = () => 0; });
         const found = [];
         let drawn = 0;
-        for (let from = 0; from < trials.length; from += 4) {
-            const url = new URL(BASE);
-            url.searchParams.set('studio_version', plan.version);
-            url.searchParams.set('component', section.type);
-            url.searchParams.set('trials', JSON.stringify(trials.slice(from, from + 4)));
-            const answer = await shop.goto(url.toString(), { waitUntil: 'load', timeout: 90000 });
+        const packs = packed(section.type, trials.flatMap((trial) => cut(section.type, trial)));
+        for (const pack of packs) {
+            const answer = await shop.goto(asked(section.type, pack), { waitUntil: 'load', timeout: 90000 });
             if (answer.status() !== 200) found.push(`status ${answer.status()}`);
             // Whatever waits for a pointer or for focus gets both.
             await shop.evaluate(() => document.querySelectorAll('[data-tb-section^="-"] *').forEach((node) => { ['mouseover', 'focus', 'click'].forEach((kind) => node.dispatchEvent(kind === 'click' ? new CustomEvent('probe') : new Event(kind))); }));
             await shop.waitForTimeout(200);
-            for (let place = 0; place < 4; place++) {
+            for (let place = 0; place < pack.length; place++) {
                 const lives = await shop.evaluate(alive, -1 - place);
                 if (await shop.locator(`[data-tb-section="${-1 - place}"]`).count()) drawn++;
-                lives.forEach((one) => found.push(`${Object.keys(ATTACKS)[Math.floor((from + place) / 2)]}: ${one}`));
+                lives.forEach((one) => found.push(`${pack[place].name}: ${one}`));
             }
             if (await shop.evaluate(() => window.__probe === 1)) found.push('a script ran');
         }
@@ -82,9 +106,9 @@ const alive = (id) => {
         if ((await shop.evaluate(alive, -1)).length < 4) found.push('the examination is blind');
         await shop.close();
         const cards = section.cards.reduce((sum, kind) => sum + Object.keys(plan.cards[kind]).length, 0);
-        results[section.type] = { settings: Object.keys(all).length + cards, drawn, of: trials.length, found: [...new Set(found)] };
+        results[section.type] = { settings: Object.keys(all).length + cards, drawn, of: packs.flat().length, found: [...new Set(found)] };
         write('attacks.json', results);
-        console.log(section.type, `${drawn}/${trials.length}`, found.length ? [...new Set(found)].slice(0, 5).join(' | ') : 'clean');
+        console.log(section.type, `${drawn}/${packs.flat().length}`, found.length ? [...new Set(found)].slice(0, 5).join(' | ') : 'clean');
     }
     await browser.close();
 })().catch((error) => { console.error(error.message.slice(0, 600)); process.exit(1); });

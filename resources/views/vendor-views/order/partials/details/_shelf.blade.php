@@ -46,12 +46,14 @@
                         <b @class(['k-shelf__many k-num', 'is-more' => $detail['qty'] > 1]) dir="ltr">× {{$detail['qty']}}</b>
                     </label>
                     <div class="k-shelf__said">
-                        <a href="{{ route('vendor.products.view', [$productDetails->id]) }}" title="{{ $productDetails->name }}" dir="auto">{{ $productDetails->name }}</a>
+                        <a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$productDetails->id]) }}" @endif title="{{ $productDetails->name }}" dir="auto">{{ $productDetails->name }}</a>
                         @if ($detail->variant)<b class="k-shelf__variant"><bdi>{{$detail['variant']}}</bdi></b>@endif
                         @if ($productDetails->code ?? null)<small>{{ translate('SKU') }} <bdi class="k-num" dir="ltr">{{ $productDetails->code }}</bdi></small>@endif
                         @if ($isProductUnavailable)<small class="is-bad">{{ translate('This_product_has_been_deleted') }}</small>@endif
                         @if(isset($productDetails?->digital_product_type) && $productDetails->digital_product_type == 'ready_after_sell')
-                            <button type="button" @class(['k-btn k-btn--sm', $detail->digital_file_after_sell ? 'k-btn--secondary' : 'k-btn--primary']) title="{{ translate('File_Upload') }}" data-toggle="modal" data-target="#fileUploadModal-{{ $detail->id }}"><x-k.icon :name="$detail->digital_file_after_sell ? 'file' : 'upload'" :size="16" /> {{ translate($detail->digital_file_after_sell ? 'file' : 'File_Upload') }}</button>
+                            @if ($mayWork)
+                                <button type="button" @class(['k-btn k-btn--sm', $detail->digital_file_after_sell ? 'k-btn--secondary' : 'k-btn--primary']) title="{{ translate('File_Upload') }}" data-toggle="modal" data-target="#fileUploadModal-{{ $detail->id }}"><x-k.icon :name="$detail->digital_file_after_sell ? 'file' : 'upload'" :size="16" /> {{ translate($detail->digital_file_after_sell ? 'file' : 'File_Upload') }}</button>
+                            @endif
                         @elseif ($isFile)
                             <small>{{ translate('Digital_Product') }}</small>
                         @endif
@@ -71,7 +73,7 @@
                 </p>
             @endif
             @if ($before)
-                <p @class(['k-shelf__time', 'is-late' => $sla['is_late']])>{{ translate($sla['is_late'] ? 'should_have_left_by' : 'leaves_before') }} <time class="k-num" datetime="{{ $before->toIso8601String() }}">{{ dateForItsReaders($before, $before->isToday() ? 'g:i A' : 'j M g:i A') }}</time></p>
+                <p @class(['k-shelf__time', 'is-late' => $sla['is_late']])>{{ translate($sla['is_late'] ? 'should_have_left_by' : 'leaves_before') }} <time class="k-num" datetime="{{ $before->toIso8601String() }}">{{ dateForItsReaders($before, $before->isToday() ? 'g:i A' : 'j M, g:i A') }}</time></p>
             @endif
             @if ($next)
                 <button type="button" class="k-shelf__next" data-k-status="{{ $next['status'] }}">

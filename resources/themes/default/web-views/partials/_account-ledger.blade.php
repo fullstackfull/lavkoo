@@ -59,8 +59,8 @@
                 <x-lk.chip data-days="{{ now()->startOfYear()->toDateString() }}/{{ now()->toDateString() }}">{{ translate('this_year') }}</x-lk.chip>
             </div>
             <div class="lk-ledger__days">
-                <x-lk.field :label="translate('from')" for="ledger-from"><input type="date" id="ledger-from" class="form-control" max="{{ now()->toDateString() }}" value="{{ $days ? $days[0]->toDateString() : '' }}"></x-lk.field>
-                <x-lk.field :label="translate('until')" for="ledger-until"><input type="date" id="ledger-until" class="form-control" max="{{ now()->toDateString() }}" value="{{ $days ? $days[1]->toDateString() : '' }}"></x-lk.field>
+                <x-lk.field :label="translate('from')" for="ledger-from"><span class="lk-ledger__day-of"><input type="date" data-none="{{ translate('choose_a_day') }}" id="ledger-from" class="form-control" max="{{ now()->toDateString() }}" value="{{ $days ? $days[0]->toDateString() : '' }}"><span aria-hidden="true"></span><x-lk.icon name="calendar" /></span></x-lk.field>
+                <x-lk.field :label="translate('until')" for="ledger-until"><span class="lk-ledger__day-of"><input type="date" data-none="{{ translate('choose_a_day') }}" id="ledger-until" class="form-control" max="{{ now()->toDateString() }}" value="{{ $days ? $days[1]->toDateString() : '' }}"><span aria-hidden="true"></span><x-lk.icon name="calendar" /></span></x-lk.field>
             </div>
             <input type="hidden" name="transaction_range" value="{{ $days ? $range : '' }}">
         </fieldset>

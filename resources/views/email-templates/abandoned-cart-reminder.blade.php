@@ -21,9 +21,11 @@
                             <td {{ LetterLook::of(part: 'goods-price') }}><span dir="ltr">{{ webCurrencyConverter(amount: ((float) $line->price - (float) $line->discount) * (int) $line->quantity) }}</span></td>
                         </tr>
                     @endforeach
-                    <tr><td colspan="3" {{ LetterLook::of(part: 'ruled') }}>&nbsp;</td></tr>
+                </table>
+                <table {{ LetterLook::table() }}>
+                    <tr><td colspan="2" {{ LetterLook::of(part: 'ruled') }}>&nbsp;</td></tr>
                     <tr>
-                        <td colspan="2" {{ LetterLook::of(part: 'sum-name') }}>{{ translate('total') }}</td>
+                        <td {{ LetterLook::of(part: 'sum-name') }}>{{ translate('total') }}</td>
                         <td {{ LetterLook::of(part: 'sum') }}><span dir="ltr">{{ webCurrencyConverter(amount: $cartValue) }}</span></td>
                     </tr>
                 </table>

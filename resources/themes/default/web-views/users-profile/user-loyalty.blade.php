@@ -48,7 +48,7 @@
         @if ($mayTurn)
             <ul class="lk-drops__facts">
                 @if($loyaltyPointExchangeRate)
-                    <li><x-lk.icon name="coins" /><span>{{ $loyaltyPointExchangeRate }} {{ translate('point') }} = {{ $loyaltyPointExchangeWorth }}</span></li>
+                    <li><x-lk.icon name="coins" /><span>{{ countOf('point', $loyaltyPointExchangeRate) }} = {{ $loyaltyPointExchangeWorth }}</span></li>
                 @endif
                 <li><x-lk.icon name="repeat" /><span>{{ strtr(translate('from_this_many_on_they_can_be_turned'), [':points' => countOf('point', $least)]) }}</span></li>
                 <li><x-lk.icon name="wallet" /><span>{{ translate('the_credit_goes_into_your_wallet_and_pays_for_your_orders') }}</span></li>

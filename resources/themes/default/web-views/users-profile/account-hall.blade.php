@@ -29,9 +29,10 @@
                 @include('web-views.partials._account-doors', ['roomy' => true])
                 <div class="lk-hall__leave">
                     <x-lk.button kind="line" icon="power" :href="route('customer.auth.logout')">{{ translate('logout') }}</x-lk.button>
-                    <x-lk.button kind="text" class="customer-account-delete-by-route" :data-route="route('account-delete', [auth('customer')->id()])" :data-message="translate('your_account_and_what_is_in_it_go_for_good')">{{ translate('delete_account') }}</x-lk.button>
+                    <x-lk.button kind="text" data-lk-open="account-goes">{{ translate('delete_account') }}</x-lk.button>
                 </div>
             </div>
         </div>
     </div>
+    @include('web-views.partials._account-goes')
 @endsection

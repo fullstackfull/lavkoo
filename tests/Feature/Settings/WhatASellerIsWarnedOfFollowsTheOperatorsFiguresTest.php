@@ -144,7 +144,7 @@ class WhatASellerIsWarnedOfFollowsTheOperatorsFiguresTest extends TestCase
 
     public function test_a_reconciliation_looks_back_as_many_days_as_the_operator_says(): void
     {
-        $this->plainTable(name: 'vendor_ledger_entries', columns: 'id seller_id entry_type status credit debit currency reference_type reference_id available_at created_at updated_at');
+        $this->plainTable(name: 'vendor_ledger_entries', columns: 'id seller_is seller_id entry_type status credit debit currency reference_type reference_id available_at created_at updated_at');
         $this->plainTable(name: 'order_transactions', columns: 'id seller_id seller_is order_id order_amount seller_amount admin_commission tax delivery_charge status currency_code created_at updated_at');
         $this->aLine(daysAgo: 20);
 
@@ -227,7 +227,7 @@ class WhatASellerIsWarnedOfFollowsTheOperatorsFiguresTest extends TestCase
 
     private function aLineDeliveredADayAgo(): void
     {
-        $this->plainTable(name: 'vendor_ledger_entries', columns: 'id seller_id entry_type status credit debit reference_type reference_id created_at');
+        $this->plainTable(name: 'vendor_ledger_entries', columns: 'id seller_is seller_id entry_type status credit debit reference_type reference_id created_at');
         $this->aLine(daysAgo: 1);
     }
 

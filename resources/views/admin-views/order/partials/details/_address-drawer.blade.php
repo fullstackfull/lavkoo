@@ -34,7 +34,7 @@
                 <x-k.field class="is-whole" :label="translate('country')" :for="$drawer . '-country'">
                     <select name="country" id="{{ $drawer }}-country" class="form-control">
                         @forelse($countries as $country)
-                            <option value="{{ $country['name'] }}" {{ $country['name'] == $savedCountry || ($unifiedAddress && AddressCountry::isSaudi($country['name']) && AddressCountry::isSaudi($savedCountry)) ? 'selected'  : ''}}>{{ $country['name'] }}</option>
+                            <option value="{{ $country['name'] }}" {{ $country['name'] == $savedCountry || ($unifiedAddress && AddressCountry::isSaudi($country['name']) && AddressCountry::isSaudi($savedCountry)) ? 'selected'  : ''}}>{{ AddressCountry::readable($country['name']) }}</option>
                         @empty
                             <option value="">{{ translate('no_country_to_deliver') }}</option>
                         @endforelse

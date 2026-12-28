@@ -21,6 +21,7 @@ use App\Services\Analytics\Reporting\WhatEachWayEarned;
 use App\Services\Analytics\Reporting\WhenTheShopIsBusy;
 use App\Services\Analytics\Reporting\Window;
 use App\Services\BannerService;
+use App\Services\OperationalCosts\Reports\CsvExporter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -106,7 +107,10 @@ class AnalyticsController extends BaseController
 
         $filename = "analytics-{$dimension}-{$window->fromDate()}-to-{$window->toDate()}.csv";
 
-        return response()->streamDownload(function () use ($breakdown, $dimension) {
+        // A visitor writes the words of a search, so none of them may arrive in Excel as a formula.
+        $asAText = app(CsvExporter::class);
+
+        return response()->streamDownload(function () use ($breakdown, $dimension, $asAText) {
             $handle = fopen('php://output', 'wb');
 
             // A BOM, because a merchant opens this in Excel and Arabic product names without one
@@ -121,7 +125,7 @@ class AnalyticsController extends BaseController
 
             foreach ($breakdown['rows'] as $row) {
                 fputcsv($handle, [
-                    $row['key'], $row['sessions'], $row['visitors'], $row['new_visitors'],
+                    $asAText->cell((string) $row['key']), $row['sessions'], $row['visitors'], $row['new_visitors'],
                     $row['pageviews'], $row['events'], $row['bounce_rate'], $row['engagement_rate'],
                     $row['avg_duration'], $row['cart_adds'], $row['orders'],
                     $row['revenue'] === null ? null : amountForAFile(amount: $row['revenue'], currencyCode: $breakdown['currency_code'] ?? null),

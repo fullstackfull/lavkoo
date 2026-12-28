@@ -132,7 +132,7 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
                         <div class="pdf-single" data-file-name="{{ $shop?->tin_certificate }}" data-file-url="{{ $certificatePath }}">
                             <div class="pdf-frame">
                                 <canvas class="pdf-preview d--none"></canvas>
-                                <img class="pdf-thumbnail" alt="" src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/document.svg') }}">
+                                <img class="pdf-thumbnail" alt="" src="{{ preg_match('/\.(jpe?g|png|webp)$/i', (string) $shop?->tin_certificate) ? $certificatePath : dynamicAsset(path: 'public/assets/back-end/img/icons/document.svg') }}">
                             </div>
                             <div class="overlay">
                                 <div class="pdf-info">

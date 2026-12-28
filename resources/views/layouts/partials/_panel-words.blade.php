@@ -29,6 +29,14 @@
         'did_not_open' => translate('it_did_not_open'),
         'choose_a_day' => translate('choose_a_day'),
         'choose_a_day_and_an_hour' => translate('choose_a_day_and_an_hour'),
+        'write_this_first' => translate('write_this_first'),
+        'choose_this_first' => translate('choose_this_first'),
+        'write_an_email_like' => translate('write_an_email_like'),
+        'write_the_whole_link' => translate('write_the_whole_link'),
+        'the_least_here_is' => translate('the_least_here_is'),
+        'the_most_here_is' => translate('the_most_here_is'),
+        'the_fewest_letters_here' => translate('the_fewest_letters_here'),
+        'this_does_not_fit_here' => translate('this_does_not_fit_here'),
     ];
 @endphp
 <script type="application/json" id="k-panel-words">@json($panelWords)</script>

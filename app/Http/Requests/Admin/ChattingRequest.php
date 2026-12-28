@@ -18,15 +18,6 @@ class ChattingRequest extends FormRequest
 
     public function rules(): array
     {
-        $uploadMaxFileSize = ini_get('upload_max_filesize');
-        if (strpos($uploadMaxFileSize, 'G') !== false) {
-            $uploadMaxFileSize = str_replace('G', '', $uploadMaxFileSize);
-            $uploadMaxFileSize = (int)$uploadMaxFileSize * 1024 * 1024;
-        } elseif (strpos($uploadMaxFileSize, 'M') !== false) {
-            $uploadMaxFileSize = str_replace('M', '', $uploadMaxFileSize);
-            $uploadMaxFileSize = (int)$uploadMaxFileSize * 1024 * 1024;
-        }
-
         $maximumUploadSize = checkServerUploadMaxFileSizeInMB();
 
         return  [
@@ -38,22 +29,14 @@ class ChattingRequest extends FormRequest
 
     public function messages(): array
     {
-        $uploadMaxFileSize = ini_get('upload_max_filesize');
-        if (strpos($uploadMaxFileSize, 'G') !== false) {
-            $uploadMaxFileSize = str_replace('G', '', $uploadMaxFileSize);
-            $uploadMaxFileSize = (int)$uploadMaxFileSize * 1024 * 1024;
-        } elseif (strpos($uploadMaxFileSize, 'M') !== false) {
-            $uploadMaxFileSize = str_replace('M', '', $uploadMaxFileSize);
-            $uploadMaxFileSize = (int)$uploadMaxFileSize * 1024 * 1024;
-        }
         $maximumUploadSize = checkServerUploadMaxFileSizeInMB();
 
         return [
             'required_without_all' => translate('type_something') . '!',
-            'media.mimes' => translate('the_media_format_is_not_supported') . ' ' . translate('supported_format_are') . ' ' . str_replace('.', '', implode(',', GlobalConstant::MEDIA_EXTENSION)),
-            'media.max' => translate('media_maximum_size') .' '.($maximumUploadSize / 1024).' MB',
-            'file.mimes' => translate('the_file_format_is_not_supported') . ' ' . translate('supported_format_are') . ' ' . str_replace('.', '', implode(',', GlobalConstant::DOCUMENT_EXTENSION)),
-            'file.max' => translate('file_maximum_size_') . MAXIMUM_MEDIA_UPLOAD_SIZE,
+            'media.*.mimes' => translate('the_media_format_is_not_supported') . ' ' . translate('supported_format_are') . ' ' . str_replace('.', '', implode(',', GlobalConstant::MEDIA_EXTENSION)),
+            'media.*.max' => translate('media_maximum_size') .' '.($maximumUploadSize / 1024).' MB',
+            'file.*.mimes' => translate('the_file_format_is_not_supported') . ' ' . translate('supported_format_are') . ' ' . str_replace('.', '', implode(',', GlobalConstant::DOCUMENT_EXTENSION)),
+            'file.*.max' => translate('file_maximum_size_') . ' ' . getFileUploadMaxSize() . ' MB',
         ];
     }
 

@@ -2652,9 +2652,9 @@ $(".clean-phone-input-value").on("input", function () {
 
 function productRestockStockLimitStatus(response) {
     let mainElement = $(".product-restock-stock-alert");
-    mainElement.find(".title").html(response?.title);
+    mainElement.find(".title").text(response?.title);
     mainElement.find(".image").attr("width", 50).attr("src", response?.image);
-    mainElement.find(".message").html(response?.body);
+    mainElement.find(".message").text(response?.body);
     mainElement.find(".product-link").removeAttr("data-link");
     mainElement.find(".product-link").attr("data-link", response?.route);
     mainElement.addClass("active");

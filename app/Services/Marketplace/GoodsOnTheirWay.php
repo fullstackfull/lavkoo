@@ -30,8 +30,7 @@ final class GoodsOnTheirWay
 
         return PurchaseOrder::ownedBy(null)->whereIn('status', [PurchaseOrder::STATUS_ORDERED, PurchaseOrder::STATUS_PARTIALLY_RECEIVED])
             ->when($supplierIds !== null, static fn ($orders) => $orders->whereIn('supplier_id', $supplierIds))
-            ->with(['supplier', 'items'])->orderByRaw('expected_at is null')->orderBy('expected_at')->orderBy('id')->limit(self::MOST)->get()
-            ->filter(static fn (PurchaseOrder $order): bool => $order->items->isNotEmpty())
+            ->whereHas('items')->with(['supplier', 'items'])->orderByRaw('expected_at is null')->orderBy('expected_at')->orderBy('id')->limit(self::MOST)->get()
             ->map(static fn (PurchaseOrder $order): array => [
                 'order' => $order,
                 'pieces' => (int) $order->items->sum(static fn (PurchaseOrderItem $line): int => $line->outstanding()),

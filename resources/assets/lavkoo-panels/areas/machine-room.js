@@ -52,6 +52,12 @@
         if (storey && storey.scrollWidth > storey.clientWidth) storey.scrollLeft += door.getBoundingClientRect().left - storey.getBoundingClientRect().left - (storey.clientWidth - door.offsetWidth) / 2;
     });
 
+    // What the server wrote is taken along whole, also where the box shows only a part of it.
+    onStart('[data-k-take]', (button) => button.addEventListener('click', async () => {
+        const isTaken = await navigator.clipboard?.writeText(button.parentElement.querySelector('pre').textContent).then(() => true, () => false);
+        if (isTaken) window.toastMagic?.success(button.dataset.kCopied);
+    }));
+
     // A water line says what stood at the place under the finger; the arrow keys walk along it.
     const tide = (field, { labels, values, heights }) => {
         const isMirrored = getComputedStyle(field).direction === 'rtl', last = values.length - 1;

@@ -88,4 +88,10 @@ class ProviderFulfillmentItem extends Model
     {
         return $this->belongsTo(OrderDetail::class, 'order_detail_id');
     }
+
+    /** The product as it stands today, for its picture. What was sold is written on the line itself. */
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class, 'product_id');
+    }
 }

@@ -6,7 +6,7 @@
 <div class="k-order__to">
     <h4>{{ $heading }}</h4>
     @if($window && $order['order_status'] != 'delivered')
-        <button type="button" class="k-round k-round--small" data-toggle="modal" data-target="#{{ $window }}" aria-label="{{ translate('change_the_address') }}" data-k-tip="{{ translate('change_the_address') }}"><x-k.icon name="edit" :size="17" /></button>
+        @if ($mayWork)<button type="button" class="k-round k-round--small" data-toggle="modal" data-target="#{{ $window }}" aria-label="{{ translate('change_the_address') }}" data-k-tip="{{ translate('change_the_address') }}"><x-k.icon name="edit" :size="17" /></button>@endif
     @endif
     <table>
         <tbody>

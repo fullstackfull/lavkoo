@@ -33,10 +33,6 @@
 }
 @container (min-width: 900px) { .k-bench__side > .k-contents { position: static; @include beads-on-a-string; } }
 .v2-main > .content:has(> .k-editor) { container-type: inline-size; }
-.k-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; > form { min-width: 0; } }
-@container (min-width: 980px) {
-  .k-editor:has(> .k-contents:not([hidden])) { grid-template-columns: minmax(0, 1fr) 220px; }
-  .k-editor > .k-contents { grid-column: 2; grid-row: 1; @include beads-on-a-string; }
-}
+
 @media (max-width: 767px) { .k-contents__list a { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .k-way__strip.k-segments { scroll-behavior: auto; } }

@@ -7,7 +7,7 @@
     <ol>
         @foreach ($history as $decision)
             <li class="is-{{ $decision->decision }}">
-                <time datetime="{{ $decision->created_at?->toIso8601String() }}"><b>{{ dateForItsReaders(date: $decision->created_at, format: 'j M Y') }}</b> <span class="k-num">{{ $decision->created_at?->format('H:i') }}</span></time>
+                <time datetime="{{ $decision->created_at?->toIso8601String() }}"><b>{{ dateForItsReaders(date: $decision->created_at, format: 'j M Y') }}</b> <span class="k-num">{{ dateForItsReaders(date: $decision->created_at, format: 'g:i A') }}</span></time>
                 <i aria-hidden="true"><x-k.icon :name="$decision->decision === 'accepted' ? 'check' : 'close'" :size="14" /></i>
                 <div>
                     <p><strong>{{ translate('offer_' . ['accepted' => 'agreed', 'refused' => 'refused', 'ended' => 'ended'][$decision->decision]) }}:</strong>
@@ -20,7 +20,7 @@
                     </p>
                     <small>{{ AgreementWords::ofTheHand(decision: $decision) }}</small>
                 </div>
-                <span class="k-post-book__share"><b class="k-num">{{ $decision->shop_percent + 0 }}%</b> {{ RuleWords::within(translate('of_the_discount')) }}</span>
+                <span class="k-post-book__share"><b class="k-num">{{ $decision->shop_percent + 0 }}%</b> {{ RuleWords::within(translate(($decision->terms['details']['coupon_type'] ?? null) === 'free_delivery' ? 'of_the_delivery_fee' : 'of_the_discount')) }}</span>
             </li>
         @endforeach
     </ol>

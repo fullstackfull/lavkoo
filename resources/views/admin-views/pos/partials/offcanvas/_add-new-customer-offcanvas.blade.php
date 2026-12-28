@@ -10,8 +10,8 @@
             @include('partials.till._newcomer', ['ui' => 'bs5'])
         </div>
         <div class="offcanvas-footer k-asks__foot">
-            <button type="submit" class="k-btn k-btn--primary" id="submit_new_customer">{{ translate('save_the_customer') }}</button>
             <button type="reset" class="k-btn k-btn--secondary">{{ translate('Reset') }}</button>
+            <button type="submit" class="k-btn k-btn--primary" id="submit_new_customer">{{ translate('save_the_customer') }}</button>
         </div>
     </div>
     @if (AddressSchema::enabled())

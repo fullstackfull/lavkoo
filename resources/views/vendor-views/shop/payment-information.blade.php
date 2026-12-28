@@ -97,7 +97,7 @@
                             </select>
                         </x-k.field>
                         <x-k.field :label="translate('how_do_you_call_it')" for="method-name-new" :hint="translate('a_name_that_helps_you_tell_it_from_the_others')" required>
-                            <input type="text" class="form-control" value="" id="method-name-new" placeholder="{{ translate('for_example_the_account_of_the_shop') }}" name="method_name" dir="auto">
+                            <input type="text" class="form-control" value="" id="method-name-new" placeholder="{{ translate('for_example_the_account_of_the_shop') }}" name="method_name" dir="auto" required>
                         </x-k.field>
                         <div class="dynamic_fields_wrapper k-rest__fields">
                             @foreach ($withdrawalMethods as $method)

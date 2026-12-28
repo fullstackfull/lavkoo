@@ -36,10 +36,6 @@
 .k-window__bar { display: flex; align-items: center; gap: 10px; height: 34px; padding-inline: 12px; background: #e6ede4; }
 .k-window__bar svg { flex: none; width: 24px; height: 12px; color: #6f9080; }
 .k-window__address { flex: 1; overflow: hidden; height: 20px; padding-inline: 10px; border-radius: 10px; background: #fbfdf9; color: #415c50; font: 500 11px/20px var(--p-font); direction: ltr; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.k-paper { position: relative; width: min(100%, 320px); margin-inline: auto; padding: 22px 20px; background: linear-gradient(225deg, transparent 15.5px, #fdfcf7 16px); color: #06291b; font-size: 12.5px; line-height: 1.6; filter: drop-shadow(0 26px 34px rgb(0 0 0 / .42)); }
-[dir="rtl"] .k-paper { background: linear-gradient(135deg, transparent 15.5px, #fdfcf7 16px); }
-.k-paper::after { content: ""; position: absolute; top: 0; inset-inline-end: 0; width: 22px; height: 22px; background: linear-gradient(45deg, #d9cbb0 50%, transparent 50.5%); border-end-start-radius: 5px; }
-[dir="rtl"] .k-paper::after { background: linear-gradient(-45deg, #d9cbb0 50%, transparent 50.5%); }
 
 // ---- which markets it is for, touched one by one: data-k-markets around a list of several answers
 .k-markets .form-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

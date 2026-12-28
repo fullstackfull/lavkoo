@@ -99,15 +99,6 @@
         follow();
     });
 
-    // ---- the window in which kinds are counted: what it holds is fetched when it opens, so it is listened to from outside; the sum above follows as if the number had been typed
-    document.addEventListener('click', ({ target }) => {
-        const step = target.closest?.('[data-k-kinds-counted] [data-k-by]');
-        if (!step) return;
-        const field = step.parentElement.querySelector('input');
-        field.value = Math.max(0, (parseInt(field.value, 10) || 0) + Number(step.dataset.kBy));
-        window.jQuery(field).trigger('keyup');
-    });
-
     // ---- a product read in another language: its name and its words change together, on the page and in the sheet beside it
     onStart('[data-k-tongues]', (page) => {
         const tongues = [...page.querySelectorAll('[data-k-tongue]')];

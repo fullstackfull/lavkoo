@@ -3,7 +3,7 @@
 
 .k-round--away:hover { color: var(--p-bad); background: var(--p-bad-soft); }
 .k-agree { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-text-2); cursor: pointer; > input { flex: none; } }
-.k-studio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; > * { min-width: 0; margin-block: 0; } .k-title { font-size: 20px; } > .k-page-header { margin-bottom: -22px; } }
+.k-studio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; > * { min-width: 0; margin-block: 0; } .k-title { font-size: 20px; } }
 body.v2-active .k-studio__market { min-width: 170px; min-height: 40px; padding-block: 6px; }
 
 // ---- the shop itself, on the stage: its name and its chain of versions at the start, a computer and a phone at the end

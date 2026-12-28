@@ -249,6 +249,12 @@
         });
     };
 
+    // The bar under the thumb stays where it is when the page behind it changes, so the place that is open is marked again.
+    const markThePlaceUnderTheThumb = () => document.querySelectorAll('.k-thumbs > a').forEach((place) => {
+        const isHere = (place.dataset.kHolds || '').split(' ').some((pages) => pages && location.pathname.replace(/^\//, '').startsWith(pages));
+        isHere ? place.setAttribute('aria-current', 'page') : place.removeAttribute('aria-current');
+    });
+
     // A notice stands at the foot of the page. The page keeps that much room under itself, and a bar with actions stays below the notice.
     const ACTION_BARS = '.action-btn-wrapper.fixed, .fixed-bottom, .bottom-sticky, .offcanvas-footer';
     const makeRoomForNotices = () => {
@@ -279,6 +285,8 @@
         const notices = [...aside.querySelectorAll('.k-standing__notice')];
         const isWaiting = (notice) => notice.classList.contains('active') && notice.style.display !== 'none';
         const isOpen = () => aside.classList.contains('v2-is-open');
+        // Whoever stands on the page a notice leads to has been told already, and it would lie over the title of that page.
+        const isAlreadyThere = (notice) => { const way = notice.querySelector('.k-btn'); return new URL(way.dataset.link || way.href, location.href).pathname === location.pathname; };
         const tell = (text) => {
             let told = '';
             try { told = sessionStorage.getItem('k-told'); sessionStorage.setItem('k-told', text); } catch { told = text; }
@@ -291,7 +299,7 @@
             const waiting = notices.filter(isWaiting);
             if (waiting.length === 0) aside.classList.remove('v2-is-open');
             aside.hidden = waiting.length === 0;
-            if (waiting.length === 0) return;
+            if (waiting.every(isAlreadyThere)) return;
             const text = waiting.map((notice) => notice.querySelector('.title').textContent.trim() + notice.querySelector('.message').textContent.trim()).join('|');
             const soon = () => setTimeout(() => tell(text), 700);
             document.readyState === 'complete' ? soon() : window.addEventListener('load', soon, { once: true });
@@ -351,6 +359,8 @@
         const page = document.querySelector('.v2-main');
         if (page) new MutationObserver(nameWhatArrives).observe(page, { childList: true, subtree: true });
         document.addEventListener('v2:page-loaded', pageIsReady);
+        document.addEventListener('v2:page-loaded', markThePlaceUnderTheThumb);
+        document.querySelector('[data-k-more-places]')?.addEventListener('click', () => setTimeout(() => document.getElementById('v2-sidebar-toggle')?.click()));
         document.addEventListener('change', ({ target }) => { if (target.matches?.('[data-k-goes]')) location.assign(target.value); });
         window.addEventListener('resize', keepHeadsOfLongTables, { passive: true });
         window.addEventListener('resize', makeRoomForNotices, { passive: true });

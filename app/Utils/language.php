@@ -648,6 +648,7 @@ if (!function_exists('formsOfACountedWord')) {
             'order' => translate('counted_orders'),
             'product' => translate('counted_products'),
             'customer' => translate('counted_customers'),
+            'person' => translate('counted_people'),
             'time' => translate('counted_times'),
             'file' => translate('counted_files'),
             'article' => translate('counted_articles'),

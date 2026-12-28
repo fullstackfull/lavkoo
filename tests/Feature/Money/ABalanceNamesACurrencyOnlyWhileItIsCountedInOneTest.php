@@ -94,7 +94,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
         $platform = $this->adminPage('admin.dashboard.index');
         $this->assertSame(['0.000KD', '2.250KD', '0.000KD', '0.000KD', '0.000KD'], $this->lineOfTheWallet($platform, 'KWD'), "the platform's own wallet holds the commission of that one sale");
-        $this->assertStringContainsString('The till shop 27.755KD', $platform, 'the list of the shops that sell most');
+        $this->assertStringContainsString('The till shop 1order 27.755KD', $platform, 'the list of the shops that sell most');
     }
 
     /** @return iterable<string, array{0: string}> */
@@ -129,7 +129,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
 
         $platform = $this->adminPage('admin.dashboard.index');
         $this->assertSame(number_format((float) $wallet->commission_given, 3), $this->lineOfTheWallet($platform, self::BOTH_ADDED)[1], 'the line names both currencies, says once that it adds them, and its figures carry no sign');
-        $this->assertStringContainsString('The till shop ' . $balance, $platform);
+        $this->assertStringContainsString('The till shop 2orders ' . $balance, $platform);
     }
 
     /** The one number that adds them is no money, so the seller is shown what the account holds in each, and what was earned in each is a chart of its own. */
@@ -158,6 +158,13 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->assertEqualsWithDelta(
             (float) OrderTransaction::query()->where('currency_code', 'SAR')->sum('seller_amount'), array_sum($earnings['SAR']['income']), 0.0005,
         );
+
+        $this->assertStringContainsString('data-target="#balance-modal"', $page->getContent(), 'the one wallet can be drawn from while balances are not kept apart');
+        config(['gcc.ledgers.keyed_by_entity_and_currency' => true]);
+        $apart = $this->actingAsTheShop()->get(route('vendor.dashboard.index'))->assertOk()->getContent();
+        $this->assertStringNotContainsString('balance-modal', $apart, 'a window whose request is refused is not opened');
+        $this->assertStringContainsString(e(translate('this_account_holds_more_than_one_balance_so_ask_for_a_payout_from_one_of_them')), $apart);
+        $this->assertStringContainsString('href="' . route('vendor.business-settings.payouts.index') . '"', $apart);
     }
 
     /** What these pages wrote before any balance was asked what it is in, for a shop that sells where the store does. */

@@ -32,7 +32,7 @@
                 <input type="hidden" name="id" value="{{ $method?->id }}">
                 <div class="offcanvas-body">
                     <x-k.field :label="translate('how_do_you_call_it')" for="method-name-{{ $method['id'] }}" :hint="translate('a_name_that_helps_you_tell_it_from_the_others')" required>
-                        <input type="text" class="form-control" id="method-name-{{ $method['id'] }}" value="{{ $method?->method_name }}" placeholder="{{ translate('for_example_the_account_of_the_shop') }}" name="method_name" dir="auto">
+                        <input type="text" class="form-control" id="method-name-{{ $method['id'] }}" value="{{ $method?->method_name }}" placeholder="{{ translate('for_example_the_account_of_the_shop') }}" name="method_name" dir="auto" required>
                     </x-k.field>
                     <x-k.field :label="translate('how_are_you_paid')" for="withdraw-method-{{ $method['id'] }}" required>
                         <select name="withdraw_method_id" class="form-control payment_method" id="withdraw-method-{{ $method['id'] }}" required>

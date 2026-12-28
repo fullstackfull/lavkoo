@@ -27,7 +27,7 @@
             @if ($file['last_test_at'])
                 <b class="{{ $file['last_test_result'] === 'ok' ? 'is-good' : 'is-bad' }}">{{ $file['last_test_result'] === 'ok' ? translate('the_connection_was_tried') : translate('the_last_connection_test_failed') }}</b>
                 <time datetime="{{ $file['last_test_at'] }}">{{ dateForItsReaders(\Illuminate\Support\Carbon::parse($file['last_test_at']), 'j F Y g:i A') }}</time>
-                @if ($file['last_test_message'])<small dir="auto">{{ $file['last_test_message'] }}</small>@endif
+                @if ($file['last_test_message'])<small dir="auto">{{ \App\Services\MyFatoorah\SaidByMyFatoorah::of($file['last_test_message']) }}</small>@endif
             @else
                 <b>{{ translate('never_tried_yet') }}</b>
             @endif

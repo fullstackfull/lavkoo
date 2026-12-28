@@ -47,4 +47,16 @@ final class EveryTypeOfAnAddressHasALineInEachFormOfTheWebsiteTest extends TestC
         $this->assertSame(2, substr_count($script, 'chooseAddressType($('));
         $this->assertStringContainsString("list.val('others')", $script);
     }
+
+    /** Most addresses have no place on the map. Choosing one must empty the place, or the parcel would travel with the pin of another address. */
+    public function test_an_address_without_a_place_on_the_map_empties_the_place(): void
+    {
+        $script = (string) file_get_contents(public_path('assets/front-end/js/shipping.js'));
+
+        foreach (['shipping' => '', 'billing' => 'billing_'] as $of => $field) {
+            foreach (['latitude', 'longitude'] as $side) {
+                $this->assertStringContainsString("\n    $('[name=\"{$field}{$side}\"]').val({$of}_value.{$side} ?? '');", $script);
+            }
+        }
+    }
 }

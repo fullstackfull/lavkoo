@@ -31,7 +31,7 @@
                     $left = max(0, (int) $product?->current_stock);
                 @endphp
                 <li @class(['k-ware', 'is-resting' => $clearanceProduct->is_active != 1])>
-                    <a class="k-ware__stand" href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" tabindex="-1" aria-hidden="true">
+                    <a class="k-ware__stand" @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" @endif tabindex="-1" aria-hidden="true">
                         <img src="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
                     </a>
                     <div class="k-ware__ticket">
@@ -48,7 +48,7 @@
                             <del class="k-num">{{ productMoney(product: $product, amount: $product?->unit_price) }}</del>
                         @endif
                     </div>
-                    <h4 class="k-ware__name"><a href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" dir="auto">{{ $product?->name ?? translate('not_found') }}</a></h4>
+                    <h4 class="k-ware__name"><a @if (app(\App\Services\Marketplace\OpenDoors::class)->may('products.view')) href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" @endif dir="auto">{{ $product?->name ?? translate('not_found') }}</a></h4>
                     <p class="k-ware__left">
                         @if ($product?->product_type === 'digital')
                             {{ translate('digital') }}
@@ -93,7 +93,7 @@
                                data-discount-type="{{ $clearanceProduct->discount_type }}"
                                data-currency-symbol="{{ $unit->symbolOf(product: $clearanceProduct?->product) }}"><x-k.icon name="edit" :size="15" /></a>
                         @endif
-                        <button type="button" class="k-round k-round--small stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-k-tip="{{ translate('take_it_out_of_the_window') }}" aria-label="{{ translate('take_it_out_of_the_window') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
+                        <button type="button" class="k-round k-round--small stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-sure="{{ translate('do_you_take_it_out_of_the_window') }}" data-text="{{ translate('it_goes_back_to_its_usual_price_and_can_be_put_in_again') }}" data-confirm="{{ translate('take_it_out_of_the_window') }}" data-k-tip="{{ translate('take_it_out_of_the_window') }}" aria-label="{{ translate('take_it_out_of_the_window') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
                         <form action="{{ route('vendor.clearance-sale.clearance-delete',[$clearanceProduct->product_id]) }}"
                               method="post" id="clearance-product-{{ $clearanceProduct->id}}" hidden>
                             @csrf @method('delete')

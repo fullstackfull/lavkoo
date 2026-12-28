@@ -30,7 +30,7 @@
                 <h2>{{ translate('you_pay_them') }}</h2>
                 @foreach ($lines as $line)<strong @class(['k-num', 'is-none' => $line['current_balance'] <= 0])>{{ $money($line, $line['current_balance']) }}</strong>@endforeach
                 <p>{{ translate($isOwed ? 'fees_of_their_deliveries_not_paid_out_yet' : 'every_fee_is_paid_out') }}</p>
-                @if ($lines->sum('pending_withdraw') > 0)<a href="{{ route('vendor.delivery-man.withdraw.index', ['status' => 'pending']) }}" class="k-btn k-btn--secondary">{{ translate('answer_their_request') }}</a>@endif
+                @if ($lines->sum('pending_withdraw') > 0 && app(\App\Services\Marketplace\OpenDoors::class)->named('vendor.delivery-man.withdraw.index'))<a href="{{ route('vendor.delivery-man.withdraw.index', ['status' => 'pending']) }}" class="k-btn k-btn--secondary">{{ translate('answer_their_request') }}</a>@endif
             </article>
             <div class="k-counter__rider" aria-hidden="true"><x-k.avatar :name="$name" :src="$deliveryMan['image'] ? getStorageImages(path: $deliveryMan->image_full_url, type: 'backend-profile') : null" /></div>
         </section>
@@ -58,7 +58,7 @@
             <div>
                 <h2>{{ translate('where_they_are_paid') }}</h2>
                 <p>{{ $deliveryMan->account_no ? translate('they_wrote_this_account_in_their_app_themselves') : translate('they_have_not_written_an_account_in_their_app_yet') }}</p>
-                <a href="{{ route('vendor.delivery-man.withdraw.index') }}">{{ translate('requests_to_be_paid') }}</a>
+                @if (app(\App\Services\Marketplace\OpenDoors::class)->named('vendor.delivery-man.withdraw.index'))<a href="{{ route('vendor.delivery-man.withdraw.index') }}">{{ translate('requests_to_be_paid') }}</a>@endif
             </div>
             <div @class(['k-bankcard', 'k-night' => $deliveryMan->account_no, 'is-blank' => !$deliveryMan->account_no])>
                 <b dir="auto">{{ $deliveryMan->bank_name ?? translate('no_bank_yet') }}</b>

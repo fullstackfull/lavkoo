@@ -108,7 +108,7 @@ class PayoutController extends BaseController
         }
 
         // Releasing puts the reserved amount back to available; a cancelled request is not a paid one.
-        $this->payouts->releaseReservation($payout, VendorPayoutRequest::STATUS_REJECTED, note: 'cancelled by seller');
+        $this->payouts->releaseReservation($payout, VendorPayoutRequest::STATUS_REJECTED, note: VendorPayoutRequest::NOTE_OF_THE_SELLER);
         ToastMagic::success(translate('payout_request_cancelled'));
 
         return back();
