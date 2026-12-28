@@ -328,10 +328,11 @@
         "forms": [
             "admin.pages-and-media.vendor-registration-settings.business-process"
         ],
-        "fields": 5,
+        "fields": 3,
         "uploads": 1,
-        "old look": 13,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Three steps on the dark stage of the public page: number, picture, name and line are written in place."
     },
     "resources/views/admin-views/business-settings/vendor-registration-setting/download-app.blade.php": {
         "name": "Download app",
@@ -341,10 +342,11 @@
         "forms": [
             "admin.pages-and-media.vendor-registration-settings.download-app"
         ],
-        "fields": 7,
+        "fields": 5,
         "uploads": 1,
-        "old look": 14,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The part of the seller's app with its words and picture, then the two stores, each with its button and its link; a button that is on needs a link."
     },
     "resources/views/admin-views/business-settings/vendor-registration-setting/faq.blade.php": {
         "name": "FAQs",
@@ -352,8 +354,7 @@
         "address": "/admin/pages-and-media/vendor-registration-settings/faq",
         "seen by": "the head office",
         "windows": [
-            "deleteModal{{ $help['id'] }}",
-            "offcanvasFaqEdit{{ $help['id'] }}"
+            "'deleteModal' . $help['id']"
         ],
         "forms": [
             "admin.helpTopic.add-new",
@@ -361,12 +362,12 @@
             "admin.helpTopic.feature-status-update",
             "admin.helpTopic.status",
             "admin.helpTopic.update",
-            "to its own address"
+            "admin.pages-and-media.vendor-registration-settings.faq"
         ],
-        "tables": 1,
-        "fields": 10,
-        "old look": 20,
-        "state": "waits"
+        "fields": 8,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Sellers' questions as bubbles with the shop's answers, in the order they are read, with the switch of the whole part at the head."
     },
     "resources/views/admin-views/business-settings/vendor-registration-setting/header.blade.php": {
         "name": "Header",
@@ -378,8 +379,9 @@
         ],
         "fields": 2,
         "uploads": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The page that invites sellers stands at the side in small, its five parts as chapters; this one writes the dark door beside the form in its real size, picture included."
     },
     "resources/views/admin-views/business-settings/vendor-registration-setting/partial/add-reason-modal.blade.php": {
         "name": "Add reason modal",
@@ -392,7 +394,8 @@
         ],
         "fields": 4,
         "old look": 3,
-        "state": "waits"
+        "state": "apart",
+        "why": "No page includes this window; a new reason is written in add-reason.blade.php."
     },
     "resources/views/admin-views/business-settings/vendor-registration-setting/partial/update-reason-modal.blade.php": {
         "name": "Partial: update reason modal",
@@ -405,7 +408,8 @@
         ],
         "fields": 4,
         "old look": 3,
-        "state": "waits"
+        "state": "apart",
+        "why": "Only an address without a button answers with this window; a reason is changed where it stands."
     },
     "resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php": {
         "name": "With us",
@@ -413,8 +417,7 @@
         "address": "/admin/pages-and-media/vendor-registration-settings/with-us",
         "seen by": "the head office",
         "windows": [
-            "deleteModal{{ $vendorRegistrationReason['id'] }}",
-            "offcanvasReasonEdit-{{$vendorRegistrationReason['id']}}"
+            "'deleteModal' . $vendorRegistrationReason['id']"
         ],
         "forms": [
             "admin.pages-and-media.vendor-registration-reason.add",
@@ -423,11 +426,11 @@
             "admin.pages-and-media.vendor-registration-reason.update-status",
             "admin.pages-and-media.vendor-registration-settings.with-us"
         ],
-        "tables": 1,
-        "fields": 13,
+        "fields": 11,
         "uploads": 1,
-        "old look": 27,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The heading and picture of the part as sellers see them, and the reasons below in the order they read them, each changed, hidden and deleted where it stands."
     },
     "resources/views/admin-views/business-settings/website-announcement.blade.php": {
         "name": "Announcement",

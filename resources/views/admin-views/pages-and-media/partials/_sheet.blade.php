@@ -14,8 +14,8 @@
         </div>
     </div>
     <div class="k-folio-sheet__words">
-        <x-k.field :label="translate('Page_Title')" for="page-title" required :error="$errors->first('title') ?: $errors->first('slug')">
-            <input class="form-control k-folio-sheet__title" id="page-title" name="title" dir="auto" autocomplete="off" placeholder="{{ translate('type_page_title') }}"
+        <x-k.field :label="translate('Page_Title')" for="title-of-the-page" required :error="$errors->first('title') ?: $errors->first('slug')">
+            <input class="form-control k-folio-sheet__title" id="title-of-the-page" name="title" dir="auto" autocomplete="off" placeholder="{{ translate('type_page_title') }}"
                    value="{{ old('title', $businessPage['title'] ?? '') }}" data-required-msg="{{ translate('page_title_is_required') }}" required data-k-page-title>
         </x-k.field>
         <x-k.field :label="translate('text_of_the_page')" required :error="$errors->first('description')">

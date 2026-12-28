@@ -428,6 +428,20 @@ final class ChannelLabels
         return $this->label('stock_quality_', $quality);
     }
 
+    /** Whom a location may feed, by name. The shop itself is one of them; Amazon is two, by who keeps the goods. A code this version does not know is shown as stored. */
+    public function outlet(?string $code): string
+    {
+        return match ($code) {
+            'storefront' => translate('our_shop'),
+            'trendyol' => translate('sales_channel_trendyol'),
+            'noon' => translate('sales_channel_noon'),
+            'amazon_fbm' => translate('sales_channel_amazon') . ' (FBM)',
+            'amazon_fba' => translate('sales_channel_amazon') . ' (FBA)',
+            null, '' => translate('channel_not_recorded'),
+            default => $code,
+        };
+    }
+
     public function locationType(?string $type): string
     {
         return $this->label('location_type_', $type);

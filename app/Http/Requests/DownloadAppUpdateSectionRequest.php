@@ -35,8 +35,8 @@ class DownloadAppUpdateSectionRequest extends FormRequest
             ];
         }elseif($this->section_type == 'link_section') {
             $rules += [
-                'download_google_app' => 'required|string',
-                'download_apple_app' => 'required|string',
+                'download_google_app' => 'nullable|string|required_if:download_google_app_status,1',
+                'download_apple_app' => 'nullable|string|required_if:download_apple_app_status,1',
             ];
         }
 

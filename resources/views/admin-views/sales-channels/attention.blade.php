@@ -4,160 +4,120 @@
 
 @section('content')
     @php
-        $toneOf = static fn (bool $late): string => $late ? 'danger' : 'warning';
+        $waitingIn = static fn (string $key): int => (int) ($summary['by_source'][$key] ?? 0);
+        [$full, $bare] = collect($sources)->partition(static fn ($source): bool => $waitingIn($source->key) > 0 || $chosen === $source->key);
+        // A reason this version does not know is shown as it came.
+        $inWords = static fn (string $reason): string => ($word = $labels->dispatchReason($reason)) !== $reason ? $word : $labels->orderReason($reason);
+        $factWords = ['market' => translate('attention_fact_market'), 'stopped_since' => translate('attention_fact_stopped_since'), 'ordered_at' => translate('attention_fact_ordered_at')];
     @endphp
+    <x-k.area name="channels" />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('Needs_A_Person')" :subtitle="translate('attention_subtitle')">
-            <x-slot:actions>
-                <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.sales-channels.index') }}">{{ translate('Channels_Hub') }}</a>
-            </x-slot:actions>
-        </x-k.page-header>
+        <x-k.page-header :title="translate('Needs_A_Person')" :subtitle="translate('attention_subtitle')" />
+        @include('admin-views.sales-channels.partials._way', ['here' => 'attention', 'attentionWaiting' => $summary['total']])
 
-        {{-- The one thing a person has to understand before touching this page. --}}
-        <div class="alert alert-warning fs-12" role="note">{{ translate('attention_nothing_here_is_sent_again_note') }}</div>
-        <div class="alert alert-info fs-12" role="note">{{ translate('attention_a_review_changes_no_operation_note') }}</div>
+        <div class="k-trays">
+            <form method="GET" action="{{ route('admin.sales-channels.attention') }}" aria-label="{{ translate('where_it_is_waiting') }}">
+                <h2>{{ translate('where_it_is_waiting') }}</h2>
+                <button type="submit" name="source" value="" @if ($chosen === null) aria-current="true" @endif><span>{{ translate('all') }}</span><b class="k-num">{{ $summary['total'] }}</b></button>
+                @foreach ($full as $source)
+                    <button type="submit" name="source" value="{{ $source->key }}" @if ($chosen === $source->key) aria-current="true" @endif><span>{{ translate($source->label()) }}</span><b class="k-num">{{ $waitingIn($source->key) }}</b></button>
+                @endforeach
+                @if ($bare->isNotEmpty())
+                    <details>
+                        <summary>{{ translate('trays_with_nothing_in_them') }} ({{ $bare->count() }})</summary>
+                        @foreach ($bare as $source)<button type="submit" name="source" value="{{ $source->key }}"><span>{{ translate($source->label()) }}</span></button>@endforeach
+                    </details>
+                @endif
+            </form>
 
-        <div class="row g-2 mb-3">
-            <div class="col-md-3">
-                <x-k.card>
-                    <div class="fs-12 text-muted">{{ translate('waiting_in_total') }}</div>
-                    <div class="h3 mb-0">{{ $summary['total'] }}</div>
-                </x-k.card>
-            </div>
-            <div class="col-md-3">
-                <x-k.card>
-                    <div class="fs-12 text-muted">{{ translate('waiting_too_long') }}</div>
-                    <div class="h3 mb-0 text-danger">{{ $summary['late'] }}</div>
-                </x-k.card>
-            </div>
-            <div class="col-md-6">
-                <x-k.card>
-                    <div class="fs-12 text-muted mb-1">{{ translate('by_area') }}</div>
-                    @forelse ($summary['by_domain'] as $domain => $count)
-                        <span class="badge bg-light text-dark me-1">{{ translate('attention_domain_' . $domain) }}: {{ $count }}</span>
-                    @empty
-                        <span class="fs-12">{{ translate('nothing_is_waiting') }}</span>
-                    @endforelse
-                </x-k.card>
+            <div>
+                {{-- The one thing a person has to understand before touching this page. --}}
+                <x-k.word tone="warning">{{ translate('attention_nothing_here_is_sent_again_note') }}</x-k.word>
+                @if ($summary['late'] > 0)<p class="k-trays__late"><b>{{ translate('waiting_too_long') }}: {{ $summary['late'] }}</b></p>@endif
+
+                @forelse ($items as $item)
+                    <article @class(['k-slip', 'is-late' => $item->isLate()])>
+                        <header>
+                            <p>{{ translate('attention_source_' . $item->source) }}@if ($item->accountId && isset($accounts[$item->accountId])), <bdi>{{ $accounts[$item->accountId] }}</bdi>@endif</p>
+                            <h3>{{ $item->reason ? $inWords($item->reason) : translate('attention_state_' . $item->state) }}</h3>
+                            @if ($item->detail)<p><bdi>{{ str($item->detail)->limit(160) }}</bdi></p>@endif
+                            @if (!$item->retryable && $item->whyNotRetryable)<p class="k-slip__why">{{ translate($item->whyNotRetryable) }}</p>@endif
+                        </header>
+                        <dl>
+                            @if ($item->reason)<div><dt>{{ translate('state') }}</dt><dd>{{ translate('attention_state_' . $item->state) }}</dd></div>@endif
+                            @if ($item->reference)<div><dt>{{ translate('reference') }}</dt><dd><bdi>{{ $item->reference }}</bdi></dd></div>@endif
+                            @if ($item->orderReference)<div><dt>{{ translate('order') }}</dt><dd><bdi>{{ $item->orderReference }}</bdi></dd></div>@endif
+                            @foreach (array_intersect_key($factWords, $item->facts) as $code => $word)
+                                <div><dt>{{ $word }}</dt><dd>{{ $item->facts[$code] instanceof DateTimeInterface ? dateForItsReaders(date: $item->facts[$code], format: 'j F Y, H:i') : ($item->facts[$code] ?? translate('not_recorded')) }}</dd></div>
+                            @endforeach
+                            <div><dt>{{ translate('waiting_since') }}</dt><dd>{{ $item->since ? $item->since->diffForHumans() : translate('not_recorded') }}</dd></div>
+                        </dl>
+                        @if ($item->reviewedBy)
+                            {{-- Somebody is already on it. Said here so two people do not start over, and the operation's own state is still whatever it was. --}}
+                            <p class="k-slip__seen"><x-k.icon name="eye" :size="18" />{{ translate('somebody_is_already_looking') }}: {{ translate('attention_outcome_' . $item->reviewOutcome) }}</p>
+                        @elseif ($item->isLate())
+                            <p class="k-slip__late">{{ translate('nobody_has_looked_at_this') }}</p>
+                        @endif
+
+                        @if ($item->allows('review') && $reviewsReady)
+                            <details>
+                                <summary>{{ translate('record_what_i_saw') }}</summary>
+                                <form method="POST" action="{{ route('admin.sales-channels.attention.act', ['source' => $item->source, 'id' => $item->id, 'action' => 'review']) }}">@csrf
+                                    {{-- WHAT THEY SAW, from a fixed list. Free text is the note; the outcome is not free text, because a word nobody can group is not a record. --}}
+                                    <fieldset>
+                                        <legend>{{ translate('what_did_you_see_at_the_channel') }}</legend>
+                                        @foreach ($outcomes as $outcome)
+                                            <label><input class="form-check-input" type="radio" name="outcome" value="{{ $outcome }}" required><span>{{ translate('attention_outcome_' . $outcome) }}</span></label>
+                                        @endforeach
+                                    </fieldset>
+                                    <div class="k-askings">
+                                        <x-k.field :label="translate('what_did_you_find_at_the_channel')" for="found-{{ $item->source }}-{{ $item->id }}" required>
+                                            <input class="form-control" id="found-{{ $item->source }}-{{ $item->id }}" type="text" name="note" required maxlength="2000">
+                                        </x-k.field>
+                                        <x-k.field :label="translate('the_channels_own_reference_if_any')" for="proof-{{ $item->source }}-{{ $item->id }}">
+                                            <input class="form-control" id="proof-{{ $item->source }}-{{ $item->id }}" type="text" name="evidence" maxlength="191">
+                                        </x-k.field>
+                                    </div>
+                                    <label class="k-tickline" for="close-{{ $item->source }}-{{ $item->id }}"><input class="form-check-input" type="checkbox" name="close" value="1" id="close-{{ $item->source }}-{{ $item->id }}"><span>{{ translate('close_this_alert_the_operation_is_unchanged') }}</span></label>
+                                    <x-k.button type="submit" variant="primary">{{ translate('save') }}</x-k.button>
+                                </form>
+                            </details>
+                        @elseif ($item->allows('review'))
+                            <p>{{ translate('attention_reviews_table_not_migrated') }}</p>
+                        @endif
+
+                        @if ($item->allows('put_back'))
+                            <details>
+                                <summary>{{ translate('put_back_in_the_queue') }}</summary>
+                                <form method="POST" action="{{ route('admin.sales-channels.attention.act', ['source' => $item->source, 'id' => $item->id, 'action' => 'put_back']) }}">@csrf
+                                    <x-k.field :label="translate('why_is_it_safe_to_work_again')" for="again-{{ $item->source }}-{{ $item->id }}" required>
+                                        <input class="form-control" id="again-{{ $item->source }}-{{ $item->id }}" type="text" name="note" required maxlength="1000">
+                                    </x-k.field>
+                                    <x-k.button type="submit" variant="primary" icon="undo">{{ translate('put_back_in_the_queue') }}</x-k.button>
+                                </form>
+                            </details>
+                        @endif
+
+                        @if ($item->allows('release') && $reviewsReady)
+                            <details>
+                                <summary>{{ translate('let_this_order_through') }}</summary>
+                                <form method="POST" action="{{ route('admin.sales-channels.attention.act', ['source' => $item->source, 'id' => $item->id, 'action' => 'release']) }}">@csrf
+                                    <x-k.field :label="translate('why_may_this_order_go_on')" for="on-{{ $item->source }}-{{ $item->id }}" required>
+                                        <input class="form-control" id="on-{{ $item->source }}-{{ $item->id }}" type="text" name="note" required maxlength="2000">
+                                    </x-k.field>
+                                    <div class="k-proof"><x-k.step-up :id="'release-' . $item->source . '-' . $item->id" action="stock_release" :words="false" /></div>
+                                    <x-k.button type="submit" variant="primary">{{ translate('let_this_order_through') }}</x-k.button>
+                                </form>
+                            </details>
+                        @elseif ($item->allows('release'))
+                            <p>{{ translate('attention_reviews_table_not_migrated') }}</p>
+                        @endif
+                    </article>
+                @empty
+                    <x-k.empty scene="parcel_open" :title="translate('nothing_is_waiting_for_anybody')" />
+                @endforelse
+                <p class="k-underword">{{ translate('attention_a_review_changes_no_operation_note') }}</p>
             </div>
         </div>
-
-        <x-k.card class="mb-3">
-            <form method="GET" action="{{ route('admin.sales-channels.attention') }}" class="row g-2 align-items-end">
-                <div class="col-md-4">
-                    <label class="form-label fs-12" for="attention-source">{{ translate('where_it_is_waiting') }}</label>
-                    <select class="form-select form-select-sm" id="attention-source" name="source">
-                        <option value="">{{ translate('all') }}</option>
-                        @foreach ($sources as $source)
-                            <option value="{{ $source->key }}" @selected($chosen === $source->key)>
-                                {{ translate($source->label()) }} ({{ $summary['by_source'][$source->key] ?? 0 }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <button class="btn btn-primary btn-sm w-100" type="submit">{{ translate('filter') }}</button>
-                </div>
-            </form>
-        </x-k.card>
-
-        <x-k.card :padded="false">
-            <div class="k-table-wrap table-responsive">
-                <table class="k-table align-middle">
-                    <thead>
-                        <tr>
-                            <th>{{ translate('where') }}</th>
-                            <th>{{ translate('reference') }}</th>
-                            <th>{{ translate('state') }}</th>
-                            <th>{{ translate('reason') }}</th>
-                            <th>{{ translate('waiting_since') }}</th>
-                            <th>{{ translate('what_you_may_do') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($items as $item)
-                            <tr>
-                                <td>
-                                    <div>{{ translate('attention_source_' . $item->source) }}</div>
-                                    <div class="fs-12 text-muted">{{ translate('attention_domain_' . $item->domain) }}@if ($item->accountId && isset($accounts[$item->accountId])) · {{ $accounts[$item->accountId] }}@endif</div>
-                                </td>
-                                <td>
-                                    <code class="fs-12">{{ $item->reference ?? '—' }}</code>
-                                    @if ($item->orderReference)<div class="fs-12 text-muted">{{ translate('order') }}: {{ $item->orderReference }}</div>@endif
-                                </td>
-                                <td><span class="badge bg-{{ $toneOf($item->isLate()) }}">{{ translate('attention_state_' . $item->state) }}</span></td>
-                                <td>
-                                    {{-- Printed as TEXT. A reason is a code this version may not know, and an unknown code is shown as it came rather than becoming a translation key. --}}
-                                    <div class="fs-12">{{ $item->reason ?? '—' }}</div>
-                                    @if ($item->detail)<div class="fs-12 text-muted">{{ str($item->detail)->limit(160) }}</div>@endif
-                                    @foreach (array_intersect_key(['market' => translate('attention_fact_market'), 'stopped_since' => translate('attention_fact_stopped_since'), 'ordered_at' => translate('attention_fact_ordered_at')], $item->facts) as $code => $word)
-                                        <div class="fs-12 text-muted">{{ $word }}: {{ $item->facts[$code] instanceof \DateTimeInterface ? $item->facts[$code]->format('Y-m-d H:i') : ($item->facts[$code] ?? translate('not_recorded')) }}</div>
-                                    @endforeach
-                                </td>
-                                <td class="fs-12">
-                                    {{ $item->since ? $item->since->diffForHumans() : translate('not_recorded') }}
-                                    @if ($item->isLate())<div class="text-danger">{{ translate('nobody_has_looked_at_this') }}</div>@endif
-                                </td>
-                                <td>
-                                    @if (!$item->retryable && $item->whyNotRetryable)
-                                        <div class="fs-12 text-muted mb-1">{{ translate($item->whyNotRetryable) }}</div>
-                                    @endif
-
-                                    @if ($item->reviewedBy)
-                                        {{-- Somebody is already on it. Said here so two people do not start over, and the operation's own state is still whatever it was. --}}
-                                        <div class="fs-12 text-info mb-1">{{ translate('somebody_is_already_looking') }}: {{ translate('attention_outcome_' . $item->reviewOutcome) }}</div>
-                                    @endif
-
-                                    @if ($item->allows('review') && $reviewsReady)
-                                        <form method="POST" action="{{ route('admin.sales-channels.attention.act', ['source' => $item->source, 'id' => $item->id, 'action' => 'review']) }}" class="d-grid gap-1">
-                                            @csrf
-                                            {{-- WHAT THEY SAW, from a fixed list. Free text is the note; the outcome is not free text, because a word nobody can group is not a record. --}}
-                                            <select class="form-select form-select-sm" name="outcome" required aria-label="{{ translate('what_did_you_see_at_the_channel') }}">
-                                                <option value="">{{ translate('what_did_you_see_at_the_channel') }}</option>
-                                                @foreach ($outcomes as $outcome)<option value="{{ $outcome }}">{{ translate('attention_outcome_' . $outcome) }}</option>@endforeach
-                                            </select>
-                                            <input class="form-control form-control-sm" type="text" name="note" required maxlength="2000"
-                                                   placeholder="{{ translate('what_did_you_find_at_the_channel') }}" aria-label="{{ translate('what_did_you_find_at_the_channel') }}">
-                                            <input class="form-control form-control-sm" type="text" name="evidence" maxlength="191"
-                                                   placeholder="{{ translate('the_channels_own_reference_if_any') }}" aria-label="{{ translate('the_channels_own_reference_if_any') }}">
-                                            <div class="form-check fs-12">
-                                                <input class="form-check-input" type="checkbox" name="close" value="1" id="close-{{ $item->source }}-{{ $item->id }}">
-                                                <label class="form-check-label" for="close-{{ $item->source }}-{{ $item->id }}">{{ translate('close_this_alert_the_operation_is_unchanged') }}</label>
-                                            </div>
-                                            <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit">{{ translate('record_what_i_saw') }}</button>
-                                        </form>
-                                    @elseif ($item->allows('review'))
-                                        <div class="fs-12 text-muted">{{ translate('attention_reviews_table_not_migrated') }}</div>
-                                    @endif
-
-                                    @if ($item->allows('put_back'))
-                                        <form method="POST" action="{{ route('admin.sales-channels.attention.act', ['source' => $item->source, 'id' => $item->id, 'action' => 'put_back']) }}" class="d-flex gap-1 mt-1">
-                                            @csrf
-                                            <input class="form-control form-control-sm" type="text" name="note" required maxlength="1000"
-                                                   placeholder="{{ translate('why_is_it_safe_to_work_again') }}" aria-label="{{ translate('why_is_it_safe_to_work_again') }}">
-                                            <button class="btn btn-outline-secondary btn-sm text-nowrap" type="submit">{{ translate('put_back_in_the_queue') }}</button>
-                                        </form>
-                                    @endif
-
-                                    @if ($item->allows('release') && $reviewsReady)
-                                        <form method="POST" action="{{ route('admin.sales-channels.attention.act', ['source' => $item->source, 'id' => $item->id, 'action' => 'release']) }}" class="d-flex gap-1 mt-1">
-                                            @csrf
-                                            <input class="form-control form-control-sm" type="text" name="note" required maxlength="2000"
-                                                   placeholder="{{ translate('why_may_this_order_go_on') }}" aria-label="{{ translate('why_may_this_order_go_on') }}">
-                                            <x-k.step-up :id="'release-' . $item->source . '-' . $item->id" action="stock_release" :words="false" />
-                                            <button class="btn btn-outline-primary btn-sm text-nowrap" type="submit">{{ translate('let_this_order_through') }}</button>
-                                        </form>
-                                    @elseif ($item->allows('release'))
-                                        <div class="fs-12 text-muted">{{ translate('attention_reviews_table_not_migrated') }}</div>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="6" class="text-center fs-12 text-muted py-4">{{ translate('nothing_is_waiting_for_anybody') }}</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </x-k.card>
     </div>
 @endsection

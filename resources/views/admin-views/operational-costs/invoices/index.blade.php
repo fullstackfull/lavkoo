@@ -78,12 +78,12 @@
                         </div>
                         <div class="k-post__cover">
                             <h2><bdi>{{ $invoice->party_name }}</bdi></h2>
-                            <p><span>{{ CostLabels::of('invoice_kind', $invoice->kind) }}</span> <time datetime="{{ $invoice->invoice_date->toDateString() }}">{{ dateForItsReaders($invoice->invoice_date, 'j M Y') }}</time></p>
+                            <p><span>{{ CostLabels::invoiceKind($invoice->kind) }}</span> <time datetime="{{ $invoice->invoice_date->toDateString() }}">{{ dateForItsReaders($invoice->invoice_date, 'j M Y') }}</time></p>
                             @if ($invoice->period_start && $invoice->period_end)
                                 <p>{{ translate('period') }}: <span>{{ dateForItsReaders($invoice->period_start, 'j M Y') }}</span> – <span>{{ dateForItsReaders($invoice->period_end, 'j M Y') }}</span></p>
                             @endif
                             <div class="k-post__lines">
-                                <span>{{ CostLabels::counted($invoice->items_count, translate('lines')) }}</span>
+                                <span>{{ CostLabels::counted($invoice->items_count, translate('number_of_lines')) }}</span>
                                 <ul>
                                     @foreach ($come['states'] as $match => $count)
                                         <li class="is-{{ $match }}" style="--k-lines:{{ $count }}">{{ CostLabels::counted($count, CostLabels::of('invoice_item_match', $match)) }}</li>

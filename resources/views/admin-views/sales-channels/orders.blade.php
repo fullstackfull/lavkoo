@@ -34,7 +34,7 @@
                             @endforeach
                         </select>
                     </x-k.field>
-                    <x-k.field :label="translate('account')" for="filter-account">
+                    <x-k.field :label="translate('channel_account')" for="filter-account">
                         <select class="form-select" id="filter-account" name="account">
                             <option value="">{{ translate('all') }}</option>
                             @foreach ($accounts as $account)

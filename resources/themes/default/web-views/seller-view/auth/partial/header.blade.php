@@ -1,6 +1,6 @@
 <div class="col-lg-4 lk-join__side">
     <h1>{{ $vendorRegistrationHeader?->title ?? translate('vendor_registration') }}</h1>
-    <p>{{ $vendorRegistrationHeader?->sub_title ?? translate('create_your_own_store.').' '.translate('already_have_store').'?' }}
+    <p>{{ $vendorRegistrationHeader?->sub_title ?? translate('create_your_own_store.').' '.translate('already_have_store') }}
         <a href="{{ route('vendor.auth.login') }}">{{ translate('login') }}</a>
     </p>
     @if (!empty($vendorRegistrationHeader?->image))

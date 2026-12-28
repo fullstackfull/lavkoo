@@ -40,6 +40,8 @@ body.v2-active :is(select.form-select, select.k-select, select.form-control, sel
   option { background: var(--p-pane-over); color: var(--p-text); }
 }
 [dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) { background-position: 15px 50%; }
+// the old frame round a choice drew an arrow of its own beside the field: the field has one
+body.v2-active .select-wrapper { &::after { content: none; } > .form-select { margin-inline-end: 0; } }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0; padding-inline-end: 22px; line-height: 26px; color: var(--p-text); }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow, body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow { top: 0; height: 44px; width: 38px; b { border: 0; width: 7px; height: 7px; margin: -5px 0 0 -4px; border-inline-end: 1.8px solid var(--p-text-2); border-bottom: 1.8px solid var(--p-text-2); transform: rotate(45deg); transition: transform var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
 [dir="rtl"] body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow b, [dir="rtl"] body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow b { transform: rotate(-45deg); }

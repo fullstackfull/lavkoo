@@ -46,11 +46,10 @@ form:has(> .switcher) { display: grid; align-items: center; margin: 0; }
 .k-riders__table { tbody td { height: 74px; } .k-cell--grows { width: 27%; max-width: 0; } .k-cell--road { width: 32%; } :is(.k-cell--stars, .k-cell--switch, .k-cell--do) { width: 1%; white-space: nowrap; } .k-cell--cash { white-space: nowrap; b { display: block; font-weight: 600; } } }
 .k-riders__who { display: flex; align-items: center; gap: 12px; min-width: 0; > span:last-child { min-width: 0; } .k-table__key { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .k-table__under { display: flex; align-items: center; gap: 8px; } .k-riders__mail { display: inline-grid; place-items: center; width: 28px; height: 28px; color: var(--p-muted); &:hover { color: var(--p-link); } } }
 .k-cell--road .is-none { color: var(--p-muted); }
-.k-cell--road .k-riders__nothing { font-size: 14px; }
 .k-riders__face { position: relative; flex: none; .k-avatar { width: 42px; height: 50px; border: 0; border-radius: 21px 21px 8px 8px; background: var(--p-fill-2); color: var(--p-text-2); font-size: 13px; font-weight: 700; img { width: 100%; height: 100%; object-fit: cover; } } &::after { content: ""; position: absolute; bottom: -3px; inset-inline-end: -3px; width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid var(--p-canvas); background: var(--p-shade-lo); } &.is-on::after { background: var(--p-em); } }
-.k-riders__nothing { font-size: 13px; color: var(--p-muted); }
+.k-riders__nothing { font-size: 13.5px; font-weight: 500; color: var(--p-muted); }
 .k-riders__table tr.is-stopped { .k-riders__face .k-avatar { background: repeating-linear-gradient(-45deg, var(--p-line-strong) 0 1.5px, transparent 1.5px 6px); img { opacity: .4; filter: grayscale(1); } } .k-riders__face::after { background: var(--p-fall); } .k-table__key { color: var(--p-muted); } }
-.k-cell--stars a { display: inline-flex; align-items: center; gap: 5px; color: var(--p-text); .k-icon, svg { color: var(--p-sand); fill: currentColor; } &.is-none { font-size: 13px; color: var(--p-muted); } }
+.k-cell--stars a { display: inline-flex; align-items: center; gap: 5px; color: var(--p-text); .k-icon, svg { color: var(--p-sand); fill: currentColor; } &.is-none { font-size: 13.5px; color: var(--p-muted); } }
 
 // how long what they carry is out: four stretches of one road, each order a parcel on it
 .k-out, .k-out__head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -162,7 +161,7 @@ form:has(> .switcher) { display: grid; align-items: center; margin: 0; }
 }
 @container k-rows (max-width: 599px) {
   .k-table.k-table--folds.k-trips tbody { .k-cell--key { grid-row: 1; } .k-cell--grows { grid-row: 2; grid-column: 2; } .k-cell--do { grid-row: 2; grid-column: 3; } }
-  .k-table.k-table--folds.k-riders__table tbody { .k-cell--road:has(.k-out) { display: block; text-align: start; &::before { display: block; max-width: none; margin-bottom: 4px; } } .k-cell--cash { b { display: inline; } .k-table__under { display: block; } } .k-cell--cash .k-table__under { flex-basis: 100%; } }
+  .k-table.k-table--folds.k-riders__table tbody { .k-cell--road:has(.k-out) { display: block; text-align: start; &::before { display: block; max-width: none; margin-bottom: 4px; } } .k-cell--cash { b { display: inline; } .k-table__under { display: block; } } .k-cell--cash { flex-wrap: wrap; .k-table__under { flex-basis: 100%; text-align: end; } } }
 }
 @media (prefers-reduced-motion: reduce) { .k-tonight :is(a, svg, b, a::after) { transition: none !important; } }
 
@@ -240,7 +239,7 @@ form:has(> .switcher) { display: grid; align-items: center; margin: 0; }
 .k-liked-by__days { display: flex; flex-wrap: wrap; gap: 8px; }
 .k-words-of.k-words-of { columns: 2 300px; column-gap: 44px; margin: 0; padding: 0; list-style: none; li { break-inside: avoid; margin: 0 0 34px; padding-top: 4px; } blockquote { margin: 8px 0 14px; padding: 0; border: 0; font-size: 18px; font-weight: 400; line-height: 1.65; color: var(--p-text); overflow-wrap: anywhere; .is-none { font-size: 15px; color: var(--p-muted); } a { font-size: 14px; } } footer { display: flex; align-items: center; gap: 11px; font-size: 14px; .k-avatar { flex: none; width: 38px; height: 38px; font-size: 13px; } > span:last-child { display: grid; justify-items: start; } a { color: var(--p-text); font-weight: 600; } small { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 12.5px; color: var(--p-muted); a { font-weight: 500; color: var(--p-link); } } } }
 
-@media (max-width: 1240px) { .k-riders-file { grid-template-columns: 200px minmax(0, 1fr); gap: 0 28px; } .k-owed { grid-template-columns: minmax(0, 1fr); gap: 12px; } .k-owed__ours { grid-template-columns: 130px minmax(0, 1fr); justify-items: start; column-gap: 24px; text-align: start; .k-satchel { grid-row: 1 / 9; width: 130px; } } }
+@media (max-width: 1320px) { .k-riders-file { grid-template-columns: 200px minmax(0, 1fr); gap: 0 28px; } .k-owed { grid-template-columns: minmax(0, 1fr); gap: 12px; } .k-owed__ours { grid-template-columns: 130px minmax(0, 1fr); justify-items: start; column-gap: 24px; text-align: start; .k-satchel { grid-row: 1 / 9; width: 130px; } } }
 @media (max-width: 860px) {
   .k-riders-file { grid-template-columns: minmax(0, 1fr); }
   .k-lanyard { position: static; }
@@ -344,7 +343,7 @@ body.v2-active .k-tabletop .spartan_item_wrapper .file_upload { display: grid !i
 .k-cutkey__tooth { transform-box: view-box; }
 .k-cutkey__said { grid-column: 1 / -1; min-height: 1.500em; margin: 0; font-size: 13.500px; font-weight: 600; [data-k-differ] { color: var(--p-sand); } [data-k-fits] { color: var(--p-link); } &:not(:has(> :not([hidden]))) { display: none; } }
 .k-cutkey.is-fitting > svg { fill: var(--p-em); }
-.k-own-word { display: grid; gap: 6px; margin-block: 4px 22px; padding: 16px 20px 18px; border-radius: 18px; background: var(--p-fill); .form-label { margin: 0; } .form-control { max-width: 420px; } }
+.k-own-word { display: grid; gap: 6px; margin-block: 14px 22px; padding: 16px 20px 18px; border-radius: 18px; background: var(--p-fill); .form-label { margin: 0; } .form-control { max-width: 420px; } }
 
 .k-lanyard.is-printing { position: static; width: 100%; max-width: 268px; margin: -4px auto 0; }
 .k-lanyard__face { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1 / 1.02; margin: 0 0 14px; border-radius: 88px 88px 16px 16px; background: var(--p-fill-2); color: var(--p-muted); overflow: hidden; > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } }

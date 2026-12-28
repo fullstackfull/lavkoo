@@ -32,7 +32,8 @@
         "address": "/admin/seo-settings/redirects",
         "seen by": "the head office",
         "windows": [
-            "k-road-dialog"
+            "k-road-dialog",
+            "surely"
         ],
         "forms": [
             "admin.seo-settings.redirects.index",
@@ -107,6 +108,9 @@
         "kind": "page",
         "address": "/admin/seo-settings/templates",
         "seen by": "the head office",
+        "windows": [
+            "surely"
+        ],
         "forms": [
             "admin.seo-settings.templates.save"
         ],
@@ -120,6 +124,9 @@
         "kind": "page",
         "address": "/admin/seo-settings/translations",
         "seen by": "the head office",
+        "windows": [
+            "surely"
+        ],
         "forms": [
             "admin.seo-settings.translations.index",
             "admin.seo-settings.translations.save"
