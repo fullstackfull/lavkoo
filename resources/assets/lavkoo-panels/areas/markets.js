@@ -4,7 +4,7 @@
 
     const { onStart, isStill } = window.lavkooPanels;
 
-    // One door of the street is open at a time; the address remembers which.
+    // One door of the street, or one paper of the desk, is open at a time; the address remembers which.
     onStart('[data-k-street]', (street) => {
         const doors = [...street.querySelectorAll('[data-k-gate]')];
         const insideOf = (door) => document.querySelector(door.hash);
@@ -16,6 +16,8 @@
                 isIt ? one.setAttribute('aria-current', 'true') : one.removeAttribute('aria-current');
                 insideOf(one)?.classList.toggle('is-shown', isIt);
             });
+            // A draft begins with the paper that lies open.
+            document.querySelectorAll('[data-k-of-the-paper]').forEach((field) => { field.value = door.dataset.kGate.split('.')[field.dataset.kOfThePaper] ?? field.value; });
         };
         const asked = () => doors.find((door) => door.hash === location.hash);
 
