@@ -143,7 +143,31 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_CHOICE_IS_A_LINK = 'the payment methods stand on the page as links to the same address, each with its count, so there is no form and no script left to ask by';
 
+    private const THE_ANSWER_IS_ONE_PART = 'components/k/answer.blade.php is the same form for every conversation: it sends the words, the pictures and the files to the same address, shows them before they go, and areas/talk.js says how far they are';
+
+    private const A_CHOICE_OF_THE_QUEUE_IS_A_LINK = 'the state and the priority stand at the head of the list as links to the same address, each with its count, so there is no list to open and no script to ask by';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/support-ticket/view.blade.php :: .filter-tickets' => self::A_CHOICE_OF_THE_QUEUE_IS_A_LINK,
+        'resources/views/admin-views/support-ticket/view.blade.php :: data-value' => self::A_CHOICE_OF_THE_QUEUE_IS_A_LINK,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: #bar' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: #selected-media-container' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .circle-progress' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .image-array' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .text' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: data-required-msg' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: field replay' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: file select-media' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: form POST the page itself' => self::THE_ANSWER_IS_ONE_PART,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .imgView-owl-next' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .imgView-owl-prev' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .imgView-slider' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: .imgViewModal' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: data-type' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: opens #imgViewModal{{ $message->id }}' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
+        'resources/views/admin-views/support-ticket/singleView.blade.php :: opens #imgViewModal{{ $ticket->id }}' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/admin-views/refund-transaction/list.blade.php :: #form-data' => self::A_CHOICE_IS_A_LINK,
         'resources/views/admin-views/refund-transaction/list.blade.php :: #formUrlChange' => self::A_CHOICE_IS_A_LINK,
         'resources/views/admin-views/refund-transaction/list.blade.php :: #payment_method' => self::A_CHOICE_IS_A_LINK,
