@@ -7,7 +7,7 @@
 @endphp
 @extends('layouts.admin.app')
 
-@section('title', translate('deal_Product'))
+@section('title', translate('products_of_the_deal'))
 
 @section('content')
     <x-k.area name="deals" script />
@@ -19,7 +19,7 @@
             </x-slot:actions>
         </x-k.page-header>
 
-        <div class="k-counter" data-k-counter>
+        <div class="k-counter" data-k-counter data-k-markets-of-the-deal="{{ implode(' ', $promotionMarkets->applies() ? $promotionMarkets->of($deal) : []) }}" data-k-elsewhere="{{ translate('no_customer_of_this_deal_sees_it') }}">
             <section class="k-standing" aria-labelledby="k-standing-name">
                 <header>
                     <h2 class="k-title" id="k-standing-name">{{ translate('they_stand_in_the_deal') }}</h2>
