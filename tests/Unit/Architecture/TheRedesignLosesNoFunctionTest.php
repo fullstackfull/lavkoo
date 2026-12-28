@@ -242,6 +242,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const A_CITY_IS_FOUND_AND_CHOSEN = 'a city or a product is found by its name in components/k/pick.blade.php and chosen from the list; areas/supply.js reads the same addresses, puts the number into the same field and lets a pair be sent when both are chosen, so no hook of the old script is looked for';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/theme-sections/types/before_after.blade.php :: .ml-ba__after' => 'the photograph is still there under this name; the script moves the seam (--lk-at on the figure) and the sheet cuts the photograph at it',
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: opens #{{ $lang }}-form' => self::ONE_SWITCH_FOR_ALL_THE_SHEETS,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[cancellation_policy]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,
         'resources/views/admin-views/business-settings/email-template/index.blade.php :: field pages[contact_us]' => self::A_FIELD_WHOSE_NAME_IS_MADE_IN_A_LINE_FOR_EACH,

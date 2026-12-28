@@ -15558,4 +15558,6 @@ ____________________________________________________on_search_engines_and_see_th
 	'counted_customers' => 'عميل|عملاء|عميلًا',
 	'counted_times' => 'مرة|مرات|مرة',
 	'counted_files' => 'ملف|ملفات|ملفًا',
+	'open_the_story' => 'افتح القصة',
+	'scan_it_with_the_camera_of_the_phone' => 'وجّه كاميرا الهاتف إلى الرمز',
 ];

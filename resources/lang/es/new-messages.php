@@ -7538,7 +7538,7 @@ return [
 	'bundle_discount_percent' => 'Bundle discount (%)',
 	'shop_by_interest' => 'Shop by interest',
 	'tile_height' => 'Tile height',
-	'stories' => 'Stories',
+	'stories' => 'Historias',
 	'our_branches' => 'Our branches',
 	'ship_today_countdown' => 'Ship today countdown',
 	'cut_off_time_24h' => 'Cut-off time (24h)',
@@ -14536,4 +14536,6 @@ return [
 	'counted_customers' => 'cliente|clientes',
 	'counted_times' => 'vez|veces',
 	'counted_files' => 'archivo|archivos',
+	'open_the_story' => 'Abrir la historia',
+	'scan_it_with_the_camera_of_the_phone' => 'Apunta la cámara del teléfono al código',
 ];

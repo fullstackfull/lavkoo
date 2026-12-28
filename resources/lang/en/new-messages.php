@@ -18110,4 +18110,6 @@ return [
 	'counted_customers' => 'customer|customers',
 	'counted_times' => 'time|times',
 	'counted_files' => 'file|files',
+	'open_the_story' => 'Open the story',
+	'scan_it_with_the_camera_of_the_phone' => 'Point your phone\'s camera at the code',
 ];
