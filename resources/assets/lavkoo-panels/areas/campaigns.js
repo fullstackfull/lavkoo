@@ -620,7 +620,7 @@
 
     onStart('[data-k-chatroad]', road);
     onStart('[data-k-sendoff]', letter);
-    onStart('[data-k-code]', code);
+    onStart('#zender-form', code);
     onStart('#zender-test-form', trial);
     onStart('[data-k-copies]', copies);
     onStart('[data-k-left-baskets]', leftBaskets);
