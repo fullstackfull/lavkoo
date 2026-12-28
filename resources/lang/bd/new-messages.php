@@ -12992,4 +12992,5 @@ return [
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'অনুরোধের চেয়ে বেশি কাটা হয়েছে',
 	'the_last_counting_was_:time_ago' => 'শেষ গণনা হয়েছিল :time আগে',
 	'the_provider_did_not_answer_try_again_in_a_moment' => 'প্রদানকারী উত্তর দেয়নি। একটু পরে আবার চেষ্টা করুন।',
+	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'আপনার ওয়ালেট থেকে পাঠানো অনুরোধ এবং প্রতিটির অবস্থা',
 ];

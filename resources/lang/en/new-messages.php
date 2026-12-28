@@ -23721,4 +23721,5 @@ return [
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Taken off their requests beyond what they asked for',
 	'the_last_counting_was_:time_ago' => 'The last counting was :time ago',
 	'the_provider_did_not_answer_try_again_in_a_moment' => 'The provider did not answer. Try again in a moment.',
+	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'The requests you sent from your wallet, and what became of each',
 ];
