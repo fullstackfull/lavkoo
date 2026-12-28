@@ -8832,7 +8832,7 @@ return [
 	'Ended' => 'Ended',
 	'Ending_Soon' => 'تنتهي قريبا',
 	'Ending_Soon_Products' => 'Ending Soon Products',
-	'endpoints' => 'النقاط',
+	'endpoints' => 'نقاط الخدمة',
 	'endpoints_an_outside_integration_may_use' => 'ما يمكن لشريك من الخارج أن يستعمله',
 	'endpoints_called_in_this_window' => 'Endpoints called in this window',
 	'endpoints_observed_at_all' => 'مسارات شوهدت تُستدعى',
