@@ -166,7 +166,7 @@ final class WordsOfTheVisits
             '/customer/auth/login' => translate('sign_in_page'),
             '/customer/auth/sign-up' => translate('sign_up_page'),
             '/customer/auth/reset-password', '/customer/auth/recover-password' => translate('forgotten_password'),
-            '/user-account' => translate('the_account'),
+            '/my-account', '/user-account' => translate('the_account'),
             '/account-oder' => translate('the_customers_orders'),
             '/account-order-details' => translate('one_order_of_the_customer'),
             '/track-order', '/track-order/result-view' => translate('tracking_an_order'),

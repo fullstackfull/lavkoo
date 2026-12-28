@@ -22,6 +22,7 @@
             @include('web-views.partials._profile-aside')
 
             <section class="col-lg-9 lk-orders">
+                @include('web-views.partials._account-back')
                 <x-lk.page-head :title="translate('My_Order')" class="lk-orders__head">
                     <x-slot:text>@if($orders->count() > 0){{ countOf('order', $orders->total()) }}@endif</x-slot:text>
                     @if(!empty($marketsToOffer))
@@ -40,7 +41,6 @@
                             <option value="{{ route('account-oder', ['order_by' => 'asc']) }}" {{ $currentOrder === 'asc' ? 'selected' : '' }}>{{ translate('sort_by_oldest') }}</option>
                         </select>
                     </x-lk.select>
-                    <x-lk.button kind="round" icon="list" class="profile-aside-btn d-lg-none" :label="translate('menu')" />
                 </x-lk.page-head>
 
                 @if($orders->count()>0)

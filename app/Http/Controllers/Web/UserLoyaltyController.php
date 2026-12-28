@@ -12,13 +12,13 @@ use App\Services\Loyalty\WhatAPointIsWorth;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\CustomerTrait;
 use Brian2694\Toastr\Facades\Toastr;
-use Carbon\Carbon;
 use Exception;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use App\Services\Wallet\DaysOfALedger;
 use App\Services\Wallet\MarketBalanceReader;
 
 class UserLoyaltyController extends Controller
@@ -41,7 +41,7 @@ class UserLoyaltyController extends Controller
             // The one place that reads this setting, so the legend beside the box gets a number or nothing: the admin field is nullable,
             // and the raw empty string reached a float|null parameter in the view, which is a TypeError before the helper is entered.
             $loyaltyPointExchangeRate = WhatAPointIsWorth::pointsPerUnit();
-            $transactionTypes = $this->getSelectTransactionTypes(types: $request->get('types', []));
+            $transactionTypes = $this->getSelectTransactionTypes(types: (array) $request->get('types', []));
             $loyaltyPointList = $this->getLoyaltyPointTransactionList(request: $request, types: $transactionTypes);
             $filterCount = count($transactionTypes) + (int)!empty($request['transaction_range']) + (int)!empty($request['filter_by']);
 
@@ -66,18 +66,10 @@ class UserLoyaltyController extends Controller
 
     private function getLoyaltyPointTransactionList(object|array $request, array $types)
     {
-        $startDate = '';
-        $endDate = '';
-        if (!empty($request['transaction_range'])) {
-            // is_string first: explode() rejects an array, so the format check below — which is
-            // the real validation, and which toasts — could never be reached for one.
-            $dates = is_string($request['transaction_range']) ? explode(' - ', $request['transaction_range']) : [];
-            if (count($dates) !== 2 || !checkDateFormatInMDY($dates[0]) || !checkDateFormatInMDY($dates[1])) {
-                Toastr::error(translate('Invalid_date_range_format'));
-                return back();
-            }
-            $startDate = Carbon::createFromFormat('d/m/Y', $dates[0])->format('Y-m-d') . ' 00:00:00';
-            $endDate = Carbon::createFromFormat('d/m/Y', $dates[1])->format('Y-m-d') . ' 23:59:59';
+        $days = DaysOfALedger::between($request['transaction_range']);
+        if ($days === null && !empty($request['transaction_range'])) {
+            // The page stays and shows every day: an answer that leads elsewhere cannot stand where the list is read.
+            Toastr::error(translate('Invalid_date_range_format'));
         }
         // The same switch as the points above: a market reading its own account is shown its own movements (E-04).
         return app(MarketBalanceReader::class)->onlyTheMarketsRows(
@@ -91,9 +83,7 @@ class UserLoyaltyController extends Controller
                     $query->where('debit', '=', 0);
                 });
             })
-            ->when(!empty($startDate) && !empty($endDate), function ($query) use ($startDate, $endDate) {
-                return $query->whereBetween('created_at', [$startDate, $endDate]);
-            })
+            ->when($days, fn ($query) => $query->whereBetween('created_at', $days))
             ->when(!empty($types) && !in_array('all', $types), function ($query) use ($types) {
                 return $query->whereIn('transaction_type', $types);
             })

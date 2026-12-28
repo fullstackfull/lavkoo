@@ -46,7 +46,6 @@
             <x-lk.button kind="line" small icon="undo" data-toggle="modal" data-target="#refund_request">{{translate('refund')}}</x-lk.button>
         @endif
         <x-lk.button kind="round" icon="download" class="lk-order__invoice" :label="translate('download_invoice')" :href="route('generate-invoice',[$order->id])" />
-        <x-lk.button kind="round" icon="list" class="profile-aside-btn d-lg-none" :label="translate('menu')" />
     </div>
 </header>
 

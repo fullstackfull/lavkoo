@@ -94,6 +94,14 @@ class UserProfileController extends Controller
         $this->middleware('customer')->only(['address_store', 'address_edit', 'address_update', 'address_delete']);
     }
 
+    /** The way into the account: who this is, what is on its way to him, and every room of it. */
+    public function accountHall(): View
+    {
+        $ordersOfTheCustomer = $this->order->where(['customer_id' => auth('customer')->id(), 'is_guest' => '0']);
+
+        return view(VIEW_FILE_NAMES['account_hall'], ['orderOnItsWay' => OrderOnItsRoad::nearestToTheDoor(orders: $ordersOfTheCustomer)]);
+    }
+
     public function user_account(Request $request)
     {
         $country_restrict_status = getWebConfig(name: 'delivery_country_restriction');
