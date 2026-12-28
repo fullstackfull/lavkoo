@@ -33,7 +33,7 @@
                     @else
                         <p><span>{{ translate('all_your_cash_is_in_the_shop') }}</span></p>
                     @endif
-                    @if ($glance['waitForPay'])<a class="is-waiting" href="{{ route('vendor.delivery-man.withdraw.index', ['status' => 'pending']) }}"><b class="k-num">{{ $glance['waitForPay'] }}</b><span>{{ translate('riders_waiting_for_your_payment') }}</span></a>@endif
+                    @if ($glance['waitForPay'] && app(\App\Services\Marketplace\OpenDoors::class)->named('vendor.delivery-man.withdraw.index'))<a class="is-waiting" href="{{ route('vendor.delivery-man.withdraw.index', ['status' => 'pending']) }}"><b class="k-num">{{ $glance['waitForPay'] }}</b><span>{{ translate('riders_waiting_for_your_payment') }}</span></a>@endif
                 </header>
 
                 @if ($glance['stands']['all'] > 1)

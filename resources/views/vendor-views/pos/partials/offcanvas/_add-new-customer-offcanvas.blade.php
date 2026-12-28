@@ -12,8 +12,8 @@
                 @include('partials.till._newcomer', ['ui' => 'bs4'])
             </div>
             <footer class="offcanvas-footer k-asks__foot">
-                <button type="submit" class="k-btn k-btn--primary" id="submit_new_customer">{{ translate('save_the_customer') }}</button>
                 <button type="reset" class="k-btn k-btn--secondary">{{ translate('Reset') }}</button>
+                <button type="submit" class="k-btn k-btn--primary" id="submit_new_customer">{{ translate('save_the_customer') }}</button>
             </footer>
         </div>
     </div>
