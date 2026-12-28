@@ -23,7 +23,7 @@
             @if ($whole > 0)
                 <i class="k-purse__bar" aria-hidden="true">
                     @foreach ($places as $place => $meaning)
-                        @if (($figures[$place] ?? 0) > 0)<u class="is-{{ $place }}" style="flex-grow:{{ round($figures[$place] / $whole * 100, 2) }}"></u>@endif
+                        @if (($figures[$place] ?? 0) > 0)<u class="is-{{ $place }}" style="--k-grow:{{ round($figures[$place] / $whole * 100, 2) }}"></u>@endif
                     @endforeach
                 </i>
             @endif

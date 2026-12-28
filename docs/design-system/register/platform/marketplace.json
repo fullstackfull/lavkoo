@@ -9,10 +9,10 @@
             "admin.marketplace.approvals.reject",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A tray: the pile at the side, the oldest on top, and the paper being read lies large with its reason, a place for each signature and two keys; an answered one wears a stamp."
     },
     "resources/views/admin-views/marketplace/audit-log.blade.php": {
         "name": "Audit log",
@@ -151,7 +151,9 @@
         "address": "/admin/marketplace/payouts",
         "seen by": "the head office",
         "windows": [
-            "without a name"
+            "'fail-' . $payout->id",
+            "'pay-' . $payout->id",
+            "'reject-' . $payout->id"
         ],
         "forms": [
             "admin.marketplace.payouts.approve",
@@ -160,10 +162,10 @@
             "admin.marketplace.payouts.reissue",
             "admin.marketplace.payouts.reject"
         ],
-        "tables": 1,
         "fields": 3,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A queue of transfer slips, who waits longest first, each torn at a stub that carries what can be done with it now; what is over lies beneath as plain lines."
     },
     "resources/views/admin-views/marketplace/product-moderation.blade.php": {
         "name": "Product moderation",
@@ -373,9 +375,9 @@
         "kind": "page",
         "address": "/admin/marketplace/ledger/1",
         "seen by": "the head office",
-        "tables": 1,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An open book: what came in on one page, what went out on the other, the balance down the fold; above it the four places the money lies in, per currency, as the filter."
     },
     "resources/views/admin-views/marketplace/settlements/show.blade.php": {
         "name": "Settlement",
