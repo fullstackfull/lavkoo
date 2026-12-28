@@ -332,7 +332,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'Click to upload' => 'اضغط للرفع',
 	'clients' => 'العملاء',
 	'close' => 'إغلاق',
-	'Closed' => 'مغلق',
+	'Closed' => 'مغلقة',
 	'Closes_In' => 'Closes In',
 	'closes_when_the_condition_stops_being_true' => 'تُغلق عندما يتوقف الشرط عن الصحة',
 	'close_the_top_overlay' => 'إغلاق الطبقة العليا',

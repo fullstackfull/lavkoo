@@ -8113,7 +8113,7 @@ return [
 	'client_error_rate_by_version' => 'Client error rate by version',
 	'client_id' => 'معرف العميل',
 	'client_secret' => 'سر العميل',
-	'Closed' => 'مغلق',
+	'Closed' => 'مغلقة',
 	'Closes' => 'Closes',
 	'Closes_In' => 'Closes In',
 	'closes_when_the_condition_stops_being_true' => 'تُغلق عندما يتوقف الشرط عن الصحة',
