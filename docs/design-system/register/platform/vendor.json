@@ -12,8 +12,9 @@
         ],
         "fields": 10,
         "uploads": 4,
-        "old look": 25,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A shop is opened on one sheet, and its front rises beside it: the name goes up on the sign, the cover fills the window, the logo hangs in the door, and the awning takes its colour when nothing is missing."
     },
     "resources/views/admin-views/vendor/index.blade.php": {
         "name": "Vendor List",
