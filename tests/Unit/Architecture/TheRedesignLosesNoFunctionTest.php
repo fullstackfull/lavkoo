@@ -72,6 +72,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_STRIP_IS_CHOSEN_ON_ITS_THREADS = 'The kind of event is chosen by a press on its thread and how it was by a press on its light: links that carry the time and the other choice, as the form did; what each thread counts in the time stands beside its name';
 
+    private const A_RING_SAYS_WHAT_IS_KEPT = 'A state this shop does not write is drawn as a ring of an unknown metal and its own word, in one expression instead of two branches';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -387,6 +389,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/monitoring/sections/deployments.blade.php :: when $release[\'status_known\']' => self::A_RING_SAYS_WHAT_IS_KEPT,
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: field range' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: field type' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,
         'resources/views/admin-views/monitoring/sections/timeline.blade.php :: form GET the page itself' => self::THE_STRIP_IS_CHOSEN_ON_ITS_THREADS,

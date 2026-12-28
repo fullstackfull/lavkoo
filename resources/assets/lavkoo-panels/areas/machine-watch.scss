@@ -115,3 +115,21 @@
   .k-lanes__strip { --k-names: 0px; li { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 8px; } } .k-lanes__hours i:nth-child(even) span { display: none; } .k-lanes__name { min-height: 40px; padding: 0; } .k-lanes__line { height: 32px; &::before { top: 15px; } > u { top: 13px; } > a { top: 16px; } }
   .k-days li { grid-template-columns: 44px 30px minmax(0, 1fr); gap: 0 10px; > i { width: 30px; height: 30px; } } .k-days ol::before { inset-inline-start: 68px; }
 }
+
+// ---- the versions: rings on a chain, every ring lies through the next one
+.k-alarm__facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr)); gap: 16px 28px; margin: 0; dt { font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--p-muted); } dd { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--p-text); overflow-wrap: anywhere; &[data-tone="warn"] { color: var(--p-warn); } small { font-weight: 500; font-size: 13px; color: var(--p-muted); } } }
+.k-chain-stage { padding: clamp(22px, 2.8vw, 36px) clamp(18px, 2.8vw, 40px) 28px;
+  > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 30px; p { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--p-text-2); } h2 { margin: 2px 0 0; font-size: clamp(32px, 4.6vw, 58px); font-weight: 200; line-height: 1.2; letter-spacing: -.03em; text-align: start; color: var(--p-sand-hi); overflow-wrap: anywhere; } } }
+.k-chain-stage__said { margin-top: 22px; p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--p-text); } }
+[data-status], [data-loose] { --k-metal: var(--p-sand); } [data-status="failed"] { --k-metal: var(--p-fall); } [data-status="unknown"] { --k-metal: var(--p-shelf); }
+.k-chain__ring { display: block; border: 9px solid var(--k-metal, var(--p-sand)); border-radius: 50%; }
+.k-chain { --k-ring: 104px; display: flex; margin: 14px -20px 0; padding: 32px 30px 6px; list-style: none; overflow-x: auto; scrollbar-width: thin;
+  > li { position: relative; flex: none; width: calc(var(--k-ring) - 22px); margin: 0; text-align: center; &:nth-child(odd) { z-index: 1; } a { display: block; color: inherit; } b { display: block; margin-top: 16px; padding-inline: 4px; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--p-text); overflow-wrap: anywhere; } small { display: block; font-size: 13px; line-height: 1.5; color: var(--p-text-2); } }
+  .k-chain__ring { width: var(--k-ring); height: 68px; margin-inline: -11px; box-shadow: inset 0 3px 6px -2px color-mix(in srgb, var(--p-text) 45%, transparent), 0 10px 20px -12px var(--p-shade, transparent); }
+  > li:nth-child(even) .k-chain__ring { width: 74px; height: 30px; margin: 19px auto; border-width: 8px; }
+  > li[data-runs] .k-chain__ring { border-color: var(--p-sand-hi); box-shadow: 0 0 34px color-mix(in srgb, var(--p-sand) 60%, transparent), inset 0 0 22px color-mix(in srgb, var(--p-sand) 40%, transparent); }
+  > li[data-status="failed"] .k-chain__ring { border-style: dashed; }
+  > li[data-loose] { width: 190px; margin-inline-end: 34px; .k-chain__ring { width: 128px; height: 84px; margin: -8px auto; border-color: var(--p-sand-hi); box-shadow: 0 0 38px color-mix(in srgb, var(--p-sand) 60%, transparent), inset 0 0 24px color-mix(in srgb, var(--p-sand) 40%, transparent); } b { margin-top: 22px; } + li { z-index: 1; } }
+  > li[data-empty] .k-chain__ring { border: 2px dashed var(--p-line-strong); box-shadow: none; } a:hover b { text-decoration: underline; text-underline-offset: 4px; } }
+.k-ringed .k-case > details > summary { grid-template-columns: 34px minmax(0, 1fr) 170px 170px 20px; .k-chain__ring { width: 32px; height: 22px; border-width: 4px; } b { display: inline-block; } } .k-ringed [data-runs] .k-chain__ring { background: color-mix(in srgb, var(--p-sand) 34%, transparent); } .k-ringed .k-case__more { padding-inline: 52px 34px; > .k-mr-lead { margin-bottom: 16px; } }
+@media (max-width: 767px) { .k-chain { --k-ring: 92px; > li[data-loose] { width: 150px; margin-inline-end: 14px; } } .k-ringed .k-case > details > summary { grid-template-columns: 34px minmax(0, 1fr) 20px; } .k-ringed .k-case__more { padding-inline: 4px; } }

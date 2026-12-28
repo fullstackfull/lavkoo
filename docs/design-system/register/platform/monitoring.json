@@ -65,13 +65,16 @@
     "resources/views/admin-views/monitoring/sections/deployments.blade.php": {
         "name": "Deployments",
         "kind": "answer",
+        "windows": [
+            "k-version"
+        ],
         "forms": [
             "admin.monitoring.actions.deployments.recorded"
         ],
-        "tables": 2,
         "fields": 5,
-        "old look": 9,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The versions as rings on a chain with the one that runs lit at its head; a version nobody reported hangs loose, and each ring opens to what it brought and which faults came with it"
     },
     "resources/views/admin-views/monitoring/sections/energy.blade.php": {
         "name": "Energy",
