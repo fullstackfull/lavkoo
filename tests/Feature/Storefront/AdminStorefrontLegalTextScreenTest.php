@@ -655,7 +655,8 @@ class AdminStorefrontLegalTextScreenTest extends AdminStorefrontScreenTestCase
         foreach (['<script', 'alert(1)', 'onerror', 'javascript:', '<iframe'] as $dangerous) {
             $this->assertStringNotContainsString($dangerous, $kept, "{$dangerous} is not kept");
         }
-        $this->assertStringNotContainsString('<script', $this->page());
+        $withoutTheScriptOfThePage = preg_replace('#<script [^>]*/areas/markets\.js[^>]*></script>#', '', $this->page(), limit: 1);
+        $this->assertStringNotContainsString('<script', $withoutTheScriptOfThePage);
     }
 
     public function test_a_text_that_is_only_markup_that_is_removed_is_refused_as_blank(): void
