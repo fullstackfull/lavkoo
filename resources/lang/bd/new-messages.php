@@ -10102,4 +10102,9 @@ return [
 	'it_changed_every_product_it_found' => 'যত পণ্য পেয়েছে সব বদলেছে',
 	'trigger_settings' => 'এর সীমা',
 	'action_settings' => 'এর মান',
+	'the_matter' => 'বিষয়',
+	'has_a_promised_hour' => 'নির্ধারিত সময় আছে',
+	'no_promised_hour_shown_on_the_day_it_was_seen' => 'নির্ধারিত সময় নেই, প্রথম দেখা দিনে দেখানো',
+	'a_week_ago' => 'এক সপ্তাহ আগে',
+	'show_all_of_them' => 'সবগুলো দেখান',
 ];

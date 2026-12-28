@@ -17268,4 +17268,9 @@ return [
 	'it_changed_every_product_it_found' => 'Cambió todos los productos que encontró',
 	'trigger_settings' => 'Su límite',
 	'action_settings' => 'Su valor',
+	'the_matter' => 'El asunto',
+	'has_a_promised_hour' => 'Tiene hora prometida',
+	'no_promised_hour_shown_on_the_day_it_was_seen' => 'Sin hora prometida; aparece en el día en que se vio',
+	'a_week_ago' => 'Hace una semana',
+	'show_all_of_them' => 'Mostrar todos',
 ];

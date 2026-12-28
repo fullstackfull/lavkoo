@@ -71,7 +71,7 @@
         "seen by": "a vendor",
         "old look": 0,
         "state": "composed",
-        "composed": "A string of lamps by area glows where something waits; the four counts, then what cannot wait as letters grouped by cause, each leading to exactly its rows."
+        "composed": "Lamps by area over the four queues; every cause is one line of time on which its orders lie as beads before and after now, opened in place"
     },
     "resources/views/seller-views/foundation.blade.php": {
         "name": "Foundation",
@@ -138,7 +138,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "The issues as letters by urgency, each with its seal, its due hour and the one thing to do."
+        "composed": "What is alike stands together: the gravest matter on a night stage with its number and a row of labels gone through one by one, two more beside each other, the rest folded; one kind opens as a list of faces"
     },
     "resources/views/seller-views/issues/show.blade.php": {
         "name": "Issues: show",

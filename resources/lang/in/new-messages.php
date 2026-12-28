@@ -9954,4 +9954,9 @@ return [
 	'it_changed_every_product_it_found' => 'जितने उत्पाद मिले, सब बदले',
 	'trigger_settings' => 'इसकी सीमा',
 	'action_settings' => 'इसका मान',
+	'the_matter' => 'विषय',
+	'has_a_promised_hour' => 'तय समय है',
+	'no_promised_hour_shown_on_the_day_it_was_seen' => 'तय समय नहीं, पहली बार दिखे दिन पर',
+	'a_week_ago' => 'एक सप्ताह पहले',
+	'show_all_of_them' => 'सभी दिखाएँ',
 ];
