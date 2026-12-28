@@ -207,7 +207,7 @@
             "admin.sales-channels.taxonomy.index",
             "admin.sales-channels.taxonomy.store"
         ],
-        "fields": 9,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "Our name on one side, the channel's on the other, and the thread that joins them; the same drawing is the form and the list."
