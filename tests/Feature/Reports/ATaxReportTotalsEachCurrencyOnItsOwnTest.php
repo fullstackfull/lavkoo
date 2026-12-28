@@ -169,8 +169,8 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
             $this->amountsOn($this->asTheAdmin('get-tax-report?' . $commissionsOnly)));
         foreach (['excel', 'csv'] as $format) {
             $cells = $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . $commissionsOnly . '&export_type=' . $format));
-            $this->assertStringStartsWith("Total Tax Amount - 0.699KD\nTotal amount - 7.111KD\nFrom - ", $cells['D2'], $format);
-            $this->assertSame('Total (0%):0.000KD', $cells['D5'], $format);
+            $this->assertStringEndsWith("\nTotal Tax Amount: 0.699KD\nTotal amount: 7.111KD", $cells['C2'], $format);
+            $this->assertSame('Total (0%): 0.000KD', $cells['D5'], $format);
         }
 
         $this->sellInRiyals();
@@ -204,7 +204,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
 
             $this->assertSame($printed, array_slice($this->amountsOn($this->asTheAdmin('get-tax-report?' . self::EVERY_SOURCE)), 0, 6), $model);
             $cells = $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . self::EVERY_SOURCE . '&export_type=csv'));
-            $this->assertSame([$totals[1], $totals[0]], $this->amountsIn($cells['D2']), $model);
+            $this->assertSame([$totals[1], $totals[0]], $this->amountsIn($cells['C2']), $model);
         }
     }
 
@@ -226,9 +226,9 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
         $this->printEachTotal(HowATotalOverManyCurrenciesIsPrinted::A_BLOCK_PER_CURRENCY);
 
         $platform = $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . self::EVERY_SOURCE . '&export_type=excel'));
-        $this->assertStringStartsWith("Total Tax Amount - 1.422KD\n27.50SR\nTotal amount - 7.111KD\n137.54SR\nFrom - ", $platform['D2']);
+        $this->assertStringEndsWith("\nTotal Tax Amount: 1.422KD\n27.50SR\nTotal amount: 7.111KD\n137.54SR", $platform['C2']);
         $this->assertSame("4.665KD\n88.00SR", $platform['C4']);
-        $this->assertSame("Total (20%):0.933KD\n17.60SR\nVAT (15%):0.699KD\n13.20SR\nMunicipality fee (5%):0.233KD\n4.40SR", $platform['D4']);
+        $this->assertSame("Total (20%): 0.933KD\n17.60SR\nVAT (15%): 0.699KD\n13.20SR\nMunicipality fee (5%): 0.233KD\n4.40SR", $platform['D4']);
         $this->assertArrayNotHasKey('A6', $platform, 'a second currency became a row of its own under an income the sheet counts once');
 
         foreach (['excel', 'csv'] as $format) {
@@ -360,7 +360,7 @@ class ATaxReportTotalsEachCurrencyOnItsOwnTest extends TestCase
     private function totalsInTheSheets(string $format): array
     {
         $as = '&export_type=' . $format;
-        $summaryOf = fn (TestResponse $sheet): array => [$this->cellsOf($sheet)['D2']];
+        $summaryOf = fn (TestResponse $sheet): array => [$this->cellsOf($sheet)['C2']];
         $behind = fn (string $source): TestResponse => $this->asTheAdmin('tax-details-report-export?source=' . $source . $as);
         $cells = [
             'the platform' => $this->cellsOf($this->asTheAdmin('admin-tax-report-export?' . self::EVERY_SOURCE . $as)),

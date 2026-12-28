@@ -1,28 +1,20 @@
-<html>
-    <table>
-        <thead>
-            <tr>
-                <th style="font-size: 18px">{{translate('employee_list')}}</th>
-            </tr>
-            <tr>
-
-                <th>{{ translate('employee_Analytics') .' '.'-'}}</th>
-                <th></th>
-                <th>
-                        {{translate('Filter_By').' '.'-'.' '.ucwords($data['filter'])}}
-                    <br>
-                        {{translate('total_Employee').' '.'-'.' '.count($data['employees'])}}
-                    <br>
-                        {{translate('active_Employee').' '.'-'.' '.$data['active']}}
-                    <br>
-                        {{translate('inactive_Employee').' '.'-'.' '.$data['inactive']}}
-                </th>
-            </tr>
-            <tr>
-                <th>{{translate('Search_Criteria')}}-</th>
-                <th></th>
-                <th>  {{translate('search_Bar_Content').' '.'-'.' '.$data['search'] ?? 'N/A'}}</th>
-            </tr>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('total_Employee') => count($data['employees']),
+            translate('active_Employee') => $data['active'],
+            translate('inactive_Employee') => $data['inactive'],
+        ],
+        translate('filter_Criteria') => [
+            translate('role') => SheetFacts::chosen(choice: $data['filter'] ?? null),
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate('employee_list')" :facts="$facts"/>
             <tr>
                 <td> {{translate('SL')}}	</td>
                 <td> {{translate('Employee_Image')}}</td>
@@ -37,7 +29,7 @@
             @foreach ($data['employees'] as $key=>$item)
                 <tr>
                     <td> {{++$key}}	</td>
-                    <td style="height: 70px"></td>
+                    <td></td>
                     <td> {{ucwords($item->name)}}</td>
                     <td> {{$item->phone}}</td>
                     <td> {{ $item->email }}</td>
@@ -58,4 +50,3 @@
             @endforeach
         </thead>
     </table>
-</html>

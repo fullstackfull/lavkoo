@@ -1,18 +1,14 @@
-<html>
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('payment_Method') => translateIfKnown($data['paymentMethod'] ?? 'all'),
+            translate('search') => $data['searchValue'] ?? null,
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th>{{translate('refund_Transaction_Report_List')}}</th>
-    </tr>
-    <tr>
-        <th>{{ translate('filter_Criteria') .' '.'-'}}</th>
-        <th></th>
-        <th>
-            {{translate('search_Bar_Content').' '.'-'.' '. ($data['searchValue'] ?? 'N/A')}}
-            <br>
-            {{translate('payment_Method').' '.'-'.' '.translate($data['paymentMethod'] ?? 'all')}}
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('refund_Transaction_Report_List')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}</td>
         <th>{{translate('Product_Image')}}</th>
@@ -29,7 +25,7 @@
     @foreach ($data['transactions'] as $key=>$transaction)
         <tr>
             <td> {{++$key}} </td>
-            <td style="height: 100px"></td>
+            <td></td>
             <td>{{ isset($transaction->orderDetails->product->name) ? Str::limit($transaction->orderDetails->product->name, 40) : translate('data_not_found') }}
             </td>
             <td>{{$transaction->refund_id}}</td>
@@ -56,4 +52,3 @@
     @endforeach
     </thead>
 </table>
-</html>

@@ -46,6 +46,9 @@ class DeploymentsPanel implements Panel
      */
     private const MAX_RELEASES = 25;
 
+    /** The newest releases hang on the chain however short the selected range is. */
+    private const ALWAYS_SHOWN = 9;
+
     /** The statuses the recorder writes. Anything else in the column is somebody else's value. */
     private const STATUSES = ['success', 'failed', 'unknown'];
 
@@ -288,7 +291,6 @@ class DeploymentsPanel implements Panel
         try {
             $connection = $this->reader->connection();
             $fetched = $connection->table(self::SOURCE)
-                ->where('deployed_at', '>=', $this->reader->since($range))
                 ->orderByDesc('deployed_at')
                 ->limit(self::MAX_RELEASES + 1)
                 ->get([
@@ -302,22 +304,26 @@ class DeploymentsPanel implements Panel
             ]);
         }
 
-        $truncated = $fetched->count() > self::MAX_RELEASES;
-        $listed = $fetched->take(self::MAX_RELEASES)->values();
+        // Newest first, so what lies inside the window and the ALWAYS_SHOWN newest are one unbroken run.
+        $since = $this->reader->since($range)->toDateTimeString();
+        $isInWindow = static fn (object $row): bool => (string) $row->deployed_at >= $since;
+        $wanted = $fetched->filter(static fn (object $row, int $place): bool => $place < self::ALWAYS_SHOWN || $isInWindow($row));
+        $truncated = $wanted->count() > self::MAX_RELEASES;
+        $listed = $wanted->take(self::MAX_RELEASES)->values();
 
         if ($listed->isEmpty()) {
             return $this->emptyReleases('no_data');
         }
 
-        // The predecessor of the oldest listed release: the row the limit cut off when the window
-        // held more than the table draws, otherwise the newest row before the window starts.
-        $predecessor = $truncated ? $fetched->get(self::MAX_RELEASES) : $this->baselineBefore($range);
+        // The predecessor of the oldest listed release: the next older row, so the oldest one on the
+        // page can still say how many migrations it ran.
+        $predecessor = $fetched->get($listed->count());
         $running = $runningRelease->isOk() ? (string) $runningRelease->value : null;
 
         $rows = [];
         foreach ($listed as $index => $row) {
             $previous = $listed->get($index + 1) ?? $predecessor;
-            $rows[] = $this->row($row, $previous, $running);
+            $rows[] = $this->row($row, $previous, $running) + ['in_window' => $isInWindow($row)];
         }
 
         return [
@@ -331,26 +337,6 @@ class DeploymentsPanel implements Panel
             'baseline_release' => $predecessor === null ? null : (string) $predecessor->release,
             'baseline_deployed_at' => $predecessor === null ? null : $this->displayStamp($predecessor->deployed_at),
         ];
-    }
-
-    /**
-     * The newest release recorded before the window opened.
-     *
-     * One row, on the indexed column, so the oldest release on the page can still say how many
-     * migrations it ran. A failure here loses a single difference rather than the table, so it is
-     * swallowed into a null baseline and reported as "no earlier release is recorded".
-     */
-    private function baselineBefore(string $range): ?object
-    {
-        try {
-            return $this->reader->connection()->table(self::SOURCE)
-                ->where('deployed_at', '<', $this->reader->since($range))
-                ->orderByDesc('deployed_at')
-                ->limit(1)
-                ->first(['release', 'migrations_run', 'deployed_at']);
-        } catch (\Throwable) {
-            return null;
-        }
     }
 
     /**
@@ -426,10 +412,10 @@ class DeploymentsPanel implements Panel
         return [
             'state' => $state,
             'note' => $state === 'no_data'
-                ? 'No release was recorded inside this window. An empty table here is evidence about the deploy script and none at all about whether the code shipped — nothing writes a row unless the deploy calls the recorder.'
+                ? 'No release was ever recorded here. An empty table here is evidence about the deploy script and none at all about whether the code shipped — nothing writes a row unless the deploy calls the recorder.'
                 : null,
             'remedy' => $state === 'no_data'
-                ? 'Widen the range, or add `' . self::RECORDER_COMMAND . '` as the last step of the deploy script.'
+                ? 'Add `' . self::RECORDER_COMMAND . '` as the last step of the deploy script.'
                 : null,
             'source' => self::SOURCE,
             'rows' => [],
@@ -459,8 +445,8 @@ class DeploymentsPanel implements Panel
             return [];
         }
 
-        $rows = $releases['rows'];
-        $newest = $rows[0];
+        $rows = array_filter($releases['rows'], static fn (array $row): bool => $row['in_window']);
+        $newest = $releases['rows'][0];
         $failed = 0;
         foreach ($rows as $row) {
             if ($row['status'] === 'failed') {

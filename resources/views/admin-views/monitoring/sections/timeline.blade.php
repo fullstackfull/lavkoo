@@ -43,7 +43,7 @@
 <section class="k-lanes k-pane k-night k-stage" aria-labelledby="k-lanes-title" data-k-named>
     <header>
         <div>
-            <h2 id="k-lanes-title">{{ strtr(translate('what_happened_in_:range'), [':range' => InWords::range(range: $range)]) }}</h2>
+            <h2 id="k-lanes-title">{{ strtr(translate('what_happened_:lately'), [':lately' => lcfirst(InWords::lately(range: $range))]) }}</h2>
             <p>
                 @if ($counts['known']){{ strtr(translate('events_written_down_:count'), [':count' => InWords::figure(value: $counts['total'])]) }}@if (!empty($counts['truncated'])) {{ translate('or_more') }}@endif @else{{ translate('how_many_there_are_could_not_be_read') }}@endif
                 @if ($filters['active'])<a href="{{ $clearUrl }}">{{ translate('show_everything') }}</a>@endif

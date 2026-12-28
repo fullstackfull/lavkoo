@@ -33,6 +33,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsLedgerWorld;
+use Tests\Support\OpensASheet;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\Support\TeachesSqliteTheStringFunctionsOfMysql;
 use Tests\Support\Wallet\ProvesMarketAccounts;
@@ -51,6 +52,7 @@ use Tests\TestCase;
 class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 {
     use BuildsLedgerWorld;
+    use OpensASheet;
     use RestoresLanguageFiles;
     use TeachesSqliteTheStringFunctionsOfMysql;
     use ProvesMarketAccounts;
@@ -182,7 +184,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $this->rewardedForAKuwaitiReferral(amount: 10.0);
         $this->theTotalsAreTakenApart();
 
-        $this->assertSame("Total Credit (KWD) - KWD 5.505\nTotal Credit (SAR) - SAR 10.00", $this->totalsOf($this->sheet(self::WALLET_SHEET))[1]);
+        $this->assertSame("Total Credit (KWD): KWD 5.505\nTotal Credit (SAR): SAR 10.00", $this->totalsOf($this->sheet(self::WALLET_SHEET))[1]);
     }
 
     /**
@@ -282,8 +284,8 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
         $sheet = $this->sheet(self::WALLET_SHEET);
 
-        $this->assertSame(['Total Debit - 150.75', 'Total Credit - 5.5'], $this->totalsOf($sheet));
-        $this->assertEquals(-1, $sheet->getRowDimension(3)->getRowHeight(), 'the row keeps the height every row of the sheet has');
+        $this->assertSame(['Total Debit: 150.75', 'Total Credit: 5.5'], $this->totalsOf($sheet));
+        $this->assertEquals(26, $sheet->getRowDimension(3)->getRowHeight(), 'one line');
     }
 
     public function test_the_totals_are_told_apart_by_currency_once_the_decision_is_on(): void
@@ -294,8 +296,8 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $sheet = $this->sheet(self::WALLET_SHEET);
 
         $this->assertSame([
-            "Total Debit (KWD) - KWD 0.000\nTotal Debit (SAR) - SAR 50.25\nTotal Debit (SAR) - SAR 100.50",
-            "Total Credit (KWD) - KWD 5.505\nTotal Credit (SAR) - SAR 0.00\nTotal Credit (SAR) - SAR 0.00",
+            "Total Debit (KWD): KWD 0.000\nTotal Debit (SAR): SAR 50.25\nTotal Debit (SAR): SAR 100.50",
+            "Total Credit (KWD): KWD 5.505\nTotal Credit (SAR): SAR 0.00\nTotal Credit (SAR): SAR 0.00",
         ], $this->totalsOf($sheet), 'the recorded currencies by code, and what was recorded in none last');
         $this->assertEquals(60, $sheet->getRowDimension(3)->getRowHeight(), 'three lines do not fit in the height of two');
     }
@@ -306,7 +308,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $this->givenBackInDinars(amount: 5.505);
         $this->theTotalsAreTakenApart();
 
-        $this->assertSame(["Total Debit - KWD 0.000", "Total Credit - KWD 5.505"], $this->totalsOf($this->sheet(self::WALLET_SHEET)));
+        $this->assertSame(["Total Debit: KWD 0.000", "Total Credit: KWD 5.505"], $this->totalsOf($this->sheet(self::WALLET_SHEET)));
     }
 
     /** A platform whose rows name nothing prints the sheet it has always printed, whatever was decided. */
@@ -320,8 +322,8 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
             $this->theTotalsAreTakenApart();
         }
 
-        $this->assertSame(['Total Debit - 100.5', 'Total Credit - 0'], $this->totalsOf($this->sheet(self::WALLET_SHEET)));
-        $this->assertSame(['Total Debit - 0', 'Total Credit - 40'], $this->pointsOf($this->totalsOf($this->sheet(self::POINTS_SHEET))));
+        $this->assertSame(['Total Debit: 100.5', 'Total Credit: 0'], $this->totalsOf($this->sheet(self::WALLET_SHEET)));
+        $this->assertSame(['Total Debit: 0', 'Total Credit: 40'], $this->pointsOf($this->totalsOf($this->sheet(self::POINTS_SHEET))));
     }
 
     /** @return array<string, array{bool}> */
@@ -339,13 +341,13 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
 
         $sheet = $this->sheet(self::POINTS_SHEET);
         $this->assertSame([$saudi => ['40', '0', '540'], $recorded => ['5', '0', '545'], $kuwaiti => ['0', '15', '85']], $this->linesOf($sheet));
-        $this->assertSame(['Total Debit - 15', 'Total Credit - 45'], $this->pointsOf($this->totalsOf($sheet)));
+        $this->assertSame(['Total Debit: 15', 'Total Credit: 45'], $this->pointsOf($this->totalsOf($sheet)));
 
         $this->theTotalsAreTakenApart();
 
         $this->assertSame([
-            "Total Debit (Kuwait) - 15\nTotal Debit (Saudi Arabia) - 0",
-            "Total Credit (Kuwait) - 0\nTotal Credit (Saudi Arabia) - 45",
+            "Total Debit (Kuwait): 15\nTotal Debit (Saudi Arabia): 0",
+            "Total Credit (Kuwait): 0\nTotal Credit (Saudi Arabia): 45",
         ], $this->totalsOf($this->sheet(self::POINTS_SHEET)), 'points that name no market are the default storefront\'s');
     }
 
@@ -577,7 +579,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
     /** @return array{string, string} the debit and the credit above the table */
     private function totalsOf(Worksheet $sheet): array
     {
-        return [(string) $sheet->getCell('C3')->getValue(), (string) $sheet->getCell('F3')->getValue()];
+        return [$this->shownIn(sheet: $sheet, cell: 'C3'), $this->shownIn(sheet: $sheet, cell: 'F3')];
     }
 
     /**
@@ -598,8 +600,8 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
         $lines = [];
 
         for ($row = self::FIRST_ROW_OF_THE_TABLE; $row <= $sheet->getHighestDataRow(); $row++) {
-            $lines[(string) $sheet->getCell('B' . $row)->getValue()] = array_map(
-                static fn (string $column): string => (string) $sheet->getCell($column . $row)->getValue(),
+            $lines[$this->shownIn(sheet: $sheet, cell: 'B' . $row)] = array_map(
+                fn (string $column): string => $this->shownIn(sheet: $sheet, cell: $column . $row),
                 ['D', 'E', 'F'],
             );
         }

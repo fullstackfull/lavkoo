@@ -10,16 +10,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Maatwebsite\Excel\Events\AfterSheet;
 use Maatwebsite\Excel\Facades\Excel;
-use Maatwebsite\Excel\Sheet;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsCodeScopeCatalog;
 use Tests\Support\BuildsProductCatalog;
+use Tests\Support\OpensASheet;
 use Tests\Support\RestoresLanguageFiles;
 use Tests\TestCase;
 use Tests\Support\TaxesTable;
@@ -31,7 +28,7 @@ use Tests\Support\TaxesTable;
  */
 class ProductExportCountryTest extends TestCase
 {
-    use BuildsCodeScopeCatalog, BuildsProductCatalog, RestoresLanguageFiles;
+    use BuildsCodeScopeCatalog, BuildsProductCatalog, OpensASheet, RestoresLanguageFiles;
 
     protected function setUp(): void
     {
@@ -170,44 +167,27 @@ class ProductExportCountryTest extends TestCase
     public static function lastColumns(): array
     {
         return [
-            'as it was' => [false, false, 'S'],
+            'as it was' => [false, false, 'R'],
             'as it was, with the tax column' => [false, true, 'S'],
-            'a country in the column that was spare' => [true, false, 'S'],
+            'a country' => [true, false, 'S'],
             'a country after the tax column' => [true, true, 'T'],
         ];
     }
 
     #[DataProvider('lastColumns')]
-    public function test_the_styles_cover_the_last_column_of_the_sheet(bool $country, bool $tax, string $last): void
+    public function test_the_head_and_the_headings_reach_the_last_column_of_the_sheet_and_stop_there(bool $country, bool $tax, string $last): void
     {
-        $export = new ProductListExport(['products' => collect([1, 2]), 'type' => 'in_house', 'productWiseTax' => $tax, 'countryColumn' => $country]);
-
-        $sheet = (new Spreadsheet())->getActiveSheet();
+        $sheet = $this->opened(new ProductListExport(['products' => collect(), 'type' => 'in_house', 'category' => 'all', 'sub_category' => 'all', 'sub_sub_category' => 'all', 'brand' => 'all', 'productWiseTax' => $tax, 'countryColumn' => $country]));
         $next = Coordinate::stringFromColumnIndex(Coordinate::columnIndexFromString($last) + 1);
 
-        $styles = $export->styles($sheet);
-
-        $this->assertSame(["A1:{$last}5"], array_keys($styles));
-        $this->assertSame('063C93', $sheet->getStyle("{$last}3")->getFill()->getStartColor()->getRGB(), 'the header fill reaches the last column');
-        $this->assertTrue($sheet->getStyle("{$last}3")->getFont()->getBold(), 'and so does the bold header');
-        $this->assertSame(Fill::FILL_NONE, $sheet->getStyle("{$next}3")->getFill()->getFillType(), 'the fill stops there');
+        $this->assertSame("A1:{$last}1", $sheet->getCell('A1')->getMergeRange(), 'the title lies over every column');
+        $this->assertNotSame('', $this->shownIn(sheet: $sheet, cell: "{$last}3"));
+        foreach ([1, 2, 3] as $row) {
+            $this->assertSame(Fill::FILL_SOLID, $sheet->getStyle($last . $row)->getFill()->getFillType(), "row {$row} is drawn as far as the last column");
+            $this->assertSame(Fill::FILL_NONE, $sheet->getStyle($next . $row)->getFill()->getFillType(), "and row {$row} stops there");
+        }
+        $this->assertTrue($sheet->getStyle("{$last}3")->getFont()->getBold());
         $this->assertFalse($sheet->getStyle("{$next}3")->getFont()->getBold());
-    }
-
-    #[DataProvider('lastColumns')]
-    public function test_the_title_and_the_filter_rows_are_merged_up_to_the_last_column_of_the_sheet(bool $country, bool $tax, string $last): void
-    {
-        $export = new ProductListExport(['products' => collect(), 'type' => 'in_house', 'productWiseTax' => $tax, 'countryColumn' => $country]);
-        $worksheet = (new Spreadsheet())->getActiveSheet();
-
-        $export->registerEvents()[AfterSheet::class](new AfterSheet(new Sheet($worksheet), $export));
-        $next = Coordinate::stringFromColumnIndex(Coordinate::columnIndexFromString($last) + 1);
-
-        $this->assertSame(["A1:{$last}1", 'A2:B2', "C2:{$last}2", "D2:{$last}2", 'F3:G3'], array_keys($worksheet->getMergeCells()));
-        $this->assertSame(Alignment::HORIZONTAL_CENTER, $worksheet->getStyle("{$last}1")->getAlignment()->getHorizontal(), 'the title is centred over the last column');
-        $this->assertSame(Alignment::HORIZONTAL_LEFT, $worksheet->getStyle("{$last}2")->getAlignment()->getHorizontal(), 'the filters are left aligned over it');
-        $this->assertSame(Alignment::HORIZONTAL_CENTER, $worksheet->getStyle("{$last}3")->getAlignment()->getHorizontal(), 'the header is centred over it');
-        $this->assertSame(Alignment::HORIZONTAL_GENERAL, $worksheet->getStyle("{$next}1")->getAlignment()->getHorizontal(), 'nothing is aligned past it');
     }
 
     // ---- the seller's export -----------------------------------------------------------------------------------------------------

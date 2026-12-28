@@ -1,38 +1,32 @@
-<html>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('Total_Customer') => count($data['customers']),
+        ],
+        translate('filter_Criteria') => [
+            translate('status') => translate(match ($data['status']) {
+                '1' => 'active',
+                '0' => 'inactive',
+                default => 'all',
+            }),
+            translate('sort_by') => empty($data['sortBy']) ? null : translate(match ($data['sortBy']) {
+                'order_amount' => 'Sort_By_Order_Amount',
+                'asc' => 'Sort_By_Oldest',
+                default => 'Sort_By_Newest',
+            }),
+            translate('Choose_First') => $data['chooseFirst'] ?? null,
+            translate('search') => $data['searchValue'] ?? null,
+            translate('order_start_date') => SheetFacts::day(date: $data['orderStartDate'] ?? null),
+            translate('order_end_date') => SheetFacts::day(date: $data['orderEndDate'] ?? null),
+            translate('joining_start_date') => SheetFacts::day(date: $data['joiningStartDate'] ?? null),
+            translate('joining_end_date') => SheetFacts::day(date: $data['joiningEndDate'] ?? null),
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th style="font-size:18px">{{translate('customer_List')}}</th>
-    </tr>
-    <tr>
-        <th>{{ translate('customer_Analytics').' '.'-' }}</th>
-        <th></th>
-        <th>
-            {{translate('Total_Customer').' '.'-'.' '.count($data['customers'])}}
-        </th>
-    </tr>
-    <tr>
-        <th>{{translate('filter_Criteria')}}-</th>
-        <th></th>
-        <th>
-            {{ translate('status') . ' - ' . ($data['status'] === '1' ? 'Active' : ($data['status'] === '0' ? 'Inactive' : 'All')) }}
-            <br>
-            {{ translate('sort_by') . ' - ' . (!empty($data['sortBy']) ? ($data['sortBy'] === 'order_amount' ? translate('Sort_By_Order_Amount') : ($data['sortBy']  === 'asc' ? translate('Sort_By_Oldest') : translate('Sort_By_Newest'))) : 'N/A') }}
-            <br>
-            {{ translate('Choose_First'). ' - ' . (!empty($data['chooseFirst']) ? $data['chooseFirst'] : 'N/A')}}
-            <br>
-            {{ translate('search_Bar_Content'). ' - ' . (!empty($data['searchValue']) ? $data['searchValue'] : 'N/A')}}
-            <br>
-            {{translate('order_start_date').' - '. (!empty($data['orderStartDate']) ?  $data['orderStartDate']->format('d F Y') : 'N/A') }}
-            <br>
-            {{translate('order_end_date').' - '. (!empty($data['orderEndDate']) ?  $data['orderEndDate']->format('d F Y') : 'N/A') }}
-            <br>
-            {{translate('joining_start_date').' - '. (!empty($data['joiningStartDate']) ?  $data['joiningStartDate']->format('d F Y') : 'N/A') }}
-            <br>
-            {{translate('joining_end_date').' - '. (!empty($data['joiningEndDate']) ?  $data['joiningEndDate']->format('d F Y') : 'N/A') }}
-
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('customer_List')" :facts="$facts"/>
     <tr>
         <td>{{ translate('SL') }}</td>
         <td>{{ translate('customer_Image') }}</td>
@@ -46,7 +40,7 @@
     @foreach ($data['customers'] as $key=>$item)
         <tr>
             <td> {{++$key}}    </td>
-            <td style="height:80px"></td>
+            <td></td>
             <td>{{ ucwords(($item->f_name?? translate('not_found')).' '.$item->l_name) }}</td>
             <td>{{ (string)$item?->phone ?? translate('not_found') }}</td>
             <td>{{ $item->email }}</td>
@@ -57,4 +51,3 @@
     @endforeach
     </thead>
 </table>
-</html>

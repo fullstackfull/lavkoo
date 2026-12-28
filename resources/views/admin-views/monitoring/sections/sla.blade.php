@@ -29,13 +29,17 @@
     <header>
         <div>
             <h2 id="k-year-title">{{ $total['availability_pct'] === null ? translate('how_long_the_shop_was_there_is_not_measured_yet') : translate('the_shop_was_there') }}</h2>
-            @if ($total['availability_pct'] !== null)<p class="k-year__share"><b class="k-num">{{ $there($total['availability_pct']) }}</b><span>{{ strtr(translate('time_shown_:range'), [':range' => InWords::range(range: $range)]) }}</span></p>@endif
+            @if ($total['availability_pct'] !== null)<p class="k-year__share"><b class="k-num">{{ $there($total['availability_pct']) }}</b><span>{{ InWords::lately(range: $range) }}</span></p>@endif
         </div>
-        <dl>
-            <div><dt>{{ translate('incidents_that_began') }}</dt><dd class="k-num">{{ $incidents['state'] === 'ok' ? InWords::figure(value: $incidents['started']) : '—' }}</dd></div>
-            <div><dt>{{ translate('until_one_was_noticed') }}</dt><dd>{{ ($incidents['mttd_seconds'] ?? null) === null ? '—' : InWords::lasting(seconds: $incidents['mttd_seconds']) }}</dd></div>
-            <div><dt>{{ translate('until_one_was_over') }}</dt><dd>{{ ($incidents['mttr_seconds'] ?? null) === null ? '—' : InWords::lasting(seconds: $incidents['mttr_seconds']) }}</dd></div>
-        </dl>
+        @if ($incidents['state'] === 'ok' && $incidents['started'] > 0)
+            <dl>
+                <div><dt>{{ translate('incidents_that_began') }}</dt><dd class="k-num">{{ InWords::figure(value: $incidents['started']) }}</dd></div>
+                @if ($incidents['mttd_seconds'] !== null)<div><dt>{{ translate('until_one_was_noticed') }}</dt><dd>{{ InWords::lasting(seconds: $incidents['mttd_seconds']) }}</dd></div>@endif
+                @if ($incidents['mttr_seconds'] !== null)<div><dt>{{ translate('until_one_was_over') }}</dt><dd>{{ InWords::lasting(seconds: $incidents['mttr_seconds']) }}</dd></div>@endif
+            </dl>
+        @elseif ($incidents['state'] !== 'failed')
+            <p class="k-year__calm">{{ strtr(translate('no_incident_began_:lately'), [':lately' => lcfirst(InWords::lately(range: $range))]) }}</p>
+        @endif
     </header>
     @if ($wall['state'] === 'failed')
         <x-mon.missing state="failed" :title="translate('the_wall_could_not_be_read')" :note="$wall['note']" />
@@ -43,7 +47,7 @@
         <div class="k-wall" role="img" aria-label="{{ strtr(translate('days_looked_at_:count_days_without_a_crack_:whole'), [':count' => $wall['looked_at'], ':whole' => $wall['whole']]) }}">
             @foreach ($wall['days'] as $day)<i data-stone="{{ $day['stone'] }}" @if ($day['incidents'] > 0) data-shook @endif title="{{ $at($day['date'], 'j M Y') }}{{ $day['share'] === null ? '' : translate('list_comma') . $there($day['share']) }}{{ $day['incidents'] > 0 ? translate('list_comma') . strtr(translate('incidents_:count'), [':count' => $day['incidents']]) : '' }}"></i>@endforeach
         </div>
-        <p class="k-year__ends"><span>{{ $at($wall['days'][0]['date'] ?? null, 'j M Y') }}</span><span>{{ translate('today') }}</span></p>
+        <p class="k-year__ends"><span class="is-wide">{{ $at($wall['days'][0]['date'] ?? null, 'j M Y') }}</span><span class="is-narrow">{{ $at($wall['days'][182]['date'] ?? null, 'j M Y') }}</span><span>{{ translate('today') }}</span></p>
         <ul class="k-year__reads"><li><i data-stone="whole"></i>{{ translate('a_day_without_a_crack') }}</li><li><i data-stone="cracked"></i>{{ translate('a_day_that_shook') }}</li><li><i data-stone="none" data-shook></i>{{ translate('an_incident_began') }}</li><li><i data-stone="none"></i>{{ translate('nobody_looked') }}</li></ul>
     @endif
 </section>

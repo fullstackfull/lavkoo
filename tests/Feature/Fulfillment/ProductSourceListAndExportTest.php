@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
-use ReflectionMethod;
+use Tests\Support\OpensASheet;
 use Tests\Support\RestoresLanguageFiles;
 
 /**
@@ -26,6 +26,7 @@ use Tests\Support\RestoresLanguageFiles;
  */
 class ProductSourceListAndExportTest extends FulfillmentTestCase
 {
+    use OpensASheet;
     use RestoresLanguageFiles;
 
     private const UNKNOWN_CARRIER = 'dhl';
@@ -162,15 +163,14 @@ class ProductSourceListAndExportTest extends FulfillmentTestCase
     }
 
     /**
-     * The sheet's styled range follows the number of optional columns. The two combinations the old two-way test produced are unchanged,
-     * which is what matters: an export that exists today is bordered exactly as it was.
+     * The title of the sheet lies over every column the sheet has, and so over the optional ones, and over nothing beside them.
      */
-    public function test_the_styled_range_grows_with_the_optional_columns_and_keeps_the_ranges_it_had(): void
+    public function test_the_title_of_the_sheet_grows_with_the_optional_columns(): void
     {
-        $this->assertSame('S', $this->lastColumnOf([]), 'no optional column: the floor the sheet has always used');
+        $this->assertSame('R', $this->lastColumnOf([]), 'no optional column');
         $this->assertSame('S', $this->lastColumnOf(['countryColumn' => true]));
         $this->assertSame('S', $this->lastColumnOf(['productWiseTax' => true]));
-        $this->assertSame('T', $this->lastColumnOf(['countryColumn' => true, 'productWiseTax' => true]), 'the old two-way answer');
+        $this->assertSame('T', $this->lastColumnOf(['countryColumn' => true, 'productWiseTax' => true]));
         $this->assertSame('T', $this->lastColumnOf(['countryColumn' => true, 'sourceColumn' => true]));
         $this->assertSame('U', $this->lastColumnOf(['countryColumn' => true, 'productWiseTax' => true, 'sourceColumn' => true]));
     }
@@ -210,10 +210,9 @@ class ProductSourceListAndExportTest extends FulfillmentTestCase
     /** @param array<string, bool> $optional */
     private function lastColumnOf(array $optional): string
     {
-        $export = new ProductListExport($optional + ['products' => collect()]);
-        $method = new ReflectionMethod($export, 'lastColumn');
+        $title = $this->opened(new ProductListExport($optional + ['productWiseTax' => false, 'products' => collect(), 'type' => 'in_house', 'category' => 'all', 'sub_category' => 'all', 'sub_sub_category' => 'all', 'brand' => 'all']))->getCell('A1')->getMergeRange();
 
-        return $method->invoke($export);
+        return preg_replace('/^A1:|1$/', '', $title);
     }
 
     private function exportHtml(bool $sourceColumn): string
