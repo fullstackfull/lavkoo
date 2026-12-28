@@ -330,7 +330,7 @@
                                 @endif
                             </li>
                         @endforeach
-                        <li>
+                        <li class="text-center">
                             <a class="lk-btn" href="{{route('categories')}}">{{ translate('View_All') }}</a>
                         </li>
                     </ul>
