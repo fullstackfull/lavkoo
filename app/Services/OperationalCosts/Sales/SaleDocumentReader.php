@@ -27,10 +27,28 @@ use Illuminate\Support\Facades\Schema;
  */
 class SaleDocumentReader
 {
+    /** How many orders of the shop have what stands under them read together. */
+    private const TOGETHER = 200;
+
+    private int $readTogether = 1;
+
     public function __construct(
-        private readonly ProviderCurrency $storeCurrency,
+        private ProviderCurrency $storeCurrency,
         private readonly StockLocationResolver $stockLocations,
     ) {
+    }
+
+    /**
+     * A reader for one report over many sales: it reads the lines, the shipments and the refunds of the shop's orders two hundred orders at a time and each exchange
+     * rate once. This one goes on reading every order at the moment it is asked for, which whoever writes costs from it relies on.
+     */
+    public function forAReport(): static
+    {
+        $reader = clone $this;
+        $reader->readTogether = self::TOGETHER;
+        $reader->storeCurrency = $this->storeCurrency->forOneReading();
+
+        return $reader;
     }
 
     public function forOrder(int $orderId): ?SaleDocument
@@ -40,7 +58,7 @@ class SaleDocumentReader
         }
         $row = $this->storeOrderQuery()->where('orders.id', $orderId)->select('orders.*')->first();
 
-        return $row === null ? null : $this->fromStoreOrderRow($row);
+        return $row === null ? null : $this->fromStoreOrderRow(order: $row, under: $this->whatStandsUnder(collect([$row])));
     }
 
     public function forChannelOrder(int $mappingId): ?SaleDocument
@@ -60,8 +78,7 @@ class SaleDocumentReader
         }
 
         $query = $this->storeOrderQuery()->whereBetween('orders.created_at', [$from->startOfDay(), $to->endOfDay()])->select('orders.*')->orderBy('orders.id');
-        foreach ($query->lazyById(200, 'orders.id', 'id') as $row) {
-            $document = $this->fromStoreOrderRow($row);
+        foreach ($this->documentsOf($query) as $document) {
             if ($status === null || $document->state === $status) {
                 yield $document;
             }
@@ -101,9 +118,8 @@ class SaleDocumentReader
         $query = $this->storeOrderQuery()
             ->where(static fn ($changed) => $changed->where('orders.created_at', '>=', $since)->orWhere('orders.updated_at', '>=', $since))
             ->select('orders.*')->orderBy('orders.id');
-        foreach ($query->lazyById(200, 'orders.id', 'id') as $row) {
-            yield $this->fromStoreOrderRow($row);
-        }
+
+        yield from $this->documentsOf($query);
     }
 
     /**
@@ -132,14 +148,48 @@ class SaleDocumentReader
         return $query;
     }
 
-    private function fromStoreOrderRow(object $order): SaleDocument
+    /** @return \Generator<int, SaleDocument> */
+    private function documentsOf(\Illuminate\Database\Query\Builder $orders): \Generator
+    {
+        foreach ($orders->lazyById(self::TOGETHER, 'orders.id', 'id')->chunk($this->readTogether) as $rows) {
+            $under = $this->whatStandsUnder($rows->collect());
+            foreach ($rows as $row) {
+                yield $this->fromStoreOrderRow(order: $row, under: $under);
+            }
+        }
+    }
+
+    /**
+     * The lines and the shipments of some orders of the shop, by order, and the refunds of their lines, by line.
+     *
+     * @param Collection<int, object> $orders
+     * @return array{details: Collection<int, Collection<int, object>>, providerItems: Collection<int, Collection<int, object>>, refunds: array<int, float>}
+     */
+    private function whatStandsUnder(Collection $orders): array
+    {
+        $orderIds = $orders->pluck('id');
+        $details = DB::table('order_details')->whereIn('order_id', $orderIds)->orderBy('id')->get();
+        $providerItems = Schema::hasTable('provider_fulfillment_items')
+            ? DB::table('provider_fulfillment_items')->whereIn('order_id', $orderIds)->orderBy('id')->get()
+            : collect();
+        $shippedByAProvider = $providerItems->pluck('provider', 'order_detail_id')->filter();
+        $this->stockLocations->readTheMarketsOf(productIds: $details->reject(static fn (object $detail): bool => $shippedByAProvider->has($detail->id))
+            ->pluck('product_id')->filter()->map(static fn (mixed $productId): int => (int) $productId)->unique()->values()->all());
+
+        return [
+            'details' => $details->groupBy('order_id'),
+            'providerItems' => $providerItems->groupBy('order_id'),
+            'refunds' => $this->refundsByDetail($details),
+        ];
+    }
+
+    /** @param array{details: Collection<int, Collection<int, object>>, providerItems: Collection<int, Collection<int, object>>, refunds: array<int, float>} $under */
+    private function fromStoreOrderRow(object $order, array $under): SaleDocument
     {
         $notes = [];
-        $details = DB::table('order_details')->where('order_id', $order->id)->orderBy('id')->get();
-        $providerItems = Schema::hasTable('provider_fulfillment_items')
-            ? DB::table('provider_fulfillment_items')->where('order_id', $order->id)->get()->keyBy('order_detail_id')
-            : collect();
-        $refunds = $this->refundsByDetail($details);
+        $details = $under['details']->get($order->id, collect());
+        $providerItems = $under['providerItems']->get($order->id, collect())->keyBy('order_detail_id');
+        $refunds = $under['refunds'];
 
         $convert = function (mixed $stored) use (&$notes): Money {
             $converted = $this->storeCurrency->fromStored($stored ?? 0);

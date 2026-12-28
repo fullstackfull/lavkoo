@@ -91,9 +91,9 @@ class ProfitCompletenessWordingTest extends AdminPagesTestCase
         $html = $this->byProduct();
 
         $row = $this->rowOf($html, 'Aspirin');
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('missing')), $row);
+        $this->assertStringContainsString(e(sideBySide([translate('incomplete'), translate('missing') . ': 1'])), $row);
         $this->assertStringNotContainsString('>' . e(translate('complete')) . '<', $row);
-        $this->assertStringContainsString(e(translate('incomplete')) . ': 1 ' . e(translate('missing')), $html, 'And so do the totals.');
+        $this->assertStringContainsString(e(sideBySide([translate('incomplete'), translate('missing') . ': 1'])), $html, 'And so do the totals.');
     }
 
     public function test_books_with_nothing_missing_and_nothing_left_out_still_read_complete(): void

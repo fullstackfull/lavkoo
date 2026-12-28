@@ -8,7 +8,9 @@ use App\Models\OperationalCostEntry;
 use App\Services\OperationalCosts\Sales\SaleDocument;
 use App\Services\OperationalCosts\Support\FxConverter;
 use App\Services\OperationalCosts\Support\Money;
+use Generator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Profit per product.
@@ -25,6 +27,9 @@ class ProductProfitability
 {
     public const UNALLOCATED = 'unallocated';
 
+    /** How many sales have their charges read together. */
+    private const TOGETHER = 200;
+
     public function __construct(
         private readonly ProfitabilityService $profit,
         private readonly FxConverter $fx,
@@ -40,10 +45,7 @@ class ProductProfitability
         $rows = [];
         $base = $this->fx->baseCurrency();
 
-        foreach ($documents as $document) {
-            if ($document->isCancelled()) {
-                continue;
-            }
+        foreach ($this->withTheirCharges($documents) as [$document, $entries, $allocations]) {
             $factor = $this->conversionFactor($document->currency, $base);
             $shares = $this->orderLevelShares($document);
 
@@ -60,8 +62,6 @@ class ProductProfitability
                 $row->convertedRevenues++;
             }
 
-            $entries = $this->profit->entriesForDocuments([$document])[$document->cacheKey()] ?? collect();
-            $allocations = OperationalCostAllocation::whereIn('entry_id', $entries->pluck('id'))->get()->groupBy('entry_id');
             foreach ($entries as $entry) {
                 $this->addEntry($rows, $entry, $allocations->get($entry->id, collect()), $base);
             }
@@ -75,6 +75,25 @@ class ProductProfitability
         }
 
         return $rows;
+    }
+
+    /**
+     * Every sale that stands, with its charges and with the shares of the charges of all the sales read beside it, by charge.
+     *
+     * @param iterable<SaleDocument> $documents
+     * @return Generator<int, array{SaleDocument, Collection<int, OperationalCostEntry>, Collection<int, Collection<int, OperationalCostAllocation>>}>
+     */
+    private function withTheirCharges(iterable $documents): Generator
+    {
+        $standing = LazyCollection::make($documents)->reject(static fn (SaleDocument $document): bool => $document->isCancelled());
+        foreach ($standing->chunk(self::TOGETHER) as $together) {
+            $charges = $this->profit->entriesForDocuments($together->values()->all());
+            $chargeIds = collect($charges)->flatten()->pluck('id')->unique()->values();
+            $allocations = $chargeIds->isEmpty() ? collect() : OperationalCostAllocation::query()->whereIn('entry_id', $chargeIds)->get()->groupBy('entry_id');
+            foreach ($together as $document) {
+                yield [$document, $charges[$document->cacheKey()] ?? collect(), $allocations];
+            }
+        }
     }
 
     /**

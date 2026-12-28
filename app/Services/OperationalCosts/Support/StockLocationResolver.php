@@ -37,6 +37,19 @@ class StockLocationResolver
         return $this->locations()[$provider ?? self::OWN . $this->shelfOf($productId)] ?? null;
     }
 
+    /**
+     * Reads the markets of the products of many lines at once, so that {@see forProvider()} asks for none of them again.
+     *
+     * @param list<int> $productIds
+     */
+    public function readTheMarketsOf(array $productIds): void
+    {
+        $unread = array_values(array_diff(array_unique($productIds), array_keys($this->marketOfProduct)));
+        if ($unread !== [] && $this->market->sortsProducts()) {
+            $this->marketOfProduct += $this->market->marketOfEachProduct($unread);
+        }
+    }
+
     /** The fulfilment centre of one Amazon account. */
     public function forAmazonFba(?int $accountId): ?int
     {
