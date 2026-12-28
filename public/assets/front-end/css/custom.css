@@ -2293,45 +2293,6 @@ body {
 }
 
 /* Product page price range */
-#price_range_slider {
-    width: calc(100% - 16px);
-    height: 3px;
-    /* background: rgba(var(--primary-clr-rgb), 0.38); */
-    position: relative;
-}
-[dir="rtl"] #price_range_slider {
-    right: 16px;
-}
-
-#price_range_slider::after {
-    content: "";
-    inset-inline-start: 0;
-    width: calc(100% + 15px);
-    height: 100%;
-    background: rgba(var(--primary-clr-rgb), 0.38);
-    position: absolute;
-}
-[dir="rtl"] #price_range_slider::after {
-    right: -15px;
-}
-
-#price_range_slider .slider-thumb {
-    width: 1rem;
-    height: 1rem;
-    background: var(--base);
-    border-radius: 50%;
-    position: absolute;
-    top: -5px;
-    cursor: pointer;
-}
-
-#price_range_slider .slider-range {
-    height: 3px;
-    background: var(--base);
-    position: absolute;
-    top: 0;
-}
-
 .bg-black-09 {
     background-color: rgba(0, 0, 0, 0.09);
 }
