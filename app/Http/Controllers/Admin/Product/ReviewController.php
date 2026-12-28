@@ -13,16 +13,16 @@ use App\Enums\ViewPaths\Admin\Review;
 use App\Exports\CustomerReviewListExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeMarketplaceToStaffCountries;
-use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review as CustomerReview;
+use App\Services\Catalog\ReviewsOfShops;
 use App\Services\Staff\PickerChoices;
 use App\Services\Staff\StaffCustomerPickers;
 use App\Traits\InHouseTrait;
 use App\Utils\Helpers;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,6 +33,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class ReviewController extends BaseController
 {
     use InHouseTrait;
+
+    /** The platform answers for its own goods; the goods of a shop are answered by the shop. */
+    private const WAITS_FOR_AN_ANSWER = ['is_answered' => false, 'product_user_id' => '0'];
 
     public function __construct(
         private readonly PickerChoices $pickerChoices,
@@ -58,106 +61,29 @@ class ReviewController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-
-        $fromDateFinal = $request['from'];
-        $toDateFinal = $request['to'];
-        $customers = $this->pickerChoices->customers(request: $request, list: CustomerReview::class, chosen: $request['customer_id'], everybody: ['id' => 'all', 'text' => translate('All_Customer')]);
-        if ($request->filled('searchValue')) {
-            $productIds = $this->productRepo->getListWhere(
-                searchValue: requestString('searchValue') ?: null,
-                filters: [
-                    'added_by' => $request['vendor_id'] == 0 ? 'in_house' : '',
-                    'user_id' => $request['vendor_id'],
-                ],
-                dataLimit: 'all'
-            )->pluck('id')->toArray();
-            $customerIds = $this->customerRepo->getListWhere(searchValue: requestString('searchValue') ?: null, dataLimit: 'all')->pluck('id')->toArray();
-            $filtersBy = [
-                'product_id' => $productIds,
-                'customer_id' => $customerIds,
-            ];
-            $reviews = $this->reviewRepo->getListWhereIn(
-                globalScope: false,
-                orderBy: ['id' => 'desc'],
-                searchValue: requestString('searchValue') ?: null,
-                whereInFilters: $filtersBy,
-                relations: ['product', 'customer', 'reply', 'order.details'],
-                nullFields: ['delivery_man_id'],
-                dataLimit: PagedList::sizeOrTheShopsDefault()
-            );
-        } else {
-            $filters = [
-                'product_id' => $request['product_id'],
-                'customer_id' => $request['customer_id'],
-                'status' => $request['status'],
-                'from' => $fromDateFinal,
-                'to' => $toDateFinal,
-                'delivery_man_id' => null,
-            ];
-
-            if ($request['vendor_id'] != null) {
-                $filters['product_user_id'] = $request['vendor_id'];
-                $filters['added_by'] = $request['vendor_id'] == 0 ? 'in_house' : 'seller';
-            }
-
-            $reviews = $this->reviewRepo->getListWhereIn(
-                globalScope: false,
-                orderBy: ['id' => 'desc'],
-                filters: $filters,
-                relations: ['product', 'customer'],
-                dataLimit: PagedList::sizeOrTheShopsDefault()
-            );
-        }
-
-        $products = $this->productRepo->getListWithScope(
-            searchValue: requestString('searchValue') ?: null,
-            filters: ['has_reviews' => true],
-            relations: ['category', 'brand', 'seller'],
-            dataLimit: PagedList::sizeOrTheShopsDefault()
+        $asked = $this->whatIsAskedOfTheReviews(request: $request);
+        $reviews = $this->reviewRepo->getListWhereIn(
+            ...$asked,
+            globalScope: false,
+            orderBy: ['id' => 'desc'],
+            relations: ['product.seller.shop', 'customer', 'reply', 'order.details'],
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
-
-        $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
-        $vendor = $this->shopRepo->getFirstWhere(params: ['id' => $request['vendor_id']]);
-
-        $customer = "all";
-        if ($request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {
-            $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);
-        }
-
-        $shopList =  $this->shopRepo->getListWhere(filters:['author_type'=>'vendor'], relations: ['products', 'products.reviews'], dataLimit: 'all')->each(function ($shopItem) {
-            $productReviews = $shopItem->products->pluck('reviews')->collapse();
-            $shopItem->average_rating = $productReviews->avg('rating');
-            $shopItem->review_count = $productReviews->count();
-            $shopItem->total_rating = $productReviews->sum('rating');
-            return $shopItem;
-        });
-
-        $inhouseProducts = $this->productRepo->getListWithScope(scope: 'active', filters: ['added_by' => 'in_house'] , relations: ['reviews', 'rating'], withCount: ['reviews'], dataLimit: 'all');
-        $inhouseProductCount = $inhouseProducts->count();
-        $inhouseReviewData = $this->reviewRepo->getListWhereIn(globalScope: true, whereInFilters: ['product_id' => $inhouseProducts->pluck('id')->toArray()], dataLimit: 'all');
-        $inhouseReviewDataCount = $inhouseReviewData->count();
-        $inhouseRattingStatusPositive = 0;
-        foreach ($inhouseReviewData->pluck('rating') as $singleRating) {
-            ($singleRating >= 4 ? ($inhouseRattingStatusPositive++) : '');
-        }
-        $inhouseShop = getInHouseShopConfig();
-        $inhouseShop->products_count = $inhouseProductCount;
-        $inhouseShop->review_count = $inhouseReviewDataCount;
-        $inhouseShop->average_rating = $inhouseReviewData->avg('rating');
-        $inhouseShop->positive_review = $inhouseReviewDataCount != 0 ? ($inhouseRattingStatusPositive * 100) / $inhouseReviewDataCount : 0;
-        $inhouseShop->orders_count = Order::where(['seller_is' => 'admin'])->count();
-        $inhouseShop->is_vacation_mode_now = checkVendorAbility(type: 'inhouse', status: 'vacation_status') ? 1 : 0;
-        $shopList = $shopList->reject(function ($shop) use ($inhouseShop) {
-            return $shop->seller_id === $inhouseShop->seller_id && $shop->author_type === $inhouseShop->author_type;
-        })->prepend($inhouseShop);
+        $countOf = fn (array $narrowed): array => $this->reviewRepo->countByRating(...array_replace($asked, ['filters' => array_replace($asked['filters'], $narrowed)]));
 
         return view('admin-views.reviews.list', [
             'reviews' => $reviews,
-            'products' => $products,
-            'shopList' => $shopList,
-            'product' => $product,
-            'vendor' => $vendor,
-            'customer' => $customer,
+            'stars' => $countOf(['rating' => null]),
+            'waiting' => array_sum($countOf(self::WAITS_FOR_AN_ANSWER + ['status' => null])),
+            'hidden' => array_sum($countOf(['status' => 0, 'is_answered' => null])),
+            'products' => $this->productRepo->getListWithScope(
+                filters: ['has_reviews' => true],
+                relations: ['category', 'brand', 'seller'],
+                dataLimit: PagedList::sizeOrTheShopsDefault()
+            ),
+            'shopList' => $this->shopsWithTheirReviews(),
+            'product' => $request['product_id'] ? $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]) : null,
+            'vendor' => $request['vendor_id'] ? $this->shopRepo->getFirstWhere(params: ['seller_id' => $request['vendor_id'], 'author_type' => 'vendor']) : null,
             'from' => $request['from'],
             'to' => $request['to'],
             'customer_id' => $request['customer_id'],
@@ -165,24 +91,60 @@ class ReviewController extends BaseController
             'product_id' => $request['product_id'],
             'status' => $request['status'],
             'searchValue' => $request['searchValue'],
-            'customers' => $customers,
+            'customers' => $this->pickerChoices->customers(request: $request, list: CustomerReview::class, chosen: $request['customer_id'], everybody: ['id' => 'all', 'text' => translate('All_Customer')]),
         ]);
+    }
+
+    /**
+     * What the list was asked, for the list, for the figures over it and for the sheet that is taken of it. What a courier was given is not among the
+     * reviews of the goods.
+     *
+     * @return array{searchValue: string|null, filters: array<string, mixed>, whereInFilters: array<string, list<int>>, nullFields: list<string>}
+     */
+    private function whatIsAskedOfTheReviews(Request $request): array
+    {
+        $filters = [
+            'product_id' => $request['product_id'],
+            'customer_id' => $request['customer_id'],
+            'status' => $request['status'],
+            'from' => $request['from'],
+            'to' => $request['to'],
+            'rating' => in_array((int) requestString('rating'), range(1, 5), true) ? (int) requestString('rating') : null,
+        ];
+        if ($request['vendor_id'] != null) {
+            $filters['product_user_id'] = $request['vendor_id'];
+            $filters['added_by'] = $request['vendor_id'] == 0 ? 'in_house' : 'seller';
+        }
+        if (requestString('answer') === 'waiting') {
+            $filters = array_replace($filters, self::WAITS_FOR_AN_ANSWER);
+        }
+
+        $searchValue = requestString('searchValue') ?: null;
+
+        return [
+            'searchValue' => $searchValue,
+            'filters' => $filters,
+            'whereInFilters' => $searchValue === null ? [] : [
+                'product_id' => $this->productRepo->getListWhere(searchValue: $searchValue, dataLimit: 'all')->pluck('id')->toArray(),
+                'customer_id' => $this->customerRepo->getListWhere(searchValue: $searchValue, dataLimit: 'all')->pluck('id')->toArray(),
+            ],
+            'nullFields' => ['delivery_man_id'],
+        ];
+    }
+
+    /** The platform's own shop first, then the shops of the sellers. */
+    private function shopsWithTheirReviews(?string $searchValue = null): Collection
+    {
+        $platform = getInHouseShopConfig();
+        $isAskedFor = $searchValue === null || str_contains(mb_strtolower((string) $platform->name), mb_strtolower($searchValue));
+        $shops = $this->shopRepo->getListWhere(searchValue: $searchValue, filters: ['author_type' => 'vendor'], dataLimit: 'all');
+
+        return ReviewsOfShops::writtenOn(shops: $isAskedFor ? $shops->prepend($platform) : $shops);
     }
 
     public function searchVendor(Request $request): JsonResponse
     {
-        $shopList = $this->shopRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: ['author_type' => 'vendor'], relations: ['products', 'products.reviews'], dataLimit: 'all')->each(function ($shopItem) {
-            $productReviews = $shopItem->products->pluck('reviews')->collapse();
-            $productReviews = $productReviews->where('status', 1);
-            $shopItem->average_rating = $productReviews->avg('rating');
-            $shopItem->review_count = $productReviews->count();
-            $shopItem->total_rating = $productReviews->sum('rating');
-            return $shopItem;
-        });
-
-        if (!(isset($request['searchValue']) && !str_contains(strtolower(getInHouseShopConfig(key: 'name')), strtolower($request['searchValue'])))) {
-            $shopList = $shopList->prepend(getInHouseShopConfig());
-        }
+        $shopList = $this->shopsWithTheirReviews(searchValue: requestString('searchValue') ?: null);
 
         return response()->json([
             'result' => view('admin-views.reviews._review-vendors', [
@@ -223,46 +185,13 @@ class ReviewController extends BaseController
 
     public function exportList(Request $request): BinaryFileResponse|RedirectResponse
     {
-        $filters = [
-            'product_id' => $request['product_id'],
-            'customer_id' => $request['customer_id'],
-            'vendor_id' => $request['vendor_id'],
-            'status' => $request['status'],
-            'from' => $request['from'],
-            'to' => $request['to'],
-            'searchValue' => $request['searchValue'],
-            'delivery_man_id' => null,
-        ];
-
-        if ($request->has('searchValue')) {
-            $productIds = $this->productRepo->getListWhere(
-                searchValue: requestString('searchValue') ?: null,
-                dataLimit: 'all')->pluck('id')->toArray();
-            $customerIds = $this->customerRepo->getListWhere(searchValue: requestString('searchValue') ?: null, dataLimit: 'all')->pluck('id')->toArray();
-            $filtersBy = [
-                'product_id' => $productIds,
-                'customer_id' => $customerIds,
-            ];
-            $reviews = $this->reviewRepo->getListWhereIn(
-                globalScope: false,
-                orderBy: ['id' => 'desc'],
-                searchValue: requestString('searchValue') ?: null,
-                whereInFilters: $filtersBy,
-                relations: ['product', 'customer'],
-                nullFields: ['delivery_man_id'],
-                dataLimit: PagedList::sizeOrTheShopsDefault());
-        } else {
-            if ($request['vendor_id'] != null) {
-                $filters['product_user_id'] = $request['vendor_id'];
-                $filters['added_by'] = $request['vendor_id'] == 0 ? 'in_house' : 'seller';
-            }
-            $reviews = $this->reviewRepo->getListWhereIn(
-                globalScope: false,
-                orderBy: ['id' => 'desc'],
-                filters: $filters,
-                relations: ['product', 'customer'],
-                dataLimit: PagedList::sizeOrTheShopsDefault());
-        }
+        $reviews = $this->reviewRepo->getListWhereIn(
+            ...$this->whatIsAskedOfTheReviews(request: $request),
+            globalScope: false,
+            orderBy: ['id' => 'desc'],
+            relations: ['product.seller.shop', 'customer'],
+            dataLimit: 'all',
+        );
         $data = [
             'data-from' => 'admin',
             'reviews' => $reviews,
@@ -271,7 +200,7 @@ class ReviewController extends BaseController
             'from' => $request['from'],
             'to' => $request['to'],
             'status' => $request['status'],
-            'key' => $request['search'],
+            'key' => $request['searchValue'],
         ];
         return Excel::download(new CustomerReviewListExport($data), 'Customer-Review-List.xlsx');
     }

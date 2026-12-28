@@ -425,6 +425,9 @@ class OrderStorefrontSnapshotTest extends TestCase
             // Hands the rate of each group of refunds on to the summary paper as the block's pseudo-order, or null for the one figure that paper
             // prints while totals are not taken apart. Reads what `RowsByCurrency` below grouped by; writes nothing.
             'app/Services/RefundTransactionService.php',
+            // READS the rate off the blocks and rows of a report screen, as half of the key that says which of the currencies on the page is open.
+            // Queries nothing and writes nothing.
+            'app/Services/Reports/MoneyOnThePage.php',
             // READS the rate off the rows it is given, as half of the key that keeps two currencies out of one total: one currency recorded at
             // two rates prints in two currencies, so the two are two groups. Queries nothing and writes nothing.
             'app/Services/Reports/RowsByCurrency.php',
@@ -435,6 +438,8 @@ class OrderStorefrontSnapshotTest extends TestCase
             'app/Services/Reports/TotalsInCurrencyBlocks.php',
             // CARRIES the rate `WalletRowMoney` answers for each sum of the bonuses on to the page, as half of the block's pseudo-order. Writes nothing.
             'app/Services/Reports/WalletBonusReport.php',
+            // READS the rate as half of the currency a day's sales are drawn in, so that a skyline is never made of two currencies. Writes nothing.
+            'app/Services/Reports/WhatWasSoldOverTime.php',
             // A WRITER, on the orders row it creates and nowhere else. It is one of the four paths in this application that create an
             // `orders` row ({@see \Tests\Feature\Storefront\StorefrontOrderWritersTest}), and the only one that cannot call the snapshot
             // first: a channel order is INSERTED whole, so there is no row for the snapshot to stamp until it exists. It therefore records

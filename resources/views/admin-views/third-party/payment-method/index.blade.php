@@ -3,6 +3,8 @@
 @section('title', translate('Digital_payment'))
 
 @php
+    use App\Services\Payments\NameOfAGateway;
+
     $gatewaysOfThePage = collect($paymentGatewaysList)->map(function (object $gateway) use ($waysToPay): array {
         $additionalData = $gateway['additional_data'] != null ? json_decode($gateway['additional_data']) : null;
         $ownPicture = $additionalData?->gateway_image ?? null;
@@ -15,7 +17,7 @@
         $gatewayReadyToUse = collect($gateway['live_values'])->every(static fn (mixed $value): bool => !(empty($value) && $value != 0));
         $collectsIn = array_column(array_filter($waysToPay, static fn (array $market): bool => in_array($gateway->key_name, $market['gateways'], true)), 'market');
 
-        return ['gateway' => $gateway, 'gatewayName' => ucwords(translateIfKnown(str_replace('_', ' ', $gateway->key_name))), 'additionalData' => $additionalData, 'gatewayImgPath' => $gatewayImgPath, 'gatewayReadyToUse' => $gatewayReadyToUse, 'collectsIn' => $collectsIn];
+        return ['gateway' => $gateway, 'gatewayName' => NameOfAGateway::shown(key: $gateway->key_name), 'additionalData' => $additionalData, 'gatewayImgPath' => $gatewayImgPath, 'gatewayReadyToUse' => $gatewayReadyToUse, 'collectsIn' => $collectsIn];
     })->sortByDesc(static fn (array $shown): array => [$shown['gateway']->is_active, $shown['collectsIn'] !== [], $shown['gatewayReadyToUse']])->values();
     $questionMark = Session::get('direction') === 'rtl' ? '؟' : '?';
     $namesOf = static fn (array $keys): string => $gatewaysOfThePage->whereIn('gateway.key_name', $keys)->pluck('gatewayName')->implode(Session::get('direction') === 'rtl' ? '، ' : ', ');

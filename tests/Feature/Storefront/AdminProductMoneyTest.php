@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Http\Middleware\ScopeMoneyToMarket;
 use App\Models\Product;
 use App\Models\Review;
+use App\Services\Catalog\ProductShelf;
 use App\Services\ProductService;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCurrency;
@@ -115,6 +116,7 @@ class AdminProductMoneyTest extends TestCase
         return view('admin-views.product.list', [
             'products' => $products, 'sellers' => collect(), 'brands' => collect(), 'categories' => collect(),
             'subCategories' => collect(), 'subSubCategories' => collect(), 'filters' => [], 'type' => $type, 'productWiseTax' => false,
+            'shelf' => array_fill_keys(ProductShelf::ALL, 0), 'requests' => [],
         ])->render();
     }
 

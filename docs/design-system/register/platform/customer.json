@@ -80,13 +80,16 @@
         "kind": "page",
         "address": "/admin/customer/subscriber-list",
         "seen by": "the head office",
-        "forms": [
-            "to its own address"
+        "windows": [
+            "subscriber-filter"
         ],
-        "tables": 1,
+        "forms": [
+            "admin.customer.subscriber-list"
+        ],
         "fields": 4,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An envelope that says how many asked for letters, with a stamp for every country, which narrows the list; under it the addresses by day, like an address book in two columns."
     },
     "resources/views/admin-views/customer/wallet/report.blade.php": {
         "name": "Customer Wallet",
@@ -119,8 +122,9 @@
             "admin.customer.wallet.bonus-setup-update"
         ],
         "fields": 10,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One bonus as one large sentence with blanks, and under it, over the whole width, the hill that grows while the figures are typed; its days and its name below."
     },
     "resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php": {
         "name": "Customer Wallet Bonus Setup",
@@ -133,12 +137,11 @@
         "forms": [
             "admin.customer.wallet.bonus-setup",
             "admin.customer.wallet.bonus-setup-delete",
-            "admin.customer.wallet.bonus-setup-status",
-            "to its own address"
+            "admin.customer.wallet.bonus-setup-status"
         ],
-        "tables": 1,
-        "fields": 13,
-        "old look": 8,
-        "state": "waits"
+        "fields": 11,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every bonus is read as the sentence it is, beside the hill it climbs: green is what the customer adds, sand what lies on top. What is given now stands large, the rest quietly behind it; a new one is made by filling the blanks of the same sentence."
     }
 }

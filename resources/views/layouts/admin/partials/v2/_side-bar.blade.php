@@ -1249,23 +1249,3 @@
 </aside>
 
 <aside class="v2-rail-flyout" id="v2-rail-flyout" aria-hidden="true"></aside>
-
-{{-- Command palette (⌘K) --}}
-<div class="v2-palette-scrim" id="v2-palette-scrim" hidden>
-    <div class="v2-palette">
-        <div class="v2-palette-head">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-                 stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="9" cy="9" r="5"/><path d="m13 13 3.5 3.5"/>
-            </svg>
-            <input id="v2-palette-input" type="text" placeholder="{{ translate('Jump_to_anything') }} — {{ translate('orders_vendors_settings') }}…" autocomplete="off"/>
-            <span class="v2-kbd">esc</span>
-        </div>
-        <div class="v2-palette-list" id="v2-palette-list"></div>
-        <div class="v2-palette-foot">
-            <span class="v2-palette-hint"><span class="v2-kbd">↑</span><span class="v2-kbd">↓</span> {{ translate('navigate') }}</span>
-            <span class="v2-palette-hint"><span class="v2-kbd">↵</span> {{ translate('open') }}</span>
-            <span class="v2-palette-hint"><span class="v2-kbd">esc</span> {{ translate('close') }}</span>
-        </div>
-    </div>
-</div>

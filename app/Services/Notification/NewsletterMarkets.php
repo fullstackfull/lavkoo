@@ -2,6 +2,7 @@
 
 namespace App\Services\Notification;
 
+use App\Models\Scopes\NewsletterMarketScope;
 use App\Models\Subscription;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Storefront\StorefrontContext;
@@ -176,6 +177,29 @@ final class NewsletterMarkets
             ->map(static fn (?string $email): string => trim((string) $email))
             ->filter(static fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)
             ->values();
+    }
+
+    /**
+     * How many addresses each market of this operator holds, whatever market the request was narrowed to, so that the chooser can say it.
+     *
+     * @return array<string, int>
+     */
+    public function readersOfEach(): array
+    {
+        $choices = $this->choices();
+        $readers = array_fill_keys($choices, 0);
+        $held = $choices === [] ? [] : $this->onlyTheseMarkets(Subscription::query()->withoutGlobalScope(NewsletterMarketScope::class), $choices)
+            ->toBase()
+            ->select(self::COLUMN)
+            ->selectRaw('COUNT(*) AS readers')
+            ->groupBy(self::COLUMN)
+            ->pluck('readers', self::COLUMN);
+
+        foreach ($held as $stored => $many) {
+            $readers[$this->of($stored)] += (int) $many;
+        }
+
+        return $readers;
     }
 
     /** The market a stored row belongs to, for a screen that prints it: the default storefront's for a row that names none. */

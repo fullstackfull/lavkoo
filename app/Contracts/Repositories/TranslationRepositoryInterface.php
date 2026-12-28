@@ -27,6 +27,9 @@ interface TranslationRepositoryInterface
      */
     public function delete(string $model, int|string $id): bool;
 
+    /** Takes one text of one language away, and leaves the others of the same record. */
+    public function deleteData(string $model, int|string $id, string $lang, string $key): bool;
+
     /**
      * @param string $model
      * @param string $id
