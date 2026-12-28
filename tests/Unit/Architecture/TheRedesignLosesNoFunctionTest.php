@@ -70,6 +70,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_CLASS_OF_THE_OLD_LOOK = 'a class of the old look that no script of the page reads';
 
+    private const THE_WINDOW_DRAWS_THE_SWITCH_ITSELF = 'the window that asks before a switch is turned draws the switch, so no script reads the address of a picture, and the word on its button is the one it says by itself';
+
     private const THE_PLACE_OF_A_PICTURE = 'components/k/drop.blade.php carries the class the script of the pictures looks for';
 
     private const ONE_FILTER_OF_BOTH_BOOKS = 'partials/offcanvas/_ledger-filter.blade.php is the same form for the wallets and the points, and is told the address it asks';
@@ -1157,6 +1159,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/employee/edit.blade.php :: .imageSlide_prev' => self::THE_PAPERS_LIE_ON_ONE_DESK,
         'resources/views/admin-views/employee/edit.blade.php :: .password-error' => self::THE_KEY_SAYS_WHETHER_THEY_ARE_ALIKE,
         'resources/views/admin-views/employee/edit.blade.php :: data-text' => self::NO_SCRIPT_ASKS_FOR_THESE_WORDS,
+        'resources/views/admin-views/custom-role/create.blade.php :: data-off-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/custom-role/create.blade.php :: data-on-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/delivery-man/emergency-contact.blade.php :: data-off-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/delivery-man/emergency-contact.blade.php :: data-on-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/delivery-man/list.blade.php :: data-off-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/delivery-man/list.blade.php :: data-on-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/delivery-man/list.blade.php :: data-off-button-text' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/delivery-man/list.blade.php :: data-on-button-text' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/employee/list.blade.php :: data-off-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/admin-views/employee/list.blade.php :: data-on-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $key }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: field {{ $searchName }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/employee/list.blade.php :: form GET the page itself' => self::THE_STATES_ARE_LINKS,
