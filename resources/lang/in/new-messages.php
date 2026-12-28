@@ -8772,4 +8772,11 @@ return [
 	'more_questions' => 'और फ़िल्टर',
 	'any_day' => 'कोई भी दिन',
 	'not_handled_yet' => 'संभालने का तरीका अभी तय नहीं',
+	'enlarge_the_photo' => 'फ़ोटो बड़ी करें',
+	'previous_photo' => 'पिछली फ़ोटो',
+	'next_photo' => 'अगली फ़ोटो',
+	'return_within' => 'वापसी की अवधि',
+	'pay_online_or_on_delivery' => 'ऑनलाइन या डिलीवरी पर भुगतान',
+	'ask_the_shop' => 'दुकान से पूछें',
+	'your_message' => 'आपका संदेश',
 ];

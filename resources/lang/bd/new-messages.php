@@ -8920,4 +8920,11 @@ return [
 	'more_questions' => 'আরও ফিল্টার',
 	'any_day' => 'যেকোনো দিন',
 	'not_handled_yet' => 'ব্যবস্থা এখনও ঠিক হয়নি',
+	'enlarge_the_photo' => 'ছবি বড় করে দেখুন',
+	'previous_photo' => 'আগের ছবি',
+	'next_photo' => 'পরের ছবি',
+	'return_within' => 'ফেরত দেওয়া যাবে',
+	'pay_online_or_on_delivery' => 'অনলাইনে বা ডেলিভারির সময় পেমেন্ট',
+	'ask_the_shop' => 'দোকানকে জিজ্ঞাসা করুন',
+	'your_message' => 'আপনার বার্তা',
 ];

@@ -16086,4 +16086,11 @@ return [
 	'more_questions' => 'Más filtros',
 	'any_day' => 'Cualquier día',
 	'not_handled_yet' => 'Gestión aún sin decidir',
+	'enlarge_the_photo' => 'Ampliar la foto',
+	'previous_photo' => 'Foto anterior',
+	'next_photo' => 'Foto siguiente',
+	'return_within' => 'Devolución en',
+	'pay_online_or_on_delivery' => 'Paga en línea o al recibirlo',
+	'ask_the_shop' => 'Pregunta a la tienda',
+	'your_message' => 'Tu mensaje',
 ];

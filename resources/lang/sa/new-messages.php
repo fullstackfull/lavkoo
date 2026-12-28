@@ -17199,4 +17199,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'more_questions' => 'خيارات تصفية أخرى',
 	'any_day' => 'أي يوم',
 	'not_handled_yet' => 'لم تُحدَّد المعالجة بعد',
+	'enlarge_the_photo' => 'تكبير الصورة',
+	'previous_photo' => 'الصورة السابقة',
+	'next_photo' => 'الصورة التالية',
+	'return_within' => 'الإرجاع خلال',
+	'pay_online_or_on_delivery' => 'الدفع إلكترونيًا أو عند الاستلام',
+	'ask_the_shop' => 'اسأل المتجر',
+	'your_message' => 'رسالتك',
 ];

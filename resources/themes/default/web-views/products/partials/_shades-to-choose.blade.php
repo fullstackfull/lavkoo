@@ -2,8 +2,8 @@
 <dialog class="lk-choose" id="lk-shades" aria-labelledby="lk-shades-title">
     <form method="dialog" class="lk-choose__box">
         <header class="lk-choose__head">
-            <h3 id="lk-shades-title">{{ translate('choose_your_shade') }} <small><bdi>{{ count($shades) }}</bdi></small></h3>
-            <button type="submit" class="lk-choose__close" value="" formnovalidate aria-label="{{ translate('close') }}"><i class="fi fi-rr-cross-small" aria-hidden="true"></i></button>
+            <h2 id="lk-shades-title">{{ translate('choose_your_shade') }} <small><bdi>{{ count($shades) }}</bdi></small></h2>
+            <button type="submit" class="lk-window__shut" value="" formnovalidate aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button>
         </header>
         <div class="lk-choose__list" role="radiogroup" aria-labelledby="lk-shades-title">
             @foreach ($shades as $shade)
@@ -24,7 +24,7 @@
             @endforeach
         </div>
         <footer class="lk-choose__foot">
-            <button type="submit" class="btn btn--primary" value="choose">{{ translate('choose_this_shade') }}</button>
+            <button type="submit" class="lk-btn is-main is-wide" value="choose">{{ translate('choose_this_shade') }}</button>
         </footer>
     </form>
 </dialog>

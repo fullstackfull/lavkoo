@@ -41,7 +41,6 @@ return [
         'written by the class or the closure that fills it' => [
             'resources/themes/default/web-views/products/_product-details-sticky.blade.php' => [
                 '$initialProductConfig[\'price\']',
-                '$initialProductConfig[\'price\']',
             ],
             'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
                 '$__price',

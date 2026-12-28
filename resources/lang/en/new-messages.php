@@ -19726,4 +19726,11 @@ return [
 	'more_questions' => 'More filters',
 	'any_day' => 'Any day',
 	'not_handled_yet' => 'Handling not decided yet',
+	'enlarge_the_photo' => 'Enlarge the photo',
+	'previous_photo' => 'Previous photo',
+	'next_photo' => 'Next photo',
+	'return_within' => 'Return within',
+	'pay_online_or_on_delivery' => 'Pay online or on delivery',
+	'ask_the_shop' => 'Ask the shop',
+	'your_message' => 'Your message',
 ];
