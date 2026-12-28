@@ -328,7 +328,7 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ Request::is('admin/products/stock-limit-list/in_house') ? 'active' : '' }}"
-                               href="{{ route('admin.products.stock-limit-list', ['in_house']) }}" title="{{ translate('Limited_stock') }}">
+                               href="{{ route('admin.products.stock-limit-list', ['in_house']) }}" title="{{ translate('Limited_Stock') }}">
                                 <span class="text-truncate">{{ translate('Limited_Stock') }}</span>
                             </a>
                         </li>
