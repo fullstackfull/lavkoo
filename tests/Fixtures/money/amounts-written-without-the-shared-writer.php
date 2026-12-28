@@ -39,6 +39,9 @@ return [
             ],
         ],
         'written by the class or the closure that fills it' => [
+            'resources/themes/default/web-views/partials/_account-ledger.blade.php' => [
+                '$row[\'amount\']',
+            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
@@ -65,9 +68,6 @@ return [
                 'PointsOnStrings::says($transaction[\'credit\'])',
                 'PointsOnStrings::says($transaction[\'debit\'])',
             ],
-            'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
-                '$item[\'debit\'] != 0 ? \' - \'.$item[\'debit\'] : \' + \'.$item[\'credit\']',
-            ],
             'resources/views/file-exports/customer-transactions.blade.php' => [
                 '$item->balance',
                 '$item->credit',
@@ -77,9 +77,6 @@ return [
         'a percentage' => [
             'Modules/TaxModule/resources/views/6valley/vendor/partials/_taxed-orders.blade.php' => [
                 '$orderTransaction[\'order_amount\'] > 0 ? round(min(1, max(0, $tax / $orderTransaction[\'order_amount\'])) * 100, 1) : 0',
-            ],
-            'resources/themes/default/web-views/users-profile/user-wallet.blade.php' => [
-                '$bonus->bonus_amount',
             ],
             'resources/views/admin-views/deal/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
@@ -405,6 +402,9 @@ return [
             ],
         ],
         'loyalty points' => [
+            'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
+                'number_format((float) $count, 2, \'.\', \'\')',
+            ],
             'app/Traits/OrderEditManager.php' => [
                 'number_format($loyaltyPointReward, 2)',
             ],

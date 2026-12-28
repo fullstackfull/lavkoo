@@ -184,18 +184,14 @@
         "kind": "page",
         "address": "/account-tickets",
         "seen by": "a customer",
-        "windows": [
-            "delete-ticket-modal",
-            "open-ticket"
-        ],
         "forms": [
             "ticket-submit"
         ],
-        "tables": 1,
         "fields": 4,
         "uploads": 1,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each matter is a slip that says who speaks next (it waits, we answered, solved); a new one is a small sheet with kinds and urgency to tap and pictures that can be taken out again, and a refusal keeps every word; taking one away asks in a window"
     },
     "resources/themes/default/web-views/users-profile/account-wishlist.blade.php": {
         "name": "My Wishlists",
@@ -220,16 +216,14 @@
         "kind": "page",
         "address": "/chat/vendor",
         "seen by": "a customer",
-        "windows": [
-            "without a name"
-        ],
         "forms": [
             "to its own address"
         ],
         "fields": 2,
-        "uploads": 2,
-        "old look": 20,
-        "state": "waits"
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Shops or couriers on one side with their last word, the talk on the other: letters by day, pictures in a reel, papers with name and size, the line at the thumb; on a phone the talk is the whole screen; a closed or absent shop is said, an empty room says where a talk begins"
     },
     "resources/themes/default/web-views/users-profile/refer-earn.blade.php": {
         "name": "Refer & Earn",
@@ -301,8 +295,9 @@
         ],
         "fields": 1,
         "uploads": 1,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A ticket is a talk with the same letters and writing line, its state, kind and urgency above it, solved in one tap; closed, it says so in place of the line"
     },
     "resources/themes/default/web-views/users-profile/user-account.blade.php": {
         "name": "Users profile: user account",

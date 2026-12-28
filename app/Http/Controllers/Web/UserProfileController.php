@@ -557,7 +557,7 @@ class UserProfileController extends Controller
     public function account_tickets()
     {
         if (auth('customer')->check()) {
-            $supportTickets = SupportTicket::where('customer_id', auth('customer')->id())->latest()->paginate(10);
+            $supportTickets = SupportTicket::with('conversations:id,support_ticket_id,admin_id')->where('customer_id', auth('customer')->id())->latest()->paginate(10);
             return view(VIEW_FILE_NAMES['account_tickets'], compact('supportTickets'));
         } else {
             return redirect()->route('home');
@@ -601,11 +601,13 @@ class UserProfileController extends Controller
             'priority' => $request['ticket_priority'],
             'description' => $request['ticket_description'],
             'attachment' => json_encode($images),
+            'status' => 'open',
             'created_at' => now(),
             'updated_at' => now(),
             ...CustomerManager::marketOfANewTicket(),
         ];
         DB::table('support_tickets')->insert($ticket);
+        Toastr::success(translate('your_letter_is_with_us_we_answer_here'));
         return back();
     }
 

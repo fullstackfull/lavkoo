@@ -820,6 +820,7 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * that comes back under its old spelling is still refused.
      */
     private const ANSWERED_LINES_THAT_WERE_REPLACED = [
+        'invite_your_friends_&_businesses' => 'the page of the invitation says in three steps what happens and names only the gifts the settings pay',
         'Write_Something...' => 'the field of a letter in both panels says what it is for: write a message to the person it goes to',
         'on_this_page_you_can_configure_app_deep_links_and_store_redirect_settings_for_android_and_ios' => 'the page of the links that open the app draws what a tap does instead of telling it',
         'please_provide_correct_app_identifiers_and_store_links_for_proper_redirection' => 'the page of the links that open the app draws what a tap does instead of telling it',
