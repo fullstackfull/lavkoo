@@ -8675,4 +8675,12 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'जब तक सर्वर दोनों की अनुमति न दे, फ़ाइल नहीं भेजी जा सकती। इन्हें सर्वर चलाने वाला तय करता है',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'सर्वर अभी इतनी बड़ी फ़ाइल नहीं लेता',
 	'who_shows_this_key' => 'कौन इस्तेमाल करता है',
+	'in_the_file_of_the_server' => 'सर्वर की फ़ाइल में',
+	'no_cost_is_recorded_for_it' => 'इसकी कोई लागत दर्ज नहीं है',
+	'number_of_lines' => 'पंक्तियाँ',
+	'no_company_is_named' => 'किसी कंपनी का नाम नहीं है',
+	'not_from_a_contract' => 'किसी अनुबंध से नहीं',
+	'no_expected_service_is_named' => 'अभी कोई सेवा तय नहीं की गई है',
+	'claim' => 'दावा',
+	'can_be_put_back_from_here' => 'यहाँ से वापस रखा जा सकता है',
 ];

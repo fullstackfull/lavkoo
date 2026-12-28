@@ -8823,4 +8823,12 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'সার্ভার দুটোই অনুমতি না দিলে ফাইল পাঠানো যায় না। যিনি সার্ভার চালান তিনি এগুলো ঠিক করেন',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'সার্ভার এখনও এত বড় ফাইল নেয় না',
 	'who_shows_this_key' => 'কে ব্যবহার করে',
+	'in_the_file_of_the_server' => 'সার্ভারের ফাইলে',
+	'no_cost_is_recorded_for_it' => 'এর কোনো খরচ লেখা নেই',
+	'number_of_lines' => 'লাইনের সংখ্যা',
+	'no_company_is_named' => 'কোনো কোম্পানির নাম নেই',
+	'not_from_a_contract' => 'কোনো চুক্তি থেকে নয়',
+	'no_expected_service_is_named' => 'এখনও কোনো সেবা নির্ধারিত হয়নি',
+	'claim' => 'দাবি',
+	'can_be_put_back_from_here' => 'এখান থেকে ফেরত রাখা যাবে',
 ];

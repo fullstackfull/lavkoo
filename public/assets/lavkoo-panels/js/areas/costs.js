@@ -75,6 +75,10 @@
         spare(form.querySelector('[data-repeat="items"]'), 3);
         pane.hidden = false;
         form.addEventListener('input', compare);
+        const kind = form.elements.kind, ofGoods = form.querySelector('[data-k-of-goods]');
+        const suits = () => { ofGoods.hidden = kind.value !== 'purchase'; };
+        kind.addEventListener('change', suits);
+        suits();
         compare();
     });
 

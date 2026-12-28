@@ -15989,4 +15989,12 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'No se puede enviar ningún archivo hasta que el servidor permita ambos. Los ajusta quien administra el servidor',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'El servidor aún no acepta un archivo tan grande',
 	'who_shows_this_key' => 'Lo usa',
+	'in_the_file_of_the_server' => 'En el archivo del servidor',
+	'no_cost_is_recorded_for_it' => 'No tiene ningún coste registrado',
+	'number_of_lines' => 'Líneas',
+	'no_company_is_named' => 'No se nombra ninguna empresa',
+	'not_from_a_contract' => 'No procede de un contrato',
+	'no_expected_service_is_named' => 'Todavía no se ha indicado ningún servicio',
+	'claim' => 'Reclamación',
+	'can_be_put_back_from_here' => 'Se puede devolver desde aquí',
 ];
