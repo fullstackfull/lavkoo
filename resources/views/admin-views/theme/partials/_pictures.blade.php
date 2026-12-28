@@ -37,7 +37,7 @@
                             <span class="k-contact__address">
                                 <input type="text" dir="ltr" readonly class="k-input" onfocus="this.select();" value="{{ $asset->url }}" aria-label="{{ translate('copy_this_url_into_a_theme_setting') }}" title="{{ translate('copy_this_url_into_a_theme_setting') }}">
                                 <button type="button" class="k-round k-round--small" data-k-copy="{{ $asset->url }}" aria-label="{{ translate('copy') }}"><x-k.icon name="copy" :size="16" /></button>
-                                <form action="{{ route('admin.theme.asset.delete') }}" method="post" onsubmit="return confirm('{{ translate('delete_this_image') }}?')">
+                                <form action="{{ route('admin.theme.asset.delete') }}" method="post" onsubmit="return confirm('{{ asked(translate('delete_this_image')) }}')">
                                     @csrf
                                     <input type="hidden" name="id" value="{{ $asset->id }}">
                                     <button type="submit" class="k-round k-round--small k-round--away" aria-label="{{ translate('delete') }}"><x-k.icon name="trash" :size="16" /></button>

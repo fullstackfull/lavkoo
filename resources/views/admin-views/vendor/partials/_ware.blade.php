@@ -1,7 +1,6 @@
 {{-- One product on the shelf of a shop. Expects `product`, `money` (its price, written), `productWiseTax`. --}}
 @php
     $page = route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]);
-    $asks = str_replace("'", '`', $product['name']) . (session('direction') === 'rtl' ? '؟' : '?');
     $isDisabled = $product['request_status'] !== 1;
 @endphp
 <li @class(['k-rack__ware', 'is-off' => $product['status'] != 1])>
@@ -22,10 +21,8 @@
                    {{ $product['status'] == 1 ? 'checked':'' }}
                    data-modal-type="input-change-form"
                    data-modal-form="#product-status{{$product['id']}}-form"
-                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-on.png') }}"
-                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-off.png') }}"
-                   data-on-title="{{ translate('Want_to_Turn_ON') . ' ' . $asks }}"
-                   data-off-title="{{ translate('Want_to_Turn_OFF') . ' ' . $asks }}"
+                   data-on-title="{{ asked(translate('Want_to_Turn_ON') . ' ' . $product['name']) }}"
+                   data-off-title="{{ asked(translate('Want_to_Turn_OFF') . ' ' . $product['name']) }}"
                    data-on-message="<p>{{translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app')}}</p>"
                    data-off-message="<p>{{translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app')}}</p>"
                    data-on-button-text="{{ translate('turn_on') }}"

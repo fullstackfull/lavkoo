@@ -388,7 +388,7 @@
                     const auctionId = this.dataset.auctionId;
                     Swal.fire({
                         title: '{{ translate('Cancel_Auction') }}',
-                        text: '{{ translate('Are_you_sure_you_want_to_cancel_this_auction?_This_action_cannot_be_undone.') }}',
+                        text: '{{ asked(translate('Are_you_sure_you_want_to_cancel_this_auction?_This_action_cannot_be_undone.')) }}',
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonColor: '#d33',

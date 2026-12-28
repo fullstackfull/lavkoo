@@ -109,7 +109,7 @@
 
             @if ($paidLater->mayBeRefunded())
                 <form method="POST" action="{{ route('admin.orders.pay-later.refund', ['id' => $order['id']]) }}"
-                      onsubmit="return confirm(@js(translate('Are_you_sure')))">
+                      onsubmit="return confirm(@js(asked(translate('Are_you_sure'))))">
                     @csrf
                     <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                     <div class="k-unit">
@@ -126,7 +126,7 @@
 
             @if ($payLaterDesk->mayGiveUp($paidLater))
                 <form method="POST" action="{{ route('admin.orders.pay-later.cancel', ['id' => $order['id']]) }}"
-                      onsubmit="return confirm(@js(translate('Are_you_sure')))">
+                      onsubmit="return confirm(@js(asked(translate('Are_you_sure'))))">
                     @csrf
                     <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                     <x-k.step-up id="pay-later-cancel" />

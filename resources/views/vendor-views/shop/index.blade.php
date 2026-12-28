@@ -67,8 +67,8 @@
                                {{ !isset($shop->temporary_close) || $shop->temporary_close != 1 ? 'checked' : '' }}
                                data-modal-type="input-change-form"
                                data-modal-form="#vendor-temporary-close-form"
-                               data-on-title="{{ translate('open_the_shop_again') }}"
-                               data-off-title="{{ translate('close_the_shop_for_now') }}"
+                               data-on-title="{{ asked(translate('open_the_shop_again')) }}"
+                               data-off-title="{{ asked(translate('close_the_shop_for_now')) }}"
                                data-on-message="<p>{{ translate('customers_see_your_products_and_can_order_from_you') }}</p>"
                                data-off-message="<p>{{ translate('customers_see_that_you_are_closed_and_cannot_order_until_you_open_again') }}</p>"
                                data-on-button-text="{{ translate('open_the_shop') }}"

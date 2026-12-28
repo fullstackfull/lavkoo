@@ -161,9 +161,9 @@
     @endif
 @endif
 
-<span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') }}" data-message="{{ translate('you_want_to_change_this_payment_status').'?' }}"></span>
+<span id="payment-status-message" data-title="{{ translate('confirm_payments_before_change_the_status') }}" data-message="{{ asked(translate('you_want_to_change_this_payment_status')) }}"></span>
 <span id="payment-status-alert-message" data-message="{{ translate('you_can_not_change_the_payment_status_after_paid') }}"></span>
-<span id="message-status-title-text" data-text="{{ translate("are_you_sure_change_this") }}"></span>
+<span id="message-status-title-text" data-text="{{ asked(translate("are_you_sure_change_this")) }}"></span>
 <span id="message-status-subtitle-text" data-text="{{ translate("you_will_not_be_able_to_revert_this") }}!"></span>
 <span id="message-status-confirm-text" data-text="{{ translate("yes_change_it") }}!"></span>
 <span id="message-status-cancel-text" data-text="{{ translate("cancel") }}"></span>

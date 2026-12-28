@@ -24,7 +24,7 @@
                             @if ($storefront['theme'])
                                 @if (!$storefront['inherited'] && $mayPublish && $themes->mayReturnToTheShared(theme: $storefront['theme']) && $permissions->mayWorkOnTheThemeOf($storefront['theme']))
                                     <form action="{{ route('admin.theme.return-to-shared') }}" method="post"
-                                          onsubmit="return confirm(@js(translate('this_market_will_wear_the_shared_theme_and_keep_its_own_for_later') . '?'))">
+                                          onsubmit="return confirm(@js(asked(translate('this_market_will_wear_the_shared_theme_and_keep_its_own_for_later'))))">
                                         @csrf
                                         <input type="hidden" name="id" value="{{ $storefront['theme']->id }}">
                                         <button type="submit" class="k-btn k-btn--secondary k-btn--sm">{{ translate('return_to_the_shared_theme') }}</button>

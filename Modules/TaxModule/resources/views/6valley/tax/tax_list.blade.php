@@ -56,10 +56,8 @@
                                         {{ $taxVat->is_active == 1 ? 'checked' : '' }}
                                         data-modal-type="input-change-form"
                                         data-modal-form="#vat-tax-{{ $taxVat->id }}-status-form"
-                                        data-on-image="{{ dynamicAsset(path: 'public/assets/backend/media/toggle-modal-icons/turn-on.svg') }}"
-                                        data-off-image="{{ dynamicAsset(path: 'public/assets/backend/media/toggle-modal-icons/turn-off.svg') }}"
-                                        data-on-title="{{ translate('Turn_ON_The_Status') }}"
-                                        data-off-title="{{ translate('Turn_OFF_The_Status') }}"
+                                        data-on-title="{{ asked(translate('Turn_ON_The_Status')) }}"
+                                        data-off-title="{{ asked(translate('Turn_OFF_The_Status')) }}"
                                         data-on-message="<p>{{ translate('are_you_sure,_do_you_want_to_turn_on_the_vat_status_from_your_system.').' '.translate('it_will_effect_on_tax_calculation_&_report.') }}</p>"
                                         data-off-message="<p>{{ translate('are_you_sure,_do_you_want_to_turn_off_the_vat_status_from_your_system.').' '.translate('it_will_effect_on_tax_calculation_&_report.') }}</p>">
                                     <span class="switcher_control"></span>

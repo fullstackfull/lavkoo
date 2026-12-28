@@ -12808,4 +12808,6 @@ return [
 	'the_firsts_of_the_shop' => 'সবার আগে যারা',
 	'counted_reviews' => 'রিভিউ',
 	'out_of_five' => '৫-এর মধ্যে',
+	'apply_this_to_the_:count_chosen' => 'বেছে নেওয়া সবগুলোতে এটি প্রয়োগ করবেন (:count)?',
+	'change_the_status_of_the_:count_chosen_orders' => 'বেছে নেওয়া সব অর্ডারের অবস্থা বদলাবেন (:count)?',
 ];

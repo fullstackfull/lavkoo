@@ -12659,4 +12659,6 @@ return [
 	'the_firsts_of_the_shop' => 'सबसे आगे',
 	'counted_reviews' => 'समीक्षा',
 	'out_of_five' => '5 में से',
+	'apply_this_to_the_:count_chosen' => 'चुने गए सभी पर यह लागू करें (:count)?',
+	'change_the_status_of_the_:count_chosen_orders' => 'चुने गए सभी ऑर्डर की स्थिति बदलें (:count)?',
 ];

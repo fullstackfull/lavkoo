@@ -47,7 +47,7 @@
                         @if ($contact['seen'])
                             <p><x-k.icon name="check" :size="17" /> {{ translate('letter_is_read') }}</p>
                         @else
-                            <button type="button" class="k-btn k-btn--secondary form-alert" data-id="submit-form" data-message="{{ translate('want_check_this_message') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"><x-k.icon name="check" :size="17" /> {{ translate('mark_letter_as_read') }}</button>
+                            <button type="button" class="k-btn k-btn--secondary form-alert" data-id="submit-form" data-message="{{ asked(translate('want_check_this_message')) }}"><x-k.icon name="check" :size="17" /> {{ translate('mark_letter_as_read') }}</button>
                         @endif
                     </form>
                 </article>

@@ -52,9 +52,8 @@
                                             <input type="checkbox" class="switcher_input toggle-switch-message"
                                                 id="shipping-methods-1" name="status" value="1" checked
                                                 data-modal-id="toggle-status-modal" data-toggle-id="shipping-methods-1"
-                                                data-on-image="category-status-on.png" data-off-image="category-status-off.png"
-                                                data-on-title="{{ translate('want_to_Turn_ON_This_Shipping_Method') . '?' }}"
-                                                data-off-title="{{ translate('want_to_Turn_OFF_This_Shipping_Method') . '?' }}"
+                                                data-on-title="{{ asked(translate('want_to_Turn_ON_This_Shipping_Method')) }}"
+                                                data-off-title="{{ asked(translate('want_to_Turn_OFF_This_Shipping_Method')) }}"
                                                 data-on-message="<p>{{ translate('if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>"
                                                 data-off-message="<p>{{ translate('if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>">
                                             <span class="switcher_control"></span>
@@ -189,9 +188,8 @@
                                 <input type="checkbox" class="switcher_input toggle-switch-message"
                                     id="shipping-methods-1" name="status" value="1" checked
                                     data-modal-id="toggle-status-modal" data-toggle-id="shipping-methods-1"
-                                    data-on-image="category-status-on.png" data-off-image="category-status-off.png"
-                                    data-on-title="{{ translate('want_to_Turn_ON_This_Shipping_Method') . '?' }}"
-                                    data-off-title="{{ translate('want_to_Turn_OFF_This_Shipping_Method') . '?' }}"
+                                    data-on-title="{{ asked(translate('want_to_Turn_ON_This_Shipping_Method')) }}"
+                                    data-off-title="{{ asked(translate('want_to_Turn_OFF_This_Shipping_Method')) }}"
                                     data-on-message="<p>{{ translate('if_you_enable_this_shipping_method_will_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>"
                                     data-off-message="<p>{{ translate('if_you_disable_this_shipping_method_will_not_be_shown_in_the_user_app_and_website_for_customer_checkout') }}</p>">
                                 <span class="switcher_control"></span>
@@ -344,7 +342,6 @@
                                                     <input type="checkbox" class="switcher_input toggle-switch-message"
                                                         name="home_status" id="category-status294" value="1"
                                                         data-modal-id="toggle-status-modal" data-bs-toggle-id="category-status294"
-                                                        data-on-image="category-status-on.png" data-off-image="category-status-off.png"
                                                         data-on-title="Want to Turn ON demoo Status"
                                                         data-off-title="Want to Turn OFF demoo Status"
                                                         data-on-message="<p>If enabled this category it will be visible from the category wise product section in the website and customer app in the homepage</p>"
@@ -499,7 +496,6 @@
                                     <input type="checkbox" class="switcher_input toggle-switch-message"
                                         name="home_status" id="category-status294" value="1"
                                         data-modal-id="toggle-status-modal" data-bs-toggle-id="category-status294"
-                                        data-on-image="category-status-on.png" data-off-image="category-status-off.png"
                                         data-on-title="Want to Turn ON demoo Status"
                                         data-off-title="Want to Turn OFF demoo Status"
                                         data-on-message="<p>If enabled this category it will be visible from the category wise product section in the website and customer app in the homepage</p>"
@@ -618,8 +614,7 @@
                                             <label class="switcher mx-auto">
                                                 <input type="checkbox" class="switcher_input toggle-switch-message" name="home_status"
                                                     id="category-status294" value="1" data-modal-id="toggle-status-modal"
-                                                    data-bs-toggle-id="category-status294" data-on-image="category-status-on.png"
-                                                    data-off-image="category-status-off.png" data-on-title="Want to Turn ON demoo Status"
+                                                    data-bs-toggle-id="category-status294" data-on-title="Want to Turn ON demoo Status"
                                                     data-off-title="Want to Turn OFF demoo Status"
                                                     data-on-message="<p>If enabled this category it will be visible from the category wise product section in the website and customer app in the homepage</p>"
                                                     data-off-message="<p>If disabled this category it will be hidden from the category wise product section in the website and customer app in the homepage</p>">
@@ -695,8 +690,7 @@
                         <label class="switcher mx-auto">
                             <input type="checkbox" class="switcher_input toggle-switch-message" name="home_status"
                                 id="category-status294" value="1" data-modal-id="toggle-status-modal"
-                                data-bs-toggle-id="category-status294" data-on-image="category-status-on.png"
-                                data-off-image="category-status-off.png" data-on-title="Want to Turn ON demoo Status"
+                                data-bs-toggle-id="category-status294" data-on-title="Want to Turn ON demoo Status"
                                 data-off-title="Want to Turn OFF demoo Status"
                                 data-on-message="<p>If enabled this category it will be visible from the category wise product section in the website and customer app in the homepage</p>"
                                 data-off-message="<p>If disabled this category it will be hidden from the category wise product section in the website and customer app in the homepage</p>">

@@ -6,7 +6,7 @@
     <x-lk.room :title="translate('Restock_Requests')" :text="translate('we_tell_you_as_soon_as_it_is_back')">
         @if (count($restockProducts) > 0)
             <x-slot:end>
-                <x-lk.button kind="text" class="call-route-alert lk-waits__all" :data-route="route('user-restock-request-delete')" :data-message="translate('want_to_clear_all_restock_request_data')">{{ translate('clear_all') }}</x-lk.button>
+                <x-lk.button kind="text" class="call-route-alert lk-waits__all" :data-route="route('user-restock-request-delete')" :data-message="asked(translate('want_to_clear_all_restock_request_data'))">{{ translate('clear_all') }}</x-lk.button>
             </x-slot:end>
             <ul class="lk-queue">
                 @foreach ($restockProducts as $restockProduct)

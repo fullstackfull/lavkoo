@@ -19976,4 +19976,6 @@ return [
 	'the_firsts_of_the_shop' => 'Los primeros',
 	'counted_reviews' => 'reseña|reseñas',
 	'out_of_five' => 'de 5',
+	'apply_this_to_the_:count_chosen' => '¿Aplicar esto a todo lo elegido (:count)?',
+	'change_the_status_of_the_:count_chosen_orders' => '¿Cambiar el estado de todos los pedidos elegidos (:count)?',
 ];

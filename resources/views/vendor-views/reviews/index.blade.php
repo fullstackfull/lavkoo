@@ -23,7 +23,6 @@
         $total = array_sum($stars);
         $mean = $total > 0 ? array_sum(array_map(static fn (int $star, int $many): int => $star * $many, array_keys($stars), $stars)) / $total : 0;
         $most = max(1, ...array_values($stars));
-        $asks = Session::get('direction') === 'rtl' ? '؟' : '?';
     @endphp
 
     <x-k.area name="shop-day" script />

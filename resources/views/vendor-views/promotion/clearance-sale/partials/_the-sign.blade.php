@@ -20,10 +20,8 @@
                        aria-label="{{ translate('Active_Offer') }}"
                        data-modal-id="toggle-status-modal"
                        data-toggle-id="clearance-sale-status"
-                       data-on-image="clearance-sale-on.png"
-                       data-off-image="clearance-sale-off.png"
-                       data-on-title="{{ translate('begin_the_clearance') }}"
-                       data-off-title="{{ translate('stop_the_clearance') }}"
+                       data-on-title="{{ asked(translate('begin_the_clearance')) }}"
+                       data-off-title="{{ asked(translate('stop_the_clearance')) }}"
                        data-on-message="<p>{{ translate('customers_buy_these_pieces_at_their_last_price_while_its_days_run') }}</p>"
                        data-off-message="<p>{{ translate('all_goods_go_back_to_their_usual_price_and_stay_in_the_window') }}</p>">
                 <span class="switcher_control"></span>

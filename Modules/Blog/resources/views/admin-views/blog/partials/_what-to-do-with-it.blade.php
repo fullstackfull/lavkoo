@@ -9,8 +9,8 @@
                {{ $blog->is_published ? '' : 'disabled' }}
                data-modal-type="input-change-form"
                data-modal-form="#blog-list-status{{ $blog->id }}-form"
-               data-on-title="{{ translate('show_this_article_to_readers') }}"
-               data-off-title="{{ translate('take_this_article_off_the_page') }}"
+               data-on-title="{{ asked(translate('show_this_article_to_readers')) }}"
+               data-off-title="{{ asked(translate('take_this_article_off_the_page')) }}"
                data-on-message="<p>{{ translate('it_stands_in_the_blog_of_the_shop_again') }}</p>"
                data-off-message="<p>{{ translate('it_leaves_the_blog_of_the_shop_and_stays_in_this_list') }}</p>">
         <span class="switcher_control"></span>
