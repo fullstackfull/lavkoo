@@ -247,7 +247,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_CITY_IS_FOUND_AND_CHOSEN = 'a city or a product is found by its name in components/k/pick.blade.php and chosen from the list; areas/supply.js reads the same addresses, puts the number into the same field and lets a pair be sent when both are chosen, so no hook of the old script is looked for';
 
+    private const THE_FOUR_PLACES_STAND_OPEN = 'the page has four places and the server takes each once; all four stand in the form with their name, so no button has to add one';
+
+    private const THE_NEXT_STEP_OF_A_CAMPAIGN = 'CampaignCalendar::stateOf() says which of five states a campaign is in, and _campaign.blade.php offers every status the rules allow';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/commerce/campaigns.blade.php :: #cp-add-override' => self::THE_FOUR_PLACES_STAND_OPEN,
+        'resources/views/admin-views/commerce/campaigns.blade.php :: when $campaign->status === \'scheduled\'' => self::THE_NEXT_STEP_OF_A_CAMPAIGN,
         'resources/views/admin-views/pos/index.blade.php :: #product_form' => self::THE_WINDOW_NOBODY_OPENED,
         'resources/views/admin-views/pos/index.blade.php :: .action-clear-cart' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,
         'resources/views/admin-views/pos/index.blade.php :: form GET {{ route(\'admin.pos.clear-cart-ids\') }}' => self::ONLY_THIS_RECEIPT_IS_EMPTIED,

@@ -24,6 +24,7 @@ return [
     'app/Http/Controllers/Admin/Order/RefundController.php' => ['STOREFRONT' => ['marketOfTheOrder' => 2]],
     'app/Http/Controllers/Admin/Product/AttributeOptionValueController.php' => ['STOREFRONT' => ['markets' => 1]],
     'app/Http/Controllers/Admin/Product/ProductController.php' => ['STOREFRONT' => ['getAddView' => 1, 'copyToCountry' => 1, 'importBulkProduct' => 1]],
+    'app/Http/Controllers/Admin/Promotion/FlashDealController.php' => ['STOREFRONT' => ['getAddProductView' => 1]],
     'app/Http/Controllers/Admin/SalesChannels/ChannelProductController.php' => ['STOREFRONT' => ['aProductThisListingMayPointAt' => 1]],
     'app/Http/Controllers/Admin/SalesChannels/Support/AccountForm.php' => ['STOREFRONT' => ['-' => 6, 'rules' => 1, 'attributes' => 2]],
     'app/Http/Controllers/Admin/SalesChannels/Support/StockAttention.php' => ['STOREFRONT' => ['key' => 1]],

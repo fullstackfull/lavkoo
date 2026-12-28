@@ -202,6 +202,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Http/Controllers/Admin/Order/RefundController.php' => 'the trail of a refund names the shop the order was placed in',
         'app/Http/Controllers/Admin/Product/AttributeOptionValueController.php' => 'an option value is offered in a shop\'s catalogue',
         'app/Http/Controllers/Admin/Product/ProductController.php' => 'a product is saved in, and copied to, one shop',
+        'app/Http/Controllers/Admin/Promotion/FlashDealController.php' => 'the products offered first are those of the shops the deal runs in',
         'app/Http/Controllers/Admin/SalesChannels/ChannelProductController.php' => 'an account is linked to products of the shop it sells for',
         'app/Http/Controllers/Admin/SalesChannels/ChannelTaxonomyController.php' => 'a category is mapped for a shop\'s catalogue',
         'app/Http/Controllers/Admin/SalesChannels/Support/AccountForm.php' => 'an account is opened to sell one shop\'s catalogue',
