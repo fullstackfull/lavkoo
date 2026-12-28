@@ -529,7 +529,7 @@ The orders and the sales of a period in each market as lines to be drawn, beside
   "period": {
     "type": "custom_date", "bucket": "day", "words": "11 – 17 November 2026", "before": "4 – 10 November 2026",
     "labels": ["11", "12", "..."], "long_labels": ["Wednesday 11 November", "..."], "marks": ["11 November", "..."],
-    "before_marks": ["4 November", "..."], "before_long_labels": ["Wednesday 4 November", "..."]
+    "before_labels": ["4", "5", "..."], "before_marks": ["4 November", "..."], "before_long_labels": ["Wednesday 4 November", "..."]
   },
   "window": {"from": "2026-11-11", "to": "2026-11-17", "days": 7, "clamped": false, "timezone": "Asia/Kuwait"},
   "freshness": {"mode": "live", "cached": false},
@@ -560,7 +560,7 @@ The orders and the sales of a period in each market as lines to be drawn, beside
   `unpriced` the orders whose currency cannot be honoured. The dashboard of the panel counts the paid ones, and its figure of the same days can be lower.
 * **Never more days than the overview reads.** A longer period is cut at its old end and `window` says `clamped: true`, while `period.type` stays what was asked for: `everything` is always
   the last 92 days, and so is `this_year` once it is longer.
-* **A place of a line.** There is a value in every `series` for each of `period.labels`, and in every `series_before` for each of `period.before_marks`. A place that has not come yet is
+* **A place of a line.** There is a value in every `series` for each of `period.labels`, and in every `series_before` for each of `period.before_labels`. A place that has not come yet is
   `null` and one without an order is 0. `bucket` is `hour`, `weekday`, `day`, `month` or `year`. The labels and the words are in the language of the `Accept-Language` header, and
   `this_week` begins on the first day that language gives a week here (Monday in English), which can be another day than in the panel: `period.long_labels` names the days that were counted.
 * **The period before** is the same length and ends where this one has got to: the first seventeen days of November stand beside the first seventeen of October, up to the same time of the day. `change` is

@@ -37,6 +37,15 @@
                     "16 November",
                     "17 November"
                 ],
+                "before_labels": [
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10"
+                ],
                 "before_marks": [
                     "4 November",
                     "5 November",

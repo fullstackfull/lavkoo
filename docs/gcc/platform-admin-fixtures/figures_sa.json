@@ -37,6 +37,11 @@
                     "Friday",
                     "Saturday"
                 ],
+                "before_labels": [
+                    "Sunday",
+                    "Monday",
+                    "Tuesday"
+                ],
                 "before_marks": [
                     "Sunday",
                     "Monday",

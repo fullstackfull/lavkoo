@@ -382,7 +382,7 @@ class TheFiguresOfAShopTest extends TestCase
         $answer = $this->figures()->assertOk()->json();
 
         $this->assertSame(['period', 'orders', 'sales', 'stages', 'hours', 'products', 'stock'], array_keys($answer));
-        $this->assertSame(['type', 'bucket', 'words', 'before', 'labels', 'long_labels', 'marks', 'before_marks', 'before_long_labels'], array_keys($answer['period']));
+        $this->assertSame(['type', 'bucket', 'words', 'before', 'labels', 'long_labels', 'marks', 'before_labels', 'before_marks', 'before_long_labels'], array_keys($answer['period']));
         $this->assertSame(['value', 'paid', 'before', 'change', 'series', 'series_before'], array_keys($answer['orders']));
         $this->assertSame([
             'currency', 'decimals', 'value', 'before', 'series', 'series_before', 'back', 'back_before', 'back_series', 'back_series_before', 'text', 'short', 'before_text', 'change',

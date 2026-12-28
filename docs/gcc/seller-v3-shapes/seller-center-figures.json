@@ -26,6 +26,9 @@
         },
         "period": {
             "before": "string",
+            "before_labels": {
+                "[]": "string"
+            },
             "before_long_labels": {
                 "[]": "string"
             },

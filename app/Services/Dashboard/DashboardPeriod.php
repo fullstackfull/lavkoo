@@ -150,7 +150,7 @@ final class DashboardPeriod
 
     /**
      * @return array{type: string, bucket: string, words: string, before: ?string, labels: list<string>, long_labels: list<string>, marks: list<string>,
-     *     before_marks: ?list<string>, before_long_labels: ?list<string>}
+     *     before_labels: ?list<string>, before_marks: ?list<string>, before_long_labels: ?list<string>}
      */
     public function described(): array
     {
@@ -164,6 +164,7 @@ final class DashboardPeriod
             'labels' => $this->placesWritten(as: 'labels'),
             'long_labels' => $this->placesWritten(as: 'long_labels'),
             'marks' => $this->placesWritten(as: 'marks'),
+            'before_labels' => $before?->placesWritten(as: 'labels'),
             'before_marks' => $before?->placesWritten(as: 'marks'),
             'before_long_labels' => $before?->placesWritten(as: 'long_labels'),
         ];

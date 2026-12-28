@@ -212,7 +212,7 @@ class FiguresTest extends PlatformAdminTestCase
         $figures = $this->figures('?period=everything')->json('data');
         $block = $figures['markets'][0]['sales'][0];
 
-        $this->assertSame([null, null, null], [$figures['period']['before'], $figures['period']['before_marks'], $figures['period']['before_long_labels']]);
+        $this->assertSame([null, null, null, null], [$figures['period']['before'], $figures['period']['before_labels'], $figures['period']['before_marks'], $figures['period']['before_long_labels']]);
         $this->assertSame([null, null, []], [$figures['orders']['before'], $figures['orders']['change'], $figures['orders']['series_before']]);
         $this->assertSame([null, null, null, null, []], [$block['before'], $block['before_text'], $block['change'], $block['average_before'], $block['series_before']]);
     }
