@@ -19110,4 +19110,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'say_how_it_was_beside_each_piece_of_the_order' => 'افتح ملخص الطلب واختر أضف تقييمك بجانب المنتج',
 	'you_can_rate_the_pieces_once_they_have_arrived' => 'يمكنك تقييم المنتجات بعد أن تصل إليك',
 	'tell_the_shop_what_is_wrong_and_see_what_you_get_back' => 'أخبر المتجر بالمشكلة، وسترى المبلغ الذي يعود إليك',
+	'booked_to_your_balance' => 'ما سُجّل في رصيدك',
 ];

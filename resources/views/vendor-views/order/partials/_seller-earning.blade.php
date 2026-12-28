@@ -43,6 +43,7 @@
             </tbody>
             @if(count($sellerEarning['ledger']))
                 <tbody class="k-earns__booked">
+                <tr><th colspan="2" scope="rowgroup">{{ translate('booked_to_your_balance') }}</th></tr>
                 @foreach($sellerEarning['ledger'] as $entry)
                     <tr>
                         <td>{{ translate($entry['entry_type']) }}

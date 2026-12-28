@@ -10743,4 +10743,5 @@ return [
 	'say_how_it_was_beside_each_piece_of_the_order' => 'ऑर्डर सारांश खोलें और वस्तु के पास समीक्षा दें चुनें',
 	'you_can_rate_the_pieces_once_they_have_arrived' => 'वस्तुएँ पहुँचने के बाद आप उन्हें रेट कर सकते हैं',
 	'tell_the_shop_what_is_wrong_and_see_what_you_get_back' => 'दुकान को समस्या बताएँ और देखें कितना वापस मिलेगा',
+	'booked_to_your_balance' => 'आपके बैलेंस में दर्ज',
 ];

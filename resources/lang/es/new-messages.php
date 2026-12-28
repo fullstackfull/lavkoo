@@ -18059,4 +18059,5 @@ return [
 	'say_how_it_was_beside_each_piece_of_the_order' => 'Abre el resumen del pedido y elige valorar junto al artículo',
 	'you_can_rate_the_pieces_once_they_have_arrived' => 'Podrás valorar los artículos cuando lleguen',
 	'tell_the_shop_what_is_wrong_and_see_what_you_get_back' => 'Cuenta a la tienda qué pasa y mira cuánto recibes',
+	'booked_to_your_balance' => 'Registrado en tu saldo',
 ];

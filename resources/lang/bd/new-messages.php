@@ -10892,4 +10892,5 @@ return [
 	'say_how_it_was_beside_each_piece_of_the_order' => 'অর্ডারের সারাংশ খুলে পণ্যের পাশে রিভিউ দিন বেছে নিন',
 	'you_can_rate_the_pieces_once_they_have_arrived' => 'পণ্য পৌঁছানোর পর রেটিং দিতে পারবেন',
 	'tell_the_shop_what_is_wrong_and_see_what_you_get_back' => 'দোকানকে সমস্যাটি জানান এবং কত ফেরত পাবেন দেখুন',
+	'booked_to_your_balance' => 'আপনার ব্যালেন্সে নথিভুক্ত',
 ];

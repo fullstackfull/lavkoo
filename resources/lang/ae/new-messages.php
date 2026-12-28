@@ -8793,7 +8793,7 @@ return [
 	'Edit_Re_Create_Auction' => 'Edit Re Create Auction',
 	'Edit_Sub_Sub_Category' => 'تحرير الفئة الفرعية الفرعية',
 	'edit_this_auction ' => 'Edit this auction ',
-	'Edit_this_order' => 'تحرير هذا الطلب',
+	'Edit_this_order' => 'تعديل هذا الطلب',
 	'Edit_Withdraw_Information' => 'تحرير معلومات السحب',
 	'Edit_Withdraw_method' => 'تعديل طريقة السحب',
 	'eg_ramadan_whatsapp_broadcast' => 'مثال: رسالة رمضان على واتساب',
@@ -28515,4 +28515,5 @@ return [
 	'say_how_it_was_beside_each_piece_of_the_order' => 'افتح ملخص الطلب واختر أضف تقييمك بجانب المنتج',
 	'you_can_rate_the_pieces_once_they_have_arrived' => 'يمكنك تقييم المنتجات بعد أن تصل إليك',
 	'tell_the_shop_what_is_wrong_and_see_what_you_get_back' => 'أخبر المتجر بالمشكلة، وسترى المبلغ الذي يعود إليك',
+	'booked_to_your_balance' => 'ما سُجّل في رصيدك',
 ];
