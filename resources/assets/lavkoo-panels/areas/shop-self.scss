@@ -62,3 +62,42 @@
   .k-days { grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 2px; li:nth-child(n + 29) { display: none; } li:nth-child(14n + 8) span { display: none; } }
 }
 @media (max-width: 480px) { .k-rest__long .k-segments { display: flex; > label { flex: 1 1 auto; padding: 0 8px; font-size: 13px; } } }
+
+// ---- the same shop with the ladder at its front: every part is changed where it stands
+.k-meets.is-worked-on { margin-bottom: 40px;
+  .k-meets__cover { height: auto; background: none; box-shadow: none; overflow: visible; border-radius: 0; }
+  .k-drop.k-drop .k-drop__place { max-height: 366px; border-radius: 28px 28px 10px 10px; &::before { display: none; } }
+  .k-meets__face .k-drop.k-drop { width: var(--k-face); .k-drop__place { min-height: 0; max-height: none; border: 6px solid var(--p-lit); border-radius: 90px 90px 20px 20px; background: var(--p-lit); box-shadow: 0 22px 26px -18px rgb(4 30 20 / .75); } .k-drop__ways { display: none; } }
+  .k-drop.k-drop .k-drop__ways { display: none; }
+  .k-meets__change, .k-meets__face > i { z-index: 4; pointer-events: none; }
+  .k-meets__cover:hover .k-meets__change { background: #04140d; } .k-meets__face:hover > i { scale: 1.12; }
+  .k-meets__who { grid-column: 2 / -1; padding-block: 14px 0; .form-control.form-control { height: auto; min-height: 58px; padding: 6px 16px; font-size: clamp(22px, 1.1rem + 1.2vw, 32px); font-weight: 800; line-height: 1.35; letter-spacing: -.01em; } } }
+.k-reach { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 320px); gap: 34px 48px; align-items: start; padding-top: 28px; border-top: 1px solid var(--p-line-strong); h2 { margin: 0 0 16px; font-size: 19px; font-weight: 800; color: var(--p-text); } }
+.k-reach__asks { display: grid; gap: 16px; > .k-field { margin: 0; } }
+.k-reach__fits { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; padding-top: 24px; border-top: 1px solid var(--p-line); h2 { grid-column: 1 / -1; margin-bottom: 12px; } b { font-size: 14px; color: var(--p-text); } .media-guide { margin-top: 4px; } }
+// What the customer reads on the parcel: the shop is the one who sends it.
+.k-sent { @include ink; position: relative; display: grid; align-content: start; gap: 4px; min-height: 178px; padding: 20px 22px 18px; border-radius: 14px; background: repeating-linear-gradient(135deg, #0b6348 0 12px, #fffdf6 12px 20px, #c79a5c 20px 32px, #fffdf6 32px 40px) 0 0 / 100% 7px no-repeat, #fffdf6; box-shadow: var(--p-float); rotate: -1.2deg;
+  p { margin: 6px 0 0; font-size: 13px; color: var(--p-muted); } b { font-size: 17px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; } > span { font-size: 14px; line-height: 1.65; color: var(--p-text-2); overflow-wrap: anywhere; } .k-scene { justify-self: end; margin-top: auto; } }
+@media (max-width: 767px) { .k-meets.is-worked-on .k-meets__who { grid-column: 1; } .k-reach, .k-reach__fits { grid-template-columns: minmax(0, 1fr); gap: 24px; } .k-reach__fits { gap: 14px; h2 { margin: 0; } } .k-sent { rotate: none; } }
+[dir="rtl"] .k-sent > :is(b, span) { text-align: right; } [dir="ltr"] .k-sent > :is(b, span) { text-align: left; }
+.k-reach ~ .k-save, .k-small-print > .k-save { margin: 34px 0 10px; }
+
+// ---- three small questions, each beside what it is about, and the tax paper with its certificate clipped to it
+.k-small-print__asks { > section { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 30px; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--p-line-strong); &:first-child { padding-top: 6px; } > .k-scene { justify-self: center; } > div { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 4px 40px; align-items: center; min-width: 0; } }
+  h2 { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0; font-size: 20px; font-weight: 800; line-height: 1.5; color: var(--p-text); text-wrap: balance; label { margin: 0; font: inherit; color: inherit; } .switcher { flex: none; } }
+  .k-unit { grid-row: span 2; .form-control.form-control { height: 62px; font-size: 27px; font-weight: 300; letter-spacing: -.02em; } }
+  p { margin: 0; max-width: 58ch; font-size: 14px; line-height: 1.7; color: var(--p-text-2); } }
+.k-tax-paper { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; margin: 40px 0 0; }
+.k-tax-paper__sheet { @include ink; position: relative; z-index: 1; display: grid; gap: 20px; padding: 30px 32px 34px; border-radius: 6px 6px 16px 16px; background: linear-gradient(var(--p-lamp-flat), var(--p-lamp-flat)) 0 0 / 100% 6px no-repeat, #fffdf6; box-shadow: var(--p-float);
+  header { padding-inline-end: 110px; } h2 { margin: 0; font-size: 21px; font-weight: 800; color: var(--p-text); } header p { margin: 6px 0 0; font-size: 14px; line-height: 1.65; color: var(--p-text-2); } .k-field { margin: 0; } }
+.k-tax-paper__stamp { position: absolute; top: 30px; inset-inline-end: 24px; display: grid; place-items: center; width: 92px; height: 92px; margin: 0; padding: 8px; border: 2.5px solid #0f7a5a; border-radius: 50%; box-shadow: inset 0 0 0 3px #fffdf6, inset 0 0 0 4.5px #0f7a5a; color: #0b6348; font-size: 15px; font-weight: 800; line-height: 1.25; text-align: center; rotate: -11deg; &.is-over { border-color: #8b2844; box-shadow: inset 0 0 0 3px #fffdf6, inset 0 0 0 4.5px #8b2844; color: #8b2844; } }
+.k-tax-paper__clipped { position: relative; margin: 34px 0 0; margin-inline-start: -16px; padding: 24px 24px 20px; padding-inline-start: 42px; border-radius: 16px; background: var(--p-well);
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; h3 { flex: 1; margin: 0; font-size: 16px; font-weight: 800; color: var(--p-text); } }
+  .document-upload-wrapper, .pdf-single { position: relative; width: 100%; max-width: 100%; height: 150px; margin: 0; overflow: hidden; border: 0; border-radius: 14px; background: var(--p-lit); box-shadow: inset 0 0 0 1px var(--p-line); }
+  .document-upload-wrapper { border: 1.5px dashed var(--p-shelf); box-shadow: none; transition: border-color var(--p-fast), background-color var(--p-fast); &:is(:hover, :focus-within) { border-color: var(--p-focus); background: var(--p-field); }
+    .textbox { display: grid; place-items: center; align-content: center; gap: 8px; height: 100%; padding: 12px 20px; color: var(--p-link); p { margin: 0; font-size: 14px; color: var(--p-text-2); } b { color: var(--p-text); } } }
+  .pdf-single { .pdf-info { @include ink; border-radius: 0; background: #fffdf6; } .file-name-wrapper { font-size: 13px; color: var(--p-text); .opacity-50 { opacity: 1 !important; color: var(--p-muted); } } .overlay { border-radius: 0; background: none; } .pdf-thumbnail { height: 92px; border-radius: 0; &:is([src$=".svg"], [src$="placeholder.png"]) { padding: 14px; object-fit: contain; object-position: center; } } } }
+@media (max-width: 767px) {
+  .k-small-print__asks { > section { grid-template-columns: 70px minmax(0, 1fr); gap: 14px; align-items: start; > .k-scene { height: 62px !important; width: auto; } > div { grid-template-columns: minmax(0, 1fr); gap: 10px; } } h2 { font-size: 17px; } .k-unit { grid-row: auto; } }
+  .k-tax-paper { grid-template-columns: minmax(0, 1fr); margin-top: 28px; } .k-tax-paper__sheet { padding: 24px 18px 26px; header { padding-inline-end: 84px; } } .k-tax-paper__stamp { top: 22px; inset-inline-end: 14px; width: 76px; height: 76px; font-size: 13px; } .k-tax-paper__clipped { margin: -14px 8px 0; padding: 34px 18px 18px; }
+}

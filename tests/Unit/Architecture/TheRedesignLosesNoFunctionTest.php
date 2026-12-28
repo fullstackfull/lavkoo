@@ -386,7 +386,11 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_SHOP_SAYS_IT_IN_WORDS = 'what a little i told when it was pointed at stands in words on the page, where a thumb can read it too';
 
+    private const THE_DAY_IS_A_DAY_FIELD_OF_THE_PANEL = 'the last day of the tax paper is a date field, which forms.js writes in the language of the reader; the picker of the old template and its picture went with it';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/shop/other-setup.blade.php :: .icon-absolute-on-right' => self::THE_DAY_IS_A_DAY_FIELD_OF_THE_PANEL,
+        'resources/views/vendor-views/shop/other-setup.blade.php :: .js-daterangepicker_single-date-with-placeholder' => self::THE_DAY_IS_A_DAY_FIELD_OF_THE_PANEL,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'confirmed\' || $order[\'order_status\'] == \'delivered\' || $order[\'order_status\'] == \'processing\' ? \'badge-soft-succ…' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'failed\' || $order[\'order_status\'] == \'canceled\' || $order[\'order_status\'] == \'returned\' ? \'badge-soft-danger\':\'\'' => self::THE_ROAD_OF_AN_ORDER,
         'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php :: when $order[\'order_status\'] == \'pending\' || $order[\'order_status\'] == \'out_for_delivery\' ? \'badge-soft-primary\':\'\'' => self::THE_ROAD_OF_AN_ORDER,
