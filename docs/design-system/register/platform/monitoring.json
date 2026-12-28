@@ -25,9 +25,9 @@
     "resources/views/admin-views/monitoring/sections/android.blade.php": {
         "name": "Android",
         "kind": "answer",
-        "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The app on its own telephone, the version most people carry on the screen, beside it how often it was opened, crashed and froze; what the shop counts and what the app tells are kept apart"
     },
     "resources/views/admin-views/monitoring/sections/apis.blade.php": {
         "name": "Apis",
@@ -57,7 +57,7 @@
         "fields": 8,
         "old look": 0,
         "state": "composed",
-        "composed": "The copies as volumes on a shelf: the height is the size, a seal means it was tried back, a dashed one never said how big it is; above it the age of the newest good copy, below it what is wrong"
+        "composed": "A shelf of the last sixteen copies whatever the time chosen, as high as each weighs, sealed when somebody brought it back"
     },
     "resources/views/admin-views/monitoring/sections/database.blade.php": {
         "name": "Database",
@@ -83,9 +83,9 @@
     "resources/views/admin-views/monitoring/sections/energy.blade.php": {
         "name": "Energy",
         "kind": "answer",
-        "tables": 8,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The electricity meter of the house with drums and a turning wheel, a stamp across the glass when the figure is only a guess, and thermometers for the parts that answer"
     },
     "resources/views/admin-views/monitoring/sections/errors.blade.php": {
         "name": "Errors",
@@ -108,7 +108,7 @@
         "fields": 6,
         "old look": 0,
         "state": "composed",
-        "composed": "An incident is a tale with its hours: the gravest is told on the stage (began, noticed, taken, what was behind it, over), the others open to theirs, and what began lies as threads in time"
+        "composed": "An incident is a tale with its hours: the gravest is told on the stage (began, noticed, taken, what was behind it, over), a trouble that came again is one line with its times inside, and what began lies as one thread for each trouble"
     },
     "resources/views/admin-views/monitoring/sections/integrations.blade.php": {
         "name": "Integrations",
@@ -119,7 +119,7 @@
         "fields": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "Every house the code can call is an ivory plate beside the door, with a lamp for switched on and the last answer it gave; whose answers nobody writes down says so"
+        "composed": "The services whose answers are written down hang as ivory plates beside the door with the last answer they gave; those nobody listens to stand once together, sorted by the lamp that says whether they are switched on"
     },
     "resources/views/admin-views/monitoring/sections/inventory.blade.php": {
         "name": "Inventory",
@@ -135,9 +135,9 @@
     "resources/views/admin-views/monitoring/sections/ios.blade.php": {
         "name": "Ios",
         "kind": "answer",
-        "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The iPhone app on its own telephone with version, openings and crashes; an app that has not reported shows a dark screen and says so instead of a zero"
     },
     "resources/views/admin-views/monitoring/sections/live.blade.php": {
         "name": "Live",
@@ -250,10 +250,10 @@
         "forms": [
             "admin.monitoring.actions.settings"
         ],
-        "tables": 3,
-        "fields": 1,
-        "old look": 8,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A ruler for every measurement with the marks it warns from and calls danger, which move as one writes; how long everything is remembered as bars, and the electricity; what the server decides is folded"
     },
     "resources/views/admin-views/monitoring/sections/sla.blade.php": {
         "name": "Sla",

@@ -37,13 +37,13 @@
 <section class="k-toll k-pane k-night k-stage" aria-labelledby="k-toll-title">
     <header>
         <h2 id="k-toll-title">{{ $totals === null || $volume['state'] === 'failed' ? translate('the_payments_could_not_be_read') : ($totals['settled'] === 0 ? translate('nobody_paid_in_this_time') : strtr(translate('payments_taken_:count'), [':count' => InWords::figure(value: $totals['succeeded'])])) }}</h2>
-        <p>{{ $totals && $totals['captured'] ? $moneyOf($totals['captured']) . translate('list_comma') : '' }}{{ strtr(translate('time_shown_:range'), [':range' => InWords::range(range: $range)]) }}</p>
+        <p>{{ InWords::lately(range: $range) }}@if ($totals && $totals['captured']): {{ $moneyOf($totals['captured']) }}@endif</p>
     </header>
     @if ($totals !== null && $volume['state'] !== 'failed')
         <ol class="k-toll__gates">
-            <li><b class="k-num">{{ $recording['starts_recorded'] ? InWords::figure(value: $totals['started']) : '—' }}</b><strong>{{ translate('tried') }}</strong><small>{{ translate($recording['starts_recorded'] ? 'went_to_a_payment_house' : 'nobody_writes_down_who_set_out') }}</small></li>
-            <li data-refused="{{ $totals['failed'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ InWords::figure(value: $totals['settled']) }}</b><strong>{{ translate('the_payment_house_answered') }}</strong><small>{{ strtr(translate('refused_:count'), [':count' => InWords::figure(value: $totals['failed'])]) }}</small></li>
-            <li><b class="k-num">{{ $unbookedCount === null ? '—' : InWords::figure(value: $unbookedCount) }}</b><strong>{{ translate('paid_and_not_booked') }}</strong><small>{{ $unbookedCount === null ? translate('the_books_could_not_be_compared') : strtr(translate('orders_looked_at_:count'), [':count' => InWords::figure(value: $panel['scope']['orders_examined'])]) }}</small></li>
+            <li data-went="{{ $recording['starts_recorded'] && $totals['started'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ $recording['starts_recorded'] ? InWords::figure(value: $totals['started']) : '—' }}</b><strong>{{ translate('tried') }}</strong><small>{{ translate($recording['starts_recorded'] ? 'went_to_a_payment_house' : 'nobody_writes_down_who_set_out') }}</small></li>
+            <li data-went="{{ $totals['settled'] > 0 ? 'yes' : 'no' }}" data-refused="{{ $totals['failed'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ InWords::figure(value: $totals['settled']) }}</b><strong>{{ translate('the_payment_house_answered') }}</strong><small>{{ strtr(translate('refused_:count'), [':count' => InWords::figure(value: $totals['failed'])]) }}</small></li>
+            <li data-went="{{ $totals['settled'] > 0 ? 'yes' : 'no' }}"><b class="k-num">{{ $unbookedCount === null ? '—' : InWords::figure(value: $unbookedCount) }}</b><strong>{{ translate('paid_and_not_booked') }}</strong><small>{{ $unbookedCount === null ? translate('the_books_could_not_be_compared') : strtr(translate('orders_looked_at_:count'), [':count' => InWords::figure(value: $panel['scope']['orders_examined'])]) }}</small></li>
         </ol>
         @if ($lanes->isNotEmpty())
             <ul class="k-toll__lanes">

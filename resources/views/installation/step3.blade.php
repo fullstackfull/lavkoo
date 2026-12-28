@@ -18,17 +18,17 @@
         <div class="k-opening__pair">
             <div class="k-entry__field">
                 <div class="k-entry__label"><label for="db_host">{{ $say('database_host') }}</label></div>
-                <div class="k-entry__input"><input type="text" id="db_host" class="form-control" name="DB_HOST" placeholder="localhost" autocomplete="off" dir="ltr" required></div>
+                <div class="k-entry__input"><input type="text" id="db_host" class="form-control" name="DB_HOST" value="{{ old('DB_HOST') }}" placeholder="localhost" autocomplete="off" dir="ltr" required></div>
                 <input type="hidden" name="types[]" value="DB_HOST">
             </div>
             <div class="k-entry__field">
                 <div class="k-entry__label"><label for="db_name">{{ $say('database_name') }}</label></div>
-                <div class="k-entry__input"><input type="text" id="db_name" class="form-control" name="DB_DATABASE" placeholder="my_shop" autocomplete="off" dir="ltr" required></div>
+                <div class="k-entry__input"><input type="text" id="db_name" class="form-control" name="DB_DATABASE" value="{{ old('DB_DATABASE') }}" placeholder="my_shop" autocomplete="off" dir="ltr" required></div>
                 <input type="hidden" name="types[]" value="DB_DATABASE">
             </div>
             <div class="k-entry__field">
                 <div class="k-entry__label"><label for="db_user">{{ $say('database_user') }}</label></div>
-                <div class="k-entry__input"><input type="text" id="db_user" class="form-control" name="DB_USERNAME" autocomplete="off" dir="ltr" required></div>
+                <div class="k-entry__input"><input type="text" id="db_user" class="form-control" name="DB_USERNAME" value="{{ old('DB_USERNAME') }}" autocomplete="off" dir="ltr" required></div>
                 <input type="hidden" name="types[]" value="DB_USERNAME">
             </div>
             <div class="k-entry__field">

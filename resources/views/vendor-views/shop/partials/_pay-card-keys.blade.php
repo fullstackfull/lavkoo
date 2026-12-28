@@ -9,8 +9,8 @@
                 {{ $method->is_default == 1 ? 'disabled' : '' }}
                 data-modal-type="input-change-form"
                 data-modal-form="#status-change-form-{{ $method->id }}"
-                data-on-title="{{ translate('offer_this_way_again') }}"
-                data-off-title="{{ translate('put_this_way_aside') }}"
+                data-on-title="{{ asked(translate('offer_this_way_again')) }}"
+                data-off-title="{{ asked(translate('put_this_way_aside')) }}"
                 data-on-message="<p>{{ translate('you_can_choose_it_when_you_ask_for_your_money') }}</p>"
                 data-off-message="<p>{{ translate('it_stays_written_here_but_cannot_be_chosen_when_you_ask_for_your_money') }}</p>">
             <span class="switcher_control"></span>

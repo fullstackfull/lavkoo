@@ -64,7 +64,7 @@
                                         <img src="{{ $image }}" alt="" data-k-lost="{{ translate('this_picture_is_not_found') }}">
                                         <b>{{ $loop->iteration }}</b>
                                     </button>
-                                    <button type="submit" class="k-round k-round--sm" data-k-ask="{{ translate('do_you_want_to_delete_this_image') }}" data-k-yes="{{ translate('delete_image') }}" data-k-no="{{ translate('cancel') }}"
+                                    <button type="submit" class="k-round k-round--sm" data-k-ask="{{ asked(translate('do_you_want_to_delete_this_image')) }}" data-k-yes="{{ translate('delete_image') }}" data-k-no="{{ translate('cancel') }}"
                                             formaction="{{ route('admin.app-carousel.delete-image') }}" formmethod="POST" name="image" value="{{ $image }}"
                                             title="{{ translate('delete_image') }}" aria-label="{{ translate('delete_image') }} {{ $loop->iteration }}"><x-k.icon name="trash" :size="15" /></button>
                                 </figure>

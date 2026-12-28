@@ -75,7 +75,7 @@
                                     <div class="k-promise__ways">
                                         @if ($isRefunded)
                                             <form method="POST" action="{{ route('admin.orders.pay-later-promises.refund', ['attempt' => $promise->id]) }}"
-                                                  onsubmit="return confirm(@js(translate('Are_you_sure')))">
+                                                  onsubmit="return confirm(@js(asked(translate('Are_you_sure'))))">
                                                 @csrf
                                                 <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <div class="k-field">
@@ -93,7 +93,7 @@
                                         @endif
                                         @if ($isGivenUp)
                                             <form method="POST" action="{{ route('admin.orders.pay-later-promises.cancel', ['attempt' => $promise->id]) }}"
-                                                  onsubmit="return confirm(@js(translate('Are_you_sure')))">
+                                                  onsubmit="return confirm(@js(asked(translate('Are_you_sure'))))">
                                                 @csrf
                                                 <input type="hidden" name="request_key" value="{{ \Illuminate\Support\Str::uuid() }}">
                                                 <x-k.step-up :id="'promise-cancel-' . $promise->id" />

@@ -172,7 +172,7 @@
                                 <details><summary>{{ translate($label) }}<x-k.icon name="chevron-down" :size="17" /></summary>
                                     <form method="POST" action="{{ $action($name) }}">@csrf
                                         <x-k.field :label="translate('reason_recorded_in_audit_log')" for="reason-{{ $name }}" required><input class="form-control" id="reason-{{ $name }}" name="reason" required maxlength="255"></x-k.field>
-                                        <button class="k-btn k-btn--secondary" type="submit" data-k-sure="{{ translate('are_you_sure') }}">{{ translate($label) }}</button></form></details>
+                                        <button class="k-btn k-btn--secondary" type="submit" data-k-sure="{{ asked(translate('are_you_sure')) }}">{{ translate($label) }}</button></form></details>
                             @endforeach
                         @endif
                     </section>

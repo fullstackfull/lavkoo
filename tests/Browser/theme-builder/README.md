@@ -22,6 +22,7 @@ php tests/Browser/theme-builder/seed.php
 php tests/Browser/theme-builder/schema.php VERSION > "$STUDIO_OUT/schema.json"      # any draft of the Saudi shop, for the look the samples wear
 
 for pass in desktop tablet mobile dark app motion arrangements footer; do node tests/Browser/theme-builder/effects.js $pass; done
+node tests/Browser/theme-builder/behaviours.js
 node tests/Browser/theme-builder/journey.js
 node tests/Browser/theme-builder/journey.js publish
 node tests/Browser/theme-builder/edges.js
@@ -29,6 +30,7 @@ node tests/Browser/theme-builder/attacks.js
 AXE=path/to/axe.min.js node tests/Browser/theme-builder/a11y.js
 node tests/Browser/theme-builder/look.js controls
 node tests/Browser/theme-builder/look.js effects
+for theme in pure_ivory forest celebration violet; do node tests/Browser/theme-builder/themes.js $theme; done
 node tests/Browser/theme-builder/report.js
 ```
 
@@ -47,10 +49,12 @@ On four cores the journey takes about a minute for each component and a pass bet
 | `attacks.js` | script, markup and style sent as the value of every setting; nothing of it may come to life |
 | `a11y.js` | the screens of the studio read by axe in both languages, and the editor used without a mouse |
 | `look.js` | the look all pages wear: uses every control of its panel by hand, then lays each value beside the same pages without it |
+| `behaviours.js` | the settings that change what a section does and not how it stands there: each is watched at work with two values |
+| `themes.js` | every kind of page in another theme, by day and by night, on a desk and on a phone: the colour of every word is compared with what is really behind it in the picture. `violet` stands for the colours a merchant might choose |
 | `report.js`, `proofs.json`, `not-looked-at.md` | the document, the PHPUnit tests it leans on (each name is checked to exist), and what nobody looked at |
 | `pictures.js`, `pictures.php` | the small pictures of the components in the library of the studio |
 
 ## How "does something" is judged
 
 What is compared is the markup, the computed look, the sizes, the words, the pictures, the links and the behaviour written on the elements; for motion, the animations as the browser is told to play them.
-Every state something is compared with is drawn twice, and whatever differs between those two is noise. A setting works when at least one of its values changes something. Single values that change nothing are listed by name.
+Every state something is compared with is drawn twice, and whatever differs between those two is noise. A setting works when at least one of its values changes something; one that only changes what is written, a class or a number, is listed apart from those a shopper sees. Single values that change nothing are listed by name.

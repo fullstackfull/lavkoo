@@ -3,7 +3,7 @@
 @php($start = array_filter((array) getWebConfig('default_location')) + ['lat' => '-33.8688', 'lng' => '151.2195'])
 @php($isMoneyPaidOut = $order['payment_method'] != 'cash_on_delivery' && $order['order_status']=='delivered')
 <span id="message-status-title-text" @if (!$isMoneyPaidOut) data-named="{{ translate('shall_the_status_of_the_order_become') }}" @endif
-      data-text="{{$order['payment_method'] != 'cash_on_delivery' && $order['order_status']=='delivered' ? translate("Order_is_already_delivered_and_transaction_amount_has_been_disbursed_changing_status_can_be_the_reason_of_miscalculation") : translate("are_you_sure_change_this") }}"></span>
+      data-text="{{$order['payment_method'] != 'cash_on_delivery' && $order['order_status']=='delivered' ? translate("Order_is_already_delivered_and_transaction_amount_has_been_disbursed_changing_status_can_be_the_reason_of_miscalculation") : asked(translate("are_you_sure_change_this")) }}"></span>
 <span id="message-status-subtitle-text"
       data-text="{{ $order['payment_method'] != 'cash_on_delivery' && $order['order_status']=='delivered' ? translate('think_before_you_proceed') : translate("you_will_not_be_able_to_revert_this") }}!"></span>
 <span id="payment-status-message" data-title="{{translate('confirm_payments_before_change_the_status').'.'}}"

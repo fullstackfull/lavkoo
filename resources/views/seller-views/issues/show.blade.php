@@ -22,7 +22,7 @@
     <article class="k-pane k-epistle is-{{ $issue->severity }}">
         <header>
             <x-k.scene :name="$scenes[$issue->category] ?? 'bell'" :height="104" />
-            <p class="k-epistle__when">{{ translate('noticed_on') }} {{ dateForItsReaders($issue->first_detected_at, 'l j F, H:i') }}</p>
+            <p class="k-epistle__when">{{ translate('noticed_on') }} {{ dateForItsReaders($issue->first_detected_at, 'l j F, g:i A') }}</p>
             <span class="k-epistle__stamp">{{ translate($issue->isLive() ? $issue->severity : $issue->status) }}</span>
         </header>
 

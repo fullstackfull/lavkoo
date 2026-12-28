@@ -2,9 +2,12 @@
 
 $(".delete-data").on("click", function () {
     let getText = $("#get-confirm-and-cancel-button-text-for-delete-country-name");
+    const form = document.getElementById($(this).data("id"));
+    const asked = PanelConfirmation.fieldsOf(form);
     Swal.fire({
         title: getText.data("sure"),
         text: getText.data("text"),
+        html: asked ? PanelConfirmation.under(getText.data("text"), asked) : undefined,
         icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#1455AC",
@@ -14,7 +17,10 @@ $(".delete-data").on("click", function () {
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {
-            $("#" + $(this).data("id")).submit();
+            if (asked) {
+                form.append(asked);
+            }
+            $(form).submit();
         }
     });
 });
@@ -185,9 +191,11 @@ function deleteDataWithoutForm() {
     $(".delete-data-without-form").on("click", function () {
         let getText = $("#get-confirm-and-cancel-button-text-for-delete");
         let dataFrom = $(this).data("from");
+        const asked = PanelConfirmation.fieldsOf(this);
         Swal.fire({
             title: $(this).data("sure") ?? getText.data("sure"),
             text: $(this).data("text") ?? getText.data("text"),
+            html: asked ? PanelConfirmation.under(getText.data("text"), asked) : undefined,
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#1455AC",
@@ -208,7 +216,7 @@ function deleteDataWithoutForm() {
                 $.ajax({
                     url: $(this).data("action"),
                     method: "POST",
-                    data: {id: id},
+                    data: {id: id, ...PanelConfirmation.valuesOf(asked)},
                     success: function (response) {
                         if (dataFrom == "currency") {
                             if (response.status == 1) {
@@ -314,7 +322,14 @@ function robotsMetaContentPageSelect() {
     $("#robotsMetaContentPageUrl").val(routePath);
 }
 
-$('.no-reload-form').on('submit', function (e) {
+/**
+ * Both classes submit a panel form over AJAX and report the answer in a toast. A refusal arrives as 200 with a
+ * falsy `status`, or `fail` 1, because these screens had no `error` branch to show a 4xx with -- so the success
+ * callback has to read the answer rather than assume it. Without that, "You can not disable all currencies." and
+ * "Review not found" were painted as a green success, and `product_not_found`'s 404 showed the operator nothing.
+ * A response carrying neither key is a success, which is what most of these routes answer.
+ */
+$('.no-reload-form, .status-update-form').on('submit', function (e) {
     e.preventDefault();
     const $form = $(this);
 
@@ -329,54 +344,32 @@ $('.no-reload-form').on('submit', function (e) {
         method: 'POST',
         data: $form.serialize(),
         success: function (response) {
-            toastMagic.success(response.message);
+            const answer = response || {};
+            const refused = Boolean(answer.fail) || (answer.status !== undefined && !answer.status);
 
-            if ($form.hasClass('reload-true')) {
-                setTimeout(() => {
-                    location.reload();
-                }, 2000);
-            }
-        },
-    });
-});
-
-
-$('.status-update-form').on('submit', function (e) {
-    e.preventDefault();
-    const $form = $(this);
-    $.ajaxSetup({
-        headers: {
-            "X-CSRF-TOKEN": $('meta[name="_token"]').attr("content"),
-        },
-    });
-    $.ajax({
-        url: $form.attr('action'),
-        method: 'POST',
-        data: $form.serialize(),
-        success: function (response) {
-            if (response.status) {
-                toastMagic.success(response.message);
+            if (refused) {
+                toastMagic.warning(answer.message);
             } else {
-                toastMagic.warning(response.message);
+                toastMagic.success(answer.message);
             }
+
             if ($form.hasClass('reload-true')) {
                 setTimeout(() => location.reload(), 2000);
             }
         },
         error: function (xhr) {
-            let message = $("#text-validate-translate").data("something-went-wrong");
-            if (xhr.responseJSON && xhr.responseJSON.message) {
-                message = xhr.responseJSON.message;
-                toastMagic.error(message);
-                return;
-            }
-            if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
-                const errors = xhr.responseJSON.errors;
-                Object.keys(errors).forEach(function (key) {
-                    errors[key].forEach(function (errMsg) {
-                        toastMagic.error(errMsg);
+            const answer = xhr.responseJSON;
+
+            if (xhr.status === 422 && answer && answer.errors) {
+                Object.keys(answer.errors).forEach(function (field) {
+                    answer.errors[field].forEach(function (message) {
+                        toastMagic.error(message);
                     });
                 });
+                return;
+            }
+            if (answer && answer.message) {
+                toastMagic.error(answer.message);
                 return;
             }
             if (xhr.status === 500) {
@@ -387,9 +380,8 @@ $('.status-update-form').on('submit', function (e) {
                 toastMagic.error($("#text-validate-translate").data("network-error"));
                 return;
             }
-            toastMagic.error(message);
-        }
-
+            toastMagic.error($("#text-validate-translate").data("something-went-wrong"));
+        },
     });
 });
 
@@ -411,7 +403,7 @@ $(document).ready(function () {
         });
 
         if (isPlaceholderMode) {
-            $input.attr('placeholder', 'DD MMM YYYY - DD MMM YYYY');
+            $input.attr('placeholder', $input.attr('placeholder') || 'DD MMM YYYY - DD MMM YYYY');
             $input.on('apply.daterangepicker', function (ev, picker) {
                 $(this).val(picker.startDate.format('DD MMM YYYY') + ' - ' + picker.endDate.format('DD MMM YYYY'));
             });

@@ -21,7 +21,7 @@
 @endphp
 <div class="k-glance k-glance--shop">
     <header class="k-glance__lead">
-        <p class="k-glance__when">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</p>
+        <p class="k-glance__when">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</p>
         <div class="k-glance__tags">
             @if ($order->order_type === 'POS')<x-k.badge tone="dark" :dot="false">{{ translate('POS') }}</x-k.badge>@endif
             @if ($order->edited_status == 1)<x-k.badge tone="info" :dot="false">{{ translate('Edited') }}</x-k.badge>@endif

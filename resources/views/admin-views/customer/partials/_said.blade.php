@@ -20,7 +20,7 @@
                         @if ($row['comment'])<blockquote><bdi>{{ $row['comment'] }}</bdi></blockquote>@endif
                         @if ($row->product)<p class="k-said__on"><a href="{{ route('admin.products.view', ['addedBy' => $row->product['added_by'] === 'seller' ? 'vendor' : 'in-house', 'id' => $row->product['id']]) }}"><bdi>{{ $row->product['name'] }}</bdi></a></p>@endif
                     @elseif ($kind === 'ticket')
-                        <p class="k-said__what">{{ translate('opened_a_ticket') }} <x-k.badge :tone="$row['status'] === 'open' ? 'warning' : 'neutral'" :dot="false">{{ translate($row['status'] === 'open' ? 'still_open' : $row['status']) }}</x-k.badge></p>
+                        <p class="k-said__what">{{ translate('opened_a_ticket') }} @if (filled($row['status']))<x-k.badge :tone="$row['status'] === 'open' ? 'warning' : 'neutral'" :dot="false">{{ translate($row['status'] === 'open' ? 'still_open' : $row['status']) }}</x-k.badge>@endif</p>
                         <blockquote><a href="{{ route('admin.support-ticket.singleTicket', $row['id']) }}"><bdi>{{ $row['subject'] }}</bdi></a></blockquote>
                     @else
                         <p class="k-said__what">{{ translate('asked_to_send_something_back') }} <x-k.badge tone="neutral" :dot="false">{{ translate($row['status']) }}</x-k.badge></p>

@@ -17,6 +17,7 @@ final class TheTrailAsAStory
         'could_not_sign_in' => ['sign_in_failed', 'login_failed', 'mfa_failed', 'locked'],
         'signed_in' => ['signed_in', 'login'],
         'signed_out' => ['signed_out', 'session_ended', 'evicted'],
+        'cleared' => ['job_discarded'],
         'reordered' => ['reordered'],
         'unlinked' => ['unlinked'],
         'linked' => ['linked'],

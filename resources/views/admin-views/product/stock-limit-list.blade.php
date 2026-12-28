@@ -37,14 +37,17 @@
                 </select>
             </x-slot:actions>
 
-            <ul class="k-lows">
+            {{-- In its own order the list begins with what is gone and is asked for most: those three stand in front, in the same words and with the same count to correct. --}}
+            @php $hasFirsts = $sortOrderQty === 'quantity_asc' && !$searchValue && $products->currentPage() === 1 && $products->count() > 5; @endphp
+            @if ($hasFirsts)<h2 class="k-title k-lows__first">{{ translate('to_be_filled_first') }}</h2>@endif
+            <ul @class(['k-lows', 'has-firsts' => $hasFirsts])>
                 @foreach($products as $product)
                     @php
                         $left = max(0, (int) $product['current_stock']);
                         $kinds = json_decode($product['variation'] ?? '[]', true) ?: [];
                         $viewUrl = route('admin.products.view', ['addedBy' => ($product['added_by'] == 'seller' ? 'vendor' : 'in-house'), 'id' => $product['id']]);
                     @endphp
-                    <li @class(['k-low', 'is-gone' => $left === 0])>
+                    <li @class(['k-low', 'is-gone' => $left === 0, 'is-first' => $hasFirsts && $loop->index < 3])>
                         <i class="k-low__bottle" data-k-bottle="{{ ['drop', 'square', 'round', 'pump'][$product['id'] % 4] }}" data-k-level="{{ round($left / max(1, (int) $stockLimit) * .5, 2) }}" data-k-state="{{ $left === 0 ? 'gone' : 'low' }}" aria-hidden="true"></i>
 
                         <span class="k-ware">
@@ -86,10 +89,8 @@
                                                {{ $product['status'] == 1 ? 'checked' : '' }}
                                                data-modal-type="input-change-form"
                                                data-modal-form="#product-status{{ $product['id'] }}-form"
-                                               data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-on.png') }}"
-                                               data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/product-status-off.png') }}"
-                                               data-on-title="{{ translate('Want_to_Turn_ON').' '.$product['name'] . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
-                                               data-off-title="{{ translate('Want_to_Turn_OFF').' '.$product['name'] . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+                                               data-on-title="{{ asked(translate('Want_to_Turn_ON').' '.$product['name']) }}"
+                                               data-off-title="{{ asked(translate('Want_to_Turn_OFF').' '.$product['name']) }}"
                                                data-on-message="<p>{{ translate('if_enabled_this_product_will_be_available_on_the_website_and_customer_app') }}</p>"
                                                data-off-message="<p>{{ translate('if_disabled_this_product_will_be_hidden_from_the_website_and_customer_app') }}</p>"
                                                data-on-button-text="{{ translate('turn_on') }}"

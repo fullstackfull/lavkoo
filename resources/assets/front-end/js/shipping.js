@@ -101,7 +101,7 @@ function showWhatIsMissing() {
     if (!missing.length) return;
     const fold = missing[0].closest('details');
     if (fold) fold.open = true;
-    missing[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    missing[0].scrollIntoView({ block: 'center', behavior: window.lk?.still() ? 'auto' : 'smooth' });
     missing[0].focus({ preventScroll: true });
 }
 
@@ -359,7 +359,7 @@ function checkoutFromShipping(button) {
 
 function refuseTheAddress(errors, button) {
     window.lk?.waits(button, false);
-    [].concat(errors || []).forEach((one) => toastr.error(one.message || one, { CloseButton: true, ProgressBar: true }));
+    [].concat(errors || inTheirWords('An error occurred. Please try again.')).forEach((one) => toastr.error(one.message || one, { CloseButton: true, ProgressBar: true }));
     showWhatIsMissing();
 }
 

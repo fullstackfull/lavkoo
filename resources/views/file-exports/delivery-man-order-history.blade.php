@@ -1,38 +1,24 @@
-<html>
+@php
+    $account = $data['rider_account'] ?? null;
+    $earnings = [
+        [translate('total_Earning') => riderMoneyOfEach(account: $account, figure: 'total_earn') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_earn'] ?? 0))],
+        null,
+        [translate('withdrawable_balance') => riderMoneyOfEach(account: $account, figure: 'withdrawable_balance') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['withdrawable_balance'] ?? 0))],
+        null,
+        [translate('already_Withdrawn') => riderMoneyOfEach(account: $account, figure: 'total_withdraw') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['delivery_man']?->wallet?->total_withdraw ?? 0))],
+    ];
+    $facts = [
+        translate('delivery_Man_Information') => [
+            translate('name') => $data['delivery_man']['f_name'] . ' ' . $data['delivery_man']['l_name'],
+            translate('rating') => isset($data['delivery_man']?->rating[0]?->average) ? number_format($data['delivery_man']?->rating[0]?->average, 1) : 0,
+            translate('total_Order') => $data['totalOrders'],
+        ],
+        ...$data['type'] === 'earn' ? [translate('earning_Analytics') => $earnings] : [translate('filter_Criteria') => [translate('search') => $data['search'] ?? null]],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th style="font-size: 18px">{{translate($data['type'] == 'earn' ? 'delivery_Man_Earnings' : 'delivery_Man_Order_List')}}</th>
-    </tr>
-    <tr>
-
-        <th>{{ translate('delivery_Man_Information').' '.'-' }}</th>
-        <th></th>
-        <th>
-            {{translate('name').' '.'-'.' '.$data['delivery_man']['f_name'].' '.$data['delivery_man']['l_name']}}
-            <br>
-            {{translate('rating').' '.'-'.' '.(isset($data['delivery_man']?->rating[0]?->average) ? number_format($data['delivery_man']?->rating[0]?->average, 1) : 0) }}
-            <br>
-            {{translate('total_Order').' '.'-'.' '.$data['totalOrders']}}
-        </th>
-    </tr>
-
-
-    <tr>
-        @if ($data['type'] == 'earn')
-            <th>{{translate('earning_Analytics')}}-</th>
-            <th></th>
-            <th> {{translate('total_Earning').' '.'-'.' '}}{{ riderMoneyOfEach(account: $data['rider_account'] ?? null, figure: 'total_earn') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['total_earn'] ?? 0)) }} </th>
-            <th></th>
-            <th> {{translate('withdrawable_balance').' '.'-'.' '}}{{ riderMoneyOfEach(account: $data['rider_account'] ?? null, figure: 'withdrawable_balance') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['withdrawable_balance'] ?? 0)) }}</th>
-            <th></th>
-            <th> {{translate('already_Withdrawn').' '.'-'.' '}}{{ riderMoneyOfEach(account: $data['rider_account'] ?? null, figure: 'total_withdraw') ?? setCurrencySymbol(amount: usdToDefaultCurrency(amount: $data['delivery_man']?->wallet?->total_withdraw ?? 0)) }}</th>
-        @else
-            <th>{{translate('Search_Criteria').' '.'-'}}</th>
-            <th></th>
-            <th>  {{translate('search_Bar_Content').' '.'-'.' '.!empty($data['search']) ? $data['search'] : 'N/A'}}</th>
-        @endif
-    </tr>
+    <x-sheet.head :title="translate($data['type'] == 'earn' ? 'earnings_of_the_delivery_man' : 'delivery_Man_Order_List')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}    </td>
         <td> {{translate('order_ID')}}</td>
@@ -61,7 +47,7 @@
                 <td> {{ orderMoney(order: $item, amount: $item?->deliveryman_charge ?? 0) }}</td>
             @endif
             @if ($data['type'] == 'earn')
-                <td> {{translate($item->order_status == 'delivered' && $item->payment_status == 'paid' ? translate('received') : translate('not_received'))}} </td>
+                <td> {{translate($item->order_status == 'delivered' && $item->payment_status == 'paid' ? 'earning_received' : 'not_received')}} </td>
             @else
                 <td> {{translate($item->payment_status)}} </td>
             @endif
@@ -73,4 +59,3 @@
     @endforeach
     </thead>
 </table>
-</html>

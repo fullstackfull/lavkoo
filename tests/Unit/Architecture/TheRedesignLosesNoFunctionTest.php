@@ -52,6 +52,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_DRAFT_NOBODY_COULD_OPEN = 'a drawing with invented figures that no controller ever returned; the report itself is the page of Modules/TaxModule under the same menu';
 
+    private const THE_MONITORING_IS_A_HOUSE_OF_ROOMS = 'no controller returned this page any more: the machine house (admin-views/monitoring) stands at its address, and its script read an answer the pulse has not given since';
+
+    private const THE_OLD_SCRIPT_OF_THE_MONITORING_WENT = 'the box still stands in the page; kohl/js/monitoring.js, which no page loaded any more, was the only script that asked for it';
+
     private const A_SAMPLE_LEFT_IN_THE_HELP = 'the help of the page ended with a sample of the design kit, a "New Slider" of dummy Latin text and two demonstration pictures';
 
     private const A_PANEL_NOTHING_OPENED = 'a side panel "share product" with nine invented products lay in the page of the messages; no button opened it and no address took what it chose';
@@ -461,6 +465,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_NEW_PASSWORD_IS_SENT_ONCE = 'The button sent the form and a script sent it a second time; the second found the key already used and said so after the password was changed. The form goes out once.';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/file-exports/order-export.blade.php :: when $data[\'date_type\'] == \'custom_date\'' => 'the days stand at the head of the sheet for a span one chose oneself, as before; the facts at the top of the page ask it with ===',
+        'resources/views/file-exports/order-export.blade.php :: when $data[\'order_status\'] != \'all\'' => 'the one status a sheet was asked for stands at its head, as before; the facts at the top of the page ask it the other way round',
+        'resources/views/admin-views/monitoring/index.blade.php :: #monitoring-root' => self::THE_OLD_SCRIPT_OF_THE_MONITORING_WENT,
+        'resources/views/admin-views/monitoring/index.blade.php :: .mon-rail' => self::THE_OLD_SCRIPT_OF_THE_MONITORING_WENT,
         'resources/views/admin-views/monitoring/sections/integrations.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === false' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === true' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
@@ -962,9 +970,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/pos/partials/_quick-view.blade.php :: when $product[\'product_type\'] == \'digital\' && $product[\'digital_product_file_types\'] && count($product[\'digital_product_file_types\']) > 0 && $pr…' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/vendor-views/pos/partials/_search-product.blade.php :: .product-id' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: the whole page' => self::THE_WINDOW_NOBODY_OPENED,
-        'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when ($detail->product->product_type ?? \'\') == \'physical\' && $detailVariationCount > 0' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
-        'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when ($systemTaxConfig[\'SystemTaxVat\'][\'is_active\'] ?? false) && !($systemTaxConfig[\'is_included\'] ?? false)' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
-        'resources/views/vendor-views/pos/partials/modals/_print-invoice.blade.php :: when in_array(strtolower($order->order_type ?? \'\'), [\'pos\'])' => self::ONE_RECEIPT_AT_EVERY_COUNTER,
         'resources/views/admin-views/pos/index.blade.php :: when $detail->product->product_type == \'physical\' && $detailVariationCount > 0' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/index.blade.php :: when $order->order_type == \'pos\' || $order->order_type == \'POS\'' => self::THE_COUNTER_ASKS_ONCE,
         'resources/views/admin-views/pos/index.blade.php :: when $product->product_type === \'physical\' && max(0, $product->current_stock) > 0' => self::THE_COUNTER_ASKS_ONCE,
@@ -1198,6 +1203,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/product/update/index.blade.php :: when $product->digital_product_file_types' => self::THE_KINDS_OF_A_FILE_ARE_READ_ONCE,
         'resources/views/admin-views/product/update/index.blade.php :: when $product->digital_product_file_types && count($product->digital_product_file_types) > 0' => self::THE_KINDS_OF_A_FILE_ARE_READ_ONCE,
         'resources/views/admin-views/product/update/index.blade.php :: when $product->product_type == \'digital\' && ($product->digital_product_file_types && count($product->digital_product_file_types) > 0)' => self::THE_KINDS_OF_A_FILE_ARE_READ_ONCE,
+        'resources/views/layouts/admin/app.blade.php :: #get-root-path-for-toggle-modal-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/layouts/admin/app.blade.php :: data-path' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/layouts/vendor/app.blade.php :: #get-root-path-for-toggle-modal-image' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
+        'resources/views/layouts/vendor/app.blade.php :: data-path' => self::THE_WINDOW_DRAWS_THE_SWITCH_ITSELF,
         'resources/views/layouts/admin/app.blade.php :: #get-extension-text-message' => self::THE_WORDS_OF_A_SCRIPT,
         'resources/views/layouts/vendor/app.blade.php :: #get-extension-text-message' => self::THE_WORDS_OF_A_SCRIPT,
         'resources/views/admin-views/marketplace/purchase-order-create.blade.php :: field items[0][description]' => self::ONE_LINE_WRITTEN_ONCE,
@@ -1447,6 +1456,24 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/refund/details.blade.php :: when $refund' => self::ASKED_BEFORE_THE_PAGE,
         'resources/views/admin-views/refund/details.blade.php :: when is_null($refund->product)' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
         'resources/views/admin-views/refund/details.blade.php :: when $refundDetailsSummery[\'cashier_discount\'] != 0' => self::A_LINE_OF_THE_RECEIPT,
+        // The clearance of a shop, drawn as its window.
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .js-daterangepicker-time-only' => 'the two days and the two hours are chosen in fields of their own, and deals.js writes them into the one field each that the server reads',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .js-daterangepicker-times-sec' => 'the two days and the two hours are chosen in fields of their own, and deals.js writes them into the one field each that the server reads',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: when $clearanceConfig?->duration_start_date && $clearanceConfig?->duration_end_date' => 'TheLastPieces::writtenInItsForm() answers with an empty field while the sale has no days',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: when $clearanceConfig?->offer_active_range_start && $clearanceConfig?->offer_active_range_end' => 'TheLastPieces::writtenInItsForm() answers with an empty field while the sale has no hours',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .modal-product-shop' => 'every piece here is of the shop that reads the page, so the window does not name it',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: data-shop-name' => 'every piece here is of the shop that reads the page, so the window does not name it',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .product_id' => 'the page took the empty list of the chosen goods from the platform\'s deals; it now takes the shop\'s own, which the server also answers with',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: .remove-selected-product' => 'the page took the empty list of the chosen goods from the platform\'s deals; it now takes the shop\'s own, which the server also answers with',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: field product_id[]' => 'the page took the empty list of the chosen goods from the platform\'s deals; it now takes the shop\'s own, which the server also answers with',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: data-placement' => 'the refusal of a discount larger than the price is written under the price instead of in a tooltip',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: when $clearanceProduct?->product->product_type != \'digital\'' => 'a digital product says that it is one where the others say how many are left',
+        'resources/views/vendor-views/promotion/clearance-sale/index.blade.php :: when $clearanceProduct?->product?->product_type !== \'digital\'' => 'the brand is read where the goods are chosen and in the window of the discount',
+        'resources/views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php :: .product-id' => self::THE_NUMBER_THAT_WAS_ALWAYS_ONE,
+        'resources/views/vendor-views/promotion/clearance-sale/partials/_select-product.blade.php :: data-id' => self::THE_NUMBER_THAT_WAS_ALWAYS_ONE,
         'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: #type-shop-name-text' => self::THE_SHOPS_STAND_IN_A_LINE,
         'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .close-icon' => self::THE_SHOPS_STAND_IN_A_LINE,
         'resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php :: .custom-select' => self::THE_SHOPS_STAND_IN_A_LINE,
@@ -2050,6 +2077,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: form GET {{ route(\'admin.blog.category.status-update\') }}' => self::ASKED_BY_POST,
         'resources/views/admin-views/coupon/add-new.blade.php :: form GET {{route(\'admin.coupon.status\',[$coupon[\'id\'],$coupon[\'status\']?0:1])}}' => self::ASKED_BY_POST,
         'resources/views/admin-views/system-setup/language/index.blade.php :: form GET {{ route(\'admin.system-setup.language.delete\', [$language[\'code\']]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/coupon/index.blade.php :: .js-example-responsive' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/coupon/index.blade.php :: data-toggle' => 'the hint beside the word "status" said that a coupon of the platform cannot be switched here; the ticket of such a coupon says it itself, in words',
+        'resources/views/vendor-views/coupon/index.blade.php :: when $platformCoupon[\'discount_type\'] == \'percentage\'' => 'CouponCountry::amountsOfEach() writes what a coupon takes off, a percentage as a percentage and an amount in the money of its own market',
+        'resources/views/vendor-views/coupon/partials/_filter-offcanvas.blade.php :: the whole page' => 'no page included this drawer and no controller read what it asked for',
+        'resources/views/vendor-views/coupon/quick-view.blade.php :: .title' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/vendor-views/coupon/update-view.blade.php :: .js-example-responsive' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/vendor-views/coupon/index.blade.php :: form GET {{ route(\'vendor.coupon.update-status\',[$coupon[\'id\'],$coupon->status?0:1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/product/view.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/reviews/index.blade.php :: .js-form-search' => self::ONLY_AN_OLD_LOOK,
@@ -2082,6 +2115,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/vat-tax/vendor-vat-report/details.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vat-tax/vendor-vat-report/list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
         'resources/views/admin-views/vat-tax/vat-tax-list.blade.php :: the whole page' => self::A_DRAFT_NOBODY_COULD_OPEN,
+        'resources/views/admin-views/telemetry/monitoring.blade.php :: the whole page' => self::THE_MONITORING_IS_A_HOUSE_OF_ROOMS,
+        'resources/views/layouts/back-end/partials/_header.blade.php :: the whole page' => 'An empty file of the first commit that no page named.',
         'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-next' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .bullet-prev' => self::A_SAMPLE_LEFT_IN_THE_HELP,
         'resources/views/admin-views/business-settings/website-info.blade.php :: .myOffcanvasSwiper' => self::A_SAMPLE_LEFT_IN_THE_HELP,
@@ -2817,6 +2852,38 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/seller-views/products/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
     ];
 
+    /**
+     * The rooms of the account, drawn anew. What every one of them lost is one thing: the list of rooms used to carry the deleting of the account with it, and that stands
+     * in the profile now, in a window of its own (`route account-delete`, `data-message`, `data-route`). The other marks opened and closed windows of the library of the old
+     * theme, or were its names for a part; the same forms, fields and conditions stand in the parts these pages share: `_account-ledger` (what moved, with its filter),
+     * `_account-letters` and `_account-writing-line` (a talk and a ticket), `address/_account-address-form` and the card of a product.
+     *
+     * @var array<string, list<string>> page => the marks it no longer carries itself
+     */
+    private const WHAT_THE_ROOMS_OF_THE_ACCOUNT_SHARE = [
+        'resources/themes/default/web-views/users-profile/account-address-edit.blade.php' => ['data-message', 'data-route', 'route account-delete', 'when $country_restrict_status'],
+        'resources/themes/default/web-views/users-profile/account-address.blade.php' => ['#name', 'data-dismiss', 'data-link', 'data-message', 'data-route', 'data-target', 'data-toggle', 'opens #exampleModal', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/account-details/delivery-man-info.blade.php' => ['data-message', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/account-details/reviews.blade.php' => ['data-message', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/account-details/seller-info.blade.php' => ['data-message', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/account-details/track-order.blade.php' => ['data-message', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/account-order-details.blade.php' => ['route account-delete'],
+        'resources/themes/default/web-views/users-profile/account-orders.blade.php' => ['data-message', 'data-route', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/account-restock-requests.blade.php' => ['.discounted-unit-price', '.product-total-unit-price', 'data-id', 'data-message', 'data-route', 'route account-delete', 'when getProductPriceByType(product: $restockProduct?->product, type: \'discount\', result: \'value\') > 0', 'when getWebConfig(name: \'product_brand\')'],
+        'resources/themes/default/web-views/users-profile/account-tickets.blade.php' => ['.custom-select', '.filearray', '.get-view-by-onclick', 'data-dismiss', 'data-link', 'data-message', 'data-route', 'data-target', 'data-toggle', 'file attachmentfiles', 'form POST {{route(\'ticket-submit\')}}', 'opens #open-ticket', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/account-wishlist.blade.php' => ['data-id', 'data-message', 'data-route', 'route account-delete', 'route brand-products', 'when $brand_setting && $product->product_type != \'digital\' && $product->brand', 'when getProductPriceByType(product: $product, type: \'discount\', result: \'value\') > 0'],
+        'resources/themes/default/web-views/users-profile/coupons.blade.php' => ['data-message', 'data-route', 'data-value', 'route account-delete', 'when $item->coupon_type != "free_delivery" && $item->discount_type == "amount"', 'when $item->coupon_type != "free_delivery" && $item->discount_type == "percentage"', 'when $item->coupon_type == "free_delivery"'],
+        'resources/themes/default/web-views/users-profile/inbox/index.blade.php' => ['#bar', '#get-file-icon', '#get-video-preview-icon', '#message-media-error', '#msgInputValue', '#select-file', '#select-media', '#selected-files-container', '#selected-media-container', '.chat_ib', '.circle-progress', '.file-array', '.get-ajax-message-view', '.image', '.image-array', '.imgView-item', '.imgView-owl-next', '.imgView-owl-prev', '.imgView-slider', '.imgViewModal', '.modal_video-play-btn', '.pdf-file-name', '.text', '.uploaded-file-item', 'data-default-icon', 'data-dismiss', 'data-icon', 'data-index', 'data-message', 'data-route', 'data-target', 'data-text', 'data-toggle', 'data-type', 'data-user-id', 'data-word-icon', 'field message', 'file select-file', 'file select-media', 'form GET the page itself', 'opens #imgViewModal{{ $message->id }}', 'route account-delete', 'when $userType == \'admin\''],
+        'resources/themes/default/web-views/users-profile/refer-earn.blade.php' => ['address /', 'data-message', 'data-route', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/refund-request.blade.php' => ['data-message', 'data-route', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/submit-delivery-man-review.blade.php' => ['data-message', 'data-route', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/submit-review.blade.php' => ['data-message', 'route account-delete'],
+        'resources/themes/default/web-views/users-profile/ticket-view.blade.php' => ['#selected-files-container', '.filearray', 'data-message', 'data-route', 'field comment', 'file f_p_v_up1', 'form POST the page itself', 'route account-delete', 'when $ticket->status != \'close\''],
+        'resources/themes/default/web-views/users-profile/user-account.blade.php' => ['.password-error', 'data-message', 'data-placement', 'data-route', 'data-toggle', 'form POST {{route(\'user-update\')}}'],
+        'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => ['#filterCloseBtn', '.icon-absolute-on-right', '.transaction-filter_dropdown', 'data-dismiss', 'data-message', 'data-route', 'data-target', 'data-toggle', 'form GET {{ route(\'loyalty\') }}', 'opens #convertToCurrency', 'route account-delete', 'when $walletStatus == 1 && $loyaltyPointStatus == 1'],
+        'resources/themes/default/web-views/users-profile/user-wallet.blade.php' => ['#filterCloseBtn', '.icon-absolute-on-right', '.transaction-filter_dropdown', 'data-dismiss', 'data-message', 'data-placement', 'data-route', 'data-target', 'data-toggle', 'form GET {{ route(\'wallet\') }}', 'opens #addFundToWallet', 'route account-delete', 'when !$addFundsToWalletStatus || count($addFundBonusList) <= 0', 'when $bonus->bonus_type == \'percentage\'', 'when $item[\'transaction_type\'] == \'add_fund\'', 'when $item[\'transaction_type\'] == \'add_fund_by_admin\'', 'when $item[\'transaction_type\'] == \'loyalty_point\'', 'when $item[\'transaction_type\'] == \'order_place\'', 'when request()->has(\'type\')'],
+    ];
+
     // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
     private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
 
@@ -2842,7 +2909,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         $lines = [];
 
-        foreach (array_merge_recursive(self::MARKS_OF_THE_OLD_DRAWINGS, self::WHAT_THE_CENTRE_DRAWS_WITH_THE_PARTS_OF_THE_PANELS) as $page => $marks) {
+        foreach (array_merge_recursive(self::MARKS_OF_THE_OLD_DRAWINGS, self::WHAT_THE_ROOMS_OF_THE_ACCOUNT_SHARE, self::WHAT_THE_CENTRE_DRAWS_WITH_THE_PARTS_OF_THE_PANELS) as $page => $marks) {
             array_push($lines, ...array_map(static fn (string $mark): string => $page . ' :: ' . $mark, $marks));
         }
 

@@ -1,302 +1,121 @@
-@php($unit = app(\App\Services\Catalogue\ProductMoneyUnit::class))
-@if(count($stockClearanceProduct) == 0 && request()->has('searchValue'))
-    <div class="card mb-3">
-        <div class="card-header">
-            <h4
-                class="m-0">{{ translate('Product_List') }}
-            </h4>
-            <div class="d-flex flex-wrap justify-content-end gap-3 flex-grow-1">
-                <form action="{{ url()->current() }}" method="GET">
-                    <div class="input-group input-group-custom input-group-merge">
-                        <div class="input-group-prepend">
-                            <div class="input-group-text">
-                                <i class="tio-search"></i>
-                            </div>
-                        </div>
-                        <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                               placeholder="{{ translate('search') }}..." aria-label="{{ translate('search_by_order_id') }}" value="{{ requestString('searchValue') }}">
-                        <button type="submit" class="btn btn--primary input-group-text">
-                            {{ translate('Search') }}
-                        </button>
-                    </div>
-                </form>
-                <a href="#product-add-modal" data-toggle="modal" class="btn btn--primary">+
-                    {{ translate('Add_Product') }}</a>
-            </div>
-        </div>
-        <div class="card-body">
-            <div class="k-table-wrap">
-                <table
-                    class="k-table">
-                    <thead>
-                    <tr>
-                        <th>{{ translate('sl') }}</th>
-                        <th>
-                            <div class="d-flex">
-                                <div class="w-60px">{{translate('Image')}}</div>
-                                <div>{{translate('name')}}</div>
-                            </div>
-                        </th>
-                        <th class="text-center">
-                            {{ translate('unit_price') }}
-                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
-                        </th>
-                        @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
-                            <th class="text-center">{{ translate('discount_amount') }} </th>
-                        @else
-                            <th class="text-center">{{ translate('discount_amount') . ' (%)' }} </th>
-                        @endif
-                        <th class="text-center">
-                            {{ translate('discount_price') }}
-                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
-                        </th>
-                        <th class="text-center">{{ translate('status') }}</th>
-                        <th class="text-center">{{translate('action')}}</th>
-                    </tr>
-                    </thead>
-                </table>
-            </div>
-            @include('layouts.vendor.partials._empty-state',['text'=>'no_product_found'],['image'=>'default'])
-        </div>
-    </div>
-@elseif(count($stockClearanceProduct) == 0)
-    <div class="card mb-3">
-        <div class="card-header">
-            <h4
-                class="m-0">{{ translate('Product_List') }}
-            </h4>
-            <a href="#product-add-modal" data-toggle="modal" class="btn btn--primary">+
-                {{ translate('Add_Product') }}</a>
-        </div>
-        <div class="card-body">
-            <div class="p-4 bg-chat rounded text-center">
-                <div class="py-5">
-                    <img src="{{ dynamicAsset('public/assets/back-end/img/empty-product.png') }}" width="64"
-                         alt="">
-                    <div class="mx-auto my-3 max-w-353px">
-                        {{ translate('add_product_show_in_the_clearance_offer_section_in_customer_app_and_website') }}
-                    </div>
-                    <a href="#product-add-modal" data-toggle="modal" class="text-primary text-underline">+
-                        {{ translate('Add_Product') }}</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    @else
-    <div class="card">
-        <div class="card-header d-flex gap-10 flex-wrap">
-            <h4 class="m-0">
-                {{ translate('Product_List') }}
-                <span class="badge badge-soft-dark radius-50 fz-14 ms-1">{{ $stockClearanceProduct->total() }}</span>
-            </h4>
-            <div class="d-flex flex-wrap justify-content-end gap-3 flex-grow-1">
-                <form action="{{ url()->current() }}" method="GET">
-                    <div class="input-group input-group-custom input-group-merge">
-                        <div class="input-group-prepend">
-                            <div class="input-group-text">
-                                <i class="tio-search"></i>
-                            </div>
-                        </div>
-                        <input id="datatableSearch_" type="search" name="searchValue" class="form-control"
-                               placeholder="{{ translate('search_by_product_name') }}" aria-label="{{ translate('search_by_product_name') }}" value="{{ requestString('searchValue') }}">
-                        <button type="submit" class="btn btn--primary input-group-text">
-                            {{ translate('Search') }}
-                        </button>
-                    </div>
-                </form>
-                <a href="#product-add-modal" data-toggle="modal" class="btn btn--primary">+
-                    {{ translate('Add_Product') }}</a>
-                @if(count($stockClearanceProduct) > 0)
-                    <a  class="btn btn--danger stock-clearance-delete-all-products" data-id="clearance-product">{{ translate('clear_all') }}</a>
-                @endif
-            </div>
-        </div>
+{{-- The goods on the shelves of the window. Each stands on the board, and the ticket on the edge of the board says what it costs instead of what it cost. --}}
+@php
+    use App\Services\Catalogue\ProductMoneyUnit;
+    use App\Services\Deals\TheLastPieces;
+
+    $unit = app(ProductMoneyUnit::class);
+    $isSearched = requestString('searchValue') !== '';
+@endphp
+<x-k.data-view class="k-front__glass" :title="translate('what_stands_in_the_window')" :count="$isSearched || $stockClearanceProduct->total() > 0 ? $stockClearanceProduct->total() : null"
+               searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('search_by_product_name')"
+               :searchable="$isSearched || $stockClearanceProduct->total() > 0">
+    <x-slot:actions>
         @if(count($stockClearanceProduct) > 0)
+            <button type="button" class="k-btn k-btn--ghost stock-clearance-delete-all-products" data-id="clearance-product">{{ translate('empty_the_window') }}</button>
             <form action="{{ route('vendor.clearance-sale.clearance-delete-all-product') }}"
-                  method="post" id="clearance-product">
+                  method="post" id="clearance-product" hidden>
                 @csrf @method('delete')
             </form>
         @endif
-        <div class="card-body p-0">
-            <div class="k-table-wrap">
-                <table
-                    class="k-table">
-                    <thead>
-                    <tr>
-                        <th>{{ translate('sl') }}</th>
-                        <th>
-                            <div class="d-flex">
-                                <div class="w-60px">{{translate('Image')}}</div>
-                                <div>{{ translate('name') }}</div>
-                            </div>
-                        </th>
-                        <th class="text-center">
-                            {{ translate('unit_price') }}
-                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
-                        </th>
-                        @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
-                            <th class="text-center">{{ translate('discount_amount') }} </th>
+        @if ($clearanceConfig)
+            <a href="#product-add-modal" data-toggle="modal" class="k-btn k-btn--primary"><x-k.icon name="plus" :size="16" />{{ translate('put_products_in') }}</a>
+        @endif
+    </x-slot:actions>
+
+    @if(count($stockClearanceProduct) > 0)
+        <ul class="k-wares">
+            @foreach($stockClearanceProduct as $clearanceProduct)
+                @php
+                    $product = $clearanceProduct->product;
+                    $costs = TheLastPieces::priceOf(piece: $clearanceProduct, sale: $clearanceConfig);
+                    $left = max(0, (int) $product?->current_stock);
+                @endphp
+                <li @class(['k-ware', 'is-resting' => $clearanceProduct->is_active != 1])>
+                    <a class="k-ware__stand" href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" tabindex="-1" aria-hidden="true">
+                        <img src="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
+                    </a>
+                    <div class="k-ware__ticket">
+                        <b class="k-ware__off k-num" dir="ltr">@if($clearanceConfig?->discount_type == 'flat')
+                                {{ $clearanceProduct->discount_amount }}%
+                            @else
+                                {{ $clearanceProduct->discount_type === 'flat' ? productMoney(product: $product, amount: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount . '%' }}
+                            @endif</b>
+                        @if ($costs < 0)
+                            <strong class="k-num">{{ productMoney(product: $product, amount: $product?->unit_price) }}</strong>
+                            <small class="is-wrong"><x-k.icon name="alert" :size="14" />{{ translate('the_discount_is_more_than_the_price') }}</small>
                         @else
-                            <th class="text-center">{{ translate('discount_amount') . ' (%)' }} </th>
+                            <strong class="k-num">{{ productMoney(product: $product, amount: $costs) }}</strong>
+                            <del class="k-num">{{ productMoney(product: $product, amount: $product?->unit_price) }}</del>
                         @endif
-                        <th class="text-center">
-                            {{ translate('discount_price') }}
-                            {{ $unit->inTheHeadOver(products: $stockClearanceProduct->pluck('product')) }}
-                        </th>
-                        <th class="text-center">{{ translate('status') }}</th>
-                        <th class="text-center">{{translate('action')}}</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach($stockClearanceProduct as $key => $clearanceProduct)
-                        <tr>
-                            <td>{{ $key+1 }}</td>
-                            <td>
-                                <a href="{{ route('vendor.products.view', [$clearanceProduct?->product['id']]) }}" class="title-color hover-c1 d-flex align-items-center gap-10">
-                                    <img src="{{ getStorageImages(path:$clearanceProduct?->product?->thumbnail_full_url , type: 'backend-product') }}"
-                                         class="rounded border-gray-op aspect-1 object-fit-cover" alt="" width="60">
-                                    <div class="max-w-250">
-                                        <h6 class="text-truncate">
-                                            {{ $clearanceProduct?->product?->name }}
-                                        </h6>
-                                        <div class="fs-12 title-color">
-                                            <div class="border-between gap-2 mb-2">
-                                                @if($clearanceProduct?->product->product_type != 'digital')
-                                                    <span class="parent">
-                                                        <span class="opacity--70">
-                                                            {{ translate('current_stock') }}
-                                                        </span>
-                                                        <span>{{ $clearanceProduct?->product?->current_stock }}</span>
-                                                    </span>
-                                                @endif
-                                                <span class="parent text-truncate">
-                                                    <span class="opacity--70">{{ translate('category') }}: </span>
-                                                    <span>{{ $clearanceProduct?->product?->category->name ?? translate('not_found') }}</span>
-                                                </span>
-                                            </div>
-                                            @if($clearanceProduct?->product?->product_type !== 'digital')
-                                                <span class="parent text-truncate">
-                                                        <span class="opacity--70">{{translate('brand')}}: </span><span>{{ $clearanceProduct?->product?->brand?->name ?? translate('not_found') }}</span>
-                                                    </span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </a>
-                            </td>
-                            <td>
-                                @if($clearanceConfig?->discount_type == 'flat')
-                                    @php($discountAmount = $clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100)
-                                @else
-                                    @php($discountAmount = $clearanceProduct->discount_type === 'percentage' ? ($clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100): ($clearanceProduct?->product?->unit_price - $clearanceProduct->discount_amount))
-                                @endif
-
-                                @if($discountAmount < 0)
-                                    <div class="font-weight-bold text-center text-warning">
-                                            <span>
-                                                {{ productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price) }}
-                                            </span>
-                                        <span class="cursor-pointer" data-toggle="tooltip" data-placement="top" title="{{ translate('Your_products_unit_price_is_lower_then_offer_price') }}">
-                                                <img src="{{ dynamicAsset('public/assets/back-end/img/icons/clearance-product-warning.svg') }}" alt="">
-                                            </span>
-                                    </div>
-                                @else
-                                    <div class="text-center">
-                                        {{ productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price) }}
-                                    </div>
-                                @endif
-                            </td>
-                            <td>
-                                <div class="d-flex justify-content-center align-items-center gap-2">
-                                    @if($clearanceConfig?->discount_type == 'flat')
-                                        <div class="text-center">
-                                            {{ $clearanceProduct->discount_amount }}
-                                        </div>
-                                    @else
-                                        <div class="discount-input-container position-relative d-inline-block">
-                                            <div class="input-group w-140">
-                                                <input type="number" class="form-control form-control-focus-none w-80px h-25 text-center px-1 disabled" value="{{ $clearanceProduct?->discount_type == 'flat' ? $unit->amountInABox(product: $clearanceProduct?->product, stored: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}" readonly>
-                                                <div class="input-group-append">
-                                                    <span class="input-group-text lh-1">{{ $clearanceProduct?->discount_type == 'flat' ? $unit->symbolOf(product: $clearanceProduct?->product) : '%' }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endif
-                                    @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
-                                        <a href="#discount-update-modal" data-toggle="modal" class="btn text-primary discount-edit-btn"
-                                           data-product-id="{{ $clearanceProduct->product_id }}"
-                                           data-discount-amount="{{ $clearanceProduct?->discount_type == 'flat' ? $unit->amountInABox(product: $clearanceProduct?->product, stored: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}"
-                                           data-image="{{ getStorageImages(path: $clearanceProduct?->product?->thumbnail_full_url, type: 'backend-product') }}"
-                                           data-product-name="{{ $clearanceProduct?->product?->name }}"
-                                           data-product-brand="{{ $clearanceProduct?->product?->brand?->name ?? "" }}"
-                                           data-product-category="{{ $clearanceProduct?->product?->category?->name ?? "" }}"
-                                           data-product-stock="{{ $clearanceProduct?->product?->current_stock }}"
-                                           data-product-type="{{ $clearanceProduct?->product?->product_type }}"
-                                           data-unit-price="{{ productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price) }}"
-                                           data-shop-name="{{ $clearanceProduct?->product?->added_by == 'seller' ? $clearanceProduct?->product?->seller?->shop?->name : getInHouseShopConfig(key: 'name') }}"
-                                           data-id="{{ $clearanceProduct->id }}"
-                                           data-discount-type="{{ $clearanceProduct->discount_type }}"
-                                           data-currency-symbol="{{ $unit->symbolOf(product: $clearanceProduct?->product) }}"
-                                        >
-                                            <i class="fi fi-sr-pencil"></i>
-                                        </a>
-                                    @endif
-                                </div>
-                            </td>
-                            <td>
-                                <div class="text-center">
-                                    @if($clearanceConfig?->discount_type == 'flat')
-                                        {{productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100) }}
-                                    @else
-                                        @php($discountAmount = $clearanceProduct->discount_type === 'percentage'? ($clearanceProduct?->product?->unit_price - ($clearanceProduct?->product?->unit_price * $clearanceProduct->discount_amount) / 100): ($clearanceProduct?->product?->unit_price - $clearanceProduct->discount_amount))
-                                        {{productMoney(product: $clearanceProduct?->product, amount: $discountAmount) }}
-                                    @endif
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex justify-content-center">
-                                    <form action="{{ route('vendor.clearance-sale.product-status-update') }}" data-from="clearance-sale"
-                                          method="post" id="clearance-sale-product-status{{ $clearanceProduct['id'] }}-form" data-id="clearance-sale-product-status-form">
-                                        @csrf
-                                        <label class="switcher mx-auto">
-                                            <input type="hidden" name="product_id" value="{{ $clearanceProduct?->product_id }}">
-                                            <input type="checkbox" class="switcher_input toggle-switch-message" value="1"
-                                                   {{  $clearanceProduct?->is_active == 1 ? 'checked':'' }}
-                                                   id="clearance-sale-product-status{{ $clearanceProduct['id'] }}" name="status"
-                                                   data-modal-id="toggle-status-modal"
-                                                   data-toggle-id="clearance-sale-product-status{{ $clearanceProduct['id'] }}"
-                                                   data-on-image="clearance-sale-on.png"
-                                                   data-off-image="clearance-sale-off.png"
-                                                   data-on-title="{{translate('Want_to_Turn_ON_Active_Clearance_Sale_product').'?'}}"
-                                                   data-off-title="{{translate('Want_to_Turn_OFF_Active_Clearance_Sale_product').'?'}}"
-                                                   data-on-message="<p>{{translate('if_enabled_this_clearance_sale_product_will_be_available_to_users_on_the_website_and_app')}}</p>"
-                                                   data-off-message="<p>{{translate('if_disabled_this_clearance_sale_product_will_be_hidden_to_users_on_the_website_and_app')}}</p>">
-                                            <span class="switcher_control"></span>
-                                        </label>
-                                    </form>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex justify-content-center">
-                                    <a title="{{ translate('Delete') }}" class="btn btn-outline-danger square-btn stock-clearance-delete-data" href="javascript:" data-id="clearance-product-{{ $clearanceProduct->id }}">
-                                        <i class="tio-delete"></i>
-                                    </a>
-                                </div>
-                                <form action="{{ route('vendor.clearance-sale.clearance-delete',[$clearanceProduct->product_id]) }}"
-                                      method="post" id="clearance-product-{{ $clearanceProduct->id}}">
-                                    @csrf @method('delete')
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
+                    </div>
+                    <h4 class="k-ware__name"><a href="{{ route('vendor.products.view', [$clearanceProduct->product_id]) }}" dir="auto">{{ $product?->name ?? translate('not_found') }}</a></h4>
+                    <p class="k-ware__left">
+                        @if ($product?->product_type === 'digital')
+                            {{ translate('digital') }}
+                        @elseif ($left === 0)
+                            <b class="is-out">{{ translate('nothing_is_left') }}</b>
+                        @else
+                            {{ translate('left_in_stock') }}: <b class="k-num">{{ $left }}</b>
+                        @endif
+                    </p>
+                    <div class="k-ware__do">
+                        <form action="{{ route('vendor.clearance-sale.product-status-update') }}" data-from="clearance-sale"
+                              method="post" id="clearance-sale-product-status{{ $clearanceProduct['id'] }}-form" data-id="clearance-sale-product-status-form">
+                            @csrf
+                            <input type="hidden" name="product_id" value="{{ $clearanceProduct?->product_id }}">
+                            <label class="switcher" for="clearance-sale-product-status{{ $clearanceProduct['id'] }}">
+                                <input type="checkbox" class="switcher_input toggle-switch-message" value="1"
+                                       {{  $clearanceProduct?->is_active == 1 ? 'checked':'' }}
+                                       id="clearance-sale-product-status{{ $clearanceProduct['id'] }}" name="status"
+                                       aria-label="{{ translate('status') }}: {{ $product?->name }}"
+                                       data-modal-id="toggle-status-modal"
+                                       data-toggle-id="clearance-sale-product-status{{ $clearanceProduct['id'] }}"
+                                       data-on-title="{{ asked(translate('show_this_product_in_the_window')) }}"
+                                       data-off-title="{{ asked(translate('hide_this_product_from_the_window')) }}"
+                                       data-on-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('customers_buy_it_at_its_last_price') }}</p>"
+                                       data-off-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('it_goes_back_to_its_usual_price_and_keeps_its_place_here') }}</p>">
+                                <span class="switcher_control"></span>
+                            </label>
+                        </form>
+                        @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
+                            <a href="#discount-update-modal" data-toggle="modal"
+                               class="k-round k-round--small discount-edit-btn" data-k-tip="{{ translate('change_its_discount') }}" aria-label="{{ translate('change_its_discount') }}: {{ $product?->name }}"
+                               data-product-id="{{ $clearanceProduct->product_id }}"
+                               data-discount-amount="{{ $clearanceProduct?->discount_type == 'flat' ? $unit->amountInABox(product: $clearanceProduct?->product, stored: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}"
+                               data-image="{{ getStorageImages(path: $clearanceProduct?->product?->thumbnail_full_url, type: 'backend-product') }}"
+                               data-product-name="{{ $clearanceProduct?->product?->name }}"
+                               data-product-brand="{{ $clearanceProduct?->product?->brand?->name ?? "" }}"
+                               data-product-category="{{ $clearanceProduct?->product?->category?->name ?? "" }}"
+                               data-product-stock="{{ $clearanceProduct?->product?->current_stock }}"
+                               data-product-type="{{ $clearanceProduct?->product?->product_type }}"
+                               data-unit-price="{{ productMoney(product: $clearanceProduct?->product, amount: $clearanceProduct?->product?->unit_price) }}"
+                               data-id="{{ $clearanceProduct->id }}"
+                               data-discount-type="{{ $clearanceProduct->discount_type }}"
+                               data-currency-symbol="{{ $unit->symbolOf(product: $clearanceProduct?->product) }}"><x-k.icon name="edit" :size="15" /></a>
+                        @endif
+                        <button type="button" class="k-round k-round--small stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-sure="{{ translate('do_you_take_it_out_of_the_window') }}" data-text="{{ translate('it_goes_back_to_its_usual_price_and_can_be_put_in_again') }}" data-confirm="{{ translate('take_it_out') }}" data-k-tip="{{ translate('take_it_out_of_the_window') }}" aria-label="{{ translate('take_it_out_of_the_window') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
+                        <form action="{{ route('vendor.clearance-sale.clearance-delete',[$clearanceProduct->product_id]) }}"
+                              method="post" id="clearance-product-{{ $clearanceProduct->id}}" hidden>
+                            @csrf @method('delete')
+                        </form>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @elseif ($isSearched)
+        <x-k.empty scene="search_none" :title="translate('no_product_found')" :text="translate('nothing_in_the_window_has_that_name')" />
+    @else
+        <div class="k-front__bare">
+            <span aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <h4>{{ translate('the_window_is_empty') }}</h4>
+            <p>{{ translate($clearanceConfig ? 'put_in_what_you_want_to_sell_off_and_customers_find_it_at_its_lowered_price' : 'say_its_days_and_its_discount_first_then_put_the_goods_in') }}</p>
         </div>
-    </div>
-@endif
+    @endif
 
-@if(count($stockClearanceProduct) > 0)
-    <div class="px-4 d-flex justify-content-lg-end mt-3">
-        {{ $stockClearanceProduct->links() }}
-    </div>
-@endif
+    @if ($stockClearanceProduct->hasPages())
+        <x-slot:pager>
+            <span class="k-pager__info">{{ translate('showing') }} <span class="k-num">{{ $stockClearanceProduct->firstItem() }}–{{ $stockClearanceProduct->lastItem() }}</span> {{ translate('of') }} <span class="k-num">{{ $stockClearanceProduct->total() }}</span></span>
+            <div>{!! $stockClearanceProduct->appends(request()->except('page'))->links() !!}</div>
+        </x-slot:pager>
+    @endif
+</x-k.data-view>

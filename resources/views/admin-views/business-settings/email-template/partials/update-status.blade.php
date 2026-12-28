@@ -12,10 +12,8 @@
         <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="status" id="email-template-status"
                {{ $template['status'] == 1 ? 'checked':'' }}
                data-modal-type="input-change-form" data-modal-form="#email-template-status-form"
-               data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/email-verification-on.png') }}"
-               data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/email-verification-off.png') }}"
-               data-on-title="{{ translate('send_this_letter_from_now_on') }}"
-               data-off-title="{{ translate('stop_sending_this_letter') }}"
+               data-on-title="{{ asked(translate('send_this_letter_from_now_on')) }}"
+               data-off-title="{{ asked(translate('stop_sending_this_letter')) }}"
                data-on-message="<p>{{ WhatALetterIsFor::leavesWhen(letter: $template['template_name']) }}</p>"
                data-off-message="<p>{{ translate('nobody_gets_this_letter_until_you_switch_it_on_again_its_words_stay') }}</p>"
                data-on-button-text="{{ translate('turn_on') }}"

@@ -175,58 +175,55 @@
         "kind": "page",
         "address": "/user-restock-requests",
         "seen by": "a customer",
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each product one waits for says since when, or that it is back, and lets one stop waiting"
     },
     "resources/themes/default/web-views/users-profile/account-tickets.blade.php": {
         "name": "My Support Tickets",
         "kind": "page",
         "address": "/account-tickets",
         "seen by": "a customer",
-        "windows": [
-            "delete-ticket-modal",
-            "open-ticket"
-        ],
         "forms": [
             "ticket-submit"
         ],
-        "tables": 1,
         "fields": 4,
         "uploads": 1,
-        "old look": 6,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each matter is a slip that says who speaks next (it waits, we answered, solved); a new one is a small sheet with kinds and urgency to tap and pictures that can be taken out again, and a refusal keeps every word; taking one away asks in a window"
     },
     "resources/themes/default/web-views/users-profile/account-wishlist.blade.php": {
         "name": "My Wishlists",
         "kind": "page",
         "address": "/wishlists",
         "seen by": "a customer",
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "What one keeps stands on a shelf of product cards that can be put into the basket, and a heart that goes out leaves the shelf"
     },
     "resources/themes/default/web-views/users-profile/coupons.blade.php": {
         "name": "Coupons",
         "kind": "page",
         "address": "/user-coupons",
         "seen by": "a customer",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Coupons are papers one tears, the first to end is lit; what it gives, where, from which basket, until when, and the code to copy"
     },
     "resources/themes/default/web-views/users-profile/inbox/index.blade.php": {
         "name": "Inbox: index",
         "kind": "page",
         "address": "/chat/vendor",
         "seen by": "a customer",
-        "windows": [
-            "without a name"
-        ],
         "forms": [
             "to its own address"
         ],
         "fields": 2,
-        "uploads": 2,
-        "old look": 20,
-        "state": "waits"
+        "uploads": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Shops or couriers on one side with their last word, the talk on the other: letters by day, pictures in a reel, papers with name and size, the line at the thumb; on a phone the talk is the whole screen; a closed or absent shop is said, an empty room says where a talk begins"
     },
     "resources/themes/default/web-views/users-profile/refer-earn.blade.php": {
         "name": "Refer & Earn",
@@ -236,8 +233,9 @@
         "windows": [
             "social-share-modal"
         ],
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "An invitation: two niches joined by rings, the code on a ticket, the ways to send it, and only the gifts the settings really pay"
     },
     "resources/themes/default/web-views/users-profile/refund-details-page.blade.php": {
         "name": "Refund details page",
@@ -297,8 +295,9 @@
         ],
         "fields": 1,
         "uploads": 1,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A ticket is a talk with the same letters and writing line, its state, kind and urgency above it, solved in one tap; closed, it says so in place of the line"
     },
     "resources/themes/default/web-views/users-profile/user-account.blade.php": {
         "name": "Users profile: user account",

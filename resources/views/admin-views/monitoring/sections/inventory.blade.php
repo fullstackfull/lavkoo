@@ -8,7 +8,8 @@
     $catalogue = $panel['catalogue'];
     $ledger = $panel['ledger'];
     $summary = $panel['summary'];
-    $wrong = $summary['checks_ran'] === 0 ? null : (int) $summary['products_implicated'];
+    // Every comparison lists its own products and stops at its limit: together they are at least as many as the longest of them.
+    $wrong = $summary['checks_ran'] === 0 ? null : max((int) $summary['products_implicated'], (int) collect($panel['findings'])->max('count'));
     $moves = collect($ledger['by_type'] ?? []);
     $most = max(1, (int) $moves->max('movements'));
     $kindOf = fn (array $move): string => $move['known'] ? translate('stock_moved_' . $move['type']) : ($move['type'] ?: translate('it_was_not_reported'));
@@ -39,9 +40,9 @@
         <span>{{ translate('the_book') }}</span><span>{{ translate('the_shelf') }}</span>
     </div>
     <div>
-        <h2 id="k-scales-title">{{ match (true) { $wrong === null => translate('book_and_shelf_could_not_be_compared'), $wrong === 0 => translate('book_and_shelf_say_the_same'), default => strtr(translate('products_whose_book_and_shelf_disagree_:count'), [':count' => InWords::figure(value: $wrong) . ($summary['products_implicated_exact'] ? '' : '+')]) } }}</h2>
+        <h2 id="k-scales-title">{{ match (true) { $wrong === null => translate('book_and_shelf_could_not_be_compared'), $wrong === 0 => translate('book_and_shelf_say_the_same'), default => strtr(translate($summary['products_implicated_exact'] ? 'products_whose_stock_does_not_add_up_:count' : 'products_whose_stock_does_not_add_up_:count_or_more'), [':count' => InWords::figure(value: $wrong)]) } }}</h2>
         @if ($catalogue['state'] === 'ok')
-            <dl class="k-alarm__facts">
+            <dl class="k-alarm__facts k-scales__three">
                 <div><dt>{{ translate('offered_for_sale') }}</dt><dd class="k-num">{{ $amountOf($catalogue['sellable']) }}</dd></div>
                 <div><dt>{{ translate('with_nothing_left') }}</dt><dd class="k-num">{{ $amountOf($catalogue['zero']) }}</dd></div>
                 <div><dt>{{ translate('sold_below_nothing') }}</dt><dd class="k-num">{{ $amountOf($catalogue['negative']) }}</dd></div>

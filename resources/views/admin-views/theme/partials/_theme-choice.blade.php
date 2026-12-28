@@ -38,7 +38,7 @@
                         <span class="k-hanger__count">{{ translate('versions') }}: <span class="k-num">{{ $versions->count() }}</span></span>
                         <div class="k-hanger__ways">
                             @if ($live)
-                                <form action="{{ route('admin.theme.activate') }}" method="post" onsubmit="return confirm(@js(translate('customers_will_see_this_theme_instead_of_the_one_they_see_now') . '?'))">
+                                <form action="{{ route('admin.theme.activate') }}" method="post" onsubmit="return confirm(@js(asked(translate('customers_will_see_this_theme_instead_of_the_one_they_see_now'))))">
                                     @csrf
                                     <input type="hidden" name="id" value="{{ $other->id }}">
                                     <button type="submit" class="k-btn k-btn--secondary k-btn--sm">{{ translate('show_it_to_customers') }}</button>
@@ -49,7 +49,7 @@
                                 <a href="{{ route('admin.theme.version.export', ['version_id' => ($live ?? $newest)->id]) }}" class="k-round k-round--small" title="{{ translate('export') }}" aria-label="{{ translate('export') }}: {{ $other->name }}"><x-k.icon name="download" :size="17" /></a>
                             @endif
                             @if (!$other->is_system)
-                                <form action="{{ route('admin.theme.delete') }}" method="post" onsubmit="return confirm(@js(translate('delete_this_theme_and_all_its_versions') . '?'))">
+                                <form action="{{ route('admin.theme.delete') }}" method="post" onsubmit="return confirm(@js(asked(translate('delete_this_theme_and_all_its_versions'))))">
                                     @csrf
                                     <input type="hidden" name="id" value="{{ $other->id }}">
                                     <button type="submit" class="k-round k-round--small k-round--away" title="{{ translate('delete') }}" aria-label="{{ translate('delete') }}: {{ $other->name }}"><x-k.icon name="trash" :size="17" /></button>

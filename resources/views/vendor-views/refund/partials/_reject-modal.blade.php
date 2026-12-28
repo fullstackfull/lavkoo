@@ -13,7 +13,7 @@
         <div class="modal-footer">
             <button type="button" class="k-btn k-btn--ghost" data-dismiss="modal">{{ translate('close') }}</button>
             <button type="button" class="k-btn k-btn--danger form-submit" data-form-id="submit-rejected-form-{{$refund['id']}}"
-                    data-message="{{ translate('want_to_reject_this_refund_request') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+                    data-message="{{ asked(translate('want_to_reject_this_refund_request')) }}"
                     data-redirect-route="{{ $returnsTo ?? '' }}">{{ translate('refuse_the_return') }}</button>
         </div>
     </form>

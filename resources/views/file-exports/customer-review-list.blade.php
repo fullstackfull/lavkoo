@@ -1,32 +1,24 @@
-<html>
-    <table>
-        <thead>
-            <tr>
-                <th style="font-size:18px">{{translate('customer_Reviews')}}</th>
-            </tr>
-            <tr>
-
-                <th>{{ translate('Search_Criteria').' '.'-' }}</th>
-                <th></th>
-                <th>
-                    {{translate('search_Bar_Content').' '.'-'.' '.!empty($data['key']) ?  ucwords($data['key']) : 'N/A'}}
-                    @if(isset($data['vendor']))
-                        <br>
-                        {{translate('store_Name')}} - {{$data['vendor']?->shop?->name}}
-                    @endif
-                    <br>
-                        {{translate('product').' '.'-'.' '.ucwords($data['product_name'] == 'all_products' ? translate('all_Products') : $data['product_name'])}}
-                    <br>
-                        {{translate('customer').' '.'-'.' '.ucwords($data['customer_name'] == 'all_customers' ? translate('All_Customers') : $data['customer_name']['f_name'].' '.$data['customer_name']['l_name'])}}
-                    <br>
-                         {{translate('status').' '.'-'.' '.translate(!is_null($data['status']) ? ($data['status'] == 1 ? 'active' : 'inactive') : 'all_status')}}
-                    <br>
-                        {{translate('from').' '.'-'.' '.($data['from'] ?   date('d M, Y',strtotime($data['from'])) : '') }}
-                    <br>
-                        {{translate('to').' '.'-'.' '. ($data['to'] ? date('d M, Y',strtotime($data['to'])) : '')}}
-                    <br>
-                </th>
-            </tr>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('search') => $data['key'] ?? null,
+            translate('store_Name') => ($data['vendor'] ?? null)?->shop?->name,
+            translate('product') => $data['product_name'] === 'all_products' ? translate('all_Products') : $data['product_name'],
+            translate('customer') => SheetFacts::person(person: $data['customer_name'] ?? null) ?? translate('All_Customers'),
+            translate('status') => translate(match (true) {
+                is_null($data['status']) => 'all',
+                $data['status'] == 1 => 'active',
+                default => 'inactive',
+            }),
+            translate('from') => SheetFacts::day(date: $data['from'] ?? null),
+            translate('to') => SheetFacts::day(date: $data['to'] ?? null),
+        ],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate('customer_Reviews')" :facts="$facts"/>
             <tr>
                 <td> {{translate('SL')}}	</td>
                 <td> {{translate('product_Name')}}	</td>
@@ -53,4 +45,3 @@
             @endforeach
         </thead>
     </table>
-</html>

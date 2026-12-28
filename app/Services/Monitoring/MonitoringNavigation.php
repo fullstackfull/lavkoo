@@ -14,9 +14,6 @@ namespace App\Services\Monitoring;
  */
 class MonitoringNavigation
 {
-    /** The rooms that still wear the sheet from before the machine house; the frame loads it for them alone. */
-    public const ROOMS_OF_THE_OLD_SHEET = ['energy', 'android', 'ios', 'settings'];
-
     /**
      * @return array<string, array{label: string, group: string, icon: string, hint: string}>
      */
@@ -26,8 +23,8 @@ class MonitoringNavigation
             // ---- where you start ------------------------------------------------------------
             'overview' => ['label' => 'overview', 'group' => 'situation', 'icon' => 'home', 'hint' => 'is_everything_running_and_if_not_what_comes_first'],
             'live' => ['label' => 'live_traffic', 'group' => 'situation', 'icon' => 'pulse', 'hint' => 'who_is_in_the_shop_now_and_what_do_they_open'],
-            'incidents' => ['label' => 'incidents', 'group' => 'situation', 'icon' => 'alert', 'hint' => 'many_signals_grouped_into_one_problem_with_its_timeline'],
-            'timeline' => ['label' => 'timeline', 'group' => 'situation', 'icon' => 'history', 'hint' => 'deploys_alerts_incidents_and_scheduler_runs_on_one_axis'],
+            'incidents' => ['label' => 'incidents', 'group' => 'situation', 'icon' => 'alert', 'hint' => 'what_went_wrong_and_is_it_over'],
+            'timeline' => ['label' => 'timeline', 'group' => 'situation', 'icon' => 'history', 'hint' => 'what_happened_and_in_which_order'],
 
             // ---- the application ------------------------------------------------------------
             'application' => ['label' => 'application', 'group' => 'application', 'icon' => 'layers', 'hint' => 'what_does_the_shop_run_on_and_is_it_made_ready_to_be_fast'],
@@ -45,29 +42,29 @@ class MonitoringNavigation
             'network' => ['label' => 'network', 'group' => 'infrastructure', 'icon' => 'globe', 'hint' => 'how_much_passes_through_the_network_and_does_any_of_it_get_lost'],
             'storage' => ['label' => 'storage', 'group' => 'infrastructure', 'icon' => 'archive', 'hint' => 'how_much_room_is_left'],
             'webserver' => ['label' => 'web_server', 'group' => 'infrastructure', 'icon' => 'cloud', 'hint' => 'how_is_every_request_at_the_door_answered'],
-            'energy' => ['label' => 'energy_and_hardware', 'group' => 'infrastructure', 'icon' => 'sun', 'hint' => 'temperatures_power_draw_and_electricity_cost_where_the_hardware_allows'],
+            'energy' => ['label' => 'energy_and_hardware', 'group' => 'infrastructure', 'icon' => 'sun', 'hint' => 'how_much_power_does_the_server_draw_and_what_does_it_cost'],
 
             // ---- the clients ----------------------------------------------------------------
             'web-vitals' => ['label' => 'web_performance', 'group' => 'clients', 'icon' => 'eye', 'hint' => 'how_long_does_a_customer_wait_until_the_page_is_there_and_answers'],
-            'android' => ['label' => 'android_phones', 'group' => 'clients', 'icon' => 'smartphone', 'hint' => 'crash_free_sessions_api_latency_and_version_health'],
-            'ios' => ['label' => 'iphones', 'group' => 'clients', 'icon' => 'smartphone', 'hint' => 'crash_free_sessions_api_latency_and_version_health'],
+            'android' => ['label' => 'android_phones', 'group' => 'clients', 'icon' => 'smartphone', 'hint' => 'does_the_app_work_for_those_who_have_it'],
+            'ios' => ['label' => 'iphones', 'group' => 'clients', 'icon' => 'smartphone', 'hint' => 'does_the_app_work_for_those_who_have_it'],
             'apis' => ['label' => 'apis', 'group' => 'clients', 'icon' => 'plug', 'hint' => 'how_do_the_endpoints_answer_the_apps'],
 
             // ---- the business ---------------------------------------------------------------
-            'payments' => ['label' => 'payments', 'group' => 'business', 'icon' => 'card', 'hint' => 'attempts_success_rate_gateway_latency_and_webhooks'],
-            'orders' => ['label' => 'order_integrity', 'group' => 'business', 'icon' => 'orders', 'hint' => 'orders_that_contradict_themselves_paid_but_missing_stuck_duplicated'],
-            'inventory' => ['label' => 'inventory_integrity', 'group' => 'business', 'icon' => 'bottle', 'hint' => 'negative_stock_double_deductions_and_stuck_reservations'],
+            'payments' => ['label' => 'payments', 'group' => 'business', 'icon' => 'card', 'hint' => 'does_the_money_arrive_and_is_it_booked'],
+            'orders' => ['label' => 'order_integrity', 'group' => 'business', 'icon' => 'orders', 'hint' => 'where_does_an_order_contradict_itself'],
+            'inventory' => ['label' => 'inventory_integrity', 'group' => 'business', 'icon' => 'bottle', 'hint' => 'does_the_book_say_what_lies_on_the_shelf'],
             'search' => ['label' => 'search_index', 'group' => 'business', 'icon' => 'search', 'hint' => 'does_a_customer_find_everything_you_sell'],
-            'integrations' => ['label' => 'integrations', 'group' => 'business', 'icon' => 'link', 'hint' => 'every_outbound_service_with_its_latency_and_failures'],
+            'integrations' => ['label' => 'integrations', 'group' => 'business', 'icon' => 'link', 'hint' => 'do_the_services_you_rely_on_answer'],
 
             // ---- keeping it running ---------------------------------------------------------
-            'security' => ['label' => 'security', 'group' => 'operations', 'icon' => 'lock', 'hint' => 'failed_logins_admin_activity_and_suspicious_sources'],
-            'deployments' => ['label' => 'deployments', 'group' => 'operations', 'icon' => 'upload', 'hint' => 'every_release_with_before_and_after_comparison'],
-            'backups' => ['label' => 'backups', 'group' => 'operations', 'icon' => 'copy', 'hint' => 'age_size_outcome_and_when_a_restore_was_last_tested'],
-            'synthetics' => ['label' => 'synthetic_tests', 'group' => 'operations', 'icon' => 'scan', 'hint' => 'scripted_checks_that_run_whether_or_not_anyone_is_shopping'],
-            'sla' => ['label' => 'sla_and_uptime', 'group' => 'operations', 'icon' => 'calendar', 'hint' => 'availability_per_service_with_mttd_and_mttr'],
-            'alerts' => ['label' => 'alerts', 'group' => 'operations', 'icon' => 'bell', 'hint' => 'rules_thresholds_and_what_is_currently_firing'],
-            'settings' => ['label' => 'monitoring_settings', 'group' => 'operations', 'icon' => 'sliders', 'hint' => 'thresholds_retention_privacy_and_energy_pricing'],
+            'security' => ['label' => 'security', 'group' => 'operations', 'icon' => 'lock', 'hint' => 'who_was_turned_away_and_what_did_your_people_change'],
+            'deployments' => ['label' => 'deployments', 'group' => 'operations', 'icon' => 'upload', 'hint' => 'which_version_runs_and_since_when'],
+            'backups' => ['label' => 'backups', 'group' => 'operations', 'icon' => 'copy', 'hint' => 'how_old_is_the_last_good_copy_and_does_it_come_back'],
+            'synthetics' => ['label' => 'automatic_visitor', 'group' => 'operations', 'icon' => 'scan', 'hint' => 'does_a_visitor_get_through_the_shop_to_the_checkout'],
+            'sla' => ['label' => 'uptime_of_the_shop', 'group' => 'operations', 'icon' => 'calendar', 'hint' => 'how_long_was_the_shop_there_for_its_customers'],
+            'alerts' => ['label' => 'alerts', 'group' => 'operations', 'icon' => 'bell', 'hint' => 'what_rings_now_and_when_does_each_bell_ring'],
+            'settings' => ['label' => 'monitoring_settings', 'group' => 'operations', 'icon' => 'sliders', 'hint' => 'from_when_are_you_warned_and_how_long_is_it_remembered'],
         ];
     }
 

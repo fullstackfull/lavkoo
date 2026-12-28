@@ -1,35 +1,19 @@
-<html>
+@use('App\Services\Documents\SheetFacts')
+@php
+    $facts = [
+        translate('filter_Criteria') => [
+            translate('refund_status') => translateIfKnown($data['status']),
+            translate('total_refund_requests') => count($data['refundList']),
+            translate('store_Name') => ($data['vendor'] ?? null)?->shop?->name,
+            translate('Filter_By') => ($data['data-from'] ?? null) === 'admin' ? translateIfKnown($data['filter_By']) : null,
+            ...SheetFacts::period(type: null, from: $data['from'] ?? null, to: $data['to'] ?? null),
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
 <table>
     <thead>
-    <tr>
-        <th style="font-size: 18px">{{translate('refund_Order_List')}}</th>
-    </tr>
-    <tr>
-        <th>{{ translate('filter_Criteria') .' '.'-'}}</th>
-        <th></th>
-        <th>
-            {{translate('refund_status').' '.'-'.' '.translate($data['status'])}}
-            <br>
-            {{translate('search_Bar_Content')}} - {{!empty($data['search']) ?  ucwords($data['search']) : 'N/A'}}
-            @if(isset($data['vendor']))
-            <br>
-            {{translate('store_Name')}} - {{$data['vendor']?->shop?->name}}
-            @endif
-            <br>
-            {{ucwords(translate('total'.' '.$data['status'].' '.'refund_Requests'))}} - {{count($data['refundList'])}}
-            @if(isset($data['data-from']) && $data['data-from'] == 'admin')
-                <br>
-                {{translate('Filter_By').' '.'-'.' '.ucwords(translate($data['filter_By']))}}
-            @endif
-            <br>
-            @if(isset($data['from']) && $data['from'] && isset($data['to']) && $data['to'])
-                {{translate('from').' '.'-'.' '.date('d M, Y', strtotime($data['from']))}}
-                <br>
-                {{translate('to').' '.'-'.' '.date('d M, Y', strtotime($data['to']))}}
-                <br>
-            @endif
-        </th>
-    </tr>
+    <x-sheet.head :title="translate('refund_Order_List')" :facts="$facts"/>
     <tr>
         <td> {{translate('SL')}}    </td>
         <td> {{translate('order_ID')}}    </td>
@@ -53,7 +37,7 @@
             <td>
                 {{$product->name ?? translate('product_not_found')}}
                 <br>
-                {{translate('qty') .'-'. $item?->orderDetails->qty}}
+                {{translate('qty')}}: {{$item?->orderDetails->qty}}
             </td>
             <td>
                 {{ orderMoney(order: $item?->orderDetails, amount: $product->unit_price - getProductDiscount(product: (array)$product, price: $product->unit_price)) }}
@@ -69,4 +53,3 @@
     @endforeach
     </thead>
 </table>
-</html>

@@ -21,7 +21,7 @@
          above still leads to signing in, and this stays closed. --}}
     <div class="k-cart-drawer lk-bag" role="dialog" aria-modal="true" aria-label="{{ translate('my_cart') }}">
         <header class="lk-bag__head">
-            <h2>{{ translate('my_cart') }}@if ($cart->count() > 0)<small>{{ translate('products') }}: {{ $cart->count() }}</small>@endif</h2>
+            <h2>{{ translate('my_cart') }} @if ($cart->count() > 0)<small>{{ translate('products') }}: {{ $cart->count() }}</small>@endif</h2>
             <button type="button" class="lk-window__shut" id="cart_dropdown_close" aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button>
         </header>
         @if ($cart->count() > 0)
@@ -43,7 +43,7 @@
             <div class="lk-bag__goods">
                 @php($free_delivery_status = \App\Utils\OrderManager::getFreeDeliveryOrderAmountArray($cart[0]->cart_group_id))
                 @if ($free_delivery_status['status'] && (session()->missing('coupon_type') || session('coupon_type') !='free_delivery'))
-                    @include('web-views.partials._way-to-free-delivery', ['status' => $free_delivery_status])
+                    @include('web-views.partials._way-to-free-delivery', ['status' => $free_delivery_status, 'whose' => $cart->unique('cart_group_id')->count() > 1 ? $cart[0]['shop_info'] : null])
                 @endif
                 <ul>
                     @foreach ($cart as $cartItem)

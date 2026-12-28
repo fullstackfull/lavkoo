@@ -9,19 +9,7 @@
 ])
 {{-- Where the answer is written: one field that grows with the words, and what is sent along lies above it until it goes. areas/talk.js sends it without leaving the page. The slot takes the fields nobody sees. --}}
 @php
-    $emojiWords = $emoji ? [
-        'categories.smileys-emotion' => translate('emoji_smileys_emotion'),
-        'categories.people-body' => translate('emoji_people_body'),
-        'categories.animals-nature' => translate('emoji_animals_nature'),
-        'categories.food-drink' => translate('emoji_food_drink'),
-        'categories.activities' => translate('emoji_activities'),
-        'categories.travel-places' => translate('emoji_travel_places'),
-        'categories.objects' => translate('emoji_objects'),
-        'categories.symbols' => translate('emoji_symbols'),
-        'categories.flags' => translate('emoji_flags'),
-        'categories.recents' => translate('emoji_recents'),
-        'recents.none' => translate('emoji_none'),
-    ] : [];
+    $emojiWords = $emoji ? \App\Utils\WordsOfTheSmilePicker::all() : [];
 @endphp
 <form {{ $attributes->merge(['class' => 'k-answer']) }} action="{{ $action }}" method="post" enctype="multipart/form-data" novalidate data-k-answer
       data-k-too-large="{{ translate('this_file_is_too_large') }}" data-k-not-sent="{{ translate('the_message_was_not_sent') }}"

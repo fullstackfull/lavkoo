@@ -12,7 +12,7 @@ use Tests\Support\DesignRegister;
 class EveryPageIsInTheDesignRegisterTest extends TestCase
 {
     /** How many pages still wait, by product. Take a figure down when pages were composed; it never goes up. */
-    private const WAITING_AT_MOST = ['papers' => 31, 'platform' => 7, 'vendor' => 21, 'website' => 18];
+    private const WAITING_AT_MOST = ['papers' => 0, 'platform' => 0, 'vendor' => 2, 'website' => 0];
 
     private const HOW = 'Run `php scripts/design/register.php build` and commit docs/design-system/register.';
 

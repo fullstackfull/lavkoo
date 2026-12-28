@@ -56,7 +56,7 @@ class ShippingMethodRequest extends FormRequest
         return [
             'title.required' => translate('the_title_field_is_required'),
             'duration.required' => translate('the_duration_field_is_required'),
-            'cost.numeric' => translate('the_cost_must_be_a_number')
+            'cost.numeric' => blank($this->input('cost')) ? translate('shipping_cost_is_required') : translate('the_cost_must_be_a_number'),
         ];
     }
 

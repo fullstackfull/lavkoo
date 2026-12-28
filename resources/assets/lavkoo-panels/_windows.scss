@@ -40,6 +40,10 @@ $over: "body.v2-active";
 .k-turn__says { margin-top: 8px; font-size: 14.5px; line-height: 1.7; color: var(--p-text-2); text-wrap: pretty; &:empty { display: none; } p { margin: 0; } + div { text-align: start; } }
 .k-turn__answers { display: flex; gap: 10px; margin-top: 22px; > .btn { flex: 1; justify-content: center; min-height: 46px; max-width: none; margin: 0; border-radius: 23px; font-size: 14.5px; } }
 @media (max-width: 575px) { #{$over} .modal.k-dialog--turn .modal-content { padding-top: 0; &::before { z-index: 2; } } .k-turn { height: 142px; } }
+// A notice of the platform in the window of the bell: its picture, whose it is and since when, and its words with their own lines.
+.k-dialog__notice { > small { font-size: 14px; color: var(--p-text-2); } h2 { overflow-wrap: anywhere; } .k-dialog__said { max-height: 46vh; overflow-y: auto; white-space: pre-line; overflow-wrap: anywhere; font-size: 15.5px; line-height: 1.8; color: var(--p-text); } }
+.k-dialog__picture { display: block; width: 100%; max-height: 240px; object-fit: cover; border-radius: inherit; border-end-start-radius: 0; border-end-end-radius: 0; }
+
 @media (prefers-reduced-motion: reduce) { .k-turn[data-k-turn]::before, .k-turn[data-k-turn] .k-turn__lamp:is(::before, ::after) { animation-duration: 1ms; animation-delay: 0s; } }
 
 // ---- pictures at their full size, in the dark

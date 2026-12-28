@@ -35,7 +35,9 @@
 <body>
     <main class="lk-card">
         <h1>{{ $title }}</h1>
-        <p>{{ translate('write_the_mtn_number_your_wallet_belongs_to') }}</p>
+        @if(empty($fatalError))
+            <p>{{ translate('write_the_mtn_number_your_wallet_belongs_to') }}</p>
+        @endif
 
         <div class="amount-box">
             <span class="amount-label">{{ translate('amount') }}</span>
@@ -44,6 +46,7 @@
 
         @if(!empty($fatalError))
             <div class="message error is-shown" role="alert">{{ $fatalError }}</div>
+            @include('payment.layouts._back')
         @endif
 
         <div id="phone-section" class="{{ !empty($fatalError) ? 'hidden' : '' }}">
@@ -67,7 +70,9 @@
 
         <div id="message" class="message" role="status"></div>
 
-        <div class="security-note">{{ translate('leave_this_page_open_the_payment_counts_when_mtn_confirms_it') }}</div>
+        @if(empty($fatalError))
+            <div class="security-note">{{ translate('leave_this_page_open_the_payment_counts_when_mtn_confirms_it') }}</div>
+        @endif
     </main>
 
 

@@ -27,8 +27,8 @@ $(".show-delete-data-alert").on("click", function () {
         showCancelButton: true,
         confirmButtonColor: "#1455AC",
         cancelButtonColor: "#d33",
-        cancelButtonText: getText.data("cancel"),
-        confirmButtonText: getText.data("confirm"),
+        cancelButtonText: $(this).data('alert-cancel') ?? getText.data("cancel"),
+        confirmButtonText: $(this).data('alert-confirm') ?? getText.data("confirm"),
         reverseButtons: true,
     }).then((result) => {
         if (result.value) {

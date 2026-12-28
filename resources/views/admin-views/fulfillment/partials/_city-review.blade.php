@@ -133,7 +133,7 @@
                     <div><h3>@if ($row['provider_city']){{ $row['provider_city']->name_ar }} / <bdi dir="ltr">{{ $row['provider_city']->name_en }}</bdi>@else{{ translate('torod_city_id') }}@endif <span class="k-num">{{ $mapping->external_city_id }}</span></h3><p>{{ translate('city_torod_region') }}: <span class="k-num">{{ $mapping->external_region_id }}</span> @if ($row['provider_city']){{ $row['provider_city']->region_name_ar }} / <bdi dir="ltr">{{ $row['provider_city']->region_name_en }}</bdi>@endif</p></div>
                     <p>{{ in_array($mapping->method, ['manual', 'auto_unique', 'exact_name', 'discovery'], true) ? translate('city_method_' . $mapping->method) : $mapping->method }}<br>{{ $mapping->approved_at?->diffForHumans() }}@if (! empty($decision['by']['name']))<br>{{ $decision['by']['name'] }}@endif</p>
                     <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.cities.retire', [$mapping->id]) }}">@csrf
-                        <button class="k-btn k-btn--quiet" type="submit" data-k-sure="{{ translate('are_you_sure') }}">{{ translate('retire') }}</button></form>
+                        <button class="k-btn k-btn--quiet" type="submit" data-k-sure="{{ asked(translate('are_you_sure')) }}">{{ translate('retire') }}</button></form>
                 </li>
             @endforeach
         </ul>

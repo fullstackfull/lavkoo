@@ -46,13 +46,13 @@ class NotificationController extends BaseController
      */
     public function getNotificationModalView(NotificationModalViewRequest $request ):JsonResponse
     {
+        $data = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id'], 'sent_to' => 'seller']);
+        abort_if($data === null, 404);
         $shop = $this->shopRepo->getFirstWhere(params:['seller_id'=> auth('seller')->id()]);
         $companyName = getWebConfig(name: 'company_name') ?? '';
 
         $sellerId = (int) auth('seller')->id();
         NotificationSeen::record(audience: 'seller', column: 'seller_id', readerId: $sellerId, notificationId: $request['id']);
-
-        $data = $this->notificationRepo->getFirstWhere(params: ['id' => $request['id']]);
 
         $notificationCount = NotificationModel::whereBetween('created_at', [auth('seller')->user()->created_at, now()])
             ->where('sent_to', 'seller')

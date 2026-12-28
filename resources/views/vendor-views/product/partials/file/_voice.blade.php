@@ -1,5 +1,4 @@
 {{-- What one customer said of this product, and what the shop says to it. Expects `review` and `vendorReviewReplyStatus`. --}}
-@php($asks = Session::get('direction') === 'rtl' ? '؟' : '?')
 <article @class(['k-voice', 'is-hidden' => !$review['status']])>
     <div class="k-voice__said">
         <header>
@@ -44,8 +43,8 @@
                        {{ $review['status'] == 1 ? 'checked' : '' }}
                        data-modal-id="toggle-status-modal"
                        data-toggle-id="reviews-status{{ $review['id'] }}"
-                       data-on-title="{{ translate('Want_to_Turn_ON_Customer_Reviews') . $asks }}"
-                       data-off-title="{{ translate('Want_to_Turn_OFF_Customer_Reviews') . $asks }}"
+                       data-on-title="{{ asked(translate('Want_to_Turn_ON_Customer_Reviews')) }}"
+                       data-off-title="{{ asked(translate('Want_to_Turn_OFF_Customer_Reviews')) }}"
                        data-on-message="<p>{{ translate('if_enabled_anyone_can_see_this_review_on_the_user_website_and_customer_app') }}</p>"
                        data-off-message="<p>{{ translate('if_disabled_this_review_will_be_hidden_from_the_user_website_and_customer_app') }}</p>">
                 <span class="switcher_control"></span>

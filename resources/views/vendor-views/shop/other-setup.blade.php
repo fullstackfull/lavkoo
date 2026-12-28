@@ -40,8 +40,8 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
                                         name="free_delivery_status" id="free-delivery-status" aria-label="{{ translate('free_delivery') }}"
                                         {{ $vendor['free_delivery_status'] == 1 ? 'checked' : '' }}
                                         data-modal-id = "toggle-modal" data-toggle-id = "free-delivery-status"
-                                        data-on-title = "{{ translate('want_to_Turn_ON_Free_Delivery') }}"
-                                        data-off-title = "{{ translate('want_to_Turn_OFF_Free_Delivery') }}"
+                                        data-on-title = "{{ asked(translate('want_to_Turn_ON_Free_Delivery')) }}"
+                                        data-off-title = "{{ asked(translate('want_to_Turn_OFF_Free_Delivery')) }}"
                                         data-on-message = "<p>{{ translate('from_this_amount_your_customers_pay_nothing_for_the_delivery') }}</p>"
                                         data-off-message = "<p>{{ translate('your_customers_pay_the_delivery_of_every_order') }}</p>">
                                     <span class="switcher_control"></span>
@@ -103,7 +103,7 @@ $freeDeliveryResponsibility = getWebConfig(name: 'free_delivery_responsibility')
                     <header>
                         <h3>{{ translate('the_paper_itself') }}</h3>
                         <button type="button" id="tin-certificate-edit-btn" class="k-round"
-                            data-warning-text="{{ translate('are_you_going_to_delete_the_old_file_and_upload_a_new_one') }} ?" aria-label="{{ translate('change_the_file') }}" data-k-tip="{{ translate('change_the_file') }}">
+                            data-warning-text="{{ asked(translate('are_you_going_to_delete_the_old_file_and_upload_a_new_one')) }}" aria-label="{{ translate('change_the_file') }}" data-k-tip="{{ translate('change_the_file') }}">
                             <x-k.icon name="edit" :size="17" />
                         </button>
                         @if ($certificatePathExist)

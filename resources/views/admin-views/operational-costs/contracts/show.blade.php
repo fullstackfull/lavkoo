@@ -86,7 +86,7 @@
                                 @if ($isDraft)
                                     <div class="k-deed__acts">
                                         <a class="k-round" href="{{ route('admin.operational-costs.contracts.rules.edit', [$contract->id, $rule->id]) }}" aria-label="{{ translate('edit') }}" data-k-tip="{{ translate('edit') }}"><x-k.icon name="edit" :size="17" /></a>
-                                        <form method="POST" action="{{ route('admin.operational-costs.contracts.rules.destroy', [$contract->id, $rule->id]) }}" onsubmit="return confirm(@js(translate('are_you_sure')))">@csrf
+                                        <form method="POST" action="{{ route('admin.operational-costs.contracts.rules.destroy', [$contract->id, $rule->id]) }}" onsubmit="return confirm(@js(asked(translate('are_you_sure'))))">@csrf
                                             <button class="k-round" type="submit" aria-label="{{ translate('remove') }}" data-k-tip="{{ translate('remove') }}"><x-k.icon name="trash" :size="17" /></button></form>
                                     </div>
                                 @endif

@@ -10,6 +10,10 @@
         const more = line && line.matches('[data-k-line], .k-alarm') && line.querySelector('details');
         if (!more) return;
         more.open = true;
+        for (let around = line; around; around = around.parentElement) {
+            if (around.matches('[data-k-later]')) around.hidden = false;
+            if (around.matches('details')) around.open = true;
+        }
         line.scrollIntoView({ block: 'center', behavior: isStill() ? 'auto' : 'smooth' });
     };
     onStart('.k-belfry, [data-k-named]', (stage) => {
@@ -41,6 +45,22 @@
         });
         form.addEventListener('input', say);
         say();
+    });
+
+    // The marks of a ruler follow what is written under it; a danger that comes before its warning is said at once.
+    onStart('[data-k-ruler]', (ruler) => {
+        const [warning, critical] = ['warning', 'critical'].map((mark) => ruler.querySelector(`[data-k-mark="${mark}"]`));
+        const valueOf = (field) => Number(field.value === '' ? field.placeholder : field.value);
+        const placeOf = (field) => `${Math.max(0, Math.min(100, (valueOf(field) / Number(ruler.dataset.kRuler)) * 100))}%`;
+        const draw = () => {
+            ruler.style.setProperty('--k-warns', placeOf(warning));
+            ruler.style.setProperty('--k-fails', placeOf(critical));
+            const said = ruler.querySelector('p');
+            said.hidden = valueOf(warning) <= valueOf(critical);
+            warning.setCustomValidity(said.hidden ? '' : said.textContent);
+        };
+        ruler.addEventListener('input', draw);
+        ruler.closest('form').addEventListener('reset', () => setTimeout(draw));
     });
 
     onStart('[data-k-show-later]', (button) => button.addEventListener('click', () => {

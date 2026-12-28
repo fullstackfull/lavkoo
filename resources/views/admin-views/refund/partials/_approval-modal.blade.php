@@ -13,7 +13,7 @@
         <div class="modal-footer">
             <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('close') }}</button>
             <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="submit-approve-form-{{$refund['id']}}"
-                    data-message="{{ translate('want_to_approve_this_refund_request') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
+                    data-message="{{ asked(translate('want_to_approve_this_refund_request')) }}"
                     data-redirect-route="{{ route('admin.refund-section.refund.list',['status'=>$refund['status']]) }}">{{ translate('approve') }}</button>
         </div>
     </form>

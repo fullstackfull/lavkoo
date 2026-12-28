@@ -20,7 +20,7 @@
                         @if ($product)
                             <a class="k-line-thing" href="{{ route('vendor.products.view', [$product->id]) }}" title="{{ $product->name }}"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy"><span dir="auto">{{ $product->name }}</span></a>
                         @else
-                            <span class="k-quiet">{{ translate('a_product_you_no_longer_have') }}: <span class="k-num">#{{ $line->entity_id }}</span></span>
+                            <span class="k-quiet">{{ translate('a_product_you_no_longer_have') }}: <span class="k-num">{{ $line->entity_id }}</span></span>
                         @endif
                         <i class="k-looked-at__bar" aria-hidden="true"></i>
                     </td>

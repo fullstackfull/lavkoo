@@ -68,4 +68,17 @@ class CouponRequest extends FormRequest
         return $data;
     }
 
+    /** A refusal calls a field what the form calls it. */
+    public function attributes(): array
+    {
+        return [
+            'title' => translate('coupon_title'),
+            'code' => translate('coupon_code'),
+            'start_date' => translate('Start_Date'),
+            'expire_date' => translate('expire_date'),
+            'limit' => translate('how_often_one_customer_may_use_it'),
+            'min_purchase' => translate('minimum_purchase'),
+            'max_discount' => translate('maximum_discount'),
+        ];
+    }
 }

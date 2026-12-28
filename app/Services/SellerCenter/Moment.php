@@ -31,7 +31,7 @@ class Moment
     /** Date and clock together: a table cell, a card's meta line, a drawer's subtitle. */
     public static function stamp(?DateTimeInterface $at, bool $withYear = false): string
     {
-        return self::render($at, $withYear ? 'j M Y H:i' : 'j M H:i');
+        return self::render($at, $withYear ? 'j M Y, g:i A' : 'j M, g:i A');
     }
 
     /** The day alone, where the time would be noise. */
@@ -43,7 +43,7 @@ class Moment
     /** The clock alone, for a timeline whose rows all happened on the day above them. */
     public static function time(?DateTimeInterface $at): string
     {
-        return self::render($at, 'H:i');
+        return self::render($at, 'g:i A');
     }
 
     /** The long form a page header uses: "Tuesday 25 August". */

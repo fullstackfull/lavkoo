@@ -13,8 +13,8 @@
                                {{ $category->status == 1 ? 'checked' : '' }}
                                data-modal-type="input-change-form"
                                data-modal-form="#blog-list-status-{{ $category->id }}-form"
-                               data-on-title="{{ translate('show_this_category') }}"
-                               data-off-title="{{ translate('are_you_sure_to_turn_off_the_category') }}"
+                               data-on-title="{{ asked(translate('show_this_category')) }}"
+                               data-off-title="{{ asked(translate('are_you_sure_to_turn_off_the_category')) }}"
                                data-on-message="<p>{{ translate('readers_can_choose_it_and_its_articles_carry_its_name') }}</p>"
                                data-off-message="<p>{{ translate('once_you_turn_off_it_will_not_be_accessed_when_selecting_the_category') }}</p>"
                                data-on-button-text="{{ translate('turn_on') }}"

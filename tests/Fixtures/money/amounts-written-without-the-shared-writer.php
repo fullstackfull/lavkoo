@@ -35,6 +35,9 @@ return [
             ],
         ],
         'written by the class or the closure that fills it' => [
+            'resources/themes/default/web-views/partials/_account-ledger.blade.php' => [
+                '$row[\'amount\']',
+            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
@@ -49,10 +52,6 @@ return [
             'resources/views/components/k/ledger.blade.php' => [
                 '$leadAmount',
                 '$row[\'amount\']',
-            ],
-            'resources/views/file-exports/customer-transactions.blade.php' => [
-                'translate(\'total_Credit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'credit\']',
-                'translate(\'total_Debit\').($total[\'caption\'] === null ? \'\' : \' (\'.$total[\'caption\'].\')\').\' \'.\'-\'.\' \'.$total[\'debit\']',
             ],
         ],
         'loyalty points' => [
@@ -71,9 +70,6 @@ return [
             'Modules/TaxModule/resources/views/6valley/vendor/partials/_taxed-orders.blade.php' => [
                 '$orderTransaction[\'order_amount\'] > 0 ? round(min(1, max(0, $tax / $orderTransaction[\'order_amount\'])) * 100, 1) : 0',
             ],
-            'resources/themes/default/web-views/users-profile/user-wallet.blade.php' => [
-                '$bonus->bonus_amount',
-            ],
             'resources/views/admin-views/deal/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
             ],
@@ -89,6 +85,9 @@ return [
             'resources/views/vendor-views/promotion/clearance-sale/partials/_product-add-list.blade.php' => [
                 '$clearanceProduct->discount_amount',
             ],
+            'resources/views/vendor-views/promotion/clearance-sale/partials/_the-sign.blade.php' => [
+                '$clearanceConfig?->discount_amount ?? 0',
+            ],
             'resources/views/vendor-views/transaction/partials/_settled.blade.php' => [
                 '$transaction[\'order_amount\'] > 0 ? round(min(1, max(0, $transaction[\'vendor_net_income\'] / $transaction[\'order_amount\'])) * 100, 1) : 0',
             ],
@@ -100,10 +99,6 @@ return [
             ],
         ],
         'the price of electricity, in the currency and the decimals an operator typed for it' => [
-            'resources/views/admin-views/monitoring/sections/energy.blade.php' => [
-                '$number($windowEnergy[\'cost\'][\'amount\'], 4)',
-                '$number($windowEnergy[\'cost\'][\'price_per_kwh\'], 4)',
-            ],
         ],
         'read from the model in the decimals of its currency (App\\Casts\\BnplAmountInItsCurrency), the currency beside it' => [
             'resources/views/admin-views/order/_pay-later-card.blade.php' => [
@@ -378,6 +373,9 @@ return [
             ],
         ],
         'loyalty points' => [
+            'resources/themes/default/web-views/users-profile/user-loyalty.blade.php' => [
+                'number_format((float) $count, 2, \'.\', \'\')',
+            ],
             'app/Traits/OrderEditManager.php' => [
                 'number_format($loyaltyPointReward, 2)',
             ],

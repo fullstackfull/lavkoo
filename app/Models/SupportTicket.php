@@ -60,6 +60,17 @@ class SupportTicket extends Model
         static::addGlobalScope(new StaffCountryMarketRowScope());
     }
 
+    /** Where the matter stands, as its customer reads it: closed, answered by the desk, being worked on, or waiting for the desk. */
+    public function stateForItsCustomer(): string
+    {
+        return match (true) {
+            $this->status === 'close' => 'close',
+            (bool) $this->conversations->sortBy('id')->last()?->admin_id => 'answered',
+            $this->status === 'pending' => 'pending',
+            default => 'open',
+        };
+    }
+
     public function conversations(): HasMany
     {
         return $this->hasMany(SupportTicketConv::class);

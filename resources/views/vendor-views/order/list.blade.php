@@ -166,7 +166,7 @@
                                     <span class="k-owes" title="{{ translate('you_need_to_return_the_excess_amount_to_the_customer.') }}"><x-k.icon name="refresh" :size="14" /></span>
                                 @endif
                             </span>
-                            <time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}" title="{{ dateForItsReaders($placedOn, 'l j F Y g:i A') }}">{{ dateForItsReaders($placedOn, $placedOn->isToday() ? 'g:i A' : ($placedOn->isCurrentYear() ? 'j M g:i A' : 'j M Y')) }}</time>
+                            <time class="k-table__under" datetime="{{ $placedOn->toIso8601String() }}" title="{{ dateForItsReaders($placedOn, 'l j F Y, g:i A') }}">{{ dateForItsReaders($placedOn, $placedOn->isToday() ? 'g:i A' : ($placedOn->isCurrentYear() ? 'j M, g:i A' : 'j M Y')) }}</time>
                         </td>
                         <td class="k-cell--goods">
                             <span class="k-goods">

@@ -40,7 +40,7 @@ class StorefrontSalesRoutesTest extends TestCase
 
     /** The other pages a visitor can open, each with what it serves while its storefront is stopped. */
     private const PAGES_THAT_STAY_OPEN = [
-        'orders, refunds and the account' => ['order-placed', 'order-placed-success', 'track-order', 'user-profile', 'user-account', 'account-address-add', 'account-address', 'account-address-delete',
+        'orders, refunds and the account' => ['order-placed', 'order-placed-success', 'track-order', 'user-profile', 'my-account', 'user-account', 'account-address-add', 'account-address', 'account-address-delete',
             'account-address-edit', 'account-payment', 'account-oder', 'account-order-details', 'account-order-details-vendor-info', 'account-order-details-delivery-man-info',
             'account-order-details-reviews', 'generate-invoice', 'account-wishlist', 'refund-request', 'refund-details', 'order-cancel', 'account-delete', 'refer-earn', 'user-coupons',
             'user-restock-requests', 'user-restock-request-delete', 'wallet-account', 'wallet', 'loyalty', 'ajax-loyalty-currency-amount', 'digital-product-download', 'digital-product-download-file',

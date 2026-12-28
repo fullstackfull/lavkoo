@@ -61,7 +61,7 @@
 
 @if ($rings->isNotEmpty())
     <section aria-labelledby="k-rings-title">
-        <h2 class="k-title" id="k-rings-title">{{ strtr(translate('reported_versions_in_:range'), [':range' => InWords::range(range: $range)]) }}</h2>
+        <h2 class="k-title" id="k-rings-title">{{ $rings->every(fn (array $ring) => $ring['in_window']) ? strtr(translate('reported_versions_:lately'), [':lately' => lcfirst(InWords::lately(range: $range))]) : translate('the_last_versions') }}</h2>
         <ol class="k-cases k-ringed">
             @foreach ($rings as $ring)
                 @php $found = $faultsOf($ring); @endphp
@@ -99,10 +99,6 @@
         @if ($releases['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif
         @if ($releases['baseline_release'])<p class="k-mr-lead">{{ strtr(translate('the_oldest_here_is_compared_with_:version_from_:time'), [':version' => $releases['baseline_release'], ':time' => dateForItsReaders(date: $releases['baseline_deployed_at'], format: 'j M Y')]) }}</p>@endif
     </section>
-@else
-    <x-mon.missing :state="$releases['state']" :title="strtr(translate('no_version_was_reported_in_:range'), [':range' => InWords::range(range: $range)])" :note="$releases['note'] ?? null" :remedy="$releases['remedy'] ?? null">
-        @if ($latest['state'] === 'ok' && !$latest['in_window'])<p>{{ strtr(translate('the_newest_reported_version_is_:version_from_:time_choose_a_longer_time_to_see_it'), [':version' => $latest['release'], ':time' => dateForItsReaders(date: $latest['deployed_at'], format: 'j M Y')]) }}</p>@endif
-    </x-mon.missing>
 @endif
 @include('admin-views.monitoring.actions._deployments', ['permissions' => $permissions])
 

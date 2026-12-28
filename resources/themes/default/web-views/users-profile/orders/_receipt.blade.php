@@ -104,7 +104,7 @@
             <x-lk.button kind="main" wide icon="repeat" class="get-order-again-function" data-id="{{ $order->id }}">{{ translate('order_the_same_again') }}</x-lk.button>
         @endif
         @if ($order['order_status']=='pending')
-            <x-lk.button kind="back" wide class="call-route-alert" data-route="{{ route('order-cancel',[$order->id]) }}" data-message="{{translate('want_to_cancel_this_order?')}}">{{translate('cancel_order')}}</x-lk.button>
+            <x-lk.button kind="back" wide class="call-route-alert" data-route="{{ route('order-cancel',[$order->id]) }}" data-message="{{asked(translate('want_to_cancel_this_order?'))}}">{{translate('cancel_order')}}</x-lk.button>
         @endif
     </div>
     @endunless

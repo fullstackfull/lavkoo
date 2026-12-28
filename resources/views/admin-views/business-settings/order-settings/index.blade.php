@@ -32,10 +32,8 @@
                         <label class="switcher" for="minimum-order-amount-status">
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="minimum_order_amount_status" id="minimum-order-amount-status" {{ $minimumOrderAmountStatus == 1 ? 'checked' : '' }}
                                    data-modal-type="input-change"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/minimum-order-amount-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/minimum-order-amount-off.png') }}"
-                                   data-on-title="{{ translate('want_to_turn_on_Vendor_can_set_minimum_order_amount') }}?"
-                                   data-off-title="{{ translate('want_to_turn_off_Vendor_can_set_minimum_order_amount') }}?"
+                                   data-on-title="{{ asked(translate('want_to_turn_on_Vendor_can_set_minimum_order_amount')) }}"
+                                   data-off-title="{{ asked(translate('want_to_turn_off_Vendor_can_set_minimum_order_amount')) }}"
                                    data-on-message="<p>{{ translate('turning_on_the_option,_the_vendor_can_set_up_the_minimum_order_amount_for_their_shop_product.') }}</p>"
                                    data-off-message="<p>{{ translate('turning_off_the_option,_the_vendor_can_not_set_up_the_minimum_order_amount_for_their_shop_product.') }}</p>">
                             <span class="switcher_control"></span>
@@ -52,10 +50,8 @@
                         <label class="switcher" for="guest-checkout-status">
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="guest_checkout" id="guest-checkout-status" {{ $guestCheckout == 1 ? 'checked' : '' }}
                                    data-modal-type="input-change"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/guest-checkout-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/guest-checkout-off.png') }}"
-                                   data-on-title="{{ translate('by_Turning_ON_Guest_Checkout_Mode') }}"
-                                   data-off-title="{{ translate('by_Turning_Off_Guest_Checkout_Mode') }}"
+                                   data-on-title="{{ asked(translate('by_Turning_ON_Guest_Checkout_Mode')) }}"
+                                   data-off-title="{{ asked(translate('by_Turning_Off_Guest_Checkout_Mode')) }}"
                                    data-on-message="<p>{{ translate('user_can_place_order_without_login') }}</p>"
                                    data-off-message="<p>{{ translate('user_cannot_place_order_without_login') }}</p>">
                             <span class="switcher_control"></span>
@@ -71,10 +67,8 @@
                         <label class="switcher" for="billing-input-by-customer-status">
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="billing_input_by_customer" id="billing-input-by-customer-status" {{ $billingInputByCustomer == 1 ? 'checked' : '' }}
                                    data-modal-type="input-change"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/billing-address-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/billing-address-off.png') }}"
-                                   data-on-title="{{ translate('want_to_Turn_ON_Billing_Address_in_Checkout') }}"
-                                   data-off-title="{{ translate('want_to_Turn_OFF_Billing_Address_in_Checkout') }}"
+                                   data-on-title="{{ asked(translate('want_to_Turn_ON_Billing_Address_in_Checkout')) }}"
+                                   data-off-title="{{ asked(translate('want_to_Turn_OFF_Billing_Address_in_Checkout')) }}"
                                    data-on-message="<p>{{ translate('if_enabled_the_billing_address_will_be_shown_on_the_checkout_page') }}</p>"
                                    data-off-message="<p>{{ translate('if_disabled_the_billing_address_will_be_hidden_from_the_checkout_page') }}</p>">
                             <span class="switcher_control"></span>
@@ -90,10 +84,8 @@
                         <label class="switcher" for="free-delivery-status">
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="free_delivery_status" id="free-delivery-status" {{ $freeDelivery == 1 ? 'checked' : '' }}
                                    data-modal-type="input-change"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/free-delivery-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/free-delivery-off.png') }}"
-                                   data-on-title="{{ translate('want_to_Turn_ON_Free_Delivery') }}"
-                                   data-off-title="{{ translate('want_to_Turn_OFF_Free_Delivery') }}"
+                                   data-on-title="{{ asked(translate('want_to_Turn_ON_Free_Delivery')) }}"
+                                   data-off-title="{{ asked(translate('want_to_Turn_OFF_Free_Delivery')) }}"
                                    data-on-message="<p>{{ translate('if_enabled_the_free_delivery_feature_will_be_shown_from_the_system') }}</p>"
                                    data-off-message="<p>{{ translate('if_disabled_the_free_delivery_feature_will_be_hidden_from_the_system') }}</p>">
                             <span class="switcher_control"></span>
@@ -127,10 +119,8 @@
                         <label class="switcher" for="order-verification-status">
                             <input class="switcher_input custom-modal-plugin" type="checkbox" value="1" name="order_verification" id="order-verification-status" {{ $orderVerification == 1 ? 'checked' : '' }}
                                    data-modal-type="input-change"
-                                   data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/order-verifications-on.png') }}"
-                                   data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/order-verifications-off.png') }}"
-                                   data-on-title="{{ translate('want_to_Turn_ON_Order_Delivery_Verification') }}"
-                                   data-off-title="{{ translate('want_to_Turn_OFF_Order_Delivery_Verification') }}"
+                                   data-on-title="{{ asked(translate('want_to_Turn_ON_Order_Delivery_Verification')) }}"
+                                   data-off-title="{{ asked(translate('want_to_Turn_OFF_Order_Delivery_Verification')) }}"
                                    data-on-message="<p>{{ translate('if_enabled_deliverymen_must_verify_the_order_deliveries_by_collecting_the_OTP_from_customers') }}</p>"
                                    data-off-message="<p>{{ translate('if_disabled_deliverymen_do_not_need_to_verify_the_order_deliveries') }}</p>">
                             <span class="switcher_control"></span>

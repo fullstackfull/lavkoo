@@ -1,30 +1,19 @@
-<html>
-    <table>
-        <thead>
-            <tr>
-                <th style="font-size: 18px">{{translate('deliveryman_List')}}</th>
-            </tr>
-            <tr>
-
-                <th>{{ translate('delivery_Man_Analytics') .' '.'-'}}</th>
-                <th></th>
-                <th>
-                    @if(isset($data['vendor']))
-                        {{translate('store_Name')}} - {{$data['vendor']?->shop?->name}}
-                        <br>
-                    @endif
-                        {{translate('Total_Delivery_Man').' '.'-'.' '.count($data['delivery_men'])}}
-                    <br>
-                        {{translate('active_Delivery_Man').' '.'-'.' '.$data['active']}}
-                    <br>
-                        {{translate('inactive_Delivery_man').' '.'-'.' '.$data['inactive']}}
-                </th>
-            </tr>
-            <tr>
-                <th>{{translate('Search_Criteria')}}-</th>
-                <th></th>
-                <th>  {{translate('search_Bar_Content').' '.'-'.' '.!empty($data['search']) ? $data['search'] : 'N/A'}}</th>
-            </tr>
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('store_Name') => ($data['vendor'] ?? null)?->shop?->name,
+            translate('Total_Delivery_Man') => count($data['delivery_men']),
+            translate('active_Delivery_Man') => $data['active'],
+            translate('inactive_Delivery_man') => $data['inactive'],
+        ],
+        translate('filter_Criteria') => [
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
+<table>
+    <thead>
+    <x-sheet.head :title="translate('delivery_men')" :facts="$facts"/>
             <tr>
                 <td> {{translate('SL')}}	</td>
                 <td> {{translate('Deliveryman_Image')}}</td>
@@ -40,7 +29,7 @@
             @foreach ($data['delivery_men'] as $key=>$item)
                 <tr>
                     <td> {{++$key}}	</td>
-                    <td style="height: 70px"></td>
+                    <td></td>
                     <td> {{ucwords($item->f_name)}}</td>
                     <td> {{ucwords($item->l_name)}}</td>
                     <td> {{$item->phone}}</td>
@@ -53,4 +42,3 @@
             @endforeach
         </thead>
     </table>
-</html>
