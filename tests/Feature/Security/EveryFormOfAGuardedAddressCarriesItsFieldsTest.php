@@ -207,14 +207,16 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
     private function formsByAddress(): array
     {
         $forms = [];
-        foreach ($this->views() as $view => $page) {
-            preg_match_all('#<form\b.*?</form>#s', $page, $found);
+        foreach ($this->views() as $view => $written) {
+            if (!str_contains($written, '<form')) {
+                continue;
+            }
+            $page = $this->withItsParts(view: $written);
+            preg_match_all('#<form\b.*?</form>#s', $written, $found);
 
             foreach ($found[0] as $source) {
-                $route = $this->routeThe(form: $source);
-
-                if ($route !== null) {
-                    $forms[$route->uri()][] = ['view' => $view, 'source' => $source, 'page' => $page];
+                foreach ($this->routesOfThe(form: $source) as $route) {
+                    $forms[$route->uri()][] = ['view' => $view, 'source' => $this->withItsParts(view: $source), 'page' => $page];
                 }
             }
         }
@@ -222,14 +224,36 @@ class EveryFormOfAGuardedAddressCarriesItsFieldsTest extends TestCase
         return $forms;
     }
 
-    /** The route a form posts to, named by itself or by the page of a carrier's account, or nothing for a form that only reads: a search, or a filter of a list. */
-    private function routeThe(string $form): ?RoutingRoute
+    /** A view with the parts it draws written in their places: the fields of a form may stand in a part of their own. */
+    private function withItsParts(string $view, int $deep = 0): string
+    {
+        return $deep > 3 ? $view : (string) preg_replace_callback(
+            '/@include\(\s*\'([\w.-]+)\'/',
+            function (array $drawn) use ($deep): string {
+                $file = resource_path('views/' . str_replace('.', '/', $drawn[1]) . '.blade.php');
+
+                return (is_file($file) ? $this->withItsParts(view: (string) file_get_contents($file), deep: $deep + 1) . "\n" : '') . $drawn[0];
+            },
+            $view,
+        );
+    }
+
+    /**
+     * The routes a form posts to, named by itself or by the page of a carrier's account: one, or both where the form chooses between two. Nothing
+     * for a form that only reads: a search, or a filter of a list.
+     *
+     * @return list<RoutingRoute>
+     */
+    private function routesOfThe(string $form): array
     {
         $withoutWhatBladePrints = (string) preg_replace('/\{\{.*?\}\}/s', '', $form);
         $postsSomething = preg_match('/<form\b[^>]*\bmethod\s*=\s*"post"/is', $withoutWhatBladePrints) === 1;
-        $namesARoute = preg_match('/\baction\s*=\s*"[^"]*?(?:\broute|\$page->url)\(\s*(?:name:\s*)?\'([^\']+)\'/', $form, $name) === 1;
+        if (!$postsSomething || preg_match('/\baction\s*=\s*"([^"]*)"/', $form, $action) !== 1) {
+            return [];
+        }
+        preg_match_all('/(?:\broute|\$page->url)\(\s*(?:name:\s*)?\'([^\']+)\'/', $action[1], $names);
 
-        return $postsSomething && $namesARoute ? Route::getRoutes()->getByName($name[1]) : null;
+        return array_values(array_filter(array_map(static fn (string $name): ?RoutingRoute => Route::getRoutes()->getByName($name), $names[1])));
     }
 
     /** @return iterable<string, string> */

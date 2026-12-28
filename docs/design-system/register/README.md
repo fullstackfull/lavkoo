@@ -10,9 +10,9 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 853 | 481 | 55 | 317 | 462 | 923 | 367 | 3573 | 178 |
-| [The platform panel](#the-platform-panel) | 488 | 401 | 23 | 64 | 294 | 692 | 199 | 2483 | 119 |
-| [The vendor panel](#the-vendor-panel) | 111 | 6 | 0 | 105 | 72 | 117 | 90 | 484 | 28 |
+| **All** | 852 | 466 | 53 | 333 | 460 | 923 | 375 | 3572 | 178 |
+| [The platform panel](#the-platform-panel) | 488 | 387 | 21 | 80 | 291 | 692 | 209 | 2490 | 119 |
+| [The vendor panel](#the-vendor-panel) | 110 | 5 | 0 | 105 | 73 | 117 | 88 | 476 | 28 |
 | [The website](#the-website) | 205 | 74 | 32 | 99 | 96 | 114 | 42 | 606 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
 
@@ -28,9 +28,9 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [app-carousel](platform/app-carousel.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 3 | 1 |
 | [attribute](platform/attribute.json) | 3 | 3 | 0 | 0 | 1 | 7 | 0 | 8 | 0 |
 | [banner](platform/banner.json) | 4 | 4 | 0 | 0 | 0 | 4 | 0 | 29 | 4 |
-| [blog](platform/blog.json) | 7 | 1 | 0 | 6 | 11 | 22 | 3 | 87 | 16 |
+| [blog](platform/blog.json) | 7 | 0 | 0 | 7 | 9 | 22 | 4 | 85 | 16 |
 | [brand](platform/brand.json) | 3 | 3 | 0 | 0 | 2 | 5 | 0 | 15 | 8 |
-| [business-settings](platform/business-settings.json) | 46 | 23 | 4 | 19 | 9 | 42 | 8 | 296 | 13 |
+| [business-settings](platform/business-settings.json) | 46 | 18 | 2 | 26 | 11 | 42 | 10 | 304 | 13 |
 | [category](platform/category.json) | 4 | 4 | 0 | 0 | 4 | 6 | 0 | 49 | 16 |
 | [chatting](platform/chatting.json) | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 0 |
 | [commerce](platform/commerce.json) | 5 | 5 | 0 | 0 | 4 | 13 | 0 | 36 | 0 |
@@ -55,7 +55,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [notification-accounts](platform/notification-accounts.json) | 1 | 1 | 0 | 0 | 1 | 2 | 0 | 9 | 0 |
 | [operational-costs](platform/operational-costs.json) | 16 | 16 | 0 | 0 | 0 | 28 | 11 | 163 | 0 |
 | [order](platform/order.json) | 6 | 6 | 0 | 0 | 22 | 17 | 9 | 57 | 1 |
-| [pages-and-media](platform/pages-and-media.json) | 8 | 7 | 1 | 0 | 7 | 18 | 0 | 26 | 4 |
+| [pages-and-media](platform/pages-and-media.json) | 8 | 5 | 1 | 2 | 7 | 18 | 0 | 26 | 4 |
 | [partials](platform/partials.json) | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 |
 | [pos](platform/pos.json) | 5 | 5 | 0 | 0 | 14 | 8 | 1 | 59 | 1 |
 | [product](platform/product.json) | 14 | 14 | 0 | 0 | 14 | 22 | 7 | 191 | 14 |
@@ -65,8 +65,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [refund-transaction](platform/refund-transaction.json) | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | [report](platform/report.json) | 9 | 9 | 0 | 0 | 0 | 9 | 8 | 24 | 0 |
 | [reviews](platform/reviews.json) | 1 | 1 | 0 | 0 | 2 | 3 | 0 | 9 | 0 |
-| [sales-channels](platform/sales-channels.json) | 13 | 13 | 0 | 0 | 13 | 46 | 0 | 146 | 0 |
-| [seo-settings](platform/seo-settings.json) | 10 | 10 | 0 | 0 | 8 | 12 | 0 | 50 | 2 |
+| [sales-channels](platform/sales-channels.json) | 13 | 7 | 0 | 6 | 13 | 46 | 7 | 147 | 0 |
+| [seo-settings](platform/seo-settings.json) | 10 | 10 | 0 | 0 | 5 | 12 | 0 | 50 | 2 |
 | [settings](platform/settings.json) | 3 | 3 | 0 | 0 | 2 | 2 | 0 | 12 | 0 |
 | [shipping](platform/shipping.json) | 3 | 3 | 0 | 0 | 0 | 6 | 1 | 11 | 0 |
 | [shipping-method](platform/shipping-method.json) | 2 | 1 | 0 | 1 | 0 | 6 | 0 | 17 | 0 |
@@ -94,10 +94,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [doors](vendor/doors.json) | 5 | 0 | 0 | 5 | 0 | 5 | 0 | 10 | 0 |
 | [frame](vendor/frame.json) | 7 | 0 | 0 | 7 | 2 | 1 | 0 | 1 | 0 |
 | [marketplace](vendor/marketplace.json) | 5 | 0 | 0 | 5 | 0 | 7 | 4 | 16 | 1 |
-| [order](vendor/order.json) | 5 | 2 | 0 | 3 | 15 | 9 | 23 | 49 | 1 |
-| [partials](vendor/partials.json) | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| [order](vendor/order.json) | 5 | 4 | 0 | 1 | 16 | 9 | 21 | 41 | 1 |
+| [partials](vendor/partials.json) | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 1 | 0 |
 | [pos](vendor/pos.json) | 6 | 0 | 0 | 6 | 13 | 7 | 12 | 59 | 1 |
-| [product](vendor/product.json) | 15 | 2 | 0 | 13 | 13 | 20 | 18 | 152 | 16 |
+| [product](vendor/product.json) | 14 | 0 | 0 | 14 | 13 | 20 | 18 | 152 | 16 |
 | [profile](vendor/profile.json) | 3 | 0 | 0 | 3 | 0 | 2 | 0 | 10 | 1 |
 | [promotion](vendor/promotion.json) | 3 | 0 | 0 | 3 | 3 | 12 | 4 | 26 | 1 |
 | [refund](vendor/refund.json) | 2 | 0 | 0 | 2 | 8 | 3 | 2 | 6 | 0 |

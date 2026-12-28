@@ -6,7 +6,9 @@ use App\Services\Monitoring\Collectors\CollectorRegistry;
 use App\Services\Monitoring\Support\MonitoringSettings;
 use App\Services\Monitoring\HealthScoreService;
 use App\Services\Monitoring\Ingest\MetricSink;
+use App\Services\Monitoring\LightsOfTheRooms;
 use App\Services\Monitoring\Metric;
+use App\Services\Monitoring\PulseInWords;
 use App\Services\Monitoring\Support\Clock;
 use App\Services\Monitoring\Support\SeriesReader;
 use Illuminate\Http\Request;
@@ -115,15 +117,18 @@ class PanelRegistry
     {
         $health = $this->health->evaluate();
 
-        return [
+        $pulse = [
             'status' => $health['status'],
             'score' => $health['score'],
             'coverage' => $health['coverage'],
             'stale' => $health['stale'],
             'self' => $this->selfHealth(),
+            'rooms' => app(LightsOfTheRooms::class)->of(signals: $health['signals']),
             'generated_at' => Clock::now()->toIso8601String(),
             'display_timezone' => Clock::displayTimezone(),
         ];
+
+        return $pulse + ['said' => PulseInWords::of(pulse: $pulse)];
     }
 
     /**
