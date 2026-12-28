@@ -217,7 +217,24 @@
         };
         input.addEventListener('input', show);
         input.form.addEventListener('reset', () => setTimeout(show));
-        back.addEventListener('click', () => { input.value = usual; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); });
+        const write = (value) => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true })); };
+        back.addEventListener('click', () => write(usual));
+        // The knob on the line can be drawn along it, as it looks.
+        const step = Number(input.step) || (to - from <= 1 ? 0.01 : 1);
+        const valueAt = (part) => from + (to - from > 100 ? Math.expm1(part * bent(to)) : part * bent(to));
+        const drawnTo = ({ clientX }) => {
+            const line = scale.getBoundingClientRect(), part = Math.min(1, Math.max(0, (clientX - line.left) / line.width));
+            write(Number((Math.round(valueAt(getComputedStyle(scale).direction === 'rtl' ? 1 - part : part) / step) * step).toFixed(4)));
+        };
+        const knob = scale.querySelector('.k-rule__at');
+        // A finger that scrolls the page over the line changes nothing: it has to take the knob.
+        const takesIt = ({ pointerType, clientX }) => { const { left, width } = knob.getBoundingClientRect(); return pointerType !== 'touch' || Math.abs(clientX - left - width / 2) < 24; };
+        scale.addEventListener('pointerdown', (event) => {
+            if (event.button !== 0 || input.disabled || input.readOnly || !takesIt(event)) return;
+            scale.setPointerCapture(event.pointerId);
+            if (event.pointerType !== 'touch') drawnTo(event);
+        });
+        scale.addEventListener('pointermove', (event) => { if (scale.hasPointerCapture(event.pointerId)) drawnTo(event); });
         show();
     });
 
@@ -226,8 +243,12 @@
 
     // The post of the gate stands at the score that is let through.
     onStart('[data-k-porter]', (form) => {
-        const road = form.querySelector('.k-porter__road');
-        whenChanged(form, () => road.style.setProperty('--k-post', Math.min(1, Math.max(0, Number(valueOf('recaptcha_minimum_score', form)) || 0))));
+        const line = form.querySelector('.k-porter__line');
+        whenChanged(form, () => {
+            const post = Math.min(1, Math.max(0, Number(valueOf('recaptcha_minimum_score', form)) || 0));
+            line.style.setProperty('--k-post', post);
+            line.querySelectorAll('[data-k-score]').forEach((one) => one.classList.toggle('is-kept', Number(one.dataset.kScore) < post));
+        });
     });
 
     // The two days of a tax report are sent as one word, the earlier one first whichever was chosen first.
