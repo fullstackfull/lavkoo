@@ -15358,7 +15358,7 @@ return [
 	'where_they_are_paid' => 'Dónde se le paga',
 	'they_wrote_this_account_in_their_app_themselves' => 'El repartidor escribió esta cuenta en su propia aplicación.',
 	'they_have_not_written_an_account_in_their_app_yet' => 'El repartidor aún no ha escrito una cuenta en su aplicación.',
-	'requests_to_be_paid' => 'Solicitudes de pago',
+	'requests_to_be_paid' => 'Solicitudes de retiro',
 	'no_bank_yet' => 'Aún sin banco',
 	'the_rider_hands_over_the_cash' => 'El repartidor entrega el efectivo',
 	'count_it_first_then_write_the_sum' => 'Cuéntalo primero y luego escribe la suma',
