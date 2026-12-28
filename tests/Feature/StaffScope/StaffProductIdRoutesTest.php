@@ -21,6 +21,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\BuildsStaffScopeWorld;
@@ -189,6 +190,40 @@ class StaffProductIdRoutesTest extends TestCase
     }
 
     // ---- a restricted employee ---------------------------------------------------------------------------------------------------
+
+    /** The page of the shipping permissions that names no product lists those that carry one: the products of the employee's countries, and all of them for the owner. */
+    public function test_the_products_that_carry_a_shipping_permission_are_those_of_the_scope(): void
+    {
+        Schema::dropIfExists('product_destination_permissions');
+        (require database_path('migrations/2026_12_20_100000_create_product_destination_permissions_table.php'))->up();
+        (require database_path('migrations/2026_12_20_100300_add_clearance_reference_to_product_destination_permissions.php'))->up();
+        foreach ([self::IN_SCOPE, self::FOREIGN] as $productId) {
+            DB::table('product_destination_permissions')->insert(['product_id' => $productId, 'destination_country' => 'AE', 'may_ship' => 1, 'may_export' => 0, 'may_import' => 1]);
+        }
+        $this->signInAsStaff(adminId: 1);
+        $this->assertEqualsCanonicalizing([self::IN_SCOPE, self::FOREIGN], $this->productsThatCarryAPermission());
+
+        $this->asKuwaitEmployee();
+        $this->assertSame([self::IN_SCOPE], $this->productsThatCarryAPermission());
+    }
+
+    /** @return list<int> */
+    private function productsThatCarryAPermission(): array
+    {
+        $request = Request::create('/admin/shipping/destination-permissions', 'GET');
+        $route = Route::getRoutes()->match($request);
+        $request->setRouteResolver(static fn () => $route);
+        $route->bind($request);
+        $this->app->instance('request', $request);
+        $shown = null;
+        app(ScopeProductsToStaffCountries::class)->handle($request, function (Request $request) use (&$shown) {
+            $shown = app(ProductDestinationPermissionController::class)->index($request)->getData()['opened'];
+
+            return response('reached');
+        });
+
+        return $shown->pluck('id')->map(static fn ($id): int => (int) $id)->all();
+    }
 
     public function test_a_product_in_the_scope_passes_on_every_route_that_names_one(): void
     {

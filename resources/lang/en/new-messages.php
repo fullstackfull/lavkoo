@@ -20807,4 +20807,5 @@ return [
 	'name_of_the_reason' => 'Name of the reason in the system',
 	'name_of_our_brand_or_category' => 'Our name for the brand or category',
 	'entered_by_hand' => 'Entered by hand',
+	'products_that_carry_permissions' => 'Products with shipping permissions',
 ];

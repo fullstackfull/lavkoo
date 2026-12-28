@@ -17179,4 +17179,5 @@ return [
 	'name_of_the_reason' => 'Nombre del motivo en el sistema',
 	'name_of_our_brand_or_category' => 'Nuestro nombre de la marca o categoría',
 	'entered_by_hand' => 'Introducido a mano',
+	'products_that_carry_permissions' => 'Productos con permisos de envío',
 ];

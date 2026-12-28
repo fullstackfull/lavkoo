@@ -17245,4 +17245,5 @@ return [
 	'name_of_the_reason' => 'اسم السبب في النظام',
 	'name_of_our_brand_or_category' => 'اسم العلامة أو التصنيف لدينا',
 	'entered_by_hand' => 'أُدخلت يدويًا',
+	'products_that_carry_permissions' => 'منتجات لها أذونات شحن',
 ];

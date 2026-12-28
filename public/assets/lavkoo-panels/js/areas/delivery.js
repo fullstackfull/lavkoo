@@ -224,7 +224,7 @@
         const valueAt = (part) => from + (to - from > 100 ? Math.expm1(part * bent(to)) : part * bent(to));
         const drawnTo = ({ clientX }) => {
             const line = scale.getBoundingClientRect(), part = Math.min(1, Math.max(0, (clientX - line.left) / line.width));
-            write(Number((Math.round(valueAt(getComputedStyle(scale).direction === 'rtl' ? 1 - part : part) / step) * step).toFixed(4)));
+            write(Math.round(Math.round(valueAt(getComputedStyle(scale).direction === 'rtl' ? 1 - part : part) / step) * step * 10000) / 10000);
         };
         const knob = scale.querySelector('.k-rule__at');
         // A finger that scrolls the page over the line changes nothing: it has to take the knob.
