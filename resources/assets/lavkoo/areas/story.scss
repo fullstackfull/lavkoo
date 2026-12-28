@@ -86,8 +86,7 @@
   .ml-tile--frames .ml-tile__frame{ position:absolute; inset:0; opacity:0; transition:opacity .9s var(--ml-ease); }
   .ml-tile--frames .ml-tile__frame.is-on{ opacity:1; }
   .ml-tile--frames{ min-height:80px; }
-  .ml-mswipe{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
-          padding-bottom:6px; scrollbar-width:thin; }
+  .ml-mswipe{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; }
   .ml-mswipe .ml-tile{ flex:0 0 auto; scroll-snap-align:start; height:var(--ml-sh,240px); }
   .ml-mswipe .ml-tile--small,.ml-mswipe .ml-tile--tall{ width:calc(var(--ml-sh,240px) * .75) }
   .ml-mswipe .ml-tile--square{ width:var(--ml-sh,240px) }

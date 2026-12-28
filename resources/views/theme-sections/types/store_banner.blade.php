@@ -6,13 +6,7 @@
     $layout = (string) ($s['layout'] ?? 'carousel');
 @endphp
 @if (count($cards))
-    @if (!empty($s['title']) || !empty($s['subtitle']))
-        <div class="ml-sec-head ml-reveal">
-            @if (!empty($s['title']))<h2>{{ $s['title'] }}</h2>@endif
-            <div class="ml-rule"></div>
-            @if (!empty($s['subtitle']))<p>{{ $s['subtitle'] }}</p>@endif
-        </div>
-    @endif
+    @include('theme-sections.partials.heading')
 
     @if ($layout === 'carousel')
         @include('theme-sections.partials.hero', ['slides' => $cards, 'settings' => $s, 'index' => 'sb' . $loop->index, 'placeholder' => $__placeholder])

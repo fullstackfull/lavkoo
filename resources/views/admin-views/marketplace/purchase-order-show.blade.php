@@ -68,7 +68,7 @@
                 </li>
             @endforeach
         </ol>
-        <p class="k-lading__sum"><span>{{ translate('total') }}</span><b>{{ amountWithCode(amount: $order->total, currencyCode: $order->currency) }}</b></p>
+        <p class="k-lading__sum"><span>{{ translate('total') }}</span><b>{{ amountWithCode(amount: $order->total, currencyCode: $order->currency) }}</b>@if (blank($order->currency))<small>{{ translate('currency') }}: {{ translate('not_said') }}</small>@endif</p>
         @if ($order->notes)<p class="k-lading__note"><b>{{ translate('notes') }}</b><bdi>{{ $order->notes }}</bdi></p>@endif
     </div>
 @endsection

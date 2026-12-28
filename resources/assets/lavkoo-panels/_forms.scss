@@ -27,6 +27,8 @@ body.v2-active :is(#{$fields}):is(:disabled, [readonly]:not([data-toggle], [clas
 body.v2-active :is(.form-control, .form-select, .custom-select, .k-input, .k-select, .k-textarea):is(.is-invalid, .error, [aria-invalid="true"]) { background-image: none; box-shadow: inset 0 0 0 1.5px var(--p-bad) !important; }
 body.v2-active textarea[class]:is(.form-control, .k-textarea) { min-height: 76px; line-height: 1.65; resize: vertical; field-sizing: content; max-height: 420px; }
 body.v2-active :is(input, textarea)[class]::placeholder { color: var(--p-muted); opacity: .8; }
+// an empty field that finds its direction by its words has none yet: its hint is written as the page is
+[dir="rtl"] body.v2-active :is(input, textarea)[dir="auto"]:placeholder-shown { direction: rtl; }
 body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) {
   --k-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%232c4a3e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   -webkit-appearance: none;
@@ -41,10 +43,10 @@ body.v2-active :is(select.form-select, select.k-select, select.form-control, sel
 [dir="rtl"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) { background-position: 15px 50%; }
 :root[data-k-theme="dark"] body.v2-active :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]), body.v2-active .k-night :is(select.form-select, select.k-select, select.form-control, select.custom-select):not([multiple]) { --k-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23cbd8cd' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 body.v2-active .select2-container--default .select2-selection--single .select2-selection__rendered { padding: 0; padding-inline-end: 22px; line-height: 26px; color: var(--p-text); }
-body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow { top: 0; height: 44px; width: 38px; b { border: 0; width: 7px; height: 7px; margin: -5px 0 0 -4px; border-inline-end: 1.8px solid var(--p-text-2); border-bottom: 1.8px solid var(--p-text-2); transform: rotate(45deg); transition: transform var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
-[dir="rtl"] body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow b { transform: rotate(-45deg); }
-body.v2-active .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b { border-color: var(--p-text) !important; border-width: 0; border-inline-end-width: 1.8px; border-bottom-width: 1.8px; margin-top: -1px; transform: rotate(225deg); }
-[dir="rtl"] body.v2-active .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b { transform: rotate(135deg); }
+body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow, body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow { top: 0; height: 44px; width: 38px; b { border: 0; width: 7px; height: 7px; margin: -5px 0 0 -4px; border-inline-end: 1.8px solid var(--p-text-2); border-bottom: 1.8px solid var(--p-text-2); transform: rotate(45deg); transition: transform var(--p-base) var(--p-ease), margin var(--p-base) var(--p-ease); } }
+[dir="rtl"] body.v2-active .select2-container--default .select2-selection--single .select2-selection__arrow b, [dir="rtl"] body.v2-active .select2-container--default .select2-selection--multiple .select2-selection__arrow b { transform: rotate(-45deg); }
+body.v2-active .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b, body.v2-active .select2-container--default.select2-container--open .select2-selection--multiple .select2-selection__arrow b { border-color: var(--p-text) !important; border-width: 0; border-inline-end-width: 1.8px; border-bottom-width: 1.8px; margin-top: -1px; transform: rotate(225deg); }
+[dir="rtl"] body.v2-active .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b, [dir="rtl"] body.v2-active .select2-container--default.select2-container--open .select2-selection--multiple .select2-selection__arrow b { transform: rotate(135deg); }
 
 // Fields of the old libraries: what stands joined to a field, what a field opens, and the editor's frame.
 body.v2-active .input-group { flex-wrap: nowrap; border-radius: 14px; > :not(:first-child):not(.dropdown-menu) { margin-inline-start: 0; } > :is(.form-control, .form-select, .custom-select) { border-radius: 14px; &:not(:first-child) { border-start-start-radius: 0; border-end-start-radius: 0; } &:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; } } }
@@ -168,12 +170,13 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-line--whole { grid-template-columns: minmax(0, 1fr); gap: 10px; .k-line__ask { padding-top: 0; } }
 .k-line--switch { grid-template-columns: minmax(0, 1fr) auto; align-items: center; .k-line__ask { padding-top: 0; } }
 .k-line--middle { align-items: center; .k-line__ask { padding-top: 0; } }
-.k-line.has-changed .k-line__name::after, .k-field.has-changed > .k-field__label::after { content: ""; align-self: center; display: inline-block; width: 7px; height: 7px; margin-inline-start: 2px; border-radius: 50%; background: var(--p-sand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sand) 26%, transparent); }
+.k-line.has-changed .k-line__name::after, .k-field.has-changed > .k-field__label::after { content: ""; align-self: center; display: inline-block; width: 7px; height: 7px; margin-inline-start: 6px; border-radius: 50%; background: var(--p-sand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-sand) 26%, transparent); }
 @container (max-width: 620px) { .k-line:not(.k-line--switch) { grid-template-columns: minmax(0, 1fr); gap: 8px; .k-line__ask { padding-top: 0; } } .k-part__beside .k-scene { display: none; } }
 .k-help { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -2px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--p-muted); font-size: 13px; line-height: 1; cursor: help; &:hover { color: var(--p-text); background: var(--p-fill); } }
 
 // A word beside a chapter: something to know, or something that will not work as it stands.
 .k-word { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0 12px; padding: 11px 16px; border-radius: 16px; background: var(--p-fill); color: var(--p-text-2); font-size: 13.5px; line-height: 1.6; > svg { flex: none; margin-top: 2px; color: var(--p-sand); } p { margin: 0; } a { font-weight: 700; color: var(--p-link); text-decoration: underline; text-underline-offset: 3px; } }
+.k-word ul { margin-bottom: 0; }
 .k-word--danger { background: var(--p-bad-soft); color: var(--p-bad); > svg { color: inherit; } }
 .k-word--warning { background: var(--p-warn-soft); color: var(--p-warn); > svg { color: inherit; } }
 .k-word--good { background: var(--p-ok-soft); color: var(--p-ok); > svg { color: inherit; } }
@@ -216,3 +219,8 @@ body.v2-active :is(.form-check-input, .k-tick):not(.switcher_input):disabled { o
 .k-asks .k-tree ul { padding-top: 0; li { margin-bottom: 0; } }
 .k-asks__foot { display: flex; gap: 10px; border-top: 1px solid var(--p-line); .k-btn { flex: 1; justify-content: center; min-height: 46px; border-radius: 23px; } }
 @media (max-width: 767px) { .k-answer > span { min-height: 44px; border-radius: 22px; } }
+
+// ---- what search engines may do with a page: of a product, and of any page of the shop
+.k-engines { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; > legend { float: inline-start; width: 100%; margin: 0; font-size: 14px; font-weight: 700; color: var(--p-text); } }
+.k-engines__more { > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; font-weight: 700; color: var(--p-link); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } > svg { transition: rotate var(--p-base) var(--p-ease); } } &[open] > summary > svg { rotate: 180deg; } }
+.k-engines__most { display: flex; align-items: center; gap: 12px; > input.form-control { width: 104px; } > select.form-select { width: 134px; } }

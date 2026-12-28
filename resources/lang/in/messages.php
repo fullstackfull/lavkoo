@@ -746,7 +746,7 @@ return [
 	"From_enabling_VAT/GST_to_choosing_whether_tax_is_included_in_or_added_to_prices,_you_have_full_control." => "वैट/जीएसटी को सक्षम करने से लेकर यह चुनने तक कि कर कीमतों में शामिल है या जोड़ा गया है, आपका पूरा नियंत्रण है।",
 	"From_this_list,_you_can_manage_all_your_VAT/Tax_records_in_one_place._Use_the_Export_and_Import_buttons_to_quickly_back_up_or_upload_a_VAT/Tax_list." => "इस सूची से, आप अपने सभी वैट/टैक्स रिकॉर्ड एक ही स्थान पर प्रबंधित कर सकते हैं। वैट/टैक्स सूची का त्वरित बैकअप लेने या अपलोड करने के लिए निर्यात और आयात बटन का उपयोग करें।",
 	"GST" => "जीएसटी",
-	"Gallery" => "गैलरी",
+	"Gallery" => 'फ़ाइल मैनेजर',
 	"Gateway" => "प्रवेश द्वार",
 	"General" => "सामान्य",
 	"General_Information" => "सामान्य जानकारी",

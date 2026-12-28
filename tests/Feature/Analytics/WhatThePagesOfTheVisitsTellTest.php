@@ -7,6 +7,7 @@ use App\Services\Analytics\AnalyticsEvent;
 use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\Analytics\CampaignService;
 use App\Services\Analytics\Reporting\AnalyticsReporting;
+use App\Services\Analytics\Reporting\RealTraffic;
 use App\Services\Analytics\Reporting\TakingsByCurrency;
 use App\Services\Analytics\Reporting\VisitsOverTime;
 use App\Services\Analytics\Reporting\WaysThroughTheShop;
@@ -145,7 +146,49 @@ class WhatThePagesOfTheVisitsTellTest extends TestCase
 
         $this->assertSame('', WordsOfTheVisits::ofPlace(event: $event('/api/v1/cart')));
         $this->assertSame(translate('the_basket'), WordsOfTheVisits::ofPlace(event: $event('/shop-cart')));
-        $this->assertSame('Rose water', WordsOfTheVisits::ofPlace(event: $event('/product/{slug}', 'product', '7'), names: [7 => 'Rose water']));
+        $this->assertSame('Rose water', WordsOfTheVisits::ofPlace(event: $event('/product/{slug}', 'product', '7'), names: ['product' => [7 => 'Rose water']]));
+        $this->assertStringNotContainsString('/api', WordsOfTheVisits::of(dimension: 'landing_path', key: '/api/v1/cart'));
+    }
+
+    public function test_a_visit_that_ordered_twice_bought_once(): void
+    {
+        $this->aVisit(at: '2026-12-19 10:00:00', session: ['source' => 'google', 'orders' => 2]);
+        $this->aVisit(at: '2026-12-19 11:00:00', session: ['source' => 'google']);
+        $this->aVisit(at: '2026-12-19 12:00:00', session: ['source' => null, 'orders' => 1]);
+        $this->aVisit(at: '2026-12-19 13:00:00', session: ['source' => 'google', 'orders' => 1, 'is_bot' => 1]);
+
+        $this->assertEquals(['google' => 1, '(not set)' => 1], app(RealTraffic::class)->visitsThatBought(way: 'source', window: $this->week()));
+    }
+
+    public function test_a_list_begins_with_what_was_visited_most(): void
+    {
+        foreach (['instagram' => 1, 'google' => 3, 'whatsapp' => 2] as $source => $visits) {
+            foreach (range(1, $visits) as $hour) {
+                $this->aVisit(at: "2026-12-19 1{$hour}:00:00", session: ['source' => $source]);
+            }
+        }
+        Artisan::call('analytics:rollup', ['--date' => '2026-12-20', '--days' => 2]);
+
+        $this->assertSame(['google', 'whatsapp', 'instagram'], array_column(app(AnalyticsReporting::class)->breakdown($this->week(), 'source')['rows'], 'key'));
+    }
+
+    public function test_what_was_written_down_this_minute_is_not_told_in_seconds(): void
+    {
+        $this->assertSame(translate('a_moment_ago'), WordsOfTheVisits::howLongAgo(now()->subSeconds(20)->toDateTimeString()));
+        $this->assertNotSame(translate('a_moment_ago'), WordsOfTheVisits::howLongAgo(now()->subMinutes(5)->toDateTimeString()));
+    }
+
+    public function test_a_refused_destination_is_told_at_its_own_field(): void
+    {
+        $this->mock(AnalyticsPermissionService::class)->shouldReceive('can')->andReturn(true);
+        $request = Request::create(uri: '/admin/analytics/campaign', method: 'POST', parameters: ['name' => 'Test', 'destination_url' => 'https://elsewhere.example/x']);
+        $request->setLaravelSession(app('session.store'));
+        app()->instance('request', $request);
+
+        app(AnalyticsController::class)->storeCampaign($request);
+
+        $this->assertSame(session('error'), session('errors')->first('destination_url'));
+        $this->assertNotEmpty(session('error'));
     }
 
     public function test_the_days_of_ones_own_travel_with_the_window(): void

@@ -11,16 +11,16 @@
     <div class="outline-wrapper"><div class="bg-animate k-making__fields">
         <div class="k-found" aria-label="{{ translate('how_it_is_found') }}">
             <span class="k-found__address" dir="ltr">{{ preg_replace('~^https?://~', '', url('/product')) }}/…</span>
-            <strong class="k-found__title" data-k-mirror="meta_title" data-k-empty="{{ translate('meta_Title') }}" dir="auto"></strong>
-            <span class="k-found__text" data-k-mirror="meta_description" data-k-empty="{{ translate('meta_Description') }}" dir="auto"></span>
+            <strong class="k-found__title" data-k-mirror="meta_title" data-k-empty="{{ $product['name'] ?? translate('title_in_search_results') }}" dir="auto"></strong>
+            <span class="k-found__text" data-k-mirror="meta_description" data-k-empty="{{ translate('text_below_the_title') }}" dir="auto"></span>
         </div>
-        <x-k.field :label="translate('meta_Title')" for="meta_title" :help="translate('add_the_products_title_name_taglines_etc_here') . ' ' . translate('this_title_will_be_seen_on_Search_Engine_Results_Pages_and_while_sharing_the_products_link_on_social_platforms')">
+        <x-k.field :label="translate('title_in_search_results')" for="meta_title" :help="translate('add_the_products_title_name_taglines_etc_here') . ' ' . translate('this_title_will_be_seen_on_Search_Engine_Results_Pages_and_while_sharing_the_products_link_on_social_platforms')">
             <x-slot:beside><x-k.room most="100" /></x-slot:beside>
-            <input type="text" name="meta_title" id="meta_title" data-maxlength="100" value="{{ $seo?->title ?? $product?->meta_title }}" placeholder="{{ translate('meta_Title') }}" class="form-control" dir="auto">
+            <input type="text" name="meta_title" id="meta_title" data-maxlength="100" value="{{ $seo?->title ?? $product?->meta_title }}" placeholder="{{ translate('ex') }}: {{ translate('new_Product') }}" class="form-control" dir="auto">
         </x-k.field>
-        <x-k.field :label="translate('meta_Description')" for="meta_description" :help="$about">
+        <x-k.field :label="translate('text_below_the_title')" for="meta_description" :help="$about">
             <x-slot:beside><x-k.room most="160" /></x-slot:beside>
-            <textarea rows="3" name="meta_description" id="meta_description" data-maxlength="160" class="form-control" dir="auto">{{ $seo?->description ?? $product?->meta_description }}</textarea>
+            <textarea rows="3" name="meta_description" id="meta_description" data-maxlength="160" class="form-control" placeholder="{{ translate('one_or_two_sentences_that_make_people_open_the_page') }}" dir="auto">{{ $seo?->description ?? $product?->meta_description }}</textarea>
         </x-k.field>
         <x-k.field class="k-found__picture" :label="translate('the_picture_of_a_shared_link')" for="meta_image_input">
             <x-k.drop shape="2/1" :src="$picture" for="meta_image_input">

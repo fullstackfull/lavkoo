@@ -11,10 +11,11 @@
         $campaigns = collect($data['campaigns']);
         $best = $campaigns->where('row.orders', '>', 0)->sortByDesc('row.orders')->first();
         $appLinks = $data['app_links'];
+        $lately = collect($data['per_day']['rows'] ?? [])->keyBy('key');
     @endphp
     <header class="k-came-back">
         @if ($best)
-            <p class="k-came-back__best"><span>{{ translate('brought_the_most_orders') }}</span><strong><bdi>{{ $best['row']->name }}</bdi></strong><small>{{ translate('orders') }}: <b class="k-num">{{ number_format($best['row']->orders) }}</b></small></p>
+            <p class="k-came-back__best"><span>{{ translate('brought_the_most_orders_since_it_began') }}</span><strong><bdi>{{ $best['row']->name }}</bdi></strong><small>{{ translate('orders') }}: <b class="k-num">{{ number_format($best['row']->orders) }}</b></small></p>
         @endif
         <x-k.button variant="primary" icon="plus" data-k-make>{{ translate('build_a_campaign_link') }}</x-k.button>
     </header>
@@ -40,6 +41,7 @@
     </x-k.maker>
 
     <section class="k-came-back__list" aria-label="{{ translate('campaign_links') }}">
+        @if ($campaigns->isNotEmpty())<p class="k-legend k-came-back__key"><span><i class="k-came__since" aria-hidden="true"></i>{{ translate('since_the_campaign_began') }}</span><span><i class="k-came__lately" aria-hidden="true"></i>{{ translate('of_it_in_the_chosen_days') }}</span></p>@endif
         @forelse ($data['campaigns'] as $item)
             @php
                 $campaign = $item['row'];
@@ -48,6 +50,7 @@
                     ? ($campaign->revenue > 0 ? [amountWithCode(amount: $campaign->revenue, currencyCode: $data['currency_code'])] : [])
                     : collect($data['earned'][$campaign->id] ?? [])->map(static fn (array $sum, string $code): string => amountWithCode(amount: $sum['revenue'], currencyCode: $code))->values()->all();
                 $widest = max(1, $campaign->clicks, $campaign->sessions);
+                $here = $lately[$campaign->id] ?? ['sessions' => 0, 'orders' => 0];
             @endphp
             <article @class(['k-came', 'is-resting' => !$isRunning])>
                 <a class="k-came__code" href="{{ route('admin.analytics.campaign.qr', ['id' => $campaign->id]) }}" target="_blank" rel="noopener" data-k-tip="{{ translate('open_the_qr_at_full_size') }}" aria-label="{{ translate('open_the_qr_at_full_size') }}: {{ $campaign->name }}">
@@ -59,16 +62,17 @@
                         @elseif (!$campaign->is_active)<x-k.badge tone="neutral">{{ translate('paused') }}</x-k.badge>
                         @else<x-k.badge tone="success">{{ translate('live') }}</x-k.badge>@endif
                     </h3>
-                    <p class="k-note" data-k-tip="{{ $campaign->utm_source }} / {{ $campaign->utm_medium }} / {{ $campaign->utm_campaign }}">{{ WordsOfTheVisits::of(dimension: 'source', key: $campaign->utm_source) }} · {{ WordsOfTheVisits::of(dimension: 'medium', key: $campaign->utm_medium) }}@if ($campaign->expires_at) · {{ translate('expires_on') }}: {{ dateForItsReaders($campaign->expires_at, 'j F Y') }}@endif</p>
+                    <p class="k-note k-came__marks" data-k-tip="{{ $campaign->utm_source }} / {{ $campaign->utm_medium }} / {{ $campaign->utm_campaign }}">@foreach (array_unique([WordsOfTheVisits::of(dimension: 'source', key: $campaign->utm_source), WordsOfTheVisits::of(dimension: 'medium', key: $campaign->utm_medium)]) as $mark)<bdi>{{ $mark }}</bdi>@endforeach</p>
+                    @if ($campaign->expires_at)<p class="k-note">{{ translate('expires_on') }}: {{ dateForItsReaders($campaign->expires_at, 'j F Y') }}</p>@endif
                     <span class="k-came__link">
                         <input type="text" readonly dir="ltr" value="{{ $item['short_url'] }}" aria-label="{{ translate('share_this') }}" data-k-copied="{{ translate('copied') }}">
                         <button type="button" class="k-btn k-btn--secondary k-btn--sm" data-k-copy>{{ translate('copy') }}</button>
                     </span>
-                    <details class="k-came__leads"><summary>{{ translate('it_leads_to') }}</summary><code dir="ltr">{{ $item['tagged_url'] }}</code></details>
+                    <details class="k-came__leads"><summary>{{ translate('where_the_link_leads') }}<x-k.icon name="chevron-down" :size="14" /></summary><code dir="ltr">{{ $item['tagged_url'] }}</code></details>
                 </div>
                 <ol class="k-came__way">
-                    @foreach ([[translate('clicks'), $campaign->clicks], [translate('visits'), $campaign->sessions], [translate('orders'), $campaign->orders]] as [$called, $count])
-                        <li style="--k-share: {{ round(100 * $count / $widest, 2) }}%"><span>{{ $called }}</span><b class="k-num">{{ number_format($count) }}</b><i aria-hidden="true"></i></li>
+                    @foreach ([[translate('clicks'), $campaign->clicks, null], [translate('visits'), $campaign->sessions, $here['sessions']], [translate('orders'), $campaign->orders, $here['orders']]] as [$called, $count, $ofLate])
+                        <li style="--k-share: {{ round(100 * $count / $widest, 2) }}%; --k-lately: {{ round(100 * min($ofLate ?? 0, $count) / max(1, $count), 1) }}%" @if ($ofLate !== null) data-k-tip="{{ $called }}: {{ number_format($count) }}" data-k-tip-note="{{ translate('of_it_in_the_chosen_days') }}: {{ number_format($ofLate) }}" @endif><span>{{ $called }}</span><b class="k-num">{{ number_format($count) }}</b><i aria-hidden="true"></i></li>
                     @endforeach
                     @if ($item['unconverted_clicks'] > 0)
                         <li class="k-came__lost">{{ translate('clicks_that_were_no_visit') }}: <span class="k-num">{{ number_format($item['unconverted_clicks']) }}</span> <button type="button" class="k-lines-of__other" data-k-tip="{{ translate('clicks_never_became_a_visit_link_previews_and_crawlers_usually_account_for_this') }}" aria-label="{{ translate('clicks_never_became_a_visit_link_previews_and_crawlers_usually_account_for_this') }}">?</button></li>
@@ -77,9 +81,9 @@
                 <div class="k-came__took">
                     <span>{{ translate('what_came_back') }}</span>
                     @forelse (array_slice($took, 0, 3) as $written)<strong dir="ltr">{{ $written }}</strong>@empty<strong class="is-none">{{ translate('nothing_came_back_yet') }}</strong>@endforelse
-                    @if (count($took) > 3)<button type="button" class="k-lines-of__other" data-k-tip="{{ implode(' · ', array_slice($took, 3)) }}">{{ translate('and_others') }}: {{ count($took) - 3 }}</button>@endif
-                    <small>{{ translate('conversion') }}: <span class="k-num">{{ $item['conversion_rate'] !== null ? $item['conversion_rate'] . '%' : '—' }}</span></small>
-                    <small>{{ translate('opened_in_the_app') }}: <span class="k-num">{{ $item['app_clicks'] === null ? '—' : number_format($item['app_clicks']) }}</span></small>
+                    @if (count($took) > 3)<button type="button" class="k-lines-of__other" data-k-tip="{{ translate('what_came_back') }}" data-k-tip-note="{{ implode("\n", $took) }}">{{ translate('and_others') }}: {{ count($took) - 3 }}</button>@endif
+                    @if ($item['conversion_rate'] !== null)<small>{{ translate('conversion') }}: <bdi class="k-num">{{ $item['conversion_rate'] }}%</bdi></small>@endif
+                    @if ($item['app_clicks'] !== null)<small>{{ translate('opened_in_the_app') }}: <span class="k-num">{{ number_format($item['app_clicks']) }}</span></small>@endif
                 </div>
                 <form class="k-came__do" method="POST" action="{{ route('admin.analytics.campaign.toggle', ['id' => $campaign->id]) }}">
                     @csrf
@@ -91,7 +95,8 @@
             <div class="k-pane"><x-k.empty icon="link" :title="translate('no_campaign_link_yet')" :text="translate('build_one_above_every_visit_that_arrives_through_it_carries_its_tagging_so_the_orders_it_produced_can_be_counted')" /></div>
         @endforelse
         @includeWhen($data['campaigns'] !== [] && !$data['has_one_money'], 'admin-views.analytics.partials._as-far-as-events', ['always' => true])
-        @if ($data['campaigns'] !== [])<p class="k-note">{{ translate('what_a_campaign_cost_is_not_kept_here_so_no_profit_is_told') }}@unless ($data['has_one_money']) · {{ translate('totals_of_different_currencies_are_not_added') }}@endunless</p>@endif
+        @if ($campaigns->isNotEmpty() && $campaigns->every(static fn (array $one): bool => $one['app_clicks'] === null))<p class="k-note">{{ translate('opened_in_the_app') }}: {{ translate('not_known') }}</p>@endif
+        @if ($data['campaigns'] !== [])<p class="k-note">{{ translate('what_a_campaign_cost_is_not_kept_here_so_no_profit_is_told') }}</p>@unless ($data['has_one_money'])<p class="k-note">{{ translate('totals_of_different_currencies_are_not_added') }}</p>@endunless @endif
     </section>
 
     <div class="k-visits__two">

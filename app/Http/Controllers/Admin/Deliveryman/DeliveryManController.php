@@ -14,8 +14,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
 use App\Http\Requests\Admin\DeliveryManAddRequest;
 use App\Http\Requests\Admin\DeliveryManUpdateRequest;
+use App\Services\Delivery\RidersOnTheRoad;
 use App\Services\DeliveryManBalanceService;
 use App\Services\DeliveryManService;
+use App\Services\Staff\StaffCountryScope;
 use App\Traits\CommonTrait;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -29,17 +31,22 @@ class DeliveryManController extends Controller
 {
     use CommonTrait;
 
+    /** How many riders are drawn at the head of the list, those with the most orders on them. */
+    private const DRAWN_ON_THE_ROAD = 22;
+
     /**
      * @param DeliveryManRepositoryInterface $deliveryManRepo
      * @param OrderRepositoryInterface $orderRepo
      * @param ReviewRepositoryInterface $reviewRepo
      * @param OrderStatusHistoryRepositoryInterface $orderStatusHistoryRepo
+     * @param RidersOnTheRoad $road
      */
     public function __construct(
         private readonly DeliveryManRepositoryInterface        $deliveryManRepo,
         private readonly OrderRepositoryInterface              $orderRepo,
         private readonly ReviewRepositoryInterface             $reviewRepo,
-        private readonly OrderStatusHistoryRepositoryInterface $orderStatusHistoryRepo
+        private readonly OrderStatusHistoryRepositoryInterface $orderStatusHistoryRepo,
+        private readonly RidersOnTheRoad                       $road,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -59,11 +66,33 @@ class DeliveryManController extends Controller
         }
         $deliveryMens = $this->deliveryManRepo->getListWhere(
             searchValue: requestString('searchValue') ?: null,
-            filters: ['seller_id' => 0, 'sort_by' => $request['sort_by'] ?? 'latest'],
+            filters: ['seller_id' => 0, 'sort_by' => $request['sort_by'] ?? 'latest', ...$this->askedOfTheRoad()],
             relations: $relations,
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
-        return view('admin-views.delivery-man.list', compact('deliveryMens'));
+        $riderIds = $deliveryMens->getCollection()->pluck('id');
+
+        // The books of a rider name no country, so an employee of some countries is not shown them, as on the page of the earnings.
+        $showsMoney = !app(StaffCountryScope::class)->restricts();
+
+        return view('admin-views.delivery-man.list', [
+            'deliveryMens' => $deliveryMens,
+            'stands' => $this->road->count(),
+            'onTheirWay' => $this->road->onTheirWay(most: self::DRAWN_ON_THE_ROAD),
+            'carried' => $this->road->carriedBy(riderIds: $riderIds),
+            'showsMoney' => $showsMoney,
+            'cashOf' => $showsMoney ? $this->road->cashOf(riderIds: $riderIds) : collect(),
+            'cashInAllHands' => $showsMoney ? $this->road->cashInAllHands() : collect(),
+        ]);
+    }
+
+    /** @return array{stands: string|null, holds: bool} what the head of the list narrows it to */
+    private function askedOfTheRoad(): array
+    {
+        return [
+            'stands' => requestString('stands') ?: null,
+            'holds' => requestString('holds') === '1' && !app(StaffCountryScope::class)->restricts(),
+        ];
     }
 
     public function getAddView(Request $request): View
@@ -106,9 +135,9 @@ class DeliveryManController extends Controller
         $deliveryMens = $this->deliveryManRepo->getListWhere(
             orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
-            filters: ['seller_id' => 0, 'sort_by' => $request['sort_by'] ?? 'latest'],
+            filters: ['seller_id' => 0, 'sort_by' => $request['sort_by'] ?? 'latest', ...$this->askedOfTheRoad()],
             relations: $relations,
-            dataLimit: PagedList::sizeOrTheShopsDefault(),
+            dataLimit: 'all',
         );
 
         $active = $deliveryMens->where('is_active', 1)->count();

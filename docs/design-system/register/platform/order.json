@@ -20,7 +20,7 @@
             "admin.orders.list"
         ],
         "tables": 1,
-        "fields": 16,
+        "fields": 17,
         "old look": 0,
         "state": "composed",
         "composed": "The road of the orders over the list: every state is a halt with its number, what went back leaves the road below it, and a halt filters the list; a row opens its order beside the table."

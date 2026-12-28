@@ -334,7 +334,9 @@ class OrderRepository implements OrderRepositoryInterface
             })->when(!empty($nullFields), function ($query) use ($nullFields) {
                 $query->whereNull($nullFields);
             })->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
 
         $filters['searchValue'] = $searchValue;
@@ -393,6 +395,7 @@ class OrderRepository implements OrderRepositoryInterface
                     $query->whereDate('created_at', '>=', $filters['from'])
                         ->whereDate('created_at', '<=', $filters['to']);
                 }
+            )->when(isset($filters['storefront_country']), fn ($query) => app(OrderStorefront::class)->narrow(orders: $query, country: $filters['storefront_country'])
             )->when(isset($filters['filter']), fn ($query) => $this->narrowToTheKind(query: $query, filterType: $filters['filter'])
             )->when($searchValue, fn ($query) => $this->narrowToTheWords(query: $query, searchValue: $searchValue, servedBySeller: $servedBySeller)
             )->when(!empty($whereIn['payment_status']), function ($query) use ($whereIn) {

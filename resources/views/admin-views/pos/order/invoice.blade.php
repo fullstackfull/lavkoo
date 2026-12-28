@@ -1,214 +1,76 @@
-<link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/css/pos-invoice.css') }}">
-<?php
-$orderTotalPriceSummary = \App\Utils\OrderManager::getOrderTotalPriceSummary(order: $order);
-$issuerLines = \App\Services\Storefront\OrderInvoiceIssuer::lines($order);
-?>
-<div class="width-363px border px-3 py-2">
-    <div class="text-center pt-3 overflow-wrap-anywhere">
-        <div class="mb-10px">
-            <img class="pos-logo" src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="company logo">
-            <h2 class="font-size-16px line-height-1 text-body px-1 mb-0">{{ getWebConfig(name: 'company_name') }}</h2>
-        </div>
-@if($issuerLines === null)
-        <p class="fs-12 mb-0">
-            {{getWebConfig('shop_address')}}
-        </p>
-@endif
-@includeWhen($issuerLines !== null, 'partials.invoice._receipt-issuer')
-    </div>
-    <span class="dashed-hr"></span>
+{{-- The receipt of a sale at the till, as the counter hands it over: 80 mm of paper, black on white. The till shows it when a sale is done and prints this very element; the page of the sale lays it on the counter. --}}
+@php
+    use App\Services\Storefront\InvoiceNumberAllocator;
+    use App\Services\Storefront\OrderInvoiceIssuer;
+    use App\Utils\OrderManager;
+    use Milon\Barcode\Facades\DNS1DFacade;
 
-    <table class="w-100 text-body fs-12 overflow-wrap-anywhere">
-        <tbody>
-            <tr>
-                <td class="text-center text-dark">{{ translate('order_ID') }} : {{ $order['id'] }}</td>
-            </tr>
-@include('partials.invoice._receipt-series-number')
-            <tr>
-                <td class="text-center text-dark"><span dir="ltr">{{ date('d/M/Y h:i a', strtotime($order['created_at'])) }}</span></td>
-            </tr>
-        </tbody>
-    </table>
-    <span class="dashed-hr"></span>
+    $summary = OrderManager::getOrderTotalPriceSummary(order: $order);
+    $issuerLines = OrderInvoiceIssuer::lines($order);
+    $seriesNumber = app(InvoiceNumberAllocator::class)->allocate($order);
+    $money = static fn (mixed $amount): string => orderMoney(order: $order, amount: $amount);
+    $taxConfig = getTaxModuleSystemTypesConfig();
+    $isTaxNamed = ($taxConfig['SystemTaxVat']['is_active'] ?? false) && !$taxConfig['is_included'];
+    $company = getWebConfig(name: 'company_name');
+@endphp
+<article class="k-receipt" dir="{{ session('direction') ?? 'ltr' }}">
+    <header>
+        <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
+        <h2>{{ $company }}</h2>
+        @if ($issuerLines === null)
+            <p>{{ getWebConfig(name: 'shop_address') }}</p>
+        @else
+            @foreach ($issuerLines as $line)
+                <p>@if ($line['label'] !== null){{ OrderInvoiceIssuer::wordsOf($line['label']) }}: @endif<bdi>{{ $line['value'] }}</bdi></p>
+            @endforeach
+        @endif
+    </header>
 
-    @if($order->customer)
-        <table class="w-100 text-body fs-12 overflow-wrap-anywhere">
-            <tbody>
-                <tr>
-                    <td>{{ translate('customer_name') }}</td>
-                    <td colspan="2"></td>
-                    <td class="text-end text-dark">{{$order->customer['f_name'].' '.$order->customer['l_name']}}</td>
-                </tr>
-                @if ($order->customer->id !=0)
-                <tr>
-                    <td>{{ translate('phone') }}</td>
-                    <td colspan="2"></td>
-                    <td class="text-end text-dark"><span dir="ltr">{{$order->customer['phone']}}</span></td>
-                </tr>
-                @endif
-            </tbody>
-        </table>
-        <span class="dashed-hr"></span>
+    <dl>
+        <div><dt>{{ translate('order_ID') }}</dt><dd class="k-num">{{ $order['id'] }}</dd></div>
+        @if ($seriesNumber !== null)<div><dt>{{ translate('invoice_number') }}</dt><dd><bdi>{{ $seriesNumber }}</bdi></dd></div>@endif
+        <div><dt>{{ translate('date') }}</dt><dd><span dir="ltr">{{ date('d/m/Y h:i A', strtotime($order['created_at'])) }}</span></dd></div>
+        @if ($order->customer)
+            <div><dt>{{ translate('customer_name') }}</dt><dd><bdi>{{ $order->customer['f_name'] . ' ' . $order->customer['l_name'] }}</bdi></dd></div>
+            @if ($order->customer->id != 0)<div><dt>{{ translate('phone') }}</dt><dd><span dir="ltr">{{ $order->customer['phone'] }}</span></dd></div>@endif
+        @endif
+    </dl>
+
+    <ol>
+        @foreach ($order->details as $detail)
+            @continue(!$detail->product)
+            @php $chosen = $detail->product->product_type === 'physical' ? array_filter((array) json_decode($detail['variation'] ?? '', true), static fn ($value, $name): bool => !empty($name) && !empty($value), ARRAY_FILTER_USE_BOTH) : []; @endphp
+            <li>
+                <b><bdi>{{ Str::limit($detail->product['name'], 200) }}</bdi></b>
+                @foreach ($chosen as $name => $value)<small><bdi>{{ translate($name) }}: {{ $value }}</bdi></small>@endforeach
+                <span><span class="k-num">{{ $detail['qty'] }} × {{ $money($detail['price']) }}</span> <strong class="k-num">{{ $money($detail['price'] * $detail['qty'] - $detail['discount']) }}</strong></span>
+                @if ($detail['discount'] > 0)<small>{{ translate('discount') }}: <span class="k-num">{{ $money($detail['discount']) }}</span></small>@endif
+            </li>
+        @endforeach
+    </ol>
+
+    <dl>
+        <div><dt>{{ translate('items_Price') }}</dt><dd class="k-num">{{ $money($summary['itemPrice']) }}</dd></div>
+        <div><dt>{{ translate('item_discount') }}</dt><dd class="k-num">{{ $money($summary['itemDiscount']) }}</dd></div>
+        <div><dt>{{ translate('extra_discount') }}</dt><dd class="k-num">{{ $money($summary['extraDiscount']) }}</dd></div>
+        <div><dt>{{ translate('subtotal') }}</dt><dd class="k-num">{{ $money($summary['subTotal']) }}</dd></div>
+        @if ($isTaxNamed)<div><dt>{{ translate('VAT') }}</dt><dd class="k-num">{{ $money($summary['taxTotal']) }}</dd></div>@endif
+        <div><dt>{{ translate('coupon_discount') }}</dt><dd>@if ($summary['couponDiscount'] > 0)<span dir="ltr">-{{ $money($summary['couponDiscount']) }}</span>@else<span class="k-num">{{ $money(0) }}</span>@endif</dd></div>
+        @if ($summary['referAndEarnDiscount'] > 0)<div><dt>{{ translate('referral_discount') }}</dt><dd class="k-num">{{ $money($summary['referAndEarnDiscount']) }}</dd></div>@endif
+        <div class="is-total"><dt>{{ translate('total') }}@if ($summary['tax_model'] == 'include') <small>({{ translate('Tax_:_Inc.') }})</small>@endif</dt><dd class="k-num">{{ $money($summary['totalAmount']) }}</dd></div>
+    </dl>
+
+    @if (strtolower((string) $order->order_type) === 'pos')
+        <dl>
+            <div><dt>{{ translate('paid_by') }}</dt><dd>{{ translate($order->payment_method) }}</dd></div>
+            <div><dt>{{ translate('Paid_Amount') }}</dt><dd class="k-num">{{ $money($summary['paidAmount']) }}</dd></div>
+            <div><dt>{{ translate('Change_Amount') }}</dt><dd class="k-num">{{ $money($summary['changeAmount']) }}</dd></div>
+        </dl>
     @endif
 
-    <table class="w-100 text-body fs-12 overflow-wrap-anywhere text-nowrap td-p-1">
-
-        <tbody>
-        @php($sub_total=0)
-        @php($total_dis_on_pro=0)
-        @php($product_price=0)
-        @php($total_product_price=0)
-        @php($ext_discount=0)
-        @php($coupon_discount=0)
-        @foreach($order->details as $detail)
-            @if($detail->product)
-                <tr>
-                    <td>{{ $loop->iteration }}.</td>
-                    <td colspan="2"></td>
-                    <td class="text-wrap">
-                        <span> {{ Str::limit($detail->product['name'], 200) }}</span><br>
-                        @php($detailVariationArray=json_decode($detail['variation'], true))
-                        @php($detailVariationCount=0)
-                        @foreach($detailVariationArray as $key1 => $variation)
-                            @if(!empty($key1) && !empty($variation))
-                                @php($detailVariationCount++)
-                            @endif
-                        @endforeach
-                        @if($detail->product->product_type == 'physical' && $detailVariationCount > 0)
-                            <strong><u>{{ translate('variation') }} : </u></strong>
-                            @foreach($detailVariationArray as $key1 => $variation)
-                                @if(!empty($key1) && !empty($variation))
-                                    <div class="font-size-sm text-body text-dark">
-                                        <span>{{ translate($key1) }}:</span>
-                                        <span class="font-weight-bold">{{ $variation }}</span>
-                                    </div>
-                                @endif
-                            @endforeach
-                        @endif
-
-                        @if(isset($detail['discount']) && $detail['discount'] > 0)
-                            {{ translate('discount') }} :
-                            {{ orderMoney(order: $order, amount: $detail['discount']) }}
-                        @endif
-                    </td>
-                    <td colspan="2"></td>
-                    <td class="text-dark">
-                        x{{$detail['qty']}}
-                    </td>
-                    <td colspan="2"></td>
-                    <td class="text-end text-dark">
-                        @php($amount=($detail['price']*$detail['qty'])-$detail['discount'])
-                        @php($product_price = $detail['price']*$detail['qty'])
-                        {{ orderMoney(order: $order, amount: $amount) }}
-                    </td>
-                </tr>
-                @php($sub_total+=$amount)
-                @php($total_product_price+=$product_price)
-            @endif
-        @endforeach
-        </tbody>
-    </table>
-    <span class="dashed-hr"></span>
-
-    <table class="w-100 text-body fs-12 overflow-wrap-anywhere">
-        <tr>
-            <td>{{ translate('items_Price') }}:</td>
-            <td colspan="2"></td>
-            <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['itemPrice']) }}</td>
-        </tr>
-        <tr>
-            <td>{{ translate('item_discount') }}:</td>
-            <td colspan="2"></td>
-            <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['itemDiscount']) }}</td>
-        </tr>
-        <tr>
-            <td>{{ translate('extra_discount') }}:</td>
-            <td colspan="2"></td>
-            <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['extraDiscount']) }}</td>
-        </tr>
-        <tr>
-            <td>{{ translate('subtotal') }}:</td>
-            <td colspan="2"></td>
-            <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['subTotal']) }}</td>
-        </tr>
-
-        @php($systemTaxConfig = getTaxModuleSystemTypesConfig())
-        @if(($systemTaxConfig['SystemTaxVat']['is_active'] ?? false) && !$systemTaxConfig['is_included'])
-            <tr>
-                <td>{{ translate('tax') }} / {{ translate('VAT') }}:</td>
-                <td colspan="2"></td>
-                <td class="text-end text-dark">{{orderMoney(order: $order, amount: $orderTotalPriceSummary['taxTotal']) }}</td>
-            </tr>
-        @endif
-
-        <tr>
-            <td>{{ translate('coupon_discount') }}:</td>
-            <td colspan="2"></td>
-            <td class="text-end text-dark"><span dir="ltr">-{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['couponDiscount']) }}</span></td>
-        </tr>
-        @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
-            <tr>
-                <td>{{ translate('referral_discount') }}:</td>
-                <td colspan="2"></td>
-                <td class="text-end text-dark">{{ orderMoney(order: $order, amount: $orderTotalPriceSummary['referAndEarnDiscount']) }}</td>
-            </tr>
-        @endif
-        <tr>
-            <td class="text-dark">
-                {{ translate('total') }}
-                <span class="fs-10 fw-medium">{{ $orderTotalPriceSummary['tax_model'] == 'include' ? '('.translate('Tax_:_Inc.').')' : '' }}</span>
-                :
-            </td>
-            <td colspan="2"></td>
-            <td class="text-end text-dark">
-                {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['totalAmount']) }}
-            </td>
-        </tr>
-        @if ($order->order_type == 'pos' || $order->order_type == 'POS')
-            <tr>
-                <td colspan="4">
-                    <span class="dashed-hr"></span>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    {{ translate('paid_by') }}:
-                </td>
-                <td colspan="2"></td>
-                <td class="text-end">
-                    {{ translate($order->payment_method) }}
-                </td>
-            </tr>
-
-            <tr>
-                <td>
-                    {{ translate('Paid_Amount') }}:
-                </td>
-                <td colspan="2"></td>
-                <td class="text-end">
-                    {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['paidAmount']) }}
-                </td>
-            </tr>
-
-            <tr>
-                <td>
-                    {{ translate('Change_Amount') }}:
-                </td>
-                <td colspan="2"></td>
-                <td class="text-end">
-                    {{ orderMoney(order: $order, amount: $orderTotalPriceSummary['changeAmount']) }}
-                </td>
-            </tr>
-        @endif
-    </table>
-    <span class="dashed-hr"></span>
-
-    <p class="text-center mb-0 text-dark fs-12 overflow-wrap-anywhere">
-        {{ translate('thank_you_for_buying._please_visit') }} {{ getWebConfig(name: 'company_name') }} <span class="text-lowercase">{{ translate('again') }}</span>.
-    </p>
-    <span class="dashed-hr"></span>
-
-    <p class="text-center mb-0 text-dark fs-12 overflow-wrap-anywhere">
-        {{ translate('Powered_by') }} {{ getWebConfig(name: 'company_name') }}, {{ translate('phone') }} : <span dir="ltr">{{ getWebConfig('company_phone') }}</span>
-    </p>
-</div>
+    <footer>
+        <i aria-hidden="true">{!! DNS1DFacade::getBarcodeSVG((string) $order['id'], 'C128', 1.6, 40, '#000', false) !!}</i>
+        <p>{{ translate('thank_you_for_buying._please_visit') }} {{ $company }} <span class="is-again">{{ translate('again') }}</span>.</p>
+        <p>{{ translate('Powered_by') }} {{ $company }}, {{ translate('phone') }}: <span dir="ltr">{{ getWebConfig('company_phone') }}</span></p>
+    </footer>
+</article>

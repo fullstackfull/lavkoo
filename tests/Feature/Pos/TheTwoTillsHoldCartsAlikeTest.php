@@ -86,7 +86,7 @@ class TheTwoTillsHoldCartsAlikeTest extends PosTillTestCase
     /** The class that says which panel's Blade tree drew the answer: the two trees style the same two buttons differently. */
     private function ownPartialMarkerOf(string $till): string
     {
-        return $till === self::ADMIN_TILL ? 'bg-warning' : 'btn-soft-warning';
+        return $till === self::ADMIN_TILL ? 'class="k-held"' : 'btn-soft-warning';
     }
 
     #[DataProvider('tills')]
@@ -116,6 +116,16 @@ class TheTwoTillsHoldCartsAlikeTest extends PosTillTestCase
 
         $this->assertStringContainsString($this->ownPartialMarkerOf($till), (string) $answer->json('view'),
             'the till drew the other panel\'s generation of the hold-carts partial');
+    }
+
+    /** The keys of the lines stay as they were when one is taken out, so a cart that waits may have no line under its first key. */
+    #[DataProvider('tills')]
+    public function test_a_waiting_cart_whose_first_line_was_taken_out_is_still_counted(string $till): void
+    {
+        [, $danas] = $this->threeCartsAt($till);
+        $this->withSession([$danas => [1 => $this->line(quantity: 3, customerId: self::DANA, onHold: true), 'add_to_cart_time' => now()]]);
+
+        $this->assertSame(2, (int) $this->actingAtTill($till)->post($this->holdOrdersUrl($till))->assertOk()->json('totalHoldOrders'));
     }
 
     #[DataProvider('tills')]

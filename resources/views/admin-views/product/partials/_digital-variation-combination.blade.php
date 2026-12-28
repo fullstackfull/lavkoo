@@ -12,14 +12,14 @@
         @foreach ($generateCombination as $combinationKey => $combination)
             <li>
                 <span class="k-file__paper" aria-hidden="true"><b>{{ strtoupper(Str::afterLast($combination['variant_key'], '-')) }}</b></span>
-                <strong dir="auto">{{ str_replace('-', ' ', $combination['variant_key']) }}</strong>
+                <strong>{{ translate(Str::beforeLast($combination['variant_key'], '-')) }} <bdi>{{ Str::afterLast($combination['variant_key'], '-') }}</bdi></strong>
                 <input type="hidden" name="digital_product_variant_key[{{ $combination['unique_key'] }}]" value="{{ $combination['variant_key'] }}">
                 <div class="k-kinds-of-file__fields">
                     <label class="k-field"><span class="k-field__label">{{ translate('Price') }}</span>
                         <span class="k-unit">
                             <input type="number" name="digital_product_price[{{ $combination['unique_key'] }}]" value="{{ $prefill->amount($combination['price']) }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
                                    class="form-control variation-price-input remove-symbol" inputmode="decimal" required placeholder="{{ translate('ex').': 100' }}">
-                            <span class="k-unit__of">{{ $sign }}</span>
+                            <span class="k-unit__of" data-k-sign>{{ $sign }}</span>
                         </span>
                     </label>
                     <label class="k-field"><span class="k-field__label">{{ translate('SKU') }}</span>

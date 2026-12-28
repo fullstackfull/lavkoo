@@ -333,7 +333,8 @@ class AnalyticsReporting
             'shown' => $shown,
             'other' => $tail,
             'truncated' => $rows->count() >= $limit && $tail > 0,
-            'rows' => $rows->map(function ($row) use ($total, $isAnAmount) {
+            // The query asks for every metric at once, so that no dimension is cut at random; what a reader is told is visits, so the most visits stand first.
+            'rows' => $rows->sortByDesc(static fn ($row): int => (int) $row->sessions)->values()->map(function ($row) use ($total, $isAnAmount) {
                 $sessions = (int) $row->sessions;
                 $weight = $sessions > 0 ? $sessions : (int) $row->events;
 

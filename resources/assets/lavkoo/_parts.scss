@@ -59,7 +59,7 @@ body.lk .tbs .ml-interest--circles.ml-tile {
 }
 
 // One banner alone takes the whole row, not one place of it beside an empty one.
-body.lk .ml-mosaic.ml-banners--tiles.is-alone { grid-template-columns: minmax(0, 1fr) !important; @media (min-width: 768px) { .ml-tile { aspect-ratio: 3 / 1 !important; } } }
+body.lk .ml-mosaic.ml-banners--tiles.is-alone { grid-template-columns: minmax(0, 1fr) !important; }
 
 // A name in the other script is cut at its end, not at its first letters, and stands on the side of the page it belongs to
 html[dir="rtl"] body.lk .others-store-card .info h5 { unicode-bidi: plaintext; text-align: right !important; }
