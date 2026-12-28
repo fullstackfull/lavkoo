@@ -29,6 +29,8 @@ use App\Services\ShopService;
 use App\Services\Staff\SensitiveAdminAction;
 use App\Traits\PaginatorTrait;
 use App\Services\Storefront\MarketOfASettingsRow;
+use App\Services\Vendor\MarketsOfTheShops;
+use App\Services\Vendor\ShopsByTheirDoor;
 use App\Services\VendorService;
 use App\Services\Staff\PickerChoices;
 use App\Exports\VendorListExport;
@@ -119,22 +121,25 @@ class VendorController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $orderBy = $request['sort_by'] == 'orders_count' ? ['orders_count' => 'desc'] : ['id' => 'desc'];
-
-        if ($request['sort_by'] == 'oldest') {
-            $orderBy = ['id' => 'asc'];
-        }
-        if ($request['sort_by'] == 'most-favorite') {
-            $orderBy = ['wishlist_count' => 'desc'];
-        }
+        $orderBy = match (requestString('sort_by')) {
+            'latest' => ['id' => 'desc'],
+            'oldest' => ['id' => 'asc'],
+            'most-favorite' => ['wishlist_count' => 'desc'],
+            'orders_count' => ['orders_count' => 'desc'],
+            default => ['waiting_first' => 'asc', 'id' => 'desc'],
+        };
         $current_date = date('Y-m-d');
         $vendors = $this->vendorRepo->getListWhere(
             orderBy: $orderBy,
             searchValue: requestString('searchValue') ?: null,
+            filters: ['door' => requestString('door')],
             relations: ['orders', 'product', 'shop', 'wallet'],
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        return view('admin-views.vendor.index', compact('vendors', 'current_date'));
+        $doors = ShopsByTheirDoor::count();
+        $markets = app(MarketsOfTheShops::class)->of(sellerIds: $vendors->pluck('id'));
+
+        return view('admin-views.vendor.index', compact('vendors', 'current_date', 'doors', 'markets'));
     }
 
 

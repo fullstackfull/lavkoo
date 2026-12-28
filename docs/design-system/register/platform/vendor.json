@@ -24,9 +24,10 @@
             "admin.vendors.destroy"
         ],
         "tables": 1,
-        "fields": 2,
-        "old look": 9,
-        "state": "waits"
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shops stand as a street: each front with its sign, awning, window and door shows how its door stands, those waiting for approval first; the same shops one under the other to compare them."
     },
     "resources/views/admin-views/vendor/partials/offcanvas/_filter-product-offcanvas.blade.php": {
         "name": "Filter product offcanvas",
