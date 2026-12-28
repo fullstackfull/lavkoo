@@ -9,28 +9,11 @@
             :subtitle="$startDate->translatedFormat('j F Y') . ' – ' . $endDate->translatedFormat('j F Y')"
             :back="route('admin.report.get-tax-report', request()->except(['source', 'totalTaxAmount', 'search', 'page']))" />
 
-        <dl class="k-pane k-moneys">
-            <div class="is-count">
-                <dt>{{ translate('Total_Order') }}</dt>
-                <dd class="k-num">{{ number_format($totalOrderCount) }}</dd>
-            </div>
-            <div>
-                <dt>{{ translate('Total_Order_Amount') }}</dt>
-                <dd class="k-num">{{ $reportMoney->printed(figures: $totalOrderAmount) }}</dd>
-            </div>
-            <div>
-                @if($taxSource == 'admin_commission')
-                    <dt>{{ translate('Total_Commission') }}</dt>
-                @else
-                    <dt>{{ translate('delivery_charge') }}</dt>
-                @endif
-                <dd class="k-num">{{ $reportMoney->printed(figures: $totalAmount) }}</dd>
-            </div>
-            <div class="is-tax">
-                <dt>{{ translate('Total_Tax_Amount') }}</dt>
-                <dd class="k-num">{{ $reportMoney->printed(figures: $totalTaxAmount) }}</dd>
-            </div>
-        </dl>
+        @include('taxmodule::6valley.report.partials._moneys', ['orders' => $totalOrderCount, 'columns' => [
+            ['label' => translate('Total_Order_Amount'), 'figures' => $totalOrderAmount],
+            ['label' => translate($taxSource == 'admin_commission' ? 'Total_Commission' : 'delivery_charge'), 'figures' => $totalAmount],
+            ['label' => translate('Total_Tax_Amount'), 'figures' => $totalTaxAmount, 'isTax' => true],
+        ]])
 
         <x-k.data-view :title="translate('Order_List')" :count="number_format($transactions->total())"
                        :searchPlaceholder="translate('Search_by_Order_Id,_Transaction_Id')" :searchValue="request('search')">
@@ -44,7 +27,7 @@
                 </div>
             </x-slot:actions>
 
-            <table class="k-table k-table--folds k-taxes">
+            <table class="k-table k-table--folds k-taxes k-taxes--orders">
                 <thead>
                 <tr>
                     <th>{{ translate('Order') }}</th>

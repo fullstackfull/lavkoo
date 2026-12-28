@@ -8,7 +8,7 @@
             "admin.blog.priority-setup.index"
         ],
         "fields": 10,
-        "old look": 2,
+        "old look": 0,
         "state": "waits"
     },
     "Modules/Blog/resources/views/admin-views/blog/app-download-setup.blade.php": {
@@ -22,7 +22,7 @@
         ],
         "fields": 6,
         "uploads": 2,
-        "old look": 15,
+        "old look": 0,
         "state": "waits"
     },
     "Modules/Blog/resources/views/admin-views/blog/create.blade.php": {
@@ -42,10 +42,9 @@
             "admin.blog.category.update",
             "admin.blog.store"
         ],
-        "tables": 1,
         "fields": 25,
         "uploads": 5,
-        "old look": 70,
+        "old look": 0,
         "state": "waits"
     },
     "Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php": {
@@ -56,6 +55,7 @@
         "windows": [
             "aiAssistantModalBlog",
             "offcanvasCategory",
+            "throw-the-draft-away",
             "toggle-status-publish-modal"
         ],
         "forms": [
@@ -65,10 +65,9 @@
             "admin.blog.category.update",
             "admin.blog.update"
         ],
-        "tables": 1,
-        "fields": 11,
-        "uploads": 4,
-        "old look": 49,
+        "fields": 25,
+        "uploads": 5,
+        "old look": 0,
         "state": "waits"
     },
     "Modules/Blog/resources/views/admin-views/blog/edit.blade.php": {
@@ -88,10 +87,9 @@
             "admin.blog.category.update",
             "admin.blog.update"
         ],
-        "tables": 1,
-        "fields": 26,
+        "fields": 25,
         "uploads": 5,
-        "old look": 65,
+        "old look": 0,
         "state": "waits"
     },
     "Modules/Blog/resources/views/admin-views/blog/index.blade.php": {

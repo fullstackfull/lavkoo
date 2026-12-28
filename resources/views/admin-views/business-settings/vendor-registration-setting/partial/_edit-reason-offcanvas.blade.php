@@ -4,7 +4,7 @@
     <div>
         <h3 dir="auto">{{ $vendorRegistrationReason['title'] }}</h3>
         <p dir="auto">{{ $vendorRegistrationReason['description'] ?? '' }}</p>
-        <div class="k-qa__do">
+        <div class="k-qa__tools"><div class="k-qa__do">
             <form action="{{route('admin.pages-and-media.vendor-registration-reason.update-status')}}"
                   id="update-reason-status{{$vendorRegistrationReason['id']}}-form"
                   class="no-reload-form reload-true" method="post" enctype="multipart/form-data">
@@ -42,7 +42,7 @@
                     <button type="submit" class="btn btn-primary">{{ translate('update') }}</button>
                 </footer>
             </form>
-        </details>
+        </details></div>
     </div>
 </li>
 @push('dialogs-of-the-reasons')

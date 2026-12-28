@@ -13,11 +13,15 @@
     <div class="content container-fluid">
         <x-k.page-header :title="translate('shipping_permissions')" :subtitle="translate('shipping_permissions_subtitle')">
             <x-slot:actions>
-                {{-- A product is chosen by its id: this screen is reached from a product, and it grants nothing by itself. --}}
-                <form action="{{ route('admin.shipping.destination-permissions.index') }}" method="GET" class="k-passport__which" role="search">
-                    <label for="product_id">{{ translate('number_of_the_product') }}</label>
-                    <input type="number" min="1" class="k-input k-num" id="product_id" name="product_id" value="{{ request('product_id') }}">
+                {{-- A product is found by its name or its number; what is asked for is its number, and finding it grants nothing. --}}
+                <form action="{{ route('admin.shipping.destination-permissions.index') }}" method="GET" class="k-passport__which" role="search" data-k-finds-product="{{ route('admin.products.picker-options') }}" data-k-none="{{ translate('no_product_has_this_name') }}">
+                    <input type="hidden" name="product_id" value="{{ requestString('product_id') }}">
+                    <div class="k-search">
+                        <x-k.icon name="search" :size="16" />
+                        <input type="search" class="k-input" id="product_id" autocomplete="off" aria-label="{{ translate('name_or_number_of_the_product') }}" placeholder="{{ translate('name_or_number_of_the_product') }}">
+                    </div>
                     <x-k.button type="submit" variant="primary">{{ translate('open_its_passport') }}</x-k.button>
+                    <div class="k-passport__found" aria-live="polite" hidden></div>
                 </form>
             </x-slot:actions>
         </x-k.page-header>
@@ -115,7 +119,7 @@
                 <p class="k-passport__none">{{ translate('this_product_may_not_be_shipped_to_any_other_country') }}</p>
             @endforelse
         @else
-            <x-k.empty :scene="request()->filled('product_id') ? 'search_none' : 'parcel'" :title="request()->filled('product_id') ? translate('no_product_has_this_number') : translate('which_product_travels')" :text="translate('its_number_stands_on_its_page_in_the_list_of_the_products')">
+            <x-k.empty :scene="request()->filled('product_id') ? 'search_none' : 'parcel'" :title="request()->filled('product_id') ? translate('no_product_has_this_number') : translate('which_product_travels')" :text="translate('find_it_by_its_name_or_its_number_above')">
                 @if (App\Utils\Helpers::module_permission_check('catalog'))
                     <x-slot:action><x-k.button :href="route('admin.products.list', ['in-house'])" icon="bottle">{{ translate('open_the_products') }}</x-k.button></x-slot:action>
                 @endif

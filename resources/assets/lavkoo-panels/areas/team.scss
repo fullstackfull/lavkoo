@@ -30,7 +30,7 @@ form:has(> .switcher) { display: grid; align-items: center; margin: 0; }
   a:focus-visible { outline: 2px solid var(--p-focus); outline-offset: 2px; border-radius: 12px; } }
 .k-tonight { --k-ahead: 1; }
 [dir="rtl"] .k-tonight { --k-ahead: -1; }
-#k-scooter { .is-beam { fill: rgb(250 230 190 / .3); } .is-body { fill: #3fa583; } .is-seat { fill: #0c3324; } .is-wheel { fill: #061c14; stroke: #a9c6b6; stroke-width: 3; } .is-rider { fill: #d6e5da; } .is-helmet { fill: #f0d3a4; } }
+#k-scooter { .is-beam { fill: rgb(250 230 190 / .3); } .is-body { fill: #3fa583; } .is-seat { fill: #0c3324; } .is-wheel { fill: #061c14; stroke: var(--k-rim, #a9c6b6); stroke-width: 3; } .is-rider { fill: var(--k-coat, #d6e5da); } .is-helmet { fill: #f0d3a4; } }
 .k-tonight__quiet { margin: 0; padding: 62px 24px 0; font-size: 16px; color: var(--p-text-2); }
 .k-tonight__key { display: flex; flex-wrap: wrap; gap: 2px 26px; margin: 12px 0 0; font-size: 13px; color: var(--p-muted); }
 

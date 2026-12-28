@@ -39,12 +39,6 @@ return [
             ],
         ],
         'written by the class or the closure that fills it' => [
-            'resources/themes/default/web-views/products/_product-details-sticky.blade.php' => [
-                '$initialProductConfig[\'price\']',
-            ],
-            'resources/themes/default/web-views/products/partials/_low-card.blade.php' => [
-                '$__price',
-            ],
             'resources/views/components/lk/price.blade.php' => [
                 '$amount',
             ],
@@ -127,6 +121,9 @@ return [
             'resources/views/admin-views/product/making/_stage.blade.php' => [
                 '$met[\'price\']',
             ],
+            'resources/views/vendor-views/product/making/_card.blade.php' => [
+                '$met[\'price\']',
+            ],
         ],
         'what a payment page sends to its provider, not what it shows' => [
             'resources/views/payment/payment-view-marcedo-pogo.blade.php' => [
@@ -188,10 +185,6 @@ return [
                 'number_format($value / 1073741824, 2)',
                 'number_format($value / 60, 1)',
             ],
-            'resources/views/admin-views/monitoring/sections/database.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
-                'number_format((float) $value, 1)',
-            ],
             'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
                 'number_format($value / 60, 1)',
             ],
@@ -205,14 +198,6 @@ return [
             ],
             'resources/views/admin-views/monitoring/sections/queues.blade.php' => [
                 'number_format($value, 2)',
-                'number_format((float) $value, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/redis.blade.php' => [
-                'number_format($value / 1000, 1)',
-                'number_format($value, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/requests.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
                 'number_format((float) $value, 1)',
             ],
             'resources/views/admin-views/monitoring/sections/scheduler.blade.php' => [
@@ -425,11 +410,11 @@ return [
             'resources/views/theme-sections/types/vendor_showcase.blade.php' => [
                 'number_format($shop->average_rating, 1)',
             ],
-            'resources/views/vendor-views/delivery-man/list.blade.php' => [
-                'number_format($deliveryMan->rating[0]->average, 2, \'.\', \' \')',
+            'resources/views/vendor-views/delivery-man/partials/_lane.blade.php' => [
+                'number_format($average, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/delivery-man/rating.blade.php' => [
-                'number_format($averageRatting, 2, \'.\', \' \')',
+                'number_format((float) $averageRatting, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
                 'number_format($card[\'avg_rating\'], 2)',

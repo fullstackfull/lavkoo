@@ -113,14 +113,14 @@
                         </div>
                         <ol class="k-strand">
                             <li class="is-done"><i aria-hidden="true"></i>
-                                <b>{{ translate($order->orderStatus()->labelKey()) }}</b>
-                                @if ($order->external_status)<small><bdi>{{ $order->external_status }}</bdi></small>@endif
+                                <b @if ($order->external_status) data-k-tip="{{ translate('at_the_channel') }}: {{ $order->external_status }}" @endif>{{ translate($order->orderStatus()->labelKey()) }}</b>
+                                @if ($order->external_status)<small class="visually-hidden">{{ translate('at_the_channel') }}: <bdi>{{ $order->external_status }}</bdi></small>@endif
                                 <small>{{ translate($order->fulfillmentMode()->labelKey()) }}</small>
                                 @if (($order->snapshot['is_cod'] ?? false) === true)<small class="is-cod"><span>{{ translate('cash_on_delivery') }}</span></small>@endif
                             </li>
                             <li @class(['is-asking' => $order->review_reason, 'is-done' => ! $order->review_reason && $order->execution_policy && $order->execution_policy !== 'manual_review'])><i aria-hidden="true"></i>
                                 <b>{{ $order->execution_policy ? $labels->executionPolicy($order->execution_policy) : translate('not_handled_yet') }}</b>
-                                @if ($order->review_reason)<small>{{ $labels->orderReason($order->review_reason) }}</small>@endif
+                                @if ($order->review_reason)<small>@include('admin-views.sales-channels.partials._reason', ['reason' => $order->review_reason])</small>@endif
                             </li>
                             <li @class(['is-done' => $isLinked, 'is-asking' => in_array($order->shipment_link_state, ['needs_review', 'conflict'], true)])><i aria-hidden="true"></i>
                                 <b>{{ $order->shipment_link_state === null ? translate('not_decided_yet') : $labels->shipmentLinkState($order->shipment_link_state) }}</b>

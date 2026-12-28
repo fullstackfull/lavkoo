@@ -83,7 +83,7 @@ class DeliveryManWithdrawController extends BaseController
         );
         return response()->json([
             'view' => view(DeliveryManWithdraw::INDEX[TABLE_VIEW], compact('withdrawRequests'))->render(),
-            'count' => $withdrawRequests->count(),
+            'count' => $withdrawRequests->total(),
         ], 200);
     }
 

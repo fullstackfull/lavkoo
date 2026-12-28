@@ -1,3 +1,7 @@
+@php
+    // A question ends with the mark of its own script, once, whether the text already has one or not.
+    $asks = static fn (string $question): string => preg_replace('/[\s?؟]+$/u', '', $question) . (Session::get('direction') === 'rtl' ? '؟' : '?');
+@endphp
 <audio id="myAudio">
     <source src="{{ dynamicAsset(path: 'public/assets/backend/sound/notification.mp3') }}" type="audio/mpeg">
 </audio>
@@ -18,10 +22,10 @@
 <span id="message-no-word" data-text="{{ translate('no') }}"></span>
 <span id="message-cancel-word" data-text="{{ translate('cancel') }}"></span>
 <span id="message-ok-word" data-text="{{ translate('ok') }}"></span>
-<span id="message-are-you-sure" data-text="{{ translate('are_you_sure') }} ?"></span>
+<span id="message-are-you-sure" data-text="{{ $asks(translate('are_you_sure')) }}"></span>
 <span id="message-invalid-date-range" data-text="{{ translate('invalid_date_range') }}"></span>
 <span id="message-status-change-successfully" data-text="{{ translate('status_change_successfully') }}"></span>
-<span id="message-are-you-sure-delete-this" data-text="{{ translate('are_you_sure_to_delete_this') }} ?"></span>
+<span id="message-are-you-sure-delete-this" data-text="{{ $asks(translate('are_you_sure_to_delete_this')) }}"></span>
 <span id="message-you-will-not-be-able-to-revert-this"
       data-text="{{ translate('you_will_not_be_able_to_revert_this') }}"></span>
 <span id="exceeds10MBSizeLimit" data-text="{{ translate('File_exceeds_10MB_size_limit') }}"></span>

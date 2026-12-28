@@ -381,7 +381,8 @@ final class PageInventory
         if (isset($attributes['id'], $ids[$attributes['id']])) {
             yield '#' . $attributes['id'];
         }
-        $plain = (string) preg_replace('/' . self::BLADE_ECHO . '/s', ' ', $attributes['class'] ?? '');
+        $written = $tag === 'x-lk.price' ? ' ' . ($attributes['written'] ?? '') : '';
+        $plain = (string) preg_replace('/' . self::BLADE_ECHO . '/s', ' ', ($attributes['class'] ?? '') . $written);
         foreach (preg_split('/\s+/', $plain, -1, PREG_SPLIT_NO_EMPTY) as $class) {
             if (isset($classes[$class])) {
                 yield '.' . $class;

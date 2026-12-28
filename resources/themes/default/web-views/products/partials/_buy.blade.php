@@ -6,6 +6,7 @@
     $__authenticity = $__signals->authenticityBadge();
     $__viewers = $__signals->liveViewers($product);
     $__shortDescription = $__signals->shortDescription($product);
+    $__hasMore = $__signals->hasMoreToRead($product);
     $__abilityOf = $product->added_by == 'seller' ? ['type' => 'vendor', 'vendor' => $product->seller->shop] : ['type' => 'inhouse'];
     $__isShut = checkVendorAbility(...$__abilityOf, status: 'temporary_close') || checkVendorAbility(...$__abilityOf, status: 'vacation_status');
 @endphp
@@ -19,7 +20,7 @@
         <p class="lk-buy__seen"><x-lk.icon name="eye" size="18" />{{ translate('there_are') }} <b>{{ $__viewers }}</b> {{ translate('people_viewing_this_product_right_now') }}</p>
     @endif
     @if ($__shortDescription)
-        <p class="lk-buy__short" dir="auto">{{ $__shortDescription }} <a href="#overview">{{ translate('read_more') }}</a></p>
+        <p class="lk-buy__short" dir="auto">{{ $__shortDescription }} @if ($__hasMore)<a href="#overview">{{ translate('read_more') }}</a>@endif</p>
     @endif
 
     @include('web-views.products.partials._kinds', ['at' => '', 'listsShades' => $__listsShades, 'pricesOptions' => $__pricesOptions])
@@ -27,7 +28,7 @@
 
     <div class="lk-buy__many">
         @include('web-views.products.partials._quantity')
-        <p class="product-details-chosen-price-section"><span>{{ translate('total_price') }}</span> <bdi class="lk-price__now product-details-chosen-price-amount">{{ webCurrencyConverter(amount: $initialProductConfig['total_quantity_price']) }}</bdi></p>
+        <p class="product-details-chosen-price-section"><span>{{ translate('total_price') }}</span> <x-lk.price written="product-details-chosen-price-amount" :now="webCurrencyConverter(amount: $initialProductConfig['total_quantity_price'])" /></p>
     </div>
     <div class="product-add-and-buy-section-parent">
         @include('web-views.products.partials._take', ['form' => '.add-to-cart-details-form', 'isShut' => $__isShut])

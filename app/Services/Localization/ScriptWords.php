@@ -54,6 +54,18 @@ final class ScriptWords
         'Click to upload' => 'choose_a_picture',
         'or drag and drop' => 'or_drop_it_here',
         'Remove the picture' => 'remove_the_picture',
+        'Generate Blog' => 'Generate_Blog',
+        'No titles generated.' => 'script_word_titles_not_generated',
+        'Only pictures of these kinds are taken:' => 'script_word_only_these_kinds',
+        'What is to be seen there?' => 'what_is_to_be_seen_there',
+        'The address of the film on YouTube' => 'the_address_of_the_film_on_youtube',
+        'This is no address of a film on YouTube.' => 'this_is_no_address_of_a_film_on_youtube',
+        'Put it in' => 'put_it_in',
+        'Cancel' => 'Cancel',
+        'Heading' => 'heading',
+        'Plain text' => 'plain_text',
+        'More tools' => 'more_tools',
+        'Fewer tools' => 'fewer_tools',
         'Failed to delete the category.' => 'script_word_category_not_deleted',
     ];
 

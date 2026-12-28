@@ -83,6 +83,26 @@ class AProductsPageTellsItsChoicesAsTheLookAsksTest extends TestCase
         $this->assertNotSame(...array_column(array_slice($told['variants'], 0, 2), 'price'));
     }
 
+    public function test_the_heart_is_lit_for_who_kept_the_product_and_for_nobody_else(): void
+    {
+        $this->wear([]);
+        DB::table('wishlists')->insert(['customer_id' => 40, 'product_id' => 7]);
+
+        $this->assertMatchesRegularExpression('/class="lk-btn is-round lk-heart[^>]*aria-pressed="false"/', $this->pageOf(7));
+    }
+
+    public function test_the_pitch_leads_to_the_description_only_where_that_says_more(): void
+    {
+        $this->wear([]);
+        DB::table('products')->where('id', 7)->update(['details' => '<h2>What it is</h2><p>A light cream.</p>']);
+        DB::table('products')->where('id', 8)->update(['details' => '<h2>What it is</h2><p>' . str_repeat('A light cream. ', 40) . '</p>']);
+
+        $short = $this->pageOf(7);
+        $this->assertStringContainsString('What it is A light cream.', $short);
+        $this->assertStringNotContainsString('href="#overview">' . translate('read_more'), $short);
+        $this->assertStringContainsString('href="#overview">' . translate('read_more'), $this->pageOf(8));
+    }
+
     /**
      * @param  list<string>  $shades
      * @return array<string, mixed>

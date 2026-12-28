@@ -1,44 +1,23 @@
-<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel" style="--bs-offcanvas-width: 600px;">
-    <div class="offcanvas-header bg-section">
-        <h3 class="mb-0">{{ translate('Category_Setup') }}</h3>
+{{-- The categories of the magazine, as the tabs of a box of index cards: a new one in front, those that are kept behind it. --}}
+<div class="offcanvas offcanvas-end k-topics" tabindex="-1" id="offcanvasCategory" aria-labelledby="offcanvasCategoryLabel">
+    <header class="offcanvas-header">
+        <h2 id="offcanvasCategoryLabel">{{ translate('categories_of_the_blog') }}</h2>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
-    </div>
+    </header>
     <div class="offcanvas-body">
-        <div class="mb-4">
-            @include("blog::admin-views.blog.category.partials._create-category")
-            @include("blog::admin-views.blog.category.partials._edit-category")
-        </div>
+        @include("blog::admin-views.blog.category.partials._create-category")
+        @include("blog::admin-views.blog.category.partials._edit-category")
 
-        <div class="card">
-            <div class="card-body">
-                <div class="row align-items-center justify-content-between g-3 mb-20">
-                    <div class="col-md-4">
-                        <h4 class="m-0">{{ translate('Category_List') }}
-                            @if(count($categories) > 0)
-                                <span class="badge badge-info text-bg-info">{{ $categories->total() }}</span>
-                            @endif
-                        </h4>
-                    </div>
-                    <div class="col-md-8">
-                        <form action="javascript:" method="POST" id="search-form" class="mb-0 px-1">
-                            @csrf
-                            <div class="form-group">
-                                <div class="input-group">
-                                    <input  id="datatableSearch" type="search" class="form-control" name="searchValue" placeholder="{{ translate('Search_by_Category_Name') }}">
-                                    <div class="input-group-append search-submit">
-                                        <button type="submit">
-                                            <i class="fi fi-rr-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                <div class="" id="categories-table">
-                    @include("blog::admin-views.blog.category.partials.table-rows")
-                </div>
-            </div>
+        <form action="javascript:" method="POST" id="search-form" class="k-topics__search" role="search">
+            @csrf
+            <x-k.icon name="search" :size="17" />
+            <input id="datatableSearch" type="search" class="form-control" name="searchValue" placeholder="{{ translate('Search_by_Category_Name') }}" aria-label="{{ translate('Search_by_Category_Name') }}">
+        </form>
+        <div id="categories-table">
+            @include("blog::admin-views.blog.category.partials.table-rows")
         </div>
     </div>
-  </div>
+    <span id="get-confirm-and-cancel-button-text-for-blog-category-delete" hidden
+          data-sure="{{ translate('delete_this_category') }}" data-text="{{ translate('its_articles_stay_without_a_category') }}"
+          data-confirm="{{ translate('delete') }}" data-cancel="{{ translate('Cancel') }}"></span>
+</div>

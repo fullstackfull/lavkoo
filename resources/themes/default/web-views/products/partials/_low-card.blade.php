@@ -1,6 +1,5 @@
 {{-- One product with its own way into the basket: straight in, or through its choices where it has some. --}}
 @php
-    $__price = getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string');
     $__soldOut = $product->product_type === 'physical' && $product->current_stock <= 0;
     $__needsChoice = count(json_decode($product->colors ?? '[]') ?: []) > 0
         || count(json_decode($product->choice_options ?? '[]') ?: []) > 0;
@@ -25,5 +24,5 @@
         <span class="bt-item__brand"><bdi>{{ $product->brand->name }}</bdi></span>
     @endif
     <a class="bt-item__name" dir="auto" href="{{ route('product', $product->slug) }}">{{ $product->name }}</a>
-    <span class="bt-item__price"><bdi>{{ $__price }}</bdi></span>
+    <x-lk.price class="bt-item__price" :now="getProductPriceByType(product: $product, type: 'discounted_unit_price', result: 'string')" />
 </article>

@@ -30,6 +30,7 @@ use App\Http\Requests\ProductAddRequest;
 use App\Http\Requests\ProductUpdateRequest;
 use App\Repositories\DigitalProductPublishingHouseRepository;
 use App\Repositories\TranslationRepository;
+use App\Services\Catalog\PriceAsItIsMet;
 use App\Services\Catalog\ProductAtAGlance;
 use App\Services\Catalog\ShopWindow;
 use App\Services\Catalog\WhyItCameBack;
@@ -674,6 +675,11 @@ class ProductController extends BaseController
             'endDate' => $endDate,
         ];
         return Excel::download(new RestockProductListExport($data), 'restock-product-list.xlsx');
+    }
+
+    public function getPriceAsMet(Request $request): JsonResponse
+    {
+        return response()->json(PriceAsItIsMet::askedBy(request: $request));
     }
 
     public function getSkuCombinationView(Request $request, ProductService $service): JsonResponse

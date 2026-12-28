@@ -116,7 +116,7 @@
                         <span aria-hidden="true"><x-k.icon :name="$iconOf($decision->action)" :size="18" /></span>
                         <div>
                             <h3>{{ $labels->routingAction($decision->action) }}@if ($decision->provider): {{ ProviderCode::tryFrom($decision->provider)?->label() ?? $decision->provider }}@endif</h3>
-                            <p>{{ $labels->orderReason($decision->reason_code) }}</p>
+                            <p>@include('admin-views.sales-channels.partials._reason', ['reason' => $decision->reason_code])</p>
                             @isset($decision->rule_snapshot['name'])<p>{{ translate('rule') }}: <bdi>{{ $decision->rule_snapshot['name'] }}</bdi></p>@endisset
                         </div>
                         <p>@if ($decision->external_order_mapping_id)<b>{{ translate('order') }} <a href="{{ route('admin.sales-channels.orders.show', $decision->external_order_mapping_id) }}">#{{ $decision->external_order_mapping_id }}</a></b>@endif

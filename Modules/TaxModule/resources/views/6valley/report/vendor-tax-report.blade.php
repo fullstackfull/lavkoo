@@ -20,29 +20,15 @@
                     @endforeach
                 </select>
             </label>
-            <label class="k-tax-ask__days">
-                <span>{{ translate('Date_Range') }}</span>
-                <input type="text" class="js-daterangepicker_till_current form-control" name="dates" dir="ltr" autocomplete="off"
-                       value="{{ $startDate?->format('m/d/Y') }} - {{ $endDate?->format('m/d/Y') }}">
-            </label>
+            @include('taxmodule::6valley.report.partials._days')
             <x-k.button type="submit" variant="primary">{{ translate('Filter') }}</x-k.button>
             <a class="k-btn k-btn--ghost" href="{{ route('admin.report.vendor-wise-taxes') }}" @if (!request()->hasAny(['shop_id', 'dates', 'search'])) hidden @endif>{{ translate('Reset') }}</a>
         </form>
 
-        <dl class="k-pane k-moneys">
-            <div class="is-count">
-                <dt>{{ translate('Total_Orders') }}</dt>
-                <dd class="k-num">{{ number_format($totalOrders) }}</dd>
-            </div>
-            <div>
-                <dt>{{ translate('Total_Order_Amount') }}</dt>
-                <dd class="k-num">{{ $reportMoney->printed(figures: $totalOrderAmount) }}</dd>
-            </div>
-            <div class="is-tax">
-                <dt>{{ translate('Total_VAT_Amount') }}</dt>
-                <dd class="k-num">{{ $reportMoney->printed(figures: $totalTax) }}</dd>
-            </div>
-        </dl>
+        @include('taxmodule::6valley.report.partials._moneys', ['orders' => $totalOrders, 'columns' => [
+            ['label' => translate('Total_Order_Amount'), 'figures' => $totalOrderAmount],
+            ['label' => translate('Total_VAT_Amount'), 'figures' => $totalTax, 'isTax' => true],
+        ]])
 
         <x-k.data-view :title="translate('All_Vendor_Vat_List')" :count="$shopTaxList->total()"
                        :searchPlaceholder="translate('search_by_shop_or_tax')" :searchValue="request('search')">

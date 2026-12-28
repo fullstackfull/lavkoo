@@ -75,7 +75,7 @@
         "seen by": "the head office",
         "old look": 0,
         "state": "composed",
-        "composed": "The channels on a quay: one line from our shop to theirs with the server's switches as levers in it, a berth for each account with the ring of its steps, what waits on it and who sends, and beside it what needs a hand."
+        "composed": "The channels on a quay: one line from our shop to theirs with the server's switches as levers in it, and hung on that line a berth for each account: the ring of its steps, its three counts and its door, with who sends and what was read last folded under it, and beside it what needs a hand."
     },
     "resources/views/admin-views/sales-channels/inventory.blade.php": {
         "name": "Stock by Location",
@@ -89,7 +89,7 @@
         "fields": 2,
         "old look": 0,
         "state": "composed",
-        "composed": "Warehouses as a rack of doors, the chosen house with its taps to the channels, and a shelf for every product code: what is there, what is promised and what is left to offer."
+        "composed": "Warehouses as a rack of doors, the chosen house with its taps to the channels, and a shelf for every product code whose bar is as long as its stock is beside the fullest shelf: what is there, what is promised and what is left to offer."
     },
     "resources/views/admin-views/sales-channels/listing.blade.php": {
         "name": "Put this product on a channel",
@@ -207,7 +207,7 @@
             "admin.sales-channels.taxonomy.index",
             "admin.sales-channels.taxonomy.store"
         ],
-        "fields": 9,
+        "fields": 10,
         "old look": 0,
         "state": "composed",
         "composed": "Our name on one side, the channel's on the other, and the thread that joins them; the same drawing is the form and the list."

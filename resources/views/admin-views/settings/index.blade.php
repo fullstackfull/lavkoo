@@ -23,7 +23,7 @@
             </div>
             <nav class="k-house__rooms" aria-label="{{ translate('All_Settings') }}">
                 @foreach ($groups as $place => $group)
-                    <a href="#k-room-{{ $place }}">
+                    <a href="#k-chamber-{{ $place }}">
                         <x-k.scene :name="$scenes[$group['icon']] ?? 'gift'" :height="74" />
                         <b>{{ $group['title'] }}</b>
                     </a>
@@ -31,11 +31,11 @@
             </nav>
         </section>
 
-        <div class="k-rooms" id="k-settings-groups">
+        <div class="k-chambers" id="k-settings-groups">
             @foreach ($groups as $place => $group)
-                <section class="k-room" id="k-room-{{ $place }}" data-k-settings-group>
+                <section class="k-chamber" id="k-chamber-{{ $place }}" data-k-settings-group>
                     <h2>{{ $group['title'] }} <span class="k-tab__count k-num" data-k-group-count>{{ count($group['items']) }}</span></h2>
-                    <div class="k-room__doors">
+                    <div class="k-chamber__doors">
                         @foreach ($group['items'] as $item)
                             <a href="{{ $item['url'] }}" data-k-settings-item data-keywords="{{ $item['keywords'] }}">
                                 <b>{{ $item['title'] }}</b>
