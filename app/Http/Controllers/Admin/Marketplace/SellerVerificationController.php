@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
 use App\Models\BusinessSetting;
-use App\Models\Seller;
 use App\Models\SellerVerificationDocument;
 use App\Services\Marketplace\SellerVerificationService;
+use App\Services\Marketplace\ShopsByName;
+use App\Services\Marketplace\VerificationFolders;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Admin KYC review (Phase 3, Stage A). A queue of submitted seller documents and a per-seller
@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class SellerVerificationController extends BaseController
 {
-    public function __construct(private readonly SellerVerificationService $verification)
+    public function __construct(private readonly SellerVerificationService $verification, private readonly VerificationFolders $folders)
     {
     }
 
@@ -43,34 +43,12 @@ class SellerVerificationController extends BaseController
 
     public function index(Request|null $request, ?string $type = null): View
     {
-        $documents = collect();
-        $sellers = collect();
         $statusFilter = $request?->input('status');
-
-        if (Schema::hasTable('seller_verification_documents')) {
-            $query = SellerVerificationDocument::query()->orderByDesc('created_at')->orderByDesc('id');
-            if ($statusFilter) {
-                $query->where('status', $statusFilter);
-            }
-            $documents = $query->paginate(20)->withQueryString();
-
-            // The sellers referenced on this page, so the view can show names without N+1 lookups.
-            $sellerIds = collect($documents->items())->pluck('seller_id')->unique();
-            if (Schema::hasTable('sellers') && $sellerIds->isNotEmpty()) {
-                $sellers = Seller::whereIn('id', $sellerIds)->get()->keyBy('id');
-            }
-        }
-
-        // Overall KYC standing per seller shown on this page — derived, not stored.
-        $standing = [];
-        foreach ($sellers as $id => $seller) {
-            $standing[$id] = $this->verification->overallStatus($id);
-        }
+        $folders = $this->folders->page(status: is_string($statusFilter) && $statusFilter !== '' ? $statusFilter : null);
 
         return view('admin-views.marketplace.seller-verification', [
-            'documents' => $documents,
-            'sellers' => $sellers,
-            'standing' => $standing,
+            'folders' => $folders,
+            'shops' => ShopsByName::of(sellerIds: collect($folders->items())->pluck('seller_id')),
             'statusFilter' => $statusFilter,
             'requiredDocuments' => $this->verification->requiredDocumentTypes(),
             'kycRequiredForPayout' => $this->verification->isKycRequiredForPayout(),
