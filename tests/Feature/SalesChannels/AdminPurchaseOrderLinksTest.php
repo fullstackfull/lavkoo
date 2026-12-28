@@ -112,7 +112,7 @@ class AdminPurchaseOrderLinksTest extends AdminPagesTestCase
         $detail = $this->get(route('admin.operational-costs.product-costs.show', $layer->id))->assertOk()->getContent();
 
         $this->assertStringContainsString(e(translate('layer_source_purchase_order')), $list);
-        $this->assertStringContainsString(e(translate('layer_source_purchase_order')) . ' · ' . e($layer->source_ref) . ' · Acme Pharma Supply', $detail, 'The order, and the supplier as it was named when the goods came in.');
+        $this->assertStringContainsString(e(CostLabels::listed([translate('layer_source_purchase_order'), $layer->source_ref, 'Acme Pharma Supply'])), $detail, 'The order, and the supplier as it was named when the goods came in.');
         $this->assertSame('Purchase order', translate('layer_source_purchase_order'));
     }
 

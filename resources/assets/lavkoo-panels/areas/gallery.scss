@@ -28,6 +28,7 @@
 .k-specimen__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--p-text); } p { margin: 0; font-size: 14px; color: var(--p-text-2); } }
 .k-specimen__stage { display: grid; align-content: center; gap: 16px; min-width: 0; min-height: 150px; padding: 24px; border-radius: 24px; background: var(--p-well); > * { min-width: 0; margin-block: 0; } }
 .k-specimen__stage--bare { padding: 0; background: none; }
+.k-specimen__stage .k-turn { flex: 1 1 200px; border-radius: 20px; overflow: hidden; }
 .k-specimen__stage--two { grid-template-columns: repeat(2, minmax(0, 1fr)); > .k-pane { display: grid; justify-items: center; gap: 10px; padding: 14px 16px 18px; } }
 .k-specimen__stage--drops { grid-template-columns: 1fr 1fr; align-items: center; > :nth-child(2) { order: 1; grid-column: 1 / -1; } }
 .k-specimen__stage .k-stack { gap: 10px; }

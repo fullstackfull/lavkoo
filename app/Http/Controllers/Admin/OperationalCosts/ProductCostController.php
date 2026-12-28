@@ -17,6 +17,7 @@ use App\Services\OperationalCosts\Data\LayerReceipt;
 use App\Services\OperationalCosts\Exceptions\CostInputMissing;
 use App\Services\OperationalCosts\InventoryCostLayerService;
 use App\Services\OperationalCosts\PurchaseOrders\OrderLineCandidates;
+use App\Services\OperationalCosts\Reports\GoodsAtCost;
 use App\Services\OperationalCosts\Reports\ProductNames;
 use App\Services\OperationalCosts\Support\FxConverter;
 use App\Services\OperationalCosts\Support\Money;
@@ -39,11 +40,14 @@ class ProductCostController extends Controller
 
     private const SEARCH_LIMIT = 20;
 
+    private const WITHOUT_A_COST = 6;
+
     public function __construct(
         private readonly InventoryCostLayerService $layers,
         private readonly ProductNames $productNames,
         private readonly FxConverter $fx,
         private readonly OrderLineCandidates $orderLines,
+        private readonly GoodsAtCost $goods,
     ) {
         // Slice 6 of the staff country scopes (GCC-14c): a cost layer is what one product cost us and a return decision is about a line
         // of a channel order, so each follows the thing that has a market; the rollups, which have no market dimension at all, are refused
@@ -62,6 +66,7 @@ class ProductCostController extends Controller
 
         $query = SellerScope::apply($this->filteredLayers($filters), $filters['seller']);
         $page = (clone $query)->orderByDesc('received_at')->orderByDesc('id')->paginate(25)->withQueryString();
+        $products = $this->goods->of($page->items());
 
         return view('admin-views.operational-costs.product-costs.index', [
             'layers' => $page,
@@ -69,6 +74,9 @@ class ProductCostController extends Controller
             'locations' => InventoryLocation::query()->orderBy('name')->get(['id', 'name', 'seller_id']),
             'locationNames' => InventoryLocation::query()->pluck('name', 'id'),
             'productNames' => $this->productNames->lookup($page->pluck('product_id')),
+            'products' => $products,
+            'beside' => $page->getCollection()->mapWithKeys(fn (InventoryCostLayer $layer): array => [$layer->id => $this->goods->besideThePrice(layer: $layer, product: $products->get($layer->product_id))])->all(),
+            'withoutACost' => $this->goods->withoutACost(first: self::WITHOUT_A_COST),
             'stock' => $this->openStock($query),
             'currency' => $this->fx->baseCurrency(),
             'currencyCodes' => array_values(array_unique([$this->fx->baseCurrency(), 'USD', 'EUR', 'AED', 'TRY', ...MarketRegister::addedCurrencies()])),
@@ -80,10 +88,13 @@ class ProductCostController extends Controller
     public function show(int $layer): View
     {
         $record = InventoryCostLayer::query()->findOrFail($layer);
+        $product = $this->goods->of([$record])->get($record->product_id);
         $consumptions = InventoryCostConsumption::where('layer_id', $record->id)->orderByDesc('consumed_at')->orderByDesc('id');
 
         return view('admin-views.operational-costs.product-costs.show', [
             'layer' => $record,
+            'product' => $product,
+            'beside' => $this->goods->besideThePrice(layer: $record, product: $product),
             'consumptions' => (clone $consumptions)->limit(self::CONSUMPTION_LIMIT)->get(),
             'consumptionCount' => (clone $consumptions)->count(),
             'consumptionLimit' => self::CONSUMPTION_LIMIT,
