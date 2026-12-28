@@ -9,7 +9,8 @@
         "name": "Search result",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "Drawn by no page: no controller and no template asks for this list."
     },
     "resources/views/admin-views/partials/_top-customer.blade.php": {
         "name": "Top customer",
@@ -46,13 +47,15 @@
         "kind": "answer",
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The further brands come into the filter as the same soft tags as the first eight, a chosen one filled with green."
     },
     "resources/views/admin-views/partials/product-filters/_filter-shops.blade.php": {
         "name": "Filter shops",
         "kind": "answer",
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The further shops come into the filter as the same soft tags as the first, a chosen one filled with green."
     }
 }

@@ -52,11 +52,6 @@
     pins:         SERVER_PINS !== null ? SERVER_PINS : LS.get('6v_v2_pins', []),
     theme:        LS.get('6v_v2_theme', 'light'),
     fullscreen:   LS.get(FS_KEY, false),
-    paletteOpen:  false,
-    paletteQuery: '',
-    paletteIdx:   0,
-    paletteItems: [],
-    paletteFiltered: []
   };
 
   const $root  = (sel) => ROOT.querySelector(sel);
@@ -863,164 +858,6 @@
     });
   }
 
-  /* -------------------- command palette (⌘K) -------------------- */
-  function buildPaletteIndex() {
-    state.paletteItems = $$root('.v2-ctx-section .v2-nav-item[data-item], .v2-ctx-section .v2-nav-child[data-child-item]').map(el => {
-      const label = (el.querySelector('.v2-nav-label, .v2-nav-child-label')?.textContent || '').trim();
-      const href  = el.querySelector('a[href], .v2-nav-btn[href]')?.getAttribute('href') ||
-                    el.getAttribute('href') || null;
-      const section = el.closest('.v2-ctx-section')?.dataset.section || '';
-      const group = (el.closest('.v2-ctx-group')?.querySelector('.v2-ctx-group-head > span, .v2-ctx-group-head')?.textContent || '').trim();
-      return { label, href, section, group };
-    }).filter(x => x.label && x.href);
-  }
-  // ---- advance-search backend wired into the v2 palette ----
-  // The palette UI mirrors v1's design (.v2-palette-scrim) but its data
-  // source is route('admin.advanced-search') so users see real product /
-  // order / customer results instead of just sidebar menu items. URL is
-  // injected by v2 _body.blade.php as window.__v2AdvanceSearchUrl.
-  let v2PaletteAjax = null;
-  let v2PaletteDebounce = null;
-  function v2PaletteFetch(query) {
-    const url = window.__v2AdvanceSearchUrl;
-    const list = $anyById('v2-palette-list');
-    if (!url || !list) return;
-    if (v2PaletteAjax && typeof v2PaletteAjax.abort === 'function' && v2PaletteAjax.readyState !== 4) {
-      v2PaletteAjax.abort();
-    }
-    list.innerHTML = '<div class="v2-palette-empty">' + (window.translate ? '' : '') + 'Searching…</div>';
-    if (typeof window.$ !== 'function') {
-      // jQuery missing — show menu fallback
-      v2PaletteRenderMenu(query);
-      return;
-    }
-    v2PaletteAjax = window.$.ajax({
-      type: 'GET',
-      url: url,
-      data: query ? { keyword: query } : {},
-      success: function (response) {
-        if (!list) return;
-        // Render the endpoint's JSON into palette rows rather than injecting its
-        // htmlView. The htmlView is the classic modal's markup: dropping it in here
-        // loses the row styling AND leaves state.paletteFiltered empty, so the
-        // arrow keys and Enter stop working the moment a query returns results.
-        var groups = (response && response.result) || {};
-        var rows = [];
-        Object.keys(groups).forEach(function (type) {
-          (groups[type] || []).slice(0, 6).forEach(function (row) {
-            var label = v2PaletteRowLabel(row);
-            var href = row.uri || row.url || row.route;
-            if (!label || !href) return;
-            if (!/^https?:\/\//.test(href) && href.charAt(0) !== '/') href = '/' + href;
-            rows.push({ label: label, href: href, section: v2PaletteGroupLabel(type), group: row.keywords || '' });
-          });
-        });
-        state.paletteFiltered = rows;
-        if (state.paletteIdx >= rows.length) state.paletteIdx = 0;
-        list.innerHTML = rows.length
-          ? v2PaletteRowsHtml(rows)
-          : '<div class="v2-palette-empty">No results</div>';
-      },
-      error: function (_xhr, status) {
-        if (status === 'abort') return;
-        // A failed search should still leave the palette usable, so fall back to
-        // the menu index instead of showing a dead end.
-        v2PaletteRenderMenu(query);
-      }
-    });
-  }
-  function v2PaletteMoveHighlight() {
-    var list = $anyById('v2-palette-list');
-    if (!list) return;
-    var rows = list.querySelectorAll('.v2-palette-row');
-    for (var i = 0; i < rows.length; i++) {
-      rows[i].classList.toggle('v2-is-active', i === state.paletteIdx);
-    }
-    var active = rows[state.paletteIdx];
-    if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
-  }
-  function v2PaletteTitleCase(text) {
-    return String(text || '').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-  }
-  /* Menu rows from the search endpoint share one page_title_value per section, so
-     six order pages all render as "Orders". The distinguishing part is the last,
-     most specific keyword. */
-  function v2PaletteRowLabel(row) {
-    var base = row.page_title_value || row.name || row.title || row.page_title || row.email || '';
-    var keywords = String(row.keywords || '').split(',').map(function (k) { return k.trim(); }).filter(Boolean);
-    var specific = keywords.length ? keywords[keywords.length - 1] : '';
-    if (!specific || base.toLowerCase().indexOf(specific.toLowerCase()) !== -1) return base;
-    return base + ' · ' + v2PaletteTitleCase(specific);
-  }
-  function v2PaletteGroupLabel(type) {
-    return String(type || '').replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-  }
-  function v2PaletteRowsHtml(rows) {
-    return rows.map(function (it, i) {
-      return '<div class="v2-palette-row ' + (i === state.paletteIdx ? 'v2-is-active' : '') + '"'
-        + ' data-p-idx="' + i + '" data-href="' + escapeAttr(it.href) + '">'
-        + '<div class="v2-palette-row-text">'
-        + '<span class="v2-palette-row-label">' + escapeHtml(it.label) + '</span>'
-        + '<span class="v2-palette-row-path">' + escapeHtml(it.section) + (it.group ? ' › ' + escapeHtml(it.group) : '') + '</span>'
-        + '</div></div>';
-    }).join('');
-  }
-  // Fallback when no AJAX endpoint is available — keep the original
-  // sidebar-menu filter so the palette still does something useful.
-  function v2PaletteRenderMenu(query) {
-    const q = (query || '').trim().toLowerCase();
-    const filtered = q
-      ? state.paletteItems.filter(x =>
-          x.label.toLowerCase().includes(q) ||
-          x.group.toLowerCase().includes(q) ||
-          x.section.toLowerCase().includes(q)).slice(0, 25)
-      : state.paletteItems.slice(0, 12);
-    state.paletteFiltered = filtered;
-    if (state.paletteIdx >= filtered.length) state.paletteIdx = 0;
-    const list = $anyById('v2-palette-list');
-    if (!list) return;
-    if (!filtered.length) { list.innerHTML = '<div class="v2-palette-empty">No matches</div>'; return; }
-    list.innerHTML = filtered.map((it, i) => `
-      <div class="v2-palette-row ${i === state.paletteIdx ? 'v2-is-active' : ''}" data-p-idx="${i}" data-href="${it.href}">
-        <div class="v2-palette-row-text">
-          <span class="v2-palette-row-label">${escapeHtml(it.label)}</span>
-          <span class="v2-palette-row-path">${escapeHtml(it.section)} › ${escapeHtml(it.group)}</span>
-        </div>
-      </div>
-    `).join('');
-    const activeRow = list.querySelector('.v2-palette-row.v2-is-active');
-    if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
-  }
-  function renderPalette() {
-    const scrim = $anyById('v2-palette-scrim');
-    if (!scrim) return;
-    if (!state.paletteOpen) {
-      scrim.hidden = true;
-      if (v2PaletteAjax && typeof v2PaletteAjax.abort === 'function') v2PaletteAjax.abort();
-      clearTimeout(v2PaletteDebounce);
-      return;
-    }
-    scrim.hidden = false;
-    const q = (state.paletteQuery || '').trim();
-    clearTimeout(v2PaletteDebounce);
-    if (window.__v2AdvanceSearchUrl) {
-      // Debounce backend hits while the user is typing.
-      v2PaletteDebounce = setTimeout(() => v2PaletteFetch(q), q ? 250 : 0);
-    } else {
-      v2PaletteRenderMenu(q);
-    }
-  }
-  function openPalette() {
-    state.paletteOpen = true;
-    state.paletteQuery = '';
-    state.paletteIdx = 0;
-    buildPaletteIndex();
-    renderPalette();
-    const input = $anyById('v2-palette-input');
-    if (input) { input.value = ''; setTimeout(() => input.focus(), 20); }
-    if (isMobileViewport()) closeMobileSidebar();
-  }
-  function closePalette() { state.paletteOpen = false; renderPalette(); }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
   function escapeAttr(s) { return escapeHtml(s); }
 
@@ -1175,7 +1012,7 @@
   /* -------------------- event wiring -------------------- */
   document.addEventListener('click', (e) => {
     // Never hijack clicks outside the v1 shell (protects content area)
-    const insideV1 = e.target.closest('.app-v2, .v2-rail-flyout, .v2-palette-scrim');
+    const insideV1 = e.target.closest('.app-v2, .v2-rail-flyout');
     if (!insideV1) return;
 
     const pinBtn = e.target.closest('.v2-pin-btn[data-pin]');
@@ -1241,29 +1078,11 @@
       return;
     }
 
-    // Header search button is wired to the classic advance-search modal
-    // (#advanceSearchModal) via _advance-search-script.blade.php. Bail out
-    // here so the v2 menu palette doesn't also fire.
+    // The search of the panel (#advanceSearchModal) is wired in _advance-search-script.blade.php.
     if (e.target.closest('#v2-header-search')) {
       return;
     }
 
-    const pRow = e.target.closest('.v2-palette-row[data-href]');
-    if (pRow) {
-      const href = pRow.dataset.href;
-      closePalette();
-      if (href) window.location.href = href;
-      return;
-    }
-    // AJAX results from admin.advanced-search render as `.search-list-item`
-    // anchors with their own href — let normal anchor navigation happen
-    // but close the palette first so the popup doesn't linger.
-    const searchAnchor = e.target.closest('.v2-palette-list .search-list-item');
-    if (searchAnchor) {
-      closePalette();
-      return;
-    }
-    if (e.target.id === 'v2-palette-scrim') { closePalette(); return; }
 
     const chevClick = e.target.closest('.v2-nav-chev');
     if (chevClick) {
@@ -1316,44 +1135,6 @@
         applyCollapsed();
       }
       return;
-    }
-  });
-
-  document.addEventListener('input', (e) => {
-    if (e.target.id === 'v2-palette-input') {
-      state.paletteQuery = e.target.value;
-      state.paletteIdx = 0;
-      renderPalette();
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    // ⌘K / Ctrl+K opens this palette. It was previously skipped in favour of the
-    // classic #advanceSearchModal, which left openPalette() defined but never
-    // called from anywhere — a finished feature (markup, styles, index, keyboard
-    // navigation) that no user could reach. The modal is still available from the
-    // header's search button; the keyboard shortcut now lands on the palette.
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (state.paletteOpen) { closePalette(); } else { openPalette(); }
-      return;
-    }
-    if (!state.paletteOpen) return;
-    if (e.key === 'Escape') { closePalette(); return; }
-    const list = state.paletteFiltered || [];
-    if (!list.length) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      state.paletteIdx = Math.min(list.length - 1, state.paletteIdx + 1);
-      v2PaletteMoveHighlight();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      state.paletteIdx = Math.max(0, state.paletteIdx - 1);
-      v2PaletteMoveHighlight();
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      const pick = list[state.paletteIdx];
-      if (pick && pick.href) { closePalette(); window.location.href = pick.href; }
     }
   });
 
@@ -1563,7 +1344,6 @@
     autoExpandActive();
     injectChildPinButtons();
     applyPins();
-    buildPaletteIndex();
     updateBreadcrumbs();
     scrollActiveIntoView();
 

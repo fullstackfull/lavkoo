@@ -10,8 +10,8 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 865 | 55 | 0 | 810 | 461 | 939 | 572 | 3822 | 202 |
-| [The platform panel](#the-platform-panel) | 502 | 55 | 0 | 447 | 293 | 705 | 396 | 2715 | 143 |
+| **All** | 865 | 60 | 9 | 796 | 461 | 939 | 572 | 3822 | 202 |
+| [The platform panel](#the-platform-panel) | 502 | 60 | 9 | 433 | 293 | 705 | 396 | 2715 | 143 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
 | [The website](#the-website) | 205 | 0 | 0 | 205 | 96 | 117 | 48 | 610 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
@@ -43,7 +43,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [doors](platform/doors.json) | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 4 | 0 |
 | [employee](platform/employee.json) | 4 | 0 | 0 | 4 | 3 | 4 | 1 | 18 | 2 |
 | [file-manager](platform/file-manager.json) | 1 | 0 | 0 | 1 | 2 | 2 | 1 | 7 | 2 |
-| [frame](platform/frame.json) | 15 | 0 | 0 | 15 | 7 | 1 | 1 | 6 | 0 |
+| [frame](platform/frame.json) | 15 | 3 | 8 | 4 | 7 | 1 | 1 | 6 | 0 |
 | [fulfillment](platform/fulfillment.json) | 8 | 0 | 0 | 8 | 5 | 9 | 15 | 93 | 0 |
 | [inhouse-shop](platform/inhouse-shop.json) | 3 | 0 | 0 | 3 | 3 | 4 | 0 | 13 | 2 |
 | [installation](platform/installation.json) | 9 | 0 | 0 | 9 | 0 | 5 | 0 | 22 | 0 |
@@ -56,7 +56,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [operational-costs](platform/operational-costs.json) | 16 | 0 | 0 | 16 | 0 | 28 | 26 | 163 | 0 |
 | [order](platform/order.json) | 6 | 1 | 0 | 5 | 22 | 17 | 20 | 56 | 1 |
 | [pages-and-media](platform/pages-and-media.json) | 8 | 0 | 0 | 8 | 10 | 18 | 3 | 31 | 4 |
-| [partials](platform/partials.json) | 9 | 0 | 0 | 9 | 0 | 0 | 0 | 2 | 0 |
+| [partials](platform/partials.json) | 9 | 2 | 1 | 6 | 0 | 0 | 0 | 2 | 0 |
 | [pos](platform/pos.json) | 6 | 0 | 0 | 6 | 14 | 7 | 12 | 65 | 1 |
 | [product](platform/product.json) | 19 | 9 | 0 | 10 | 14 | 23 | 12 | 248 | 25 |
 | [profile](platform/profile.json) | 1 | 0 | 0 | 1 | 2 | 1 | 0 | 5 | 1 |
