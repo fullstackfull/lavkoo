@@ -2,16 +2,9 @@
 
 @php
     use App\Services\Monitoring\InWords;
-    use App\Services\Monitoring\MonitoringNavigation;
 @endphp
 
 @section('title', $section === 'overview' ? translate('monitoring') : translate('monitoring') . ' — ' . translate($meta['label']))
-
-@push('css_or_js')
-    @if (in_array($section, MonitoringNavigation::ROOMS_OF_THE_OLD_SHEET, true))
-        <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/kohl/css/monitoring.css') }}">
-    @endif
-@endpush
 
 @section('content')
     <x-k.area name="machine-room" script />

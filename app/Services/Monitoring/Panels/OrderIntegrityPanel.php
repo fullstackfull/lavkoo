@@ -1584,7 +1584,7 @@ class OrderIntegrityPanel implements Panel
     private function moneyOf(array $rows): array
     {
         return collect($rows)->whereNotNull('amount')->groupBy(static fn (array $row): string => (string) ($row['currency'] ?? ''))
-            ->map(fn ($orders, string $currency): array => ['currency' => $currency === '' ? null : $currency, 'amount' => $this->sumAmounts($orders->all())])
+            ->map(fn ($orders, string $currency): array => ['currency' => $currency === '' ? null : $currency, 'amount' => $currency === '' ? $this->sumAmounts($orders->all()) : $this->units->settled(amount: (float) $orders->sum('amount'), currencyCode: $currency)])
             ->values()->all();
     }
 

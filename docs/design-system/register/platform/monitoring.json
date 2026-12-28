@@ -25,9 +25,9 @@
     "resources/views/admin-views/monitoring/sections/android.blade.php": {
         "name": "Android",
         "kind": "answer",
-        "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The app on its own telephone, the version most people carry on the screen, beside it how often it was opened, crashed and froze; what the shop counts and what the app tells are kept apart"
     },
     "resources/views/admin-views/monitoring/sections/apis.blade.php": {
         "name": "Apis",
@@ -83,9 +83,9 @@
     "resources/views/admin-views/monitoring/sections/energy.blade.php": {
         "name": "Energy",
         "kind": "answer",
-        "tables": 8,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The electricity meter of the house with drums and a turning wheel, a stamp across the glass when the figure is only a guess, and thermometers for the parts that answer"
     },
     "resources/views/admin-views/monitoring/sections/errors.blade.php": {
         "name": "Errors",
@@ -135,9 +135,9 @@
     "resources/views/admin-views/monitoring/sections/ios.blade.php": {
         "name": "Ios",
         "kind": "answer",
-        "tables": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The iPhone app on its own telephone with version, openings and crashes; an app that has not reported shows a dark screen and says so instead of a zero"
     },
     "resources/views/admin-views/monitoring/sections/live.blade.php": {
         "name": "Live",
@@ -250,10 +250,10 @@
         "forms": [
             "admin.monitoring.actions.settings"
         ],
-        "tables": 3,
-        "fields": 1,
-        "old look": 8,
-        "state": "waits"
+        "fields": 6,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A ruler for every measurement with the marks it warns from and calls danger, which move as one writes; how long everything is remembered as bars, and the electricity; what the server decides is folded"
     },
     "resources/views/admin-views/monitoring/sections/sla.blade.php": {
         "name": "Sla",
