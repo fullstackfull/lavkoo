@@ -19632,4 +19632,5 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'No file can be sent until the server allows both. Whoever runs the server sets them',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'The server does not accept a file this big yet',
 	'who_shows_this_key' => 'Used by',
+	'who_is_in_the_group' => 'Who is in this segment',
 ];

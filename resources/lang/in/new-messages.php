@@ -8676,4 +8676,5 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'जब तक सर्वर दोनों की अनुमति न दे, फ़ाइल नहीं भेजी जा सकती। इन्हें सर्वर चलाने वाला तय करता है',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'सर्वर अभी इतनी बड़ी फ़ाइल नहीं लेता',
 	'who_shows_this_key' => 'कौन इस्तेमाल करता है',
+	'who_is_in_the_group' => 'इस सेगमेंट में कौन है',
 ];

@@ -8824,4 +8824,5 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'সার্ভার দুটোই অনুমতি না দিলে ফাইল পাঠানো যায় না। যিনি সার্ভার চালান তিনি এগুলো ঠিক করেন',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'সার্ভার এখনও এত বড় ফাইল নেয় না',
 	'who_shows_this_key' => 'কে ব্যবহার করে',
+	'who_is_in_the_group' => 'এই সেগমেন্টে কারা আছেন',
 ];

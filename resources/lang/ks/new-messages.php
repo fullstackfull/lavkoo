@@ -16069,4 +16069,5 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'لا يمكن إرسال الملف قبل رفع الحدّين على الخادم، ويضبطهما من يدير الاستضافة',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'الخادم لا يقبل ملفًا بهذا الحجم بعد',
 	'who_shows_this_key' => 'من يستخدمه',
+	'who_is_in_the_group' => 'من في هذه الشريحة؟',
 ];

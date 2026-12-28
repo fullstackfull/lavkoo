@@ -15990,4 +15990,5 @@ return [
 	'no_file_can_be_sent_until_the_server_allows_both_whoever_runs_the_server_sets_them' => 'No se puede enviar ningún archivo hasta que el servidor permita ambos. Los ajusta quien administra el servidor',
 	'the_server_does_not_let_a_file_this_big_in_yet' => 'El servidor aún no acepta un archivo tan grande',
 	'who_shows_this_key' => 'Lo usa',
+	'who_is_in_the_group' => 'Quién está en este segmento',
 ];
