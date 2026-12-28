@@ -19,6 +19,8 @@ use App\Services\Deals\DealsByTheirDays;
 use App\Services\FlashDealService;
 use App\Services\SeoMetaInfoService;
 use App\Services\Storefront\FlashDealMarkets;
+use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontCatalog;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -161,16 +163,17 @@ class FlashDealController extends BaseController
 
     public function getAddProductView($deal_id): View
     {
+        $deal = $this->flashDealRepo->getFirstWhere(params: ['id' => $deal_id], relations: ['products.product']);
+        $marketsOfTheDeal = $deal && ProductCountry::isTracked() ? $this->markets->of($deal) : [];
         $products = $this->productRepo->getListWithScope(
             scope: "active",
+            whereIn: $marketsOfTheDeal === [] ? [] : [StorefrontCatalog::COLUMN => $marketsOfTheDeal],
             relations: ['brand', 'category', 'seller.shop'],
             dataLimit: 20);
 
         $flashDealProducts = $this->flashDealProductRepo
             ->getListWhere(filters: ['flash_deal_id' => $deal_id], dataLimit: 'all')
             ->pluck('product_id')->toArray();
-
-        $deal = $this->flashDealRepo->getFirstWhere(params: ['id' => $deal_id], relations: ['products.product']);
 
         $dealProducts = $this->productRepo->getListWithScope(
             orderBy: ['id' => 'desc'],

@@ -127,6 +127,7 @@
         const buttons = [...select.options].map((option) => {
             const chip = create('button', 'k-markets__chip', option.dataset.kSays || option.textContent.trim());
             chip.type = 'button';
+            if (option.dataset.kPicture) chip.prepend(Object.assign(create('img', 'k-flag'), { src: option.dataset.kPicture, alt: '', width: 20, height: 20 }));
             chip.addEventListener('click', () => {
                 option.selected = !option.selected;
                 ['input', 'change'].forEach((name) => select.dispatchEvent(new Event(name, { bubbles: true })));
