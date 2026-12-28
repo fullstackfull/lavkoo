@@ -293,9 +293,7 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
     {
         $this->aSaleIsSettled(orderId: 501, currency: 'KWD');
         $this->theWalletHolds(total: 27.755);
-        DB::table('withdrawal_methods')->update(['method_fields' => json_encode([
-            ['input_name' => 'account', 'input_type' => 'string', 'placeholder' => 'account', 'is_required' => 1],
-        ])]);
+        $this->thePayoutMethodAsksForAnAccount();
 
         $form = $this->actingAsTheShop()->postJson(route('vendor.business-settings.withdraw.render-withdraw-method-infos'), [
             'method_type' => 'other', 'method_id' => self::BANK,
@@ -306,6 +304,22 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
         $this->askInThePanel('vendor.dashboard.withdraw-request', ['amount' => '27.755']);
         $this->assertSame(27.755, (float) DB::table('withdraw_requests')->value('amount'));
         $this->assertSame([0.0, 27.755], [(float) $this->shopsWallet()->total_earning, (float) $this->shopsWallet()->pending_withdraw]);
+    }
+
+    /** The window of a withdrawal still answers when the platform took the chosen method away meanwhile: it says so, and has no field to fill. */
+    public function test_a_payout_method_the_platform_took_away_is_told_in_the_window_of_the_withdrawal(): void
+    {
+        $this->theWalletHolds(total: 27.755);
+        $this->thePayoutMethodAsksForAnAccount();
+        $fieldsOfTheWindow = fn (): string => $this->actingAsTheShop()->postJson(route('vendor.business-settings.withdraw.render-withdraw-method-infos'), [
+            'method_type' => 'other', 'method_id' => self::BANK,
+        ])->assertOk()->json('htmlView');
+        $this->assertStringContainsString('name="amount"', $fieldsOfTheWindow());
+
+        DB::table('withdrawal_methods')->where('id', self::BANK)->delete();
+
+        $this->assertStringContainsString(translate('payout_method_is_no_longer_offered'), $this->textOf($fieldsOfTheWindow()));
+        $this->assertStringNotContainsString('name="amount"', $fieldsOfTheWindow());
     }
 
     /** What was asked for in dinars stays dinars on the day its shop first sells in Riyadh, whether the request recorded it or not. */
@@ -481,6 +495,13 @@ class ABalanceNamesACurrencyOnlyWhileItIsCountedInOneTest extends ApiAddressTest
     // ---------------------------------------------------------------- the world
 
     /** What the pages around these figures read and a sale does not. */
+    private function thePayoutMethodAsksForAnAccount(): void
+    {
+        DB::table('withdrawal_methods')->update(['method_fields' => json_encode([
+            ['input_name' => 'account', 'input_type' => 'string', 'placeholder' => 'account', 'is_required' => 1],
+        ])]);
+    }
+
     private function openTheTablesThePagesRead(): void
     {
         $this->teachSqliteTheDateFunctionsOfMysql();

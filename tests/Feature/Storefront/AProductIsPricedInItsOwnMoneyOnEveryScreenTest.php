@@ -199,8 +199,8 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             ['order_id' => $order, 'product_id' => $product],
         )->assertOk()->json($markup));
 
-        $this->assertSame(['-0.256KD', '11.904KD', '11.648KD', '11.648KD'], $amountsOf(102, self::KUWAITI));
-        $this->assertSame(['-0.96SAR', '44.64SAR', '43.68SAR', '43.68SAR'], $amountsOf(101, self::SAUDI));
+        $this->assertEqualsCanonicalizing(['-0.256KD', '11.904KD', '11.648KD', '11.648KD'], $amountsOf(102, self::KUWAITI));
+        $this->assertEqualsCanonicalizing(['-0.96SAR', '44.64SAR', '43.68SAR', '43.68SAR'], $amountsOf(101, self::SAUDI));
     }
 
     /** A platform whose storefronts have no money of their own prints both products at the operator's rate, which is what every screen printed. */
@@ -239,7 +239,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
             'admin-views/product/request-restock-list' => 1,
             'admin-views/product/stock-limit-list' => 1,
             'admin-views/product/updated-product-list' => 3,
-            'admin-views/report/all-product' => 3,
+            'admin-views/report/partials/_goods-lines' => 3,
             'admin-views/vendor/view/clearance_sale' => 4,
             'admin-views/vendor/view/product' => 1,
             'vendor-views/product/barcode' => 1,
@@ -301,10 +301,10 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
         return $this->amountsIn($this->textOfPdf((string) $this->get($link)->assertOk()->getContent()));
     }
 
-    /** @return list<string> */
+    /** @return list<string> the amounts of a text without the space a panel keeps between an amount and its currency */
     private function amountsIn(string $text): array
     {
-        preg_match_all('/-?[\d,]+\.\d{2,3}(?:SAR|KD)/', $text, $amounts);
+        preg_match_all('/-?[\d,]+\.\d{2,3}(?:SAR|KD)/', str_replace("\u{00A0}", '', $text), $amounts);
 
         return $amounts[0];
     }
