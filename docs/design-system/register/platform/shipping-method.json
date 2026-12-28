@@ -12,7 +12,7 @@
             "admin.business-settings.shipping-type.index"
         ],
         "fields": 14,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/shipping-method/update-view.blade.php": {

@@ -109,7 +109,7 @@
             "admin.operational-costs.invoices.store"
         ],
         "tables": 1,
-        "fields": 22,
+        "fields": 25,
         "old look": 0,
         "state": "composed",
         "composed": "The invoice copied down where things stand on the paper, its lines added up beside it on a spirit level while one types."
