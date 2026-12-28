@@ -391,6 +391,15 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === false' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled\'] === true' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled_detail\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/integrations.blade.php :: when $dependency[\'enabled_source\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/inventory.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/inventory.blade.php :: when $type[\'known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/orders.blade.php :: form GET the page itself' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/payments.blade.php :: when !empty($gateways[\'test_active\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'module\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
