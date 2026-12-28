@@ -20,7 +20,7 @@
         </p>
     </div>
     @if ($sizes)
-        <p class="k-group__people"><b class="k-num">{{ number_format($people) }}</b><span>{{ translate('customers') }}</span></p>
+        <p class="k-group__people"><b class="k-num">{{ number_format($people) }}</b><span>{{ countedWord(of: 'customer', count: $people) }}</span></p>
     @endif
     @if ($editable)
         <div class="k-group__do">
