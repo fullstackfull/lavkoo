@@ -456,7 +456,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_FOUR_PLACES_OF_THE_CENTRE_ALWAYS_HAVE_AN_ADDRESS = 'The four pages the windows lead to are routes of this repository itself; whether a paper is missing decides at the head of the page if the window is lit, and the state of the last payout is written in words there.';
 
+    private const THE_NEW_PASSWORD_IS_SENT_ONCE = 'The button sent the form and a script sent it a second time; the second found the key already used and said so after the password was changed. The form goes out once.';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/vendor-views/auth/forgot-password/reset-password-view.blade.php :: .forget-password-form' => self::THE_NEW_PASSWORD_IS_SENT_ONCE,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'module\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,

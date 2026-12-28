@@ -348,7 +348,8 @@ return [
                 'number_format((float) $averageRatting, 1, \'.\', \' \')',
             ],
             'resources/views/vendor-views/marketplace/seller-scorecard.blade.php' => [
-                'number_format($card[\'avg_rating\'], 2)',
+                'number_format($lines[\'watch\'][\'rating\'], 1)',
+                'number_format($marks[\'avg_rating\'], 2)',
             ],
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
