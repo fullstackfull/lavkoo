@@ -1,0 +1,198 @@
+// What hangs in the shop: the plan of its pages with a place for every banner, the rails they hang on, and the carousel of the app.
+@import "../mixins";
+
+.k-banners { display: grid; gap: 20px; > * { margin-block: 0; min-width: 0; } > .k-maker { margin-top: -20px; } > .k-maker.is-open { margin: 0; } }
+@media (max-width: 599px) { .k-banners { gap: 16px; > .k-maker { margin-top: -16px; } } }
+
+// ---- the plan: pages of the shop drawn small. --k-page is the paper, --k-ghost what stands there anyway, so that only the places speak.
+.k-plan { --k-page: var(--p-well); --k-ghost: var(--p-fill-2); display: grid; grid-template-columns: repeat(2, minmax(0, 3.1fr)) repeat(2, minmax(0, 2.2fr)); grid-template-rows: auto 1fr; gap: 14px 16px; align-items: start; > :is(.is-home-top, .is-home-low) { grid-row: 1 / span 2; } > .is-theme { grid-column: 3 / span 2; align-self: end; justify-self: center; width: 62%; } }
+.k-plan__sheet { display: grid; gap: 9px; min-width: 0; }
+.k-plan__page { position: relative; display: grid; align-content: start; gap: 7px; min-width: 0; padding: 7px; border-radius: 14px; background: var(--k-page); }
+.k-plan__name { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.4; text-align: center; color: var(--p-muted); }
+:is(.k-plan__bar, .k-plan__arches, .k-plan__goods, .k-plan__shelves, .k-plan__words, .k-plan__foot) { display: flex; gap: 5px; > b { flex: 1; border-radius: 4px; background: var(--k-ghost); } }
+.k-plan__bar { align-items: center; padding: 1px 2px; > b { flex: 0 1 18px; height: 3px; &:first-child { flex: 0 0 22px; height: 8px; margin-inline-end: auto; border-radius: 4px; } } }
+.k-plan__arches { padding-inline: 8%; > b { aspect-ratio: 3 / 4; border-radius: 99px 99px 4px 4px; } }
+.k-plan__goods > b { aspect-ratio: 1.35; }
+.k-plan__shelves { flex-wrap: wrap; > b { flex: 0 0 calc((100% - 10px) / 3); aspect-ratio: 1.3; } }
+.k-plan__words { padding-block: 2px; > b { flex: 0 0 24%; height: 9px; border-radius: 5px; } }
+.k-plan__foot { margin: 0 -7px -7px; padding: 9px 7px; border-radius: 0 0 14px 14px; background: var(--k-ghost); > b { height: 4px; } }
+
+.k-spot { position: relative; display: block; min-width: 0; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: none; aspect-ratio: var(--k-shape); color: inherit; font: inherit; text-decoration: none; cursor: pointer; transition: transform var(--p-slow) var(--p-spring), box-shadow var(--p-base), background-color var(--p-base); }
+.k-spot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.k-spot__name { position: absolute; inset-inline: 0; bottom: 0; display: flex; align-items: flex-end; gap: 6px; padding: 18px 8px 5px; font-size: 12.5px; font-weight: 700; line-height: 1.3; text-align: start; > b { flex: none; margin-inline-start: auto; font-weight: 700; } }
+.k-spot.is-popup-banner { position: absolute; z-index: 2; inset-inline-end: -8px; bottom: -8px; width: 35%; box-shadow: 0 12px 26px -8px rgb(0 0 0 / .55), 0 0 0 3px var(--k-page); }
+.k-spot.is-category-section-banner .k-spot__name { padding-inline-end: 36%; }
+.is-theme .k-plan__page { padding: 0; background: none; }
+
+// ---- the window over the list: the pictures that are seen there now
+.k-shopwindow { display: grid; gap: 16px; padding: 18px 24px 16px; overflow: hidden; }
+.k-shopwindow__head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; min-width: 0; > .k-title { flex: none; } > .k-segments { min-width: 0; } }
+.k-plan--window { --k-page: var(--p-text); --k-ghost: color-mix(in srgb, var(--p-on-primary) 11%, transparent); }
+.k-plan--window .k-spot { background: color-mix(in srgb, var(--p-on-primary) 20%, var(--p-text)); }
+.k-plan--window .k-spot:not(.is-empty) .k-spot__name { color: var(--p-text); background: linear-gradient(0deg, var(--p-veil), transparent); }
+.k-plan--window .k-spot:not(.is-empty):hover { transform: scale(1.03); z-index: 3; }
+.k-plan--window .k-spot[aria-current] { z-index: 3; box-shadow: 0 0 0 3px var(--p-lamp-flat), 0 0 34px -2px var(--p-lamp-flat); }
+.k-plan--window:has([aria-current]) .k-spot:not([aria-current], :hover) { opacity: .5; }
+.k-plan--window .k-spot.is-empty { background: none; color: var(--p-on-primary); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--p-on-primary) 34%, transparent); .k-spot__name { inset: 0; align-items: center; justify-content: center; padding: 4px 6px; font-weight: 600; text-align: center; } &:hover { background: var(--p-lamp-flat); } }
+.k-plan--window .is-theme .k-spot.is-empty { color: var(--p-text-2); box-shadow: inset 0 0 0 1.5px var(--p-line-strong); &:hover { color: var(--p-lamp-ink); } }
+.k-plan--window .k-spot.is-empty.is-popup-banner { background: var(--p-text); }
+
+// ---- the plan to choose from. The answer is the lit place.
+.k-plan--choose { margin-top: 6px; }
+.k-plan--choose .k-spot { background: var(--p-field); box-shadow: inset 0 0 0 1.5px var(--p-shelf); color: var(--p-text); &:hover { background: var(--p-tint); } &:has(input:focus-visible) { outline: 2px solid var(--p-focus); outline-offset: 2px; } }
+.k-plan--choose .k-spot__name { inset: 0; align-items: center; justify-content: center; padding: 3px 5px; font-weight: 600; text-align: center; }
+.k-plan--choose .k-spot:has(input:checked) { background: var(--p-lamp); box-shadow: 0 10px 24px -10px var(--p-lamp-flat); color: var(--p-lamp-ink); }
+.k-plan--choose .k-spot.is-popup-banner { box-shadow: inset 0 0 0 1.5px var(--p-shelf), 0 0 0 3px var(--k-page), 0 12px 22px -10px var(--p-shade); }
+
+// ---- narrow: the pages stand in a row that is pushed along, the next one always seen in part
+@container (max-width: 699px) {
+  .k-plan:not(.k-plan--seen) { display: flex; margin-inline: calc(var(--k-edge, 16px) * -1); padding: 6px var(--k-edge, 16px) 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--k-edge, 16px); scrollbar-width: none; > .k-plan__sheet { flex: 0 0 min(66%, 264px); scroll-snap-align: start; &:is(.is-category, .is-brand) { flex-basis: min(54%, 212px); } &.is-theme { flex-basis: min(46%, 180px); } } }
+}
+.k-shopwindow { container-type: inline-size; }
+@media (max-width: 899px) { .k-shopwindow { --k-edge: 18px; padding: 14px 18px; } .k-shopwindow__head { flex-direction: column; align-items: stretch; } }
+
+@container (min-width: 520px) and (max-width: 699px) {
+  .k-plan:is(.k-plan--choose, .k-plan--guide) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 12px; margin-inline: 0; padding-inline: 0; overflow: visible; > .is-home-top { grid-row: 1 / span 2; } > .is-home-low { grid-row: 1 / span 3; } > :is(.is-category, .is-brand) { grid-column: 3; } > .is-brand { grid-row: 2 / span 2; } > .is-theme { grid-column: 1; grid-row: 3; width: auto; align-self: start; } }
+}
+
+// ---- how a banner sits in its row
+.k-layouts { margin-top: 18px; }
+.k-layouts__ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.k-layout { display: grid; gap: 10px; margin: 0; padding: 12px; border-radius: 16px; background: var(--p-fill); font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--p-text-2); cursor: pointer; transition: background-color var(--p-base), box-shadow var(--p-base); &:hover { background: var(--p-fill-2); } &:has(input:checked) { background: var(--p-lit); box-shadow: inset 0 0 0 2px var(--p-lamp-flat); color: var(--p-text); } &:has(input:focus-visible) { outline: 2px solid var(--p-focus); outline-offset: 2px; } }
+.k-layout > i { position: relative; display: flex; gap: 5px; height: 34px; > b { flex: 1; border-radius: 7px; background: color-mix(in srgb, var(--p-sand) 48%, var(--p-pane-over)); } > b + b { display: none; } }
+.k-layout.is-half > i > b + b { display: block; background: var(--p-fill-2); }
+.k-layout.is-slider > i { justify-content: center; > b { flex: 0 0 74%; } > b + b { display: block; position: absolute; inset-block: 5px; inset-inline: auto 0; z-index: -1; width: 40%; opacity: .4; } &::before { content: ""; position: absolute; bottom: 5px; z-index: 1; width: 24px; height: 5px; background: radial-gradient(circle at 2.5px, var(--p-pane-over) 2.2px, transparent 2.6px) 0 0 / 9px 5px; } }
+
+// ---- the two pictures: the wide one and the one for the phone, each in its own shape
+.k-pictures { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+// The picture keeps its shape by its height; a wide one never pushes its neighbour away.
+.k-pictures .k-field { grid-template-columns: minmax(0, 1fr); }
+.k-pictures .k-drop { width: 100%; max-width: 100%; }
+@container (max-width: 560px) { .k-pictures { grid-template-columns: minmax(0, 1fr); } }
+.k-tick-line { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font-size: 13.5px; font-weight: 600; color: var(--p-text-2); cursor: pointer; }
+.k-markets .form-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.k-markets__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.k-markets__chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--p-fill); color: var(--p-text-2); font: 600 14px/1 var(--p-font); cursor: pointer; transition: background-color var(--p-base), color var(--p-base); &:hover { background: var(--p-fill-2); } &::before { content: ""; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--p-shelf); } &[aria-pressed="true"] { background: var(--p-lamp); color: var(--p-lamp-ink); &::before { background: var(--p-lamp-button); box-shadow: none; } } }
+
+// ---- the banner where it will hang
+.k-hanging .k-window { overflow: visible; background: var(--p-text); }
+.k-hanging .k-window__bar { border-radius: 16px 16px 0 0; }
+.k-plan--seen { --k-page: var(--p-text); --k-ghost: color-mix(in srgb, var(--p-on-primary) 9%, transparent); display: block; .k-plan__sheet { display: none; } .k-plan__name { display: none; } .k-plan__page { padding: 10px; border-radius: 0 0 16px 16px; } .k-plan__bar { display: none; } }
+@each $place, $sheet in (main-banner: home-top, category-section-banner: home-top, popup-banner: home-top, home-promo-banner: home-low, main-section-banner: home-low, footer-banner: home-low, category-banner: category, brand-banner: brand, theme-banner: theme) {
+  .k-hanging[data-place="#{$place}"] { .k-plan__sheet.is-#{$sheet} { display: block; } .k-spot.is-#{$place} { background: color-mix(in srgb, var(--p-lamp-flat) 46%, var(--p-text)); box-shadow: 0 0 0 2px var(--p-lamp-flat), 0 14px 24px -12px rgb(0 0 0 / .4); > img:not([hidden]) { display: block; } } }
+}
+.k-plan--seen .k-spot { cursor: default; background: var(--k-ghost); box-shadow: none; > img { display: none; } }
+.k-hanging:not([data-place="popup-banner"]) .k-spot.is-popup-banner { display: none; }
+.k-hanging[data-place="popup-banner"] .k-spot.is-popup-banner { inset: 17% 0 auto; width: 66%; margin-inline: auto; }
+.k-hanging[data-place="popup-banner"] .k-plan__page::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--p-on-primary) 56%, transparent); }
+.k-hanging .is-theme .k-plan__page { padding: 34px 10px; }
+.k-spot__beside { display: none; }
+.k-hanging[data-layout="half"][data-place="home-promo-banner"] .is-home-promo-banner, .k-hanging[data-layout="half"][data-place="category-section-banner"] .is-category-section-banner { width: calc(50% - 4px); overflow: visible; > img { border-radius: 8px; } > .k-spot__beside { display: block; position: absolute; inset-block: 0; inset-inline-start: calc(100% + 8px); width: 100%; border-radius: 8px; background: var(--k-ghost); } }
+.k-hanging[data-layout="slider"][data-place="home-promo-banner"] .is-home-promo-banner::after, .k-hanging[data-layout="slider"][data-place="category-section-banner"] .is-category-section-banner::after { content: ""; position: absolute; inset-inline: 0; bottom: 5px; height: 6px; margin-inline: auto; width: 27px; background: radial-gradient(circle at 3px, var(--p-text) 2.4px, transparent 2.9px) 0 0 / 9px 6px; }
+.k-hanging__phone { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; .k-look__note { font-size: 13.5px; color: var(--p-text-2); } }
+.k-hanging__phone .k-phone { width: 116px; padding: 5px; border-radius: 22px; }
+.k-hanging__phone .k-phone__screen { --k-ghost: color-mix(in srgb, var(--p-on-primary) 9%, transparent); gap: 7px; min-height: 196px; padding: 22px 7px 7px; border-radius: 18px; &::before { top: 6px; width: 34px; height: 9px; margin-left: -17px; } }
+.k-hanging__small { display: block; overflow: hidden; border-radius: 7px; aspect-ratio: var(--k-phone-shape, 11 / 5); background: color-mix(in srgb, var(--p-lamp-flat) 46%, var(--p-text)); transition: aspect-ratio var(--p-slow) var(--p-ease); > img { width: 100%; height: 100%; object-fit: cover; } }
+
+.k-banners .k-field.d--none { display: none; }
+
+// ---- the rails: every place has one, and its banners hang from it in their own shape
+.k-banners .k-table-wrap { overflow: visible; }
+.k-rails { display: flex; flex-wrap: wrap; gap: 0 44px; }
+.k-banners__place .form-select { min-width: 190px; }
+.k-rail { --k-hang: 300px; flex: 0 1 calc(var(--k-many) * (var(--k-hang) + 22px)); min-width: 0; max-width: 100%; padding-block: 6px 30px; }
+.k-rail:is(.is-main-section-banner, .is-home-promo-banner, .is-category-section-banner, .is-category-banner, .is-brand-banner) { --k-hang: 400px; }
+.k-rail.is-popup-banner { --k-hang: 190px; }
+.k-rail.is-footer-banner { --k-hang: 240px; }
+.k-rail__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; > h3 { margin: 0; font-size: 16px; font-weight: 800; } > p { margin: 0; font-size: 13.5px; color: var(--p-muted); } }
+.k-rail__wall { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--k-hang)), 1fr)); gap: 0 22px; margin-top: 12px; }
+.k-frame { position: relative; display: grid; align-content: start; min-width: 0; padding-top: 24px; }
+// The rail runs behind every row of frames, and each frame hangs on two threads.
+.k-frame::before { content: ""; position: absolute; top: 0; inset-inline: -6px -22px; height: 3px; background: color-mix(in srgb, var(--p-shelf) 55%, transparent); }
+.k-frame + .k-frame::before { inset-inline-start: 0; }
+.k-rail__wall { margin-inline: -6px; padding-inline: 6px; overflow-x: clip; }
+.k-frame::after { content: ""; position: absolute; top: 3px; inset-inline: 12%; height: 21px; border-inline: 1px solid var(--p-shelf); opacity: .8; }
+.k-frame__glass { position: relative; display: block; overflow: hidden; border-radius: 6px; aspect-ratio: var(--k-shape); background: var(--p-well); box-shadow: 0 0 0 5px var(--p-pane-over), 0 0 0 6px var(--p-line-strong), 0 26px 30px -20px var(--p-shade); transform-origin: 50% -24px; transition: transform var(--p-slow) var(--p-spring), box-shadow var(--p-base); > img { width: 100%; height: 100%; object-fit: cover; } }
+a.k-frame__glass:hover { transform: rotate(-.6deg) translateY(2px); }
+.k-frame__phone { position: absolute; bottom: 8px; inset-inline-end: 8px; width: 40px; padding: 3px; border-radius: 9px; background: var(--p-on-primary); box-shadow: 0 6px 14px -4px rgb(0 0 0 / .6); > img { display: block; width: 100%; aspect-ratio: 5 / 8; border-radius: 6px; object-fit: cover; } }
+.k-frame.is-off .k-frame__glass { box-shadow: 0 0 0 5px var(--p-surface-2), 0 0 0 6px var(--p-line); > img { filter: grayscale(1); opacity: .42; } &::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, var(--p-line-strong) 0 1.5px, transparent 1.5px 9px); } }
+.k-frame__off { position: absolute; z-index: 1; top: 10px; inset-inline-start: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 14px; background: var(--p-pane-over); color: var(--p-text); font-size: 13px; font-weight: 700; }
+.k-frame__plate { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1px 10px; padding: 14px 2px 20px; > p { margin: 0; grid-column: 1; } }
+.k-frame__opens { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; > svg { flex: none; color: var(--p-sand); } > bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.k-frame__markets { font-size: 13px; line-height: 1.5; color: var(--p-muted); }
+.k-frame__design { grid-column: 1 / -1; margin-top: 4px; font-size: 13px; > summary { color: var(--p-link); font-weight: 600; cursor: pointer; } > a { display: block; padding: 3px 0; color: var(--p-text-2); } }
+.k-frame__do { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 2px; .switcher { vertical-align: top; } > form { margin-inline-end: 6px; } }
+
+// ---- the pictures of the design: contact sheets
+.k-contacts { display: grid; gap: 4px; padding-top: 26px; border-top: 1px solid var(--p-line-strong); }
+.k-contacts__head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.k-contacts__page { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; padding-block: 16px; + .k-contacts__page { border-top: 1px solid var(--p-line); } > h3 { margin: 0; padding-top: 14px; font-size: 14.5px; font-weight: 700; } }
+.k-contacts__strips { display: flex; min-width: 0; flex-wrap: wrap; gap: 14px 26px; }
+.k-contacts__strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; max-width: 100%; margin: 0; > div { display: flex; gap: 4px; max-width: 100%; } > figcaption { display: flex; gap: 8px; font-size: 13px; color: var(--p-text-2); > span { color: var(--p-muted); } > b { color: var(--p-warn); font-weight: 700; } } }
+.k-contact { position: relative; display: block; flex: 0 1 auto; min-width: 0; height: 54px; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: var(--p-well); transition: transform var(--p-base) var(--p-spring); &:hover { transform: translateY(-3px); } &.is-wide { aspect-ratio: 2.4; } &.is-tall { aspect-ratio: .75; } &.is-large { aspect-ratio: 1.4; } > img { width: 100%; height: 100%; object-fit: cover; } &.is-off > img { filter: grayscale(1); opacity: .45; } &.is-linked { box-shadow: 0 0 0 2px var(--p-canvas), 0 0 0 4px var(--p-lamp-flat); margin-inline: 4px; } }
+.k-contact__off { position: absolute; top: 4px; inset-inline: 4px; padding: 2px 4px; border-radius: 7px; background: var(--p-pane-over); font-size: 12px; font-weight: 700; line-height: 1.3; text-align: center; }
+.k-contact__more { position: absolute; inset: auto 4px 4px; display: flex; gap: 2px; > img { flex: 1; min-width: 0; height: 14px; border-radius: 3px; object-fit: cover; box-shadow: 0 0 0 1px var(--p-text); } }
+@media (max-width: 767px) { .k-contacts__page { grid-template-columns: minmax(0, 1fr); gap: 10px; > h3 { padding: 0; } } }
+
+// ---- the guide: the plan as a builder's drawing, a place touched opens its measures beside it
+.k-blueprint { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.k-blueprint__paper { container-type: inline-size; min-width: 0; padding: 24px; border-radius: 24px; background-color: var(--p-pane-over); background-image: linear-gradient(var(--p-line) 1px, transparent 1px), linear-gradient(90deg, var(--p-line) 1px, transparent 1px); background-size: 22px 22px; box-shadow: var(--p-shadow-1); }
+.k-plan--guide { --k-page: var(--p-canvas); }
+.k-plan--guide .k-plan__page { box-shadow: inset 0 0 0 1.5px var(--p-line-strong); }
+.k-plan--guide .k-spot { background: var(--p-lit); box-shadow: inset 0 0 0 1.5px var(--p-lamp-flat); color: var(--p-text); .k-spot__name { inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; text-align: center; > bdi { font-size: 12.5px; font-weight: 500; color: var(--p-text-2); } } &:hover { background: var(--p-tint-2); } &[aria-pressed="true"] { background: var(--p-lamp); color: var(--p-lamp-ink); box-shadow: 0 12px 26px -10px var(--p-lamp-flat); bdi { color: inherit; } } }
+.k-plan--guide .k-spot.is-popup-banner { width: 40%; box-shadow: inset 0 0 0 1.5px var(--p-lamp-flat), 0 0 0 4px var(--p-canvas); background-color: var(--p-canvas); &[aria-pressed="true"] { background: var(--p-lamp); } }
+.k-plan--guide .k-spot.is-category-section-banner .k-spot__name { padding-inline-end: 40%; }
+.k-blueprint__places { position: sticky; top: 16px; }
+.k-measure { display: grid; gap: 14px; padding: 22px 22px 24px; &[hidden] { display: none; } > .k-title { font-size: 20px; } > .k-btn { justify-self: stretch; } }
+.k-measure__where { margin: -8px 0 0; font-size: 14px; line-height: 1.6; color: var(--p-text-2); }
+// The two rulers stand at the top and at the start of the frame, as on a drawing.
+.k-measure__drawn { display: grid; grid-template: auto minmax(0, 1fr) / 26px minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+.k-measure__across, .k-measure__down { position: relative; display: grid; place-items: center; font-size: 13px; font-weight: 700; &::before { content: ""; position: absolute; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) 0 / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) 100% / 1px 100% no-repeat; opacity: .5; } }
+.k-measure__across { grid-column: 2; padding-bottom: 14px; &::before { inset: auto 0 0; height: 9px; } }
+.k-measure__down { grid-column: 1; writing-mode: vertical-rl; padding-block-end: 12px; &::before { inset-inline: 0; inset-block-end: 0; width: 9px; background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) 0 0 / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; } }
+[dir="ltr"] .k-measure__down { writing-mode: vertical-lr; }
+.k-measure__frame { grid-column: 2; overflow: hidden; border-radius: 10px; aspect-ratio: var(--k-shape); background: repeating-linear-gradient(-45deg, var(--p-line-strong) 0 1.5px, transparent 1.5px 11px), var(--p-fill); > img { width: 100%; height: 100%; object-fit: cover; } }
+.k-measure__said { display: grid; margin: 0; > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 42px; + div { border-top: 1px solid var(--p-line); } } dt { font-size: 14px; font-weight: 400; color: var(--p-text-2); } dd { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15px; font-weight: 700; text-align: end; } }
+@media (max-width: 1199px) { .k-blueprint { grid-template-columns: minmax(0, 1fr); } .k-blueprint__places { position: static; } }
+@media (max-width: 599px) { .k-blueprint__paper { --k-edge: 14px; padding: 14px; } }
+
+// ---- how wide a banner sits: four drawings in one row
+.k-widths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 26px; margin-top: 16px; > header { grid-column: 1 / -1; > p { margin: 4px 0 0; max-width: 70ch; font-size: 14.5px; line-height: 1.7; color: var(--p-text-2); } } }
+.k-widths__for { font-weight: 700; }
+.k-width { display: grid; align-content: start; gap: 14px; min-width: 0; margin: 0; figcaption { > h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; } > p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--p-text-2); } } }
+.k-width__drawn { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 8px; height: 156px; padding: 14px; overflow: hidden; border-radius: 18px; background: var(--p-fill); > i { overflow: hidden; border-radius: 8px; background: var(--p-lamp-flat); aspect-ratio: 1.1; > img { width: 100%; height: 100%; object-fit: cover; } } }
+.k-width.is-full .k-width__drawn > i { &:first-child { grid-column: 1 / -1; aspect-ratio: auto; height: 76px; } &:not(:first-child) { height: 34px; aspect-ratio: auto; background: var(--p-fill-2); > img { display: none; } } }
+.k-width.is-half .k-width__drawn > i:last-child { display: none; }
+.k-width.is-slider .k-width__drawn { display: flex; align-items: center; justify-content: center; > i { flex: 0 0 74%; aspect-ratio: auto; height: 104px; opacity: .42; &:nth-child(2) { opacity: 1; } } &::after { content: ""; position: absolute; bottom: 9px; width: 30px; height: 6px; background: radial-gradient(circle at 3px, var(--p-text) 2.4px, transparent 2.9px) 0 0 / 11px 6px; } }
+.k-width.is-phone .k-width__drawn { width: 112px; margin-inline: auto; align-content: start; padding: 24px 9px 9px; border-radius: 20px; background: var(--p-pane-over); box-shadow: 0 0 0 5px var(--p-text), var(--p-shadow-2); > i { grid-column: 1 / -1; aspect-ratio: auto; height: 62px; } > b { height: 40px; border-radius: 7px; background: var(--p-fill-2); } }
+@media (max-width: 1023px) { .k-widths { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .k-widths { gap: 24px 16px; } .k-width__drawn { height: 128px; padding: 10px; } .k-width.is-slider .k-width__drawn > i { height: 80px; } }
+
+// ---- a walk through the shop: every page a window with its pictures arranged as a customer finds them
+.k-walk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 26px 22px; align-items: start; }
+.k-walk__page { display: grid; gap: 8px; min-width: 0; > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; > h2 { margin: 0; font-size: 15.5px; font-weight: 700; } } .k-window { background: var(--p-pane-over); } }
+.k-walk__page.is-home { grid-column: span 2; grid-row: span var(--k-rows); }
+.k-walk .k-window__bar { gap: 8px; min-height: 30px; > i { width: 22px; height: 4px; border-radius: 2px; background: var(--p-fill-2); &:first-of-type { margin-inline-start: auto; } } }
+.k-walk__shop { display: grid; gap: 12px; padding: 10px; }
+.k-section { min-width: 0; margin: 0; > figcaption { margin-top: 5px; font-size: 13px; color: var(--p-muted); } }
+.k-section__set { display: grid; gap: 8px; }
+.k-section__tile { position: relative; display: block; overflow: hidden; border-radius: 10px; background: var(--p-well); color: inherit; transition: box-shadow var(--p-base); > img { width: 100%; height: 100%; object-fit: cover; } > :is(b, em) { position: absolute; top: 8px; inset-inline-start: 8px; min-width: 24px; padding: 3px 9px; border-radius: 12px; background: var(--p-pane-over); font-size: 12.5px; font-style: normal; font-weight: 700; line-height: 1.4; text-align: center; } > em { inset-inline: auto 8px; } > i { position: absolute; bottom: 8px; inset-inline-end: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--p-pane-over); } }
+a.k-section__tile:hover { box-shadow: 0 0 0 3px var(--p-lamp-flat); }
+.k-section__tile.is-off > img { filter: grayscale(1); opacity: .45; }
+.k-section__tile.is-empty { display: grid; place-items: center; min-height: 70px; font-size: 13.5px; color: var(--p-muted); }
+.k-section.is-hero .k-section__set { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; > * { flex: 0 0 min(100%, 88%); aspect-ratio: 2.6; scroll-snap-align: start; } > :only-child { flex-basis: 100%; } }
+.k-section.is-grid .k-section__set { grid-template-columns: repeat(var(--k-columns), minmax(0, 1fr)); > * { aspect-ratio: 2; } }
+.k-section.is-mosaic .k-section__set { grid-template-columns: repeat(4, minmax(0, 1fr)); > * { aspect-ratio: 1; &.is-wide { grid-column: span 2; aspect-ratio: auto; } &.is-tall { grid-row: span 2; aspect-ratio: auto; } &.is-large { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; } } }
+.k-section.is-split .k-section__set { grid-template-columns: repeat(2, minmax(0, 1fr)); > * { aspect-ratio: 1.6; } &:has(> :only-child)::after { content: ""; border-radius: 10px; background: linear-gradient(var(--p-fill-2), var(--p-fill-2)) 14px 26% / 46% 9px no-repeat, linear-gradient(var(--p-fill-2), var(--p-fill-2)) 14px 46% / 74% 6px no-repeat, linear-gradient(var(--p-fill-2), var(--p-fill-2)) 14px 58% / 62% 6px no-repeat, var(--p-fill); } }
+.k-section.is-strip .k-section__set > * { aspect-ratio: 4.4; }
+.k-walk__drafts { > summary { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--p-text-2); cursor: pointer; list-style: none; &::-webkit-details-marker { display: none; } &::before { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); transition: transform var(--p-base); } > .k-num { color: var(--p-muted); } } &[open] > summary::before { transform: rotate(-135deg); } > .k-walk__shop { border-radius: 16px; background: repeating-linear-gradient(-45deg, var(--p-line) 0 1.5px, transparent 1.5px 9px), var(--p-fill); .k-section__tile > img { opacity: .72; } } }
+.k-walk__page.is-home .k-walk__drafts > .k-walk__shop { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+@media (max-width: 1099px) { .k-walk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 699px) { .k-walk { grid-template-columns: minmax(0, 1fr); gap: 20px; } .k-walk__page.is-home { grid-area: auto; } .k-walk__page.is-home .k-walk__drafts > .k-walk__shop { grid-template-columns: minmax(0, 1fr); } }
+
+.k-own-places { display: grid; gap: 8px; padding-top: 26px; border-top: 1px solid var(--p-line-strong); .k-rail { padding-bottom: 16px; } .k-rail > .k-word { width: fit-content; max-width: 100%; margin-top: 10px; } }
+.k-rail.is-row .k-rail__wall { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(84%, calc(var(--k-hang) * .82)); padding-bottom: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; > .k-frame { scroll-snap-align: start; } }
+.k-frame__none { display: grid; place-items: center; height: 100%; font-size: 13.5px; color: var(--p-muted); }
+.k-frame__said { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; padding: 13px 2px 12px; font-size: 13.5px; color: var(--p-text-2); > b { color: var(--p-text); } }
+
+@media (prefers-reduced-motion: reduce) { .k-spot, .k-frame__glass, .k-contact, .k-hanging__small { transition: none; } .k-plan--window .k-spot:not(.is-empty):hover, a.k-frame__glass:hover, .k-contact:hover { transform: none; } }

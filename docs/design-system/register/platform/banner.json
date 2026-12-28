@@ -7,18 +7,21 @@
         "forms": [
             "admin.banner.update"
         ],
-        "fields": 11,
+        "fields": 13,
         "uploads": 2,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Four questions beside the page it hangs in: the place is touched on the plan of the shop, the picture is dropped into a place of exactly that shape, then what it opens and in which markets; the shop page and a phone follow every answer."
     },
     "resources/views/admin-views/banner/placement-guide.blade.php": {
         "name": "Banner placement guide",
         "kind": "page",
         "address": "/admin/banner/placement-guide",
         "seen by": "the head office",
-        "old look": 12,
-        "state": "waits"
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A builder's drawing of the shop: each place with its measures written in it, and the touched one opens beside it with rulers, sizes to copy, what hangs there and the way to hang one; the layouts as four small drawings."
     },
     "resources/views/admin-views/banner/theme-layout.blade.php": {
         "name": "Theme banners as displayed",
@@ -38,10 +41,10 @@
             "admin.banner.store",
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 12,
+        "fields": 15,
         "uploads": 2,
-        "old look": 39,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop itself in miniature over the list: pages of the shop whose places hold the picture that hangs there now, by market; an empty place opens the form for itself. Below every place has a rail its banners hang from in their own shape, hidden ones in the shade, and the design's pictures as contact sheets."
     }
 }
