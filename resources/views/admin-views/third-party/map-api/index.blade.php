@@ -2,155 +2,110 @@
 
 @section('title', translate('google_map_apis'))
 
+@php
+    $isOn = getWebConfig(name: 'map_api_status') == 1;
+    $drawsTheMap = filled($mapAPIKey);
+    $findsAddresses = filled($mapAPIKeyServer);
+    // Google is asked for a map only when there is a key to ask it with; without one the page stays with its own drawing.
+    $canBeTried = $isOn && $drawsTheMap;
+@endphp
+
 @section('content')
+    <x-k.area name="connections" script />
     <div class="content container-fluid">
-        <div class="mb-3 mb-sm-20">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('3rd_Party') }} - {{ translate('Other_Configurations') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('Google_Map_API')">
+            @if ($canBeTried)
+                <x-slot:actions>
+                    <button type="button" class="k-btn k-btn--primary" data-bs-toggle="modal" data-bs-target="#mapViewModal"><x-k.icon name="pin" :size="16" />{{ translate('Test_Map_View') }}</button>
+                </x-slot:actions>
+            @endif
+        </x-k.page-header>
         @include('admin-views.third-party._third-party-others-menu')
 
         <form action="{{ config('app.mode') != 'demo' ? route('admin.third-party.map-api') : 'javascript:' }}"
             method="POST" enctype="multipart/form-data" id="google-map-api-status-form" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate>
             @csrf
-
-            <div class="bg-info bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-2">
-                <i class="fi fi-sr-lightbulb-on text-info"></i>
-                <span>
-                    {{ translate('client_key_should_have_enable_map') }} <span class="fw-semibold">{{ translate('javascript_API') }}</span> {{ translate('and_you_can_restrict_it_with_http_refer') }}<span class="fw-semibold">{{ translate('Server_Key') }}</span> {{ translate('should_have_enable_place_api_key_and_you_can_restrict_it_with_ip_you_can_use_same_api_for_both_field_without_any_restrictions') }}.
-                </span>
-            </div>
-            <div class="bg-warning bg-opacity-10 fs-12 px-12 py-10 text-dark rounded d-flex gap-2 align-items-center mb-3">
-                <i class="fi fi-sr-info text-warning"></i>
-                <span>
-                    {{ translate('without_configuring_this_section_map_functionality_will_not_work_properly_thusthe_whole_system_will_not_work_as_it_planned') }}
-                </span>
-            </div>
-            <div class="card mb-4">
-                <div class="card-body">
-                    <div class="d-flex gap-3 justify-content-between align-items-center flex-wrap mb-3">
-                        <div>
-                            <h2>{{ translate('Google_Map_API') }}</h2>
-                            <p class="mb-0 fs-12">
-                                {{ translate('fill-up_google_apis_credentials_to_setup_&_active_google_map_integration_to_your_system') }}.
-                            </p>
-                        </div>
-                        <div class="d-flex gap-3 align-items-center">
-                            @if(getWebConfig('map_api_status') == 1)
-                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#mapViewModal">
-                                <i class="fi fi-sr-region-pin"></i>
-                                {{ translate('Test_Map_View') }}
-                            </button>
+            <section @class(['k-pane', 'k-night', 'k-atlas', 'is-on' => $canBeTried]) aria-labelledby="k-atlas-name">
+                @include('admin-views.third-party.map-api._drawn-map')
+                <div class="k-atlas__card">
+                    <div class="k-atlas__switch">
+                        <h2 id="k-atlas-name" @class(['is-bad' => $isOn && ! $drawsTheMap])>
+                            @if (! $isOn) {{ translate('the_map_is_folded') }}
+                            @elseif ($drawsTheMap) {{ translate('the_map_is_open_to_customers') }}
+                            @else {{ translate('the_map_is_on_but_has_no_key') }}
                             @endif
+                        </h2>
+                        <x-k.step-up id="map-key-switch" action="credential_change" form="google-map-api-status-form" dialog />
+                        <label class="switcher" for="map-api-status-id">
+                            <input
+                        class="switcher_input custom-modal-plugin"
+                        type="checkbox" value="1" name="status"
+                        id="map-api-status-id"
+                        {{ $mapAPIStatus && $mapAPIStatus['value'] == 1 ? 'checked':''}}
+                        data-modal-type="input-change-form"
+                        data-modal-form="#google-map-api-status-form"
+                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delivery-available-country-on.png') }}"
+                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delivery-available-country-off.png') }}"
+                        data-on-title = "{{translate('want_to_turn_ON_map').'?'}}"
+                        data-off-title = "{{translate('want_to_turn_OFF_map').'?'}}"
+                        data-on-message = "<p>{{translate('if_enabled,map_will_be_available_in_the_system')}}</p>"
+                        data-off-message = "<p>{{translate('if_enabled,map_will_be_hidden_from_the_system')}}</p>"
+                        data-on-button-text="{{ translate('turn_on') }}"
+                        data-off-button-text="{{ translate('turn_off') }}">
+                            <span class="switcher_control"></span>
+                        </label>
+                    </div>
+                    <p>{{ $canBeTried ? translate('fill-up_google_apis_credentials_to_setup_&_active_google_map_integration_to_your_system') : translate('without_configuring_this_section_map_functionality_will_not_work_properly_thusthe_whole_system_will_not_work_as_it_planned') }}.</p>
+                </div>
+                <p @class(['k-atlas__tag', 'k-atlas__tag--find', 'is-lit' => $isOn && $findsAddresses])><x-k.icon name="search" :size="15" />{{ translate('finds_the_address_that_is_typed') }}</p>
+                <p @class(['k-atlas__tag', 'k-atlas__tag--pin', 'is-lit' => $isOn && $drawsTheMap])>{{ translate('draws_the_map_and_its_pin') }}</p>
+            </section>
 
-                            <x-k.step-up id="map-key-switch" action="credential_change" form="google-map-api-status-form" dialog />
-                            <label class="switcher mx-auto" for="map-api-status-id">
-                                <input
-                                    class="switcher_input custom-modal-plugin"
-                                    type="checkbox" value="1" name="status"
-                                    id="map-api-status-id"
-                                    {{ $mapAPIStatus && $mapAPIStatus['value'] == 1 ? 'checked':''}}
-                                    data-modal-type="input-change-form"
-                                    data-modal-form="#google-map-api-status-form"
-                                    data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delivery-available-country-on.png') }}"
-                                    data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/delivery-available-country-off.png') }}"
-                                    data-on-title = "{{translate('want_to_turn_ON_map').'?'}}"
-                                    data-off-title = "{{translate('want_to_turn_OFF_map').'?'}}"
-                                    data-on-message = "<p>{{translate('if_enabled,map_will_be_available_in_the_system')}}</p>"
-                                    data-off-message = "<p>{{translate('if_enabled,map_will_be_hidden_from_the_system')}}</p>"
-                                    data-on-button-text="{{ translate('turn_on') }}"
-                                    data-off-button-text="{{ translate('turn_off') }}">
-                                <span class="switcher_control"></span>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="p-12 p-sm-20 bg-section rounded">
-                        <div class="row g-4">
-                            <div class="col-lg-6">
-                                <div class="form-group">
-                                    <label class="form-label" for="">{{translate('map_api_key').'('.translate('client').')'}}
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_site_key') }}" data-bs-title="{{ translate('Enter_your_site_key') }}">
-                                            <i class="fi fi-sr-info"></i>
-                                        </span>
-                                    </label>
-                                    <input type="text" placeholder="{{translate('map_api_key'.'('.translate('client').')')}}"
-                                       class="form-control" name="map_api_key"
-                                           data-required-msg="{{translate('map_api_key_field_is_required')}}"
-                                       value="{{ showDemoModeInputValue(value: $mapAPIKey) }}" required>
-                                </div>
-                            </div>
-                            <div class="col-lg-6">
-                                <div class="form-group">
-                                    <label class="form-label" for="">{{translate('map_api_key')}} ({{translate('server')}})
-                                        <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{ translate('Enter_your_secret_key') }}" data-bs-title="{{ translate('Enter_your_secret_key') }}">
-                                            <i class="fi fi-sr-info"></i>
-                                        </span>
-                                    </label>
-                                    <input type="text" placeholder="{{translate('map_api_key')}} ({{translate('server')}})"
-                                        class="form-control" name="map_api_key_server"
-                                           data-required-msg="{{translate('map_api_key_field_is_required')}}"
-                                        value="{{ showDemoModeInputValue(value: $mapAPIKeyServer) }}" required>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="k-legs">
+                <div class="k-leg">
+                    <header><x-k.scene name="pin" :height="54" /><div><h3>{{ translate('the_key_of_the_shop_window') }}</h3><p @class(['k-leg__state', 'is-good' => $drawsTheMap])>{{ $drawsTheMap ? translate('the_key_is_here') : translate('no_key_yet') }}</p></div></header>
+                    <x-k.field :label="translate('map_api_key') . ' (' . translate('client') . ')'" for="map-key-client" required>
+                        <input type="text" id="map-key-client" dir="ltr" autocomplete="off" spellcheck="false" class="form-control" name="map_api_key" data-required-msg="{{translate('map_api_key_field_is_required')}}" value="{{ showDemoModeInputValue(value: $mapAPIKey) }}" required>
+                    </x-k.field>
+                    <p class="k-leg__rule">{{ translate('client_key_should_have_enable_map') }} <b>{{ translate('javascript_API') }}</b> {{ translate('and_you_can_restrict_it_with_http_refer') }}.</p>
+                </div>
+                <div class="k-leg">
+                    <header><x-k.scene name="search_none" :height="54" /><div><h3>{{ translate('the_key_of_the_back_room') }}</h3><p @class(['k-leg__state', 'is-good' => $findsAddresses])>{{ $findsAddresses ? translate('the_key_is_here') : translate('no_key_yet') }}</p></div></header>
+                    <x-k.field :label="translate('map_api_key') . ' (' . translate('server') . ')'" for="map-key-server" required>
+                        <input type="text" id="map-key-server" dir="ltr" autocomplete="off" spellcheck="false" class="form-control" name="map_api_key_server" data-required-msg="{{translate('map_api_key_field_is_required')}}" value="{{ showDemoModeInputValue(value: app(\App\Services\Settings\MaskedCredentials::class)->shown(key: 'map_api_key_server', value: $mapAPIKeyServer)) }}" required>
+                    </x-k.field>
+                    <p class="k-leg__rule"><b>{{ translate('Server_Key') }}</b> {{ translate('should_have_enable_place_api_key_and_you_can_restrict_it_with_ip_you_can_use_same_api_for_both_field_without_any_restrictions') }}.</p>
                 </div>
             </div>
             <x-k.step-up id="map-key" action="credential_change" />
-            <div class="d-flex justify-content-end trans3 mt-4 action-btn-wrapper-container">
-                <div class="d-flex justify-content-sm-end justify-content-center gap-3 flex-grow-1 flex-grow-sm-0 bg-white action-btn-wrapper trans3">
-                    <button type="reset" class="btn btn-secondary px-3 px-sm-4 w-120">{{ translate('reset') }}</button>
-                    <button type="{{ getDemoModeFormButton(type: 'button') }}"
-                            class="btn btn-primary px-3 px-sm-4 {{ getDemoModeFormButton(type: 'class') }}">
-                        <i class="fi fi-sr-disk"></i>
-                        {{ translate('save_information') }}
-                    </button>
-                </div>
-            </div>
-
+            <x-k.save>
+                <button type="reset" class="k-btn k-btn--ghost">{{ translate('reset') }}</button>
+                <button type="{{ getDemoModeFormButton(type: 'button') }}" class="k-btn k-btn--primary {{ getDemoModeFormButton(type: 'class') }}">{{ translate('save_information') }}</button>
+            </x-k.save>
         </form>
     </div>
 
-    @if(getWebConfig('map_api_status') == 1)
-        <div class="modal fade" id="mapViewModal" tabindex="-1" aria-labelledby="mapViewModal" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered">
-            <div class="modal-content shadow-lg">
-                <div class="modal-header border-0 px-4 py-3 d-flex justify-content-between">
-                    <h2 class="m-0">{{ translate('Map_View') }}</h2>
-                    <button type="button" class="btn-close border-0 btn-circle bg-section2 shadow-none"
-                        data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
-                    </button>
-                </div>
-                <div class="modal-body px-4 py-0 mb-4 overflow-y-scroll">
-                    <div class="form-group position-relative h-100 aspect-ratio-4-2">
-                        <input id="map-pac-input" class="form-control max-w-180 mt-1 position-absolute"
-                               title="{{ translate('search_your_location_here') }}" type="text"
-                               placeholder="{{ translate('search_here') }}" />
-                        <div class="rounded w-100 h-100 min-h-260" id="location-map-canvas"></div>
-
-                        <div class="latitude-longitude-container">
-                            <span class="latitude-longitude-item">
-                                {{ 'Lat' }} : <span id="get-default-latitude" data-latitude="{{ $default_location['lat'] ?? '-33.8688' }}">{{ $default_location['lat'] ?? '-33.8688' }}</span>
-                            </span>
-                            <span class="latitude-longitude-item">
-                                {{ 'Long' }} : <span id="get-default-longitude" data-longitude="{{ $default_location['lng'] ?? '151.2195' }}">{{ $default_location['lng'] ?? '151.2195' }}</span>
-                            </span>
-                            <input type="hidden" id="latitude" name="latitude" value="{{ $default_location['lat'] ?? '-33.8688' }}">
-                            <input type="hidden" id="longitude" name="longitude" value="{{ $default_location['lng'] ?? '151.2195' }}">
-                        </div>
-                    </div>
-                </div>
+    @if ($canBeTried)
+        @php $middle = getWebConfig(name: 'default_location') ?: []; $lat = $middle['lat'] ?? '-33.8688'; $lng = $middle['lng'] ?? '151.2195'; @endphp
+        <x-k.dialog id="mapViewModal" size="wide" :title="translate('Map_View')">
+            <div class="modal-body k-atlas-try">
+                <input id="map-pac-input" class="form-control" title="{{ translate('search_your_location_here') }}" type="text" placeholder="{{ translate('search_here') }}">
+                <div id="location-map-canvas"></div>
+                <dl class="k-atlas-try__place" dir="ltr">
+                    <div><dt>Lat</dt><dd class="k-num" id="get-default-latitude" data-latitude="{{ $lat }}">{{ $lat }}</dd></div>
+                    <div><dt>Long</dt><dd class="k-num" id="get-default-longitude" data-longitude="{{ $lng }}">{{ $lng }}</dd></div>
+                </dl>
+                <input type="hidden" id="latitude" name="latitude" value="{{ $lat }}">
+                <input type="hidden" id="longitude" name="longitude" value="{{ $lng }}">
             </div>
-        </div>
-    </div>
+        </x-k.dialog>
     @endif
 
     @include("layouts.admin.partials.offcanvas._google-map-api")
 @endsection
 
 @push('script')
-    @if(getWebConfig('map_api_status') == 1)
+    @if ($canBeTried)
         <script src="https://maps.googleapis.com/maps/api/js?key={{ getWebConfig('map_api_key') }}&callback=googleMapInitialize&loading=async&libraries=places&v=3.56"
                 defer>
         </script>

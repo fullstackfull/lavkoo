@@ -42,8 +42,8 @@ class TheShelfSaysHowTheGoodsStandTest extends TestCase
             $table->string('translationable_type');
             $table->unsignedBigInteger('translationable_id');
             $table->string('locale');
-            $table->string('key');
-            $table->text('value');
+            $table->string('key')->nullable();
+            $table->longText('value');
         });
         Schema::create('sellers', function (Blueprint $table): void {
             $table->id();
@@ -57,7 +57,7 @@ class TheShelfSaysHowTheGoodsStandTest extends TestCase
             $table->string('product_type')->default('physical');
             $table->integer('current_stock')->default(0);
             $table->boolean('status')->default(1);
-            $table->string('storefront_country')->nullable();
+            $table->string('storefront_country')->default('SA');
             $table->timestamps();
         });
         BusinessSetting::query()->insert(['type' => 'stock_limit', 'value' => '10']);
