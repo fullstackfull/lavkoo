@@ -187,7 +187,7 @@ body.lk .ml-hero {
   .ml-hero__dots button::after { content: ""; position: absolute; inset: 11px 2px; border-radius: 6px; background: rgb(5 53 34 / .26); }
   .ml-hero__dots button.is-active { width: 44px; background: none; &::after { background: #053522; } }
 }
-.ml-hero .ml-hero__cap { @include pane(hero); }
+.ml-hero .ml-hero__cap { @include glass-part(hero); }
 body.lk .ml-hero__slide:not(.is-active) .ml-hero__cap { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-lk-mode="dark"] body.lk .ml-hero__media img { filter: brightness(.78) saturate(.92); }
 body.lk .ml-hero__media:not(:has(img)) { background: radial-gradient(60% 90% at 78% 30%, color-mix(in srgb, var(--lk-highlight, #C9A77E) 42%, transparent), transparent 70%), linear-gradient(120deg, var(--lk-surface-alt, #F8F2E8), color-mix(in srgb, var(--lk-primary) 22%, var(--lk-surface-alt, #F8F2E8))); }
@@ -312,3 +312,26 @@ body.lk .tb-announcement[style] a { color: inherit !important; }
 
 // One banner alone takes the whole row, not one place of it beside an empty one.
 body.lk .ml-mosaic.ml-banners--tiles.is-alone { grid-template-columns: minmax(0, 1fr) !important; @media (min-width: 768px) { .ml-tile { aspect-ratio: 3 / 1 !important; } } }
+
+// ---- the picture of a product fills its card, and the way in stands on the edge between the two -------------------------------------------------------------
+body.lk:not([data-lk-product-card="framed"]) {
+  .product-single-hover { padding: 0; }
+  .product-single-hover .inline_product > .d-flex.pb-0 > a { width: 100% !important; margin: 0; border-radius: 0; }
+  .ml-card .ml-card__media { margin: 0; border-radius: 0; }
+  .product-single-hover .single-product-details { padding: 16px 16px 18px; }
+  .ml-card .ml-card__body { padding: 14px 16px 16px; }
+  .product-single-hover .out_fo_stock { inset: auto 0 0; border-radius: 0; }
+  :is(.for-discount-value, .ml-off) { top: 12px !important; inset-inline: 12px auto !important; }
+}
+body.lk .product-single-hover .inline_product:has(.quick-view) .out_fo_stock { padding-inline: 8px 68px; }
+body.lk .product-single-hover .inline_product .quick-view { inset: auto auto -20px auto; inset-inline-end: 14px; z-index: 3; width: auto; height: auto; .btn-circle { opacity: 1; transform: none; border: 3px solid var(--lk-surface); background: var(--lk-primary) !important; color: var(--lk-on-primary) !important; box-shadow: none; } }
+@media (hover: hover) { body.lk .product-single-hover .quick-view .btn-circle:hover { transform: scale(1.08); } }
+body.lk .product-single-hover .single-product-details :is(h3, h4):not(.product-price) { padding-inline-end: 34px; }
+
+// One slide says its words at a time: the old ones are gone before the new ones come
+body.lk .ml-hero__slide .ml-hero__cap { opacity: 0; transition: opacity .14s linear; }
+body.lk .ml-hero__slide.is-active .ml-hero__cap { opacity: 1; transition: opacity var(--lk-time) var(--lk-ease) .16s; }
+
+// A name in the other script is cut at its end, not at its first letters, and stands on the side of the page it belongs to
+html[dir="rtl"] body.lk :is(.others-store-card .info h5, .ml-vendor__id b) { unicode-bidi: plaintext; text-align: right !important; }
+html[dir="ltr"] body.lk :is(.others-store-card .info h5, .ml-vendor__id b) { unicode-bidi: plaintext; text-align: left !important; }

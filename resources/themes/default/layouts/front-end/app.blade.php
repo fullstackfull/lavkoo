@@ -127,6 +127,7 @@
         <!-- End Google Tag Manager -->
     @endif
     @include('layouts.partials._script-words')
+    @stack('look')
 </head>
 
 <body class="k k-store toolbar-enabled {{ config('app.mode')=='demo'?'demo':'' }}{{ $__experience ? ' lk' : '' }}" id="demo"

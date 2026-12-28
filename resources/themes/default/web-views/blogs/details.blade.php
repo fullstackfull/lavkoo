@@ -11,6 +11,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="pages" />
     @include('web-views.blogs.partials._app-blog-preloader')
 
     <div class="blog-root-container" data-platform="{{ isset($blogPlatform) && $blogPlatform == 'app' ? 'app' : 'web' }}">

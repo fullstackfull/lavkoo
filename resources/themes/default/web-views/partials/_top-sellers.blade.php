@@ -1,3 +1,4 @@
+<x-lk.area name="browse" />
 <div class="container rtl pt-0 px-0 px-md-3">
     <div class="seller-card">
         <div class="card __shadow h-100">

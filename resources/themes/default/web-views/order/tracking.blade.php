@@ -21,6 +21,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="orders" />
 
     <?php
     $order = \App\Models\OrderDetail::where('order_id', $orderDetails->id)->get();

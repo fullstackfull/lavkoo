@@ -83,6 +83,7 @@
     @endif
 
     {!! getSystemDynamicPartials(type: 'analytics_script') !!}
+    @stack('look')
 </head>
 
 <body class="toolbar-enabled{{ $look ? ' k k-store lk' : '' }}"

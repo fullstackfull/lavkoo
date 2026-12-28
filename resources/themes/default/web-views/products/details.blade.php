@@ -13,6 +13,7 @@
 @endpush
 
 @section('content')
+    <x-lk.area name="product" />
     <div class="__inline-23">
         <div class="container my-4 rtl text-align-direction">
             <div class="row g-3 {{Session::get('direction') === "rtl" ? '__dir-rtl' : ''}}">
