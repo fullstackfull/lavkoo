@@ -9884,6 +9884,7 @@ return [
 	'kind' => 'प्रकार',
 	'increase' => 'बढ़ाएँ',
 	'decrease' => 'घटाएँ',
+	'discount_for_a_limited_time' => 'यह छूट सीमित समय के लिए है',
 	'letters_you_answered' => 'आपने जवाब दिया',
 	'what_they_ordered_from_you' => 'आपकी दुकान से उनके ऑर्डर',
 	'orders_they_carry_for_you' => 'अभी उनके पास आपके ऑर्डर',

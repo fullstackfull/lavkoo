@@ -10032,6 +10032,7 @@ return [
 	'kind' => 'ধরন',
 	'increase' => 'বাড়ান',
 	'decrease' => 'কমান',
+	'discount_for_a_limited_time' => 'ছাড়টি সীমিত সময়ের জন্য',
 	'letters_you_answered' => 'আপনি উত্তর দিয়েছেন',
 	'what_they_ordered_from_you' => 'আপনার দোকান থেকে তাদের অর্ডার',
 	'orders_they_carry_for_you' => 'এখন তাদের কাছে আপনার অর্ডার',

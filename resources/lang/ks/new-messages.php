@@ -17261,6 +17261,7 @@ return [
 	'name_of_the_reason' => 'اسم السبب في النظام',
 	'name_of_our_brand_or_category' => 'اسم العلامة أو التصنيف لدينا',
 	'entered_by_hand' => 'أُدخلت يدويًا',
+	'discount_for_a_limited_time' => 'الخصم لفترة محدودة',
 	'letters_you_answered' => 'رددتَ عليها',
 	'what_they_ordered_from_you' => 'طلباته من متجرك',
 	'orders_they_carry_for_you' => 'طلبات متجرك معه الآن',

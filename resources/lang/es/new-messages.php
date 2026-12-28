@@ -17198,6 +17198,7 @@ return [
 	'kind' => 'Tipo',
 	'increase' => 'Aumentar',
 	'decrease' => 'Disminuir',
+	'discount_for_a_limited_time' => 'El descuento es por tiempo limitado',
 	'letters_you_answered' => 'Respondidos',
 	'what_they_ordered_from_you' => 'Sus pedidos en tu tienda',
 	'orders_they_carry_for_you' => 'Tus pedidos que lleva ahora',
