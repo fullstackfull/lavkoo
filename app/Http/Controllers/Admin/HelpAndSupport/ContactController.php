@@ -7,10 +7,12 @@ use App\Enums\PagedList;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Admin\ContactRequest;
 use App\Services\ContactService;
+use App\Services\Support\Letters;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 use Throwable;
 
@@ -33,28 +35,31 @@ class ContactController extends BaseController
      */
     public function index(Request|null $request, ?string $type = null): View
     {
-        $contacts = $this->contactRepo->getListWhere(
-            orderBy: ['id'=>'desc'],
-            searchValue: requestString('searchValue') ?: null,
-            dataLimit: PagedList::sizeOrTheShopsDefault()
-        );
-        return view('admin-views.contacts.list', compact('contacts'));
+        return view('admin-views.contacts.list', $this->lettersThatAnswer(answered: requestString('reply')) + ['counts' => Letters::inNumbers()]);
     }
 
-    public function getListByFilter(Request $request):JsonResponse
+    public function getListByFilter(Request $request): JsonResponse
     {
+        $letters = $this->lettersThatAnswer(answered: requestString('status'));
+
+        return response()->json([
+            'view' => view('admin-views.contacts._table', $letters)->render(),
+            'count' => $letters['contacts']->total(),
+        ]);
+    }
+
+    /** @return array{contacts: LengthAwarePaginator, answered: string|null} */
+    private function lettersThatAnswer(string $answered): array
+    {
+        $answered = in_array($answered, [Letters::ANSWERED, Letters::NOT_ANSWERED], true) ? $answered : null;
         $contacts = $this->contactRepo->getListWhere(
-            orderBy: ['id'=>'desc'],
+            orderBy: ['id' => 'desc'],
             searchValue: requestString('searchValue') ?: null,
-            filters: ['reply' => $request['status']],
+            filters: array_filter(['reply' => $answered]),
             dataLimit: PagedList::sizeOrTheShopsDefault()
         );
-        return response()->json(
-            [
-                'view' => view('admin-views.contacts._table' , compact('contacts'))->render(),
-                'count' => count($contacts),
-            ]
-        );
+
+        return ['contacts' => $contacts, 'answered' => $answered];
     }
 
     public function update(Request $request, $id): RedirectResponse
@@ -66,8 +71,10 @@ class ContactController extends BaseController
 
     public function getView($id): View
     {
-        $contact = $this->contactRepo->getFirstWhere(params: ['id'=>$id]);
-        return view('admin-views.contacts.view', compact('contact'));
+        $contact = $this->contactRepo->getFirstWhere(params: ['id' => $id]);
+        abort_if($contact === null, 404);
+
+        return view('admin-views.contacts.view', ['contact' => $contact, 'answers' => Letters::answersOf(contact: $contact), 'beside' => Letters::beside(contact: $contact)]);
     }
 
     public function delete(Request $request): JsonResponse
@@ -88,6 +95,7 @@ class ContactController extends BaseController
     public function sendMail(Request $request, $id, ContactService $contactService): RedirectResponse
     {
         $contact = $this->contactRepo->getFirstWhere(params: ['id' => $id]);
+        abort_if($contact === null, 404);
         $data = array('body' => $request['mail_body']);
 
         $emailServices_smtp = getWebConfig(name: 'mail_config');
@@ -103,10 +111,15 @@ class ContactController extends BaseController
             } catch (Throwable $th) {
                 ToastMagic::error(translate('This_Mail_Could_Not_be_Sent') . '.');
                 ToastMagic::info(translate('please_go_to_3rd_Party') . ' > ' . translate('Mail_Config') . ',' . translate('and_check_if_you_have_enabled_and_saved_your_settings_properly'));
+
+                return back()->withInput();
             }
         } else {
             ToastMagic::error(translate('configure_your_mail_setup_first'));
+
+            return back()->withInput();
         }
+
         return back();
     }
 }

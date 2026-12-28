@@ -195,6 +195,12 @@
         search?.form.addEventListener('submit', (event) => { event.preventDefault(); find(); });
     });
 
+    // ---- a letter goes out once, however often the button is pressed while the post is slow
+    document.querySelector('[data-k-letter-answer]')?.addEventListener('submit', (event) => {
+        event.currentTarget.classList.add('is-sending');
+        event.currentTarget.querySelector('[type="submit"]').disabled = true;
+    });
+
     // ---- everything somebody sent, in one file
     document.addEventListener('click', async (event) => {
         const keep = event.target.closest('[data-k-keep-all]');

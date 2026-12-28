@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Support\Letters;
 use Illuminate\Support\Facades\Mail;
 
 class ContactService
@@ -26,7 +27,9 @@ class ContactService
         return [
             'reply' => json_encode([
                 'subject' => $request['subject'],
-                'body' => $request['mail_body']
+                'body' => $request['mail_body'],
+                'at' => now()->toIso8601String(),
+                'before' => Letters::answersOf(contact: $contact),
             ])
         ];
     }

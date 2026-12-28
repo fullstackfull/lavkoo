@@ -151,7 +151,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ASKED_ONCE_AT_THE_HEAD = 'the page asks once, at its head, whose messages it shows, and every part of it reads that answer';
 
+    private const THE_LETTERS_ARE_CHOSEN_BY_LINKS = 'answered or not stands over the letters as links with counts, which keep what was searched for; two switches and a script that forgot the search asked the same before, and the address they asked still answers';
+
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/contacts/list.blade.php :: #get-filter-route' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/contacts/list.blade.php :: #row-count' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/contacts/list.blade.php :: #status-wise-view' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/contacts/list.blade.php :: .status-filter' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/contacts/list.blade.php :: .switcher_input' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/contacts/list.blade.php :: field reply_status' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/contacts/list.blade.php :: route admin.contact.filter' => self::THE_LETTERS_ARE_CHOSEN_BY_LINKS,
         'resources/views/admin-views/chatting/index.blade.php :: when request(\'type\') == \'delivery-man\'' => self::ASKED_ONCE_AT_THE_HEAD,
         'resources/views/admin-views/chatting/index.blade.php :: .nav--tab' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/chatting/index.blade.php :: #chatting-post-url' => self::THE_PEOPLE_ARE_READ_BY_TALK_JS,
