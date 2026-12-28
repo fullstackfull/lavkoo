@@ -78,6 +78,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_BENCH_READS_IT = 'the part is still there under this name; what hides it and what writes in it is said on the part itself, for forms.js, and no script looks for the name any more';
 
+    private const NO_SCRIPT_ASKS_FOR_IT_ANY_MORE = 'the only script that named it stood in the old pages of an article and did nothing with it on this page: a line that was commented out, or a window that no page held';
+
     private const THE_STATES_ARE_LINKS = 'the four states stand beside each other as links to the same address with ?approved=, which a script sent from a select before; the search stays with them';
 
     private const THE_ANSWER_STANDS_ON_THE_CHEQUE = 'the same form with the same two fields stands on the page itself, beside the cheque, where a window had to be opened for it';
@@ -1939,6 +1941,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: data-id' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #deleteModal{{$reason[\'id\']}}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
         'resources/views/admin-views/business-settings/vendor-registration-setting/with-us.blade.php :: opens #offcanvasReasonEdit-{{ $reason[\'id\'] }}' => self::A_QUESTION_IS_CHANGED_WHERE_IT_STANDS,
+        'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
+        'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
+        'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: .pre-meta-image-viewer' => 'the cover is shown as the shared picture by its place, .k-sharecard, on the same change of the same field',
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .category-sidebar-toggle' => 'the button that opens the categories still stands on the line of the writer; Bootstrap opens it, and no script looks for the class any more',
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .reset-form' => 'the button that threw the draft away also laid the page anew under the answer of the server; it asks in a window now and only throws the draft away',
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: data-placement' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/themes/default/auction/web-views/user-profile/_auction-create-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
+        'resources/themes/default/auction/web-views/user-profile/_auction-recreate-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
+        'resources/themes/default/auction/web-views/user-profile/_auction-update-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
+        'resources/views/vendor-views/product/add-new.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
+        'resources/views/vendor-views/product/edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
+        'resources/views/layouts/admin/component.blade.php :: #deleteModal' => self::NO_SCRIPT_ASKS_FOR_IT_ANY_MORE,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         'Modules/Blog/resources/views/admin-views/blog/index.blade.php :: .js-daterangepicker-with-range' => 'two fields of a day, from and to, are read as the same span by DateRangeFilter::askedIn(); an address with publish_date still answers',
