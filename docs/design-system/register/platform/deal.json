@@ -30,21 +30,22 @@
             "admin.deal.clearance-sale.status-update",
             "admin.deal.clearance-sale.update-config",
             "admin.deal.clearance-sale.update-discount",
-            "admin.deal.clearance-sale.update-seo-meta",
-            "to its own address"
+            "admin.deal.clearance-sale.update-seo-meta"
         ],
-        "tables": 2,
-        "fields": 21,
+        "tables": 1,
+        "fields": 18,
         "uploads": 1,
-        "old look": 30,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A hatched tag hangs beside the crate of the last pieces: until when, how much, and the hours on a dial of the whole day with the hand at now. In the crate every piece shows its new price over the old one and what is left of it, drawn bottle by bottle. The tag turns the page to the rules and follows them while they are written."
     },
     "resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php": {
         "name": "Partials: select product",
         "kind": "answer",
         "fields": 2,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The products that wait at the side of the window, each with its price, what is left of it and the field for its own discount."
     },
     "resources/views/admin-views/deal/clearance-sale/priority-setup.blade.php": {
         "name": "Priority setup",

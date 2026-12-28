@@ -1,116 +1,38 @@
+{{-- What a search engine and a chat show of the clearance page, in a drawer beside it. --}}
+@php $sharedPicture = $clearanceConfig?->seo?->image_full_url['path'] ? getStorageImages(path: $clearanceConfig?->seo?->image_full_url['path'] ? $clearanceConfig?->seo?->image_full_url : '', type: 'backend-banner') : ''; @endphp
 <form action="{{ route('admin.deal.clearance-sale.update-seo-meta') }}"
     method="POST" class="form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate"
     enctype="multipart/form-data" novalidate="novalidate">
     @csrf
     <div class="offcanvas offcanvas-end" tabindex="-1" id="clearanceSaleMetaSetupOffcanvas"
-         aria-labelledby="clearanceSaleMetaSetupOffcanvasLabel" style="--bs-offcanvas-width: 500px;">
-        <div class="offcanvas-header bg-body">
-            <h3 class="mb-0">
-                {{ translate('Meta_Data_Setup') }}
-            </h3>
+         aria-labelledby="clearanceSaleMetaSetupOffcanvasLabel">
+        <div class="offcanvas-header">
+            <h3 class="mb-0" id="clearanceSaleMetaSetupOffcanvasLabel">{{ translate('when_somebody_searches_or_shares') }}</h3>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('Close') }}"></button>
         </div>
-        <div class="offcanvas-body">
-            <div class="d-flex flex-column gap-20">
-                <div class="p-12 p-sm-20 bg-section rounded">
-                    <div class="form-group mb-20">
-                        <label class="form-label">
-                            {{ translate('meta_Title') }}
-                            <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                  data-bs-placement="top"
-                                  title="{{ translate('add_the_clearance_sale_taglines_etc_here.').' '.translate('this_meta_title_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_clearance_sale_link_on_social_platforms') .' [ '. translate('character_Limit') }} : 50 ]">
-                                <i class="fi fi-sr-info"></i>
-                            </span>
-                        </label>
-                        <input type="text" name="meta_title" placeholder="{{ translate('meta_Title') }}"
-                               class="form-control" id="meta_title" data-maxlength="50"
-                        value="{{ $clearanceConfig?->seo?->title ?? '' }}">
-                        <div class="d-flex justify-content-end">
-                            <span class="text-body-light">0/50</span>
-                        </div>
-                    </div>
-                    <div class="form-group mb-20">
-                        <label class="form-label">
-                            {{ translate('meta_Description') }}
-                            <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                  data-bs-placement="top"
-                                  title="{{ translate('write_a_short_description_of_the_clearance_sale.').' '.translate('this_description_will_be_seen_on_search_engine_results_pages_and_while_sharing_the_clearance_sale_link_on_social_platforms') .' [ '. translate('character_Limit') }} : 160 ]">
-                                <i class="fi fi-sr-info"></i>
-                            </span>
-                        </label>
-                        <textarea rows="4" type="text" name="meta_description" id="meta_description" data-maxlength="160"
-                                  class="form-control" placeholder="{{ translate('Enter_your_meta_description') }}">{{ $clearanceConfig?->seo?->description ?? '' }}</textarea>
-                        <div class="d-flex justify-content-end">
-                            <span class="text-body-light">0/160</span>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <div class="d-flex justify-content-center">
-                            <label for="meta_Image" class="form-label fw-semibold mb-0">
-                                {{ translate('Meta_Image') }}
-                                <span class="tooltip-icon cursor-pointer" data-bs-toggle="tooltip"
-                                      aria-label="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
-                                      data-bs-title="{{ translate('picture_shown_in_search_results_and_when_the_page_is_shared') }}"
-                                >
-                                    <i class="fi fi-sr-info"></i>
-                                </span>
-                            </label>
-                        </div>
-                        <div class="d-flex justify-content-center pt-4">
-                            <div class="upload-file">
-                                <input type="file" data-picture="social_sharing" name="meta_image"
-                                       class="upload-file__input single_file_input"
-                                       data-max-size="{{ getFileUploadMaxSize() }}"
-                                       id="meta_image_input"
-                                       accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}"
-                                       value=""
-                                >
-                                <label
-                                    class="upload-file__wrapper ratio-2-1">
-                                    <div class="upload-file-textbox text-center">
-                                        <img width="34" height="34"
-                                             src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/image-upload.svg') }}"
-                                             alt="image upload">
-                                        <h6 class="mt-1 fw-medium lh-base text-center">
-                                            <span class="text-info">{{ translate('Click_to_upload') }}</span>
-                                            <br>
-                                            {{ translate('or_drag_and_drop') }}
-                                        </h6>
-                                    </div>
-                                    <img class="upload-file-img pre-meta-image-viewer" loading="lazy"
-                                         src="{{ $clearanceConfig?->seo?->image_full_url['path'] ? getStorageImages(path: $clearanceConfig?->seo?->image_full_url['path'] ? $clearanceConfig?->seo?->image_full_url : '', type: 'backend-banner') : '' }}"
-                                         data-default-src="{{ $clearanceConfig?->seo?->image_full_url['path'] ? getStorageImages(path: $clearanceConfig?->seo?->image_full_url['path'] ? $clearanceConfig?->seo?->image_full_url : '', type: 'backend-banner') : '' }}"
-                                         alt="">
-                                </label>
-                                <div class="overlay">
-                                    <div class="d-flex gap-10 justify-content-center align-items-center h-100">
-                                        <button type="button" class="btn btn-outline-info icon-btn view_btn">
-                                            <i class="fi fi-sr-eye"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-outline-info icon-btn edit_btn">
-                                            <i class="fi fi-rr-camera"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <x-media-guide for="social_sharing" />
-                        </div>
-                    </div>
-                </div>
-
+        <div class="offcanvas-body k-shared-in-a-drawer">
+            <div class="k-field form-group">
+                <label class="k-field__label" for="meta_title">{{ translate('title_in_the_search_results') }}</label>
+                <input type="text" name="meta_title" class="form-control" id="meta_title" dir="auto" data-maxlength="50" value="{{ $clearanceConfig?->seo?->title ?? '' }}">
+                <div class="d-flex justify-content-end"><x-k.room :most="50" /></div>
+            </div>
+            <div class="k-field form-group">
+                <label class="k-field__label" for="meta_description">{{ translate('the_sentence_under_it') }}</label>
+                <textarea rows="4" name="meta_description" id="meta_description" data-maxlength="160" class="form-control" dir="auto">{{ $clearanceConfig?->seo?->description ?? '' }}</textarea>
+                <div class="d-flex justify-content-end"><x-k.room :most="160" /></div>
+            </div>
+            <div class="k-field">
+                <span class="k-field__label">{{ translate('the_picture_when_it_is_shared') }}</span>
+                <x-k.drop shape="1200 / 630" :src="$sharedPicture">
+                    <input type="file" data-picture="social_sharing" name="meta_image" class="upload-file__input single_file_input" id="meta_image_input" aria-label="{{ translate('the_picture_when_it_is_shared') }}"
+                           data-max-size="{{ getFileUploadMaxSize() }}" accept="{{ getFileUploadFormats(skip:'.svg,.gif') }}">
+                </x-k.drop>
+                <x-media-guide for="social_sharing" />
             </div>
         </div>
-
-        <div class="offcanvas-footer shadow-popup">
-            <div class="d-flex justify-content-center flex-wrap gap-3 bg-white px-3 py-2">
-                <button type="reset" id="reset" class="btn btn-secondary flex-grow-1">
-                    {{ translate('reset') }}
-                </button>
-                <button type="submit" class="btn btn-primary flex-grow-1" @disabled(!$mayChangeTheSale)>
-                    {{ translate('update') }}
-                </button>
-            </div>
+        <div class="offcanvas-footer">
+            <button type="reset" id="reset" class="btn btn-secondary flex-grow-1">{{ translate('reset') }}</button>
+            <button type="submit" class="btn btn-primary flex-grow-1" @disabled(!$mayChangeTheSale)>{{ translate('update') }}</button>
         </div>
     </div>
 </form>

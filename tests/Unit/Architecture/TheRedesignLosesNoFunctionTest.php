@@ -151,6 +151,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_LIST_STANDS_OPEN = 'the products that can come in stand open on the page, with their search over them, so no button has to open a list first';
 
+    private const THE_NUMBER_THAT_WAS_ALWAYS_ONE = 'the row of every chosen product said the number 1, which nothing read; the field that is sent carries the number of the product';
+
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/refund/details.blade.php :: .image' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
         'resources/views/admin-views/refund/details.blade.php :: .imgView-item' => self::THE_PHOTOGRAPHS_OPEN_IN_ONE_GALLERY,
@@ -177,6 +179,13 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/refund/details.blade.php :: when $refund' => self::ASKED_BEFORE_THE_PAGE,
         'resources/views/admin-views/refund/details.blade.php :: when is_null($refund->product)' => self::THE_OTHER_HALF_OF_THE_SAME_QUESTION,
         'resources/views/admin-views/refund/details.blade.php :: when $refundDetailsSummery[\'cashier_discount\'] != 0' => self::A_LINE_OF_THE_RECEIPT,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .pre-meta-image-viewer' => self::THE_PLACE_OF_A_PICTURE,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/deal/clearance-sale/index.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php :: .product-id' => self::THE_NUMBER_THAT_WAS_ALWAYS_ONE,
+        'resources/views/admin-views/deal/clearance-sale/partials/_select-product.blade.php :: data-id' => self::THE_NUMBER_THAT_WAS_ALWAYS_ONE,
         'resources/views/admin-views/deal/add-product.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
         'resources/views/admin-views/deal/day-index.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
         'resources/views/admin-views/deal/day-update.blade.php :: .select-product-button' => self::THE_LIST_STANDS_OPEN,
