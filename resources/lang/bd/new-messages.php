@@ -12986,7 +12986,10 @@ return [
 	'orders_on_this_sheet' => 'এই শিটের অর্ডার',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'এই দাম মুছে যাবে, এবং এই দুই বাজারের মধ্যে অর্ডারে তা আর ধরা হবে না।',
 	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'কিছু পণ্য শেষ হওয়ার পথে। সীমিত মজুতের তালিকায় সেগুলো আছে।',
+	'the_units_went_back_to_stock' => 'ইউনিটগুলো মজুতে ফিরে গেছে',
+	'the_units_went_back_to_stock_and_then_the_sale_was_cancelled' => 'ইউনিটগুলো মজুতে ফিরে গেছে, পরে বিক্রয়টি বাতিল হয়েছে',
 	'the_first_rule_to_ring_was_:rule' => 'প্রথম যে নিয়মটি বেজেছে: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'অনুরোধের চেয়ে বেশি কাটা হয়েছে',
 	'the_last_counting_was_:time_ago' => 'শেষ গণনা হয়েছিল :time আগে',
+	'the_provider_did_not_answer_try_again_in_a_moment' => 'প্রদানকারী উত্তর দেয়নি। একটু পরে আবার চেষ্টা করুন।',
 ];

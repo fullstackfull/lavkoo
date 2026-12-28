@@ -39,6 +39,10 @@ use InvalidArgumentException;
  */
 class SaleCostService
 {
+    /** What the ledger writes beside a return; the reference of the return follows. {@see \App\Http\Controllers\Admin\OperationalCosts\CostLabels::noteSaid()} tells it to its reader. */
+    public const NOTE_RESTOCKED = 'Units returned to stock: ';
+    public const NOTE_RESTOCK_CANCELLED = 'Units returned to stock, then the sale was cancelled: ';
+
     public function __construct(
         private readonly InventoryCostLayerService $layers,
         private readonly CostLedger $ledger,
@@ -107,7 +111,7 @@ class SaleCostService
                 $this->layers->void((int) $decision->layer_id);
             }
             if ($decision->entry_id !== null) {
-                $this->ledger->record($this->restockDraft($document, $line, $decision->return_event, Money::zero(), identity: 'restock-cancelled:' . $decision->return_event, note: 'Units returned to stock, then the sale was cancelled: ' . $decision->return_event));
+                $this->ledger->record($this->restockDraft($document, $line, $decision->return_event, Money::zero(), identity: 'restock-cancelled:' . $decision->return_event, note: self::NOTE_RESTOCK_CANCELLED . $decision->return_event));
             }
         }
     }
@@ -174,7 +178,7 @@ class SaleCostService
             sellerId: $document->sellerId,
         ));
 
-        return $this->ledger->record($this->restockDraft($document, $line, $reference, $reversed->negated(), identity: 'restock:' . $reference, note: 'Units returned to stock: ' . $reference));
+        return $this->ledger->record($this->restockDraft($document, $line, $reference, $reversed->negated(), identity: 'restock:' . $reference, note: self::NOTE_RESTOCKED . $reference));
     }
 
     /** The cost of goods a restock reverses: one entry in a slot of its own for each return (`$reference`). */

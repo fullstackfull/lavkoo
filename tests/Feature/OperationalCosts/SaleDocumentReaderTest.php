@@ -7,6 +7,8 @@ use App\Models\ExternalOrderMapping;
 use App\Models\SalesChannelAccount;
 use App\Services\Fulfillment\Support\CurrencyRateSource;
 use App\Services\OperationalCosts\Sales\SaleDocumentReader;
+use App\Services\OperationalCosts\Sales\SaleLine;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -103,5 +105,36 @@ class SaleDocumentReaderTest extends TestCase
         $this->assertContains('tax_not_separated', $withoutVat->revenueNotes, 'The VAT is still inside this revenue and there is no rate here to take it out.');
         $this->assertNotContains('tax_not_separated', $withVat->revenueNotes);
         $this->assertSame('195.652174', $withVat->netRevenue()->toStorage(), '230 - 5 - 29.347826 VAT.');
+    }
+
+    public function test_twenty_sales_are_read_with_the_questions_of_two_and_each_keeps_its_own_figures(): void
+    {
+        $read = function (): array {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $sales = iterator_to_array(app(SaleDocumentReader::class)->storeOrders(CarbonImmutable::parse('2026-11-01'), CarbonImmutable::parse('2026-11-30')), preserve_keys: false);
+            DB::disableQueryLog();
+
+            return [$sales, count(DB::getQueryLog())];
+        };
+        foreach ([1, 2] as $id) {
+            $this->storeOrder($id, (string) ($id * 10), '0', 'exclude');
+        }
+        [, $questionsOfTwo] = $read();
+        foreach (range(3, 20) as $id) {
+            $this->storeOrder($id, (string) ($id * 10), '0', 'exclude');
+        }
+        $this->refund(70, '35');
+
+        [$sales, $questionsOfTwenty] = $read();
+
+        $this->assertCount(20, $sales);
+        $this->assertSame($questionsOfTwo, $questionsOfTwenty, 'A sale more is not a question more.');
+        foreach ($sales as $at => $sale) {
+            $this->assertSame($at + 1, $sale->subjectId);
+            $this->assertSame([number_format(($at + 1) * 37.5, 6, '.', '')], array_map(static fn (SaleLine $line): string => $line->revenue->toStorage(), $sale->lines));
+        }
+        $this->assertSame('131.250000', $sales[6]->lines[0]->refunded->toStorage());
+        $this->assertSame('0.000000', $sales[7]->lines[0]->refunded->toStorage());
     }
 }

@@ -128,7 +128,7 @@
                                         @elseif($attempt->last_error_code)
                                             <code dir="ltr">{{ $attempt->last_error_code }}</code> <span dir="auto">{{ Str::limit(SaidByMyFatoorah::of($attempt->last_error_message), 90) }}</span>
                                         @else
-                                            <span dir="auto">{{ Str::limit($attempt->hook_error, 90) }}</span>
+                                            <span dir="auto">{{ Str::limit(SaidByMyFatoorah::of($attempt->hook_error), 90) }}</span>
                                         @endif
                                     </p>
                                 </td>

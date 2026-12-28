@@ -4,28 +4,32 @@
 // ---- the wallet. Its figures are the filter of the list, and the tickets that end first stand in its pocket.
 .k-wallet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 10px 30px; min-height: 178px; margin-bottom: 22px; padding: 16px 26px 0; overflow: hidden; }
 .k-wallet__figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-self: center; padding-block-end: 16px; margin-inline-start: -14px; }
-.k-wallet__figure { display: grid; align-content: center; gap: 6px; min-width: 0; min-height: 116px; padding: 12px 14px; border-radius: 20px; color: var(--p-text-2); text-decoration: none; transition: background-color var(--p-fast); > b { font-size: clamp(34px, 1.2rem + 2.2vw, 54px); font-weight: 250; line-height: 1; letter-spacing: -.04em; justify-self: start; color: var(--p-text); } > span { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.35; } &:hover { background: var(--p-fill); color: var(--p-text); } &[aria-current] { background: var(--p-lamp); color: var(--p-lamp-ink); > b { color: inherit; } } }
+.k-wallet__figure { display: grid; align-content: start; gap: 6px; min-width: 0; min-height: 116px; padding: 12px 14px; border-radius: 20px; color: var(--p-text-2); text-decoration: none; transition: background-color var(--p-fast); > b { font-size: clamp(34px, 1.2rem + 2.2vw, 54px); font-weight: 250; line-height: 1; letter-spacing: -.04em; justify-self: start; color: var(--p-text); } > span { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.35; } &:hover { background: var(--p-fill); color: var(--p-text); } &[aria-current] { background: var(--p-lamp); color: var(--p-lamp-ink); > b { color: inherit; } } }
 .k-wallet__mark { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--p-lamp-flat); .is-coming & { background: radial-gradient(circle at 50% 50%, currentColor 1.1px, transparent 1.5px) 0 0 / 4.4px 4.4px; box-shadow: inset 0 0 0 1.5px currentColor; } .is-over & { background: repeating-linear-gradient(-45deg, currentColor 0 1.4px, transparent 1.4px 4px); box-shadow: inset 0 0 0 1.5px currentColor; opacity: .7; } [aria-current] & { background-color: transparent; } .is-running[aria-current] & { background: currentColor; } }
 .k-wallet__tickets { display: grid; grid-template-rows: auto 1fr; gap: 12px; min-width: 0; .k-title { font-size: 14px; color: var(--p-text-2); } }
 .k-wallet__pocket { position: relative; display: flex; justify-content: center; min-height: 118px; &::after { content: ""; position: absolute; z-index: 5; inset: auto -26px 0; height: 20px; background: linear-gradient(0deg, #07251a, transparent); pointer-events: none; } }
 :root[data-k-theme="dark"] .k-wallet__pocket::after { background: linear-gradient(0deg, #0a2a1d, transparent); }
 .k-wallet__ticket { position: relative; flex: 0 1 206px; min-width: 0; height: 0; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(var(--k-lean, 0deg)) translateY(var(--k-sunk, 0)); transform-origin: 50% 130%; transition: transform var(--p-slow) var(--p-spring); + .k-wallet__ticket { margin-inline-start: -30px; } &:nth-child(1) { --k-lean: -4deg; --k-sunk: 10px; } &:nth-child(2) { z-index: 2; } &:nth-child(3) { --k-lean: 4deg; --k-sunk: 10px; z-index: 1; } &:only-child { --k-lean: 0deg; --k-sunk: 0; } &:is(:hover, :focus-visible) { z-index: 3; --k-sunk: -14px; } &:focus-visible { outline: 0; .k-ticket__head { box-shadow: inset 0 0 0 3px #06291b; } } }
-// What the ticket in the middle lies on stays empty, so nothing is read half.
-.k-wallet__ticket:nth-child(1):not(:last-child) :is(.k-ticket__head, .k-ticket__foot) { padding-inline-end: 40px; }
-.k-wallet__ticket:nth-child(3) :is(.k-ticket__head, .k-ticket__foot) { padding-inline-start: 40px; }
 [dir="rtl"] .k-wallet__ticket { &:nth-child(1) { --k-lean: 4deg; } &:nth-child(3) { --k-lean: -4deg; } }
-.k-wallet__ticket .k-ticket { width: 100%; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .45)); .k-ticket__head { padding: 14px 16px 16px; } .k-ticket__foot { padding: 14px 16px; } .k-ticket__off { overflow: hidden; font-size: 32px; white-space: nowrap; } &.is-long .k-ticket__off { font-size: 18px; font-weight: 700; line-height: 1.95; letter-spacing: -.01em; } .k-ticket__name { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; } .k-ticket__rows > div { flex-wrap: wrap; gap: 0 10px; } }
+.k-wallet__ticket .k-ticket { width: 100%; filter: drop-shadow(0 10px 18px rgb(0 0 0 / .45)); .k-ticket__head { padding: 14px 16px 16px; } .k-ticket__foot { padding: 14px 16px; } .k-ticket__off { overflow: hidden; font-size: 32px; white-space: nowrap; } &.is-long .k-ticket__off { font-size: 16px; font-weight: 700; line-height: 2.2; letter-spacing: -.02em; } .k-ticket__name { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; } .k-ticket__rows > div { flex-wrap: wrap; gap: 0 10px; } }
+// What the ticket in the middle lies on stays empty, so nothing is read half.
+.k-wallet__ticket:nth-child(1):not(:last-child) :is(.k-ticket__head, .k-ticket__foot) { padding-inline: 12px 44px; }
+.k-wallet__ticket:nth-child(3) :is(.k-ticket__head, .k-ticket__foot) { padding-inline: 44px 12px; }
+// So little of the two at the sides looks out of the pocket that their day stands there alone.
+.k-wallet__ticket:is(:nth-child(1):not(:only-child), :nth-child(3)) .k-ticket__rows dt { display: none; }
 @media (max-width: 1099px) { .k-wallet { grid-template-columns: minmax(0, 1fr); padding-top: 12px; } .k-wallet__figures { padding-bottom: 0; } .k-wallet__figure { min-height: 92px; } }
-@media (max-width: 575px) { .k-wallet { padding-inline: 16px; } .k-wallet__figures { gap: 2px; margin-inline: -8px; } .k-wallet__figure { align-content: start; padding: 12px 9px; > span { align-items: flex-start; font-size: 13px; } } .k-wallet__mark { margin-top: 2px; } .k-wallet__ticket { + .k-wallet__ticket { margin-inline-start: -44px; } &:nth-child(1):not(:last-child) :is(.k-ticket__head, .k-ticket__foot) { padding-inline-end: 50px; } &:nth-child(3) :is(.k-ticket__head, .k-ticket__foot) { padding-inline-start: 50px; } } }
+@media (max-width: 575px) { .k-wallet { padding-inline: 16px; } .k-wallet__figures { gap: 2px; margin-inline: -8px; } .k-wallet__figure { align-content: start; padding: 12px 9px; > span { align-items: flex-start; font-size: 13px; } } .k-wallet__mark { margin-top: 2px; } .k-wallet__ticket { + .k-wallet__ticket { margin-inline-start: -30px; } &:nth-child(1):not(:last-child) :is(.k-ticket__head, .k-ticket__foot) { padding-inline: 6px 33px; } &:nth-child(3) :is(.k-ticket__head, .k-ticket__foot) { padding-inline: 33px 6px; } .k-ticket.is-long .k-ticket__off { font-size: 13px; line-height: 2.7; letter-spacing: -.05em; } } }
 
 // ---- the list
 .k-coupons {
   tbody td { height: 74px; padding-block: 10px; }
   .k-cell--stub { width: 1%; }
-  .k-stub { min-width: 112px; white-space: nowrap; }
-  .k-cell--grows { min-width: 196px; }
-  .k-table__num { width: 132px; min-width: 120px; white-space: normal; .k-table__under { white-space: normal; } }
+  .k-stub { min-width: 104px; padding-inline: 13px; white-space: nowrap; }
+  .k-cell--grows { min-width: 222px; }
+  th.k-cell--payer { white-space: normal; text-wrap: balance; }
+  .k-table__num { width: 132px; min-width: 126px; padding-inline-start: 6px; white-space: normal; .k-table__under { white-space: normal; } }
   .k-cell--grows .k-table__under { display: flex; flex-wrap: wrap; gap: 0 12px; width: auto; code { color: var(--p-accent-text); font: 700 13px/1.5 var(--p-font); direction: ltr; } .k-num { font-weight: 600; } }
+  .k-cell--grows .k-table__under:last-child { display: block; }
   .k-cell--term { width: 190px; min-width: 176px; }
   .k-cell--payer { max-width: 150px; font-size: 13.5px; }
   .k-cell--switch, .k-cell--do { width: 1%; }

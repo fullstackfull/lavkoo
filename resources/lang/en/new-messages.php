@@ -23715,7 +23715,11 @@ return [
 	'orders_on_this_sheet' => 'Orders on this sheet',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'This price is removed, and orders between these two markets are no longer priced by it.',
 	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'Some products are running low. The list “Running low” names them.',
+	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'Some products are about to run out. The list of limited stock names them.',
+	'the_units_went_back_to_stock' => 'The units went back to stock',
+	'the_units_went_back_to_stock_and_then_the_sale_was_cancelled' => 'The units went back to stock, then the sale was cancelled',
 	'the_first_rule_to_ring_was_:rule' => 'The first rule to ring: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Taken off their requests beyond what they asked for',
 	'the_last_counting_was_:time_ago' => 'The last counting was :time ago',
+	'the_provider_did_not_answer_try_again_in_a_moment' => 'The provider did not answer. Try again in a moment.',
 ];

@@ -358,6 +358,7 @@ return [
             'allRowsBelongTo' => 2,
             'narrowToCountries' => 1,
             'marketKeyOf' => 2,
+            'marketsOf' => 1,
             'tableCarriesAMarket' => 1,
         ],
     ],
