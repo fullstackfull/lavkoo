@@ -422,9 +422,6 @@ return [
             'resources/views/vendor-views/partials/_top-rated-delivery-man.blade.php' => [
                 'number_format($deliveryMan[\'review_avg_rating\'] ?? 0.00, 2, \'.\', \' \')',
             ],
-            'resources/views/vendor-views/product/view.blade.php' => [
-                'number_format($product->rating[0]->average, 2, \'.\', \' \')',
-            ],
             'resources/views/vendor-views/report/all-product.blade.php' => [
                 'number_format($product->rating[0]->average, 2, \'.\', \' \')',
             ],

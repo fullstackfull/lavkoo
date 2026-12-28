@@ -48,8 +48,8 @@
                 <div class="k-niches">
                     @foreach ($products as $product)
                         @php($kinds = json_decode($product['variation'] ?? '[]', true) ?: [])
-                        <article class="k-niche product-gallery-item" id="product-gallery-item-{{ $product->id }}">
-                            <button type="button" class="k-niche__open" data-toggle="offcanvas" data-target="#offcanvasProductGalleryDetails{{ $product->id }}" aria-label="{{ translate('View_Details') }}: {{ $product['name'] }}">
+                        <article class="k-niche" id="product-gallery-item-{{ $product->id }}">
+                            <button type="button" class="k-niche__open" data-toggle="offcanvas" data-target="#offcanvasProductGalleryDetails{{$product->id}}" aria-label="{{ translate('View_Details') }}: {{ $product['name'] }}">
                                 <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="220" height="250" loading="lazy">
                             </button>
                             <h3 dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</h3>

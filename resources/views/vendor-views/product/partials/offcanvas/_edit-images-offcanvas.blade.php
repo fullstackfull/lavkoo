@@ -18,7 +18,8 @@
                                name="image"
                                class="upload-file__input single_file_input action-upload-color-image"
                                accept="{{ getFileUploadFormats(skip: '.svg') }}"
-                               data-imgpreview="static_thumb_preview">
+                               data-imgpreview="static_thumb_preview"
+                               data-max-size="{{ getFileUploadMaxSize() }}">
                         <label class="upload-file__wrapper">
                             <div class="upload-file-textbox text-center">
                                 <img width="34" height="34" class="svg"
