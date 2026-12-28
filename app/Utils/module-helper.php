@@ -241,6 +241,7 @@ if (!function_exists('digital_payment_fail')) {
                 // The gateway's own reason when it gave one. Never the raw callback payload: it
                 // carries card data on some gateways, and analytics never stores that.
                 failureReason: \Illuminate\Support\Str::limit((string) ($data['failure_reason'] ?? 'declined_or_abandoned'), 60, ''),
+                currency: $data['currency_code'] ?? null,
             );
 
             app(\App\Services\Analytics\Analytics::class)->flush();

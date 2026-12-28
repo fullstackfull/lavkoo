@@ -487,7 +487,7 @@ class ThemeBuilderController extends BaseController
 
         return [
             'accessibility' => array_map(static fn (string $note): string => translate("component_{$note}"), $definition['accessibility']),
-            'performance' => translate("component_{$definition['performance']}"),
+            'performance' => translate('how_heavy_it_makes_the_page') . ': ' . translate("component_{$definition['performance']}"),
             'app' => is_array($definition['app']) ? $definition['app']['engine'] : 0,
             'app_reason' => is_array($definition['app']) ? null : translate($definition['app']),
         ];

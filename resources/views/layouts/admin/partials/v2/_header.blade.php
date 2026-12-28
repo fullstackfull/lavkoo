@@ -134,14 +134,11 @@
         {{-- Language switcher --}}
         <div class="v2-dropdown">
             <button class="v2-lang-btn" type="button" data-v2-dropdown-toggle
-                    aria-label="{{ strtoupper($v2LocalFlag ?: $v2Local) }} {{ translate('Language') }}">
+                    aria-label="{{ translate('Language') }}: {{ $v2LocalLangName ? translate($v2LocalLangName) : strtoupper($v2Local) }}">
                 <img class="v2-flag-img" width="18" height="18"
                      src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . $v2LocalFlag . '.png') }}"
                      alt="{{ $v2Local }}">
-                {{-- Compact locale code (EN, BN, …) so the header chip
-                     stays narrow. The dropdown below shows the full DB
-                     name for each language. --}}
-                <span class="v2-lang-name">{{ strtoupper($v2LocalFlag ?: $v2Local) }}</span>
+                <span class="v2-lang-name">{{ $v2LocalLangName ? translate($v2LocalLangName) : strtoupper($v2Local) }}</span>
                 <svg class="v2-lang-caret" width="10" height="10" viewBox="0 0 20 20" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m5 8 5 5 5-5"/>

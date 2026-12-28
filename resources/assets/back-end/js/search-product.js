@@ -19,7 +19,8 @@ $('.search-all-type-product').on('focus click keyup',function (){
     let $wrapper = $input.closest('.dropdown');
     let $dropdown = $wrapper.find('.dropdown-menu');
     $dropdown.addClass('show');
-    $.get($('#get-search-product-route').data('action'), {searchValue: name}, (response) => {
+    // every product of the shop where the page can ask for all of them; the other address finds only what was reviewed
+    $.get($('#get-search-all-type-product-route').data('action') || $('#get-search-product-route').data('action'), {searchValue: name}, (response) => {
         $('.search-result-box').empty().html(response.result);
     })
 })

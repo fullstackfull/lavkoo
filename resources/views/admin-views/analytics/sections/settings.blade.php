@@ -1,82 +1,91 @@
-{{-- The decisions an administrator is allowed to make about live customer traffic.
-
-     This page used to open with "Read-only for now, and honest about it" and print config() values
-     with no form — so whether Do Not Track was honoured, whether consent was required before a
-     visitor was measured, whether an IP was masked and how long anything was kept were all an
-     environment variable and a deploy.
-
-     Precedence is stored, then environment, then the shipped default: an install that sets these in
-     .env keeps behaving exactly as it does. The read-only blocks below the form stay, because the
-     values they show (the country header, the cookie name, what is never stored) are facts about
-     the pipeline rather than choices. --}}
-
-<x-k.card :title="translate('what_this_shop_measures')">
-    <form action="{{ route('admin.settings.policies.update', ['group' => 'analytics']) }}" method="post" class="row g-3">
+{{-- What is measured of live visitors, and for how long it is kept. What is stored wins over the environment, and the environment over what the shop was shipped with. Beside the rules stands the line that a visit
+     leaves behind, and it changes with the rules; below them stand the facts there is nothing to decide about. --}}
+@php
+    $values = $data['values'];
+    $groups = [
+        [translate('whether_a_visit_is_measured'), ['analytics_enabled', 'analytics_respect_do_not_track', 'analytics_require_consent']],
+        [translate('what_is_kept_of_it'), ['analytics_mask_ip', 'analytics_store_country']],
+        [translate('what_counts_in_the_reports'), ['analytics_exclude_bots', 'analytics_exclude_internal', 'analytics_session_gap_minutes', 'analytics_engaged_after_seconds']],
+        [translate('how_long_data_is_kept'), ['analytics_retention_event_days', 'analytics_retention_session_days', 'analytics_retention_daily_days']],
+    ];
+    $fields = $data['fields'] ?? [];
+    $others = array_diff(array_keys($fields), ...array_column($groups, 1));
+    $groups = $others === [] ? $groups : [...$groups, [translate('others'), $others]];
+    $lasts = [
+        [translate('raw_events'), $values['analytics_retention_event_days']],
+        [translate('visits'), $values['analytics_retention_session_days']],
+        [translate('daily_rollups'), $values['analytics_retention_daily_days']],
+    ];
+    $longest = max(1, ...array_map(static fn (array $one): int => (int) $one[1], $lasts));
+@endphp
+<x-k.bench>
+    <form action="{{ route('admin.settings.policies.update', ['group' => 'analytics']) }}" method="post" class="k-pane k-sheet k-rules">
         @csrf
-        @foreach ($data['fields'] ?? [] as $key => $field)
-            <div class="col-md-6 col-xl-4">
-                <label class="form-label fs-12 mb-1" for="{{ $key }}">{{ translate($field['label']) }}</label>
-                @include('admin-views.settings.partials._policy-field', ['key' => $key, 'field' => $field, 'value' => $data['values'][$key]])
-                @if (!empty($field['help']))
-                    <small class="text-muted d-block mt-1">{{ translate($field['help']) }}.</small>
-                @endif
-            </div>
+        <h2 class="visually-hidden">{{ translate('what_this_shop_measures') }}</h2>
+        @foreach ($groups as [$title, $keys])
+            @continue(array_intersect($keys, array_keys($fields)) === [])
+            <fieldset>
+                <legend>{{ $title }}</legend>
+                @foreach ($keys as $key)
+                    @continue(!isset($fields[$key]))
+                    @php($isASwitch = $fields[$key]['type'] === 'toggle')
+                    <x-k.line :label="translate($fields[$key]['label'])" :for="$key" :kind="$isASwitch ? 'switch' : 'middle'" :hint="empty($fields[$key]['help']) ? null : translate($fields[$key]['help'])">
+                        @if ($isASwitch)
+                            <input type="hidden" name="{{ $key }}" value="0">
+                            <label class="switcher"><input type="checkbox" class="switcher_input" id="{{ $key }}" name="{{ $key }}" value="1" @checked(old($key, $values[$key]))><span class="switcher_control"></span></label>
+                        @endif
+                        @includeUnless($isASwitch, 'admin-views.settings.partials._policy-field', ['key' => $key, 'field' => $fields[$key], 'value' => $values[$key]])
+                        @error($key)<span class="k-field__error" role="alert">{{ $message }}</span>@enderror
+                    </x-k.line>
+                @endforeach
+            </fieldset>
         @endforeach
-        <x-k.step-up id="policies-analytics" class="col-12" />
-        <div class="col-12 d-flex justify-content-end">
-            <button class="btn btn-primary px-4">{{ translate('save') }}</button>
-        </div>
+        <x-k.step-up id="policies-analytics" />
+        <x-k.save><button class="k-btn k-btn--primary">{{ translate('save') }}</button></x-k.save>
     </form>
-</x-k.card>
+    <x-slot:side>
+        <section class="k-leaves" aria-label="{{ translate('what_a_visit_leaves_behind') }}">
+            <h3>{{ translate('what_a_visit_leaves_behind') }}</h3>
+            <p class="k-leaves__nothing" data-k-when="!analytics_enabled" @if ($values['analytics_enabled']) hidden @endif>{{ translate('nothing_at_all') }}</p>
+            <dl data-k-when="analytics_enabled" @if (!$values['analytics_enabled']) hidden @endif>
+                <div><dt>{{ translate('visitor') }}</dt><dd><code dir="ltr">f3a9…71c</code><small>{{ translate('a_random_number_in_a_cookie') }}</small></dd></div>
+                <div><dt>{{ translate('page') }}</dt><dd>{{ translate('the_page_of_a_product') }}</dd></div>
+                <div><dt>{{ translate('device') }}</dt><dd>{{ translate('a_phone') }}</dd></div>
+                <div><dt>{{ translate('ip_address') }}</dt><dd><span data-k-when="analytics_mask_ip" @if (!$values['analytics_mask_ip']) hidden @endif><code dir="ltr">203.0.113.<s>25</s></code><small>{{ translate('masked_to_the_network_then_hashed') }}</small></span><span data-k-when="!analytics_mask_ip" @if ($values['analytics_mask_ip']) hidden @endif><code dir="ltr">203.0.113.25</code><small>{{ translate('hashed_only') }}</small></span></dd></div>
+                <div><dt>{{ translate('country') }}</dt><dd><span data-k-when="analytics_store_country" @if (!$values['analytics_store_country']) hidden @endif>{{ $data['country_header'] ? translate('the_country_the_network_tells') : translate('Not_Configured') }}</span><span class="is-none" data-k-when="!analytics_store_country" @if ($values['analytics_store_country']) hidden @endif>{{ translate('not_stored') }}</span></dd></div>
+                <div><dt>{{ translate('precise_location') }}</dt><dd class="is-none">{{ translate('never_stored') }}</dd></div>
+                <div><dt>{{ translate('name_and_email') }}</dt><dd class="is-none">{{ translate('never_stored') }}</dd></div>
+            </dl>
+        </section>
+    </x-slot:side>
+</x-k.bench>
 
-{{-- Below: facts about the pipeline rather than choices — they have no form because there is
-     nothing to decide. --}}
-<x-k.card :title="translate('what_is_collected')">
-    <ul class="ana-list">
-        <li><span>{{ translate('collection') }}</span><strong>{{ $data['values']['analytics_enabled'] ? translate('on') : translate('off') }}</strong></li>
-        <li><span>{{ translate('bots_excluded_from_reports') }}</span><strong>{{ $data['values']['analytics_exclude_bots'] ? translate('yes') : translate('no') }}</strong></li>
-        <li><span>{{ translate('staff_excluded_from_reports') }}</span><strong>{{ $data['values']['analytics_exclude_internal'] ? translate('yes') : translate('no') }}</strong></li>
-        <li><span>{{ translate('a_visit_ends_after') }}</span><strong>{{ $data['values']['analytics_session_gap_minutes'] }} {{ translate('minutes_of_inactivity') }}</strong></li>
-        <li><span>{{ translate('engaged_after') }}</span><strong>{{ $data['values']['analytics_engaged_after_seconds'] }} {{ translate('seconds_or_a_second_page') }}</strong></li>
-    </ul>
-</x-k.card>
-
-<x-k.card :title="translate('privacy')">
-    <ul class="ana-list">
-        <li><span>{{ translate('ip_addresses') }}</span><strong>{{ $data['values']['analytics_mask_ip'] ? translate('masked_to_the_network_then_hashed') : translate('hashed_only') }}</strong></li>
-        <li><span>{{ translate('precise_location') }}</span><strong>{{ translate('never_stored') }}</strong></li>
-        {{-- The header name is only meaningful when the country is actually stored; printing it
-             beside a switch that is off told an operator a country was being recorded. --}}
-        <li>
-            <span>{{ translate('country') }}</span>
-            <strong>
-                @if (!$data['values']['analytics_store_country'])
-                    {{ translate('not_stored') }}
-                @else
-                    {{ $data['country_header'] ?: translate('Not_Configured') }}
-                @endif
-            </strong>
-        </li>
-        <li><span>{{ translate('fingerprinting') }}</span><strong>{{ translate('none_identity_is_a_random_first_party_cookie_the_visitor_can_clear') }}</strong></li>
-        {{-- Both of these were declared in config and read by nothing, so a shop that switched
-             them on believed it was honouring a signal nobody looked at. --}}
-        <li>
-            <span>{{ translate('do_not_track_and_global_privacy_control') }}</span>
-            <strong>{{ $data['values']['analytics_respect_do_not_track'] ? translate('honoured_such_visits_are_not_recorded') : translate('not_honoured') }}</strong>
-        </li>
-        <li>
-            <span>{{ translate('cookie_consent') }}</span>
-            <strong>{{ $data['values']['analytics_require_consent'] ? translate('required_before_anything_is_recorded') : translate('not_required') }}</strong>
-        </li>
-    </ul>
-    <p class="ana-note">{{ translate('event_properties_pass_through_the_same_redactor_the_monitoring_system_uses_so_a_password_an_otp_a_token_or_a_card_number_cannot_reach_these_tables') }}</p>
-</x-k.card>
-
-<x-k.card :title="translate('how_long_data_is_kept')">
-    <ul class="ana-list">
-        <li><span>{{ translate('raw_events') }}</span><strong>{{ $data['values']['analytics_retention_event_days'] }} {{ translate('days') }}</strong></li>
-        <li><span>{{ translate('visits') }}</span><strong>{{ $data['values']['analytics_retention_session_days'] }} {{ translate('days') }}</strong></li>
-        <li><span>{{ translate('daily_rollups') }}</span><strong>{{ $data['values']['analytics_retention_daily_days'] }} {{ translate('days') }}</strong></li>
-    </ul>
-    <p class="ana-note">{{ translate('pruning_runs_nightly_with_the_rollup_and_deletes_in_chunks_rather_than_one_table_locking_statement') }}</p>
-</x-k.card>
+<section class="k-pane k-rule-facts">
+    <div>
+        <h2 class="k-title">{{ translate('what_is_collected') }}</h2>
+        <x-k.facts :lines="true" :items="[
+            [translate('measuring_visits'), $values['analytics_enabled'] ? translate('switched_on') : translate('switched_off')],
+            [translate('bots_excluded_from_reports'), $values['analytics_exclude_bots'] ? translate('yes') : translate('no')],
+            [translate('staff_excluded_from_reports'), $values['analytics_exclude_internal'] ? translate('yes') : translate('no')],
+            [translate('a_visit_ends_after'), $values['analytics_session_gap_minutes'] . ' ' . translate('minutes_of_inactivity')],
+            [translate('engaged_after'), $values['analytics_engaged_after_seconds'] . ' ' . translate('seconds_or_a_second_page')],
+        ]" />
+    </div>
+    <div>
+        <h2 class="k-title">{{ translate('privacy') }}</h2>
+        <x-k.facts :lines="true" :items="[
+            [translate('ip_addresses'), $values['analytics_mask_ip'] ? translate('masked_to_the_network_then_hashed') : translate('hashed_only')],
+            [translate('precise_location'), translate('never_stored')],
+            [translate('country'), $values['analytics_store_country'] ? ($data['country_header'] ?: translate('Not_Configured')) : translate('not_stored')],
+            [translate('fingerprinting'), translate('none_identity_is_a_random_first_party_cookie_the_visitor_can_clear')],
+            [translate('do_not_track_and_global_privacy_control'), $values['analytics_respect_do_not_track'] ? translate('honoured_such_visits_are_not_recorded') : translate('not_honoured')],
+            [translate('cookie_consent'), $values['analytics_require_consent'] ? translate('required_before_anything_is_recorded') : translate('not_required')],
+        ]" />
+        <p class="k-note">{{ translate('event_properties_pass_through_the_same_redactor_the_monitoring_system_uses_so_a_password_an_otp_a_token_or_a_card_number_cannot_reach_these_tables') }}</p>
+    </div>
+    <div class="k-rule-facts__wide">
+        <h2 class="k-title">{{ translate('how_long_data_is_kept') }}</h2>
+        <ul class="k-lasts">@foreach ($lasts as [$what, $days])<li style="--k-share: {{ round(100 * $days / $longest, 1) }}%"><span>{{ $what }}</span><i aria-hidden="true"></i><b>{{ $days }} {{ translate('days') }}</b></li>@endforeach</ul>
+        <p class="k-note">{{ translate('pruning_runs_nightly_with_the_rollup_and_deletes_in_chunks_rather_than_one_table_locking_statement') }}</p>
+    </div>
+</section>

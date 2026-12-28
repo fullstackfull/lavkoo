@@ -5,11 +5,11 @@ body.lk .is-flying { position: fixed; z-index: 1100; margin: 0; border-radius: 2
 body.lk .lk-pop { animation: lk-pop var(--lk-time) var(--lk-ease); }
 body.lk .lk-heart { animation: lk-heart var(--lk-time) var(--lk-ease); }
 
-body.lk .btn.lk-done::after, body.lk .ml-cart-btn.lk-done::after { content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-inline-start: 8px; background: currentColor; -webkit-mask: var(--lk-i-check) center / contain no-repeat; mask: var(--lk-i-check) center / contain no-repeat; vertical-align: -.2em; animation: lk-draw var(--lk-swift) var(--lk-ease); }
+body.lk .btn.lk-done::after { content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin-inline-start: 8px; background: currentColor; -webkit-mask: var(--lk-i-check) center / contain no-repeat; mask: var(--lk-i-check) center / contain no-repeat; vertical-align: -.2em; animation: lk-draw var(--lk-swift) var(--lk-ease); }
 @keyframes lk-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 html.lk-js[data-lk-motion]:not([data-lk-motion="off"]) body.lk[data-lk-moves~="reveal"] .lk-rise { opacity: 0; transform: translateY(var(--lk-distance)); }
-html.lk-js body.lk .lk-rise.is-in { opacity: 1 !important; transform: none !important; transition: opacity var(--lk-time) var(--lk-ease) calc(var(--lk-order, 0) * var(--lk-stagger)), transform calc(var(--lk-time) * 1.2) var(--lk-ease) calc(var(--lk-order, 0) * var(--lk-stagger)); }
+html.lk-js body.lk .lk-rise.is-in { opacity: 1 !important; transform: none !important; transition: opacity var(--lk-time) var(--lk-ease) calc(var(--lk-delay, 0ms) + var(--lk-order, 0) * var(--lk-stagger)), transform calc(var(--lk-time) * 1.2) var(--lk-ease) calc(var(--lk-delay, 0ms) + var(--lk-order, 0) * var(--lk-stagger)); }
 // A section with an entrance of its own: the script plays it, and what waits for its turn is not seen yet
 body.lk [data-lk-enter] .ml-reveal { opacity: 1; transform: none; transition: none; }
 html.lk-js body.lk .lk-waits { opacity: 0; }

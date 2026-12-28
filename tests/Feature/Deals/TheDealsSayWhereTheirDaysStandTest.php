@@ -62,6 +62,16 @@ class TheDealsSayWhereTheirDaysStandTest extends TestCase
         }
     }
 
+    public function test_a_deal_counts_its_days_with_both_ends_and_those_that_are_over_before_today(): void
+    {
+        $length = static fn (string $title): array => DealsByTheirDays::lengthOf(deal: FlashDeal::query()->where('title', $title)->sole());
+
+        $this->assertSame(['long' => 10, 'gone' => 9], $length('LAST-DAY'));
+        $this->assertSame(['long' => 22, 'gone' => 0], $length('FIRST-DAY'));
+        $this->assertSame(['long' => 10, 'gone' => 0], $length('TOMORROW'));
+        $this->assertSame(['long' => 40, 'gone' => 40], $length('YESTERDAY'));
+    }
+
     public function test_the_next_deal_is_the_one_that_begins_first(): void
     {
         $this->assertSame('TOMORROW', DealsByTheirDays::next(kind: 'flash_deal')?->title);

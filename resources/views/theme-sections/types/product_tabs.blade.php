@@ -1,11 +1,7 @@
-{{-- One row, several sources, one line of tabs. Everything is rendered up
-     front and switched with a class, so changing tab costs no request and works
-     with JavaScript disabled (the first tab is simply the one that shows). --}}
-
+{{-- Several shelves in one place, one of them in sight. Everything is there from the beginning, so changing costs no request; without a script the first one stands. --}}
 @php
     $tabsId = 'ml-tabs-' . ($__section['id'] ?? $loop->index);
     $tabStyle = $s['style'] ?? 'rail';
-    $cardCart = (bool) ($s['add_to_cart'] ?? true);
     $tabs = [];
     foreach ($__section['blocks'] ?? [] as $tabBlock) {
         $tabSettings = $tabBlock['settings'] ?? [];
@@ -18,26 +14,17 @@
     $tabs = array_values(array_filter($tabs, fn ($tab) => $tab['products']->isNotEmpty()));
 @endphp
 @if ($tabs !== [])
-    <div class="ml-sec-head ml-reveal">
-        <div>
-            @if (!empty($s['eyebrow']))<span class="ml-eyebrow">{{ $s['eyebrow'] }}</span>@endif
-            @if (!empty($s['title']))<h2>{{ $s['title'] }}</h2>@endif
-        </div>
-        <div class="ml-tabs" data-ml-tabs="{{ $tabsId }}">
-            @foreach ($tabs as $tabIndex => $tab)
-                <button type="button" class="ml-tabs__btn {{ $tabIndex === 0 ? 'is-active' : '' }}"
-                        data-ml-tab="{{ $tabIndex }}">{{ $tab['label'] }}</button>
-            @endforeach
-        </div>
+    @include('theme-sections.partials.heading')
+    <div class="ml-tabs ml-reveal" role="tablist" data-ml-tabs="{{ $tabsId }}" @if (!empty($s['title'])) aria-label="{{ $s['title'] }}" @endif>
+        @foreach ($tabs as $tabIndex => $tab)
+            <button type="button" class="ml-tabs__btn {{ $tabIndex === 0 ? 'is-active' : '' }}" role="tab" id="{{ $tabsId }}-of-{{ $tabIndex }}" aria-controls="{{ $tabsId }}-{{ $tabIndex }}"
+                    aria-selected="{{ $tabIndex === 0 ? 'true' : 'false' }}" tabindex="{{ $tabIndex === 0 ? '0' : '-1' }}" data-ml-tab="{{ $tabIndex }}">{{ $tab['label'] }}</button>
+        @endforeach
     </div>
     @foreach ($tabs as $tabIndex => $tab)
-        <div class="ml-tabs__panel {{ $tabIndex === 0 ? 'is-active' : '' }}"
+        <div class="ml-tabs__panel {{ $tabIndex === 0 ? 'is-active' : '' }}" role="tabpanel" id="{{ $tabsId }}-{{ $tabIndex }}" aria-labelledby="{{ $tabsId }}-of-{{ $tabIndex }}"
              data-ml-tab-panel="{{ $tabsId }}-{{ $tabIndex }}" data-ml-tab-of="{{ $tabsId }}">
-            <div class="{{ $tabStyle === 'grid' ? 'ml-grid' : 'ml-rail' }}">
-                @foreach ($tab['products'] as $product)
-                    @include('theme-sections.partials.product-card', ['product' => $product, 'addToCart' => $cardCart, 'wishlisted' => $__wishlisted])
-                @endforeach
-            </div>
+            @include('theme-sections.partials.shelf', ['rail' => $tabStyle !== 'grid', 'products' => $tab['products']])
         </div>
     @endforeach
 @endif

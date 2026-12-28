@@ -197,10 +197,10 @@ class AdminProductCountryViewTest extends TestCase
     {
         $this->buildAiSettings();
 
-        $untracked = view('admin-views.product.add._general-setup', $this->productFormData())->render();
+        $untracked = view('admin-views.product.making._where-it-is-sold', $this->productFormData())->render();
 
         $this->switchStorefrontsOn();
-        $tracked = view('admin-views.product.add._general-setup', $this->productFormData())->render();
+        $tracked = view('admin-views.product.making._where-it-is-sold', $this->productFormData())->render();
 
         $this->assertStringNotContainsString('storefront_country', $untracked);
         $this->assertStringContainsString('name="storefront_country"', $tracked);
@@ -212,10 +212,10 @@ class AdminProductCountryViewTest extends TestCase
         $this->seedProducts();
         $product = Product::withoutGlobalScopes()->findOrFail(2)->setRelation('tags', collect());
 
-        $untracked = view('admin-views.product.update._general-setup', $this->productFormData(['product' => $product]))->render();
+        $untracked = view('admin-views.product.making._where-it-is-sold', $this->productFormData(['product' => $product]))->render();
 
         $this->switchStorefrontsOn();
-        $tracked = view('admin-views.product.update._general-setup', $this->productFormData(['product' => $product]))->render();
+        $tracked = view('admin-views.product.making._where-it-is-sold', $this->productFormData(['product' => $product]))->render();
 
         $this->assertStringNotContainsString('storefront-country', $untracked);
         $this->assertStringContainsString('Kuwait (KWD)', $tracked);

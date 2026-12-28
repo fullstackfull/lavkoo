@@ -1,5 +1,6 @@
 @use('App\Models\ThemeVersion')
 @use('App\Services\Storefront\ProductCountry')
+@use('App\Services\Storefront\StorefrontChoice')
 @php
     $shown = $frames ?? [];
     $first = array_key_first($shown);
@@ -14,7 +15,7 @@
         <h2 class="k-atelier__name"><bdi>{{ $theme->name }}</bdi></h2>
         @if ($theme->description)<p class="k-atelier__about" dir="auto">{{ $theme->description }}</p>@endif
         @if ($storefrontThemes->keepsThemesByStorefront())
-            <p class="k-atelier__market"><x-k.icon name="pin" :size="15" /><span data-theme-storefront="{{ $storefrontThemes->storefrontOf(theme: $theme) }}">{{ ProductCountry::label(country: $storefrontThemes->storefrontOf(theme: $theme)) }}</span></p>
+            <p class="k-atelier__market"><x-k.flag :market="$storefrontThemes->storefrontOf(theme: $theme)" :size="20" /><span data-theme-storefront="{{ $storefrontThemes->storefrontOf(theme: $theme) }}" title="{{ ProductCountry::label(country: $storefrontThemes->storefrontOf(theme: $theme)) }}">{{ StorefrontChoice::nameOf(country: $storefrontThemes->storefrontOf(theme: $theme)) }}</span></p>
         @endif
 
         <ol class="k-chain" aria-label="{{ translate('versions') }}">
@@ -83,10 +84,10 @@
             <div class="k-atelier__screens">
                 <div class="k-window k-atelier__computer">
                     <div class="k-window__bar"><svg viewBox="0 0 24 12" aria-hidden="true"><circle cx="4" cy="6" r="3" fill="currentColor"/><circle cx="12" cy="6" r="3" fill="currentColor" opacity=".6"/><circle cx="20" cy="6" r="3" fill="currentColor" opacity=".35"/></svg><span class="k-window__address">{{ parse_url(route('home'), PHP_URL_HOST) }}</span><a href="{{ $shown[$first]['web'] }}" target="_blank" rel="noopener" data-k-shop-open title="{{ translate('open_it_in_a_new_window') }}" aria-label="{{ translate('open_it_in_a_new_window') }}"><x-k.icon name="arrow-out" :size="15" /></a></div>
-                    <div class="k-shopframe" data-k-shopframe="web" style="--k-wide: 1280"><iframe data-src="{{ $shown[$first]['web'] }}" tabindex="-1" title="{{ translate('the_shop_on_a_computer') }}"></iframe></div>
+                    <div class="k-shopframe is-coming" data-k-shopframe="web" style="--k-wide: 1280"><x-k.waiting :label="translate('the_shop_is_opening')" /><iframe data-src="{{ $shown[$first]['web'] }}" tabindex="-1" title="{{ translate('the_shop_on_a_computer') }}"></iframe></div>
                 </div>
                 <div class="k-phone k-atelier__phone">
-                    <div class="k-phone__screen"><div class="k-shopframe" data-k-shopframe="app" style="--k-wide: 390"><iframe data-src="{{ $shown[$first]['app'] }}" tabindex="-1" title="{{ translate('the_shop_on_a_phone') }}"></iframe></div></div>
+                    <div class="k-phone__screen"><div class="k-shopframe is-coming" data-k-shopframe="app" style="--k-wide: 390"><x-k.waiting :label="translate('the_shop_is_opening')" /><iframe data-src="{{ $shown[$first]['app'] }}" tabindex="-1" title="{{ translate('the_shop_on_a_phone') }}"></iframe></div></div>
                 </div>
             </div>
         @else

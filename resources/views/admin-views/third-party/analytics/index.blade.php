@@ -5,10 +5,10 @@
 @php
     // The houses that count the visits of the shop, in the order most shops use them.
     $tools = [
-        ['type' => 'google_analytics', 'slug' => 'google-analytics', 'name' => translate('Google_Analytics'), 'mark' => 'google.svg', 'guide' => 'modalForGoogleAnalytics',
+        ['type' => 'google_analytics', 'slug' => 'google-analytics', 'name' => translate('Google_Analytics'), 'mark' => 'google.svg', 'sign' => 'chart', 'guide' => 'modalForGoogleAnalytics',
             'on' => translate('turn_on_google_analytics'), 'off' => translate('turn_off_google_analytics'), 'sureOn' => translate('are_you_sure_to_turn_on_the_google_analytics'), 'sureOff' => translate('are_you_sure_to_turn_off_the_google_analytics'),
             'label' => translate('Google_Analytics_Measurement_ID'), 'ask' => translate('Enter_the_GA_Measurement_ID')],
-        ['type' => 'google_tag_manager', 'slug' => 'google-tag-manager', 'name' => translate('Google_Tag_Manager'), 'mark' => 'google.svg', 'guide' => 'modalForGoogleTagManager',
+        ['type' => 'google_tag_manager', 'slug' => 'google-tag-manager', 'name' => translate('Google_Tag_Manager'), 'mark' => 'google.svg', 'sign' => 'tag', 'guide' => 'modalForGoogleTagManager',
             'on' => translate('turn_on_google_tag_manager'), 'off' => translate('turn_off_google_tag_manager'), 'sureOn' => translate('are_you_sure_to_turn_on_the_google_tag_manager'), 'sureOff' => translate('are_you_sure_to_turn_off_the_google_tag_manager'),
             'label' => translate('Google_Tag_Manager_Container_ID'), 'ask' => translate('enter_the_GTM_Container_ID')],
         ['type' => 'meta_pixel', 'slug' => 'meta-pixel', 'name' => translate('Meta_Pixel'), 'mark' => 'facebook.svg', 'guide' => 'modalForFacebookMeta',
@@ -54,7 +54,7 @@
             </div>
             <ul class="k-counted__houses">
                 @foreach ($tools as $tool)
-                    <li @class(['is-lit' => $isOn($tool['type']) && $hasId($tool['type'])])><a href="#tool-{{ $tool['slug'] }}" title="{{ $tool['name'] }}"><img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/' . $tool['mark']) }}" alt="{{ $tool['name'] }}"></a></li>
+                    <li @class(['is-lit' => $isOn($tool['type']) && $hasId($tool['type'])])><a href="#tool-{{ $tool['slug'] }}" title="{{ $tool['name'] }}"><img src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/svg/' . $tool['mark']) }}" alt="{{ $tool['name'] }}">@isset($tool['sign'])<x-k.icon :name="$tool['sign']" :size="14" />@endisset</a></li>
                 @endforeach
             </ul>
         </section>

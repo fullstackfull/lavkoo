@@ -30,7 +30,7 @@ final class TakingsByCurrency
      * The orders among these events, by the currency they were placed in.
      *
      * A value that is not a three-letter code is the store's base currency: a row that recorded none, or that carries the word for the currency MODEL,
-     * which `Analytics::currency()` writes where an installation names no code, must not become a currency of its own.
+     * which `Analytics::currency()` wrote until 2026-12, must not become a currency of its own.
      *
      * @return array<string, float> currency code => what its sales came to
      */
@@ -66,18 +66,24 @@ final class TakingsByCurrency
         return $this->totals->money(array_map(static fn (float $revenue): array => ['revenue' => $revenue], $takings));
     }
 
+    /** The currency an event is about: the one it names, and the store's base currency where it names none or carries the word for the currency model. */
+    public function codeOf(?string $recorded): string
+    {
+        $named = strtoupper(trim((string) $recorded));
+
+        return preg_match('/^[A-Z]{3}$/', $named) === 1 ? $named : (string) ($this->ledger->baseCurrency() ?? '');
+    }
+
     /**
      * @param iterable<object{code: string|null, revenue: string|float}> $rows
      * @return array<string, float>
      */
     private function byCode(iterable $rows): array
     {
-        $base = (string) ($this->ledger->baseCurrency() ?? '');
         $takings = [];
 
         foreach ($rows as $row) {
-            $named = strtoupper(trim((string) $row->code));
-            $code = preg_match('/^[A-Z]{3}$/', $named) === 1 ? $named : $base;
+            $code = $this->codeOf(recorded: $row->code);
             $takings[$code] = $this->money->shown(amount: ($takings[$code] ?? 0) + (float) $row->revenue, currency: $code);
         }
 

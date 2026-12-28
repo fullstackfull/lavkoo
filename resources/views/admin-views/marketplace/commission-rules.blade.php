@@ -54,7 +54,7 @@
         </div>
     </div>
 
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-rule" aria-labelledby="new-rule-title">
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="new-rule" aria-labelledby="new-rule-title" @if (session()->hasOldInput('rate_type')) data-k-sent-back @endif>
         <div class="offcanvas-header">
             <h2 class="offcanvas-title" id="new-rule-title">{{ translate('add_rule') }}</h2>
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ translate('close') }}"></button>
@@ -62,7 +62,7 @@
         <form class="offcanvas-body k-newrule" action="{{ route('admin.marketplace.commission-rules.store') }}" method="post">
             @csrf
             <x-k.field :label="translate('label')" for="rule-label">
-                <input type="text" name="label" id="rule-label" class="form-control" maxlength="191" placeholder="{{ translate('e_g_default_rate') }}">
+                <input type="text" name="label" id="rule-label" class="form-control" maxlength="191" placeholder="{{ translate('e_g_default_rate') }}" value="{{ old('label') }}">
             </x-k.field>
             <fieldset class="k-newrule__part">
                 <legend id="scope-name">{{ translate('what_it_is_for') }}</legend>
@@ -73,10 +73,10 @@
                 </x-k.choose>
                 <select name="scope_type" id="scope_type" class="form-control" aria-labelledby="scope-name">
                     @foreach ($scopeTypes as $scope)
-                        <option value="{{ $scope }}">{{ translate($scope) }}</option>
+                        <option value="{{ $scope }}" @selected(old('scope_type') === $scope)>{{ translate($scope) }}</option>
                     @endforeach
                 </select>
-                <x-k.field class="k-newrule__which" :label="translate('its_number')" for="rule-scope-id"><input type="number" name="scope_id" id="rule-scope-id" class="form-control" min="1"></x-k.field>
+                <x-k.field class="k-newrule__which" :label="translate('its_number')" for="rule-scope-id"><input type="number" name="scope_id" id="rule-scope-id" class="form-control" min="1" value="{{ old('scope_id') }}"></x-k.field>
             </fieldset>
             <fieldset class="k-newrule__part">
                 <legend id="rate-name">{{ translate('how_much_it_takes') }}</legend>
@@ -87,22 +87,22 @@
                 </x-k.choose>
                 <select name="rate_type" id="rate_type" class="form-control" aria-labelledby="rate-name">
                     @foreach ($rateTypes as $rate)
-                        <option value="{{ $rate }}">{{ translate($rate) }}</option>
+                        <option value="{{ $rate }}" @selected(old('rate_type') === $rate)>{{ translate($rate) }}</option>
                     @endforeach
                 </select>
                 <div class="k-newrule__two">
-                    <x-k.field class="k-newrule__percent" :label="translate('percentage') . ' (%)'" for="rule-percentage"><input type="number" step="0.01" name="percentage" id="rule-percentage" class="form-control" min="0" max="100" value="0"></x-k.field>
-                    <x-k.field class="k-newrule__fixed" :label="translate('fixed_amount')" for="rule-fixed"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="fixed_amount" id="rule-fixed" class="form-control" min="0" value="0"></x-k.field>
-                    <x-k.field :label="translate('min_amount')" for="rule-min"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_amount" id="rule-min" class="form-control" min="0"></x-k.field>
-                    <x-k.field :label="translate('max_amount')" for="rule-max"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" id="rule-max" class="form-control" min="0"></x-k.field>
+                    <x-k.field class="k-newrule__percent" :label="translate('percentage') . ' (%)'" for="rule-percentage"><input type="number" step="0.01" name="percentage" id="rule-percentage" class="form-control" min="0" max="100" value="{{ old('percentage', '0') }}"></x-k.field>
+                    <x-k.field class="k-newrule__fixed" :label="translate('fixed_amount')" for="rule-fixed"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="fixed_amount" id="rule-fixed" class="form-control" min="0" value="{{ old('fixed_amount', '0') }}"></x-k.field>
+                    <x-k.field :label="translate('min_amount')" for="rule-min"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="min_amount" id="rule-min" class="form-control" min="0" value="{{ old('min_amount') }}"></x-k.field>
+                    <x-k.field :label="translate('max_amount')" for="rule-max"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" id="rule-max" class="form-control" min="0" value="{{ old('max_amount') }}"></x-k.field>
                 </div>
             </fieldset>
             <div class="k-newrule__two">
-                <x-k.field :label="translate('starts_at')" for="rule-starts"><input type="date" name="starts_at" id="rule-starts" class="form-control" data-k-day="{{ translate('at_once') }}"></x-k.field>
-                <x-k.field :label="translate('ends_at')" for="rule-ends"><input type="date" name="ends_at" id="rule-ends" class="form-control" data-k-day="{{ translate('without_an_end') }}"></x-k.field>
+                <x-k.field :label="translate('starts_at')" for="rule-starts"><input type="date" name="starts_at" id="rule-starts" class="form-control" data-k-day="{{ translate('at_once') }}" value="{{ old('starts_at') }}"></x-k.field>
+                <x-k.field :label="translate('ends_at')" for="rule-ends"><input type="date" name="ends_at" id="rule-ends" class="form-control" data-k-day="{{ translate('without_an_end') }}" value="{{ old('ends_at') }}"></x-k.field>
             </div>
-            <x-k.field :label="translate('priority')" for="rule-priority" :hint="translate('the_higher_number_is_read_first')"><input type="number" name="priority" id="rule-priority" class="form-control" min="0" value="10"></x-k.field>
-            <label class="k-yesno" for="is_active"><b>{{ translate('active') }}</b><input type="checkbox" name="is_active" value="1" class="k-switch" id="is_active" checked></label>
+            <x-k.field :label="translate('priority')" for="rule-priority" :hint="translate('the_higher_number_is_read_first')"><input type="number" name="priority" id="rule-priority" class="form-control" min="0" value="{{ old('priority', '10') }}"></x-k.field>
+            <label class="k-yesno" for="is_active"><b>{{ translate('active') }}</b><input type="checkbox" name="is_active" value="1" class="k-switch" id="is_active" @checked(! session()->hasOldInput() || old('is_active'))></label>
             <button class="k-btn k-btn--primary">{{ translate('save') }}</button>
         </form>
     </div>

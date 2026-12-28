@@ -1,23 +1,7 @@
-<div class="d-flex flex-column align-items-center text-center gap-2 mb-2">
-    <div class="d-flex flex-column justify-content-center align-items-center mb-3 position-relative">
-        @if($data['type'] == 'google')
-            <img src="{{ getStorageImages(path: null, type: 'banner', source: dynamicAsset('public/assets/back-end/img/google-logo.png')) }}"
-                class="status-icon" alt="" width="80"/>
-        @elseif($data['type'] == 'facebook')
-            <img src="{{ getStorageImages(path: null, type: 'banner', source: dynamicAsset('public/assets/back-end/img/facebook-circle.svg')) }}"
-                class="status-icon" alt="" width="80"/>
-        @elseif($data['type'] == 'apple')
-            <img src="{{ getStorageImages(path: null, type: 'banner', source: dynamicAsset('public/assets/back-end/img/apple.png')) }}"
-                 class="status-icon" alt="" width="80"/>
-        @elseif($data['type'] == 'otp' || $data['type'] == 'otp-login')
-            <img src="{{ getStorageImages(path: null, type: 'banner', source: dynamicAsset('public/assets/back-end/img/sms-config-icon.svg')) }}"
-                 class="status-icon" alt="" width="80"/>
-        @elseif($data['type'] == 'email')
-            <img src="{{ getStorageImages(path: null, type: 'banner', source: dynamicAsset('public/assets/back-end/img/mail-config.png')) }}"
-                 class="status-icon" alt="" width="80"/>
-        @endif
-    </div>
-    <h3 class="modal-title">
+{{-- Why a way to sign in cannot be switched on yet, and where it is set up. --}}
+<header class="k-dialog__head">
+    <x-k.scene name="rings_apart" :height="76" />
+    <h2 id="customerLoginConfigValidationName">
         @if($data['type'] == 'google')
             {{ translate('set_up_Google_configuration_first') }}
         @elseif($data['type'] == 'facebook')
@@ -29,8 +13,8 @@
         @elseif($data['type'] == 'email')
             {{ translate('set_up_Email_configuration_first') }}
         @endif
-    </h3>
-    <div class="text-center">
+    </h2>
+    <p>
         @if($data['type'] == 'google' || $data['type'] == 'facebook' || $data['type'] == 'apple')
             {{ translate('it_looks_like_your_'.$data['type'].'_login_configuration_is_not_set_up_yet.') }}
             {{ translate('to_enable_the_'.$data['type'].'_login_option_please_set_up_the_'.$data['type'].'_configuration_first.') }}
@@ -39,28 +23,28 @@
         @elseif($data['type'] == 'email')
             {{ translate('it_looks_like_your_mail_configuration_is_not_set_up_yet.') }} {{ translate('to_enable_the_mail_service_please_set_up_the_mail_configuration_first') }}
         @endif
-    </div>
-    <div class="text-center py-3">
-        @if($data['type'] == 'google')
-            <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
-                {{ translate('Go_to_google_configuration') }}
-            </a>
-        @elseif($data['type'] == 'facebook')
-            <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
-                {{ translate('Go_to_Facebook_Configuration') }}
-            </a>
-        @elseif($data['type'] == 'apple')
-            <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
-                {{ translate('Go_to_Apple_Configuration') }}
-            </a>
-        @elseif($data['type'] == 'otp' || $data['type'] == 'otp-login')
-            <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.sms-module') }}" target="_blank">
-                {{ translate('go_to_SMS_configuration') }}
-            </a>
-        @elseif($data['type'] == 'email')
-            <a class="btn btn-primary max-w-250 flex-grow-1" href="{{ route('admin.third-party.mail.index') }}" target="_blank">
-                {{ translate('go_to_Email_configuration') }}
-            </a>
-        @endif
-    </div>
+    </p>
+</header>
+<div class="modal-footer">
+    @if($data['type'] == 'google')
+        <a class="k-btn k-btn--primary" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
+            {{ translate('Go_to_google_configuration') }}
+        </a>
+    @elseif($data['type'] == 'facebook')
+        <a class="k-btn k-btn--primary" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
+            {{ translate('Go_to_Facebook_Configuration') }}
+        </a>
+    @elseif($data['type'] == 'apple')
+        <a class="k-btn k-btn--primary" href="{{ route('admin.third-party.social-login.view') }}" target="_blank">
+            {{ translate('Go_to_Apple_Configuration') }}
+        </a>
+    @elseif($data['type'] == 'otp' || $data['type'] == 'otp-login')
+        <a class="k-btn k-btn--primary" href="{{ route('admin.third-party.sms-module') }}" target="_blank">
+            {{ translate('go_to_SMS_configuration') }}
+        </a>
+    @elseif($data['type'] == 'email')
+        <a class="k-btn k-btn--primary" href="{{ route('admin.third-party.mail.index') }}" target="_blank">
+            {{ translate('go_to_Email_configuration') }}
+        </a>
+    @endif
 </div>
