@@ -4,7 +4,7 @@
     <x-k.avatar class="k-file-head__face" :name="trim($deliveryMan['f_name'] . ' ' . $deliveryMan['l_name'])" :src="$deliveryMan['image'] ? getStorageImages(path: $deliveryMan->image_full_url, type: 'backend-profile') : null" />
     <x-k.page-header :title="$deliveryMan['f_name'] . ' ' . $deliveryMan['l_name']" :back="route('vendor.delivery-man.list')" :backLabel="translate('delivery_men')">
         <x-slot:actions>
-            <a class="k-btn k-btn--ghost" dir="ltr" href="tel:{{ $riderPhone }}"><x-k.icon name="phone" :size="16" /> {{ $riderPhone }}</a>
+            @if ($deliveryMan['phone'])<a class="k-btn k-btn--ghost" dir="ltr" href="tel:{{ $riderPhone }}"><x-k.icon name="phone" :size="16" /> {{ $riderPhone }}</a>@endif
             <a class="k-btn k-btn--secondary" href="{{ route('vendor.delivery-man.update', [$deliveryMan['id']]) }}"><x-k.icon name="edit" :size="16" /> {{ translate('change_their_details') }}</a>
         </x-slot:actions>
     </x-k.page-header>

@@ -9,7 +9,7 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 14,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/report/order-report.blade.php": {
@@ -22,7 +22,7 @@
         ],
         "tables": 1,
         "fields": 3,
-        "old look": 5,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/vendor-views/report/product-stock.blade.php": {
@@ -33,9 +33,8 @@
         "forms": [
             "#form-data"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     }
 }

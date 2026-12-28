@@ -6,10 +6,13 @@ use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\OrderReportExport;
 use App\Http\Controllers\Controller;
+use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\SellerReportService;
+use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
 use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -27,6 +30,7 @@ class OrderReportController extends Controller
     public function __construct(
         private readonly VendorRepositoryInterface $vendorRepo,
         private readonly SellerReportService $reports,
+        private readonly WhatWasSoldOverTime $overTime,
     )
     {
     }
@@ -58,10 +62,12 @@ class OrderReportController extends Controller
                 'delivered_order' => $report['counts']['delivered'],
                 'total_order' => $report['counts']['total'],
             ],
-            'payment_data' => $payments,
             'payment_blocks' => $this->reports->paymentsInBlocks(sellerId: $sellerId, window: $window, payments: $payments),
-            'chart_data' => ['order_amount' => $report['chart']],
-            'chartDataOrderAmountLabel' => $report['chart_labels'],
+            'period' => $period = new DashboardPeriod(type: $window->type, window: $window),
+            'sold' => $this->overTime->of(
+                orders: fn (ReportWindow $within): Builder => $this->reports->settledOrdersOf(sellerId: $sellerId, window: $within),
+                period: $period,
+            ),
             'order_amount_blocks' => $this->reports->amountsInBlocks(sellerId: $sellerId, window: $window, amounts: $report['amounts']),
             'search' => $search,
             'date_type' => $window->type,

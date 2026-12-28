@@ -19,14 +19,17 @@ use App\Exceptions\OrderPaidBackByItsCancellationException;
 use App\Exports\RefundRequestExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Requests\Vendor\RefundStatusRequest;
+use App\Models\Order;
 use App\Repositories\VendorRepository;
 use App\Services\Loyalty\TheOrdersLoyaltyReward;
 use App\Enums\Wallet\MarketBalanceKind;
 use App\Services\Wallet\MarketBalanceReader;
 use App\Services\Loyalty\WhenARefundWouldTakePointsBelowZero;
 use App\Services\Marketplace\ReturnLogisticsService;
+use App\Services\Panel\OrderOfAList;
 use App\Services\Payments\Bnpl\BnplOrderDesk;
 use App\Services\Refund\MarkingARefundRequestPaid;
+use App\Services\Refund\RoadOfRefunds;
 use App\Services\RefundStatusService;
 use App\Services\Storefront\LedgerOrigin;
 use App\Traits\CustomerTrait;
@@ -60,6 +63,7 @@ class RefundController extends BaseController
         private readonly LoyaltyPointTransactionRepositoryInterface $loyaltyPointTransactionRepo,
         private readonly ReturnLogisticsService                 $returnLogistics,
         private readonly MarkingARefundRequestPaid              $markingPaid,
+        private readonly RoadOfRefunds                          $roadOfRefunds,
     )
     {
     }
@@ -82,11 +86,13 @@ class RefundController extends BaseController
     public function getList(object $request, string $status): View
     {
         $vendorId = auth('seller')->id();
-        $searchValue = $request['search'] ?? null;
-        $fromDate = $request['from_date'];
-        $toDate = $request['to_date'];
+        $searchValue = requestString('search') ?: null;
+        $fromDate = requestString('from_date') ?: null;
+        $toDate = requestString('to_date') ?: null;
+        $sorting = $this->orderAsked(request: $request, status: $status, sellerId: $vendorId);
         $refundList = $this->refundRequestRepo->getListWhereHas(
-            orderBy: ['id' => 'desc'],
+            // What waits for an answer is read from the one that has waited longest, what was answered from the latest.
+            orderBy: $sorting->orderBy(otherwise: ['id' => $status === 'pending' ? 'asc' : 'desc']),
             searchValue: $searchValue,
             filters: [
                 'status'    => $status,
@@ -95,11 +101,24 @@ class RefundController extends BaseController
             ],
             whereHas: 'order',
             whereHasFilters: ['seller_is' => 'seller', 'seller_id' => $vendorId],
-            relations: ['customer'],
+            relations: ['customer', 'product', 'orderDetails'],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
-
         );
-        return view('vendor-views.refund.index', compact('refundList', 'searchValue'));
+        $counts = $this->roadOfRefunds->counts(ofTheShop: $vendorId);
+        $longestWait = $status === 'pending' ? $this->roadOfRefunds->longestWaitOf(shop: $vendorId) : null;
+
+        return view('vendor-views.refund.index', compact('refundList', 'searchValue', 'status', 'sorting', 'counts', 'longestWait'));
+    }
+
+    /** Amounts stand in an order only where the shop has sold in one money. */
+    private function orderAsked(Request $request, string $status, int|string $sellerId): OrderOfAList
+    {
+        $sellsInOneMoney = Order::query()->withOnly([])->where(['seller_is' => 'seller', 'seller_id' => $sellerId])->distinct()->count('currency_code') < 2;
+
+        return OrderOfAList::asked(request: $request, columns: [
+            'day' => ['id', OrderOfAList::DAYS],
+            'amount' => $sellsInOneMoney ? ['amount', OrderOfAList::FIGURES] : null,
+        ], byItself: $status === 'pending' ? 'day' : '-day');
     }
 
     /**

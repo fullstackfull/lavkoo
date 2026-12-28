@@ -27,7 +27,7 @@
             </div>
         </div>
         @if ($isPage && $product?->preview_file_full_url['path'])
-            <button type="button" class="lk-show__preview product-preview-modal-text" data-toggle="modal" data-target="#product-preview-modal"><x-lk.icon name="play" size="18" />{{ translate('See_Preview') }}</button>
+            <button type="button" class="lk-show__preview" data-toggle="modal" data-target="#product-preview-modal"><x-lk.icon name="play" size="18" />{{ translate('See_Preview') }}</button>
         @endif
         @if ($many)
             <span class="lk-show__count"><bdi dir="ltr"><b data-lk-photo-now>{{ $opening + 1 }}</b> / {{ count($photographs) }}</bdi></span>

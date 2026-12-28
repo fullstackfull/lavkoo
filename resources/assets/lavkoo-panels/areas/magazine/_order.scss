@@ -7,6 +7,8 @@
 .k-order__lines { margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: 34px minmax(0, auto) minmax(14px, 1fr) auto; align-items: baseline; gap: 0 10px; margin: 0; padding: 13px 0; &[hidden] { display: none; } > b { font-size: 25px; font-weight: 300; line-height: 1; color: var(--p-muted); text-align: start; } > i { height: 1px; background: var(--p-line-strong); translate: 0 -4px; }
   &:first-child { padding-top: 22px; > b { font-size: 42px; color: var(--p-accent-text); } .k-order__called bdi { font-size: 20px; font-weight: 800; line-height: 1.4; } } } }
 .k-order__called { min-width: 0; bdi { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; } small { font-size: 13px; color: var(--p-muted); } }
+[dir="rtl"] .k-order__called > * { text-align: right; }
+[dir="ltr"] .k-order__called > * { text-align: left; }
 .k-order__figure { font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--p-text-2); }
 // the figure an order goes by stands at the end of its lines; the letters are read in the names themselves
 .k-order [data-k-says="house"] [data-k-figure]:not([data-k-figure="house"]), .k-order [data-k-says="most_clicked"] [data-k-figure]:not([data-k-figure="most_clicked"]), .k-order :is([data-k-says="a_to_z"], [data-k-says="z_to_a"]) :is([data-k-figure], li > i) { display: none; }
