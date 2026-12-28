@@ -175,4 +175,38 @@
         const road = form.querySelector('.k-porter__road');
         whenChanged(form, () => road.style.setProperty('--k-post', Math.min(1, Math.max(0, Number(valueOf('recaptcha_minimum_score', form)) || 0))));
     });
+
+    const figure = (value) => String(Math.round(value * 100) / 100);
+
+    // The slip of one tax: a hundred, and what the rate that is being typed makes of it.
+    onStart('[data-k-slip]', (slip) => {
+        const form = slip.closest('form'), tax = slip.querySelector('[data-k-slip-tax]'), sum = slip.querySelector('[data-k-slip-sum]');
+        whenChanged(form, () => { const rate = Number(valueOf(slip.dataset.kSlip, form)) || 0; tax.textContent = figure(rate); sum.textContent = figure(100 + rate); });
+    });
+
+    // The example receipt of the setup: the line of the tax goes where the answers send it.
+    onStart('[data-k-till-receipt]', (form) => {
+        const slip = form.querySelector('[data-k-receipt]');
+        const [goods, delivery, sum] = ['goods', 'delivery', 'sum'].map((name) => slip.querySelector(`[data-k-of="${name}"]`));
+        const chosen = (select) => (select ? [...select.selectedOptions].filter((option) => option.dataset.kRate) : []);
+        const whole = (options) => options.reduce((total, option) => total + Number(option.dataset.kRate), 0);
+        let stood = '';
+        whenChanged(form, () => {
+            const isHeld = form.elements.include_product_price.checked, kind = form.elements.tax_type.value;
+            const ofOrder = chosen(form.querySelector('#order-taxes')), more = form.querySelector('[id^="additional_charge_"]');
+            const isMore = !isHeld && form.querySelector('[name^="additional_status"]')?.checked && chosen(more).length > 0;
+            const tax = !isHeld && kind === 'order_wise' ? 200 * whole(ofOrder) / 100 : 0, onDelivery = isMore ? 20 * whole(chosen(more)) / 100 : 0;
+            goods.classList.toggle('is-held', isHeld || kind !== 'order_wise');
+            goods.querySelector('span').textContent = isHeld ? slip.dataset.kHeld : kind === 'product_wise' ? slip.dataset.kOwn : kind === 'category_wise' ? slip.dataset.kShelf : ofOrder.map((option) => option.textContent.trim().replace(/\s+/g, ' ')).join(' + ');
+            goods.querySelector('b').textContent = figure(tax);
+            goods.hidden = !isHeld && kind === 'order_wise' && ofOrder.length === 0;
+            delivery.hidden = !isMore;
+            delivery.querySelector('b').textContent = figure(onDelivery);
+            sum.textContent = `${figure(220 + tax + onDelivery)}${!isHeld && kind !== 'order_wise' ? ' +' : ''}`;
+            const now = goods.textContent + sum.textContent;
+            slip.classList.remove('is-new');
+            if (stood && stood !== now) { void slip.offsetWidth; slip.classList.add('is-new'); }
+            stood = now;
+        });
+    });
 })();

@@ -3,6 +3,7 @@ namespace Modules\TaxModule\app\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\TaxModule\app\Models\Tax;
 
 class TaxUpdateRequest extends FormRequest
 {
@@ -22,14 +23,18 @@ class TaxUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [
-                'required', 'max:50', Rule::unique('taxes', 'name')->ignore($this['id']),
-            ],
+            // The form shows the name and does not change it, and each market brings a "VAT" of its own, so a name that stays is not asked to be the only one.
+            'name' => ['required', 'max:50', ...($this->nameStays() ? [] : [Rule::unique('taxes', 'name')->ignore($this['id'])])],
             'country_code' => [
                 'nullable', 'max:20', Rule::unique('taxes', 'country_code')->ignore($this['id']),
             ],
             'tax_rate' => 'required|numeric|min:0',
         ];
+    }
+
+    private function nameStays(): bool
+    {
+        return Tax::whereKey($this['id'])->value('name') === $this['name'];
     }
 
     public function messages(): array

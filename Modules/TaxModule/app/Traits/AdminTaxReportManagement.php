@@ -20,18 +20,20 @@ trait AdminTaxReportManagement
             ...($request->tax_on_order_commission ?? []),
         ])->unique()->filter()->values();
 
-        $taxRates = Tax::whereIn('id', $allTaxIds)->get()->keyBy('id');
+        $isEveryRate = in_array('all', (array) $request['tax_rate'], true);
+        $taxRates = Tax::when(!$isEveryRate, static fn ($query) => $query->whereIn('id', $allTaxIds))->get()->keyBy('id');
+        $chosen = $isEveryRate ? $taxRates->keys()->all() : ($request['tax_rate'] ?? []);
 
         if ($request['calculate_tax_on'] == 'all_source') {
-            $taxOnDeliveryChargeCommission = $taxRates->only($request['tax_rate'] ?? []);
-            $taxOnOrderCommission = $taxRates->only($request['tax_rate'] ?? []);
+            $taxOnDeliveryChargeCommission = $taxRates->only($chosen);
+            $taxOnOrderCommission = $taxRates->only($chosen);
         } else {
             $taxOnDeliveryChargeCommission = $taxRates->only($request['tax_on_delivery_charge_commission'] ?? []);
             $taxOnOrderCommission = $taxRates->only($request['tax_on_order_commission'] ?? []);
         }
 
         return [
-            'tax_on_all_source' => $taxRates->only($request['tax_rate'] ?? []),
+            'tax_on_all_source' => $taxRates->only($chosen),
             'tax_on_delivery_charge_commission' => $taxOnDeliveryChargeCommission,
             'tax_on_order_commission' => $taxOnOrderCommission,
         ];
