@@ -7372,7 +7372,7 @@ return [
 	'Please_confirm_the_offline_payment_information_before_editing_this_order.' => 'Please confirm the offline payment information before editing this order.',
 	'Mark_as_paid_successfully' => 'Mark as paid successfully',
 	'Returned_Amount' => 'Returned Amount',
-	'withdraw_request_approved' => 'Withdraw request approved',
+	'withdraw_request_approved' => 'Solicitud de retiro aprobada',
 	'Vendor_Payment_has_been_approved_successfully' => 'Vendor Payment has been approved successfully',
 	'Due_Amount' => 'Due Amount',
 	'Return_Amount' => 'Return Amount',
