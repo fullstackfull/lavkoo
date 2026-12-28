@@ -50,65 +50,32 @@ class ReviewController extends BaseController
     public function index(?Request $request, ?string $type = null): View|Collection|LengthAwarePaginator|null|callable|RedirectResponse
     {
         $vendorId = auth('seller')->id();
-        $filters = [
-            'product_id' => $request['product_id'],
-            'customer_id' => $request['customer_id'],
-            'status' => $request['status'],
-            'from' => $request['from'],
-            'to' => $request['to'],
-
-        ];
         $customers = $this->customerRepo->getCustomerNameList(request: $request, servedBySeller: app(CustomersASellerMayServe::class)->panelSeller())->filter(function ($customer) {
                 return $customer['id'] != 0 && $customer['text'] !== 'Walk-In Customer';
             })->values()->toArray();
-        if ($request->has('searchValue')) {
-            $productId = $this->productRepo->getListWhere(
-                searchValue: requestString('searchValue') ?: null,
-                filters: ['added_by' => 'seller', 'seller_id' => $vendorId],
-                dataLimit: 'all')->pluck('id')->toArray();
-            $customerIds = $this->customerRepo->getListWhere(searchValue: requestString('searchValue') ?: null, dataLimit: 'all')->pluck('id')->toArray();
-            $whereInFilters = [
-                'product_id' => $productId,
-                'customer_id' => $customerIds,
-            ];
-            $reviews = $this->reviewRepo->getListWhereIn(
-                globalScope: false,
-                orderBy: ['id' => 'desc'],
-                searchValue: requestString('searchValue') ?: null,
-                filters: ['product_user_id' => $vendorId],
-                whereInFilters: $whereInFilters,
-                relations: ['product', 'customer', 'reply'],
-                nullFields: ['delivery_man_id'],
-                dataLimit: PagedList::sizeOrTheShopsDefault());
-        } else {
-            $whereInFilters = [
-                'product_id' => $request['product_id'] ? [$request['product_id']] : [],
-            ];
-            $reviews = $this->reviewRepo->getListWhereHas(
-                whereHas: 'product',
-                whereHasFilter: ['added_by' => 'seller', 'user_id' => $vendorId],
-                orderBy: ['id' => 'desc'],
-                filters: $filters,
-                whereInFilters: $whereInFilters,
-                relations: ['product', 'customer', 'reply'],
-                globalScope: false,
-                dataLimit: PagedList::sizeOrTheShopsDefault(),
-            );
-        }
+        $asked = $this->whatIsAskedOfTheReviews(request: $request);
+        $reviews = $this->reviewRepo->getListWhereIn(
+            ...$asked,
+            globalScope: false,
+            orderBy: ['id' => 'desc'],
+            relations: ['product', 'customer', 'reply'],
+            dataLimit: PagedList::sizeOrTheShopsDefault(),
+        );
+        $countOf = fn (array $narrowed): array => $this->reviewRepo->countByRating(...array_replace($asked, ['filters' => array_replace($asked['filters'], $narrowed)]));
 
         $products = $this->productRepo->getListWithScope(
-            searchValue: requestString('searchValue') ?: null,
             filters: ['seller_id' => $vendorId, 'added_by' => 'seller', 'has_reviews' => true],
             whereNotIn:['request_status' => [0,2]],
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
 
-
-
-        $product = $this->productRepo->getFirstWhere(params: ['id' => $request['product_id']]);
+        $product = $request['product_id'] ? $this->productRepo->getFirstWhere(params: ['id' => $request['product_id'], 'user_id' => $vendorId, 'added_by' => 'seller']) : null;
         $customer = $this->customerOfTheFilter(request: $request, everybody: 'all');
         return view(Review::INDEX[VIEW], [
             'reviews' => $reviews,
+            'stars' => $countOf(['rating' => null]),
+            'waiting' => array_sum($countOf(['is_answered' => false, 'status' => null])),
+            'hidden' => array_sum($countOf(['status' => 0, 'is_answered' => null])),
             'products' => $products,
             'product' => $product,
             'customer' => $customer,
@@ -148,62 +115,57 @@ class ReviewController extends BaseController
     {
         $vendorId = auth('seller')->id();
         $vendor = $this->vendorRepo->getFirstWhere(params: ['id' => $vendorId]);
-        $filters = [
-            'product_id' => $request['product_id'],
-            'customer_id' => $request['customer_id'],
-            'status' => $request['status'],
-            'from' => $request['from'],
-            'to' => $request['to'],
-        ];
-
-        if ($request->has('searchValue')) {
-            $productId = $this->productRepo->getListWhere(
-                searchValue: requestString('searchValue') ?: null,
-                filters: ['added_by' => 'seller', 'seller_id' => $vendorId],
-                dataLimit: 'all')->pluck('id')->toArray();
-            $customerIds = $this->customerRepo->getListWhere(searchValue: requestString('searchValue') ?: null, dataLimit: 'all')->pluck('id')->toArray();
-            $whereInFilters = [
-                'product_id' => $productId,
-                'customer_id' => $customerIds,
-            ];
-            $reviews = $this->reviewRepo->getListWhereIn(
-                globalScope: false,
-                orderBy: ['id' => 'desc'],
-                searchValue: requestString('searchValue') ?: null,
-                filters: ['product_user_id' => $vendorId],
-                whereInFilters: $whereInFilters,
-                relations: ['product', 'customer'],
-                nullFields: ['delivery_man_id'],
-                dataLimit: PagedList::sizeOrTheShopsDefault());
-        } else {
-            $whereInFilters = [
-                'product_id' => $request['product_id'] ? [$request['product_id']] : [],
-            ];
-            $reviews = $this->reviewRepo->getListWhereHas(
-                whereHas: 'product',
-                whereHasFilter: ['added_by' => 'seller', 'user_id' => $vendorId],
-                orderBy: ['id' => 'desc'],
-                filters: $filters,
-                whereInFilters: $whereInFilters,
-                relations: ['product', 'customer'],
-                globalScope: false,
-                dataLimit: PagedList::sizeOrTheShopsDefault(),
-
-            );
-        }
+        $reviews = $this->reviewRepo->getListWhereIn(
+            ...$this->whatIsAskedOfTheReviews(request: $request),
+            globalScope: false,
+            orderBy: ['id' => 'desc'],
+            relations: ['product', 'customer'],
+            dataLimit: 'all',
+        );
         $data = [
             'data-from' => 'vendor',
             'vendor' => $vendor,
             'reviews' => $reviews,
-            'product_name' => $request->has('product_id') ? ($this->productRepo->getFirstWhere(params: ['id' => $request['product_id']])['name'] ?? translate('product_not_found')) : "all_products",
+            'product_name' => $request->has('product_id') ? ($this->productRepo->getFirstWhere(params: ['id' => $request['product_id'], 'user_id' => $vendorId, 'added_by' => 'seller'])['name'] ?? translate('product_not_found')) : "all_products",
             'customer_name' => $this->customerOfTheFilter(request: $request, everybody: 'all_customers')
                 ?? ['f_name' => translate('no_customer_found'), 'l_name' => ''],
             'from' => $request['from'],
             'to' => $request['to'],
             'status' => $request['status'],
-            'key' => $request['search'],
+            'key' => $request['searchValue'],
         ];
         return Excel::download(new CustomerReviewListExport($data), 'Product-Review-List.xlsx');
+    }
+
+    /**
+     * What the list was asked, for the list, for the figures beside it and for the sheet that is taken of it: the reviews of this shop's own goods and
+     * never what a courier was given.
+     *
+     * @return array{searchValue: string|null, filters: array<string, mixed>, whereInFilters: array<string, list<int>>, nullFields: list<string>}
+     */
+    private function whatIsAskedOfTheReviews(Request $request): array
+    {
+        $vendorId = auth('seller')->id();
+        $searchValue = requestString('searchValue') ?: null;
+
+        return [
+            'searchValue' => $searchValue,
+            'filters' => [
+                'product_user_id' => $vendorId,
+                'product_id' => $request['product_id'],
+                'customer_id' => $request['customer_id'],
+                'status' => $request['status'],
+                'from' => $request['from'],
+                'to' => $request['to'],
+                'rating' => in_array((int) requestString('rating'), range(1, 5), true) ? (int) requestString('rating') : null,
+                'is_answered' => requestString('answer') === 'waiting' ? false : null,
+            ],
+            'whereInFilters' => $searchValue === null ? [] : [
+                'product_id' => $this->productRepo->getListWhere(searchValue: $searchValue, filters: ['added_by' => 'seller', 'seller_id' => $vendorId], dataLimit: 'all')->pluck('id')->toArray(),
+                'customer_id' => $this->customerRepo->getListWhere(searchValue: $searchValue, dataLimit: 'all')->pluck('id')->toArray(),
+            ],
+            'nullFields' => ['delivery_man_id'],
+        ];
     }
 
     /** Whose reviews the screen is filtered by, or its own word for everybody. A customer this shop may not be shown is not found. */

@@ -47,6 +47,7 @@ class OrderController extends SellerCenterController
             'views' => $this->orders->views($sellerId, $request, route('seller.orders.index')),
             'currentView' => (string) $request->query('view', 'all'),
             'list' => $this->orders,
+            'pictures' => $this->picturesOf($orders->getCollection()->flatMap(static fn (Order $order): array => $order->orderDetails->take(3)->pluck('product_id')->all())),
             'state' => $this->listState($orders->total(), $filters->isFiltered() || $request->query('view')),
         ]);
     }
@@ -86,6 +87,7 @@ class OrderController extends SellerCenterController
 
         return view('seller-views.orders.show', [
             'order' => $order,
+            'pictures' => $this->picturesOf($order->orderDetails->pluck('product_id')),
             'timeline' => $this->timeline->timelineFor($orderId, $principal->sellerId()),
             // The earnings block requires finance read; without it the card is absent rather than
             // blanked, and the order total stays visible (handoff 07.6).

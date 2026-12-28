@@ -56,7 +56,7 @@
                     <aside class="k-between" data-k-known aria-label="{{ translate('what_is_known') }}">@include('vendor-views.chatting.partials._between')</aside>
                     <div class="k-parley__said" id="chatting-messages-section" data-k-said tabindex="0">@include('vendor-views.chatting.messages', ['lastChatUser'=> $lastChatUser, 'chattingMessages'=>$chattingMessages])</div>
                     <footer class="k-parley__foot">
-                        <x-k.answer :action="route('vendor.messages.message')" name="message" :placeholder="translate('write_a_message_to')" emoji
+                        <x-k.answer :action="route('vendor.messages.message')" name="message" :placeholder="translate('Write_Something...')" emoji
                                     :pictures="['guide' => 'chat_media', 'accept' => '.jpg, .jpeg, .jpe, .jif, .jfif, .jfi, .png, .gif, .webp, .tiff, .tif, .bmp, .svg, .mp4, .mkv, .avi, .mov, .wmv, .flv, .webm, .mpeg, .mpg, .m4v, .3gp, .ogv', 'label' => translate('add_pictures_or_films')]"
                                     :papers="['guide' => 'chat_file', 'accept' => getFileUploadFormats(type: 'file', skip: '.txt'), 'label' => translate('add_files')]">
                             <input type="hidden" id="current-user-hidden-id" value="{{ $lastChatUser->id }}" name="{{ $userType == 'customer' ? 'user_id' : 'delivery_man_id' }}">

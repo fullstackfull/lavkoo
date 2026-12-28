@@ -31,7 +31,7 @@
                     @php $kept = array_filter(request()->except(['page', 'category_id']), 'is_scalar'); @endphp
                     <a class="k-quick" href="{{ route('admin.blog.view', $kept) }}" @if (!is_numeric($filters['category_id'])) aria-current="true" @endif>{{ translate('every_category') }}</a>
                     @foreach ($categories as $category)
-                        <a class="k-quick" href="{{ route('admin.blog.view', ['category_id' => $category->id, ...$kept]) }}" @if ($filters['category_id'] == $category->id) aria-current="true" @endif dir="auto">{{ $category->name }}</a>
+                        <a class="k-quick" href="{{ route('admin.blog.view', ['category_id' => $category->id, ...$kept]) }}" @if ($filters['category_id'] == $category->id) aria-current="true" @endif dir="auto">{{ $category->nameForItsReaders() }}</a>
                     @endforeach
                 </x-slot:quick>
             @endif

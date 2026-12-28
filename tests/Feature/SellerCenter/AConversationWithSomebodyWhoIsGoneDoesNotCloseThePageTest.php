@@ -7,6 +7,7 @@ use App\Contracts\Repositories\ShopRepositoryInterface;
 use App\Http\Controllers\Admin\ChattingController as OfThePlatform;
 use App\Http\Controllers\Vendor\ChattingController as OfASeller;
 use App\Models\Chatting;
+use App\Models\Currency;
 use App\Models\DeliveryMan;
 use App\Models\Seller;
 use App\Models\Shop;
@@ -36,12 +37,14 @@ class AConversationWithSomebodyWhoIsGoneDoesNotCloseThePageTest extends TestCase
                 $table->id();
                 $table->unsignedBigInteger($whose)->nullable();
                 $table->string('status')->nullable();
+                $table->string('subject')->nullable();
                 foreach (['credit', 'debit', 'admin_bonus'] as $sum) {
                     $table->decimal($sum, 24, 3)->nullable();
                 }
                 $table->timestamps();
             });
         }
+        session(['system_default_currency_info' => (new Currency())->forceFill(['code' => 'SAR', 'symbol' => 'SAR', 'exchange_rate' => 1]), 'currency_code' => 'SAR', 'currency_symbol' => 'SAR', 'currency_exchange_rate' => 1, 'usd' => 1]);
     }
 
     /** @return array<string, array{class-string, string}> */

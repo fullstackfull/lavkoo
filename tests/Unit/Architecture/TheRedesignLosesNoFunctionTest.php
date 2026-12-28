@@ -171,6 +171,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const THE_SEARCH_CARRIES_WHAT_WAS_ASKED = 'the search of the list surface sends along everything the page is narrowed to, these three among it, as often as they were asked for';
 
+    private const THE_TWO_DAYS_STAND_OPEN = 'the two days of the filter stand open in the drawer, so no list has to be turned to "custom" before they are seen';
+
+    private const THE_REVIEW_IS_READ_AND_ANSWERED_WHERE_IT_STANDS = 'the page prints the whole of a review, its photographs, its order and the answer of the shop, and the answer is written in a fold under it that posts to the same address, so no window repeats them';
+
     private const THE_WORDS_STAND_THERE_WHOLE = 'the whole text is shown, or opened in the drawer or fold beside it, so no script has to cut it and give it back';
 
     private const ONLY_AN_OLD_LOOK = 'a class of the old look of the same tab or line; the tabs are the languages of the panel now and scroll by themselves';
@@ -206,6 +210,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const CHOSEN_FROM_WHAT_IS_SEEN = 'the answers stand on the page as words to press; the list behind them has its old name and values';
 
     private const A_PART_NOBODY_ASKED_FOR = 'no page and no controller named this part any more: the home page and the reports draw who sold, bought and delivered most themselves';
+
+    private const A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED = 'no page ever drew this part of the seller centre, also not before the redesign';
 
     private const A_DRAWING_WITHOUT_ITS_LIBRARY = 'the frame of the bought drawing library: every report draws its own lines now, so no page includes it';
 
@@ -1362,6 +1368,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/partials/_most-rated-products.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
         'resources/views/admin-views/report/partials/products-stock-table.blade.php :: the whole page' => self::A_PART_NOBODY_ASKED_FOR,
+        'resources/views/components/sc/activity.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/icon-button.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/modal.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
+        'resources/views/components/sc/upload.blade.php :: the whole page' => self::A_PART_OF_THE_SELLER_CENTRE_NOBODY_USED,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: field page_name' => self::A_NAME_THE_LIST_NEVER_READ,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: field searchValue' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/delivery-man/earning-statement/active-log.blade.php :: form GET ' => self::THE_SEARCH_OF_A_LIST,
@@ -1634,6 +1644,21 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/system-setup/language/index.blade.php :: form GET {{ route(\'admin.system-setup.language.delete\', [$language[\'code\']]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/coupon/index.blade.php :: form GET {{ route(\'vendor.coupon.update-status\',[$coupon[\'id\'],$coupon->status?0:1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/product/view.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
+        'resources/views/vendor-views/reviews/index.blade.php :: .js-form-search' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .offcanvasAddNewCustomer' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .search-bar-input' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-placeholder' => self::ONLY_AN_OLD_LOOK,
+        'resources/views/vendor-views/reviews/index.blade.php :: .see_more_btn' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .short_text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .short_text_wrapper' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-maxlength' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-see-less-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: data-see-more-text' => self::THE_WORDS_STAND_THERE_WHOLE,
+        'resources/views/vendor-views/reviews/index.blade.php :: .custom-date-div' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: .date-filter-wrapper' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: .date-type-select' => self::THE_TWO_DAYS_STAND_OPEN,
+        'resources/views/vendor-views/reviews/index.blade.php :: opens #review-update-for-{{ $review[\'id\'] }}' => self::THE_REVIEW_IS_READ_AND_ANSWERED_WHERE_IT_STANDS,
+        'resources/views/vendor-views/reviews/index.blade.php :: opens #review-view-for-{{ $review[\'id\'] }}' => self::THE_REVIEW_IS_READ_AND_ANSWERED_WHERE_IT_STANDS,
         'resources/views/vendor-views/reviews/index.blade.php :: form GET {{ route(\'vendor.reviews.update-status\', [$review[\'id\'], $review->status ? 0 : 1]) }}' => self::ASKED_BY_POST,
         'resources/views/vendor-views/shop/payment-information.blade.php :: form GET {{ route(\'vendor.shop.payment-information.delete\', [$method[\'id\']]) }}' => self::ASKED_BY_POST,
         'resources/views/admin-views/pages-and-media/help-topics/list.blade.php :: form GET {{ route(\'admin.helpTopic.status\', [\'id\'=>$help[\'id\']])}}' => self::ONLY_ANSWERED_POST,
@@ -2303,6 +2328,28 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'PUT admin/vat-tax/update-vat-tax-data | admin.vat-tax.update | web, admin, module:business_settings' => self::ASKED_BY_POST,
     ];
 
+    /**
+     * The seller centre had a table, a drawer and rows of filters of its own. Its pages are drawn with the parts of the panels now: the list asks and searches by the
+     * part data-view and the drawer partials/_asks (the same names in the same address, each question named once by TableFilters), a drawer is closed by its own
+     * script, and what the old table could say about a role was never said by any page of the centre -- a page without the right is shut by its route and answered by
+     * seller-views/permission-denied. The diary asks what a line is about before the page is drawn (App\Services\SellerCenter\Diary), and the sheet of
+     * parts shows the parts and no longer the forms of the old ones.
+     *
+     * @var array<string, list<string>>
+     */
+    private const WHAT_THE_CENTRE_DRAWS_WITH_THE_PARTS_OF_THE_PANELS = [
+        'resources/views/seller-views/audit/index.blade.php' => ['when $entry[\'subject_type\']', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/history.blade.php' => ['data-sc-drawer-scrim', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/index.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/automation/preview.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/foundation.blade.php' => ['address vendor/dashboard', 'field size', 'field {{ $name }}', 'form GET the page itself', 'route seller.home', 'field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/inventory/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/inventory/movements.blade.php' => ['when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/issues/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/orders/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+        'resources/views/seller-views/products/index.blade.php' => ['field q', 'field {{ $field[\'key\'] }}', 'form GET {{ $field[\'action\'] ?? url()->current() }}', 'form GET {{ $searchUrl }}', 'when ($field[\'type\'] ?? \'text\') === \'enum\' && !empty($field[\'options\'])', 'when $hiddenByRole', 'when $state === \'permission\''],
+    ];
+
     // The question of a switch draws a lamp that lights up or goes out, on every page alike; no script reads these two pictures any more.
     private const PICTURES_OF_THE_OLD_QUESTION = ['data-on-image', 'data-off-image'];
 
@@ -2328,7 +2375,7 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     {
         $lines = [];
 
-        foreach (self::MARKS_OF_THE_OLD_DRAWINGS as $page => $marks) {
+        foreach (array_merge_recursive(self::MARKS_OF_THE_OLD_DRAWINGS, self::WHAT_THE_CENTRE_DRAWS_WITH_THE_PARTS_OF_THE_PANELS) as $page => $marks) {
             array_push($lines, ...array_map(static fn (string $mark): string => $page . ' :: ' . $mark, $marks));
         }
 

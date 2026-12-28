@@ -30,7 +30,7 @@
             @if (($metrics['coverage'] ?? null)?->isOk())<b>{{ InWords::share(percent: $metrics['coverage']->value) }}</b>@endif
         </header>
         <div class="k-index__drawer" aria-hidden="true">
-            <div>@for ($card = 1; $card <= 100; $card++)<i class="{{ $card <= $standing - $leaning ? 'is-found' : ($card <= $standing ? 'is-old' : '') }}"></i>@endfor</div>
+            <div>@for ($slip = 1; $slip <= 100; $slip++)<i class="{{ $slip <= $standing - $leaning ? 'is-found' : ($slip <= $standing ? 'is-old' : '') }}"></i>@endfor</div>
             <span></span>
         </div>
         <ul>
