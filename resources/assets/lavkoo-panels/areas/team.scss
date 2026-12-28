@@ -169,3 +169,41 @@
   .k-liked-by__days { width: 100%; .k-day { flex: 1; } }
   .k-handed li { grid-template-columns: minmax(0, 1fr) auto; time { grid-row: 2; font-size: 13px; color: var(--p-muted); } }
 }
+
+// ---- the payouts of the riders: a sealed pay envelope for each request, the sum in its window; opened, the slip that lay in it
+.k-wages__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 20px 0 18px; .k-search { flex: 1; min-width: 220px; max-width: 380px; margin-inline-start: auto; } }
+.k-wages { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 26px 22px; margin: 14px 0 0; padding: 0; list-style: none; }
+.k-wage { --k-kraft: color-mix(in srgb, var(--p-sand) 24%, var(--p-canvas)); --k-fold: color-mix(in srgb, var(--p-sand) 42%, var(--p-canvas)); position: relative; display: grid; justify-items: center; gap: 4px; padding: 62px 18px 16px; overflow: hidden; border-radius: 10px; background: var(--k-kraft); box-shadow: var(--p-rest, 0 10px 24px -16px var(--p-shade)); color: var(--p-text); transition: translate var(--p-base) var(--p-ease, ease);
+  > time { position: absolute; z-index: 1; top: 9px; font-size: 12.5px; font-weight: 600; color: var(--p-text-2); }
+  &:not(.is-nobodys):hover { translate: 0 -4px; .k-wage__flap { transform: scaleY(.86); } }
+  &.is-nobodys { opacity: .7; }
+}
+.k-wage__flap { position: absolute; inset: 0 0 auto; height: 52px; transform-origin: 50% 0; clip-path: polygon(0 0, 100% 0, 52% 94%, 50% 100%, 48% 94%); background: var(--k-fold); transition: transform var(--p-base) var(--p-ease, ease); }
+.k-wage__sum { width: 100%; padding: 9px 12px; border-radius: 8px; background: var(--p-canvas); box-shadow: inset 0 2px 6px var(--p-shade-lo); text-align: center; font-size: 20px; font-weight: 500; white-space: nowrap; }
+.k-wage__to { max-width: 100%; margin-top: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 600; }
+.k-wage__open { position: absolute; z-index: 2; inset: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; &:focus-visible { outline: 2px solid var(--p-focus); outline-offset: -3px; } }
+.k-wages__done { margin-top: 40px; h2 { margin: 0 0 10px; } }
+.k-payslip { h4 { margin: 24px 0 8px; font-size: 15px; font-weight: 700; } p { margin: 0; color: var(--p-text-2); } dl { margin: 0; > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--p-line); font-size: 14px; } dt { font-weight: 400; color: var(--p-muted); } dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; } } .note-area > p { margin-bottom: 18px; } .note-area > h4 { margin-top: 4px; font-size: 18px; } }
+[dir="rtl"] .k-payslip dd:dir(ltr) { text-align: right; }
+.k-payslip__paper { position: relative; display: grid; justify-items: center; gap: 6px; padding: 26px 18px 30px; background: color-mix(in srgb, var(--p-sand) 13%, var(--p-canvas)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 95% 100%, 90% calc(100% - 9px), 85% 100%, 80% calc(100% - 9px), 75% 100%, 70% calc(100% - 9px), 65% 100%, 60% calc(100% - 9px), 55% 100%, 50% calc(100% - 9px), 45% 100%, 40% calc(100% - 9px), 35% 100%, 30% calc(100% - 9px), 25% 100%, 20% calc(100% - 9px), 15% 100%, 10% calc(100% - 9px), 5% 100%, 0 calc(100% - 9px)); text-align: center; > p:first-child { font-size: 16px; font-weight: 700; color: var(--p-text); } strong { font-size: 34px; font-weight: 300; line-height: 1.2; } p:last-child { display: grid; justify-items: center; gap: 8px; font-size: 13px; } }
+.k-payslip__note { padding: 12px 16px; border-radius: 14px; background: var(--p-fill); }
+.k-payslip__do { display: flex; gap: 10px; margin-top: 26px; }
+
+// ---- the numbers a rider calls for help: an address book lying open, the numbers on one leaf, a new one written on the other
+.k-numbers { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) 26px minmax(0, 1fr); max-width: 1080px; margin-top: 26px; border-radius: 16px; background: var(--p-pane); box-shadow: 0 5px 0 -1px var(--p-fill-2), 0 24px 40px -28px var(--p-shade); }
+.k-numbers__leaf { min-width: 0; padding: 26px 28px 30px; > ul { margin: 0; padding: 0; list-style: none; } li { display: flex; align-items: center; gap: 14px; min-height: 82px; border-bottom: 1px solid var(--p-line); &.is-off .k-numbers__who { opacity: .55; } }
+  &.is-new { h2 { margin: 0 0 20px; font-size: 18px; font-weight: 700; } form { display: grid; gap: 18px; } }
+}
+.k-numbers__who { flex: 1; min-width: 0; display: grid; justify-items: start; gap: 3px; b { max-width: 100%; overflow-wrap: anywhere; font-size: 17px; font-weight: 600; } a { display: inline-flex; align-items: center; gap: 7px; font-size: 15.5px; color: var(--p-link); } }
+.k-numbers__do { display: flex; gap: 6px; }
+.k-numbers__spine { position: relative; background: linear-gradient(90deg, transparent, var(--p-shade-lo) 48%, var(--p-shade) 50%, var(--p-shade-lo) 52%, transparent); &::before { content: ""; position: absolute; inset: 22px 7px; background: radial-gradient(circle at 50% 50%, var(--p-canvas) 4.4px, transparent 5px) 0 0 / 12px 34px repeat-y; } }
+.k-numbers__send { display: flex; gap: 10px; margin-top: 6px; }
+.k-numbers__empty { display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 260px; text-align: center; .k-icon { color: var(--p-em); } b { font-size: 18px; } p { max-width: 34ch; margin: 0; color: var(--p-muted); } }
+.k-numbers__turn { margin-top: 18px; }
+.k-numbers__edit { display: grid; gap: 18px; > .k-btn { justify-self: start; } }
+@media (max-width: 900px) {
+  .k-numbers { grid-template-columns: minmax(0, 1fr); }
+  .k-numbers__spine { height: 24px; background: linear-gradient(transparent, var(--p-shade-lo) 48%, var(--p-shade) 50%, var(--p-shade-lo) 52%, transparent); &::before { inset: 6px 20px; background-size: 34px 12px; background-repeat: repeat-x; } }
+  .k-numbers__leaf { padding: 14px 18px 22px; li { flex-wrap: wrap; padding: 12px 0; } .k-numbers__who { flex: 1 1 60%; } }
+  .k-wages__ask .k-search { order: 3; flex-basis: 100%; max-width: none; }
+}

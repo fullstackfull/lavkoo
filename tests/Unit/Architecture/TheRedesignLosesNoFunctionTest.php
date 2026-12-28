@@ -86,6 +86,10 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_NAME_THE_LIST_NEVER_READ = 'neither a controller nor a script of these pages reads this name';
 
+    private const THE_DRAWER_CLOSES_ITSELF = 'the panel these marks slid in and out was replaced by the drawer it stood in long ago; the drawer has its own way to close, and the crosses inside it did nothing';
+
+    private const THE_REQUESTS_ARE_CHOSEN_BY_LINKS = 'the four states stand over the envelopes as links to the same page with ?status=, which keep the search and lead the file along; the address the list was asked from still answers';
+
     private const THE_CHOICES_STAND_OPEN = 'the states and the two ways of the payment stand over the list as ticks that are all seen, in the same #status and #payment the script reads; there is no list to unfold and no leaf to turn';
 
     private const A_WINDOW_THAT_SENT_NOTHING = 'its form named no address and no button opened it; the window #take-cash stands there now and sends the counted sum where the page of the hand-over does';
@@ -1007,6 +1011,12 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: #order_stats' => self::A_NAME_THE_LIST_NEVER_READ,
         'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: form GET ' => self::A_WINDOW_THAT_SENT_NOTHING,
         'resources/views/admin-views/delivery-man/earning-statement/overview.blade.php :: opens #exampleModal' => self::A_WINDOW_THAT_SENT_NOTHING,
+        'resources/views/admin-views/delivery-man/withdraw/_details.blade.php :: .withdraw-info-hide' => self::THE_DRAWER_CLOSES_ITSELF,
+        'resources/views/admin-views/delivery-man/withdraw/_details.blade.php :: .withdraw-info-sidebar' => self::THE_DRAWER_CLOSES_ITSELF,
+        'resources/views/admin-views/delivery-man/withdraw/_details.blade.php :: .withdraw-info-sidebar-overlay' => self::THE_DRAWER_CLOSES_ITSELF,
+        'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: #get-status-filter-route' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: .custom-select' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
+        'resources/views/admin-views/delivery-man/withdraw/index.blade.php :: .status-filter' => self::THE_REQUESTS_ARE_CHOSEN_BY_LINKS,
         'resources/views/admin-views/delivery-man/view.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/product/list.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
         'resources/views/admin-views/report/admin-earning.blade.php :: #datatable' => self::NO_SCRIPT_LOOKS_FOR_THIS_TABLE,
