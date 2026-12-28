@@ -311,7 +311,8 @@
 .k-code-way { display: grid; gap: 16px; margin-top: 16px; &[hidden] { display: none; } }
 .k-code-way--two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .k-sends > label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 14px; font-weight: 600; color: var(--p-text); cursor: pointer; }
-#zender-form { .k-part { padding-bottom: 20px; } .k-part > .k-field ~ .k-field { margin-top: 16px; } [data-k-code-lost] { margin: 6px 0 0; color: var(--p-warn); } }
+.k-sheet > .k-part { padding-bottom: 20px; }
+#zender-form { .k-part > .k-field ~ .k-field { margin-top: 16px; } [data-k-code-lost] { margin: 6px 0 0; color: var(--p-warn); } }
 .k-codetrial { margin-top: 24px; > p { font-size: 14px; line-height: 1.7; color: var(--p-text-2); } }
 // ---- the way of a message from the shop to the phone, a station for every thing the link needs
 .k-chatroad { position: relative; display: grid; gap: 34px; margin: 0; padding: 14px 6px 10px; list-style: none;
@@ -341,4 +342,4 @@
     &:not(:last-child)::after { content: ""; position: absolute; inset-block: 36px -26px; inset-inline-start: 16px; border-inline-start: 2px solid var(--p-line); } p { margin: 0; font-size: 14px; color: var(--p-text-2); } } }
 .k-gaps { display: grid; gap: 10px; label { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0; } code { padding: 8px 6px; border-radius: 10px; background: var(--p-fill); color: var(--p-text); text-align: center; font-size: 13px; overflow-wrap: anywhere; } }
 @media (max-width: 991px) { .k-sendoff__in { grid-template-columns: minmax(0, 1fr); > aside { order: -1; width: 100%; } } }
-@media (max-width: 575px) { .k-sendoff > summary, .k-sendoff__in { padding-inline: 16px; } .k-sendoff__is { display: none; } .k-thread > li { padding-inline-start: 42px; } }
+@media (max-width: 575px) { .k-sendoff > summary, .k-sendoff__in { padding-inline: 16px; } .k-sendoff > summary { flex-wrap: wrap; row-gap: 4px; } .k-sendoff__who { flex-basis: 0; } .k-sendoff__is { order: 3; flex: 1 0 100%; padding-inline-start: 60px; } .k-thread > li { padding-inline-start: 42px; } }
