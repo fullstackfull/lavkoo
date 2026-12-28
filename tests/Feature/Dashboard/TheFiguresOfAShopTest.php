@@ -76,7 +76,7 @@ class TheFiguresOfAShopTest extends TestCase
     public function test_a_shop_is_told_what_it_sold_itself_and_nothing_of_anybody_else(): void
     {
         $this->aSale(on: '2027-03-10 09:00', amount: 100, units: 2);
-        $this->aSale(on: '2027-03-10 21:00', amount: 700, product: 21, units: 9, soldBy: self::OTHER_SELLER, status: 'pending');
+        $this->aSale(on: '2027-03-10 21:00', amount: 700, product: 21, units: 9, soldBy: self::OTHER_SELLER);
         $this->aSale(on: '2027-03-10 22:00', amount: 5000, product: 11, units: 50, soldAs: 'admin');
 
         $answer = $this->figures()->assertOk()->json();
@@ -199,6 +199,35 @@ class TheFiguresOfAShopTest extends TestCase
         $answer = $this->figures(token: self::STAFF_TOKEN)->assertOk()->json();
 
         $this->assertEquals([1, [['KWD', 20]], [[12, 1]], ['plenty' => 0, 'low' => 1, 'sold_out' => 1]], [$answer['orders']['value'], $this->moneyOf($answer), $this->productsOf($answer), $answer['stock']]);
+    }
+
+    public function test_a_product_is_a_best_seller_by_the_units_that_were_delivered(): void
+    {
+        $this->aSale(on: '2027-03-10 09:00', units: 2);
+        $this->aSale(on: '2027-03-11 09:00', units: 5, status: 'returned');
+        $this->aSale(on: '2027-03-12 09:00', units: 4, product: 12, status: 'pending');
+
+        $this->assertSame([[11, 2]], $this->productsOf($this->figures()->assertOk()->json()));
+    }
+
+    public function test_the_six_products_most_units_were_sold_of_are_told_with_the_most_sold_in_front(): void
+    {
+        foreach ([15, 16, 17] as $product) {
+            $this->insertSellerProduct(id: $product, sellerId: self::SELLER, market: 'SA', stock: 20, unitPrice: 10);
+        }
+        foreach ([14, 11, 17, 12, 16, 13, 15] as $place => $product) {
+            $this->aSale(on: '2027-03-10 09:00', product: $product, units: 9 - $place);
+        }
+
+        $this->assertSame([[14, 9], [11, 8], [17, 7], [12, 6], [16, 5], [13, 4]], $this->productsOf($this->figures()->assertOk()->json()));
+    }
+
+    public function test_a_best_seller_comes_to_what_its_units_cost_without_the_discount(): void
+    {
+        $this->aSale(on: '2027-03-10 09:00', units: 3);
+        DB::table('order_details')->where('order_id', $this->orders)->update(['price' => 50, 'discount' => 10]);
+
+        $this->assertSame('140.00SR', $this->figures()->assertOk()->json('products.0.amount'));
     }
 
     /** A product may have moved to a market the shop was not granted after it was sold in one that it was: its name is not told. */
@@ -325,6 +354,18 @@ class TheFiguresOfAShopTest extends TestCase
         $this->assertSame(['plenty' => 1, 'low' => 2, 'sold_out' => 1], $this->figures()->json('stock'));
     }
 
+    public function test_the_stock_is_of_the_physical_products_on_sale_and_a_shelf_is_low_at_the_limit_itself(): void
+    {
+        $this->insertSellerProduct(id: 15, sellerId: self::SELLER, market: 'SA', stock: 10, unitPrice: 10);
+        $this->insertSellerProduct(id: 16, sellerId: self::SELLER, market: 'SA', stock: 11, unitPrice: 10);
+        foreach ([17 => ['product_type' => 'digital'], 18 => ['status' => 0], 19 => ['request_status' => 0]] as $product => $onNoShelf) {
+            $this->insertSellerProduct(id: $product, sellerId: self::SELLER, market: 'SA', stock: 50, unitPrice: 10);
+            DB::table('products')->where('id', $product)->update($onNoShelf);
+        }
+
+        $this->assertSame(['plenty' => 3, 'low' => 2, 'sold_out' => 1], $this->figures()->json('stock'));
+    }
+
     public function test_the_answer_holds_these_words_and_no_others(): void
     {
         $this->aSale(on: '2027-03-10 09:00', amount: 60);
@@ -378,7 +419,7 @@ class TheFiguresOfAShopTest extends TestCase
     {
         $this->aDeliveredSale(orderId: ++$this->orders, amount: $amount, currency: $currency, on: Carbon::parse($on), sellerId: $soldBy, sellerIs: $soldAs);
         DB::table('orders')->where('id', $this->orders)->update(['storefront_country' => $market, 'payment_status' => $paid ? 'paid' : 'unpaid', 'order_status' => $status]);
-        DB::table('order_details')->where('order_id', $this->orders)->update(['product_id' => $product, 'qty' => $units]);
+        DB::table('order_details')->where('order_id', $this->orders)->update(['product_id' => $product, 'qty' => $units, 'delivery_status' => $status]);
     }
 
     /** @param list<string> $permissions */
