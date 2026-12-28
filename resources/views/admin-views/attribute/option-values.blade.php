@@ -1,18 +1,18 @@
 @extends('layouts.admin.app')
 
 @php $name = $attribute->translations->firstWhere('key', 'name')?->value ?: $attribute['name']; @endphp
-@section('title', translate('option_values') . ': ' . $name)
+@section('title', str_replace(':name', $name, translate('values_of_a_name')))
 
 @section('content')
     @php use App\Services\Storefront\StorefrontChoice; @endphp
     <x-k.area name="catalogue" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('option_values') . ': ' . $name" :back="route('admin.attribute.view')" :backLabel="translate('product_Attribute_Setup')" />
+        <x-k.page-header :title="str_replace(':name', $name, translate('values_of_a_name'))" :back="route('admin.attribute.view')" :backLabel="translate('product_Attribute_Setup')" />
         <p class="k-cut__why">{{ translate('values_recorded_here_are_offered_on_the_product_forms_beside_the_field_a_value_that_is_not_on_the_list_can_still_be_typed') }}</p>
 
         <form action="{{ route('admin.attribute.option-values.store', ['attribute' => $attribute->id]) }}" method="post" class="k-pane k-cut" data-k-asks-first data-k-bench>
             @csrf
-            <div class="k-blotter k-blotter--new" aria-hidden="true"><span class="k-num" data-k-mirror="sort_order" data-k-empty="0"></span><strong data-k-mirror="value" data-k-empty="{{ translate('the_value') }}" dir="auto"></strong><small data-k-mirror="label" dir="auto"></small></div>
+            <div class="k-blotter k-blotter--new" aria-hidden="true"><span>{{ translate('place_in_the_row') }}: <b class="k-num" data-k-mirror="sort_order" data-k-empty="0"></b></span><strong data-k-mirror="value" data-k-empty="{{ translate('the_value') }}" dir="auto"></strong><small data-k-mirror="label" dir="auto"></small></div>
             <div class="k-cut__fields">
                 <x-k.field :label="translate('the_value')" for="value" required :hint="translate('what_is_written_onto_the_product')">
                     <input type="text" class="form-control" id="value" name="value" maxlength="191" required dir="auto" autocomplete="off" value="{{ old('value') }}" data-required-msg="{{ translate('write_the_value') }}">
@@ -41,11 +41,11 @@
 
         @forelse ($values->groupBy('market') as $market => $ofOneMarket)
             <section class="k-pane k-holder">
-                <h2>@if ($market !== '')<x-k.flag :market="$market" :size="24" />@endif <span>{{ $market === '' ? translate('every_market') : StorefrontChoice::nameOf(country: $market) }}</span> <b class="k-num">{{ $ofOneMarket->count() }}</b></h2>
+                <h2>@if ($market !== '')<x-k.flag :market="$market" :size="24" />@endif <span>{{ $market === '' ? translate('every_market') : StorefrontChoice::nameOf(country: $market) }}:</span> <b class="k-num">{{ $ofOneMarket->count() }}</b></h2>
                 <ul>
                     @foreach ($ofOneMarket as $value)
                         <li>
-                            <div class="k-blotter {{ $value->is_active ? '' : 'is-matt' }}"><span class="k-num" data-k-tip="{{ translate('place_in_the_row') }}">{{ $value->sort_order }}</span><strong dir="auto">{{ $value->value }}</strong>@if ($value->label && $value->label !== $value->value)<small dir="auto">{{ $value->label }}</small>@endif</div>
+                            <div class="k-blotter {{ $value->is_active ? '' : 'is-matt' }}"><span>{{ translate('place_in_the_row') }}: <b class="k-num">{{ $value->sort_order }}</b></span><strong dir="auto" title="{{ $value->value }}">{{ $value->value }}</strong>@if ($value->label && $value->label !== $value->value)<small dir="auto">{{ $value->label }}</small>@endif</div>
                             <div class="k-holder__ways">
                                 <form action="{{ route('admin.attribute.option-values.status', ['attribute' => $attribute->id, 'value' => $value->id]) }}" method="post">
                                     @csrf

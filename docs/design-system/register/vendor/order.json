@@ -20,9 +20,10 @@
             "vendor.orders.list"
         ],
         "tables": 1,
-        "fields": 20,
-        "old look": 29,
-        "state": "waits"
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "the parcels that must leave today hang from a rail with their next step, the road of the shop's orders, the list with a look at the side"
     },
     "resources/views/vendor-views/order/order-details.blade.php": {
         "name": "Order Details",
@@ -57,6 +58,13 @@
         "uploads": 1,
         "old look": 91,
         "state": "waits"
+    },
+    "resources/views/vendor-views/order/partials/_glance.blade.php": {
+        "name": "Glance",
+        "kind": "answer",
+        "old look": 0,
+        "state": "composed",
+        "composed": "the parcels that must leave today hang from a rail with their next step, the road of the shop's orders, the list with a look at the side"
     },
     "resources/views/vendor-views/order/partials/_quick-view.blade.php": {
         "name": "Quick view",

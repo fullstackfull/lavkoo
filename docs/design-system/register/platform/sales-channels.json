@@ -107,10 +107,10 @@
             "admin.sales-channels.listings.publish",
             "admin.sales-channels.listings.withdraw"
         ],
-        "tables": 1,
         "fields": 6,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The channels as doors of one product; behind each door how it stands there beside how it is written here, and four hands on one line that carry it across."
     },
     "resources/views/admin-views/sales-channels/logs.blade.php": {
         "name": "Channel API Logs",
@@ -144,10 +144,10 @@
             "admin.sales-channels.orders.route",
             "admin.sales-channels.orders.unlink-shipment"
         ],
-        "tables": 3,
         "fields": 10,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The order's own strand of five stations on top, the torn slip of what was bought and its sums, the decisions as a story, and the parcel's tag with its forms at the side."
     },
     "resources/views/admin-views/sales-channels/orders.blade.php": {
         "name": "Unified Orders",
@@ -157,10 +157,10 @@
         "forms": [
             "admin.sales-channels.orders.index"
         ],
-        "tables": 1,
         "fields": 11,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Letters by day: each order is a strand of three beads, what the channel says, who handles it and why it waits, where the parcel is; search and the two common questions stand open, the rest behind one word."
     },
     "resources/views/admin-views/sales-channels/products.blade.php": {
         "name": "Products & Channels",
@@ -175,10 +175,10 @@
             "admin.sales-channels.products.settings",
             "admin.sales-channels.products.unignore"
         ],
-        "tables": 1,
         "fields": 16,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The listing there and our product here with the ring that joins them: closed when linked, dashed when suggested, hatched in conflict, open when not; what is kept in step below, the settings folded."
     },
     "resources/views/admin-views/sales-channels/routing.blade.php": {
         "name": "Dynamic Routing",

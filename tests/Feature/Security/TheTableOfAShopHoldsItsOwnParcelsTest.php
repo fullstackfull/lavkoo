@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Security;
 
+use App\Models\Order;
+use App\Services\Vendor\NextStepOfAParcel;
 use App\Services\Vendor\ParcelsOnTheTable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
@@ -23,6 +25,7 @@ class TheTableOfAShopHoldsItsOwnParcelsTest extends TestCase
 
     protected function tearDown(): void
     {
+        Carbon::setTestNow();
         $this->tearDownTheSellerSellingInAnyCurrency();
         parent::tearDown();
     }
@@ -63,6 +66,39 @@ class TheTableOfAShopHoldsItsOwnParcelsTest extends TestCase
         session()->put('seller_staff_id', 987654);
 
         $this->assertSame(['pending' => [], 'confirmed' => [], 'processing' => []], $this->onTheTable(period: 'overall'));
+    }
+
+    /** The clock is the marketplace's: twenty-four hours from the moment an order was placed. */
+    public function test_what_leaves_today_is_counted_by_the_clock_of_the_marketplace(): void
+    {
+        Carbon::setTestNow('2027-03-14 12:00:00');
+        $this->aParcel(id: 1, status: 'confirmed', daysAgo: 3);
+        $this->aParcel(id: 2, status: 'pending', daysAgo: 0);
+        $this->aParcel(id: 3, status: 'processing', daysAgo: 1);
+        $this->aParcel(id: 4, status: 'out_for_delivery', daysAgo: 5);
+        $this->aParcel(id: 5, status: 'pending', daysAgo: 4);
+        DB::table('orders')->where('id', 3)->update(['created_at' => '2027-03-13 18:00:00']);
+        DB::table('orders')->where('id', 5)->update(['seller_is' => 'admin']);
+
+        $leaving = app(ParcelsOnTheTable::class)->leavingToday(sellerId: self::SELLER, inFront: 4);
+
+        $this->assertSame([1, 1], [$leaving['late'], $leaving['due']]);
+        $this->assertSame([1 => true, 3 => false], $leaving['parcels']->mapWithKeys(static fn (array $one): array => [$one['order']->id => $one['isLate']])->all());
+    }
+
+    /** The later steps belong to whoever delivers, and none to a member of staff who may only read. */
+    public function test_the_next_step_is_offered_to_whoever_may_take_it(): void
+    {
+        foreach (['pending', 'processing', 'delivered'] as $id => $status) {
+            $this->aParcel(id: $id + 1, status: $status, daysAgo: 1);
+        }
+        $stepOf = static fn (int $id, string $delivers): ?string => app(NextStepOfAParcel::class)->of(order: Order::withoutGlobalScopes()->find($id)->forceFill(['shipping_responsibility' => $delivers]))['status'] ?? null;
+
+        $this->assertSame(['confirmed', 'out_for_delivery', null], [$stepOf(1, 'sellerwise_shipping'), $stepOf(2, 'sellerwise_shipping'), $stepOf(3, 'sellerwise_shipping')]);
+        $this->assertSame(['confirmed', null], [$stepOf(1, 'inhouse_shipping'), $stepOf(2, 'inhouse_shipping')]);
+
+        session()->put('seller_staff_id', 987654);
+        $this->assertNull($stepOf(1, 'sellerwise_shipping'));
     }
 
     private function aParcel(int $id, string $status, int $daysAgo): void

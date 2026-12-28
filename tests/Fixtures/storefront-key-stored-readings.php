@@ -433,7 +433,7 @@ return [
     'resources/views/admin-views/product/partials/list/_row.blade.php' => ['STOREFRONT' => ['-' => 6]],
     'resources/views/admin-views/product/partials/offcanvas/_filter-offcanvas.blade.php' => ['STOREFRONT' => ['-' => 1]],
     'resources/views/admin-views/refund/details.blade.php' => ['STOREFRONT' => ['-' => 4]],
-    'resources/views/admin-views/sales-channels/partials/_account-fields.blade.php' => ['STOREFRONT' => ['-' => 4]],
+    'resources/views/admin-views/sales-channels/partials/_account-fields.blade.php' => ['STOREFRONT' => ['-' => 6]],
     'resources/views/admin-views/shipping-method/partials/_new.blade.php' => ['STOREFRONT' => ['-' => 9]],
     'resources/views/admin-views/shipping-method/partials/_ways.blade.php' => ['STOREFRONT' => ['-' => 4]],
     'resources/views/admin-views/shipping-method/update-view.blade.php' => ['STOREFRONT' => ['-' => 2]],

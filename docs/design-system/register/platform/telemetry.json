@@ -10,7 +10,7 @@
         "fields": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "One address read from its top: the line to copy, what it takes, what it gives, who may call it, who calls it now and whether it may go; beside it the sample in six languages and the request one may send."
+        "composed": "One address read from its top on one sheet: the line to copy, what it takes, what it gives, who may call it, who calls it now and whether it may go; the sample in six languages and the request one may send stay beside it."
     },
     "resources/views/admin-views/telemetry/developer.blade.php": {
         "name": "Developer portal",
@@ -29,7 +29,7 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "One card for each key, what it opens, who carries it and how many endpoints ask for it."
+        "composed": "A board of keys, each as long as what it opens, with who carries it and the line that shows it."
     },
     "resources/views/admin-views/telemetry/developer/changelog.blade.php": {
         "name": "Changelog",
@@ -119,21 +119,21 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "Who sends to the shop, each address with whether a key is asked, beside the gateways the shop calls."
+        "composed": "Who sends to the shop, with one line that says how many come in without a key, beside the gateways the shop calls."
     },
     "resources/views/admin-views/telemetry/developer/models.blade.php": {
         "name": "Models",
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "Each list of allowed values as a shelf of chips under the question it answers."
+        "composed": "Every list of allowed values under the question it answers, read down one sheet."
     },
     "resources/views/admin-views/telemetry/developer/openapi.blade.php": {
         "name": "Openapi",
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "The description as papers to take away, one for the whole API and one for each client."
+        "composed": "The description as papers to take away: the whole API leads, one for each client stands below it."
     },
     "resources/views/admin-views/telemetry/developer/overview.blade.php": {
         "name": "Overview",
@@ -169,7 +169,7 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "The ready requests as papers to take away, one for the whole API and one for each client."
+        "composed": "The ready requests as papers to take away: the whole API leads, one for each client stands below it."
     },
     "resources/views/admin-views/telemetry/developer/quality.blade.php": {
         "name": "Quality",
@@ -190,7 +190,7 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "How often one may call, as cards from the narrowest to the widest, with what stands behind each."
+        "composed": "Gates from the narrowest to the widest, each drawn as wide as what it lets through, with the addresses behind it."
     },
     "resources/views/admin-views/telemetry/developer/settings.blade.php": {
         "name": "Settings",
@@ -230,7 +230,7 @@
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "One bar for each version of the address, what answers there and whether anybody still calls it."
+        "composed": "One bar for each version of the address, parted by who it answers, with how often it is still called."
     },
     "resources/views/admin-views/telemetry/developer/webhooks.blade.php": {
         "name": "Webhooks",

@@ -46,7 +46,8 @@
                 $ink = ($card['text_color'] ?? null) ?: '#ffffff';
                 $picture = count($frames) > 1 ? null : ($frames[0] ?? null);
                 $ground = $tones->styleUnder(ink: $ink, address: $picture, edge: 'bottom');
-                // A wide tile says its words on the side its photograph leaves free. Where the things stand in the middle the photograph takes one side for itself.
+                // A wide tile says its words on the side its photograph leaves free. Where the things stand in the middle the photograph takes one side for itself. Words too long for one side stay at the foot.
+                $isWide = $isWide && (($widths[$loop->index] ?? 1) > 2 || mb_strlen(($card['title'] ?? '') . ($card['subtitle'] ?? '')) <= 40);
                 $rooms = ($widths[$loop->index] ?? 1) > 1 || ($widthsOnPhone[$loop->index] ?? 1) > 1 ? "--lk-of-4:{$widths[$loop->index]};--lk-of-2:{$widthsOnPhone[$loop->index]};" : '';
                 $free = $isWide && !$locked ? $tones->freeSideOf(address: $picture, section: $settings) : null;
                 $isBeside = $isWide && !$locked && !$free && $tones->things(address: $picture) !== null;

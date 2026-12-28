@@ -200,15 +200,23 @@ function renderFilePreview(container) {
         const fileElement = $(`
              <div class="file-preview-list_single bg-white rounded-10 d-flex align-items-center justify-content-between gap-3 p-3" data-index="${index}">
                 <div class="d-flex align-items-center gap-2 overflow-hidden">
-                    <img width="24" class="aspect-1 flex-shrink-0" src="${fileIconSrc}" alt="">
-                    <span class="fs-12 line-1 file_title">${file.name}</span>
+                    <img width="24" class="aspect-1 flex-shrink-0" alt="">
+                    <bdi class="fs-12 line-1 file_title"></bdi>
                 </div>
-                <h5 class="mb-0 file_size">${file.sizeMB}MB</h5>
-                <button type="button" class="btn btn-danger btn-circle close_btn">
+                <h5 class="mb-0 file_size" dir="ltr">${file.size < 1024 * 1024 ? Math.max(1, Math.round(file.size / 1024)) + " KB" : file.sizeMB + " MB"}</h5>
+                <button type="button" class="btn btn-circle close_btn">
                     <i class="fi fi-sr-cross-small fs-16"></i>
                 </button>
             </div>
         `);
+
+        fileElement.find(".file_title").text(file.name);
+        // A picture shows itself; anything else wears the icon of the page.
+        const face = fileElement.find("img")[0];
+        const picture = String(file.type).startsWith("image/") ? URL.createObjectURL(uploader.files[index]) : "";
+        if (picture) face.onload = () => URL.revokeObjectURL(picture);
+        if (picture || fileIconSrc) face.src = picture || fileIconSrc;
+        else face.remove();
 
         previewContainer.append(fileElement);
     });
