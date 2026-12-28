@@ -45,12 +45,13 @@
             "zender"
         ],
         "forms": [
-            "#zender-test-form",
-            "admin.zender.settings.update"
+            "admin.zender.settings.update",
+            "admin.zender.test"
         ],
         "fields": 13,
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The code arrives on the phone as a text message or in WhatsApp while its words are written; the plate above says what is missing before Zender can send, and only the fields of the chosen way are open."
     },
     "resources/views/admin-views/integrations/templates.blade.php": {
         "name": "WhatsApp Template Automations",

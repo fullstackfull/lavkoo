@@ -542,6 +542,61 @@
         button.querySelector('span').textContent = button.dataset.kDone;
     });
 
+    // ---- a code as it arrives, by text message or by WhatsApp, and only the fields its way needs
+    const code = (form) => {
+        const [type, mode, words] = ['zender_type', 'sms_mode', 'zender_message'].map((id) => document.getElementById(id));
+        const [sms, whatsapp, device, gateway] = ['sms-settings', 'whatsapp-settings', 'device-settings', 'gateway-settings'].map((id) => document.getElementById(id));
+        const [phone, bubble, lost, door] = ['phone', 'bubble', 'lost', 'door'].map((name) => form.querySelector(`[data-k-code-${name}]`));
+        const [mark, sample] = ['{{otp}}', '482913'];
+        const follow = () => {
+            const isText = type.value === 'sms';
+            [sms.hidden, whatsapp.hidden, device.hidden, gateway.hidden] = [!isText, isText, mode.value !== 'devices', mode.value !== 'credits'];
+            phone.classList.toggle('is-sms', isText);
+            phone.classList.toggle('is-whatsapp', !isText);
+            door.textContent = door.dataset[type.value];
+            lost.hidden = words.value.includes(mark);
+            const parts = (words.value.includes(mark) ? words.value : `${words.value.trim()} ${mark}`).split(mark);
+            bubble.replaceChildren(...parts.flatMap((part, index) => {
+                if (!index) return [part];
+                const digits = document.createElement('b');
+                digits.textContent = sample;
+                return [digits, part];
+            }));
+        };
+        form.querySelector('[data-k-code-in]').addEventListener('click', () => {
+            words.setRangeText(mark, words.selectionStart, words.selectionEnd, 'end');
+            words.focus();
+            tell(words);
+        });
+        form.addEventListener('input', follow);
+        form.addEventListener('change', follow);
+        follow();
+    };
+    const trial = (form) => {
+        const [phone, button, answer] = ['zender_test_phone', 'zender_test_button', 'zender-test-alert'].map((id) => document.getElementById(id));
+        const says = (text, isGood) => {
+            const word = document.createElement('div');
+            word.className = `k-word k-word--${isGood ? 'good' : 'danger'}`;
+            word.textContent = text;
+            answer.replaceChildren(word);
+        };
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const name = button.textContent;
+            [button.disabled, button.textContent] = [true, form.dataset.sending];
+            answer.replaceChildren();
+            try {
+                const response = await fetch(form.dataset.url, { method: 'POST', headers: { ...HEADERS.headers, Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value }, body: JSON.stringify({ phone: phone.value.trim() }) });
+                const data = await response.json();
+                const told = data.data && typeof data.data === 'object' ? data.data.message : null;
+                says([data.message, data.error, told].filter((part) => typeof part === 'string').join('. '), response.ok && data.success);
+            } catch { says(form.dataset.lost, false); }
+            [button.disabled, button.textContent] = [false, name];
+        });
+    };
+
+    onStart('[data-k-code]', code);
+    onStart('#zender-test-form', trial);
     onStart('[data-k-copies]', copies);
     onStart('[data-k-left-baskets]', leftBaskets);
     onStart('.k-hung__picture > img, .k-front:not(.k-front--made) img, .k-hanging__place > img', missing);
