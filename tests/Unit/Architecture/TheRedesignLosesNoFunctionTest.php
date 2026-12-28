@@ -76,6 +76,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const A_RING_SAYS_WHAT_IS_KEPT = 'A state this shop does not write is drawn as a ring of an unknown metal and its own word, in one expression instead of two branches';
 
+    private const A_STATE_IS_NAMED_IN_ONE_EXPRESSION = 'Which word a kept state gets is decided in one expression at the head of the view instead of a branch at every place it stands; the line of the old drawing became the drawing of the page itself';
+
     private const ONLY_ANSWERED_POST = 'the address has always answered POST alone, and the form says so now, so it also works where its script does not send it';
 
     private const THE_CODE_OF_EVERY_RIDERS_ORDER = 'the code is shown under the same setting for a delivered order and now for a till order a rider carries too, whom the riders\' app asks for it';
@@ -431,6 +433,20 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const MY_CARD_FOLLOWS_WHAT_IS_WRITTEN = 'The picture is laid down in the shared field, which shows it on the card at once; what the bubbles said stands under the fields; the rules of the password are the teeth of its key, which says itself what is missing.';
 
     private const GONE_ON_PURPOSE = [
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when !empty($coverage[\'modules\'])' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'actor_type\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'module\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $row[\'status\'] !== null' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when $type[\'share_pct\'] !== null' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/security.blade.php :: when ($status[\'share_pct\'] ?? 0) > 0' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: data-mon-chart' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: when $journey[\'expect_status\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/synthetics.blade.php :: when $journey[\'last_status\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: data-mon-chart' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $backup[\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $check[\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: when $freshness[\'newest\'][\'status_known\']' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
+        'resources/views/admin-views/monitoring/sections/backups.blade.php :: when in_array($status, [\'ok\', \'degraded\', \'failing\', \'unknown\', \'not_configured\', \'not_supported\'], true)' => self::A_STATE_IS_NAMED_IN_ONE_EXPRESSION,
         'resources/views/vendor-views/profile/update-view.blade.php :: #general-div' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
         'resources/views/vendor-views/profile/update-view.blade.php :: #viewer' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,
         'resources/views/vendor-views/profile/update-view.blade.php :: .confirm-password-error' => self::MY_CARD_FOLLOWS_WHAT_IS_WRITTEN,

@@ -1,72 +1,16 @@
-{{--
-    The journeys the prober fetches, added from here rather than from a shell.
-
-    Only http(s) URLs are accepted and never a cloud metadata address — the same rule the check
-    itself applies, applied at the point of entry so a refusal names its reason instead of the
-    journey silently never running.
---}}
+{{-- A stop for the visitor: only addresses of the web are taken, and never the inside of a cloud machine; the check that walks has the same rule. --}}
 @if ($permissions->canEditSettings())
-    <x-k.card :title="translate('probe_a_customer_journey')">
-        <form action="{{ route('admin.monitoring.actions.synthetics.add') }}" method="post" class="row g-2 align-items-end">
+    <x-k.dialog id="k-stop" :title="translate('a_new_stop_for_the_visitor')">
+        <form action="{{ route('admin.monitoring.actions.synthetics.add') }}" method="post">
             @csrf
-            <div class="col-md-3">
-                <label class="form-label fs-12 mb-1" for="journey-name">{{ translate('name') }}</label>
-                <input id="journey-name" name="name" class="form-control form-control-sm" maxlength="96" required
-                       placeholder="{{ translate('checkout_page') }}">
+            <div class="modal-body k-fields">
+                <x-k.field :label="translate('name_of_the_stop')" for="journey-name" required><input class="k-input" id="journey-name" name="name" maxlength="96" required placeholder="{{ translate('checkout_page') }}"></x-k.field>
+                <x-k.field :label="translate('address_of_the_page')" for="journey-url" required><input class="k-input" id="journey-url" name="url" type="url" required placeholder="https://" dir="ltr"></x-k.field>
+                <x-k.field :label="translate('words_that_must_stand_there')" for="journey-contains" :hint="translate('so_a_page_that_opens_empty_is_noticed')"><input class="k-input" id="journey-contains" name="expect_text" maxlength="191"></x-k.field>
+                <x-k.field :label="translate('too_slow_after_how_many_milliseconds')" for="journey-max"><input class="k-input" id="journey-max" name="max_ms" type="number" min="1" max="600000" dir="ltr"></x-k.field>
+                <x-k.field :label="translate('the_answer_it_must_give')" for="journey-status" :hint="translate('200_means_the_page_opened')"><input class="k-input" id="journey-status" name="expect_status" type="number" min="100" max="599" value="200" dir="ltr"></x-k.field>
             </div>
-            <div class="col-md-4">
-                <label class="form-label fs-12 mb-1" for="journey-url">{{ translate('URL') }}</label>
-                <input id="journey-url" name="url" type="url" class="form-control form-control-sm" required
-                       placeholder="https://">
-            </div>
-            <div class="col-md-1">
-                <label class="form-label fs-12 mb-1" for="journey-status">{{ translate('status') }}</label>
-                <input id="journey-status" name="expect_status" type="number" min="100" max="599" value="200" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label fs-12 mb-1" for="journey-contains">{{ translate('body_must_contain') }}</label>
-                <input id="journey-contains" name="expect_text" class="form-control form-control-sm" maxlength="191">
-            </div>
-            <div class="col-md-1">
-                <label class="form-label fs-12 mb-1" for="journey-max">{{ translate('slow_above_ms') }}</label>
-                <input id="journey-max" name="max_ms" type="number" min="1" max="600000" class="form-control form-control-sm">
-            </div>
-            <div class="col-md-1">
-                <button class="btn btn-primary btn-sm w-100">{{ translate('add') }}</button>
-            </div>
+            <div class="modal-footer"><button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('cancel') }}</button><button class="k-btn k-btn--primary">{{ translate('add_the_stop') }}</button></div>
         </form>
-
-        @php($journeys = app(\App\Services\Monitoring\Operations\MonitoringConfiguration::class)->journeys())
-        @if ($journeys !== [])
-            <div class="k-table-wrap mt-3">
-                <table class="k-table k-table--compact">
-                    <thead><tr>
-                        <th>{{ translate('name') }}</th><th>{{ translate('URL') }}</th>
-                        <th>{{ translate('expects') }}</th><th></th>
-                    </tr></thead>
-                    <tbody>
-                    @foreach ($journeys as $journey)
-                        <tr>
-                            <td>{{ $journey['name'] ?? '—' }}</td>
-                            <td><code>{{ $journey['url'] ?? '—' }}</code></td>
-                            <td class="fs-12">
-                                {{ $journey['expect_status'] ?? 200 }}
-                                @if (!empty($journey['expect_text'])) · “{{ $journey['expect_text'] }}” @endif
-                                @if (!empty($journey['max_ms'])) · &lt; {{ $journey['max_ms'] }} ms @endif
-                            </td>
-                            <td class="text-end">
-                                <form action="{{ route('admin.monitoring.actions.synthetics.remove') }}" method="post"
-                                      onsubmit="return confirm('{{ translate('stop_probing_this_journey') }}?')">
-                                    @csrf
-                                    <input type="hidden" name="name" value="{{ $journey['name'] ?? '' }}">
-                                    <button class="btn btn-outline-danger btn-sm">{{ translate('remove') }}</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
-    </x-k.card>
+    </x-k.dialog>
 @endif
