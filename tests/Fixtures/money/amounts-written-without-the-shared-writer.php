@@ -157,6 +157,9 @@ return [
             'app/Services/Monitoring/Alerting/AlertNotifier.php' => [
                 'number_format($value, 2, \'.\', \'\')',
             ],
+            'app/Services/Monitoring/InWords.php' => [
+                'number_format($value, 2)',
+            ],
             'app/Services/Monitoring/Panels/AlertsPanel.php' => [
                 'number_format((float) $value, 3, \'.\', \'\')',
             ],
@@ -169,9 +172,6 @@ return [
             ],
             'app/Services/Monitoring/Support/Histogram.php' => [
                 'number_format($quantile * 100, 2, \'.\', \'\')',
-            ],
-            'resources/views/admin-views/monitoring/partials/_metric.blade.php' => [
-                'number_format($metric->value, 2, \'.\', \',\')',
             ],
             'resources/views/admin-views/monitoring/sections/alerts.blade.php' => [
                 'number_format($value, 3, \'.\', \',\')',
@@ -221,11 +221,6 @@ return [
             ],
             'resources/views/admin-views/monitoring/sections/search.blade.php' => [
                 'number_format($task[\'age_hours\'], 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/server.blade.php' => [
-                'number_format($core[\'usage_pct\'], 1)',
-                'number_format($cores[\'average_pct\'], 1)',
-                'number_format($cores[\'busiest_pct\'], 1)',
             ],
             'resources/views/admin-views/monitoring/sections/sla.blade.php' => [
                 'number_format($seconds / 3600, 1)',
