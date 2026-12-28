@@ -562,7 +562,7 @@ The orders and the sales of a period in each market as lines to be drawn, beside
   the last 92 days, and so is `this_year` once it is longer.
 * **A place of a line.** There is a value in every `series` for each of `period.labels`, and in every `series_before` for each of `period.before_marks`. A place that has not come yet is
   `null` and one without an order is 0. `bucket` is `hour`, `weekday`, `day`, `month` or `year`. The labels and the words are in the language of the `Accept-Language` header, and
-  `this_week` begins on the day a week begins in that language, as in the reports of the panel.
+  `this_week` begins on the first day that language gives a week here (Monday in English), which can be another day than in the panel: `period.long_labels` names the days that were counted.
 * **The period before** is the same length and ends where this one has got to: the first seventeen days of November stand beside the first seventeen of October, up to the same time of the day. `change` is
   in percent, and `null` where there was nothing before. `everything` is held against nothing: each `before` is `null` and each `series_before` is empty.
 * **Money** is a block for each currency and selling company, never added up: also one for what sold only in the period before, with a `value` of 0. `value` and the lines are numbers rounded to
