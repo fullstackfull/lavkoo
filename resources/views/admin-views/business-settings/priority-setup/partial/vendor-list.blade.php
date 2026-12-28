@@ -9,7 +9,7 @@
         <x-k.icon name="chevron-down" :size="18" />
     </summary>
     <div class="k-firsts__inside">
-        <p class="k-firsts__what">{{ translate('the_Vendor_list_arranges_all_vendors_based_on_the_latest_join_that_are_highly_rated_by_customer_choice_and_also_in_alphabetic_order') }} .</p>
+        <p class="k-firsts__what">{{ translate('the_Vendor_list_arranges_all_vendors_based_on_the_latest_join_that_are_highly_rated_by_customer_choice_and_also_in_alphabetic_order') }}.</p>
         <div class="k-segments k-segments--fields" data-k-segments role="radiogroup" aria-label="{{ translate('vendor_List') }}">
             <label for="vendor-list-default-sorting"><input id="vendor-list-default-sorting" class="visually-hidden switcher-input-js" type="radio" data-k-name="{{ translate('vendor_List') }}" name="vendor_list_priority[custom_sorting_status]" value="0" data-parent-class="vendor-list" data-from="default-sorting" {{ $vendorListPriority?->custom_sorting_status == 1 ? '' : 'checked' }}>{{ translate('as_the_shop_does_it') }}</label>
             <label for="vendor-list-custom-sorting"><input id="vendor-list-custom-sorting" class="visually-hidden switcher-input-js" type="radio" data-k-name="{{ translate('vendor_List') }}" name="vendor_list_priority[custom_sorting_status]" value="1" data-parent-class="vendor-list" data-from="custom-sorting" {{ isset($vendorListPriority?->custom_sorting_status) && $vendorListPriority?->custom_sorting_status == 1 ? 'checked' : ''}}>{{ translate('as_i_choose') }}</label>

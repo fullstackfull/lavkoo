@@ -55,7 +55,7 @@ class EveryMoneyBoxInAFormStepsByTheCurrencysSmallestUnitTest extends TestCase
         'admin-views/business-settings/abandoned-cart.blade.php',
         'admin-views/business-settings/order-settings/index.blade.php',
         'admin-views/coupon/partials/_fields.blade.php',
-        'admin-views/customer/customer-settings.blade.php',
+        'admin-views/customer/customer-settings/_friend.blade.php',
         'admin-views/customer/partials/offcanvas/_add-fund-offcanvas.blade.php',
         'admin-views/customer/wallet/partials/_rule-of-a-bonus.blade.php',
         'admin-views/deal/clearance-sale/partials/_select-product.blade.php',
