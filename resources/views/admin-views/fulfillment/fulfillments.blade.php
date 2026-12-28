@@ -65,7 +65,7 @@
                         <div class="k-parcels__what">
                             <p>{{ translate('items') }}: <b class="k-num">{{ $fulfillment->items->sum('quantity') }}</b></p>
                             @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)
-                                <p>{{ translate('cash_to_collect') }}: <b class="k-num">{{ number_format((float) $fulfillment->cod_amount, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</b></p>
+                                <p>{{ translate('cash_to_collect') }}: <b class="k-num">{{ besideItsCode(written: number_format((float) $fulfillment->cod_amount, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</b></p>
                             @else
                                 <p>{{ translate('payment_mode_' . $fulfillment->payment_mode->value) }}</p>
                             @endif
@@ -74,7 +74,7 @@
                             <p class="k-num">{{ $fulfillment->tracking_number ?? translate('no_number_yet') }}</p>
                             <p>{{ translate('updated') }}: {{ $fulfillment->updated_at ? dateForItsReaders($fulfillment->updated_at, 'j M, h:i A') : '—' }}</p>
                         </div>
-                        <a class="k-round" href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" aria-label="{{ translate('view') }} {{ $fulfillment->reference }}"><x-k.icon name="chevron-end" :size="18" /></a>
+                        <a class="k-round" href="{{ route('admin.fulfillment-providers.fulfillments.show', $fulfillment->id) }}" aria-label="{{ translate('view') }} {{ $fulfillment->reference }}"><x-k.icon name="chevron-end" directional :size="18" /></a>
                     </li>
                 @endforeach
             </ul>

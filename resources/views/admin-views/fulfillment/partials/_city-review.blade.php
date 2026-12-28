@@ -48,7 +48,7 @@
         <article class="k-roads__city">
             <div>
                 <h3>{{ $city->name_ar }} / <bdi dir="ltr">{{ $city->name_en }}</bdi></h3>
-                <p>{{ $city->region?->name_ar }} / <bdi dir="ltr">{{ $city->region?->name_en }}</bdi> · <span class="k-num">#{{ $city->id }}</span></p>
+                <p>{{ $city->region?->name_ar }} / <bdi dir="ltr">{{ $city->region?->name_en }}</bdi> <span class="k-num">#{{ $city->id }}</span></p>
                 <p>
                     @if ($block['orders'] > 0)<x-k.badge tone="warning">{{ translate('city_orders_waiting') }}: {{ $block['orders'] }}</x-k.badge>@endif
                     @if ($block['conflict'])<x-k.badge tone="danger">{{ translate('city_has_several_candidates') }}</x-k.badge>@endif
@@ -88,7 +88,7 @@
                                         <input type="hidden" name="address_city_id" value="{{ $city->id }}">
                                         <input type="hidden" name="external_city_id" value="{{ $torodCity->external_id }}">
                                         @if ($block['approved'])<input type="hidden" name="replacing" value="{{ $block['approved']->id }}">@endif
-                                        <button class="k-btn k-btn--secondary" type="submit"><x-k.icon name="link" :size="16" />{{ $block['approved'] ? translate('city_replace_with_this') : translate('approve') }}</button>
+                                        <button class="k-btn k-btn--secondary" type="submit"><x-k.icon name="link" :size="16" />{{ $block['approved'] ? translate('city_replace_with_this') : translate('approve_match') }}</button>
                                     </form>
                                     @if ($entry['status'] !== 'rejected')
                                         <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.cities.reject') }}">@csrf
@@ -105,7 +105,7 @@
             @endif
         </article>
     @empty
-        <x-k.empty scene="van" :title="translate('city_nothing_waiting')" :text="translate('city_nothing_waiting_help')" />
+        <p class="k-rounds__quiet"><b>{{ translate('city_nothing_waiting') }}</b><br>{{ translate('city_nothing_waiting_help') }}</p>
     @endforelse
 
     <h2 class="k-title">{{ translate('city_manual_match') }}</h2>
@@ -116,7 +116,7 @@
         <i class="k-match__thread" aria-hidden="true"></i>
         <div><label for="manual-provider-city-id">{{ translate('search_torod_cities') }}</label>
             <x-k.pick :url="$page->url('admin.fulfillment-providers.torod.cities.search')" :says="translate('write_the_name_of_the_city')" only><input type="hidden" name="external_city_id" id="manual-provider-city-id"></x-k.pick></div>
-        <button class="k-btn k-btn--primary" type="submit" id="manual-city-submit" disabled><x-k.icon name="link" :size="17" />{{ translate('approve') }}</button>
+        <button class="k-btn k-btn--primary" type="submit" id="manual-city-submit" disabled><x-k.icon name="link" :size="17" />{{ translate('approve_match') }}</button>
     </form>
 
     <h2 class="k-title">{{ translate('city_approved_matches') }}</h2>
@@ -128,10 +128,10 @@
                 @php($mapping = $row['mapping'])
                 @php($decision = collect($mapping->evidence['decisions'] ?? [])->last())
                 <li>
-                    <div><h3>{{ $row['city']?->name_ar }} / <bdi dir="ltr">{{ $row['city']?->name_en }}</bdi></h3><p>{{ $row['city']?->region?->name_ar }} · <span class="k-num">#{{ $mapping->address_city_id }}</span></p></div>
+                    <div><h3>{{ $row['city']?->name_ar }} / <bdi dir="ltr">{{ $row['city']?->name_en }}</bdi></h3><p><span>{{ $row['city']?->region?->name_ar }}</span><span class="k-num">#{{ $mapping->address_city_id }}</span></p></div>
                     <i class="k-match__thread" aria-hidden="true"></i>
                     <div><h3>@if ($row['provider_city']){{ $row['provider_city']->name_ar }} / <bdi dir="ltr">{{ $row['provider_city']->name_en }}</bdi>@else{{ translate('torod_city_id') }}@endif <span class="k-num">{{ $mapping->external_city_id }}</span></h3><p>{{ translate('city_torod_region') }}: <span class="k-num">{{ $mapping->external_region_id }}</span> @if ($row['provider_city']){{ $row['provider_city']->region_name_ar }} / <bdi dir="ltr">{{ $row['provider_city']->region_name_en }}</bdi>@endif</p></div>
-                    <p>{{ in_array($mapping->method, ['manual', 'auto_unique'], true) ? translate('city_method_' . $mapping->method) : $mapping->method }}<br>{{ $mapping->approved_at?->diffForHumans() }}@if (! empty($decision['by']['name'])) · {{ $decision['by']['name'] }}@endif</p>
+                    <p>{{ in_array($mapping->method, ['manual', 'auto_unique', 'exact_name', 'discovery'], true) ? translate('city_method_' . $mapping->method) : $mapping->method }}<br>{{ $mapping->approved_at?->diffForHumans() }}@if (! empty($decision['by']['name']))<br>{{ $decision['by']['name'] }}@endif</p>
                     <form method="POST" action="{{ $page->url('admin.fulfillment-providers.torod.cities.retire', [$mapping->id]) }}">@csrf
                         <button class="k-btn k-btn--quiet" type="submit" data-k-sure="{{ translate('are_you_sure') }}">{{ translate('retire') }}</button></form>
                 </li>

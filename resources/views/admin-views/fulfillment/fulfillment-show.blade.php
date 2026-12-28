@@ -15,7 +15,7 @@
     @endphp
     <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="$fulfillment->reference" :subtitle="$carrier . ($country === '' ? '' : ' · ' . \App\Services\Storefront\StorefrontChoice::nameOf($country))" :back="route('admin.fulfillment-providers.fulfillments.index')">
+        <x-k.page-header :title="$fulfillment->reference" :subtitle="$carrier . ($country === '' ? '' : ', ' . \App\Services\Storefront\StorefrontChoice::nameOf($country))" :back="route('admin.fulfillment-providers.fulfillments.index')">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="orders" :href="route('admin.orders.details', ['id' => $fulfillment->order_id])">{{ translate('order') }} #{{ $fulfillment->order_id }}</x-k.button>
                 @if ($canLabel)
@@ -67,19 +67,20 @@
             <div>
                 <section class="k-parcel__goods">
                     <h2 class="k-title">{{ translate('items') }}</h2>
+                    @if ($fulfillment->items->isEmpty())<p class="k-rounds__quiet">{{ translate('no_goods_are_written_on_this_parcel') }}</p>@endif
                     <ul>
                         @foreach ($fulfillment->items as $item)
                             <li>
                                 <b class="k-num">{{ $item->quantity }}×</b>
                                 <div><h3><bdi>{{ $item->name }}</bdi></h3><p>@if ($item->variant_key !== '')<span>{{ $item->variant_key }}</span>@endif<span>{{ translate('SKU') }}: <bdi class="k-num">{{ $item->external_sku ?? $item->sku ?? '—' }}</bdi></span><span>{{ translate('provider_product_id') }}: <bdi class="k-num">{{ $item->external_product_id ?? '—' }}</bdi></span></p></div>
-                                <span class="k-num">{{ number_format((float) $item->line_total, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</span>
+                                <span class="k-num">{{ besideItsCode(written: number_format((float) $item->line_total, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</span>
                             </li>
                         @endforeach
                     </ul>
                     <dl>
-                        <div><dt>{{ translate('items_total') }}</dt><dd class="k-num">{{ number_format((float) $fulfillment->items_total, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</dd></div>
-                        <div><dt>{{ translate('shipping') }}</dt><dd class="k-num">{{ number_format((float) $fulfillment->shipping_allocation, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</dd></div>
-                        <div class="is-all"><dt>{{ translate('total') }}</dt><dd class="k-num">{{ number_format((float) $fulfillment->total_amount, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</dd></div>
+                        <div><dt>{{ translate('items_total') }}</dt><dd class="k-num">{{ besideItsCode(written: number_format((float) $fulfillment->items_total, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>
+                        <div><dt>{{ translate('shipping') }}</dt><dd class="k-num">{{ besideItsCode(written: number_format((float) $fulfillment->shipping_allocation, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>
+                        <div class="is-all"><dt>{{ translate('total') }}</dt><dd class="k-num">{{ besideItsCode(written: number_format((float) $fulfillment->total_amount, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>
                     </dl>
                 </section>
 
@@ -106,7 +107,7 @@
                                 @if ($event->internal_status && FulfillmentStatus::tryFrom($event->internal_status))<p class="k-diary__line"><span>{{ translate('for_us_it_means') }}: <b>{{ translate(FulfillmentStatus::from($event->internal_status)->labelKey()) }}</b></span></p>@endif
                                 @if ($event->outcome_note)<p>{{ \Illuminate\Support\Str::limit($event->outcome_note, 120) }}</p>@endif
                                 <details><summary>{{ translate('for_the_technician') }}</summary><dl dir="ltr">
-                                    <div><dt>{{ $event->source }}</dt><dd>{{ $event->event_type }} · {{ $event->outcome }}@if ($event->internal_status) → {{ $event->internal_status }}@endif</dd></div>
+                                    <div><dt>{{ $event->source }}</dt><dd>{{ $event->event_type }}, {{ $event->outcome }}@if ($event->internal_status) → {{ $event->internal_status }}@endif</dd></div>
                                     @if ($event->occurred_at)<div><dt>{{ translate('occurred') }}</dt><dd>{{ $event->occurred_at->format('Y-m-d H:i:s') }}</dd></div>@endif
                                 </dl></details>
                             </x-k.moment>
@@ -123,14 +124,14 @@
                             @if ($fulfillment->tracking_url)<a href="{{ $fulfillment->tracking_url }}" target="_blank" rel="noopener noreferrer">{{ $fulfillment->tracking_number ?? $fulfillment->tracking_url }}</a>
                             @else{{ $fulfillment->tracking_number ?? '—' }}@endif</dd></div>
                         <div><dt>{{ translate('provider_reference') }}</dt><dd class="k-num">{{ $fulfillment->provider_reference ?? '—' }}
-                            @if ($fulfillment->provider_internal_id)<span>· {{ $fulfillment->provider_internal_id }}</span>@endif
-                            @if ($fulfillment->provider_secondary_reference)<span>· {{ $fulfillment->provider_secondary_reference }}</span>@endif</dd></div>
+                            @if ($fulfillment->provider_internal_id)<br><span>{{ $fulfillment->provider_internal_id }}</span>@endif
+                            @if ($fulfillment->provider_secondary_reference)<br><span>{{ $fulfillment->provider_secondary_reference }}</span>@endif</dd></div>
                         <div><dt>{{ translate('provider_status') }}</dt><dd>{{ $fulfillment->provider_status ?? '—' }}</dd></div>
                         @if ($fulfillment->warehouse_status)<div><dt>{{ translate('warehouse_status') }}</dt><dd>{{ $fulfillment->warehouse_status }} <small>({{ translate('warehouse_status_display_only') }})</small></dd></div>@endif
                         <div><dt>{{ translate('payment') }}</dt><dd>{{ translate('payment_mode_' . $fulfillment->payment_mode->value) }}
-                            @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)<br>{{ translate('cash_to_collect') }}: <strong class="k-num">{{ number_format((float) $fulfillment->cod_amount, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</strong>@endif</dd></div>
-                        @if ($fulfillment->provider_cost !== null)<div><dt>{{ translate('provider_charge') }}</dt><dd class="k-num">{{ number_format((float) $fulfillment->provider_cost, $fulfillment->money_decimals) }} {{ $fulfillment->currency }}</dd></div>@endif
-                        <div><dt>{{ translate('attempts') }}</dt><dd class="k-num">{{ $fulfillment->attempts }}@if ($fulfillment->reconcile_attempts) · {{ translate('reconcile_attempts') }}: {{ $fulfillment->reconcile_attempts }}@endif</dd></div>
+                            @if ($fulfillment->payment_mode === \App\Enums\Fulfillment\PaymentMode::CashOnDelivery)<br>{{ translate('cash_to_collect') }}: <strong class="k-num">{{ besideItsCode(written: number_format((float) $fulfillment->cod_amount, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</strong>@endif</dd></div>
+                        @if ($fulfillment->provider_cost !== null)<div><dt>{{ translate('provider_charge') }}</dt><dd class="k-num">{{ besideItsCode(written: number_format((float) $fulfillment->provider_cost, $fulfillment->money_decimals), currencyCode: $fulfillment->currency) }}</dd></div>@endif
+                        <div><dt>{{ translate('attempts') }}</dt><dd class="k-num">{{ $fulfillment->attempts }}@if ($fulfillment->reconcile_attempts)<br>{{ translate('reconcile_attempts') }}: {{ $fulfillment->reconcile_attempts }}@endif</dd></div>
                     </dl>
                 </section>
 
