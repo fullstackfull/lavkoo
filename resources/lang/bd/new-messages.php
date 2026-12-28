@@ -11122,4 +11122,13 @@ return [
 	'try_a_shorter_word_or_look_in_the_departments' => 'ছোট একটি শব্দ দিয়ে দেখুন, অথবা বিভাগগুলো দেখুন।',
 	'look_in_the_departments_meanwhile' => 'এর মধ্যে আমাদের অন্য বিভাগগুলো দেখুন।',
 	'authors_and_artists' => 'লেখক ও শিল্পী',
+	'two_pieces' => '2টি',
+	'two_orders' => '2টি অর্ডার',
+	'bought_inside_the_shop' => 'দোকানের ভেতর থেকে কেনা',
+	'your_order_lies_in_the_shop' => 'আপনার অর্ডার দোকানে আছে',
+	'the_shop_noted_no_courier_for_this_order' => 'এই অর্ডারের জন্য কোনো কুরিয়ার লেখা নেই',
+	'it_had_arrived_and_went_back_to_the_shop' => 'এটি আপনার কাছে পৌঁছেছিল, তারপর দোকানে ফিরে গেছে',
+	'this_parcel_holds_a_part_of_your_order_only' => 'এই চালানে আপনার অর্ডারের একটি অংশ আছে',
+	'and_these_you_have_not_rated_yet' => 'এগুলো আপনি এখনো রেট করেননি',
+	'how_do_you_like_what_you_bought' => 'যা কিনেছেন তা কেমন লাগছে?',
 ];

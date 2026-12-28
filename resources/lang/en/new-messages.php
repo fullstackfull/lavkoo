@@ -21861,4 +21861,13 @@ return [
 	'try_a_shorter_word_or_look_in_the_departments' => 'Try a shorter word, or look through the categories.',
 	'look_in_the_departments_meanwhile' => 'Look through our other categories in the meantime.',
 	'authors_and_artists' => 'Authors and artists',
+	'two_pieces' => '2 pieces',
+	'two_orders' => '2 orders',
+	'bought_inside_the_shop' => 'Bought inside the shop',
+	'your_order_lies_in_the_shop' => 'The shop has your order',
+	'the_shop_noted_no_courier_for_this_order' => 'No courier is noted for this order',
+	'it_had_arrived_and_went_back_to_the_shop' => 'It had reached you and went back to the shop',
+	'this_parcel_holds_a_part_of_your_order_only' => 'This parcel holds only a part of your order',
+	'and_these_you_have_not_rated_yet' => 'You have not rated these yet',
+	'how_do_you_like_what_you_bought' => 'How do you like what you bought?',
 ];

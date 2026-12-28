@@ -23,7 +23,7 @@
 
             <section class="col-lg-9 lk-orders">
                 <x-lk.page-head :title="translate('My_Order')" class="lk-orders__head">
-                    <x-slot:text>@if($orders->count() > 0){{ countOf('order', $orders->total()) }}@endif</x-slot:text>
+                    <x-slot:text>@if($orders->count() > 0){{ \App\Services\Monitoring\InWords::counted('order', $orders->total()) }}@endif</x-slot:text>
                     @if(!empty($marketsToOffer))
                         <x-lk.select class="lk-orders__pick">
                             <select name="storefront" id="orderMarketFilter" aria-label="{{ translate('market') }}">

@@ -10973,4 +10973,13 @@ return [
 	'try_a_shorter_word_or_look_in_the_departments' => 'छोटा शब्द आज़माएँ, या श्रेणियाँ देखें।',
 	'look_in_the_departments_meanwhile' => 'तब तक हमारी दूसरी श्रेणियाँ देखें।',
 	'authors_and_artists' => 'लेखक और कलाकार',
+	'two_pieces' => '2 नग',
+	'two_orders' => '2 ऑर्डर',
+	'bought_inside_the_shop' => 'दुकान के अंदर से खरीदा',
+	'your_order_lies_in_the_shop' => 'आपका ऑर्डर दुकान के पास है',
+	'the_shop_noted_no_courier_for_this_order' => 'इस ऑर्डर के लिए कोई कूरियर दर्ज नहीं है',
+	'it_had_arrived_and_went_back_to_the_shop' => 'यह आप तक पहुँचा था और फिर दुकान को लौट गया',
+	'this_parcel_holds_a_part_of_your_order_only' => 'इस पार्सल में आपके ऑर्डर का केवल एक हिस्सा है',
+	'and_these_you_have_not_rated_yet' => 'इन्हें आपने अभी रेट नहीं किया है',
+	'how_do_you_like_what_you_bought' => 'आपको अपनी ख़रीदारी कैसी लगी?',
 ];

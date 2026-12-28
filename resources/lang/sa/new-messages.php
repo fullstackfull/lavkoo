@@ -19335,4 +19335,13 @@ ____________________________________________________on_search_engines_and_see_th
 	'try_a_shorter_word_or_look_in_the_departments' => 'جرّب كلمة أقصر، أو تصفّح الأقسام.',
 	'look_in_the_departments_meanwhile' => 'تصفّح أقسامنا الأخرى إلى أن يصل الجديد.',
 	'authors_and_artists' => 'المؤلفون والفنانون',
+	'two_pieces' => 'قطعتان',
+	'two_orders' => 'طلبان',
+	'bought_inside_the_shop' => 'شراء من داخل المتجر',
+	'your_order_lies_in_the_shop' => 'طلبك مسجّل لدى المتجر',
+	'the_shop_noted_no_courier_for_this_order' => 'لم يُسجَّل مندوب لهذا الطلب',
+	'it_had_arrived_and_went_back_to_the_shop' => 'وصل إليك ثم عاد إلى المتجر',
+	'this_parcel_holds_a_part_of_your_order_only' => 'في هذه الشحنة جزء من طلبك فقط',
+	'and_these_you_have_not_rated_yet' => 'منتجات لم تقيّمها بعد',
+	'how_do_you_like_what_you_bought' => 'ما رأيك فيما اشتريته؟',
 ];
