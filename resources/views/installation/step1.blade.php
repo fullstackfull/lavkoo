@@ -1,149 +1,41 @@
-@extends('layouts.blank')
+@php($say = \App\Services\Installation\OpeningWords::for(request: request()))
+@extends('layouts.blank', ['step' => 1])
+
+@section('title', $say('is_the_server_ready'))
 
 @section('content')
-    <div class="text-center text-white mb-4">
-        <h2>{{ "6valley Software Installation" }}</h2>
-        <h6 class="fw-normal">
-            {{ "Please proceed step by step with proper data according to instructions" }}
-        </h6>
-    </div>
+    @php($phpVersion = number_format((float)phpversion(), 2, '.', ''))
+    <h1>{{ $say('is_the_server_ready') }}</h1>
+    <p class="k-entry__lead">{{ $say('these_are_the_four_things_the_shop_needs') }}</p>
 
-    <div class="pb-2">
-        <div class="progress cursor-pointer" role="progressbar" aria-label="6valley Software Installation"
-             aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" data-bs-toggle="tooltip"
-             data-bs-placement="top" data-bs-custom-class="custom-progress-tooltip" data-bs-title="First Step!"
-             data-bs-delay='{"hide":1000}'>
-            <div class="progress-bar width-20"></div>
-        </div>
-    </div>
+    <ul class="k-opening__checks">
+        @if ($phpVersion >= 8.2)
+            <li class="is-good"><i><x-k.icon name="check" :size="15" /></i><b>{{ $say('php_8_2_or_newer') }}</b></li>
+        @else
+            <li class="is-missing"><i><x-k.icon name="close" :size="15" /></i><b>{{ $say('php_8_2_or_newer') }}</b><span>{{ $say('the_server_runs_an_older_php', ['version' => phpversion()]) }}
+                <a href="https://support.cpanel.net/hc/en-us/articles/360052624713-How-to-change-the-PHP-version-for-a-domain-in-cPanel-or-WHM" target="_blank" rel="noopener">{{ $say('how_to_change_it') }}</a></span></li>
+        @endif
+        @if ($permission['curl_enabled'])
+            <li class="is-good"><i><x-k.icon name="check" :size="15" /></i><b>{{ $say('connections_to_other_services') }}</b></li>
+        @else
+            <li class="is-missing"><i><x-k.icon name="close" :size="15" /></i><b>{{ $say('connections_to_other_services') }}</b><span>{{ $say('curl_is_switched_off') }}</span></li>
+        @endif
+        @if ($permission['db_file_write_perm'])
+            <li class="is-good"><i><x-k.icon name="check" :size="15" /></i><b>{{ $say('the_settings_file_can_be_written') }} <code dir="ltr">.env</code></b></li>
+        @else
+            <li class="is-missing"><i><x-k.icon name="close" :size="15" /></i><b>{{ $say('the_settings_file_can_be_written') }} <code dir="ltr">.env</code></b><span>{{ $say('let_the_server_write_this_file_then_look_again') }}</span></li>
+        @endif
+        @if ($permission['routes_file_write_perm'])
+            <li class="is-good"><i><x-k.icon name="check" :size="15" /></i><b>{{ $say('the_file_of_the_addresses_can_be_written') }} <code dir="ltr">RouteServiceProvider.php</code></b></li>
+        @else
+            <li class="is-missing"><i><x-k.icon name="close" :size="15" /></i><b>{{ $say('the_file_of_the_addresses_can_be_written') }} <code dir="ltr">RouteServiceProvider.php</code></b><span>{{ $say('let_the_server_write_this_file_then_look_again') }}</span></li>
+        @endif
+    </ul>
 
-    <div class="card mt-4">
-        <div class="p-4 mb-md-3 mx-xl-4 px-md-5">
-            <div class="d-flex justify-content-end mb-2">
-                <a href="https://docs.6amtech.com/docs-six-valley/intro/" class="d-flex align-items-center gap-1"
-                   target="_blank">
-                    {{ "Read Documentation" }}
-                    <span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                          data-bs-title="Follow our documentation">
-                            <img src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info.svg') }}"
-                                 class="svg" alt="">
-                    </span>
-                </a>
-            </div>
-
-            <div class="d-flex align-items-center column-gap-3 flex-wrap mb-4">
-                <h5 class="fw-bold fs text-uppercase">{{ "Step 1." }}</h5>
-                <h5 class="fw-normal">{{ "Check & Verify File Permissions" }}</h5>
-            </div>
-
-            <div class="bg-light p-4 rounded mb-4">
-                <h6 class="fw-bold text-uppercase fs m-0 letter-spacing  mb-4 pb-sm-3 --fs-14px">
-                    {{ "Required Database Information" }}
-                </h6>
-
-                <div class="px-xl-2 pb-sm-3">
-                    <div class="row g-4 g-md-5">
-                        <div class="col-md-6">
-                            <div class="d-flex gap-3 align-items-center">
-                                <img alt=""
-                                     src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/php-version.svg') }}">
-                                <div class="d-flex align-items-center gap-2 justify-content-between flex-grow-1">
-                                    {{ "PHP Version 8.2 +" }}
-                                    @php($phpVersion = number_format((float)phpversion(), 2, '.', ''))
-                                    @if ($phpVersion >= 8.2)
-                                        <img width="20" alt=""
-                                             src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/check.png') }}">
-                                    @else
-                                        <span class="cursor-pointer" data-bs-toggle="tooltip"
-                                              data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                                              data-bs-html="true" data-bs-delay='{"hide":1000}'
-                                              data-bs-title="Your php version in server is lower than 8.2 version
-                                                   <a href='https://support.cpanel.net/hc/en-us/articles/360052624713-How-to-change-the-PHP-version-for-a-domain-in-cPanel-or-WHM'
-                                                   class='d-block' target='_blank'>See how to update</a> ">
-                                                <img class="svg text-danger" alt=""
-                                                     src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info.svg') }}">
-                                            </span>
-                                    @endif
-
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="d-flex gap-3 align-items-center">
-                                <img alt=""
-                                     src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/curl-enabled.svg') }}">
-                                <div class="d-flex align-items-center gap-2 justify-content-between flex-grow-1">
-                                    {{ "Curl Enabled" }}
-                                    @if ($permission['curl_enabled'])
-                                        <img width="20" alt=""
-                                             src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/check.png') }}">
-                                    @else
-                                        <span class="cursor-pointer" data-bs-toggle="tooltip"
-                                              data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                                              data-bs-html="true" data-bs-delay='{"hide":1000}'
-                                              data-bs-title="Curl extension is not enabled in your server. To enable go to PHP version > extensions and select curl.">
-                                                <img class="svg text-danger" alt=""
-                                                     src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info.svg') }}">
-                                            </span>
-                                    @endif
-
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="d-flex gap-3 align-items-center">
-                                <img alt=""
-                                     src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/route-service.svg') }}">
-                                <div class="d-flex align-items-center gap-2 justify-content-between flex-grow-1">
-                                    {{ ".env File Permission" }}
-                                    @if ($permission['db_file_write_perm'])
-                                        <img width="20" alt=""
-                                             src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/check.png') }}">
-                                    @else
-                                        <span class="cursor-pointer" data-bs-toggle="tooltip"
-                                              data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                                              data-bs-html="true" data-bs-delay='{"hide":1000}'
-                                              data-bs-title="...">
-                                                <img class="svg text-danger" alt=""
-                                                     src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info.svg') }}">
-                                            </span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="d-flex gap-3 align-items-center">
-                                <img alt=""
-                                     src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/route-service.svg') }}">
-                                <div class="d-flex align-items-center gap-2 justify-content-between flex-grow-1">
-                                    {{ "RouteServiceProvider.php File Permission" }}
-                                    @if ($permission['routes_file_write_perm'])
-                                        <img width="20" alt=""
-                                             src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/check.png') }}">
-                                    @else
-                                        <span class="cursor-pointer" data-bs-toggle="tooltip"
-                                              data-bs-placement="top" data-bs-custom-class="custom-tooltip"
-                                              data-bs-html="true" data-bs-delay='{"hide":1000}'
-                                              data-bs-title="...">
-                                                <img class="svg text-danger" alt=""
-                                                     src="{{ dynamicAsset(path: 'public/assets/installation/assets/img/svg-icons/info.svg') }}">
-                                            </span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="text-center">
-                <p>{{ "All the permissions are provided successfully ?" }}</p>
-                @if ($permission['curl_enabled'] == 1 && $permission['db_file_write_perm'] == 1 && $permission['routes_file_write_perm'] == 1 && $phpVersion >= 8.2)
-                    <a href="{{ route('step2') }}" class="btn btn-dark px-sm-5">
-                        {{ "Proceed Next" }}
-                    </a>
-                @endif
-            </div>
-        </div>
-    </div>
+    @if ($permission['curl_enabled'] == 1 && $permission['db_file_write_perm'] == 1 && $permission['routes_file_write_perm'] == 1 && $phpVersion >= 8.2)
+        <a href="{{ route('step2') }}" class="k-entry__button">{{ $say('Continue') }}</a>
+    @else
+        <a href="{{ route('step1') }}" class="k-entry__button">{{ $say('look_again') }}</a>
+    @endif
+    <p class="k-opening__aside"><a href="https://docs.6amtech.com/docs-six-valley/intro/" target="_blank" rel="noopener">{{ $say('read_the_guide') }}</a></p>
 @endsection

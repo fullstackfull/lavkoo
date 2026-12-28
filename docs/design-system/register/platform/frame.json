@@ -11,8 +11,9 @@
         "kind": "frame",
         "address": "/admin/component-snippets",
         "seen by": "the head office",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One part of the cabinet on its own: the live message on dotted paper, its markup, look and script under it on the dark side with one press to copy."
     },
     "resources/views/layouts/admin/component.blade.php": {
         "name": "General Settings",
@@ -128,7 +129,8 @@
     "resources/views/layouts/blank.blade.php": {
         "name": "Blank",
         "kind": "frame",
-        "old look": 1,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The door of the opening: the door of the shop at the side stands a little wider with every step, the way of five steps lies under it; no database is asked and the words are those of the browser's language."
     }
 }
