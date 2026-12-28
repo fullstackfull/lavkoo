@@ -28,7 +28,7 @@
                         @endif
                         <div><dt>{{ translate('sold_from_the_store') }}</dt><dd>{{ $selected->storefront_sellable ? translate('yes') : translate('no') }}</dd></div>
                         <div><dt>{{ translate('offered_to_channels') }}</dt><dd>{{ $selected->publishable_channels ? implode(', ', array_map($labels->outlet(...), $selected->publishable_channels)) : translate('none_of_them') }}</dd></div>
-                        <div><dt>{{ translate('skus') }}</dt><dd class="k-num">{{ number_format($skus) }}</dd></div>
+                        @unless ($sku)<div><dt>{{ translate('skus') }}</dt><dd class="k-num">{{ number_format($skus) }}</dd></div>@endunless
                     </x-k.facts>
                 </div>
                 <form method="POST" action="{{ route('admin.sales-channels.inventory.locations.channels', $selected->id) }}">@csrf
