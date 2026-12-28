@@ -612,7 +612,7 @@ return [
 	"Click_to_view_the_file" => "انقر لعرض الملف",
 	"Close" => "إغلاق",
 	"Close_this_ticket" => "أغلق هذه التذكرة",
-	"Closed" => "مغلق",
+	"Closed" => 'مغلقة',
 	"Closes" => "يغلق",
 	"Closes_In" => "يغلق في",
 	"Code_is_required!" => "الكود مطلوب!",

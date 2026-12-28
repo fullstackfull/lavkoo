@@ -7613,5 +7613,4 @@ return [
 	'its_number_stands_on_its_page_in_the_list_of_the_products' => 'ऊपर इसका नंबर लिखें, देशों की मुहरों वाला पासपोर्ट खुलेगा। नंबर उत्पाद के पन्ने पर है।',
 	'one_figure_to_another' => ':from से :to',
 	'a_figure_and_above' => ':from और ऊपर',
-	'it_is_closed' => 'बंद',
 ];

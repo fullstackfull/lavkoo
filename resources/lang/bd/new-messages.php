@@ -33,7 +33,7 @@ return [
 	"language_change_successfully" => "Language change successfully",
 	"Recent_View" => "Recent View",
 	"Ending_Soon" => "Ending Soon",
-	"Closed" => "Closed",
+	"Closed" => 'বন্ধ',
 	"Closes_In" => "Closes In",
 	"Start_Price" => "Start Price",
 	"Bid" => "Bid",
@@ -7762,5 +7762,4 @@ return [
 	'its_number_stands_on_its_page_in_the_list_of_the_products' => 'উপরে পণ্যের নম্বর লিখুন, দেশগুলোর সিলসহ পাসপোর্ট খুলবে। নম্বরটি পণ্যের পাতায় আছে।',
 	'one_figure_to_another' => ':from থেকে :to',
 	'a_figure_and_above' => ':from ও তার বেশি',
-	'it_is_closed' => 'বন্ধ',
 ];

@@ -14914,5 +14914,4 @@ return [
 	'its_number_stands_on_its_page_in_the_list_of_the_products' => 'اكتب رقم المنتج في الأعلى فيُفتح جوازه بأختام البلدان. الرقم مكتوب في صفحة المنتج.',
 	'one_figure_to_another' => ':from إلى :to',
 	'a_figure_and_above' => ':from وما فوق',
-	'it_is_closed' => 'مغلقة',
 ];
