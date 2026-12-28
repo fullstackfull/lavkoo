@@ -169,7 +169,7 @@ body.lk .search_button:not(.lk-top__find) { position: absolute; inset-inline: au
 
 // Links and pictures of the merchant's own in the menu. A link in a colour of its own carries it as its ground, so that its letters stay legible
 body.lk .lk-menu-link:not(.is-like_the_others) { span { display: inline-block; padding: 4px 13px; border-radius: 999px; background: var(--lk-primary); color: var(--lk-on-primary); }
-  &.is-accent span { background: var(--lk-accent); color: var(--lk-on-accent); } &.is-highlight span { background: var(--lk-highlight); color: #0B2E22; }
+  &.is-accent span { background: var(--lk-accent); color: var(--lk-on-accent); } &.is-highlight span { background: var(--lk-highlight); color: var(--lk-highlight-ink); }
 }
 .lk-menu-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; } }
 .lk-phone-departments > .lk-menu-links { grid-column: 1 / -1; padding-block: 8px; }

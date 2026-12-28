@@ -128,12 +128,21 @@ final class GardenPalette
             $chosen['lamp-glow'] = $this->clear($worn[$isNight ? 'accent' : 'primary'], 34);
         }
 
+        if (!$this->isUsual('highlight')) {
+            $ink = $this->contrast->inkOn($worn['highlight']);
+            $chosen += ['offer' => $worn['highlight'], 'offer-ink' => $ink, 'highlight-ink' => $ink];
+        }
+
         $usualDepth = ExperienceContract::defaults()['shape']['shadow'];
         if ($this->depth !== null && $this->depth !== $usualDepth) {
             $chosen['shade'] = $this->castAt($this->depth / $usualDepth);
         }
 
-        return $chosen + self::LIGHTS[$this->light] + ['lamp-ink' => $worn['on_primary'], 'lamp-card-ink' => $worn['on_accent']];
+        // An offer is marked in the light of the shop until the look gives the offers a colour of their own.
+        return $chosen + self::LIGHTS[$this->light] + [
+            'lamp-ink' => $worn['on_primary'], 'lamp-card-ink' => $worn['on_accent'],
+            'offer' => 'var(--lk-lamp)', 'offer-ink' => $worn['on_primary'], 'highlight-ink' => '#0B2E22',
+        ];
     }
 
     /**
