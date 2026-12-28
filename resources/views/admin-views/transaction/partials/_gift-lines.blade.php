@@ -26,8 +26,8 @@
                 <td class="k-cell--sl">{{ $bonuses->firstItem() + $place }}</td>
                 <td class="k-cell--place" dir="auto">{{ $bonus->user ? $bonus->user->f_name . ' ' . $bonus->user->l_name : translate('not_found') }}</td>
                 <td><span class="k-num k-quiet k-break">{{ $bonus->transaction_id }}</span></td>
-                <td><time class="k-num k-quiet" datetime="{{ $bonus->created_at?->toIso8601String() }}">{{ $bonus->created_at?->format('Y/m/d ' . config('timeformat')) }}</time></td>
-                <td>{{ $bonus->payment_method ? translateIfKnown(str_replace('_', ' ', $bonus->payment_method)) : '—' }}</td>
+                <td><time class="k-quiet" datetime="{{ $bonus->created_at?->toIso8601String() }}">{{ dateForItsReaders($bonus->created_at, 'j F Y') }} <span class="k-num" dir="ltr">{{ $bonus->created_at?->format(config('timeformat') ?: 'H:i') }}</span></time></td>
+                <td>{{ $bonus->payment_method ? ucwords(translateIfKnown(str_replace('_', ' ', $bonus->payment_method))) : '—' }}</td>
                 <td class="k-table__num">{{ walletMoney(movement: $bonus, amount: $bonus->credit) }}</td>
                 <td class="k-table__num k-cell--total">{{ walletBalanceMoney(movement: $bonus, amount: $bonus->admin_bonus) }}</td>
                 <td class="k-cell--do">

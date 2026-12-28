@@ -5696,4 +5696,6 @@ return [
 	'confirm_the_purchase_and_the_shop_is_brought_up_to_date' => 'ক্রয় নিশ্চিত করুন, দোকান হালনাগাদ হবে।',
 	'update_the_shop' => 'দোকান হালনাগাদ করুন',
 	'let_the_server_write_this_file_then_look_again' => 'সার্ভারকে এই ফাইলে লিখতে দিন, তারপর আবার দেখুন।',
+	'a_day_is_written_in_the_language_of_the_reader' => 'পাঠকের ভাষায় লেখা একটি দিন; চাপ দিলে ক্যালেন্ডার খোলে',
+	'the_chapters_of_a_long_form_each_bead_fills_with_what_is_written' => 'দীর্ঘ ফর্মের অধ্যায়গুলো; যা লেখা হয় তাতে প্রতিটি পুঁতি ভরে ওঠে',
 ];

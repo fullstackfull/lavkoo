@@ -571,7 +571,7 @@ class ACustomersSheetPrintsEachMovementInItsOwnMoneyTest extends TestCase
     {
         preg_match_all('/' . preg_quote(rtrim($cell, '>'), '/') . '[^>]*>(.*?)<\/t[dh]>/s', $html, $cells);
 
-        return array_map(static fn (string $text): string => trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($text)))), $cells[1]);
+        return array_map(static fn (string $text): string => trim((string) preg_replace('/[\s\x{00A0}]+/u', ' ', html_entity_decode(strip_tags($text)))), $cells[1]);
     }
 
     /** @return array{string, string} the debit and the credit above the table */

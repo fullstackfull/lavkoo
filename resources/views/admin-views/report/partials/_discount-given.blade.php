@@ -8,7 +8,13 @@
     <dl>
         @foreach ($discount_blocks as $block)
             @php($country = MoneyOnThePage::countryOf(countedIn: $block))
-            <div>@if (count($discount_blocks) > 1)<dt>@if ($country)<x-k.flag :market="$country" :size="20" /> {{ StorefrontChoice::nameOf(country: $country) }}@else{{ orderCurrencyCode(order: $block) }}@endif</dt>@endif<dd dir="ltr">{{ orderMoney(order: $block, amount: $block['statistics']['total_discount']) }}</dd></div>
+            <div>
+                @if (count($discount_blocks) > 1)
+                    <dt>{{ orderCurrencyCode(order: $block) }}</dt>
+                    @if ($country)<dd class="k-codes__of"><x-k.flag :market="$country" :size="20" /> {{ StorefrontChoice::nameOf(country: $country) }}</dd>@endif
+                @endif
+                <dd dir="ltr">{{ orderMoney(order: $block, amount: $block['statistics']['total_discount']) }}</dd>
+            </div>
         @endforeach
     </dl>
 </section>
