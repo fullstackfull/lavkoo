@@ -34,7 +34,7 @@
                 <a @class(['k-round k-round--small', 'is-off' => !$previousOrder]) @if ($previousOrder) href="{{ route('vendor.orders.details', [$previousOrder['id']]) }}" @else aria-disabled="true" @endif aria-label="{{ translate('earlier_sale') }}" data-k-tip="{{ translate('earlier_sale') }}"><x-k.icon name="chevron-start" :size="17" /></a>
                 <a @class(['k-round k-round--small', 'is-off' => !$nextOrder]) @if ($nextOrder) href="{{ route('vendor.orders.details', [$nextOrder['id']]) }}" @else aria-disabled="true" @endif aria-label="{{ translate('later_sale') }}" data-k-tip="{{ translate('later_sale') }}"><x-k.icon name="chevron-end" :size="17" /></a>
             </nav>
-            <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</time>
+            <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</time>
         </header>
 
         <div class="k-slip__till">

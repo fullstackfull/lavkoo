@@ -44,7 +44,7 @@
                                 $name = $movement->product?->getRawOriginal('name') ?: translate('a_product_that_was_deleted') . ' ' . $movement->product_id;
                             @endphp
                             <li>
-                                <time datetime="{{ $movement->created_at?->toIso8601String() }}">{{ $movement->created_at?->format('H:i') }}</time>
+                                <time datetime="{{ $movement->created_at?->toIso8601String() }}">{{ dateForItsReaders($movement->created_at, 'g:i A') }}</time>
                                 <img src="{{ getStorageImages(path: $movement->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="54" loading="lazy">
                                 <span class="k-moved__what"><b dir="auto">{{ $name }}</b><small>{{ translate($movement->type === 'return' && $change < 0 ? 'was_corrected' : ($kinds[$movement->type] ?? $movement->type)) }}@if ($movement->product?->code){{ translate('list_comma') }}<bdi class="k-num" dir="ltr">{{ $movement->product->code }}</bdi>@endif</small></span>
                                 <span class="k-moved__way" style="--k-many:{{ round(min(1, abs($change) / $most), 3) }}"><i class="{{ $change >= 0 ? 'is-in' : 'is-out' }}" dir="ltr">{{ $change > 0 ? '+' : '' }}{{ $change }}</i></span>

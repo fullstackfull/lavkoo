@@ -71,7 +71,7 @@
                 </p>
             @endif
             @if ($before)
-                <p @class(['k-shelf__time', 'is-late' => $sla['is_late']])>{{ translate($sla['is_late'] ? 'should_have_left_by' : 'leaves_before') }} <time class="k-num" datetime="{{ $before->toIso8601String() }}">{{ dateForItsReaders($before, $before->isToday() ? 'g:i A' : 'j M g:i A') }}</time></p>
+                <p @class(['k-shelf__time', 'is-late' => $sla['is_late']])>{{ translate($sla['is_late'] ? 'should_have_left_by' : 'leaves_before') }} <time class="k-num" datetime="{{ $before->toIso8601String() }}">{{ dateForItsReaders($before, $before->isToday() ? 'g:i A' : 'j M, g:i A') }}</time></p>
             @endif
             @if ($next)
                 <button type="button" class="k-shelf__next" data-k-status="{{ $next['status'] }}">

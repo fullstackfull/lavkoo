@@ -168,8 +168,9 @@
                                 <h2>{{ translate('vendor_Wallet') }} ({{ $code }})</h2>
                                 <p class="k-purse__lead"><b class="k-num">{{ accountMoney($code, $held['withdrawable'] ?? 0) }}</b> <span>{{ ($held['withdrawable'] ?? 0) < 0 ? translate('it_will_be_taken_from_what_you_earn_next') : translate('withdrawable_now') }}</span></p>
                                 <dl>
-                                    <div class="is-held"><dt>{{ translate('pending_clearance') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending'] ?? 0) }}</dd></div>
-                                    <div class="is-away"><dt>{{ translate('reserved_open_payout') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['reserved'] ?? 0)) }}</dd></div>
+                                    <div class="is-free"><dt>{{ translate('available') }}</dt><dd class="k-num">{{ accountMoney($code, $held['available'] ?? 0) }}</dd></div>
+                                    <div class="is-held"><dt>{{ translate('pending_in_return_window') }}</dt><dd class="k-num">{{ accountMoney($code, $held['pending'] ?? 0) }}</dd></div>
+                                    <div class="is-away"><dt>{{ translate('reserved_for_payouts') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['reserved'] ?? 0)) }}</dd></div>
                                     <div class="is-paid"><dt>{{ translate('paid_out') }}</dt><dd class="k-num">{{ accountMoney($code, abs($held['paid'] ?? 0)) }}</dd></div>
                                 </dl>
                             </div>

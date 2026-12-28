@@ -41,7 +41,7 @@
     </div>
 
     <p class="k-order__when">
-        <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y g:i A') }}</time>
+        <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</time>
         @if($order?->edited_status == 1)<x-k.badge tone="info" :dot="false">{{ translate('Edited') }}</x-k.badge>@endif
         @include('vendor-views.order.partials._state', ['status' => $order['order_status']])
     </p>

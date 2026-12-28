@@ -43,7 +43,7 @@ class Navigation
                     ['key' => 'actions', 'label' => 'nav_action_center', 'route' => 'seller.actions', 'badge' => 'actions_mine'],
                     // The panel's own dashboard, untouched and still where it has always been.
                     // The Seller Center home sits beside it, not over it.
-                    ['key' => 'dashboard.classic', 'label' => 'nav_classic_dashboard', 'url' => 'vendor/dashboard', 'legacy' => true],
+                    ['key' => 'dashboard.classic', 'label' => 'dashboard', 'url' => 'vendor/dashboard', 'legacy' => true],
                 ],
             ],
             [
@@ -53,13 +53,13 @@ class Navigation
                 'permission' => 'orders.view',
                 'items' => [
                     ['key' => 'orders', 'label' => 'nav_all_orders', 'route' => 'seller.orders.index', 'permission' => 'orders.view'],
-                    ['key' => 'orders.ready', 'label' => 'nav_ready_to_ship', 'route' => 'seller.orders.index', 'params' => ['view' => 'ready_to_ship'], 'permission' => 'orders.view', 'badge' => 'orders_ready'],
-                    ['key' => 'orders.shipped', 'label' => 'nav_shipped', 'route' => 'seller.orders.index', 'params' => ['view' => 'shipped'], 'permission' => 'orders.view'],
-                    ['key' => 'orders.delivered', 'label' => 'nav_delivered', 'route' => 'seller.orders.index', 'params' => ['view' => 'delivered'], 'permission' => 'orders.view'],
-                    ['key' => 'orders.cancelled', 'label' => 'nav_cancelled', 'route' => 'seller.orders.index', 'params' => ['view' => 'cancelled'], 'permission' => 'orders.view'],
+                    ['key' => 'orders.ready', 'label' => 'packaging', 'route' => 'seller.orders.index', 'params' => ['view' => 'ready_to_ship'], 'permission' => 'orders.view', 'badge' => 'orders_ready'],
+                    ['key' => 'orders.shipped', 'label' => 'out_for_delivery', 'route' => 'seller.orders.index', 'params' => ['view' => 'shipped'], 'permission' => 'orders.view'],
+                    ['key' => 'orders.delivered', 'label' => 'delivered', 'route' => 'seller.orders.index', 'params' => ['view' => 'delivered'], 'permission' => 'orders.view'],
+                    ['key' => 'orders.cancelled', 'label' => 'cancelled_or_not_delivered', 'route' => 'seller.orders.index', 'params' => ['view' => 'cancelled'], 'permission' => 'orders.view'],
                     ['key' => 'returns', 'label' => 'nav_returns', 'route' => 'seller.returns.index', 'permission' => 'orders.view', 'badge' => 'returns_open', 'badgeTone' => 'returns_severity'],
                     ['key' => 'refunds', 'label' => 'nav_refunds', 'route' => 'seller.refunds.index', 'permission' => 'orders.view'],
-                    ['key' => 'messages', 'label' => 'nav_messages', 'url' => 'vendor/messages/index/customer', 'permission' => 'orders.view', 'legacy' => true],
+                    ['key' => 'messages', 'label' => 'messages', 'url' => 'vendor/messages/index/customer', 'permission' => 'orders.view', 'legacy' => true],
                 ],
             ],
             [
@@ -147,7 +147,7 @@ class Navigation
                 'icon' => 'chart-line-up',
                 'permission' => 'promotions.manage',
                 'items' => [
-                    ['key' => 'campaigns', 'label' => 'nav_campaigns', 'url' => 'vendor/clearance-sale', 'permission' => 'promotions.manage', 'legacy' => true],
+                    ['key' => 'campaigns', 'label' => 'clearance_sale', 'url' => 'vendor/clearance-sale', 'permission' => 'promotions.manage', 'legacy' => true],
                     ['key' => 'coupons', 'label' => 'nav_coupons', 'url' => 'vendor/coupon/index', 'permission' => 'promotions.manage', 'legacy' => true],
                     ['key' => 'advertising', 'label' => 'nav_advertising', 'route' => 'seller.advertising.index'],
                     ['key' => 'growth.opportunities', 'label' => 'nav_opportunities', 'route' => 'seller.opportunities.index'],
@@ -329,14 +329,16 @@ class Navigation
      * Which group and item the current request is inside.
      *
      * Matched on the path rather than the route name so a saved-view query (`?view=late`) still
-     * resolves to its list, and a detail page still lights its parent.
+     * resolves to its list, and a detail page still lights its parent. A view that stands in the menu
+     * itself lights its own line.
      *
+     * @param  array<string, mixed>  $asked  the query of the request
      * @return array{group: ?string, item: ?string}
      */
-    public static function active(string $path, array $groups): array
+    public static function active(string $path, array $groups, array $asked = []): array
     {
         $path = '/' . trim(parse_url($path, PHP_URL_PATH) ?: '', '/');
-        $best = ['group' => null, 'item' => null, 'length' => -1];
+        $best = ['group' => null, 'item' => null, 'fits' => [-1, 0]];
 
         foreach ($groups as $group) {
             foreach ($group['items'] as $item) {
@@ -346,8 +348,10 @@ class Navigation
                 }
 
                 $matches = $path === $href || str_starts_with($path, rtrim($href, '/') . '/');
-                if ($matches && strlen($href) > $best['length']) {
-                    $best = ['group' => $group['key'], 'item' => $item['key'], 'length' => strlen($href)];
+                $view = $item['params'] ?? [];
+                $fits = [strlen($href), count($view)];
+                if ($matches && array_diff_assoc($view, array_filter($asked, 'is_string')) === [] && $fits > $best['fits']) {
+                    $best = ['group' => $group['key'], 'item' => $item['key'], 'fits' => $fits];
                 }
             }
         }

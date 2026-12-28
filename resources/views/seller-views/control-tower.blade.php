@@ -30,7 +30,7 @@
         ['label' => translate('wait_to_be_packed_and_sent'), 'value' => $queue['awaiting_shipment'] ?? 0, 'href' => Shell::route('seller.orders.index', ['view' => 'ship_today'])],
         ['label' => translate('close_to_the_promised_hour'), 'value' => $queue['sla_at_risk'] ?? 0, 'href' => Shell::route('seller.orders.index', ['view' => 'sla_risk'])],
         ['label' => translate('returns_wait_for_your_answer'), 'value' => $queue['returns_to_answer'] ?? 0, 'href' => Shell::route('seller.returns.index') ?? url('vendor/refund/index/pending')],
-        ['label' => translate('goods_about_to_run_out'), 'value' => $queue['low_stock_products'] ?? 0, 'href' => Shell::route('seller.inventory.index', ['view' => 'low_stock'])],
+        ['label' => translate('goods_gone_or_running_out'), 'value' => $queue['low_stock_products'] ?? 0, 'href' => Shell::route('seller.inventory.index', ['view' => 'low_stock'])],
     ];
     $shown = 4;
 @endphp
@@ -39,7 +39,7 @@
     <div class="k-tower" data-k-tower>
         <x-k.page-header :title="translate('nav_control_tower')">
             <x-slot:actions>
-                <span class="k-tower__asked">{{ translate('as_it_stood_at') }} {{ dateForItsReaders($checkedAt, 'H:i') }}</span>
+                <span class="k-tower__asked">{{ translate('as_it_stood_at') }} {{ dateForItsReaders($checkedAt, 'g:i A') }}</span>
                 <a class="k-round" href="{{ request()->fullUrl() }}" aria-label="{{ translate('refresh') }}" data-k-tip="{{ translate('refresh') }}"><x-k.icon name="refresh" :size="17" /></a>
             </x-slot:actions>
         </x-k.page-header>
@@ -73,7 +73,7 @@
             @endif
 
             @if ($bands->isEmpty() && ($autoResolved === null || ($autoResolved['count'] ?? 0) === 0))
-                <x-k.empty scene="rings_link" :title="translate('nothing_needs_attention')" :text="Copy::line('nothing_needs_attention_body', ['time' => dateForItsReaders($checkedAt, 'H:i')])">
+                <x-k.empty scene="rings_link" :title="translate('nothing_needs_attention')" :text="Copy::line('nothing_needs_attention_body', ['time' => dateForItsReaders($checkedAt, 'g:i A')])">
                     <x-slot:action>
                         @if ($ordersUrl = Shell::route('seller.orders.index'))<x-k.button variant="primary" :href="$ordersUrl">{{ translate('open_order_queue') }}</x-k.button>@endif
                         @if ($historyUrl = Shell::route('seller.automation.history'))<x-k.button variant="secondary" :href="$historyUrl">{{ translate('nav_automation_history') }}</x-k.button>@endif
@@ -120,7 +120,7 @@
                                                     @include('seller-views.partials._due', ['at' => $issue['due_at'] ?? null])
                                                     @if ($issue['affected_count'] > 1)<span>{{ translate('touches') }}: <b class="k-num">{{ number_format($issue['affected_count']) }}</b></span>@endif
                                                     @if (($issue['escalation_level'] ?? 0) > 0)<span class="k-matter__raised"><x-k.icon name="trend-up" :size="14" />{{ translate('was_raised_because_it_waited') }}</span>@endif
-                                                    @if ($issue['first_detected_at'])<span>{{ translate('seen_first') }}: {{ dateForItsReaders(\Illuminate\Support\Carbon::parse($issue['first_detected_at']), 'j M, H:i') }}</span>@endif
+                                                    @if ($issue['first_detected_at'])<span>{{ translate('seen_first') }}: {{ dateForItsReaders(\Illuminate\Support\Carbon::parse($issue['first_detected_at']), 'j M, g:i A') }}</span>@endif
                                                     @if ($issue['impact_score'])<span data-k-tip="{{ translate('of_a_hundred_measured_against_your_own_shop') }}">{{ translate('impact') }}: <b class="k-num">{{ $issue['impact_score'] }}</b></span>@endif
                                                 </span>
                                             </div>
@@ -144,7 +144,7 @@
                                 <x-k.icon name="check-circle" :size="18" />
                                 <span>@if ($trailUrl = Shell::route('seller.issues.show', $issue['id']))<a href="{{ $trailUrl }}">{{ translate($issue['title']) }}</a>@else{{ translate($issue['title']) }}@endif
                                     @if ($issue['resolution_type'])<small>{{ translate($issue['resolution_type'] === 'auto' ? 'resolved_automatically' : $issue['resolution_type']) }}</small>@endif</span>
-                                @if ($issue['resolved_at'])<time>{{ dateForItsReaders(\Illuminate\Support\Carbon::parse($issue['resolved_at']), 'j M, H:i') }}</time>@endif
+                                @if ($issue['resolved_at'])<time>{{ dateForItsReaders(\Illuminate\Support\Carbon::parse($issue['resolved_at']), 'j M, g:i A') }}</time>@endif
                             </li>
                         @endforeach
                     </ul>
