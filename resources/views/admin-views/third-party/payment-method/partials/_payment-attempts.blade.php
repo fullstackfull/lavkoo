@@ -13,6 +13,21 @@
         AttemptStatus::Redirected->value => 'on-the-road',
         default => 'waiting',
     };
+    // What went wrong is kept in the English of the log. The reasons this shop writes itself are told in the words of the reader.
+    $whyItFailed = static fn (object $attempt): ?string => match ($attempt->last_error_code) {
+        'never_created_confirmed' => translate('an_operator_found_no_invoice_at_the_provider'),
+        'never_created' => translate('the_provider_has_no_invoice_for_it_and_nothing_was_charged'),
+        'already_paid_elsewhere' => translate('this_order_was_already_paid_by_another_payment'),
+        'amount_changed' => translate('the_total_of_the_order_changed_before_it_was_paid'),
+        'bad_payment_url' => translate('the_provider_gave_no_page_to_pay_on'),
+        'paid_after_abandonment' => translate('it_was_paid_after_we_had_given_it_up'),
+        'request_amount_changed' => translate('the_order_costs_something_else_now'),
+        'amount_unreadable' => translate('the_provider_did_not_say_how_much_was_paid'),
+        'currency_mismatch' => translate('it_was_paid_in_another_currency_than_the_order'),
+        'amount_mismatch' => translate('another_amount_was_paid_than_the_order_costs'),
+        'reference_missing', 'reference_mismatch', 'invoice_mismatch' => translate('the_provider_answered_about_another_payment'),
+        default => null,
+    };
     $isStranded = static fn (object $attempt): bool => $attempt->status === 'paid' && $attempt->hook_completed_at === null;
     $isInDoubt = static fn (object $attempt): bool => $attempt->status === 'created' && $attempt->payment_url === null && $attempt->live_slot !== null;
     $mayBeAppliedAgain = static fn (object $attempt): bool => $isStranded($attempt) && $attempt->hook_started_at !== null;
@@ -42,7 +57,7 @@
         @if ($attempts->isEmpty())
             <x-k.empty :scene="$isAsked ? 'search_none' : 'receipt'" :title="$isAsked ? translate('nothing_matches_these_words') : translate('no_payments_yet')">
                 @if ($isAsked)
-                    <x-slot:action><x-k.button :href="route('admin.third-party.payment-method.myfatoorah.index') . '#payments'">{{ translate('all') }}</x-k.button></x-slot:action>
+                    <x-slot:action><x-k.button :href="route('admin.third-party.payment-method.myfatoorah.index') . '#payments'">{{ translate('show_all_the_payments') }}</x-k.button></x-slot:action>
                 @endif
             </x-k.empty>
         @else
@@ -78,8 +93,8 @@
                                 @endif
                             </td>
                             <td class="k-cell--when" data-k-name="{{ translate('created') }}">
-                                <span><time datetime="{{ $attempt->created_at }}">{{ dateForItsReaders($attempt->created_at, 'j M · H:i') }}</time>
-                                <span class="k-table__under">{{ translate('last_checked') }}: {{ $attempt->last_verified_at ? dateForItsReaders($attempt->last_verified_at, 'j M · H:i') : '—' }}</span></span>
+                                <span><time datetime="{{ $attempt->created_at }}">{{ dateForItsReaders($attempt->created_at, 'j F g:i A') }}</time>
+                                <span class="k-table__under">{{ translate('last_checked') }}: {{ $attempt->last_verified_at ? dateForItsReaders($attempt->last_verified_at, 'j F g:i A') : '—' }}</span></span>
                             </td>
                             <td class="k-cell--do">
                                 <div class="k-taken__do">
@@ -106,7 +121,9 @@
                                 <td colspan="5">
                                     <p title="{{ $attempt->last_error_message ?? $attempt->hook_error }}">
                                         <x-k.icon name="alert" :size="15" /><span class="visually-hidden">{{ translate('last_error') }}</span>
-                                        @if($attempt->last_error_code)
+                                        @if($why = $whyItFailed($attempt))
+                                            <span>{{ $why }}</span>
+                                        @elseif($attempt->last_error_code)
                                             <code dir="ltr">{{ $attempt->last_error_code }}</code> <span dir="auto">{{ Str::limit($attempt->last_error_message, 90) }}</span>
                                         @else
                                             <span dir="auto">{{ Str::limit($attempt->hook_error, 90) }}</span>

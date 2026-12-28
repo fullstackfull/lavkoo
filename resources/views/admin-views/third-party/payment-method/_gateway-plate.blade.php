@@ -71,7 +71,7 @@
         @endif
         @if ($collectsIn !== [])
             <span class="k-gate__markets" role="img" aria-label="{{ translate('it_collects_in') }} {{ implode(', ', array_map(StorefrontChoice::nameOf(...), $collectsIn)) }}" data-k-tip="{{ translate('it_collects_in') }} {{ implode(', ', array_map(StorefrontChoice::nameOf(...), $collectsIn)) }}">
-                @foreach (array_slice($collectsIn, 0, 4) as $market)<img src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . strtolower(substr($market, 0, 2)) . '.png') }}" alt="" width="22" height="22" loading="lazy">@endforeach
+                @foreach (array_slice($collectsIn, 0, 4) as $market)<x-k.flag :market="$market" :size="22" />@endforeach
                 @if (count($collectsIn) > 4)<b class="k-num">+{{ count($collectsIn) - 4 }}</b>@endif
             </span>
         @endif

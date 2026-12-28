@@ -58,7 +58,7 @@ final class ProductCountry
     /** How the tools name a country: its name in the reader's language and the currency its storefront sells in. A code that is no longer configured is shown as it is stored. */
     public static function label(string $country): string
     {
-        if (!in_array($country, self::options(), true)) {
+        if (!in_array($country, self::configured(), true)) {
             return $country;
         }
 
