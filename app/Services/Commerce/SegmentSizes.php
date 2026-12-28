@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * How many customers stand in each group at this moment, asked of the database in one question for the head of their page.
+ * How many customers stand in each group at this moment, asked of the database in one question for all the groups of their page.
  *
  * It answers the way {@see SegmentRules::holds()} does for one customer: a rule that reads something a customer does not have (the days since an
  * order never placed) does not hold, a day counts once it is whole, and a group without a rule holds nobody.
@@ -42,17 +42,31 @@ final class SegmentSizes
     {
         $orders = DB::table('orders')->where('is_guest', 0)->groupBy('customer_id')
             ->selectRaw('customer_id, COUNT(*) as orders_count, MAX(created_at) as last_order_at, COALESCE(SUM(order_amount), 0) as total_spent');
-        $count = static fn (?CustomerSegment $segment): int => (int) DB::table('users')
-            ->when($segment?->ruleRows(), static function (Builder $customers, array $rules) use ($orders): void {
-                $customers->leftJoinSub($orders, 'bought', 'bought.customer_id', '=', 'users.id');
-                array_walk($rules, static fn (array $rule) => self::narrow(customers: $customers, rule: $rule));
-            })
-            ->count('users.id');
+        $ruled = $segments->filter(static fn (CustomerSegment $segment): bool => $segment->ruleRows() !== []);
+        $counts = DB::table('users')->selectRaw('COUNT(users.id) as everybody');
+        if ($ruled->isNotEmpty()) {
+            $counts->leftJoinSub($orders, 'bought', 'bought.customer_id', '=', 'users.id');
+        }
+        foreach ($ruled as $segment) {
+            self::countThoseOf(segment: $segment, counts: $counts);
+        }
+        $counted = $counts->first();
 
         return [
-            'all' => $count(null),
-            'of' => $segments->mapWithKeys(static fn (CustomerSegment $segment): array => [$segment->id => $segment->ruleRows() === [] ? 0 : $count($segment)])->all(),
+            'all' => (int) $counted->everybody,
+            'of' => $segments->mapWithKeys(static fn (CustomerSegment $segment): array => [$segment->id => (int) ($counted->{'in_' . $segment->id} ?? 0)])->all(),
         ];
+    }
+
+    /** The rules of a group are written as the conditions of a query and counted as one more figure of the one that is asked. */
+    private static function countThoseOf(CustomerSegment $segment, Builder $counts): void
+    {
+        $customers = DB::table('users');
+        foreach ($segment->ruleRows() as $rule) {
+            self::narrow(customers: $customers, rule: $rule);
+        }
+        $conditions = substr($customers->getGrammar()->compileWheres($customers), strlen('where '));
+        $counts->selectRaw("SUM(CASE WHEN {$conditions} THEN 1 ELSE 0 END) as in_{$segment->id}", $customers->getRawBindings()['where']);
     }
 
     /** @param array<string, mixed> $rule */

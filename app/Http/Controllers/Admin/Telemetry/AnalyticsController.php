@@ -339,9 +339,10 @@ class AnalyticsController extends BaseController
     private function liveWithNames(int $minutes = 30): array
     {
         $live = $this->reporting->live($minutes);
+        $codes = [];
 
         foreach ($live['events'] ?? [] as $event) {
-            $event->currency = $this->takings->codeOf(recorded: $event->currency);
+            $event->currency = $codes[(string) $event->currency] ??= $this->takings->codeOf(recorded: $event->currency);
         }
 
         return $live + ['names' => $this->things->namesIn($live['events'] ?? [])];

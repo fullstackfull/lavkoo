@@ -237,6 +237,17 @@ final class StorefrontMarketRows
         return [self::COLUMN => is_string($market) && $market !== '' ? $market : null];
     }
 
+    /**
+     * The market each of these rows names, asked once for all of them: null for one that names none, and nothing for an id that names no row.
+     *
+     * @param list<int|string> $ids
+     * @return array<int|string, string|null>
+     */
+    public function marketsNamedBy(string $table, array $ids): array
+    {
+        return $ids === [] || !$this->tableCarriesAMarket($table) ? [] : DB::table($table)->whereIn('id', $ids)->pluck(self::COLUMN, 'id')->all();
+    }
+
     public function forget(): void
     {
         $this->columnReady = [];

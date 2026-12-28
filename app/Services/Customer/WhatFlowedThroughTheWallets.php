@@ -79,6 +79,11 @@ final class WhatFlowedThroughTheWallets
         $has = Schema::getColumnListing($model->getTable());
         // What WalletRowMoney reads of a movement; a movement of a time before a column existed names nothing there.
         $told = array_values(array_intersect(['transaction_type', 'currency_code', 'source_type', MarketBalanceKind::MARKET_COLUMN], $has));
+        // Thousands of rows tell a few dozen things: whether a market keeps its balances itself is asked once for each of them, and is forgotten with this answer.
+        $moneys = [];
+        $moneyOf = static function (object $row, string $figure) use (&$moneys, $told): array {
+            return $moneys[$figure . json_encode(array_map(static fn (string $column): mixed => $row->{$column}, $told))] ??= WalletRowMoney::{$figure}($row);
+        };
         $bonus = in_array(self::BONUS, $has, true) ? 'sum(admin_bonus)' : '0';
 
         return $model->newQuery()
@@ -92,8 +97,8 @@ final class WhatFlowedThroughTheWallets
             ->toBase()
             ->get()
             ->flatMap(static fn (object $row): array => array_filter([
-                self::part(row: $row, money: WalletRowMoney::of($row), source: (string) $row->transaction_type, came: (float) $row->came, went: (float) $row->went, movements: (int) $row->movements),
-                (float) $row->laid_on_top > 0 ? self::part(row: $row, money: WalletRowMoney::ofTheBalance($row), source: self::BONUS, came: (float) $row->laid_on_top, went: 0.0, movements: 0) : null,
+                self::part(row: $row, money: $moneyOf($row, 'of'), source: (string) $row->transaction_type, came: (float) $row->came, went: (float) $row->went, movements: (int) $row->movements),
+                (float) $row->laid_on_top > 0 ? self::part(row: $row, money: $moneyOf($row, 'ofTheBalance'), source: self::BONUS, came: (float) $row->laid_on_top, went: 0.0, movements: 0) : null,
             ]));
     }
 

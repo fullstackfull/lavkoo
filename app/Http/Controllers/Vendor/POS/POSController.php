@@ -101,6 +101,7 @@ class POSController extends BaseController
                 }
             ], dataLimit: PagedList::sizeOrTheShopsDefault()
         );
+        $products->loadMissing('seller');
         $cartId = $this->cartService->aWalkInCounterNameNoHeldCounterHolds();
         $this->cartService->getNewCartSession(cartId: $cartId);
         $customers = $this->customerRepo->getListWhereNotIn(ids: [0], servedBySeller: $vendorId);

@@ -17,6 +17,9 @@ use Illuminate\Support\Collection;
  */
 abstract class SwitchedPromotionMarkets extends PromotionMarkets
 {
+    /** @var array<string, Collection<int, covariant Model>> by kind, only in a copy {@see forTheList()} made */
+    private array $liveOnesRead = [];
+
     /** The column that says whether a promotion of this kind is live. */
     abstract protected function switchColumn(): string;
 
@@ -26,6 +29,9 @@ abstract class SwitchedPromotionMarkets extends PromotionMarkets
      * @return Collection<int, covariant Model>
      */
     abstract protected function liveOnesOfTheKindOf(Model $promotion): Collection;
+
+    /** What two promotions have in common that a storefront shows one of at a time. */
+    abstract protected function kindOf(Model $promotion): string;
 
     /** Writes the switch through the repository of the kind, so that what the row's own events do -- the caches, the audit trail -- is done. */
     abstract protected function write(Model $promotion, bool $isLive): void;
@@ -104,10 +110,26 @@ abstract class SwitchedPromotionMarkets extends PromotionMarkets
      */
     private function standingDownFor(Model $promotion, array $markets): ?Collection
     {
-        $standingDown = $this->liveOnesOfTheKindOf($promotion)
+        $standingDown = $this->liveOnesBeside($promotion)
             ->reject(static fn (Model $other): bool => $other->is($promotion))
             ->filter(fn (Model $other): bool => $this->shareAMarket(markets: $this->of($other), others: $markets));
 
         return $standingDown->every(fn (Model $other): bool => $this->mayChange($other)) ? $standingDown : null;
+    }
+
+    /** @return Collection<int, covariant Model> */
+    private function liveOnesBeside(Model $promotion): Collection
+    {
+        if (!$this->isForAList()) {
+            return $this->liveOnesOfTheKindOf($promotion);
+        }
+
+        $kind = $this->kindOf($promotion);
+        if (!isset($this->liveOnesRead[$kind])) {
+            $this->liveOnesRead[$kind] = $this->liveOnesOfTheKindOf($promotion);
+            $this->read(promotions: $this->liveOnesRead[$kind]);
+        }
+
+        return $this->liveOnesRead[$kind];
     }
 }

@@ -82,6 +82,7 @@ class CustomerWalletController extends BaseController
 
         $flow = WhatFlowedThroughTheWallets::of(filters: $filters);
         $transactions = $this->walletTransactionRepo->getListWhere(searchValue: requestString('searchValue') ?: null, filters: $filters, relations: ['user'], dataLimit: PagedList::sizeOrTheShopsDefault());
+        $transactions->loadMissing('user');
         $customer = "all";
         if (isset($request['customer_id']) && $request['customer_id'] != 'all' && !is_null($request['customer_id']) && $request->has('customer_id')) {
             $customer = $this->customerRepo->getFirstWhere(params: ['id' => $request['customer_id']]);

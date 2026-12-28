@@ -71,10 +71,9 @@ final class NotificationAccountBoard
             return [];
         }
 
-        return array_map(fn (string $market): array => [
-            'market' => $market,
-            'own' => $this->profiles->for(channel: $channel, country: $market)?->isShared() === false,
-        ], $this->markets());
+        $served = $this->profiles->marketsServedByTheirOwnAccount(channel: $channel);
+
+        return array_map(static fn (string $market): array => ['market' => $market, 'own' => in_array($market, $served, true)], $this->markets());
     }
 
     /**

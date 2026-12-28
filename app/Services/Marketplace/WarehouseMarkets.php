@@ -60,25 +60,35 @@ final class WarehouseMarkets
      */
     public function marketsOf(int|string $warehouseId): array
     {
-        if (!$this->derivable()) {
+        return $this->marketsOfEach(warehouseIds: [$warehouseId])[$warehouseId] ?? [];
+    }
+
+    /**
+     * {@see marketsOf()} for the warehouses of a list, asked once.
+     *
+     * @param list<int|string> $warehouseIds
+     * @return array<int|string, list<string>> by warehouse, nothing for an empty shelf
+     */
+    public function marketsOfEach(array $warehouseIds): array
+    {
+        if ($warehouseIds === [] || !$this->derivable()) {
             return [];
         }
 
-        $markets = DB::table(self::SHELVES)
+        $rows = DB::table(self::SHELVES)
             ->join('products', 'products.id', '=', self::SHELVES . '.product_id')
-            ->where(self::SHELVES . '.warehouse_id', $warehouseId)
+            ->whereIn(self::SHELVES . '.warehouse_id', $warehouseIds)
             ->where(self::SHELVES . '.quantity', '>', 0)
             ->distinct()
-            ->pluck('products.' . StorefrontMarketRows::COLUMN)
-            ->all();
+            ->get([self::SHELVES . '.warehouse_id', 'products.' . StorefrontMarketRows::COLUMN . ' as market']);
 
         $derived = [];
 
-        foreach ($markets as $market) {
-            $code = trim((string) $market) === '' ? $this->rows->defaultCountry() : strtoupper(trim((string) $market));
+        foreach ($rows as $row) {
+            $code = trim((string) $row->market) === '' ? $this->rows->defaultCountry() : strtoupper(trim((string) $row->market));
 
-            if (!in_array($code, $derived, true)) {
-                $derived[] = $code;
+            if (!in_array($code, $derived[$row->warehouse_id] ?? [], true)) {
+                $derived[$row->warehouse_id][] = $code;
             }
         }
 

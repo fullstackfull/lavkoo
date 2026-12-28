@@ -132,6 +132,19 @@ final class InventoryLocationMarket
     }
 
     /**
+     * {@see marketOfProduct()} for every product of a list, asked once.
+     *
+     * @param list<int> $productIds
+     * @return array<int, string> by product
+     */
+    public function marketOfEachProduct(array $productIds): array
+    {
+        $named = $this->rows->marketsNamedBy(self::PRODUCTS, $productIds);
+
+        return array_combine($productIds, array_map(fn (int $productId): string => $this->marketNamed($named[$productId] ?? null), $productIds));
+    }
+
+    /**
      * The market a NEW location is given, or null while this does not apply.
      *
      * A location made for a marketplace account takes that account's country, which the account's own settings state
