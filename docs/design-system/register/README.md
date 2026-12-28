@@ -10,10 +10,10 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 
 | | pages | composed | nothing to compose | waiting | windows | forms | tables | fields | uploads |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| **All** | 857 | 105 | 43 | 709 | 469 | 939 | 557 | 3814 | 203 |
-| [The platform panel](#the-platform-panel) | 494 | 105 | 12 | 377 | 301 | 705 | 381 | 2707 | 144 |
+| **All** | 857 | 105 | 45 | 707 | 469 | 939 | 557 | 3814 | 203 |
+| [The platform panel](#the-platform-panel) | 494 | 105 | 13 | 376 | 301 | 705 | 381 | 2707 | 144 |
 | [The vendor panel](#the-vendor-panel) | 109 | 0 | 0 | 109 | 72 | 117 | 92 | 497 | 28 |
-| [The website](#the-website) | 205 | 0 | 31 | 174 | 96 | 117 | 48 | 610 | 31 |
+| [The website](#the-website) | 205 | 0 | 32 | 173 | 96 | 117 | 48 | 610 | 31 |
 | [Letters and sheets](#letters-and-sheets) | 49 | 0 | 0 | 49 | 0 | 0 | 36 | 0 | 0 |
 
 ## The platform panel
@@ -43,7 +43,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [doors](platform/doors.json) | 1 | 0 | 0 | 1 | 0 | 1 | 0 | 4 | 0 |
 | [employee](platform/employee.json) | 4 | 0 | 0 | 4 | 3 | 4 | 1 | 18 | 2 |
 | [file-manager](platform/file-manager.json) | 1 | 0 | 0 | 1 | 2 | 2 | 1 | 7 | 2 |
-| [frame](platform/frame.json) | 15 | 5 | 8 | 2 | 7 | 1 | 1 | 6 | 0 |
+| [frame](platform/frame.json) | 15 | 5 | 9 | 1 | 7 | 1 | 1 | 6 | 0 |
 | [fulfillment](platform/fulfillment.json) | 8 | 0 | 0 | 8 | 5 | 9 | 15 | 93 | 0 |
 | [inhouse-shop](platform/inhouse-shop.json) | 3 | 0 | 0 | 3 | 3 | 4 | 0 | 13 | 2 |
 | [installation](platform/installation.json) | 9 | 9 | 0 | 0 | 0 | 5 | 0 | 22 | 0 |
@@ -127,7 +127,7 @@ The screens of the two phone apps have a register of the same kind in `lavkooapp
 | [pieces](website/pieces.json) | 37 | 0 | 31 | 6 | 43 | 31 | 2 | 216 | 12 |
 | [products](website/products.json) | 6 | 0 | 0 | 6 | 4 | 6 | 0 | 43 | 0 |
 | [seller-view](website/seller-view.json) | 3 | 0 | 0 | 3 | 2 | 4 | 0 | 35 | 4 |
-| [system-partials](website/system-partials.json) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| [system-partials](website/system-partials.json) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | [taxmodule](website/taxmodule.json) | 12 | 0 | 0 | 12 | 6 | 13 | 15 | 31 | 0 |
 | [theme-sections](website/theme-sections.json) | 64 | 0 | 0 | 64 | 0 | 4 | 1 | 5 | 0 |
 | [users-profile](website/users-profile.json) | 22 | 0 | 0 | 22 | 35 | 28 | 8 | 142 | 15 |

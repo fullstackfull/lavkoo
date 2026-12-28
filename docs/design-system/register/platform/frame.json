@@ -118,7 +118,8 @@
         "name": "App seller",
         "kind": "frame",
         "old look": 0,
-        "state": "waits"
+        "state": "apart",
+        "why": "An empty file; no page names it."
     },
     "resources/views/layouts/back-end/partials/_header.blade.php": {
         "name": "Header",
