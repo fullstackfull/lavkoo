@@ -12329,4 +12329,8 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'Pulsa otra vez para cambiarlo en todas las tiendas',
 	'press_again_to_revoke' => 'Pulsa otra vez para revocar',
 	'a_brand_that_is_no_longer_there' => 'una marca que ya no existe',
+	'what_people_say_of_the_goods' => 'Lo que dicen los clientes de los productos',
+	'wait_for_your_answer' => 'esperan tu respuesta',
+	'shown_in_the_shop' => 'Visibles en la tienda',
+	'the_reply_is_with' => 'Responde',
 ];

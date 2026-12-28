@@ -22,6 +22,13 @@ interface ReviewRepositoryInterface extends RepositoryInterface
      */
     public function getListWhereIn(bool $globalScope = true, array $orderBy = [], ?string $searchValue = null, array $filters = [], array $whereInFilters = [], array $relations = [], array $nullFields = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator;
 
+    /**
+     * How the stars of the reviews that were asked for are spread, by the same questions the list is asked with.
+     *
+     * @return array<int, int> how many reviews gave five stars, four, three, two and one
+     */
+    public function countByRating(?string $searchValue = null, array $filters = [], array $whereInFilters = [], array $nullFields = []): array;
+
 
     /**
      * @param string $whereHas

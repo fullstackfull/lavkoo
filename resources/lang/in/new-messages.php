@@ -5014,4 +5014,8 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'सभी दुकानों के लिए बदलने हेतु फिर दबाएँ',
 	'press_again_to_revoke' => 'रद्द करने हेतु फिर दबाएँ',
 	'a_brand_that_is_no_longer_there' => 'एक ब्रांड जो अब नहीं है',
+	'what_people_say_of_the_goods' => 'ग्राहक उत्पादों के बारे में क्या कहते हैं',
+	'wait_for_your_answer' => 'आपके जवाब की प्रतीक्षा में',
+	'shown_in_the_shop' => 'दुकान में दिखती हैं',
+	'the_reply_is_with' => 'जवाब देगा',
 ];

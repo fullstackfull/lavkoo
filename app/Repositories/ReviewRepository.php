@@ -87,7 +87,36 @@ class ReviewRepository implements ReviewRepositoryInterface
 
     public function getListWhereIn(bool $globalScope = true, array $orderBy = [], ?string $searchValue = null, array $filters = [], array $whereInFilters = [], array $relations = [], array $nullFields = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
-        $query = $this->review->with($relations)
+        $query = $this->matching(globalScope: $globalScope, searchValue: $searchValue, filters: $filters, whereInFilters: $whereInFilters, nullFields: $nullFields)
+            ->with($relations)
+            ->when(!empty($orderBy), function ($query) use ($orderBy) {
+                return $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+            });
+
+        $filters += ['searchValue' => $searchValue];
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
+    }
+
+    public function countByRating(?string $searchValue = null, array $filters = [], array $whereInFilters = [], array $nullFields = []): array
+    {
+        $given = $this->matching(globalScope: false, searchValue: $searchValue, filters: $filters, whereInFilters: $whereInFilters, nullFields: $nullFields)
+            ->toBase()->selectRaw('rating, COUNT(*) AS many')->groupBy('rating')->pluck('many', 'rating');
+
+        $stars = array_fill_keys([5, 4, 3, 2, 1], 0);
+        foreach ($given as $star => $many) {
+            // The column is a decimal, so five stars come back as "5.00000000".
+            if (isset($stars[(int) $star])) {
+                $stars[(int) $star] += (int) $many;
+            }
+        }
+
+        return $stars;
+    }
+
+    /** The reviews that were asked for, before they are ordered, counted or cut into pages. */
+    private function matching(bool $globalScope, ?string $searchValue, array $filters, array $whereInFilters, array $nullFields): Builder
+    {
+        return $this->review->newQuery()
             ->when(isset($filters['added_by']) && $filters['added_by'] == 'seller', function ($query) use ($filters) {
                 return $query->whereHas('product', function ($query) use ($filters) {
                     return $query->where('added_by', $filters['added_by']);
@@ -125,6 +154,11 @@ class ReviewRepository implements ReviewRepositoryInterface
                     });
                 });
             })
+            ->when(isset($filters['rating']), fn ($query) => $query->where('rating', $filters['rating']))
+            ->when(isset($filters['is_answered']), function ($query) use ($filters) {
+                // Nobody writes back to a customer who is gone, so such a review does not wait.
+                return $filters['is_answered'] ? $query->whereHas('reply') : $query->whereDoesntHave('reply')->whereHas('customer');
+            })
             ->when(isset($filters['status']), function ($query) use ($filters) {
                 return $query->where('status', $filters['status']);
             })
@@ -148,13 +182,7 @@ class ReviewRepository implements ReviewRepositoryInterface
                     })->orWhereIn('product_id', $whereInFilters['product_id'] ?? [])
                         ->orWhereIn('customer_id', $whereInFilters['customer_id'] ?? []);
                 });
-            })
-            ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                return $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
-
-        $filters += ['searchValue' => $searchValue];
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
     }
 
     public function getListWhereHas(string $whereHas, array $whereHasFilter, array $orderBy = [], ?string $searchValue = null, array $filters = [], array $whereInFilters = [], array $relations = [], array $nullFields = [], bool $globalScope = true, int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator

@@ -13341,4 +13341,8 @@ ____________________________________________________on_search_engines_and_see_th
 	'press_again_to_change_it_for_every_shop' => 'اضغط ثانيةً لتغييره على كل المتاجر',
 	'press_again_to_revoke' => 'اضغط ثانيةً للإبطال',
 	'a_brand_that_is_no_longer_there' => 'علامة لم تعد موجودة',
+	'what_people_say_of_the_goods' => 'ما يقوله العملاء عن المنتجات',
+	'wait_for_your_answer' => 'بانتظار ردّك',
+	'shown_in_the_shop' => 'ظاهرة في المتجر',
+	'the_reply_is_with' => 'الرد لدى',
 ];
