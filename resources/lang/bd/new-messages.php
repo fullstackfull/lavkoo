@@ -9971,4 +9971,5 @@ return [
 	'name_of_the_reason' => 'সিস্টেমে কারণটির নাম',
 	'name_of_our_brand_or_category' => 'আমাদের ব্র্যান্ড বা বিভাগের নাম',
 	'entered_by_hand' => 'হাতে লেখা',
+	'discount_for_a_limited_time' => 'ছাড়টি সীমিত সময়ের জন্য',
 ];

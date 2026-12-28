@@ -20765,4 +20765,5 @@ return [
 	'name_of_the_reason' => 'Name of the reason in the system',
 	'name_of_our_brand_or_category' => 'Our name for the brand or category',
 	'entered_by_hand' => 'Entered by hand',
+	'discount_for_a_limited_time' => 'The discount is for a limited time',
 ];

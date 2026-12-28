@@ -45,7 +45,7 @@ html:not([data-lk-motion="off"]) body.lk .lk-product .lk-show__niche { @media (p
 body.lk .lk-heart { font-size: 19px; i { display: block; line-height: 1; transform: translateY(1px); } .fa-heart { color: var(--lk-sand); } .wishlist-tooltip { bottom: auto !important; top: calc(100% + 8px) !important; width: max-content; padding: 6px 14px; border-radius: 99px; background: var(--lk-text); color: var(--lk-background); font: 600 calc(13px * var(--lk-scale, 1))/1.5 var(--lk-font, inherit); inset-inline-start: 0; left: auto; transform: none; } .remove { display: none; } }
 
 @include narrow {
-  body.lk .lk-product { --show: clamp(320px, 51dvh, 600px); --stage: calc(var(--show) + 104px); padding-bottom: 40px; &__way { display: none; } &__night { border-radius: 0; --lamp: 50%; } }
+  body.lk .lk-product { --show: clamp(300px, 45dvh, 600px); --stage: calc(var(--show) + 104px); padding-bottom: 40px; &__way { display: none; } &__night { border-radius: 0; --lamp: 50%; } }
   body.lk .lk-product .lk-item__pictures { height: calc(var(--show) + 80px); }
   body.lk .lk-show { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); padding-block: 14px 40px; &.has-many { grid-template-columns: minmax(0, 1fr) 62px; gap: 0 10px; } &__niche, &__tools, &__plinth { grid-column: 1; } &__row { grid-area: 1 / 2; width: 62px; } &__tools > :nth-child(3) { display: none; } }
   body.lk .quickviewSliderThumb2 { .swiper-wrapper { gap: 10px; padding: 5px; } button { width: 50px; height: 62px; } }
@@ -164,9 +164,10 @@ body.lk .lk-photos { position: fixed; inset: 0; width: 100vw; max-width: none; h
   .lk-show__way { &.is-before { inset-inline-start: 20px; } &.is-after { inset-inline-end: 20px; } @media (hover: none) { display: none; } } }
 body.lk .lk-ways-to-send { display: grid; gap: 10px; }
 
-body.lk .lk-quick-frame { max-width: min(1040px, calc(100vw - 32px)); .modal-content { overflow: hidden; } }
+body.lk .lk-quick-frame { max-width: min(1040px, calc(100vw - 32px)); .modal-content { overflow: clip; } }
 body.lk .lk-quick { position: relative; display: grid; padding: 0; > * { grid-area: auto; } > .lk-window__shut { position: absolute; z-index: 5; top: 14px; inset-inline-end: 14px; margin: 0; background: var(--lk-pane-over); }
-  .lk-item__pictures { padding: 0 14px; overflow: hidden; } .lk-item__buy { display: grid; gap: 18px; align-content: start; min-width: 0; padding: 26px clamp(20px, 3vw, 34px); .lk-btn.is-text { justify-self: start; } } .lk-item__name { width: calc(100% - 40px); font-size: clamp(1.25rem, 1.05rem + .7vw, 1.6rem); }
+  .lk-item__pictures { padding: 0 14px; overflow: hidden; } .lk-item__buy { display: grid; gap: 18px; align-content: start; min-width: 0; --side: clamp(20px, 3vw, 34px); padding: 26px var(--side); .lk-btn.is-text { justify-self: start; } } .lk-item__name { width: calc(100% - 40px); font-size: clamp(1.25rem, 1.05rem + .7vw, 1.6rem); }
   .lk-show__tools > :nth-child(n) { top: 14px; } .lk-show__tools { top: -14px; }
-  @include wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-height: min(88dvh, 760px); .lk-item__pictures { min-height: 560px; } .lk-item__buy { overflow-y: auto; outline: 0; } .lk-show { grid-template-columns: 70px minmax(0, 1fr) 20px; padding-block: 40px 40px; } .lk-show__niche { align-self: end; height: auto; width: 100%; } .lk-show__row { width: 70px; } .lk-show__light { bottom: 100px; } .is-after { inset-inline-end: -8px; } }
+  .lk-take { position: sticky; z-index: 2; bottom: 0; margin-inline: calc(var(--side) * -1); padding: 12px var(--side); background: var(--lk-surface); }
+  @include wide { grid-template: fit-content(min(88dvh, 760px)) / minmax(0, 1fr) minmax(0, 1fr); .lk-item__pictures { min-height: 560px; } .lk-item__buy { overflow-y: auto; outline: 0; } .lk-show { grid-template-columns: 70px minmax(0, 1fr) 20px; padding-block: 40px 40px; } .lk-show__niche { align-self: end; height: auto; width: 100%; } .lk-show__row { width: 70px; } .lk-show__light { bottom: 100px; } .is-after { inset-inline-end: -8px; } }
   @include narrow { .lk-item__pictures { height: 400px; } .lk-item__buy { margin-top: -26px; z-index: 1; border-radius: var(--lk-r-glass) var(--lk-r-glass) 0 0; background: var(--lk-surface); } .lk-item__name { width: 100%; } } }

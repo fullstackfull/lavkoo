@@ -18239,4 +18239,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'name_of_the_reason' => 'اسم السبب في النظام',
 	'name_of_our_brand_or_category' => 'اسم العلامة أو التصنيف لدينا',
 	'entered_by_hand' => 'أُدخلت يدويًا',
+	'discount_for_a_limited_time' => 'الخصم لفترة محدودة',
 ];

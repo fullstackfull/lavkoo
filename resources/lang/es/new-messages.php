@@ -17137,4 +17137,5 @@ return [
 	'name_of_the_reason' => 'Nombre del motivo en el sistema',
 	'name_of_our_brand_or_category' => 'Nuestro nombre de la marca o categoría',
 	'entered_by_hand' => 'Introducido a mano',
+	'discount_for_a_limited_time' => 'El descuento es por tiempo limitado',
 ];

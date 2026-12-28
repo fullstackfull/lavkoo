@@ -9823,4 +9823,5 @@ return [
 	'name_of_the_reason' => 'सिस्टम में कारण का नाम',
 	'name_of_our_brand_or_category' => 'हमारे ब्रांड या श्रेणी का नाम',
 	'entered_by_hand' => 'हाथ से दर्ज',
+	'discount_for_a_limited_time' => 'यह छूट सीमित समय के लिए है',
 ];
