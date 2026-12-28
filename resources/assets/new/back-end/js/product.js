@@ -148,6 +148,13 @@ function getRequestFunctionality(getUrlPrefix, id, getElementType) {
                 }
             }
         },
+        // The list did not come: the product keeps the sub category it stands in, by its number, so that saving does not take it away.
+        error: function () {
+            const kept = new URLSearchParams(getUrlPrefix.split("?")[1]).get("sub_category");
+            if (isSelect && Number(kept) && turn === getRequestFunctionality.turns[id]) {
+                $("#" + id).empty().append(new Option("#" + kept, kept, true, true));
+            }
+        },
         complete: function () {
             $("#loading").fadeOut();
         },
