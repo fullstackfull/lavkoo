@@ -13,10 +13,14 @@
             <div>
                 <p class="k-holds__label">{{ $label }}</p>
                 <p class="k-holds__figure k-num">{{ $held[$kind][0]['says'] }}</p>
+                @if ($held[$kind][0]['left'] !== null)
+                    <p class="k-holds__left">{{ translate('still_there_of_all_that_came_in') . ': ' . number_format($held[$kind][0]['left'] * 100) . '%' }}</p>
+                @elseif (array_filter(array_column($held[$kind], 'left'), is_float(...)) === [])
+                    <p class="k-holds__left">{{ translate('nothing_ever_came_in') }}</p>
+                @endif
                 @foreach (array_slice($held[$kind], 1) as $purse)
                     <p class="k-holds__own"><span>{{ $purse['where'] }}</span> <b class="k-num">{{ $purse['says'] }}</b></p>
                 @endforeach
-                <p class="k-holds__left">{{ $held[$kind][0]['left'] === null ? translate('nothing_ever_came_in') : translate('still_there_of_all_that_came_in') . ': ' . number_format($held[$kind][0]['left'] * 100) . '%' }}</p>
 @if ($kind === 'points' && in_array(true, array_column($held['points'], 'isBelowZero'), true))
                 <p class="k-holds__owed" data-k-owed><x-k.icon name="info" :size="16" /> <span>{{ translate('a_refund_took_back_more_points_than_the_customer_still_had') }}</span></p>
 @endif

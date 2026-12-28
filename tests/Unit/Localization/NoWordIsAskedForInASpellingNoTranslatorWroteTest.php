@@ -88,16 +88,10 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      * Six more were decided on 2026-12-26 (F-051): the sheets of the Seller Center name a movement and an order by what the row holds, as the screens they are
      * the sheets of do. {@see EveryWordOfAStockMovementHasATextTest} holds the words of a movement.
      *
-     * Eleven more were decided on 2026-12-28 (F-061): the pages of the platform are composed anew, and what a row is called, the state of an order, of a
+     * Seventeen more were decided on 2026-12-28 (F-061): the pages of the platform are composed anew, and what a row is called, the state of an order, of a
      * settlement or of an account, is said where its picture stands as well as in its row. Each of these names comes from a closed list of the platform.
      */
-    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1581;
-
-    /** @var array{asked: array<string, list<string>>, dynamic: array<string, string>}|null the tree is read once for all the questions of this class */
-    private static ?array $callsOfTheTree = null;
-
-    /** @var array<string, list<string>>|null */
-    private static ?array $keysOfTheLanguageFiles = null;
+    private const CALLS_WHOSE_KEY_IS_BUILT_AT_RUNTIME = 1587;
 
     /**
      * The sixteen corrections that reached `resources/views` and never reached the theme copy beside it.
@@ -821,7 +815,6 @@ class NoWordIsAskedForInASpellingNoTranslatorWroteTest extends TestCase
      */
     private const ANSWERED_LINES_THAT_WERE_REPLACED = [
         'JPG,_JPEG,_PNG_image_size_:_max_2_MB' => 'F-035: what fits an upload field is written beside it from one table, with the size, the shape, the formats and the weight the server takes',
-        'to_save_the_changes.' => 'F-061: the page that sets up a transfer account shows the account as the slip its customer will meet, and its guide tells how a transfer goes in four moments instead of six written steps',
     ];
 
     public function test_no_key_is_asked_for_in_a_case_no_language_file_holds_while_another_case_is_held(): void

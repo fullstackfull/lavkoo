@@ -1674,7 +1674,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     /** That the page prints those rows in each row's own money, which is the half of this the view owns. */
     public function test_the_vendor_report_screen_prints_each_row_in_the_money_of_that_row(): void
     {
-        $view = (string) file_get_contents(base_path('resources/views/admin-views/report/seller-product-sale.blade.php'));
+        $view = (string) file_get_contents(base_path('resources/views/admin-views/report/partials/_vendor-sales.blade.php'));
 
         foreach (['total_order_amount', 'total_admin_commission'] as $figure) {
             $this->assertStringContainsString(

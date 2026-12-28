@@ -3,6 +3,7 @@
 namespace Tests\Feature\Marketplace;
 
 use App\Http\Controllers\Admin\Marketplace\BrandRegistryController;
+use App\Http\Controllers\Admin\Marketplace\CommissionRuleController;
 use App\Models\Product;
 use App\Services\Marketplace\ProductModerationService;
 use App\Services\Marketplace\ProductsToLookAt;
@@ -38,7 +39,7 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
             $table->string('image')->nullable();
             $table->string('image_storage_type')->nullable();
         });
-        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims'] as $table) {
+        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims', 'commission_rules'] as $table) {
             Schema::dropIfExists($table);
         }
         Schema::create('product_moderation_events', function (Blueprint $table): void {
@@ -64,7 +65,7 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims'] as $table) {
+        foreach (['product_moderation_events', 'brand_claim_documents', 'brand_claims', 'commission_rules'] as $table) {
             Schema::dropIfExists($table);
         }
 
@@ -130,6 +131,38 @@ class ThePageOfADecisionShowsWhatIsDecidedAboutTest extends TestCase
 
         $this->assertSame([7 => ['own' => 2, 'others' => 1]], $page['exposure'], 'the figures are read of the claims of the page, not of the page about them');
         $this->assertSame([1], array_keys($page['shops']));
+    }
+
+    public function test_a_sale_that_is_tried_on_the_commission_rules_is_the_sale_of_a_shop(): void
+    {
+        Schema::create('commission_rules', function (Blueprint $table): void {
+            $table->id();
+            $table->string('scope_type');
+            $table->unsignedBigInteger('scope_id')->nullable();
+            $table->string('rate_type');
+            foreach (['percentage', 'fixed_amount', 'min_amount', 'max_amount'] as $figure) {
+                $table->decimal($figure, 24, 8)->nullable();
+            }
+            $table->integer('priority')->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->dateTime('starts_at')->nullable();
+            $table->dateTime('ends_at')->nullable();
+            $table->string('label')->nullable();
+            $table->timestamps();
+        });
+        $rule = ['scope_id' => null, 'rate_type' => 'percentage', 'fixed_amount' => 0, 'is_active' => 1, 'ends_at' => null];
+        DB::table('commission_rules')->insert([
+            ['id' => 1, 'scope_type' => 'global', 'percentage' => 10, 'priority' => 1] + $rule,
+            ['id' => 2, 'scope_type' => 'vendor', 'scope_id' => 9, 'percentage' => 8, 'priority' => 5] + $rule,
+            ['id' => 3, 'scope_type' => 'global', 'percentage' => 50, 'priority' => 90, 'ends_at' => now()->subDay()] + $rule,
+        ]);
+        DB::table('products')->where('id', 10)->update(['user_id' => 9]);
+
+        $page = app(CommissionRuleController::class)->index(Request::create('/', 'GET', ['preview_amount' => 200, 'preview_product_id' => 10]))->getData();
+
+        $this->assertSame([2, 1], $page['running']->pluck('id')->all(), 'the rule that is asked first lies on top');
+        $this->assertSame([3], $page['resting']->pluck('id')->all(), 'a rule whose days are over rests');
+        $this->assertSame([2, 16.0], [$page['preview']['result']['rule_id'], (float) $page['preview']['result']['commission_amount']], 'the product brings its shop with it');
     }
 
     public function test_a_shop_is_called_by_its_name_then_by_its_owner_then_by_its_number(): void

@@ -24,6 +24,21 @@ trait BuildsStaffOrderWorld
 
     use BuildsStaffScopeWorld;
 
+    /** The riyal, which is what the shop counts in: a page that writes an amount reads both. */
+    protected function buildTheCurrencyOfTheShop(): void
+    {
+        Schema::create('currencies', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->nullable();
+            $table->string('symbol')->nullable();
+            $table->string('code')->nullable();
+            $table->string('exchange_rate')->default(1);
+            $table->boolean('status')->default(true);
+        });
+        DB::table('currencies')->insert([['id' => 1, 'name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => 1]]);
+        DB::table('business_settings')->insert([['type' => 'system_default_currency', 'value' => '1']]);
+    }
+
     protected function buildStaffOrderTables(): void
     {
         $this->buildStaffAdminTables();
@@ -177,16 +192,7 @@ trait BuildsStaffOrderWorld
             $table->decimal('discount_amount', 40, 20)->default(0);
             $table->timestamps();
         });
-        Schema::create('currencies', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->nullable();
-            $table->string('symbol')->nullable();
-            $table->string('code')->nullable();
-            $table->string('exchange_rate')->default(1);
-            $table->boolean('status')->default(true);
-        });
-        DB::table('currencies')->insert([['id' => 1, 'name' => 'Saudi riyal', 'symbol' => 'SAR', 'code' => 'SAR', 'exchange_rate' => 1]]);
-        DB::table('business_settings')->insert([['type' => 'system_default_currency', 'value' => '1']]);
+        $this->buildTheCurrencyOfTheShop();
         Schema::create('delivery_men', function (Blueprint $table) {
             $table->id();
             $table->string('f_name')->nullable();

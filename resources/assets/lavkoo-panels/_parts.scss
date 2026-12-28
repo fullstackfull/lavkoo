@@ -254,6 +254,8 @@ body.v2-active .v2-main :is(label, div):has(> .drop-label) { background-color: v
 
 // A phone number is read from its plus sign on, in Arabic too.
 body.v2-active .v2-main a[href^="tel:"] { unicode-bidi: isolate; direction: ltr; }
+// a figure is written from left to right and stands on the side its words stand on, also when it has a line of its own
+:where(.k-num) { text-align: -webkit-match-parent; text-align: match-parent; }
 @media (min-width: 768px) { .k-overview .k-page-head__actions { flex-wrap: nowrap; .custom-select { width: auto !important; } } }
 @media (max-width: 767px) {
   body.v2-active .v2-main :is(.k-btn, .ana-range__option, .ana-rail__item, .mon-range__option, .mon-rail__link, .dev-rail__item, a.k-row) { min-height: 44px; }

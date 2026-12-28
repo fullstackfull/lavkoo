@@ -41,7 +41,7 @@ final class PageInventory
     /** Scripts of the application itself, whose selectors make an id or a class more than decoration. */
     private const SCRIPTS = [
         'public/assets/back-end/js', 'public/assets/backend', 'public/assets/kohl/js', 'public/assets/new/back-end/js',
-        'public/assets/lavkoo/js', 'resources/themes/default/public/assets', 'resources/themes/default/public/js',
+        'public/assets/lavkoo/js', 'public/assets/lavkoo-panels/js', 'resources/themes/default/public/assets', 'resources/themes/default/public/js',
     ];
 
     private const BLADE_ECHO = '\{\{.*?\}\}|\{!!.*?!!\}';
