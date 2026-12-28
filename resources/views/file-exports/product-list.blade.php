@@ -75,7 +75,7 @@
                     <td>{{ $item?->brand?->name ?? translate('N/A')}}</td>
                     <td>{{ translateIfKnown($item?->product_type) }}</td>
                     <td>{{productMoney($item, $item['unit_price'] ?? 0)}}</td>
-                    <td>{{productMoney($item, $item['discount'] ?? 0)}}</td>
+                    <td>{{ in_array($item->discount_type, ['percent', 'percentage'], true) ? (float) ($item['discount'] ?? 0) . '%' : productMoney($item, $item['discount'] ?? 0) }}</td>
                     <td>{{ translateIfKnown($item->discount_type) }}</td>
                     <td>{{$item?->rating && count($item->rating) > 0 ?  number_format($item->rating[0]->average,2) : translate('N/A')}}</td>
                     <td>
