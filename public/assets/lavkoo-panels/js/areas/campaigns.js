@@ -119,10 +119,43 @@
         document.querySelectorAll('[data-k-new-campaign]').forEach((button) => button.addEventListener('click', ({ isTrusted }) => { if (isTrusted && !id.disabled) begin(true); }));
     };
 
+    // ---- the coupons of a campaign: a ticket that is chosen goes into the pocket at the head of the page
+    const pocketOf = (form) => {
+        const pocket = form.querySelector('[data-k-pocket]');
+        const count = form.querySelector('[data-k-pocket-count]');
+        form.addEventListener('change', ({ target }) => {
+            if (target.name !== 'coupons[]') return;
+            const { kOff, kCode } = target.closest('label').dataset;
+            const ticket = pocket.querySelector(`[data-k-in="${target.value}"]`);
+            if (target.checked && !ticket) {
+                const line = document.createElement('li');
+                line.dataset.kIn = target.value;
+                line.classList.toggle('is-long', [...kOff].length > 7);
+                const [off, code] = [document.createElement('b'), document.createElement('span')];
+                [off.dir, code.dir, off.textContent, code.textContent] = ['auto', 'ltr', kOff, kCode];
+                line.append(off, code);
+                pocket.append(line);
+            } else if (!target.checked) ticket?.remove();
+            count.querySelector('b').textContent = pocket.children.length;
+        });
+    };
+    const findIn = (field) => {
+        const lines = [...document.querySelectorAll(field.dataset.kFindIn)].map((line) => [line, line.textContent.toLowerCase()]);
+        const none = document.querySelector('[data-k-find-none]');
+        field.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
+        field.addEventListener('input', () => {
+            const words = field.value.toLowerCase().trim().split(/\s+/);
+            lines.forEach(([line, text]) => { line.hidden = !words.every((word) => text.includes(word)); });
+            none.hidden = lines.some(([line]) => !line.hidden);
+        });
+    };
+
     // ---- a picture that is no longer where it was leaves its place, not a torn sign
     const missing = (picture) => { const leave = () => { picture.hidden = true; }; picture.addEventListener('error', leave); if (picture.complete && picture.getAttribute('src') && picture.naturalWidth === 0) leave(); };
 
     onStart('.k-hung__picture > img, .k-front:not(.k-front--made) img, .k-hanging__place > img', missing);
     onStart('.k-more[popover]', more);
     onStart('[data-k-campaign]', campaign);
+    onStart('[data-k-coupons-of-a-campaign]', pocketOf);
+    onStart('[data-k-find-in]', findIn);
 })();

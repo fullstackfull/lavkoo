@@ -18136,4 +18136,11 @@ return [
 	'the_page_has_four_places_leave_empty_what_stays_as_it_is' => 'The page has four places. What you leave empty stays as it is.',
 	'nothing_here' => 'Nothing here',
 	'commerce_word_source' => 'Which products',
+	'customers_can_use_its_coupons_now' => 'Customers can use its coupons now',
+	'its_coupons_are_closed_until_it_runs' => 'Its coupons are closed until it runs',
+	'coupons_in_the_campaign' => 'Coupons in the campaign',
+	'search_by_name_or_code' => 'Search by name or code',
+	'uses_for_one_customer' => 'Uses for one customer',
+	'spent_of_it' => 'Spent of it',
+	'no_coupon_matches_what_you_wrote' => 'No coupon matches what you wrote',
 ];

@@ -7,10 +7,10 @@
         "forms": [
             "admin.commerce.campaigns.coupons.update"
         ],
-        "tables": 1,
-        "fields": 1,
-        "old look": 13,
-        "state": "waits"
+        "fields": 2,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The campaign is a pocket with its own picture; every coupon is a ticket, and the one that is chosen slides into the pocket. The head says whether the coupons are open now or closed until the campaign runs."
     },
     "resources/views/admin-views/commerce/campaigns.blade.php": {
         "name": "Campaigns",
@@ -22,10 +22,10 @@
             "admin.commerce.campaigns.store",
             "admin.commerce.campaigns.update"
         ],
-        "tables": 1,
-        "fields": 6,
-        "old look": 20,
-        "state": "waits"
+        "fields": 10,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shops stand in a street, each as its small home page with what hangs there now; one shop is its page with four places and the days of its campaigns as ribbons under a line of light for today; the form dresses the page beside it."
     },
     "resources/views/admin-views/commerce/collections.blade.php": {
         "name": "Dynamic Collections",

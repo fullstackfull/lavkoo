@@ -15584,4 +15584,11 @@ ____________________________________________________on_search_engines_and_see_th
 	'the_page_has_four_places_leave_empty_what_stays_as_it_is' => 'في الصفحة أربعة أماكن. ما تتركه فارغًا يبقى كما هو.',
 	'nothing_here' => 'لا شيء هنا',
 	'commerce_word_source' => 'أي منتجات؟',
+	'customers_can_use_its_coupons_now' => 'يستطيع العملاء استخدام كوبوناتها الآن',
+	'its_coupons_are_closed_until_it_runs' => 'كوبوناتها مغلقة حتى تعمل الحملة',
+	'coupons_in_the_campaign' => 'الكوبونات داخل الحملة',
+	'search_by_name_or_code' => 'ابحث بالاسم أو الرمز',
+	'uses_for_one_customer' => 'مرات الاستخدام للعميل',
+	'spent_of_it' => 'المصروف منها',
+	'no_coupon_matches_what_you_wrote' => 'لا يوجد كوبون بهذا الاسم أو الرمز',
 ];

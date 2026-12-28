@@ -7396,4 +7396,11 @@ return [
 	'the_page_has_four_places_leave_empty_what_stays_as_it_is' => 'পৃষ্ঠায় চারটি জায়গা আছে। যা খালি রাখবেন তা আগের মতোই থাকে।',
 	'nothing_here' => 'এখানে কিছু নেই',
 	'commerce_word_source' => 'কোন পণ্য',
+	'customers_can_use_its_coupons_now' => 'গ্রাহকরা এখন এর কুপন ব্যবহার করতে পারেন',
+	'its_coupons_are_closed_until_it_runs' => 'ক্যাম্পেইন না চলা পর্যন্ত এর কুপন বন্ধ',
+	'coupons_in_the_campaign' => 'ক্যাম্পেইনে থাকা কুপন',
+	'search_by_name_or_code' => 'নাম বা কোড দিয়ে খুঁজুন',
+	'uses_for_one_customer' => 'একজন গ্রাহকের জন্য ব্যবহার',
+	'spent_of_it' => 'এর থেকে খরচ',
+	'no_coupon_matches_what_you_wrote' => 'আপনার লেখার সাথে কোনো কুপন মেলে না',
 ];

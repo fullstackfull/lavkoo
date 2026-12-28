@@ -7247,4 +7247,11 @@ return [
 	'the_page_has_four_places_leave_empty_what_stays_as_it_is' => 'पेज पर चार जगहें हैं। जो खाली छोड़ेंगे वह वैसी ही रहती है।',
 	'nothing_here' => 'यहाँ कुछ नहीं',
 	'commerce_word_source' => 'कौन से उत्पाद',
+	'customers_can_use_its_coupons_now' => 'ग्राहक अब इसके कूपन इस्तेमाल कर सकते हैं',
+	'its_coupons_are_closed_until_it_runs' => 'अभियान चलने तक इसके कूपन बंद हैं',
+	'coupons_in_the_campaign' => 'अभियान में कूपन',
+	'search_by_name_or_code' => 'नाम या कोड से खोजें',
+	'uses_for_one_customer' => 'एक ग्राहक के लिए उपयोग',
+	'spent_of_it' => 'इसमें से खर्च',
+	'no_coupon_matches_what_you_wrote' => 'आपके लिखे से कोई कूपन मेल नहीं खाता',
 ];

@@ -27,13 +27,7 @@
     <div class="k-hung__said">
         <h3 dir="auto">{{ $campaign->name }}</h3>
         <p>
-            <x-k.badge :tone="['live' => 'success', 'coming' => 'info', 'paused' => 'warning', 'draft' => 'neutral', 'over' => 'neutral'][$stands]">{{ match ($stands) {
-                'live' => translate('running_now'),
-                'coming' => translate('upcoming'),
-                'paused' => translate('paused'),
-                'draft' => translate('draft'),
-                'over' => $campaign->status === 'cancelled' ? translate('cancelled') : translate('ended'),
-            } }}</x-k.badge>
+            @include('admin-views.commerce.partials._state-of-a-campaign')
             @if (count($marketChoices ?? []) > 0)@include('admin-views.deal.partials._markets-of', ['promotionMarkets' => $campaignMarkets, 'promotion' => $campaign])@endif
         </p>
         <p class="k-hung__places">

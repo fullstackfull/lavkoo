@@ -14562,4 +14562,11 @@ return [
 	'the_page_has_four_places_leave_empty_what_stays_as_it_is' => 'La página tiene cuatro lugares. Lo que deje vacío queda como está.',
 	'nothing_here' => 'Nada aquí',
 	'commerce_word_source' => 'Qué productos',
+	'customers_can_use_its_coupons_now' => 'Los clientes ya pueden usar sus cupones',
+	'its_coupons_are_closed_until_it_runs' => 'Sus cupones están cerrados hasta que empiece',
+	'coupons_in_the_campaign' => 'Cupones en la campaña',
+	'search_by_name_or_code' => 'Buscar por nombre o código',
+	'uses_for_one_customer' => 'Usos por cliente',
+	'spent_of_it' => 'Gastado',
+	'no_coupon_matches_what_you_wrote' => 'Ningún cupón coincide con lo que escribió',
 ];
