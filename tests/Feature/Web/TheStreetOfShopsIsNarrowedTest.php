@@ -45,6 +45,19 @@ class TheStreetOfShopsIsNarrowedTest extends TestCase
         $this->assertEqualsCanonicalizing(['shop-21', 'shop-22'], $this->shops('/vendors?order_by[]=asc&brand_id[]=5&category_id[]=5'));
     }
 
+    public function test_a_shop_that_is_shut_says_so_on_the_street_and_at_its_own_door(): void
+    {
+        foreach (['/vendors', '/vendor-shop/shop-21'] as $address) {
+            $this->assertStringNotContainsString('is-shut', (string) $this->get($address)->assertOk()->getContent(), $address);
+        }
+
+        DB::table('shops')->where('id', WholeShop::SHOP_ID)->update(['temporary_close' => 1]);
+
+        foreach (['/vendors', '/vendor-shop/shop-21'] as $address) {
+            $this->assertSame(1, substr_count((string) $this->get($address)->assertOk()->getContent(), 'is-shut'), $address);
+        }
+    }
+
     /** @return list<string> */
     private function shops(string $address): array
     {

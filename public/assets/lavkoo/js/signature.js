@@ -687,7 +687,7 @@
                 seen.unobserve(entry.target);
             });
         }, { rootMargin: "0px 0px -6% 0px", threshold: .06 });
-        const cards = document.querySelectorAll(".product-single-hover, .brand_div, .others-store-card, .ml-reveal");
+        const cards = document.querySelectorAll(".product-single-hover, .lk-bay, .lk-wall__plate, .lk-front, .ml-reveal");
         cards.forEach((card) => {
             if (card.closest("[data-lk-enter]") || card.parentElement.closest(".ml-rail, .ml-hero")) return;
             if (card.getBoundingClientRect().top > innerHeight) {

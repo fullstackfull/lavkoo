@@ -71,6 +71,7 @@ use Brian2694\Toastr\Facades\Toastr;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -382,7 +383,7 @@ class WebController extends Controller
     public function getSearchedProducts(Request $request): JsonResponse
     {
         $request->validate([
-            'name' => 'required',
+            'name' => 'required|string',
         ], [
             'name.required' => translate('Product name is required!'),
         ]);
@@ -391,9 +392,10 @@ class WebController extends Controller
         // the full results page does; fall back to the legacy raw-LIKE and translated paths.
         $result = ProductManager::normalizedSearchProducts($request, $request['name']);
         $products = $result['products'];
-        if ($products == null || count($products) === 0) {
-            $result = ProductManager::getSearchProductsForWeb($request['name'], $request['category_id'] ?? 'all');
-            $products = $result['products'];
+        if (count($products) < $result['limit']) {
+            // The index knows only what was written into it, so its answer comes first and is filled up from the names, as the page of all results does.
+            $byName = ProductManager::getSearchProductsForWeb($request['name'], $request['category_id'] ?? 'all')['products'];
+            $products = collect($products)->concat($byName)->unique('id')->take($result['limit'])->values()->all();
         }
         if ($products == null) {
             $result = ProductManager::getTranslatedProductSearchForWeb($request['name'], $request['category_id'] ?? 'all');
@@ -404,6 +406,8 @@ class WebController extends Controller
         $unmatchedTerms = (!$products || count($products) === 0)
             ? app(\App\Services\Search\ProductSearchService::class)->unmatchedTerms($request['name'])
             : [];
+
+        EloquentCollection::make($products)->loadMissing('brand');
 
         $sellers = Shop::where(function ($query) use ($request) {
             $query->orWhere('name', 'like', "%{$request['name']}%");

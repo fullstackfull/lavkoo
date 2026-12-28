@@ -44,11 +44,11 @@ body.lk .badge.badge-info.rounded { border-radius: 999px !important; background:
 
 // Conversations, tracking and the shops list
 body.lk {
-  .bg-section2, .others-store-card .info-item, .info-item { background: var(--lk-surface-alt) !important; color: var(--lk-text); }
+  .bg-section2, .info-item { background: var(--lk-surface-alt) !important; color: var(--lk-text); }
   .other-store-logo { background: var(--lk-surface); }
-  .others-store-card :is(h5, h6, small), .info-item :is(h5, h6, small) { color: var(--lk-text) !important; }
+  .info-item :is(h5, h6, small) { color: var(--lk-text) !important; }
   .info-item small { color: var(--lk-muted-text) !important; }
-  .search--brand-list .text-start, .brand_div .text-start, li .text-start, label.text-start, .custom-control .text-start { color: var(--lk-text); }
+  .search--brand-list .text-start, li .text-start, label.text-start, .custom-control .text-start { color: var(--lk-text); }
   .iti__selected-dial-code, .iti__country { color: var(--lk-text); }
   .iti__selected-country, .iti__selected-flag { background: var(--lk-surface-alt); }
   .iti__dropdown-content, .iti__country-list { border: var(--lk-hairline); background: var(--lk-surface); color: var(--lk-text); }

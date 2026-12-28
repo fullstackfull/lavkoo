@@ -110,6 +110,21 @@ class EveryPageOfDoorsIsSearchedAndOrderedTest extends TestCase
         }
     }
 
+    public function test_the_field_of_the_header_finds_products_one_can_go_to_and_says_when_there_are_none(): void
+    {
+        $this->registerMySqlLocate();
+        $found = (string) $this->getJson('/searched-products?name=Lamp 45')->assertOk()->json('result');
+        $this->assertMatchesRegularExpression('#<a class="search-result-product" href="[^"]*/product/product-45" data-product-name="Lamp 45">#', $found);
+        $this->assertStringContainsString('Mira', $found);
+        $this->assertStringContainsString('type="submit"', $found);
+
+        $none = (string) $this->getJson('/searched-products?name=qqzz')->assertOk()->json('result');
+        $this->assertStringNotContainsString('search-result-product', $none);
+        $this->assertStringContainsString(route('categories'), $none);
+
+        $this->getJson('/searched-products?name[]=Lamp')->assertStatus(422);
+    }
+
     private function page(string $address): string
     {
         return (string) $this->get($address)->assertOk()->getContent();
