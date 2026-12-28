@@ -12786,7 +12786,6 @@ return [
 	'the_firsts_of_the_shop' => 'সবার আগে যারা',
 	'counted_reviews' => 'রিভিউ',
 	'out_of_five' => '৫-এর মধ্যে',
-	'source' => 'উৎস',
 	'my_orders' => 'আমার অর্ডারসমূহ',
 	'you_have_waited_since' => 'আপনি অপেক্ষা করছেন',
 	'stop_waiting_for_all_of_them' => 'সবগুলোর অপেক্ষা বন্ধ করুন',

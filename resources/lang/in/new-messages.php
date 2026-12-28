@@ -12637,7 +12637,6 @@ return [
 	'the_firsts_of_the_shop' => 'सबसे आगे',
 	'counted_reviews' => 'समीक्षा',
 	'out_of_five' => '5 में से',
-	'source' => 'स्रोत',
 	'my_orders' => 'मेरे ऑर्डर',
 	'you_have_waited_since' => 'आप इंतज़ार कर रहे हैं',
 	'stop_waiting_for_all_of_them' => 'सभी का इंतज़ार बंद करें',

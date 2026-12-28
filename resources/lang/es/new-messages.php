@@ -1668,8 +1668,6 @@ return [
 	'order_Details' => 'order Details',
 	'my_order' => 'mis pedidos',
 	'Restock_Requests' => 'Restock Requests',
-	'my_order' => 'my order',
-	'Restock_Requests' => 'Avisos de reposición',
 	'my_wallet' => 'my wallet',
 	'my_loyalty_point' => 'my loyalty point',
 	'my_Address' => 'my Address',
