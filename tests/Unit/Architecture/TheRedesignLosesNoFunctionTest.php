@@ -375,6 +375,16 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
 
     private const GONE_ON_PURPOSE = [
+        'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: form POST {{ route(\'customer.auth.login.verify-account.submit\') }}' => 'the addresses are chosen once above the page, by the same three cases',
+        'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: when isset($otpFromType) && base64_decode($otpFromType) == \'password-reset\'' => 'the addresses are chosen once above the page, by the same three cases',
+        'resources/themes/default/web-views/customer-views/auth/_otp-login-verify.blade.php :: when isset($otpFromType) && base64_decode($otpFromType) == \'social-login-verify\'' => 'the addresses are chosen once above the page, by the same three cases',
+        'resources/themes/default/web-views/customer-views/auth/_otp-update-info.blade.php :: form POST {{ route(\'customer.auth.social-login-confirmation.update\') }}' => 'the address is chosen in one line between the same two places',
+        'resources/themes/default/web-views/customer-views/auth/login.blade.php :: .or-sign-in-with' => 'a script turned this line and measured it against the columns; the ways of signing in stand one under the other now',
+        'resources/themes/default/web-views/customer-views/auth/login.blade.php :: when $web_config[\'firebase_otp_verification_status\']' => 'it guarded only the script that measured the line between the columns',
+        'resources/themes/default/web-views/customer-views/auth/register.blade.php :: .password-error' => 'the shop\'s answer is written beside its field by areas/doors.js; no script wrote into this mark on this page',
+        'resources/themes/default/web-views/customer-views/auth/verify.blade.php :: when base64_decode(request(\'type\')) == \'email_verification\'' => 'the sentence is chosen by a match above the page, by the same types',
+        'resources/themes/default/web-views/customer-views/auth/verify.blade.php :: when base64_decode(request(\'type\')) == \'phone_verification\'' => 'the sentence is chosen by a match above the page, by the same types',
+        'resources/themes/default/web-views/customer-views/auth/verify-otp.blade.php :: form POST {{route(\'customer.auth.otp-verification\')}}' => 'the same address, written with spaces',
         'resources/views/admin-views/monitoring/sections/live.blade.php :: data-mon-chart' => self::THE_PULSE_IS_DRAWN_BY_THE_PAGE,
         'resources/views/admin-views/monitoring/sections/apis.blade.php :: when $row[\'auth_required\'] === null' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
         'resources/views/admin-views/monitoring/sections/errors.blade.php :: when !empty($options[\'statuses\'])' => self::THE_ROOM_ASKS_IT_IN_OTHER_WORDS,
