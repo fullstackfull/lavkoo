@@ -4,7 +4,6 @@
     use App\Services\Storefront\StorefrontChoice;
 
     $comma = Session::get('direction') === 'rtl' ? '، ' : ', ';
-    $flagOf = static fn (string $market): string => dynamicAsset(path: 'public/assets/front-end/img/flags/' . strtolower(substr($market, 0, 2)) . '.png');
     $noOneCanPayIn = array_filter($waysToPay, static fn (array $market): bool => !$market['can_pay']);
     $isOpen = static fn (mixed $door): bool => (int) (is_array($door) ? $door['status'] ?? 0 : $door) === 1;
     $doors = [
@@ -26,12 +25,16 @@
 
     <ul class="k-purses__doors">
         @foreach ($doors as $way => $door)
-            @php $worksIn = count(array_filter($waysToPay, static fn (array $market): bool => in_array($market['ways'][$way], [Ways::WORKS, Ways::REHEARSES], true))); @endphp
-            <li @class(['k-purses__door', 'is-open' => $door['open']]) data-way="{{ $way }}">
+            @php
+                $states = array_count_values(array_map(static fn (array $market): string => $market['ways'][$way], $waysToPay));
+                $worksIn = $states[Ways::WORKS] ?? 0;
+                $isOnTrial = $door['open'] && $worksIn === 0 && isset($states[Ways::REHEARSES]);
+            @endphp
+            <li @class(['k-purses__door', 'is-open' => $door['open'], 'is-on-trial' => $isOnTrial]) data-way="{{ $way }}">
                 <span class="k-purses__sign"><x-k.icon :name="$door['icon']" :size="21" /></span>
                 <span class="k-purses__name">{{ $door['name'] }}</span>
-                <span class="k-purses__state">{{ $door['open'] ? translate('open_to_customers') : translate('shut_for_customers') }}</span>
-                @if ($door['open'])<span class="k-purses__count" data-k-tip="{{ translate('markets') }}"><x-k.icon name="globe" :size="14" /><span class="k-num">{{ $worksIn }}/{{ count($waysToPay) }}</span></span>@endif
+                <span class="k-purses__state">{{ match (true) { $isOnTrial => translate('only_in_test_mode'), $door['open'] => translate('open_to_customers'), default => translate('shut_for_customers') } }}</span>
+                @if ($door['open'])<span class="k-purses__count"><b class="k-num">{{ $worksIn }}/{{ count($waysToPay) }}</b><small>{{ translate('markets') }}</small></span>@endif
             </li>
         @endforeach
     </ul>
@@ -41,7 +44,7 @@
             <li @class(['k-purse', 'is-empty' => !$market['can_pay']]) data-k-purse>
                 <div class="k-purse__body">
                     @include('admin-views.third-party.payment-method._purse', ['market' => $market])
-                    <img class="k-purse__flag" src="{{ $flagOf($market['market']) }}" alt="" width="34" height="34" loading="lazy">
+                    <x-k.flag class="k-purse__flag" :market="$market['market']" :size="34" />
                 </div>
                 <h3 class="k-purse__name" dir="auto">{{ StorefrontChoice::nameOf(country: $market['market']) }}</h3>
                 <span class="visually-hidden">{{ implode($comma, array_map(static fn (string $way): string => $doors[$way]['name'], array_keys($market['ways'], Ways::WORKS, true))) }}</span>

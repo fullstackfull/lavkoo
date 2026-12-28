@@ -2,7 +2,9 @@
 
 How the screens of LAVKOO are drawn, and with what. It covers the two panels of this repository (platform and vendor), their papers and letters, and the rules that the website and the two phone apps share. The apps keep their own page of parts in `docs/design-system.md` of `lavkooapp` and `lavkooappseller`; the references of the owner are in [`../design-references`](../design-references/README.md).
 
-Read it before you draw a screen. Every part named here is on show, in both lights and both directions, at `/admin/design-system`.
+Read it before you draw a screen. Every part named here is on show at `/admin/design-system`, the playground: each with its variants and the line that uses it, ready to copy, and with switches for the light, the direction and less motion.
+
+Why it is so: [what stood before](what-stood-before.md) keeps the review of the old design with its pictures and says which part answers each weak point ([in Arabic](what-stood-before.ar.md)), and [three directions](three-directions.md) shows the two that were not chosen.
 
 ## 1. The look: the garden at night
 
@@ -70,7 +72,7 @@ What makes it LAVKOO and nobody else:
 | **Conversation** | three parts: who, what was said, what is known | |
 | **Machine room** | queues, jobs, health: a pulse line, meters, what failed first | |
 | **Door** | sign in, codes, new password: `<x-k.entry>` | |
-| **Paper** | what is printed or sent: `<x-paper.…>`, `<x-letter.…>`; black on white, no backgrounds, nothing cut | |
+| **Paper** | what is printed or sent: `<x-paper.…>`, `<x-letter.…>`; black on white, nothing cut, and no ground but the one band that carries the answer (`<x-paper.answer>`, one figure per currency). `<x-paper.rows :measures>` draws a thread under an amount, as long as its share of the largest | |
 
 ### The picture language of each section
 
@@ -169,7 +171,7 @@ Components stand in `resources/views/components/k`. They are **frames**: the raw
 | `goal(host)` | how far a goal is reached |
 | `table(host, {caption, heads, rows})` | the figures of any of them |
 
-Rules: choose the form by the question, the colour last. One axis. Colours in the order of `--p-chart-1…6`, a colour stays with its thing when the filter changes. Text is never written in the colour of a series. Bars at most 24 px wide with 2 px between them, lines 2 px, a point at least 8 px. More than six parts: the rest becomes "other". No ApexCharts in new code.
+Rules: choose the form by the question, the colour last. One axis. Colours in the order of `--p-chart-1…6`, a colour stays with its thing when the filter changes. Text is never written in the colour of a series. Bars at most 24 px wide with 2 px between them, lines 2 px, a point at least 8 px. More than six parts: the rest becomes "other". There is no chart library in the panels: a form that is missing is added to `charts.js`.
 
 ## 6. Movement
 
@@ -177,7 +179,7 @@ Rules: choose the form by the question, the colour last. One axis. Colours in th
 
 - A page turns into the next: the frame stands still, the lit place of the menu travels, the page changes (`_shell.scss`, `@view-transition`).
 - What is chosen travels, what opens grows out of what was pressed, what is saved closes the two rings.
-- Whoever asked for less motion (`prefers-reduced-motion`) sees the end state at once: ask `isStill()` in a script, and end every sheet with movement with the matching `@media` block.
+- Whoever asked for less motion (`prefers-reduced-motion`) sees the end state at once: ask `isStill()` in a script (it is also true while `<html>` carries `data-k-still`, which is the switch of the playground), and end every sheet with movement with the matching `@media` block.
 - Only `transform`, `opacity` and colours move. No endless animation, no blur that moves, no script that runs while nothing changes.
 
 ## 7. Words, figures, money

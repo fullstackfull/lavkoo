@@ -297,7 +297,7 @@ class AdminPagesTest extends AdminPagesTestCase
         config(['fulfillment.external_writes_enabled' => false]);
         Http::fake();
         $this->post($url)->assertRedirect();
-        $this->assertStringContainsString('FULFILLMENT_EXTERNAL_WRITES_ENABLED', implode(' ', $this->flashedToasts()), 'the person is told why there is no label');
+        $this->assertStringContainsString(translate('refusal_provider_writes_off'), implode(' ', $this->flashedToasts()), 'the person is told why there is no label');
         Http::assertNothingSent();
     }
 

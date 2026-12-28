@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Contracts\Repositories\VendorRepositoryInterface;
 use App\Enums\ExportFileNames\Admin\Report;
 use App\Exports\VendorReportExport;
+use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Reports\ReportWindow;
+use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
@@ -29,6 +31,7 @@ class VendorProductSaleReportController extends Controller
 {
     public function __construct(
         private readonly VendorRepositoryInterface $vendorRepo,
+        private readonly WhatWasSoldOverTime $overTime,
     )
     {
         $this->middleware(ScopeOrdersToStaffCountries::class);
@@ -43,7 +46,7 @@ class VendorProductSaleReportController extends Controller
         $seller_id = $request['seller_id'] ?? 'all';
         $query_param = ['seller_id' => $seller_id, 'date_type' => $date_type, 'from' => $from, 'to' => $to, 'search' => $search];
 
-        $sellers = Seller::where(['status' => 'approved'])->get();
+        $sellers = Seller::where(['status' => 'approved'])->with('shop')->get();
 
         $chart_data = self::seller_report_chart_filter($request);
 
@@ -69,6 +72,9 @@ class VendorProductSaleReportController extends Controller
                     });
                 });
             });
+        $everyVendor = self::date_wise_common_filter(clone $orders_query, $date_type, $from, $to)
+            ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
+            ->get();
         $orders = self::date_wise_common_filter($orders_query, $date_type, $from, $to)
             ->groupBy($perCurrency ? ['seller_id', 'currency_code', 'currency_rate'] : ['seller_id'])
             ->orderBy('seller_id')
@@ -155,7 +161,13 @@ class VendorProductSaleReportController extends Controller
             return $item;
         })->toArray());
 
-        return view('admin-views.report.seller-product-sale', compact('sellers', 'total_product', 'deliveryman',
+        $period = new DashboardPeriod(type: $date_type, window: ReportWindow::make(type: $date_type, from: $from, to: $to));
+        $sold = $this->overTime->of(
+            orders: fn (ReportWindow $window) => self::seller_report_chart_common_query($request, $window->from, $window->to),
+            period: $period,
+        );
+
+        return view('admin-views.report.seller-product-sale', compact('period', 'sold', 'everyVendor', 'sellers', 'total_product', 'deliveryman',
             'delivered_order', 'earningBlocks', 'ongoing_order', 'canceled_order', 'chart_data', 'orders', 'seller_id', 'date_type', 'from', 'to', 'search', 'chartDataOrderAmountLabel'));
     }
 

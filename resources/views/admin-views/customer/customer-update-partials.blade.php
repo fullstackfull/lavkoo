@@ -2,7 +2,7 @@
     $keptPicture = getStorageImages(path: $customer->image_full_url, type: 'backend-profile');
 @endphp
 <div class="offcanvas offcanvas-end" tabindex="-1" id="profileUpdateOffcanvas" aria-labelledby="profileUpdateOffcanvasLabel">
-    <form action="{{ route('admin.customer.profile-update') }}" method="POST" enctype="multipart/form-data" class="k-own-filter form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate" novalidate="novalidate">
+    <form action="{{ route('admin.customer.profile-update') }}" method="POST" enctype="multipart/form-data" class="k-own-filter form-advance-validation form-advance-inputs-validation form-advance-file-validation non-ajax-form-validate">
         @csrf
         <input type="hidden" name="id" value="{{ $customer['id'] }}">
         <div class="offcanvas-header">

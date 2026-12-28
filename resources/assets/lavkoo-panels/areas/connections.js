@@ -25,7 +25,7 @@
                 line.append(create('b', '', known[label] ?? (label || '…')), create('i', '', hints[place]));
                 return line;
             }));
-            slip.querySelectorAll('dt, dd, b, i').forEach((part) => part.setAttribute('dir', 'auto'));
+            slip.querySelectorAll('dt, dd, b, i').forEach((part) => /\p{L}|\d/u.test(part.textContent) && part.setAttribute('dir', 'auto'));
             slip.querySelectorAll('.k-slip__none').forEach((word) => word.remove());
             const lines = [told.children.length, asked.children.length];
             if (stood) [told, asked].forEach((list, place) => list.children.length > stood[place] && list.lastElementChild.classList.add('is-new'));
@@ -33,5 +33,23 @@
         };
         bench.addEventListener('k-bench:shown', show);
         show();
+    });
+})();
+
+// An address that has to be written somewhere else is taken along with one press.
+(() => {
+    'use strict';
+
+    window.lavkooPanels.onStart('[data-k-copy]', (button) => {
+        const word = button.querySelector('span');
+        const says = word.textContent;
+        button.addEventListener('click', async () => {
+            const field = document.querySelector(button.dataset.kCopy);
+            field.select();
+            const isTaken = await navigator.clipboard?.writeText(field.value).then(() => true, () => false) || document.execCommand('copy');
+            if (!isTaken) return;
+            word.textContent = button.dataset.kCopied;
+            setTimeout(() => { word.textContent = says; }, 1800);
+        });
     });
 })();

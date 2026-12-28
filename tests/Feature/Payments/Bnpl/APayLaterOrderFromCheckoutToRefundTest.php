@@ -99,7 +99,7 @@ class APayLaterOrderFromCheckoutToRefundTest extends ApiAddressTestCase
 
         $this->openTheAdminPanel();
         $page = $this->theOrderPage($order->id);
-        $this->assertStringContainsString('Buy now, pay later · tabby', $page);
+        $this->assertStringContainsString('Buy now, pay later <small dir="auto">tabby</small>', $page);
         $this->assertStringContainsString('max="55.000" value="55.000"', $page, 'all of it is left to take');
 
         $this->provider->willAnswerTo('capture', $this->done());

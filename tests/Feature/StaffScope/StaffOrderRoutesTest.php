@@ -259,7 +259,7 @@ class StaffOrderRoutesTest extends TestCase
 
         $this->assertSame(['cart', 'edit', 'line.input', 'line.route', 'list', 'none', 'order.input', 'order.inputs', 'order.route', 'product.input', 'refund.input', 'refund.route'], $kinds);
         $this->assertSame($expected, $controllers);
-        $this->assertCount(52, $this->coveredRoutes());
+        $this->assertCount(54, $this->coveredRoutes());
     }
 
     // ---- a restricted employee ---------------------------------------------------------------------------------------------------

@@ -506,7 +506,7 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
         $save = fn (int $id, string $price) => $this->{$panel}('post', 'products/update-quantity', [
             'product_id' => $id, 'current_stock' => 9, 'type' => ['S'], 'price_S' => $price, 'sku_S' => 'SKU-S', 'qty_S' => 9,
         ])->assertRedirect();
-        $shownAndStored = [self::IN_KUWAIT => ['7.505', 7.505, 'KD7.500'], self::IN_SAUDI_ARABIA => ['37.5', 10.0, 'SAR75.00']];
+        $shownAndStored = [self::IN_KUWAIT => ['7.505', 7.505, "KD\u{00A0}7.500"], self::IN_SAUDI_ARABIA => ['37.5', 10.0, "SAR\u{00A0}75.00"]];
 
         foreach ($shownAndStored as $id => [$shown, $stored, $printed]) {
             $window = $this->{$panel}('get', 'products/get-variations', ['id' => $id])->assertOk()->json('view');
@@ -551,9 +551,9 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
         $ofKuwait = $this->vendorPanel('get', $page . self::IN_KUWAIT)->assertOk()->getContent();
         $ofSaudiArabia = $this->vendorPanel('get', $page . self::IN_SAUDI_ARABIA)->assertOk()->getContent();
 
-        $this->assertStringContainsString('KD7.500', $ofKuwait);
+        $this->assertStringContainsString("KD\u{00A0}7.500", $ofKuwait);
         $this->assertStringNotContainsString('SAR', $ofKuwait);
-        $this->assertStringContainsString('SAR75.00', $ofSaudiArabia);
+        $this->assertStringContainsString("SAR\u{00A0}75.00", $ofSaudiArabia);
         $this->assertPrintsNoMoneyIn('KD', $ofSaudiArabia);
     }
 
@@ -588,9 +588,9 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
         $answer = $this->{$panel}('get', $list, $query)->assertOk();
         $page = (string) ($answer->baseResponse instanceof JsonResponse ? implode(' ', array_filter($answer->json(), 'is_string')) : $answer->getContent());
 
-        $this->assertStringContainsString('KD7.500', $page, 'the Kuwaiti copy is not priced in dinars');
-        $this->assertStringContainsString('SAR75.00', $page, 'the Saudi copy is not priced as it was');
-        $this->assertStringNotContainsString('SAR28.1', $page, '7.5 dinars are printed as riyals at the platform\'s rate');
+        $this->assertStringContainsString("KD\u{00A0}7.500", $page, 'the Kuwaiti copy is not priced in dinars');
+        $this->assertStringContainsString("SAR\u{00A0}75.00", $page, 'the Saudi copy is not priced as it was');
+        $this->assertStringNotContainsString("SAR\u{00A0}28.1", $page, '7.5 dinars are printed as riyals at the platform\'s rate');
     }
 
     public function test_the_shipping_costs_a_seller_asks_for_are_printed_in_each_products_own_money(): void
@@ -599,8 +599,8 @@ class ASellersPriceIsInItsProductsOwnMoneyTest extends TestCase
 
         $page = $this->adminPanel('get', 'products/updated-product-list/vendor')->assertOk()->getContent();
 
-        $this->assertStringContainsString('KD0.500', $page);
-        $this->assertStringContainsString('SAR3.75', $page);
+        $this->assertStringContainsString("KD\u{00A0}0.500", $page);
+        $this->assertStringContainsString("SAR\u{00A0}3.75", $page);
     }
 
     public function test_a_copy_from_the_gallery_carries_its_sources_figures_only_into_the_same_market(): void

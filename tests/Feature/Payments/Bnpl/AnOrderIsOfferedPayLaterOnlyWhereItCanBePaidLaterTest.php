@@ -190,6 +190,6 @@ class AnOrderIsOfferedPayLaterOnlyWhereItCanBePaidLaterTest extends ApiAddressTe
 
         $this->assertStringContainsString('<input type="hidden" name="payment_method"', $drawn);
         $this->assertMatchesRegularExpression('/type="radio" id="tabby"/', $drawn);
-        $this->assertMatchesRegularExpression('/form-check-label">\s*tabby\s*</', $drawn);
+        $this->assertMatchesRegularExpression('/form-check-label">\s*Tabby\s*</', $drawn);
     }
 }

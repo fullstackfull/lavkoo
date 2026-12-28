@@ -343,7 +343,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
             $this->theIncentiveFieldIn($screen),
             'the field offers the dinars the order recorded, not that figure multiplied by another market\'s rate',
         );
-        $this->assertStringContainsString('(KD)', $screen, 'and the sign beside it names the money the field is in');
+        $this->assertMatchesRegularExpression('/name="deliveryman_charge"[^>]*>\s*<span class="k-unit__of">KD<\/span>/', $screen, 'and the sign beside it names the money the field is in');
         $this->assertStringNotContainsString('(SAR)', $screen, 'never the platform sign over a dinar figure');
     }
 
@@ -567,11 +567,11 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     public function test_neither_page_of_the_order_report_converts_a_sale_at_the_readers_own_rate(): void
     {
         // Calls, not cells: the SHEET's courier column is a conditional with an `orderMoney` on each arm -- the charge where the order was
-        // carried by the platform's own courier, zero where it was not -- so eleven calls print ten columns; the admin page's eleventh call only measures how long a row's total is. The pages print that column
+        // carried by the platform's own courier, zero where it was not -- so eleven calls print ten columns. The pages print that column
         // unconditionally, which is a difference in the FIGURE and not in its currency; it is older than this work and is recorded in the
         // audit rather than changed here, because changing a figure needs that figure measured.
         $documents = [
-            'the admin page' => ['resources/views/admin-views/report/partials/_order-lines.blade.php', 11],
+            'the admin page' => ['resources/views/admin-views/report/partials/_order-lines.blade.php', 10],
             'the vendor page' => ['resources/views/vendor-views/report/order-report.blade.php', 8],
             'the sheet both are downloaded as' => ['resources/views/file-exports/order-report-export.blade.php', 11],
         ];
@@ -1674,7 +1674,7 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     /** That the page prints those rows in each row's own money, which is the half of this the view owns. */
     public function test_the_vendor_report_screen_prints_each_row_in_the_money_of_that_row(): void
     {
-        $view = (string) file_get_contents(base_path('resources/views/admin-views/report/seller-product-sale.blade.php'));
+        $view = (string) file_get_contents(base_path('resources/views/admin-views/report/partials/_vendor-sales.blade.php'));
 
         foreach (['total_order_amount', 'total_admin_commission'] as $figure) {
             $this->assertStringContainsString(

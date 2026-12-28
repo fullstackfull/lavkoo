@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin\Marketplace;
 
 use App\Http\Controllers\BaseController;
+use App\Models\Admin;
 use App\Models\Currency;
 use App\Services\Marketplace\ExchangeRateService;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -34,7 +36,18 @@ class ExchangeRateController extends BaseController
             'currencies' => $currencies,
             'history' => $history,
             'currencyNames' => $currencyNames,
+            'base' => $this->theOneTheOthersAreMeasuredBy(currencies: $currencies),
+            'people' => Admin::query()->whereIn('id', $history->pluck('changed_by')->filter()->unique())->pluck('name', 'id'),
+            ...$this->rates->whatEachHasSeen(),
         ]);
+    }
+
+    /** The currency whose rate is one: the shop's own where it is, because several can stand at one. */
+    private function theOneTheOthersAreMeasuredBy(Collection $currencies): ?Currency
+    {
+        $atOne = $currencies->filter(static fn (Currency $currency): bool => (float) $currency->exchange_rate === 1.0);
+
+        return $atOne->firstWhere('id', (int) getWebConfig(name: 'system_default_currency')) ?? $atOne->first();
     }
 
     public function bulkUpdate(Request $request): RedirectResponse

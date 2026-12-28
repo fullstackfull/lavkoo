@@ -5,7 +5,6 @@ namespace App\Services\Approvals;
 use App\Models\Admin;
 use App\Models\ApprovalDecision;
 use App\Models\ApprovalRequest;
-use App\Services\Storefront\StorefrontCurrency;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -27,7 +26,6 @@ final class ApprovalInbox
     public function __construct(
         private readonly ApprovalAccess $access,
         private readonly SecondApproverSettings $settings,
-        private readonly StorefrontCurrency $currency,
     ) {
     }
 
@@ -132,7 +130,7 @@ final class ApprovalInbox
         return match (true) {
             $request->amount === null => '—',
             GuardedAction::ofWorkflow($request->workflow) === null || $request->currency === null => setCurrencySymbol($request->amount),
-            default => number_format($request->amount, $this->currency->decimalsOf(currencyCode: $request->currency)) . ' ' . $request->currency,
+            default => amountWithCode(amount: $request->amount, currencyCode: $request->currency),
         };
     }
 

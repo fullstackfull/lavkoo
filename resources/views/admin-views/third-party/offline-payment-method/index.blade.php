@@ -14,9 +14,9 @@
 @section('content')
     <x-k.area name="connections" />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('payment_methods_setup')">
+        <x-k.page-header :title="translate('offline_Payment')">
             <x-slot:actions>
-                <a href="{{route('admin.third-party.offline-payment-method.add')}}" class="k-btn k-btn--primary"><x-k.icon name="plus" :size="16" />{{ translate('add_New_Method') }}</a>
+                <a href="{{route('admin.third-party.offline-payment-method.add')}}" class="k-btn k-btn--primary"><x-k.icon name="plus" :size="16" />{{ translate('add_a_transfer_account') }}</a>
             </x-slot:actions>
         </x-k.page-header>
         @include('admin-views.third-party._third-party-payment-method-menu')
@@ -30,7 +30,7 @@
                     @foreach ($waysToPay as $market)
                         @php $accounts = count($market['transfers']); @endphp
                         <li @class(['is-reached' => $accounts > 0])>
-                            <img src="{{ dynamicAsset(path: 'public/assets/front-end/img/flags/' . strtolower(substr($market['market'], 0, 2)) . '.png') }}" alt="" width="26" height="26" loading="lazy">
+                            <x-k.flag :market="$market['market']" :size="30" />
                             <span>{{ StorefrontChoice::nameOf(country: $market['market']) }}</span>
                             <small>@if ($accounts > 0)<x-k.icon name="check" :size="13" /><bdi>{{ implode(Session::get('direction') === 'rtl' ? '، ' : ', ', $market['transfers']) }}</bdi>@elseif ($market['ways'][Ways::TRANSFER] === Ways::SHUT){{ translate('shut_for_customers') }}@else{{ translate('no_account_to_transfer_to') }}@endif</small>
                         </li>
@@ -73,12 +73,12 @@
                                         {{ $method->status == 1 ? 'checked':'' }}
                                         data-modal-type="input-change-form"
                                         data-modal-form="#method-status{{$method['id']}}-form"
-                                        data-on-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/offline-payment.png') }}"
-                                        data-off-image="{{ dynamicAsset(path: 'public/assets/new/back-end/img/modal/offline-payment.png') }}"
-                                        data-on-title = "{{translate('Turn_ON') }} {{$method['method_name'] }} {{ translate('Payment_Methods') }}"
-                                        data-off-title = "{{translate('Turn_Off') }} {{$method['method_name'] }} {{ translate('Payment_Methods') }}"
-                                        data-on-message = "<p>{{translate('if_enabled_customers_can_pay_through_different_payment_methods_outside_your_system')}}</p>"
-                                        data-off-message = "<p>{{translate('if_disabled_customers_can_only_pay_through_the_system_supported_payment_methods')}}</p>"
+                                        data-on-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/receipt.webp') }}"
+                                        data-off-image="{{ dynamicAsset(path: 'public/assets/lavkoo/scenes/receipt.webp') }}"
+                                        data-on-title="{{ translate('show_this_account_to_your_customers') }}: {{ $method['method_name'] }}"
+                                        data-off-title="{{ translate('hide_this_account_from_your_customers') }}: {{ $method['method_name'] }}"
+                                        data-on-message="<p>{{ translate('customers_will_find_it_at_checkout_and_send_their_money_to_it') }}</p>"
+                                        data-off-message="<p>{{ translate('customers_will_no_longer_find_it_at_checkout') }}</p>"
                                         data-on-button-text="{{ translate('turn_on') }}"
                                         data-off-button-text="{{ translate('turn_off') }}">
                                     <span class="switcher_control"></span>
@@ -102,11 +102,11 @@
             @if ($methods->count() <= 0)
                 @if ($howMany['all'] > 0)
                     <x-k.empty scene="search_none" :title="translate('no_account_of_this_kind')" :text="$kept ? translate('try_another_name') : null">
-                        <x-slot:action><a href="{{ route('admin.third-party.offline-payment-method.index') }}" class="k-btn k-btn--secondary">{{ translate('all') }}</a></x-slot:action>
+                        <x-slot:action><a href="{{ route('admin.third-party.offline-payment-method.index') }}" class="k-btn k-btn--secondary">{{ translate('show_all_the_transfer_accounts') }}</a></x-slot:action>
                     </x-k.empty>
                 @else
                     <x-k.empty scene="receipt" :title="translate('no_payment_method_list')" :text="translate('write_the_account_customers_transfer_to')">
-                        <x-slot:action><a href="{{route('admin.third-party.offline-payment-method.add')}}" class="k-btn k-btn--primary"><x-k.icon name="plus" :size="16" />{{ translate('add_New_Method') }}</a></x-slot:action>
+                        <x-slot:action><a href="{{route('admin.third-party.offline-payment-method.add')}}" class="k-btn k-btn--primary"><x-k.icon name="plus" :size="16" />{{ translate('add_a_transfer_account') }}</a></x-slot:action>
                     </x-k.empty>
                 @endif
             @endif
