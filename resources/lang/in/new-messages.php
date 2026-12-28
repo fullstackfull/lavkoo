@@ -8074,4 +8074,7 @@ return [
 	'no_customer_said_anything_that_fits' => 'आपकी माँग से मेल खाती कोई बात किसी ग्राहक ने नहीं कही',
 	'left_stars_and_no_words' => 'सितारे दिए, शब्द नहीं',
 	'stars' => 'सितारे',
+	'its_keys_are_not_written_down_yet_without_them_nobody_could_come_in_this_way' => 'इसकी कुंजियाँ अभी लिखी नहीं गईं। इनके बिना कोई इस तरह नहीं आ सकता',
+	'no_company_for_text_messages_is_set_up_yet_so_no_code_would_reach_anybody' => 'अभी कोई एसएमएस कंपनी सेट नहीं है, इसलिए कोई कोड नहीं पहुँचेगा',
+	'no_mailbox_is_set_up_yet_so_no_letter_would_reach_anybody' => 'अभी कोई मेलबॉक्स सेट नहीं है, इसलिए कोई पत्र नहीं पहुँचेगा',
 ];

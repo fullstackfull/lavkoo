@@ -15389,4 +15389,7 @@ return [
 	'no_customer_said_anything_that_fits' => 'Ningún cliente dijo algo que coincida con lo que buscas',
 	'left_stars_and_no_words' => 'Dejó estrellas sin palabras',
 	'stars' => 'Estrellas',
+	'its_keys_are_not_written_down_yet_without_them_nobody_could_come_in_this_way' => 'Sus claves aún no están escritas. Sin ellas nadie podría entrar por aquí',
+	'no_company_for_text_messages_is_set_up_yet_so_no_code_would_reach_anybody' => 'Aún no hay empresa de mensajes configurada, así que ningún código llegaría',
+	'no_mailbox_is_set_up_yet_so_no_letter_would_reach_anybody' => 'Aún no hay buzón configurado, así que ninguna carta llegaría',
 ];

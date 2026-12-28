@@ -15375,4 +15375,7 @@ return [
 	'no_customer_said_anything_that_fits' => 'لا كلمة من عميل تطابق ما طلبته',
 	'left_stars_and_no_words' => 'ترك نجومًا بلا كلام',
 	'stars' => 'النجوم',
+	'its_keys_are_not_written_down_yet_without_them_nobody_could_come_in_this_way' => 'لم تُكتب مفاتيحها بعد، وبدونها لا يستطيع أحد الدخول من هنا',
+	'no_company_for_text_messages_is_set_up_yet_so_no_code_would_reach_anybody' => 'لم تُضبط أي شركة للرسائل النصية بعد، فلن يصل الرمز إلى أحد',
+	'no_mailbox_is_set_up_yet_so_no_letter_would_reach_anybody' => 'لم يُضبط بريد المتجر بعد، فلن تصل أي رسالة إلى أحد',
 ];

@@ -18939,4 +18939,7 @@ return [
 	'no_customer_said_anything_that_fits' => 'No customer said anything that fits what you asked for',
 	'left_stars_and_no_words' => 'Left stars and no words',
 	'stars' => 'Stars',
+	'its_keys_are_not_written_down_yet_without_them_nobody_could_come_in_this_way' => 'Its keys are not written down yet. Without them nobody could come in this way',
+	'no_company_for_text_messages_is_set_up_yet_so_no_code_would_reach_anybody' => 'No company for text messages is set up yet, so no code would reach anybody',
+	'no_mailbox_is_set_up_yet_so_no_letter_would_reach_anybody' => 'No mailbox is set up yet, so no letter would reach anybody',
 ];
