@@ -20807,4 +20807,9 @@ return [
 	'name_of_the_reason' => 'Name of the reason in the system',
 	'name_of_our_brand_or_category' => 'Our name for the brand or category',
 	'entered_by_hand' => 'Entered by hand',
+	'letters_you_answered' => 'You answered',
+	'what_they_ordered_from_you' => 'Their orders from your shop',
+	'orders_they_carry_for_you' => 'Your orders with them now',
+	'they_ordered_nothing_from_your_shop_yet' => 'They have not ordered from your shop yet',
+	'they_carried_nothing_for_you_yet' => 'They have not carried an order for you yet',
 ];

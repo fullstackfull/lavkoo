@@ -10013,4 +10013,9 @@ return [
 	'name_of_the_reason' => 'সিস্টেমে কারণটির নাম',
 	'name_of_our_brand_or_category' => 'আমাদের ব্র্যান্ড বা বিভাগের নাম',
 	'entered_by_hand' => 'হাতে লেখা',
+	'letters_you_answered' => 'আপনি উত্তর দিয়েছেন',
+	'what_they_ordered_from_you' => 'আপনার দোকান থেকে তাদের অর্ডার',
+	'orders_they_carry_for_you' => 'এখন তাদের কাছে আপনার অর্ডার',
+	'they_ordered_nothing_from_your_shop_yet' => 'তারা এখনও আপনার দোকান থেকে কিছু অর্ডার করেননি',
+	'they_carried_nothing_for_you_yet' => 'তারা এখনও আপনার কোনো অর্ডার বহন করেননি',
 ];

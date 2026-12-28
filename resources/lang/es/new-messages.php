@@ -17179,4 +17179,9 @@ return [
 	'name_of_the_reason' => 'Nombre del motivo en el sistema',
 	'name_of_our_brand_or_category' => 'Nuestro nombre de la marca o categoría',
 	'entered_by_hand' => 'Introducido a mano',
+	'letters_you_answered' => 'Respondidos',
+	'what_they_ordered_from_you' => 'Sus pedidos en tu tienda',
+	'orders_they_carry_for_you' => 'Tus pedidos que lleva ahora',
+	'they_ordered_nothing_from_your_shop_yet' => 'Aún no ha pedido nada en tu tienda',
+	'they_carried_nothing_for_you_yet' => 'Aún no ha llevado ningún pedido tuyo',
 ];

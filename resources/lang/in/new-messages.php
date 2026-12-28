@@ -9865,4 +9865,9 @@ return [
 	'name_of_the_reason' => 'सिस्टम में कारण का नाम',
 	'name_of_our_brand_or_category' => 'हमारे ब्रांड या श्रेणी का नाम',
 	'entered_by_hand' => 'हाथ से दर्ज',
+	'letters_you_answered' => 'आपने जवाब दिया',
+	'what_they_ordered_from_you' => 'आपकी दुकान से उनके ऑर्डर',
+	'orders_they_carry_for_you' => 'अभी उनके पास आपके ऑर्डर',
+	'they_ordered_nothing_from_your_shop_yet' => 'उन्होंने अभी तक आपकी दुकान से कुछ ऑर्डर नहीं किया है',
+	'they_carried_nothing_for_you_yet' => 'उन्होंने अभी तक आपका कोई ऑर्डर नहीं पहुँचाया है',
 ];
