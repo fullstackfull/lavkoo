@@ -19,17 +19,19 @@
     $swipe = $style === 'swipe';
     $rotateMs = max(1500, (int) ($settings['rotate_ms'] ?? 4000));
     $isAlone = $style === 'tiles' && count($cards) === 1;
+    // One banner left over for the last row stands in the middle of it.
+    $isOver = $style === 'tiles' && $columns > 1 && count($cards) > $columns && count($cards) % $columns === 1;
     // The photographs of the shop leave their right side free, in both languages, unless the merchant has them turned round with the language.
     $wordsStandLeft = \App\Services\Theme\Experience\ExperienceStyles::turned(section: $settings) !== '' && session('direction') !== 'rtl';
     $tones = app(PictureTones::class);
 @endphp
 
 @if (count($cards))
-    <div class="{{ $swipe ? 'ml-mswipe' : ($style === 'rail' ? 'ml-rail' : 'ml-mosaic') }} ml-banners--{{ $style }} lk-items {{ $isAlone ? 'is-alone' . ($wordsStandLeft ? ' is-left' : '') : '' }} {{ ($settings['columns_tablet'] ?? '') !== '' && (int) $settings['columns_tablet'] < count($cards) ? 'is-counted-on-a-tablet' : '' }} @if (empty($settings['columns_mobile'])) {{ $columns > 2 ? 'is-many' : ($ratio === 'wide' ? 'is-wide' : '') }} @endif"
+    <div class="{{ $swipe ? 'ml-mswipe' : ($style === 'rail' ? 'ml-rail' : 'ml-mosaic') }} ml-banners--{{ $style }} lk-items {{ $isAlone ? 'is-alone' . ($wordsStandLeft ? ' is-left' : '') : '' }} {{ ($settings['columns_tablet'] ?? '') !== '' && (int) $settings['columns_tablet'] < count($cards) ? 'is-counted-on-a-tablet' : '' }} {{ $isOver ? 'is-over' : '' }} @if (empty($settings['columns_mobile'])) {{ $columns > 2 ? 'is-many' : ($ratio === 'wide' ? 'is-wide' : '') }} @endif"
          @if ($swipe)
              style="--ml-sh:{{ max(120, (int) ($settings['height'] ?? 240)) }}px;gap:{{ $gap }}px"
          @elseif ($style !== 'rail')
-             style="grid-template-columns:repeat({{ count($cards) <= $columns ? $columns : "var(--tb-cols,{$columns})" }},minmax(0,1fr));gap:{{ $gap }}px"
+             style="grid-template-columns:repeat({{ count($cards) <= $columns ? $columns : "var(--tb-cols,{$columns})" }},minmax(0,1fr));gap:{{ $gap }}px{{ $isOver ? ';--lk-one:calc((100% - ' . ($columns - 1) * $gap . "px) / {$columns})" : '' }}"
          @else
              style="--tb-gap:{{ $gap }}px"
          @endif>

@@ -56,6 +56,7 @@ body.lk .ml-sections .ml-banners--tiles {
   @media (min-width: 768px) { &.is-left > .ml-tile > .ml-tile__body.ml-tile__body { inset: 0 auto 0 0; padding: 24px 0 24px clamp(28px, 5vw, 84px); } }
 }
 body.lk .ml-sections {
+  @media (min-width: 992px) { .is-over > .ml-tile:last-child { grid-column: 1 / -1; justify-self: center; width: var(--lk-one); } }
   .ml-banners--overlap { padding-bottom: 28px; @media (max-width: 575.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; > .ml-tile:last-child:nth-child(odd) { grid-column: 1 / -1; } .ml-btn { padding-inline: 16px; } } @media (min-width: 576px) { > .ml-tile:nth-child(even) { top: 28px; } } > .ml-tile > .lk-picture { aspect-ratio: var(--lk-shape, auto); } }
   .ml-banners--rail > .ml-tile { flex: 0 0 clamp(240px, 66vw, 380px); > .lk-picture { aspect-ratio: var(--lk-shape, 4 / 3); } }
 

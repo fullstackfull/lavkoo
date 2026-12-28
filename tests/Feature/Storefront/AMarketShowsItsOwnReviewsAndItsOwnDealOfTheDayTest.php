@@ -51,6 +51,17 @@ class AMarketShowsItsOwnReviewsAndItsOwnDealOfTheDayTest extends TestCase
         $this->assertSame($comments, app(SectionDataResolver::class)->testimonials(limit: 12)->pluck('comment')->all());
     }
 
+    public function test_only_reviews_with_the_stars_that_were_asked_for_are_shown(): void
+    {
+        $this->serveMarket('SA');
+        DB::table('reviews')->insert([['product_id' => 1, 'comment' => 'Two stars', 'rating' => 2], ['product_id' => 1, 'comment' => 'Four stars', 'rating' => 4]]);
+        $shown = static fn (int $stars): array => app(SectionDataResolver::class)->testimonials(limit: 12, minRating: $stars)->pluck('comment')->all();
+
+        $this->assertSame(['Written in Saudi Arabia', 'Four stars', 'Two stars'], $shown(1));
+        $this->assertSame(['Written in Saudi Arabia', 'Four stars'], $shown(4));
+        $this->assertSame(['Written in Saudi Arabia'], $shown(5));
+    }
+
     #[TestWith(['SA', 1])]
     #[TestWith(['KW', 2])]
     #[TestWith(['AE', null])]
