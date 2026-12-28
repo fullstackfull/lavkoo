@@ -247,3 +247,19 @@
 .k-trial__looks { display: grid; gap: 18px; .k-version__frame { aspect-ratio: auto; min-height: 158px; } .k-version__words p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .k-version__goods i { max-height: 30px; } &.is-over bdi { color: var(--p-bad); } .k-version__words b { font-size: 16px; } }
 @media (max-width: 767px) { .k-trial { padding: 20px 18px; } .k-trial__head .k-group__do { width: 100%; } .k-trial__share { grid-template-columns: minmax(0, 1fr) 52px; span { grid-column: 1 / -1; } } .k-trial__shares { flex-wrap: wrap; small { flex-basis: 100%; } } }
 .k-trial.k-stage { max-height: 1800px; }
+
+// ---- the platform and a shop as two rings: linked, they share what the discount costs; apart, the platform pays it alone
+.k-bond { --k-ring: 100px; --k-band: 9px; display: flex; flex: none; > span { position: relative; display: grid; flex: none; align-content: center; justify-items: center; width: var(--k-ring); height: var(--k-ring); border-radius: 50%; line-height: 1.25; } b { font-size: 21px; font-weight: 600; color: var(--p-text); } small { padding-inline: 4px; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--p-text-2); } }
+.k-bond__one, .k-bond.is-linked .k-bond__one::after { border: var(--k-band) solid var(--p-em); .k-night & { border-color: var(--p-sand); } }
+.k-bond__two { margin-inline-start: 14px; border: var(--k-band) dotted var(--p-shelf); opacity: .9; }
+.k-bond.is-linked { .k-bond__two { z-index: 1; margin-inline-start: calc(var(--k-ring) * -.13); border: var(--k-band) solid var(--p-sand); opacity: 1; .k-night & { border-color: #f7f4ea; } } .k-bond__one::after { content: ""; position: absolute; z-index: 2; inset: calc(var(--k-band) * -1); border-radius: 50%; clip-path: inset(0 0 50% 0); } }
+.k-pact { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); align-items: start; gap: 30px 44px; margin-bottom: 24px; padding: 28px 30px; }
+.k-pact.k-stage .k-bond { --k-ring: 124px; b { font-size: 25px; } small { font-size: 12.5px; } }
+.k-pact.k-stage { align-items: center; max-height: none; }
+.k-pact .k-pact__asks { margin: 16px 0 0; font-size: 15px; line-height: 1.7; color: var(--p-text); small { display: block; font-size: 13.5px; color: var(--p-text-2); } }
+.k-pact__shops { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; > li { display: flex; align-items: center; gap: 24px; margin: 0; > div:last-child { min-width: 0; } } h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--p-text); } p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--p-text); } small { font-size: 13px; line-height: 1.7; color: var(--p-text-2); } }
+.k-pact__always, .k-pact__past { margin-top: 38px; > h2 { margin: 0 0 18px; font-size: 20px; font-weight: 600; color: var(--p-text); } }
+.k-pact__always .k-pact__shops { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+.k-pact__past { code { padding: 1px 8px; border-radius: 8px; background: var(--p-fill); color: var(--p-text-2); font-size: 12.5px; } small { display: block; font-size: 13px; color: var(--p-muted); } }
+@media (max-width: 767px) { .k-pact.k-stage .k-bond { --k-ring: 96px; b { font-size: 20px; } small { font-size: 11px; } } .k-pact { grid-template-columns: minmax(0, 1fr); padding: 20px 18px; } .k-pact__shops > li { gap: 16px; align-items: flex-start; } .k-bond { --k-ring: 74px; --k-band: 7px; b { font-size: 16px; } small { font-size: 10.5px; } } .k-bond:not(.is-linked) .k-bond__two { margin-inline-start: 6px; } }
+@media (max-width: 480px) { .k-pact__shops > li { flex-direction: column; } }
