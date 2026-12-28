@@ -5,7 +5,7 @@
 <section class="k-parley__sheet" data-k-ticket="{{ $ticket['id'] }}" data-k-state="{{ $ticket['status'] }}" aria-label="{{ translate('what_was_said') }}">
     <header class="k-parley__head">
         <a class="k-round k-parley__back" href="{{ route('admin.support-ticket.view', array_filter(request()->only('searchValue', 'status', 'priority', 'page'))) }}" aria-label="{{ translate('all_the_tickets') }}"><x-k.icon name="chevron-start" :size="19" directional /></a>
-        <h2 dir="auto">{{ $ticket['subject'] }}</h2>
+        <h2 dir="auto" title="{{ $ticket['subject'] }}">{{ $ticket['subject'] }}</h2>
         @include('admin-views.support-ticket.partials._state-switch', ['at' => 'open-form', 'class' => 'k-parley__do'])
     </header>
     <div class="k-parley__said" id="show_msg" data-k-said tabindex="0">@include('admin-views.support-ticket.partials._said')</div>

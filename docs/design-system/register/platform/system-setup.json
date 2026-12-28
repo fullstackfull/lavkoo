@@ -8,8 +8,9 @@
             "admin.system-setup.addon-activation.activation"
         ],
         "fields": 5,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One sheet for the bought courier app: what stands still while it is off, one switch, and the four answers about who bought it. When nothing waits, an empty shelf says it."
     },
     "resources/views/admin-views/system-setup/addons/index.blade.php": {
         "name": "System Addons",
@@ -28,8 +29,9 @@
         ],
         "fields": 2,
         "uploads": 1,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Each part that was brought into the shop is a plate with its plug, green when it is in and grey when it is out; pulling, plugging and deleting ask with the name of the part and what follows. Below lies the place for a new part beside the limits of the server; without any part an empty shelf says so. Parts were seen with two of my own, none is installed on the desk."
     },
     "resources/views/admin-views/system-setup/addons/partials/activation-modal-data.blade.php": {
         "name": "Activation modal data",
@@ -38,7 +40,7 @@
             "admin.system-setup.addon.activation"
         ],
         "fields": 3,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/addons/partials/addon-activation-modal.blade.php": {
@@ -48,7 +50,7 @@
             "admin.system-setup.addon-activation.activate-from-list"
         ],
         "fields": 4,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/system-setup/app-deep-link.blade.php": {
@@ -60,8 +62,9 @@
             "admin.system-setup.app-deep-link-store"
         ],
         "fields": 6,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The answers of the two phones stand at one side; at the other a message with a link of the shop and what a tap on it does on each phone, app or browser, following the fields. Below are the addresses the phones know, named by what they open and folded under the flag of each market, and above all of it the word that the published list is old."
     },
     "resources/views/admin-views/system-setup/apps-settings.blade.php": {
         "name": "App settings",
@@ -73,7 +76,8 @@
         ],
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One sheet for each app: customer, vendor, courier. In each stand an Android phone and an iPhone, which shut with the word of a newer version as soon as a lowest version is written, name that version, and open again when the holding back is switched off."
     },
     "resources/views/admin-views/system-setup/currency/_currency-changed.blade.php": {
         "name": "Currency changed",
@@ -122,14 +126,12 @@
         "address": "/admin/system-setup/environment-setup",
         "seen by": "the head office",
         "forms": [
-            "admin.system-setup.environment-https-setup",
-            "admin.system-setup.environment-setup",
-            "admin.system-setup.install-passport",
-            "admin.system-setup.optimize-system"
+            "admin.system-setup.environment-setup"
         ],
-        "fields": 15,
-        "old look": 9,
-        "state": "waits"
+        "fields": 3,
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two levers that act at once for everybody, what is shown when something breaks and whether the shop is in business, with the danger said as soon as the wrong one is chosen; below, on three plates that can only be read, what was set at the installation, the passwords as dots and no longer in the page."
     },
     "resources/views/admin-views/system-setup/language/index.blade.php": {
         "name": "Language",
@@ -183,7 +185,8 @@
         ],
         "fields": 6,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Three doors stand under each other as switches with plain sentences, each says what a customer needs for it; Google, Facebook and Apple show whether they are linked. Beside them stands a phone with the sign-in page as a customer finds it, which opens and shuts its doors with the switches and says so when none is left."
     },
     "resources/views/admin-views/system-setup/login-settings/login-url-setup.blade.php": {
         "name": "Login Url Setup",
@@ -195,7 +198,8 @@
         ],
         "fields": 2,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two doors, the one of the management and the one of the staff, each with its whole address to copy and the one word of it that can be changed, and before them the warning that the old address stops at once."
     },
     "resources/views/admin-views/system-setup/login-settings/otp-setup.blade.php": {
         "name": "OTP setup",
@@ -207,7 +211,8 @@
         ],
         "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Two sheets, the code sent to a phone and the password: each draws the road from the wrong tries through the closed door to the new count, and the road follows the figures while they are typed, with the seconds told as minutes and hours."
     },
     "resources/views/admin-views/system-setup/login-settings/partials/_config-validation.blade.php": {
         "name": "Config validation",
@@ -225,7 +230,8 @@
         ],
         "fields": 2,
         "uploads": 1,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The version the shop runs on in large figures, three steps, the place for the file beside them, and under it the two limits of the server as they are now against what is needed, so that one sees why the button is shut."
     }
 }

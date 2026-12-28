@@ -112,6 +112,7 @@ body.lk .ml-sections {
   .lk-area__words { h3 { margin: 0; font-size: calc(1.35rem * var(--lk-scale, 1)); } h3 + p { margin-top: 8px; } p { margin: 0; color: var(--lk-muted-text); font-size: calc(16px * var(--lk-scale, 1)); line-height: 1.8; white-space: pre-line; } }
   .lk-area__picture { max-height: none !important; margin: 0; a { display: block; color: inherit; text-decoration: none; } figcaption { margin-top: 10px; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); } }
   .lk-area__frame { display: block; aspect-ratio: var(--lk-ratio); border-radius: var(--lk-r-card); overflow: hidden; }
+  .lk-area__list .ml-usp__icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--lk-fill); svg { width: 22px; height: 22px; } }
   .lk-area__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; text-align: start; li { display: flex; align-items: center; gap: 12px; min-height: 44px; } li > span:last-child { min-width: 0; } a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; } small { display: block; color: var(--lk-muted-text); font-size: calc(14px * var(--lk-scale, 1)); } }
   .lk-area .lk-buttons { gap: 10px; } .lk-area.is-start .lk-buttons { justify-content: flex-start; } .lk-area.is-center .lk-buttons { justify-content: center; } .lk-area.is-end .lk-buttons { justify-content: flex-end; }
 

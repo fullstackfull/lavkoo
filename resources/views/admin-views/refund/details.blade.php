@@ -18,7 +18,7 @@
 @endphp
 
 @section('content')
-    <x-k.area name="returns" />
+    <x-k.area name="returns" script />
     <div class="content container-fluid k-return">
         <header class="k-return__head">
             <a class="k-round" href="{{ route('admin.refund-section.refund.list', ['status' => $refund['status']]) }}" aria-label="{{ translate('refund_requests') }}" data-k-tip="{{ translate('refund_requests') }}"><x-k.icon name="chevron-start" :size="18" directional /></a>

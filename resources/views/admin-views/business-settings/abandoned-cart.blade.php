@@ -3,145 +3,101 @@
 @section('title', translate('abandoned_cart_recovery'))
 
 @section('content')
+    <x-k.area name="settings" script />
     <div class="content container-fluid">
-        <div class="mb-3 mb-sm-20">
-            <h1 class="h1 mb-0 text-capitalize d-flex align-items-center gap-2">
-                {{ translate('business_Setup') }}
-            </h1>
-        </div>
+        <x-k.page-header :title="translate('business_Setup')" />
         @include('admin-views.business-settings.business-setup-inline-menu')
 
-        <div class="row g-3 mb-3">
-            @foreach ([
-                ['label' => 'reminders_sent', 'value' => number_format($stats['sent']), 'icon' => 'fi-rr-envelope'],
-                ['label' => 'reminders_clicked', 'value' => number_format($stats['clicked']), 'icon' => 'fi-rr-cursor-finger'],
-                ['label' => 'carts_recovered', 'value' => number_format($stats['recovered']), 'icon' => 'fi-rr-shopping-cart-check'],
-                ['label' => 'value_recovered', 'value' => webCurrencyConverter(amount: $stats['recovered_value']), 'icon' => 'fi-rr-coins'],
-            ] as $card)
-                <div class="col-sm-6 col-xl-3">
-                    <div class="card h-100">
-                        <div class="card-body d-flex align-items-center gap-3">
-                            <span class="d-flex align-items-center justify-content-center bg-section rounded"
-                                  style="width:44px;height:44px;" aria-hidden="true">
-                                <i class="fi {{ $card['icon'] }}"></i>
-                            </span>
-                            <span class="min-w-0">
-                                <h4 class="mb-0 text-truncate">{{ $card['value'] }}</h4>
-                                <p class="mb-0 fs-12 text-truncate">{{ translate($card['label']) }}</p>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-
-        @if ($stats['sent'] === 0)
-            <div class="alert alert-secondary fs-12 mb-3">
-                {{ translate('no_reminders_have_been_sent_yet') }}
-            </div>
-        @endif
-
-        <form action="{{ route('admin.business-settings.abandoned-cart.update') }}" method="post">
+        <form class="k-openform" data-k-bench action="{{ route('admin.business-settings.abandoned-cart.update') }}" method="post">
             @csrf
+            <section class="k-pane k-night k-basketroad" data-k-part="{{ translate('abandoned_cart_recovery') }}">
+                <header class="k-basketroad__head form-group">
+                    <h2><label for="abandoned-cart-status">{{ translate('abandoned_cart_reminder_status') }}</label></h2>
+                    <label class="switcher" for="abandoned-cart-status">
+                        <input type="checkbox" class="switcher_input" id="abandoned-cart-status" name="status" value="1" {{ $enabled ? 'checked' : '' }}>
+                        <span class="switcher_control"></span>
+                    </label>
+                    <p>{{ translate('send_reminder_emails_to_customers_who_left_items_in_their_cart') }}</p>
+                </header>
 
-            <div class="card mb-3">
-                <div class="card-body">
-                    <div class="mb-3 mb-sm-20">
-                        <h3>{{ translate('abandoned_cart_recovery') }}</h3>
-                        <p class="mb-0 fs-12">
-                            {{ translate('send_reminder_emails_to_customers_who_left_items_in_their_cart') }}
-                        </p>
-                    </div>
+                <ol class="k-basketroad__way" data-k-follows="status" data-k-hours="idle_hours max_age_hours">
+                    <li>
+                        <x-k.scene name="bag_full" :height="104" />
+                        <h3>{{ translate('the_basket_is_left') }}</h3>
+                        <p>{{ translate('the_customer_put_something_in_and_went_away') }}</p>
+                    </li>
+                    <li class="form-group">
+                        <x-k.scene name="bell" :height="104" />
+                        <h3><label for="idle-hours">{{ translate('the_reminder_goes_out_after') }}</label></h3>
+                        <span class="k-basketroad__hours"><input type="number" class="form-control" id="idle-hours" name="idle_hours" min="1" max="720" required data-k-name="{{ translate('idle_hours_before_a_cart_is_considered_abandoned') }}" value="{{ old('idle_hours', $idleHours) }}"> {{ translate('hour') }}</span>
+                        <p data-k-in-days="idle_hours" data-word="{{ translate('in_days') }}" hidden></p>
+                    </li>
+                    <li class="form-group">
+                        <x-k.scene name="candle_out" :height="104" />
+                        <h3><label for="max-age-hours">{{ translate('and_none_is_sent_any_more_after') }}</label></h3>
+                        <span class="k-basketroad__hours"><input type="number" class="form-control" id="max-age-hours" name="max_age_hours" min="2" max="8760" required data-k-name="{{ translate('stop_reminding_after_hours') }}" value="{{ old('max_age_hours', $maxAgeHours) }}"> {{ translate('hour') }}</span>
+                        <p data-k-in-days="max_age_hours" data-word="{{ translate('in_days') }}" hidden></p>
+                    </li>
+                </ol>
+                <p class="k-basketroad__wrong" role="alert" hidden>{{ translate('the_stop_reminding_hours_must_be_greater_than_the_idle_hours') }}</p>
+                @if (!is_null($pending))
+                    <p class="k-basketroad__now">{{ translate('carts_matching_these_thresholds_right_now') }}: <b class="k-num">{{ number_format($pending) }}</b></p>
+                @endif
+            </section>
 
-                    <div class="p-12 p-sm-20 bg-section rounded">
-                        <div class="row g-4">
-                            <div class="col-xl-6 col-md-6">
-                                <label class="d-flex justify-content-between align-items-start gap-3 border rounded p-3 user-select-none h-100 bg-white"
-                                       for="abandoned-cart-status">
-                                    <span>
-                                        <h5 class="fw-medium text-dark fs-14 mb-1">{{ translate('abandoned_cart_reminder_status') }}</h5>
-                                        <p class="mb-0 fs-12">
-                                            {{ translate('send_reminder_emails_to_customers_who_left_items_in_their_cart') }}
-                                        </p>
-                                    </span>
-                                    <span class="switcher">
-                                        <input type="checkbox" class="switcher_input" id="abandoned-cart-status"
-                                               name="status" value="1" {{ $enabled ? 'checked' : '' }}>
-                                        <span class="switcher_control"></span>
-                                    </span>
-                                </label>
+            <div class="k-basketsides">
+                <section class="k-pane k-which" data-k-part="{{ translate('which_baskets') }}">
+                    <h2>{{ translate('which_baskets') }}</h2>
+                    <x-k.line :label="translate('minimum_cart_value_to_send_a_reminder')" for="minimum-cart-value" kind="middle">
+                        <span class="k-unit k-short">
+                            <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" class="form-control" id="minimum-cart-value" name="minimum_cart_value" required value="{{ old('minimum_cart_value', $minimumValue) }}">
+                            <span class="k-unit__of">{{ getCurrencySymbol(currencyCode: getCurrencyCode()) }}</span>
+                        </span>
+                    </x-k.line>
+                    <x-k.line :label="translate('include_guest_carts')" for="abandoned-cart-guests" :hint="translate('guest_reminders_use_the_email_typed_at_checkout_enable_only_if_your_policy_allows_it')" kind="switch">
+                        <label class="switcher" for="abandoned-cart-guests">
+                            <input type="checkbox" class="switcher_input" id="abandoned-cart-guests" name="include_guests" value="1" {{ $includeGuests ? 'checked' : '' }}>
+                            <span class="switcher_control"></span>
+                        </label>
+                    </x-k.line>
+                </section>
+
+                <section class="k-cameback" aria-labelledby="what-came-back">
+                    <h2 id="what-came-back">{{ translate('what_came_back') }}</h2>
+                    @if ($stats['sent'] === 0)
+                        <p class="k-cameback__none">{{ translate('no_reminders_have_been_sent_yet') }}</p>
+                    @endif
+                    <dl>
+                        @foreach ([
+                            ['label' => translate('reminders_sent'), 'count' => $stats['sent']],
+                            ['label' => translate('reminders_clicked'), 'count' => $stats['clicked']],
+                            ['label' => translate('carts_recovered'), 'count' => $stats['recovered']],
+                        ] as $step)
+                            <div style="--k-share: {{ $stats['sent'] ? round($step['count'] / $stats['sent'], 3) : 0 }}">
+                                <dt>{{ $step['label'] }}</dt>
+                                <dd class="k-num">{{ number_format($step['count']) }}</dd>
                             </div>
-
-                            <div class="col-xl-6 col-md-6">
-                                <label class="d-flex justify-content-between align-items-start gap-3 border rounded p-3 user-select-none h-100 bg-white"
-                                       for="abandoned-cart-guests">
-                                    <span>
-                                        <h5 class="fw-medium text-dark fs-14 mb-1">{{ translate('include_guest_carts') }}</h5>
-                                        <p class="mb-0 fs-12">
-                                            {{ translate('guest_reminders_use_the_email_typed_at_checkout_enable_only_if_your_policy_allows_it') }}
-                                        </p>
-                                    </span>
-                                    <span class="switcher">
-                                        <input type="checkbox" class="switcher_input" id="abandoned-cart-guests"
-                                               name="include_guests" value="1" {{ $includeGuests ? 'checked' : '' }}>
-                                        <span class="switcher_control"></span>
-                                    </span>
-                                </label>
-                            </div>
-
-                            <div class="col-xl-4 col-md-6">
-                                <label class="form-label" for="idle-hours">
-                                    {{ translate('idle_hours_before_a_cart_is_considered_abandoned') }}
-                                </label>
-                                <input type="number" class="form-control" id="idle-hours" name="idle_hours"
-                                       min="1" max="720" required
-                                       value="{{ old('idle_hours', $idleHours) }}">
-                            </div>
-
-                            <div class="col-xl-4 col-md-6">
-                                <label class="form-label" for="max-age-hours">
-                                    {{ translate('stop_reminding_after_hours') }}
-                                </label>
-                                <input type="number" class="form-control" id="max-age-hours" name="max_age_hours"
-                                       min="2" max="8760" required
-                                       value="{{ old('max_age_hours', $maxAgeHours) }}">
-                            </div>
-
-                            <div class="col-xl-4 col-md-6">
-                                <label class="form-label" for="minimum-cart-value">
-                                    {{ translate('minimum_cart_value_to_send_a_reminder') }}
-                                </label>
-                                <input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" min="0" class="form-control"
-                                       id="minimum-cart-value" name="minimum_cart_value" required
-                                       value="{{ old('minimum_cart_value', $minimumValue) }}">
-                            </div>
+                        @endforeach
+                        <div class="is-worth">
+                            <dt>{{ translate('value_recovered') }}</dt>
+                            <dd class="k-num">{{ webCurrencyConverter(amount: $stats['recovered_value']) }}</dd>
                         </div>
-
-                        @if (!is_null($pending))
-                            <p class="mb-0 mt-3 fs-12">
-                                {{ translate('carts_matching_these_thresholds_right_now') }}:
-                                <strong>{{ number_format($pending) }}</strong>
-                            </p>
-                        @endif
-                    </div>
-
-                    <div class="p-12 p-sm-20 mt-3 bg-section rounded">
-                        <h5 class="fw-medium text-dark fs-14 mb-2">{{ translate('test_without_sending') }}</h5>
-                        <div class="overflow-x-auto">
-                            <pre class="mb-2 fs-12"><code>php artisan cart:remind-abandoned --dry-run</code></pre>
-                        </div>
-                        <h5 class="fw-medium text-dark fs-14 mb-2">{{ translate('run_it_from_cron') }}</h5>
-                        <div class="overflow-x-auto">
-                            <pre class="mb-0 fs-12"><code>0 * * * * cd {{ base_path() }} &amp;&amp; php artisan cart:remind-abandoned</code></pre>
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-end gap-3 mt-3">
-                        <button type="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
-                        <button type="submit" class="btn btn-primary">{{ translate('save') }}</button>
-                    </div>
-                </div>
+                    </dl>
+                </section>
             </div>
+
+            <details class="k-machine">
+                <summary>{{ translate('for_whoever_looks_after_the_server') }}</summary>
+                <h3>{{ translate('test_without_sending') }}</h3>
+                <pre dir="ltr" tabindex="0"><code>php artisan cart:remind-abandoned --dry-run</code></pre>
+                <h3>{{ translate('run_it_from_cron') }}</h3>
+                <pre dir="ltr" tabindex="0"><code>0 * * * * cd {{ base_path() }} &amp;&amp; php artisan cart:remind-abandoned</code></pre>
+            </details>
+
+            <x-k.save>
+                <button type="reset" class="btn btn-secondary">{{ translate('reset') }}</button>
+                <button type="submit" class="btn btn-primary">{{ translate('save') }}</button>
+            </x-k.save>
         </form>
     </div>
 @endsection

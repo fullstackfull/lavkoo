@@ -488,6 +488,18 @@ final class StaffCountryScope
     }
 
     /**
+     * For a page no registry has a rule for, which counts some orders beside what it is about: the rest of the request reads these subjects as the employee's own lists show them.
+     *
+     * @param list<string> $subjects
+     */
+    public function readAsTheEmployee(Request $request, ?Admin $admin, array $subjects): void
+    {
+        if ($this->bind(request: $request, admin: $admin) !== null) {
+            $this->narrowTo(request: $request, subjects: $subjects);
+        }
+    }
+
+    /**
      * Narrows a read of the orders that is not made through the model (a sum or a count over the table), as the scope of the orders narrows the model, when the current request is
      * narrowed for them. A request that is not narrowed gets the query back as it was.
      */
