@@ -8,7 +8,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="lk-window__head">
-                <div><h2 class="lk-window__title" id="submitReviewModalLabel{{ $id }}">{{ translate('submit_a_review') }}</h2></div>
+                <div><h2 class="lk-window__title" id="submitReviewModalLabel{{ $id }}">{{ translate($__written ? 'update_review' : 'submit_a_review') }}</h2></div>
                 <button type="button" class="lk-window__shut" data-dismiss="modal" aria-label="{{ translate('close') }}"><x-lk.icon name="close" /></button>
             </div>
             <form action="{{route('review.store')}}" method="post" enctype="multipart/form-data" class="form-advance-validation form-advance-file-validation non-ajax-form-validate lk-window__body lk-review" novalidate="novalidate">
@@ -79,7 +79,7 @@
                     </div>
                     <x-media-guide for="review_photo" />
                 </div>
-                <button type="submit" class="lk-btn is-main is-wide">{{ translate('submit') }}</button>
+                <button type="submit" class="lk-btn is-main is-wide">{{ translate($__written ? 'update_review' : 'submit_a_review') }}</button>
             </form>
         </div>
     </div>
