@@ -261,7 +261,7 @@
 .k-pact.k-stage .k-bond { --k-ring: 124px; b { font-size: 25px; } small { font-size: 12.5px; } }
 .k-pact.k-stage { align-items: center; max-height: none; }
 .k-pact .k-pact__asks { margin: 16px 0 0; font-size: 15px; line-height: 1.7; color: var(--p-text); small { display: block; font-size: 13.5px; color: var(--p-text-2); } }
-.k-pact__shops { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; > li { display: flex; align-items: center; gap: 24px; margin: 0; > div:last-child { min-width: 0; } } h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--p-text); } p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--p-text); } small { font-size: 13px; line-height: 1.7; color: var(--p-text-2); } }
+.k-pact__shops { display: grid; align-self: center; gap: 24px; margin: 0; padding: 0; list-style: none; > li { display: flex; align-items: center; gap: 24px; margin: 0; > div:last-child { min-width: 0; } } h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--p-text); } p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--p-text); } small { font-size: 13px; line-height: 1.7; color: var(--p-text-2); } }
 .k-pact__always, .k-pact__past { margin-top: 38px; > h2 { margin: 0 0 18px; font-size: 20px; font-weight: 600; color: var(--p-text); } }
 .k-pact__always .k-pact__shops { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
 .k-pact__past { code { padding: 1px 8px; border-radius: 8px; background: var(--p-fill); color: var(--p-text-2); font-size: 12.5px; } small { display: block; font-size: 13px; color: var(--p-muted); } }

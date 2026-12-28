@@ -12,7 +12,7 @@
         <p class="k-pact__asks">
             {{ translate('the_shop_is_asked_to_pay') }} <b class="k-num">{{ $terms->shopPercent + 0 }}%</b> {{ RuleWords::within(translate('of_the_discount')) }}
             @if ($terms->theShopsPartOfAHundred() !== null)
-                <small>{{ translate('of_every_100_sold') }}: <span class="k-num">{{ $terms->theShopsPartOfAHundred() + 0 }}</span></small>
+                <small><span class="k-num">{{ $terms->theShopsPartOfAHundred() + 0 }}</span> {{ RuleWords::within(translate('of_every_100_sold')) }}</small>
             @endif
         </p>
     </div>
