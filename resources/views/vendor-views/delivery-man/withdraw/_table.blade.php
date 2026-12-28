@@ -28,7 +28,7 @@
                     @if ($withdrawRequest->approved != 0 && $answer !== '')<q dir="auto">{{ $answer }}</q>@endif
                     @if (isset($withdrawRequest->deliveryMan))
                         <button type="button" class="withdraw-info-show {{ $withdrawRequest->approved == 0 ? 'k-btn k-btn--primary' : 'k-talk__more' }}"
-                                data-action="{{route('vendor.delivery-man.withdraw.details',[$withdrawRequest['id']])}}">{{ translate($withdrawRequest->approved == 0 ? 'answer' : 'Details') }}</button>
+                                data-action="{{route('vendor.delivery-man.withdraw.details',[$withdrawRequest['id']])}}">{{ translate($withdrawRequest->approved == 0 ? 'answer_their_request' : 'Details') }}</button>
                     @endif
                 </div>
             </li>

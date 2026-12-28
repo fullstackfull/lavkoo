@@ -10,7 +10,7 @@
     <x-k.area name="reports" script />
     <x-k.area name="shop-books" />
     <div class="content container-fluid k-report-page" data-k-report>
-        <x-k.page-header :title="translate('expense_Transactions')" :subtitle="translate('what_your_discounts_cost_you') . ', ' . $period->inWords()">
+        <x-k.page-header :title="translate('expense_Transactions')" :subtitle="\App\Http\Controllers\Admin\OperationalCosts\CostLabels::listed([translate('what_your_discounts_cost_you'), $period->inWords()])">
             <x-slot:actions>@include('vendor-views.transaction.transaction-report-inline-menu')</x-slot:actions>
         </x-k.page-header>
 

@@ -41,6 +41,7 @@
                     @endif
                     <x-k.field :label="translate('the_sum_you_counted')" for="cash-taken" required>
                         <div class="k-cash-in__sum">
+                            <span class="k-cash-in__unit k-num" data-k-unit>{{ $lines->count() === 1 ? preg_replace('/[\d.,\s\x{a0}-]+/u', '', $money($lines->first())) : '' }}</span>
                             <input type="number" name="amount" id="cash-taken" class="form-control" min="{{ isset($riderAccount) ? '.001' : '.01' }}" step="any" inputmode="decimal" autocomplete="off" required>
                             <button type="button" class="k-quick" data-k-all hidden>{{ translate('all_they_have') }}</button>
                         </div>

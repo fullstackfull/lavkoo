@@ -289,3 +289,6 @@
 .k-offers, .k-moved__list, .k-post__list { container: k-rows / inline-size; }
 body.v2-active .v2-main .k-rule-card__said h2 > a { color: var(--p-text); &:hover { color: var(--p-em-ink, var(--p-ok)); } }
 @media (max-width: 599px) { .k-writes__step .k-choices.k-choices { grid-template-columns: minmax(0, 1fr); } .k-aid__keys > div { grid-template-columns: 176px minmax(0, 1fr); gap: 12px; } }
+@media (min-width: 768px) { .k-leaves .k-bulk { min-height: 42px; margin-block-end: -42px; padding-block: 2px; } }
+@container k-rows (max-width: 599px) { .k-leaves .k-table.k-table--folds.k-table--card tbody tr[aria-selected="true"] { background: var(--p-tint); border-radius: 16px; > td { background: none; } } }
+@media (min-width: 992px) { .k-post .k-view__toolbar-grow { flex: 0 1 236px; min-width: 200px; } }
