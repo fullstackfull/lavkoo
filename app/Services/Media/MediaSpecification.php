@@ -109,6 +109,18 @@ final readonly class MediaSpecification
         return max($across, $down) <= 21 ? "{$across}:{$down}" : rtrim(rtrim(number_format($this->width / $this->height, 2, '.', ''), '0'), '.') . ':1';
     }
 
+    /**
+     * The shape to look at: across and down in points, the same area for every shape, so that a wide banner and a tall story are told apart at a glance.
+     *
+     * @return array{0: int, 1: int}
+     */
+    public function outline(int $side = 16): array
+    {
+        $turn = sqrt($this->width / $this->height);
+
+        return [(int) round($side * $turn), (int) round($side / $turn)];
+    }
+
     public function largestWords(): string
     {
         return $this->weight($this->largest);

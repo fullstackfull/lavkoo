@@ -1,296 +1,112 @@
-<div class="modal fade" id="maintenance-mode-modal" tabindex="-1" aria-labelledby="exampleModalLabel"
-     aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <form method="post" action="{{ route('admin.business-settings.maintenance-mode') }}" class="modal-content" id="maintenance-mode-form">
+{{-- Closing the shop: the door that closes, for whom, for how long and what they will read. What is written is on the sign before it is saved. --}}
+@php
+    $businessMode = getWebConfig(name: 'business_mode');
+    $totalSystemInMaintenance = 0;
+    if (array_key_exists('user_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['user_app']) {
+        $totalSystemInMaintenance++;
+    }
+    if (array_key_exists('user_website', $maintenanceSystemSetup) && $maintenanceSystemSetup['user_website']) {
+        $totalSystemInMaintenance++;
+    }
+    if ($businessMode == 'multi' && array_key_exists('vendor_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['vendor_app']) {
+        $totalSystemInMaintenance++;
+    }
+    if ($businessMode == 'multi' && array_key_exists('vendor_panel', $maintenanceSystemSetup) && $maintenanceSystemSetup['vendor_panel']) {
+        $totalSystemInMaintenance++;
+    }
+    if (array_key_exists('deliveryman_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['deliveryman_app']) {
+        $totalSystemInMaintenance++;
+    }
+    $sorry = translate('sorry_for_the_inconvenience!') . ' ' . translate('we_are_currently_undergoing_scheduled_maintenance_to_improve_our_services.') . ' ' . translate('we_will_be_back_shortly.') . ' ' . translate('thank_you_for_your_patience.');
+@endphp
+<div class="modal fade k-dialog k-closing" id="maintenance-mode-modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="maintenance-mode-name" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form method="post" action="{{ route('admin.business-settings.maintenance-mode') }}" class="modal-content" id="maintenance-mode-form" data-k-bench data-k-closing>
             @csrf
-            <div class="modal-header p-4 border-0 justify-content-between">
-                <h3 class="mb-0">
-                    <i class="tio-notifications-alert me-1"></i>
-                    {{ translate('System_Maintenance') }}
-                </h3>
-                <button type="button" class="close maintenance-cancel-button btn-close border-0 shadow-none fs-12"
-                    data-bs-dismiss="modal" aria-label="{{ translate('Close') }}">
-                </button>
+            <button type="button" class="k-dialog__close maintenance-cancel-button" data-bs-dismiss="modal" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
+            <div class="modal-body">
+                <div class="k-closing__front" data-k-follows="maintenance_mode" aria-hidden="true">
+                    <div class="k-closing__door">
+                        <x-k.scene name="door" :height="250" />
+                        <span class="k-closing__shutter"></span>
+                    </div>
+                    <div class="k-closing__sign">
+                        <b data-k-mirror="maintenance_message" data-k-empty="{{ translate('we_are_working_on_something_special!') }}"></b>
+                        <p data-k-mirror="message_body" data-k-empty="{{ $sorry }}"></p>
+                        <span data-k-when="business_number"><x-k.icon name="phone" :size="14" /><bdi dir="ltr">{{ getWebConfig(name: 'company_phone') }}</bdi></span>
+                        <span data-k-when="business_email"><x-k.icon name="mail" :size="14" /><bdi dir="ltr">{{ getWebConfig(name: 'company_email') }}</bdi></span>
+                    </div>
+                </div>
+
+                <div class="k-closing__asks">
+                    <header class="k-closing__head">
+                        <h2 id="maintenance-mode-name">{{ translate('close_the_shop_for_a_while') }}</h2>
+                        <p>{{ translate('whoever_you_choose_cannot_come_in_until_it_opens_again') }}</p>
+                    </header>
+                    <label class="k-closing__switch" for="maintenance-mode-checkbox">
+                        <span data-k-when="maintenance_mode">{{ translate('the_door_is_closed') }}</span>
+                        <span data-k-when="!maintenance_mode">{{ translate('the_door_is_open') }}</span>
+                        <span class="switcher">
+                            <input type="checkbox" class="switcher_input" name="maintenance_mode" id="maintenance-mode-checkbox" value="1" {{ $businessSetting['maintenance_mode'] ? 'checked' : '' }}>
+                            <span class="switcher_control"></span>
+                        </span>
+                    </label>
+
+                    <fieldset>
+                        <legend>{{ translate('closed_for') }}</legend>
+                        <div class="k-chips">
+                            <label class="k-chipchoice" for="allSystemSelection"><input class="visually-hidden system-checkbox" name="all_system" type="checkbox" {{ $businessMode == 'multi' && $totalSystemInMaintenance == 5 ? 'checked' : '' }} {{ $businessMode == 'single' && $totalSystemInMaintenance == 3 ? 'checked' : '' }} id="allSystemSelection"><span>{{ translate('everyone') }}</span></label>
+                            <label class="k-chipchoice" for="userWebsiteCheckbox"><input class="visually-hidden system-checkbox" name="user_website" type="checkbox" value="1" {{ array_key_exists('user_website', $maintenanceSystemSetup) && $maintenanceSystemSetup['user_website'] == 1 ? 'checked' :'' }} id="userWebsiteCheckbox"><span>{{ translate('user_website') }}</span></label>
+                            <label class="k-chipchoice" for="userAppCheckbox"><input class="visually-hidden system-checkbox" name="user_app" type="checkbox" value="1" {{ array_key_exists('user_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['user_app'] == 1 ? 'checked' :'' }} id="userAppCheckbox"><span>{{ translate('user_app') }}</span></label>
+                            <label class="k-chipchoice" for="vendorPanelCheckbox" @if ($businessMode == 'single') hidden @endif><input class="visually-hidden system-checkbox" name="vendor_panel" type="checkbox" value="1" {{ array_key_exists('vendor_panel', $maintenanceSystemSetup) && $maintenanceSystemSetup['vendor_panel'] == 1 ? 'checked' :'' }} id="vendorPanelCheckbox"><span>{{ translate('vendor_panel') }}</span></label>
+                            <label class="k-chipchoice" for="vendorAppCheckbox" @if ($businessMode == 'single') hidden @endif><input class="visually-hidden system-checkbox" name="vendor_app" type="checkbox" value="1" {{ array_key_exists('vendor_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['vendor_app'] == 1 ? 'checked' :'' }} id="vendorAppCheckbox"><span>{{ translate('vendor_app') }}</span></label>
+                            <label class="k-chipchoice" for="deliverymanAppCheckbox"><input class="visually-hidden system-checkbox" name="deliveryman_app" type="checkbox" value="1" {{ array_key_exists('deliveryman_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['deliveryman_app'] == 1 ? 'checked' :'' }} id="deliverymanAppCheckbox"><span>{{ translate('deliveryman_app') }}</span></label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>{{ translate('for_how_long') }}</legend>
+                        <div class="k-segments k-segments--fields" data-k-segments role="radiogroup" aria-label="{{ translate('for_how_long') }}">
+                            <label for="one_day"><input class="visually-hidden" type="radio" name="maintenance_duration" {{ isset($selectedMaintenanceDuration['maintenance_duration']) && $selectedMaintenanceDuration['maintenance_duration'] == 'one_day' ? 'checked' : '' }} value="one_day" id="one_day">{{ translate('For_24_Hours') }}</label>
+                            <label for="one_week"><input class="visually-hidden" type="radio" name="maintenance_duration" {{ isset($selectedMaintenanceDuration['maintenance_duration']) && $selectedMaintenanceDuration['maintenance_duration'] == 'one_week' ? 'checked' : '' }} value="one_week" id="one_week">{{ translate('For_1_Week') }}</label>
+                            <label for="until_change"><input class="visually-hidden" type="radio" name="maintenance_duration" {{ isset($selectedMaintenanceDuration['maintenance_duration']) && $selectedMaintenanceDuration['maintenance_duration'] == 'until_change' ? 'checked' : '' }} value="until_change" id="until_change">{{ translate('Until_I_change') }}</label>
+                            <label for="customize"><input class="visually-hidden" type="radio" name="maintenance_duration" {{ isset($selectedMaintenanceDuration['maintenance_duration']) && $selectedMaintenanceDuration['maintenance_duration'] == 'customize' ? 'checked' : '' }} value="customize" id="customize">{{ translate('Customize') }}</label>
+                        </div>
+                        <div class="start-and-end-date k-closing__days" data-k-when="!maintenance_duration=until_change">
+                            <label class="k-moment"><span>{{ translate('from') }}</span> <b data-k-moment="startDate">{{ translate('choose_a_day') }}</b>
+                                <input type="datetime-local" name="start_date" id="startDate" aria-label="{{ translate('Start_Date') }}" value="{{ old('start_date', $selectedMaintenanceDuration['start_date'] ?? '') }}" required></label>
+                            <label class="k-moment"><span>{{ translate('until') }}</span> <b data-k-moment="endDate">{{ translate('choose_a_day') }}</b>
+                                <input type="datetime-local" name="end_date" id="endDate" aria-label="{{ translate('End_Date') }}" value="{{ old('end_date', $selectedMaintenanceDuration['end_date'] ?? '') }}" required></label>
+                        </div>
+                        <small id="dateError" class="k-closing__wrong" role="alert">{{ translate('start_date_cannot_be_greater_than_end_date.') }}</small>
+                    </fieldset>
+
+                    <div id="advanceFeatureButtonDiv">
+                        <button type="button" id="advanceFeatureToggle" class="k-btn k-btn--secondary maintenance-advance-feature-button">{{ translate('change_what_is_written_on_the_sign') }}</button>
+                    </div>
+                    <div class="k-closing__words" id="advanceFeatureSection">
+                        <x-k.field :label="translate('Maintenance_Message')" for="maintenance-message">
+                            <input type="text" class="form-control" name="maintenance_message" id="maintenance-message" placeholder="{{ translate('we_are_working_on_something_special!') }}" maxlength="100" value="{{ $selectedMaintenanceMessage['maintenance_message'] ?? '' }}">
+                        </x-k.field>
+                        <x-k.field :label="translate('Message_Body')" for="maintenance-message-body">
+                            <textarea class="form-control" name="message_body" id="maintenance-message-body" maxlength="255" rows="3" placeholder="{{ $sorry }}">{{ isset($selectedMaintenanceMessage['message_body']) && $selectedMaintenanceMessage['message_body'] ? $selectedMaintenanceMessage['message_body'] : '' }}</textarea>
+                        </x-k.field>
+                        <fieldset>
+                            <legend>{{ translate('Show_Contact_Info') }}</legend>
+                            <div class="k-chips">
+                                <label class="k-chipchoice" for="businessNumber"><input class="visually-hidden" type="checkbox" name="business_number" value="1" {{ isset($selectedMaintenanceMessage['business_number']) && $selectedMaintenanceMessage['business_number'] == 1 ? 'checked' : '' }} id="businessNumber"><span>{{ translate('Business_Number') }}</span></label>
+                                <label class="k-chipchoice" for="businessEmail"><input class="visually-hidden" type="checkbox" name="business_email" value="1" {{ isset($selectedMaintenanceMessage['business_email']) && $selectedMaintenanceMessage['business_email'] == 1 ? 'checked' : '' }} id="businessEmail"><span>{{ translate('Business_Email') }}</span></label>
+                            </div>
+                        </fieldset>
+                        <button type="button" id="seeLessToggle" class="k-btn k-btn--ghost maintenance-advance-feature-button">{{ translate('See_Less') }}</button>
+                    </div>
+                    <x-k.step-up id="maintenance-mode" action="store_switch" />
+                    <x-k.step-up id="maintenance-mode-switch" action="store_switch" dialog />
+                </div>
             </div>
-            <div class="modal-body px-4 pb-4 pt-0">
-                <div class="d-flex flex-column gap-4">
-                    <div class="row g-2 align-items-center">
-                        <div class="col-lg-8">
-                            <p class="m-0">
-                                *{{ translate('by_turning_on_maintenance_mode_control_your_all_system_&_function') }}</p>
-                        </div>
-                        <div class="col-lg-4">
-                            <label
-                                class="d-flex justify-content-between align-items-center border rounded mb-2 px-3 py-2">
-                                <h5 class="mb-0">{{ translate('Maintenance_Mode') }}</h5>
-                                <label class="switcher ms-auto mb-0">
-                                    <input type="checkbox" class="switcher_input" name="maintenance_mode"
-                                           id="maintenance-mode-checkbox" value="1"
-                                        {{ $businessSetting['maintenance_mode'] ? 'checked' : '' }}>
-                                    <span class="switcher_control"></span>
-                                </label>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="row g-2 align-items-center">
-                        @php($businessMode = getWebConfig(name: 'business_mode'))
-                        <div class="col-xl-4">
-                            <h5 class="mb-2">{{ translate('Select_System') }}</h5>
-                            <p class="m-0">{{ translate('select_the_systems_you_want_to_temporarily_deactivate_for_maintenance') }}</p>
-                        </div>
-                        <div class="col-xl-8">
-                            <div class="border p-3 rounded">
-                                <div class="row flex-wrap g-2">
-                                    <div class="col-md-3">
-                                        <?php
-                                        $totalSystemInMaintenance = 0;
-                                        if (array_key_exists('user_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['user_app']) {
-                                            $totalSystemInMaintenance++;
-                                        }
-                                        if (array_key_exists('user_website', $maintenanceSystemSetup) && $maintenanceSystemSetup['user_website']) {
-                                            $totalSystemInMaintenance++;
-                                        }
-                                        if ($businessMode == 'multi' && array_key_exists('vendor_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['vendor_app']) {
-                                            $totalSystemInMaintenance++;
-                                        }
-                                        if ($businessMode == 'multi' && array_key_exists('vendor_panel', $maintenanceSystemSetup) && $maintenanceSystemSetup['vendor_panel']) {
-                                            $totalSystemInMaintenance++;
-                                        }
-                                        if (array_key_exists('deliveryman_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['deliveryman_app']) {
-                                            $totalSystemInMaintenance++;
-                                        }
-                                        ?>
-
-                                        <div class="form-check d-flex gap-1">
-                                            <input class="form-check-input checkbox--input system-checkbox" name="all_system"
-                                                   type="checkbox"
-                                                   {{ $businessMode == 'multi' && $totalSystemInMaintenance == 5 ? 'checked' : '' }}
-                                                   {{ $businessMode == 'single' && $totalSystemInMaintenance == 3 ? 'checked' : '' }}
-                                                   id="allSystemSelection">
-                                            <label class="form-check-label cursor-pointer" for="allSystemSelection">
-                                                {{ translate('All_System') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="form-check d-flex gap-1">
-                                            <input class="form-check-input checkbox--input system-checkbox" name="user_app"
-                                                   type="checkbox" value="1"
-                                                   {{ array_key_exists('user_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['user_app'] == 1 ? 'checked' :'' }}
-                                                   id="userAppCheckbox">
-                                            <label class="form-check-label cursor-pointer" for="userAppCheckbox">
-                                                {{ translate('user_app') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="form-check d-flex gap-1">
-                                            <input class="form-check-input checkbox--input system-checkbox" name="user_website"
-                                                   type="checkbox" value="1"
-                                                   {{ array_key_exists('user_website', $maintenanceSystemSetup) && $maintenanceSystemSetup['user_website'] == 1 ? 'checked' :'' }}
-                                                   id="userWebsiteCheckbox">
-                                            <label class="form-check-label cursor-pointer"
-                                                   for="userWebsiteCheckbox">
-                                                {{ translate('user_website') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div
-                                            class="form-check {{ $businessMode == 'single' ? 'd-none':'d-flex gap-1' }}">
-                                            <input class="form-check-input checkbox--input system-checkbox" name="vendor_app"
-                                                   type="checkbox" value="1"
-                                                   {{ array_key_exists('vendor_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['vendor_app'] == 1 ? 'checked' :'' }}
-                                                   id="vendorAppCheckbox">
-                                            <label class="form-check-label cursor-pointer" for="vendorAppCheckbox">
-                                                {{ translate('vendor_app') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="form-check d-flex gap-1">
-                                            <input class="form-check-input checkbox--input system-checkbox" name="deliveryman_app"
-                                                   type="checkbox" value="1"
-                                                   {{ array_key_exists('deliveryman_app', $maintenanceSystemSetup) && $maintenanceSystemSetup['deliveryman_app'] == 1 ? 'checked' :'' }}
-                                                   id="deliverymanAppCheckbox">
-                                            <label class="form-check-label cursor-pointer"
-                                                   for="deliverymanAppCheckbox">
-                                                {{ translate('deliveryman_app') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div
-                                            class="form-check {{ $businessMode == 'single' ? 'd-none':'d-flex gap-1' }}">
-                                            <input class="form-check-input checkbox--input system-checkbox" name="vendor_panel"
-                                                   type="checkbox" value="1"
-                                                   {{ array_key_exists('vendor_panel', $maintenanceSystemSetup) && $maintenanceSystemSetup['vendor_panel'] == 1 ? 'checked' :'' }}
-                                                   id="vendorPanelCheckbox">
-                                            <label class="form-check-label cursor-pointer"
-                                                   for="vendorPanelCheckbox">
-                                                {{ translate('vendor_panel') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row g-2 align-items-center">
-                        <div class="col-xl-4">
-                            <h5 class="mb-2">{{ translate('Maintenance_Date_and_Time') }}</h5>
-                            <p class="m-0">{{ translate('choose_the_maintenance_mode_duration_for_your_selected_system.') }}</p>
-                        </div>
-                        <div class="col-xl-8">
-                            <div class="border p-3 rounded">
-                                <div class="d-flex flex-wrap gap-4 mb-3">
-                                    <div class="form-check d-flex gap-1">
-                                        <input class="form-check-input radio--input" type="radio" name="maintenance_duration"
-                                               {{ isset($selectedMaintenanceDuration['maintenance_duration']) && $selectedMaintenanceDuration['maintenance_duration'] == 'one_day' ? 'checked' : '' }}
-                                               value="one_day" id="one_day">
-                                        <label class="form-check-label cursor-pointer" for="one_day">
-                                            {{ translate('For_24_Hours') }}
-                                        </label>
-                                    </div>
-                                    <div class="form-check d-flex gap-1">
-                                        <input class="form-check-input radio--input" type="radio" name="maintenance_duration"
-                                               {{ isset($selectedMaintenanceDuration['maintenance_duration']) && $selectedMaintenanceDuration['maintenance_duration'] == 'one_week' ? 'checked' : '' }}
-                                               value="one_week" id="one_week">
-                                        <label class="form-check-label cursor-pointer" for="one_week">
-                                            {{ translate('For_1_Week') }}
-                                        </label>
-                                    </div>
-                                    <div class="form-check d-flex gap-1 ">
-                                        <input class="form-check-input radio--input" type="radio" name="maintenance_duration"
-                                               {{ isset($selectedMaintenanceDuration['maintenance_duration']) && $selectedMaintenanceDuration['maintenance_duration'] == 'until_change' ? 'checked' : '' }}
-                                               value="until_change" id="until_change">
-                                        <label class="form-check-label cursor-pointer" for="until_change">
-                                            {{ translate('Until_I_change') }}
-                                        </label>
-                                    </div>
-                                    <div class="form-check d-flex gap-1">
-                                        <input class="form-check-input radio--input" type="radio" name="maintenance_duration"
-                                               {{ isset($selectedMaintenanceDuration['maintenance_duration']) && $selectedMaintenanceDuration['maintenance_duration'] == 'customize' ? 'checked' : '' }}
-                                               value="customize" id="customize">
-                                        <label class="form-check-label cursor-pointer" for="customize">
-                                            {{ translate('Customize') }}
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="row g-3 start-and-end-date">
-                                    <div class="col-md-6">
-                                        <label class="form-label">{{ translate('Start_Date') }}</label>
-                                        <input type="datetime-local" class="form-control" name="start_date"
-                                               id="startDate"
-                                               value="{{ old('start_date', $selectedMaintenanceDuration['start_date'] ?? '') }}"
-                                               required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">{{ translate('End_Date') }}</label>
-                                        <input type="datetime-local" class="form-control" name="end_date"
-                                               id="endDate"
-                                               value="{{ old('end_date', $selectedMaintenanceDuration['end_date'] ?? '') }}"
-                                               required>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <small id="dateError" class="form-text text-danger" style="display: none;">
-                                            {{ translate('start_date_cannot_be_greater_than_end_date.') }}
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="advanceFeatureButtonDiv">
-                    <div class="d-flex justify-content-center mt-3">
-                        <a href="#" id="advanceFeatureToggle"
-                           class="d-block fw-bold text-decoration-underline maintenance-advance-feature-button">
-                            {{ translate('Advance_Feature') }}
-                        </a>
-                    </div>
-                </div>
-
-                <div class="row g-2 align-items-center mt-3" id="advanceFeatureSection" style="display: none;">
-                    <div class="col-xl-4">
-                        <h5 class="mb-2">{{ translate('Maintenance_Massage') }}</h5>
-                        <p class="m-0">{{ translate('select_&_type_what_massage_you_want_to_see_your_selected_system_when_maintenance_mode_is_active.') }}</p>
-                    </div>
-                    <div class="col-xl-8">
-                        <div class="border p-3 rounded">
-                            <div class="form-group">
-                                <label class="form-label">{{ translate('Show_Contact_Info') }}</label>
-                                <div class="d-flex flex-wrap gap-20 mb-3">
-                                    <div class="form-check d-flex gap-1">
-                                        <input class="form-check-input checkbox--input" type="checkbox" name="business_number"
-                                               value="1"
-                                               {{ isset($selectedMaintenanceMessage['business_number']) && $selectedMaintenanceMessage['business_number'] == 1 ? 'checked' : '' }}
-                                               id="businessNumber">
-                                        <label class="form-check-label cursor-pointer" for="businessNumber">
-                                            {{ translate('Business_Number') }}
-                                        </label>
-                                    </div>
-                                    <div class="form-check d-flex gap-1">
-                                        <input class="form-check-input checkbox--input" type="checkbox" name="business_email"
-                                               value="1"
-                                               {{ isset($selectedMaintenanceMessage['business_email']) && $selectedMaintenanceMessage['business_email'] == 1 ? 'checked' : '' }}
-                                               id="businessEmail">
-                                        <label class="form-check-label cursor-pointer" for="businessEmail">
-                                            {{ translate('Business_Email') }}
-                                        </label>
-                                    </div>
-                                </div>
-
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">{{ translate('Maintenance_Message') }}
-                                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ translate('the_maximum_character_limit_is_200') }}">
-                                        <i class="fi fi-sr-info"></i>
-                                    </span>
-                                </label>
-                                <input type="text" class="form-control" name="maintenance_message"
-                                       placeholder="{{ translate('we_are_working_on_something_special!') }}'"
-                                       maxlength="100"
-                                       value="{{ $selectedMaintenanceMessage['maintenance_message'] ?? '' }}">
-                            </div>
-                            <div class="form-group m-0">
-                                <label class="form-label">{{ translate('Message_Body') }}
-                                    <span class="tooltip-icon" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ translate('the_maximum_character_limit_is_200') }}">
-                                        <i class="fi fi-sr-info"></i>
-                                    </span>
-                                </label>
-                                <textarea class="form-control" name="message_body" maxlength="255" rows="3"
-                                          placeholder="{{ translate('sorry_for_the_inconvenience!') }} {{ translate('we_are_currently_undergoing_scheduled_maintenance_to_improve_our_services.') }} {{ translate('we_will_be_back_shortly.') }} {{ translate('thank_you_for_your_patience.') }}">{{ isset($selectedMaintenanceMessage['message_body']) && $selectedMaintenanceMessage['message_body'] ? $selectedMaintenanceMessage['message_body'] : ''}}</textarea>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 d-flex justify-content-center mt-4">
-                        <a href="#" id="seeLessToggle"
-                           class="d-block fw-bold text-decoration-underline maintenance-advance-feature-button">
-                            {{ translate('See_Less') }}
-                        </a>
-                    </div>
-                </div>
-                <x-k.step-up id="maintenance-mode" action="store_switch" />
-                <x-k.step-up id="maintenance-mode-switch" action="store_switch" dialog />
-            </div>
-            <div class="modal-footer p-3 p-sm-4">
-                <div class="d-flex gap-3 align-items-center justify-content-end flex-wrap">
-                    <button type="button" class="btn btn-secondary w-120 maintenance-cancel-button" data-bs-dismiss="modal" id="cancelButton">
-                        {{ translate('Cancel') }}
-                    </button>
-                    <button
-                        type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}"
-                        class="btn btn-primary w-120 {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}"
-                    >
-                        {{ translate('Save') }}
-                    </button>
-                </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary maintenance-cancel-button" data-bs-dismiss="modal" id="cancelButton">{{ translate('Cancel') }}</button>
+                <button type="{{ config('app.mode') != 'demo' ? 'submit' : 'button' }}" class="btn btn-primary {{ config('app.mode') != 'demo' ? '' : 'call-demo-alert' }}">{{ translate('Save') }}</button>
             </div>
         </form>
     </div>

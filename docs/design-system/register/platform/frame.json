@@ -33,7 +33,7 @@
         "fields": 5,
         "old look": 0,
         "state": "composed",
-        "composed": "What the search found: groups named in one line, every hit with its picture or a leaf of paper, the word washed in sand, and an arrow on the one that Enter opens; nothing typed and nothing found each say so."
+        "composed": "What the search found: groups named in one line, every hit named in the reader's language with its number, its picture or a leaf of paper, the word washed in sand, and an arrow on the one that Enter opens; nothing typed and nothing found each say so."
     },
     "resources/views/layouts/admin/partials/_header.blade.php": {
         "name": "Header",

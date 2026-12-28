@@ -102,6 +102,15 @@ class TheListsOfTheShopStandInTheOrderOfTheOperatorTest extends TestCase
         $this->assertSame([[self::FIRST_BY_NAME, self::LAST_BY_NAME], [self::LAST_BY_NAME, self::FIRST_BY_NAME]], $orders);
     }
 
+    public function test_a_shop_nobody_put_in_the_line_comes_after_the_shops_that_stand_in_it(): void
+    {
+        DB::table('stock_clearance_products')->where('product_id', self::LAST_BY_NAME)->update(['shop_id' => WholeShop::OTHER_SHOP_ID]);
+        $this->operatingRule(key: 'stock_clearance_product_list_priority', value: $this->choice(order: 'a_to_z'));
+        $this->operatingRule(key: 'stock_clearance_vendor_priority', value: [(string) WholeShop::OTHER_SHOP_ID]);
+
+        $this->assertSame([self::LAST_BY_NAME, self::FIRST_BY_NAME], $this->productsAt(address: self::CLEARANCE, key: 'products'));
+    }
+
     public function test_the_second_page_of_the_clearance_sale_is_not_the_first_again(): void
     {
         foreach ([1, 2] as $page) {

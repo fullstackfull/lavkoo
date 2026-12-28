@@ -22,8 +22,10 @@
                     <tr>
                         <td class="k-cell--key"><strong>{{ translate($entry->entry_type) }}</strong> <small class="k-num">#{{ $entry->id }}</small></td>
                         <td class="k-claimed__of">
-                            {{ LedgerEntryWords::ofItsReference(type: $entry->reference_type, id: $entry->reference_id) ?? '—' }}
-                            @if ($entry->description)<span class="k-table__under">{{ LedgerEntryWords::of(description: $entry->description) }}</span>@endif
+                            <div>
+                                {{ LedgerEntryWords::ofItsReference(type: $entry->reference_type, id: $entry->reference_id) ?? '—' }}
+                                @if ($entry->description)<span class="k-table__under">{{ LedgerEntryWords::of(description: $entry->description) }}</span>@endif
+                            </div>
                         </td>
                         <td class="k-table__num is-in {{ $entry->credit > 0 ? '' : 'is-none' }}"><span class="k-num" data-k-credit>{{ $entry->credit > 0 ? $settlementCurrency->format(amount: $entry->credit, currency: $entry->currency) : '—' }}</span></td>
                         <td class="k-table__num is-out {{ $entry->debit > 0 ? '' : 'is-none' }}"><span class="k-num" data-k-debit>{{ $entry->debit > 0 ? $settlementCurrency->format(amount: $entry->debit, currency: $entry->currency) : '—' }}</span></td>

@@ -17,6 +17,14 @@ $over: "body.v2-active";
 .k-dialog__head:not(:has(> .k-scene)) { grid-template-columns: minmax(0, 1fr); p { grid-column: 1; } }
 .k-dialog--narrow .modal-dialog { max-width: 440px; }
 .k-dialog--wide .modal-dialog { max-width: 860px; }
+
+// ---- pictures at their full size, in the dark
+.k-gallery .modal-content.k-night { position: relative; border-radius: 0; background: #020a07 !important; color: var(--p-text); }
+.k-gallery__head { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 18px 22px; background: linear-gradient(180deg, rgb(2 10 7 / .8), transparent); .k-btn { min-height: 44px; border-radius: 22px; } .k-round { width: 44px; height: 44px; } }
+.k-gallery__place { margin-inline-end: auto; font-size: 16px; font-weight: 500; color: var(--p-text-2); b { font-size: 26px; font-weight: 300; color: var(--p-text); } }
+.k-gallery__strip { display: flex; align-items: center; height: 100dvh; margin: 0; padding: 0; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scrollbar-width: none; outline: 0; > li { flex: 0 0 100%; display: grid; place-items: center; height: 100%; margin: 0; padding: 84px max(20px, 7vw) 40px; scroll-snap-align: center; } :is(img, video) { max-width: 100%; max-height: calc(100dvh - 124px); border-radius: 14px; object-fit: contain; } &:focus-visible :is(img, video) { outline: 2px solid var(--p-focus); outline-offset: 5px; } }
+.k-gallery__turn { position: absolute; z-index: 2; top: calc(50% - 26px); &.is-back { inset-inline-start: 22px; } &.is-on { inset-inline-end: 22px; } &:disabled { opacity: .25; } }
+@media (max-width: 767px) { .k-gallery__turn { top: auto; bottom: 26px; } .k-gallery__strip > li { padding: 84px 14px 100px; } .k-gallery__strip :is(img, video) { max-height: calc(100dvh - 190px); } }
 @media (max-width: 575px) {
   #{$over} .modal .modal-dialog { display: flex; align-items: flex-end; min-height: 100%; max-width: none; margin: 0; }
   #{$over} .modal.fade:not(.show) .modal-dialog { transform: translateY(80px); }
@@ -46,6 +54,7 @@ $over: "body.v2-active";
 
 // ---- drawers: a sheet of its own beside the page, and not a wall of the window
 #{$over} .offcanvas { --bs-offcanvas-width: min(468px, calc(100vw - 24px)); height: auto; inset-block: 12px; margin-inline: 12px; border: 0; border-radius: var(--p-r-stage); background: var(--p-pane-over); box-shadow: var(--p-float); color: var(--p-text-2); overflow: hidden; }
+#{$over} .offcanvas:is(:focus, :focus-visible) { outline: 0; }
 #{$over} .offcanvas-header { gap: 14px; min-height: 68px; padding: 14px 24px; border: 0; background: none !important; :is(h1, h2, h3, h4, h5) { font-size: 20px; font-weight: 800; color: var(--p-text); } }
 #{$over} .offcanvas-header .btn-close { flex: none; width: 40px; height: 40px; margin: 0; margin-inline-start: auto; padding: 0; border-radius: 50%; background-color: var(--p-fill); background-size: 13px; opacity: 1; box-shadow: none; transition: background-color var(--p-fast), rotate var(--p-slow) var(--p-spring); &:hover { background-color: var(--p-fill-2); rotate: 90deg; } }
 #{$over} .offcanvas-body { padding: 4px 24px 24px; scrollbar-width: thin; }
@@ -79,7 +88,7 @@ $over: "body.v2-active";
 #{$over} .k-drop .upload-file-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 #{$over} .k-drop.input-disabled .k-drop__place::before { display: none; }
 #{$over} .k-drop--whole .upload-file-img { padding: 14px; object-fit: contain; }
-#{$over} .k-drop .k-drop__ways { position: absolute; z-index: 10; inset: auto 14px -12px auto; inset-inline: auto 14px; display: flex; gap: 6px; width: auto; height: auto; opacity: 0; visibility: hidden; border-radius: 0; background: none; transition: opacity var(--p-base); .k-round { width: 36px; height: 36px; min-width: 0; opacity: 1; position: static; color: var(--p-text); background: var(--p-pane-over); box-shadow: 0 0 0 4px var(--p-pane-over), var(--p-float); } &.show { opacity: 1; visibility: visible; } }
+#{$over} .k-drop .k-drop__ways { position: absolute; z-index: 10; inset: auto 14px 14px auto; inset-inline: auto 14px; display: flex; gap: 14px; width: auto; height: auto; opacity: 0; visibility: hidden; border-radius: 0; background: none; transition: opacity var(--p-base); .k-round { width: 36px; height: 36px; min-width: 0; opacity: 1; position: static; color: var(--p-text); background: var(--p-pane-over); box-shadow: 0 0 0 4px var(--p-pane-over), var(--p-float); } &.show { opacity: 1; visibility: visible; } }
 #{$over} .k-drop--round { width: 148px; .k-drop__place { min-height: 0; border-radius: 50%; &::before { display: none; } } .k-drop__ask { padding: 8px 18px; } .k-drop__ways { inset: auto auto -8px 50%; translate: -50% 0; } }
 
 @media (prefers-reduced-motion: reduce) { #{$over} .modal.fade .modal-dialog { transform: none; } #{$over} :is(.modal, .offcanvas-header) :is(.btn-close, .k-dialog__close):hover { rotate: none; } }

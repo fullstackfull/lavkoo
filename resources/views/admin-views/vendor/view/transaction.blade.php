@@ -1,218 +1,107 @@
 @extends('layouts.admin.app')
 
-@section('title',$seller?->shop->name ?? translate("shop_name_not_found"))
+@section('title', $seller?->shop->name ?? translate("shop_name_not_found"))
 
 @section('content')
+    @php
+        $asked = array_filter(request()->only(['status', 'customer_id', 'date_type', 'searchValue']), fn ($value): bool => $value !== null && $value !== 'all' && $value !== '0');
+        $here = route('admin.vendors.view', ['id' => $seller['id'], 'tab' => 'transaction']);
+    @endphp
+    <x-k.area name="shops" script />
+
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 text-capitalize d-flex gap-2 align-items-center">
-                {{translate('vendor_details')}}
-            </h1>
-        </div>
-        <div class="flex-between d-sm-flex row align-items-center justify-content-between mb-2 mx-1">
-            <div>
-                @if ($seller['status']=="pending")
-                    <div class="mt-4 pe-2">
-                        <div class="flex-start">
-                            <div class="mx-1"><h4><i class="fi fi-rr-shop"></i></h4></div>
-                            <div>{{ translate('vendor_request_for_open_a_shop') }}</div>
-                        </div>
-                        <div class="text-center">
-                            <form class="d-inline-block" action="{{route('admin.vendors.updateStatus')}}" method="POST">
-                                @csrf
-                                <input type="hidden" name="id" value="{{$seller['id']}}">
-                                <input type="hidden" name="status" value="approved">
-                                <button type="submit" class="btn btn-primary btn-sm">{{translate('approve')}}</button>
-                            </form>
-                            <form class="d-inline-block" action="{{route('admin.vendors.updateStatus')}}" method="POST">
-                                @csrf
-                                <input type="hidden" name="id" value="{{$seller['id']}}">
-                                <input type="hidden" name="status" value="rejected">
-                                <button type="submit" class="btn btn-danger btn-sm">{{translate('reject')}}</button>
-                            </form>
-                        </div>
-                    </div>
-                @endif
+        @include('admin-views.vendor.partials._shopline', ['part' => 'transaction'])
+
+        <form action="{{ url()->current() }}" method="GET" class="k-book-ask" data-k-book-ask>
+            @if (requestString('searchValue'))<input type="hidden" name="searchValue" value="{{ requestString('searchValue') }}">@endif
+            <x-k.field :label="translate('customer')" for="customer_id">
+                <select class="custom-select" name="customer_id" id="customer_id" data-choices="customers">
+                    @foreach($customers as $customer)
+                        <option value="{{ $customer['id'] }}" {{ (request('customer_id', 'all') === (string) $customer['id']) ? 'selected' : '' }}>{{ $customer['text'] }}</option>
+                    @endforeach
+                </select>
+            </x-k.field>
+            <x-k.field :label="translate('status')" for="status">
+                <select class="k-select" name="status" id="status">
+                    <option value="all" {{ request('status') == 'all'? 'selected' : '' }}>{{translate('all')}}</option>
+                    <option value="disburse" {{ request('status') == 'disburse'? 'selected' : '' }}>{{ translate('settled_with_the_shop') }}</option>
+                    <option value="hold" {{ request('status') == 'hold'? 'selected' : '' }}>{{ translate('still_held') }}</option>
+                </select>
+            </x-k.field>
+            <x-k.field :label="translate('date')" for="date_type">
+                <select class="k-select" name="date_type" id="date_type">
+                    <option value="">{{ translate('any_time') }}</option>
+                    @foreach (['this_year' => 'this_Year', 'this_month' => 'this_Month', 'this_week' => 'this_Week', 'today' => 'today', 'custom_date' => 'custom_Date'] as $type => $words)
+                        <option value="{{ $type }}" @selected($period?->type === $type)>{{ translate($words) }}</option>
+                    @endforeach
+                </select>
+            </x-k.field>
+            <div class="k-book-ask__days" data-k-days @if ($period?->type !== 'custom_date') hidden @endif>
+                <label class="k-day" id="from_div"><span>{{ translate('from') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="from" id="from_date" value="{{ $period?->type === 'custom_date' ? $period->from->toDateString() : '' }}" aria-label="{{ translate('Start_Date') }}" @required($period?->type === 'custom_date') @disabled($period?->type !== 'custom_date')></label>
+                <label class="k-day" id="to_div"><span>{{ translate('to') }}</span><b class="k-day__said">{{ translate('choose_a_day') }}</b><x-k.icon name="calendar" :size="16" /><input type="date" name="to" id="to_date" value="{{ $period?->type === 'custom_date' ? $period->to->toDateString() : '' }}" aria-label="{{ translate('End_Date') }}" @required($period?->type === 'custom_date') @disabled($period?->type !== 'custom_date')></label>
             </div>
-        </div>
-        <div class="page-header mb-4">
-            <h2 class="page-header-title mb-3">{{  $seller?->shop->name ?? translate("shop_Name")." : ".translate("update_Please") }}</h2>
+            <x-k.button variant="primary" type="submit">{{ translate('filter') }}</x-k.button>
+            @if ($asked)<x-k.button variant="ghost" :href="$here">{{ translate('clear_all') }}</x-k.button>@endif
+        </form>
 
-            <div class="position-relative nav--tab-wrapper">
-                <ul class="nav nav-pills nav--tab">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('admin.vendors.view',$seller->id) }}">{{translate('shop')}}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('admin.vendors.view',['id'=>$seller->id, 'tab'=>'order']) }}">{{translate('order')}}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('admin.vendors.view',['id'=>$seller->id, 'tab'=>'product']) }}">{{translate('product')}}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('admin.vendors.view',['id'=>$seller['id'], 'tab'=>'clearance_sale']) }}">{{translate('clearance_sale_products')}}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('admin.vendors.view',['id'=>$seller->id, 'tab'=>'setting']) }}">{{translate('setting')}}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="{{ route('admin.vendors.view',['id'=>$seller->id, 'tab'=>'transaction']) }}">{{translate('transaction')}}</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('admin.vendors.view',['id'=>$seller->id, 'tab'=>'review']) }}">{{translate('review')}}</a>
-                    </li>
-                </ul>
-                <div class="nav--tab__prev">
-                    <button type="button" class="btn btn-circle border-0 bg-white text-primary">
-                        <i class="fi fi-sr-angle-left"></i>
-                    </button>
-                </div>
-                <div class="nav--tab__next">
-                    <button type="button" class="btn btn-circle border-0 bg-white text-primary">
-                        <i class="fi fi-sr-angle-right"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-        <div class="card mb-3">
-            <div class="card-body">
-                <h3 class="mb-3">{{translate('filter_Data')}}</h3>
-                <form action="{{ url()->current() }}" method="GET">
-                    <div class="row  gx-2 gy-3 align-items-center">
-                        <div class="col-sm-6 col-md-3">
-                            <div class="">
-                                <label class="mb-2">{{translate('select_status')}}</label>
-                                <div class="select-wrapper flex-grow-1">
-                                    <select class="form-select" name="status">
-                                        <option value="0" selected disabled>{{'---'.translate('select_status').'---'}}</option>
-                                        <option class="text-capitalize"
-                                                value="all" {{ request('status') == 'all'? 'selected' : '' }} >{{translate('all')}} </option>
-                                        <option class="text-capitalize"
-                                                value="disburse" {{ request('status') == 'disburse'? 'selected' : '' }} >{{translate('disburse')}} </option>
-                                        <option class="text-capitalize"
-                                                value="hold" {{ request('status') == 'hold'? 'selected' : '' }}>{{translate('hold')}}</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-3">
-                            <div class="">
-                                <label class="mb-2">{{translate('select_customer')}}</label>
-                                <select class="custom-select" name="customer_id" data-choices="customers">
-                                    @foreach($customers as $customer)
-                                        <option value="{{ $customer['id'] }}"
-                                            {{ (request('customer_id', 'all') === (string) $customer['id']) ? 'selected' : '' }}>
-                                            {{ $customer['text'] }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
+        @if ($sums->isNotEmpty())
+            @include('admin-views.vendor.partials._book')
+        @endif
 
-                        <div class="col-sm-6 col-md-3">
-                            <label class="mb-2">{{translate('select_date')}}</label>
-                            <div class="select-wrapper">
-                                <select class="form-select" name="date_type" id="date_type">
-                                    <option value="this_year">{{translate('this_Year')}}</option>
-                                    <option value="this_month">{{translate('this_Month')}}</option>
-                                    <option value="this_week">{{translate('this_Week')}}</option>
-                                    <option value="today">{{translate('today')}}</option>
-                                    <option value="custom_date">{{translate('custom_Date')}}</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-3" id="from_div">
-                            <div>
-                                <label class="mb-2">{{translate('Start_Date')}}</label>
-                                <input type="date" name="from" value="" id="from_date"
-                                       class="form-control __form-control">
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-3" id="to_div">
-                            <div class="">
-                                <label class="mb-2">{{translate('End_Date')}}</label>
-                                <input type="date" value="" name="to" id="to_date"
-                                       class="form-control __form-control">
-                            </div>
-                        </div>
-                        <div class="col-md-12 d-flex justify-content-end gap-2 pt-0">
-                            <button type="submit" class="btn btn-primary px-4 min-w-120 __h-45px"
-                                    id="formUrlChange"
-                                    data-action="{{ url()->current() }}">
-                                {{translate('filter')}}
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-        <x-k.data-view :title="translate('transaction_table')" :count="$transactions->total()"
-                       searchName="searchValue" :searchValue="requestString('searchValue')"
-                       :searchPlaceholder="translate('search_by_orders_id_or_transaction_id')">
-
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th>{{translate('SL')}}</th>
-                    <th>{{translate('vendor_name')}}</th>
-                    <th>{{translate('customer_name')}}</th>
-                    <th>{{translate('order_id')}}</th>
-                    <th>{{translate('transaction_id')}}</th>
-                    <th class="k-table__num">{{translate('order_amount')}}</th>
-                    <th class="k-table__num">{{translate('vendor_amount') }}</th>
-                    <th class="k-table__num">{{translate('admin_commission')}}</th>
-                    <th>{{translate('received_by')}}</th>
-                    <th>{{translate('delivered_by')}}</th>
-                    <th class="k-table__num">{{translate('delivery_charge')}}</th>
-                    <th>{{translate('payment_method')}}</th>
-                    <th class="k-table__num">{{translate('tax')}}</th>
-                    <th>{{translate('status')}}</th>
-                </tr>
-                </thead>
-                <tbody>
-                @php($companyName = getInHouseShopConfig(key:'name'))
-                @foreach($transactions as $key=>$transaction)
-                    <tr>
-                        <td><span class="k-num">{{$transactions->firstItem()+$key}}</span></td>
-                        <td>
-                            @if($transaction['seller_is'] == 'admin')
-                                {{ $companyName }}
-                            @else
-                                {{ $transaction?->seller->f_name .' '.$transaction?->seller->l_name }}
-                            @endif
-                        </td>
-                        <td>
-                            {{ $transaction->order->is_guest ? translate('guest_customer'):($transaction->order->customer ? $transaction->order->customer->f_name.' '.$transaction->order->customer->l_name : translate('Customer_not_found!')) }}
-                        </td>
-                        <td><span class="k-num">{{$transaction['order_id']}}</span></td>
-                        <td><span class="k-num">{{$transaction['transaction_id']}}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['order_amount'])}}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['seller_amount'])}}</span></td>
-                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['admin_commission'])}}</span></td>
-                        <td>{{$transaction['received_by']}}</td>
-                        <td>{{$transaction['delivered_by']}}</td>
-                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['delivery_charge'])}}</span></td>
-                        <td>{{translateIfKnown(str_replace('_',' ',$transaction['payment_method']))}}</td>
-                        <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['tax'])}}</span></td>
-                        <td>
-                            <x-k.badge :tone="$transaction['status'] == 'disburse' ? 'success' : 'warning'">
-                                {{translate($transaction['status'])}}
-                            </x-k.badge>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-
+        <x-k.data-view :title="translate('sale_by_sale')" :count="$transactions->total()" searchName="searchValue" :searchValue="requestString('searchValue')" :searchPlaceholder="translate('order_or_transaction_number')">
             @if(count($transactions)==0)
-                <x-k.empty icon="reports" :title="translate('no_data_found')" />
+                <x-k.empty :scene="$asked ? 'search_none' : 'receipt'" :title="translate($asked ? 'no_data_found' : 'its_book_is_still_empty')" :text="translate($asked ? 'no_sale_of_this_shop_fits' : 'every_sale_is_written_here')">
+                    <x-slot:action>@if ($asked) <x-k.button variant="secondary" :href="$here">{{ translate('clear_all') }}</x-k.button> @endif</x-slot:action>
+                </x-k.empty>
+            @else
+                <table class="k-table k-table--folds k-sales">
+                    <thead>
+                    <tr>
+                        <th>{{ translate('order') }}</th>
+                        <th class="k-cell--grows">{{translate('customer_name')}}</th>
+                        <th>{{ translate('paid_by') }}</th>
+                        <th class="k-table__num">{{translate('order_amount')}}</th>
+                        <th class="k-table__num">{{ translate('to_the_shop') }}</th>
+                        <th>{{ translate('taken_from_it') }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach($transactions as $transaction)
+                        @php $received = $transaction->getRawOriginal('received_by'); @endphp
+                        <tr>
+                            <td class="k-cell--key">
+                                <a class="k-table__key k-num" href="{{ route('admin.vendors.order-details', ['order_id' => $transaction['order_id'], 'vendor_id' => $seller['id']]) }}">{{$transaction['order_id']}}</a>
+                                <span class="k-table__under">
+                                    <time datetime="{{ $transaction['created_at'] }}">{{ dateForItsReaders($transaction['created_at'], 'j M Y') }}</time>
+                                    <span class="k-sales__id" title="{{ translate('transaction_id') }}"><bdi class="k-num">{{$transaction['transaction_id']}}</bdi></span>
+                                </span>
+                            </td>
+                            <td class="k-cell--grows"><span dir="auto">{{ $transaction->order?->is_guest ? translate('guest_customer'):($transaction->order?->customer ? $transaction->order->customer->f_name.' '.$transaction->order->customer->l_name : translate('Customer_not_found!')) }}</span></td>
+                            <td class="k-sales__way"><div>{{translateIfKnown(str_replace('_',' ',$transaction['payment_method']))}}
+                                <span class="k-table__under">
+                                    @if ($received)<span>{{ translate('received_by') }}: {{ translate($received === 'seller' ? 'the_shop' : ($received === 'admin' ? 'the_platform' : $received)) }}</span>@endif
+                                    @if ($transaction['delivered_by'])<span>{{ translate('delivered_by') }}: {{ translate($transaction['delivered_by'] === 'seller' ? 'the_shop' : ($transaction['delivered_by'] === 'admin' ? 'the_platform' : $transaction['delivered_by'])) }}</span>@endif
+                                </span></div>
+                            </td>
+                            <td class="k-table__num"><span class="k-num">{{orderMoney(order: $transaction, amount: $transaction['order_amount'])}}</span></td>
+                            <td class="k-table__num"><div><b class="k-num">{{orderMoney(order: $transaction, amount: $transaction['seller_amount'])}}</b>
+                                <small @class(['k-sales__state', 'is-held' => $transaction['status'] != 'disburse'])>{{ translate($transaction['status'] == 'disburse' ? 'settled_with_the_shop' : 'still_held') }}</small></div></td>
+                            <td class="k-cell--taken">
+                                <dl>
+                                    <div><dt>{{translate('commission')}}</dt><dd class="k-num">{{orderMoney(order: $transaction, amount: $transaction['admin_commission'])}}</dd></div>
+                                    <div><dt>{{translate('delivery_charge')}}</dt><dd class="k-num">{{orderMoney(order: $transaction, amount: $transaction['delivery_charge'])}}</dd></div>
+                                    <div><dt>{{translate('tax')}}</dt><dd class="k-num">{{orderMoney(order: $transaction, amount: $transaction['tax'])}}</dd></div>
+                                </dl>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
             @endif
-
             @if ($transactions->total() > 0)
                 <x-slot:pager>
                     <span class="k-pager__info">
-                        {{ translate('showing') }}
-                        <span class="k-num">{{ $transactions->firstItem() }}–{{ $transactions->lastItem() }}</span>
+                        {{ translate('showing') }} <span class="k-num">{{ $transactions->firstItem() }}–{{ $transactions->lastItem() }}</span>
                         {{ translate('of') }} <span class="k-num">{{ $transactions->total() }}</span>
                     </span>
                     <div>{!! $transactions->appends(request()->except('page'))->links() !!}</div>
@@ -220,44 +109,4 @@
             @endif
         </x-k.data-view>
     </div>
-</div>
 @endsection
-
-@push('script')
-    <script>
-        "use strict";
-
-        $('#from_date,#to_date').change(function () {
-            let from_date = $('#from_date').val();
-            let to_date = $('#to_date').val();
-            if (from_date != '') {
-                $('#to_date').attr('required', 'required');
-            }
-            if (to_date != '') {
-                $('#from_date').attr('required', 'required');
-            }
-            if (from_date != '' && to_date != '') {
-                if (from_date > to_date) {
-                    $('#from_date').val('');
-                    $('#to_date').val('');
-                    toastMagic.error(inTheirWords('Invalid date range!'));
-                }
-            }
-
-        })
-
-        $("#date_type").change(function () {
-            let val = $(this).val();
-            $('#from_div').toggle(val === 'custom_date');
-            $('#to_div').toggle(val === 'custom_date');
-
-            if (val === 'custom_date') {
-                $('#from_date').attr('required', 'required');
-                $('#to_date').attr('required', 'required');
-            } else {
-                $('#from_date').val(null).removeAttr('required')
-                $('#to_date').val(null).removeAttr('required')
-            }
-        }).change();
-    </script>
-@endpush

@@ -1,18 +1,4 @@
 {
-    "resources/views/admin-views/product/add/_digital-ready-product-file.blade.php": {
-        "name": "Digital ready product file",
-        "kind": "answer",
-        "uploads": 1,
-        "old look": 3,
-        "state": "waits"
-    },
-    "resources/views/admin-views/product/add/_product-images.blade.php": {
-        "name": "Product images",
-        "kind": "answer",
-        "uploads": 2,
-        "old look": 13,
-        "state": "waits"
-    },
     "resources/views/admin-views/product/add/index.blade.php": {
         "name": "Product Add",
         "kind": "page",
@@ -24,11 +10,12 @@
         "forms": [
             "admin.products.store"
         ],
-        "tables": 2,
-        "fields": 49,
+        "tables": 1,
+        "fields": 56,
         "uploads": 5,
-        "old look": 87,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A workbench: the chapters hang on a string with how much of each is filled, the product stands beside them as the customer meets it (card, phone, computer) and follows every key, the bar at the foot names what is still missing and leads there"
     },
     "resources/views/admin-views/product/barcode.blade.php": {
         "name": "Barcode",
@@ -41,7 +28,7 @@
         "fields": 1,
         "old look": 0,
         "state": "composed",
-        "composed": "The sheet of labels as it leaves the printer, and at its side one large number: the sheets follow while it is typed, with the words that stand on a label."
+        "composed": "The sheet of labels as it leaves the printer, and at its side one large number with the words that stand on a label; the sheets follow while it is typed."
     },
     "resources/views/admin-views/product/bulk-import.blade.php": {
         "name": "Product Bulk Import",
@@ -57,18 +44,6 @@
         "old look": 0,
         "state": "composed",
         "composed": "One road with three halts: take the sheet, fill it as the drawn sheet shows, bring it back; a sheet that was refused is answered with every line and column that is wrong."
-    },
-    "resources/views/admin-views/product/edit.blade.php": {
-        "name": "Product: edit",
-        "kind": "page",
-        "forms": [
-            "admin.products.add"
-        ],
-        "tables": 1,
-        "fields": 56,
-        "uploads": 5,
-        "old look": 85,
-        "state": "waits"
     },
     "resources/views/admin-views/product/list.blade.php": {
         "name": "Product List",
@@ -87,46 +62,38 @@
         "fields": 19,
         "old look": 0,
         "state": "composed",
-        "composed": "One shelf over the list: goods that stand well, run low (by the shop's own limit), are sold out or hidden, each filled as it is and pressed to show its rows; every row a photograph in its niche with price, the bottle at its level, star and switch, the goods of shops in three piles, the quick view beside it"
-    },
-    "resources/views/admin-views/product/partials/_digital-variation-combination-update.blade.php": {
-        "name": "Digital variation combination update",
-        "kind": "answer",
-        "tables": 1,
-        "fields": 2,
-        "uploads": 1,
-        "old look": 3,
-        "state": "waits"
+        "composed": "One shelf over the list: goods that stand well, run low (by the shop's own limit), are sold out or hidden, each filled as it is and pressed to show its rows; every row a photograph in its niche, the market by its flag and name, and the rarer facts read beside the list."
     },
     "resources/views/admin-views/product/partials/_digital-variation-combination.blade.php": {
         "name": "Digital variation combination",
         "kind": "answer",
-        "tables": 1,
         "fields": 2,
         "uploads": 2,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Every kind of a file is a sheet of paper with its ending on it, its price and its code beside it; without kinds the one file lies there as itself"
     },
     "resources/views/admin-views/product/partials/_glance.blade.php": {
         "name": "Glance",
         "kind": "answer",
         "old look": 0,
         "state": "composed",
-        "composed": "A product read beside its list: the photograph in its niche, the level of its stock in a bottle, its prices and what it sold."
+        "composed": "A product read beside its list: the photograph in its niche, the market by its flag and name, the level of its stock in a bottle, its prices and what it sold."
     },
     "resources/views/admin-views/product/partials/_sku-combinations.blade.php": {
         "name": "Sku combinations",
         "kind": "answer",
         "tables": 1,
-        "fields": 4,
+        "fields": 5,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One matrix of all kinds with a line that fills them all at once; on a phone each kind is a folded line that says its price and stock"
     },
     "resources/views/admin-views/product/partials/_update-stock.blade.php": {
         "name": "Partials: update stock",
         "kind": "answer",
         "tables": 2,
-        "fields": 7,
+        "fields": 8,
         "old look": 0,
         "state": "composed",
         "composed": "The counting sheet at the side of the page: every kind with its own number and a total that follows, the price in the money of the product."
@@ -147,7 +114,7 @@
         "fields": 16,
         "old look": 0,
         "state": "composed",
-        "composed": "A wall of the photographs themselves, large and small in turn, with the categories as a strip above; a photograph opens the pattern a new product is made from."
+        "composed": "A wall of the photographs themselves, large and small in turn without a gap, each named on a small plate with the flag of its market; the categories as a strip above, and a photograph opens the pattern a new product is cut from."
     },
     "resources/views/admin-views/product/request-restock-list.blade.php": {
         "name": "Restock product List",
@@ -186,14 +153,6 @@
         "state": "composed",
         "composed": "What must be ordered first: gone and running low as two counts that narrow the list, each row a bottle with its level and the quantity changed where it stands."
     },
-    "resources/views/admin-views/product/update/_product-images.blade.php": {
-        "name": "Product images",
-        "kind": "answer",
-        "fields": 2,
-        "uploads": 2,
-        "old look": 23,
-        "state": "waits"
-    },
     "resources/views/admin-views/product/update/index.blade.php": {
         "name": "Update: index",
         "kind": "page",
@@ -205,11 +164,12 @@
         "forms": [
             "admin.products.add"
         ],
-        "tables": 3,
-        "fields": 62,
+        "tables": 1,
+        "fields": 56,
         "uploads": 5,
-        "old look": 95,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The same bench with the stored product on it: the bottle shows stock against its limit, the bar names what was changed, and the copy from the gallery opens here as a new product"
     },
     "resources/views/admin-views/product/updated-product-list.blade.php": {
         "name": "Updated product list",
@@ -225,7 +185,7 @@
         "fields": 15,
         "old look": 0,
         "state": "composed",
-        "composed": "Each change of delivery cost as before and after with its difference between them, answered with yes or no in the same line."
+        "composed": "Each change of delivery cost a shop asks for, as before and after with the difference between them, answered with yes or no in the same line."
     },
     "resources/views/admin-views/product/view.blade.php": {
         "name": "Product Preview",

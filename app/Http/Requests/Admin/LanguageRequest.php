@@ -22,7 +22,7 @@ class LanguageRequest extends FormRequest
 {
     use ResponseHandler;
 
-    /** The code names a directory of resources/lang and a file of public/json/admin/lang: letters, digits, hyphen and underscore, never a dot or a slash. */
+    /** The code names a directory of resources/lang: letters, digits, hyphen and underscore, never a dot or a slash. */
     public const CODE_PATTERN = '[A-Za-z][A-Za-z0-9_-]{0,15}';
 
     protected $stopOnFirstFailure = true;

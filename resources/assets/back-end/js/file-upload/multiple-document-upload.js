@@ -63,7 +63,7 @@ $(document).ready(function () {
                                 <img src="${iconSrc}" width="34" alt="File Type Logo">
                                 <div class="file-name-wrapper">
                                     <span class="file-name">${file.name}</span>
-                                    <span class="opacity-50">Click to view the file</span>
+                                    <span class="opacity-50">${typeof inTheirWords === 'function' ? inTheirWords('Click to view the file') : 'Click to view the file'}</span>
                                 </div>
                             </div>
                         </div>
@@ -260,7 +260,7 @@ function initializeDocumentUpload() {
                         <img src="${iconSrc}" width="34">
                         <div class="file-name-wrapper">
                             <span class="file-name">${name}</span>
-                            <span class="opacity-50">Click to view the file</span>
+                            <span class="opacity-50">${typeof inTheirWords === 'function' ? inTheirWords('Click to view the file') : 'Click to view the file'}</span>
                         </div>
                     </div>
                 </div>

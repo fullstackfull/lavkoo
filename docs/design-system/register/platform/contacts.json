@@ -7,10 +7,10 @@
         "forms": [
             "to its own address"
         ],
-        "tables": 1,
-        "fields": 3,
-        "old look": 4,
-        "state": "waits"
+        "fields": 1,
+        "old look": 0,
+        "state": "composed",
+        "composed": "A day's post: every letter is an envelope, closed and lying on top until it is read, open in the pile afterwards, with who, the first words and whether it was answered."
     },
     "resources/views/admin-views/contacts/view.blade.php": {
         "name": "Contact View",
@@ -21,9 +21,9 @@
             "admin.contact.send-mail",
             "admin.contact.update"
         ],
-        "tables": 1,
         "fields": 2,
-        "old look": 15,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "One letter as a sheet of paper with its postmark, every answer that went out laid under it, and beneath them the answer form."
     }
 }

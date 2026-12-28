@@ -2,6 +2,7 @@
 
 namespace App\Utils;
 
+use App\Services\Deals\TheLastPieces;
 use App\Services\Payments\PaymentSettlementScope;
 use App\Http\Requests\Request;
 use App\Models\Cart;
@@ -2532,7 +2533,7 @@ class ProductManager
 
             if (!empty($stockClearanceVendors)) {
                 $query = $query->sortBy(function ($query) use ($stockClearanceVendors) {
-                    return array_search($query?->clearanceSale?->shop_id, $stockClearanceVendors);
+                    return TheLastPieces::placeInTheLine(shopId: $query?->clearanceSale?->shop_id, line: $stockClearanceVendors);
                 });
             }
 

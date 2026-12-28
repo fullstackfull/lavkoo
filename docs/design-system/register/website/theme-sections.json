@@ -156,7 +156,7 @@
         "name": "Compare products",
         "kind": "answer",
         "tables": 1,
-        "old look": 3,
+        "old look": 2,
         "state": "waits"
     },
     "resources/views/theme-sections/types/container.blade.php": {
@@ -220,7 +220,7 @@
     "resources/views/theme-sections/types/editorial_collection.blade.php": {
         "name": "Editorial collection",
         "kind": "answer",
-        "old look": 6,
+        "old look": 5,
         "state": "waits"
     },
     "resources/views/theme-sections/types/faq.blade.php": {
@@ -351,7 +351,7 @@
     "resources/views/theme-sections/types/routine.blade.php": {
         "name": "Routine",
         "kind": "answer",
-        "old look": 6,
+        "old look": 5,
         "state": "waits"
     },
     "resources/views/theme-sections/types/section_heading.blade.php": {
@@ -373,7 +373,7 @@
     "resources/views/theme-sections/types/shop_the_look.blade.php": {
         "name": "Shop the look",
         "kind": "answer",
-        "old look": 7,
+        "old look": 6,
         "state": "waits"
     },
     "resources/views/theme-sections/types/social_links.blade.php": {
@@ -393,7 +393,7 @@
     "resources/views/theme-sections/types/split_banner.blade.php": {
         "name": "Split banner",
         "kind": "answer",
-        "old look": 6,
+        "old look": 5,
         "state": "waits"
     },
     "resources/views/theme-sections/types/stats_bar.blade.php": {

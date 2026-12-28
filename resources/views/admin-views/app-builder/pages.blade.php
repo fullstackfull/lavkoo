@@ -3,6 +3,7 @@
 @section('title', translate('App_Builder_Pages'))
 
 @section('content')
+    @php $shapes = app(\App\Services\Theme\SectionRegistry::class)->types(); @endphp
     <div class="content container-fluid k-studio">
         @include('admin-views.app-builder._nav', ['current' => 'pages', 'title' => translate('App_Builder_Pages')])
 
@@ -20,7 +21,7 @@
                         <div class="k-phone" aria-hidden="true">
                             <div class="k-phone__screen">
                                 <div class="k-pagephone__drawn">
-                                    @foreach ($drawn[$page['slug']] ?? [] as $shape)<x-k.shape :of="$shape" />@endforeach
+                                    @foreach ($drawn[$page['slug']] ?? [] as $kind)<x-k.shape :kind="$kind" :of="$shapes[$kind]['preview'] ?? 'block'" />@endforeach
                                 </div>
                                 @if ($page['enabled'])
                                     @if (empty($drawn[$page['slug']]))<span class="k-pagephone__bare">{{ translate('no_sections_yet') }}</span>@endif

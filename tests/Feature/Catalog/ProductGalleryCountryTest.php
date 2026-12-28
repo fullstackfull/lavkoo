@@ -4,6 +4,7 @@ namespace Tests\Feature\Catalog;
 
 use App\Models\Product;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -68,9 +69,9 @@ class ProductGalleryCountryTest extends TestCase
         $html = $this->gallery();
 
         $this->assertStringContainsString('Serum', $html);
-        $this->assertStringNotContainsString(' · KW', $html);
-        $this->assertStringNotContainsString(' · SA', $html);
-        $this->assertSame(2, substr_count($html, '<h3 dir="auto">Serum</h3>'), 'the heading of each picture is the name and nothing else');
+        $this->assertStringNotContainsString('k-hung__land', $html);
+        $this->assertStringNotContainsString('k-pattern__land', $html);
+        $this->assertSame(2, substr_count($html, '<h3><bdi title="Serum">Serum</bdi></h3>'), 'the heading of each picture is the name and nothing else');
         $this->assertSame(2, preg_match_all('/<h3 id="offcanvasProductGalleryDetails\d+Label" dir="auto">Serum<\/h3>/', $html), 'so are the headings of the details panels');
     }
 
@@ -80,8 +81,12 @@ class ProductGalleryCountryTest extends TestCase
 
         $html = $this->gallery();
 
-        $this->assertSame(2, substr_count($html, 'Serum · KW'), 'the card and the details panel of the Kuwaiti product');
-        $this->assertSame(2, substr_count($html, 'Serum · SA'), 'the card and the details panel of the Saudi product');
+        foreach (['KW' => 'Kuwaiti', 'SA' => 'Saudi'] as $market => $said) {
+            $flag = 'flag-icon-css/flags/1x1/' . strtolower($market) . '.svg';
+            $name = StorefrontChoice::nameOf(country: $market);
+            $this->assertSame(1, preg_match_all('/<span class="k-hung__land" title="' . preg_quote($name, '/') . '">(?:(?!<\/h3>).)*' . preg_quote($flag, '/') . '/s', $html), "the card of the $said product");
+            $this->assertSame(1, preg_match_all('/<span class="k-land k-pattern__land">(?:(?!<\/span>).)*' . preg_quote($flag, '/') . '(?:(?!<\/span>).)*' . preg_quote($name, '/') . '<\/span>/s', $html), "the details panel of the $said product");
+        }
     }
 
     public function test_the_switch_changes_nothing_but_the_country_text(): void
@@ -89,7 +94,8 @@ class ProductGalleryCountryTest extends TestCase
         $off = $this->gallery();
         $this->scopeCodesByCountry();
 
-        $this->assertSame($off, str_replace([' · KW', ' · SA'], '', $this->gallery()));
+        $on = preg_replace(['/<span class="k-hung__land".*?<\/span><\/span>/s', '/<span class="k-land k-pattern__land">.*?<\/span>/s'], '', $this->gallery());
+        $this->assertSame(preg_replace('/\s+/', ' ', $off), preg_replace('/\s+/', ' ', $on));
     }
 
     public function test_a_missing_column_gives_the_old_gallery(): void
@@ -145,7 +151,7 @@ class ProductGalleryCountryTest extends TestCase
     public static function copyForms(): array
     {
         return [
-            'the admin copy form' => ['admin-views/product/update/_general-setup.blade.php'],
+            'the admin copy form' => ['admin-views/product/making/_price-and-stock.blade.php'],
             'the seller copy form' => ['vendor-views/product/update/_general-setup.blade.php'],
         ];
     }

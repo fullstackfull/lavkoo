@@ -1,0 +1,3 @@
+{{-- One thing found by its name: the slot is the field its number goes into, and stays usable without a script. "url" answers the search, "known" is what stands there already, "only" takes nothing but what was found. --}}
+@props(['url', 'says', 'known' => null, 'only' => false])
+<div class="k-find" data-k-find="{{ $url }}" data-k-find-says="{{ $says }}" data-k-find-none="{{ translate('nothing_by_this_name') }}" data-k-find-failed="{{ translate('address_city_load_failed') }}" @if ($known) data-k-find-known="{{ json_encode($known) }}" @endif @if ($only) data-k-find-only @endif>{{ $slot }}</div>

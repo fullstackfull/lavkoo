@@ -2258,6 +2258,7 @@ class OrderManager
                             outcome: 'succeeded',
                             amount: (float) $ordersData['order_amount'],
                             orderId: (int) $ordersData['id'],
+                            currency: data_get($order, 'currency_code'),
                         );
                     }
                 } catch (\Throwable) {

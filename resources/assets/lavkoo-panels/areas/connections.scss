@@ -327,3 +327,15 @@
 @import "connections/places";
 @import "connections/doors";
 @import "connections/vaults";
+@import "connections/firebase";
+@import "connections/tools";
+@import "connections/courier";
+@import "connections/accounts";
+@import "connections/writer";
+@import "connections/books";
+
+// ---- what holds on every page of the area: a hint stands on the side its own letters begin, a short word still makes a button, a password is as wide as a password
+[dir="rtl"] :is([dir="ltr"], [dir="ltr"] *):is(input, textarea)::placeholder { unicode-bidi: plaintext; text-align: start; }
+:is(.k-save > .k-btn, form .k-btn--primary:not(.k-btn--sm), .modal .k-btn--primary) { min-width: 112px; }
+input[name="step_up_password"].form-control { max-width: 420px; }
+.input-group:has(> .changePassTarget) > input.form-control.form-control.form-control { padding-inline-end: 54px; }

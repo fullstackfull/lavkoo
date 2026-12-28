@@ -1,216 +1,84 @@
+{{-- What a digital product hands over: one line for each kind of the file, or, when it comes in no kinds, the one file itself. --}}
 @php
     use App\Services\Catalog\ProductFormPrefill;
+    use Illuminate\Support\Str;
 
     // A digital variant's price stays with its product as a physical one's does: see ProductFormPrefill and _edit-sku-combinations.
     $prefill = app(ProductFormPrefill::class);
+    $sign = getCurrencySymbol(currencyCode: getCurrencyCode());
 @endphp
 @if(count($generateCombination) > 0)
-    <div class="k-table-wrap mt-3">
-        <table class="k-table">
-            <thead>
-            <tr>
-                <th class="text-start">{{ translate('SL') }}</th>
-                <th class="text-start">{{ translate('attribute_Variation') }}</th>
-                <th class="text-start">
-                    {{ translate('variation_Wise_Price') }}
-                    ({{ getCurrencySymbol(currencyCode: getCurrencyCode()) }})
-                </th>
-                <th class="text-start">{{ translate('SKU') }}</th>
-                @if($digitalProductType == 'ready_product')
-                    <th>
-                        <div class="d-flex justify-content-start align-items-center gap-1">
-                            <span>{{ translate('Upload_File') }}</span>
-                            <span class="input-label-secondary cursor-pointer mb-1"
-                                data-bs-toggle="tooltip" data-bs-placement="top"
-                                title="{{ translate('it_can_be_possible_to_upload_all_types_of_audio,_video_and_documentation_and_software_files.') }}">
-                        <img src="{{ dynamicAsset(path: 'public/assets/back-end/img/info-circle.svg') }}"
-                            alt="">
-                    </span>
-                        </div>
-                    </th>
-                @endif
-            </tr>
-            </thead>
-            <tbody>
-
-            @php
-                $serial = 1;
-            @endphp
-
-            @foreach ($generateCombination as $combinationKey => $combination)
-                <tr>
-                    <td class="text-start">
-                        {{ $serial++ }}
-                    </td>
-                    <td class="text-start">
-                        <label for="" class="control-label text-wrap max-w-250">{{ $combination['variant_key'] }}</label>
-                        <input type="hidden" class="min-w-max-content" name="digital_product_variant_key[{{ $combination['unique_key'] }}]"
-                            value="{{ $combination['variant_key'] }}">
-                    </td>
-                    <td class="p-2">
-                        <input type="number" name="digital_product_price[{{ $combination['unique_key'] }}]"
-                            value="{{ $prefill->amount($combination['price']) }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
-                            class="form-control variation-price-input remove-symbol" required
-                            placeholder="{{ translate('ex').': 100' }}">
-                    </td>
-                    <td class="p-2">
-                        <input type="text" name="digital_product_sku[{{ $combination['unique_key'] }}]"
-                            value="{{ strtoupper($combination['sku']) }}" class="form-control min-w-max-content store-keeping-unit"
-                            required>
-                    </td>
-
-                    @if($digitalProductType == 'ready_product')
-                        <td class="p-2">
-                            <div class="variation-upload-item d-flex">
-                                <label class="variation-upload-file flex-shrink-0 w-100 {{ $combination['file'] ? 'collapse' : '' }}">
-                                    <input type="file" data-picture="digital_product" class="d-none"
-                                            data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
-                                            accept=""
-                                            name="digital_files[{{ $combination['unique_key'] }}]">
-                                    <img
-                                        src="{{ dynamicAsset(path: 'public/assets/back-end/img/upload-icon.png') }}"
-                                        alt="">
-                                    <span>{{ translate('Upload_File') }}</span>
-                                </label>
-                                <x-media-guide for="digital_product" />
-
-                                <div class="variation-upload-file uploading-item collapse border flex-shrink-0 w-100">
-                                    <img
-                                        src="{{ dynamicAsset(path: 'public/assets/back-end/img/upload-icon.png') }}"
-                                        alt="">
-                                    <span class="me-auto text-dark">{{ translate('Uploading') }}</span>
-                                    <button class="no-gutter cancel-upload" type="button">
-                                        <span class="btn btn-circle bg-body-light text-white" style="--size: 1rem;"><i class="fi fi-rr-cross-small d-flex"></i></span>
-                                    </button>
-                                </div>
-
-                                <div
-                                    class="variation-upload-file uploaded-item justify-content-between flex-shrink-0 w-100 {{ $combination['file'] ? '' : 'collapse' }}">
-                                    <span class="me-auto text-dark line-1 file-name fw-normal d-block max-w-150px text-truncate">
-                                        {{ $combination['file'] }}
-                                    </span>
-
-                                    @if($combination['file'])
-                                        <button class="no-gutter cancel-upload digital-variation-file-delete-button"
-                                                type="button"
-                                                data-product="{{ $combination['product_id'] }}"
-                                                data-variant="{{ $combination['variant_key'] }}">
-                                            <span class="btn btn-circle bg-body-light text-white" style="--size: 1rem;"><i class="fi fi-rr-cross-small d-flex"></i></span>
-                                        </button>
-                                    @else
-                                        <button class="no-gutter cancel-upload" type="button">
-                                            <span class="btn btn-circle bg-body-light text-white" style="--size: 1rem;"><i class="fi fi-rr-cross-small d-flex"></i></span>
-                                        </button>
-                                    @endif
-                                </div>
-                            </div>
-                        </td>
-                    @endif
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
-    </div>
-@endif
-
-@if(count($generateCombination) <= 0)
-    @if($digitalProductType == 'ready_product' && (!isset($request['extensions_type']) || count($request['extensions_type']) <= 0))
-        <div class="card rest-part bg-animate mt-3">
-            <div class="card-header d-flex justify-content-end align-items-center gap-3 border-0 pc-header-ai-btn shadow-none">
-                <div class="flex-grow-1">
-                    <h2 class="mb-1 fs-18">
-                        {{ translate('File_Upload') }} <span class="text-danger">*</span>
-                    </h2>
-                    <p class="fs-12 mb-0">
-                        {{ translate('Upload_the_product_file_that_customers_will_receive_after_purchase.') }}
-                    </p>
+    <ol class="k-kinds-of-file">
+        @foreach ($generateCombination as $combinationKey => $combination)
+            <li>
+                <span class="k-file__paper" aria-hidden="true"><b>{{ strtoupper(Str::afterLast($combination['variant_key'], '-')) }}</b></span>
+                <strong>{{ translate(Str::beforeLast($combination['variant_key'], '-')) }} <bdi>{{ Str::afterLast($combination['variant_key'], '-') }}</bdi></strong>
+                <input type="hidden" name="digital_product_variant_key[{{ $combination['unique_key'] }}]" value="{{ $combination['variant_key'] }}">
+                <div class="k-kinds-of-file__fields">
+                    <label class="k-field"><span class="k-field__label">{{ translate('Price') }}</span>
+                        <span class="k-unit">
+                            <input type="number" name="digital_product_price[{{ $combination['unique_key'] }}]" value="{{ $prefill->amount($combination['price']) }}" min="0" step="{{ smallestUnitOfTheDefaultCurrency() }}"
+                                   class="form-control variation-price-input remove-symbol" inputmode="decimal" required placeholder="{{ translate('ex').': 100' }}">
+                            <span class="k-unit__of">{{ $sign }}</span>
+                        </span>
+                    </label>
+                    <label class="k-field"><span class="k-field__label">{{ translate('SKU') }}</span>
+                        <input type="text" name="digital_product_sku[{{ $combination['unique_key'] }}]" value="{{ strtoupper($combination['sku']) }}" class="form-control store-keeping-unit" dir="ltr" required>
+                    </label>
                 </div>
-            </div>
-            <div class="card-body pt-0">
-                <div class="bg-section rounded-10 p-12 p-sm-20">
-                    <div class="row gy-3">
-                        <div class="col-lg-6">
-                            <div class="h-100">
-                                <div class="d-flex justify-content-center position-relative lg document-upload-container h-100">
-                                    <div class="document-file-assets"
-                                         data-picture-icon="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/picture.svg') }}"
-                                         data-document-icon="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/document.svg') }}"
-                                         data-blank-thumbnail="{{ dynamicAsset(path: 'public/assets/back-end/img/file-placeholder.png') }}">
-                                    </div>
-
-                                        <?php
-                                        $fileTypeForDigitalReadyUrl = 'file';
-                                        if ($product?->digital_file_ready_full_url && isset($product?->digital_file_ready_full_url['key'])) {
-                                            $digitalReadyUrlFileKey = $product?->digital_file_ready_full_url['key'] ?? '';
-                                            $extDigitalReadyUrl = strtolower(pathinfo($digitalReadyUrlFileKey, PATHINFO_EXTENSION));
-
-                                            $mapDigitalReadyUrl = [
-                                                'jpg' => 'image',
-                                                'jpeg' => 'image',
-                                                'png' => 'image',
-                                                'gif' => 'image',
-                                                'pdf' => 'pdf',
-                                                'zip' => 'zip',
-                                            ];
-                                            $fileTypeForDigitalReadyUrl = $mapDigitalReadyUrl[$extDigitalReadyUrl] ?? 'file';
-                                        }
-                                        ?>
-
-                                    <div class="document-existing-file"
-                                         data-file-url="{{ $product?->digital_file_ready_full_url && isset($product?->digital_file_ready_full_url['path']) ? $product?->digital_file_ready_full_url['path'] : '' }}"
-                                         data-file-name="{{ $digitalReadyUrlFileKey ?? '' }}"
-                                         data-file-type="{{ $fileTypeForDigitalReadyUrl }}">
-                                    </div>
-
-                                    <div class="position-absolute end-0 top-0 p-2 z-2 after_upload_buttons d-none">
-                                        <div class="d-flex gap-3 align-items-center">
-                                            <button type="button" class="btn btn-primary icon-btn doc_edit_btn" style="--size: 26px;">
-                                                <i class="fi fi-sr-pencil"></i>
-                                            </button>
-                                            <a type="button" class="btn btn-success icon-btn doc_download_btn" style="--size: 26px;">
-                                                <i class="fi fi-sr-download"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                    <div class="document-upload-wrapper lg mw-100 doc-upload-wrapper">
-                                        <input type="file" data-picture="digital_product" class="document_input z-index-1"
-                                               name="digital_file_ready"
-                                               data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
-                                               data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}"
-                                               accept=".jpg,.jpeg,.png,.gif,.zip,.pdf,.xlsx"/>
-                                        <div class="textbox">
-                                            <img class="svg"
-                                                 src="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/doc-upload-icon.svg') }}"
-                                                 alt="">
-                                            <p class="mb-3">
-                                                {{ translate('Select_a_file_or') }}
-                                                <span class="fw-semibold">
-                                                {{ translate('Drag_and_Drop_here') }}
-                                            </span>
-                                            </p>
-                                            <button type="button" class="btn btn-outline-primary">
-                                                {{ translate('Select_File') }}
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <x-media-guide for="digital_product" />
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6">
-                            <div class="bg-warning bg-opacity-10 px-20 py-3 text-dark rounded-8 h-100 d-flex justify-content-center flex-column">
-                                <h3 class="text-info-dark fs-16">{{ translate('instructions') }}</h3>
-                                <ul class="m-0 ps-20 d-flex flex-column gap-1 text-body fs-12">
-                                    <li>{{ translate('please_upload_proper_file_for_this_item.') }}</li>
-                                    <li>{{ translate('after_attach_the_file_click_submit_button.') }}</li>
-                                    <li>{{ translate('without_upload_any_file_this_item_don’t_show_at_website_or_app.') }}</li>
-                                </ul>
-                            </div>
+                @if($digitalProductType == 'ready_product')
+                    <div class="variation-upload-item k-kinds-of-file__file">
+                        <label class="variation-upload-file {{ $combination['file'] ? 'collapse' : '' }}">
+                            <input type="file" data-picture="digital_product" class="visually-hidden" data-max-size="{{ getFileUploadMaxSize(type: 'file') }}" accept="" name="digital_files[{{ $combination['unique_key'] }}]">
+                            <x-k.icon name="upload" :size="17" /><span>{{ translate('Upload_File') }}</span>
+                        </label>
+                        <div class="variation-upload-file uploading-item collapse"><i class="k-kinds-of-file__runs" aria-hidden="true"></i><span>{{ translate('Uploading') }}</span></div>
+                        <div class="variation-upload-file uploaded-item {{ $combination['file'] ? '' : 'collapse' }}">
+                            <x-k.icon name="check" :size="16" /><span class="file-name" dir="ltr">{{ $combination['file'] }}</span>
+                            @if($combination['file'])
+                                <button class="k-round k-round--small cancel-upload digital-variation-file-delete-button" type="button" data-product="{{ $combination['product_id'] }}" data-variant="{{ $combination['variant_key'] }}"
+                                        aria-label="{{ translate('remove_the_file') }}"><x-k.icon name="close" :size="15" /></button>
+                            @else
+                                <button class="k-round k-round--small cancel-upload" type="button" aria-label="{{ translate('remove_the_file') }}"><x-k.icon name="close" :size="15" /></button>
+                            @endif
                         </div>
                     </div>
-                </div>
+                @endif
+            </li>
+        @endforeach
+    </ol>
+    @if($digitalProductType == 'ready_product')
+        <p class="k-field__hint">{{ translate('it_can_be_possible_to_upload_all_types_of_audio,_video_and_documentation_and_software_files.') }}</p>
+        <x-media-guide for="digital_product" />
+    @endif
+@elseif($digitalProductType == 'ready_product' && (!isset($request['extensions_type']) || count($request['extensions_type']) <= 0))
+    @php
+        $ready = $product?->digital_file_ready_full_url;
+        $nameOfReady = $ready['key'] ?? '';
+        $kindOfReady = match (strtolower(pathinfo($nameOfReady, PATHINFO_EXTENSION))) {
+            'jpg', 'jpeg', 'png', 'gif' => 'image',
+            'pdf' => 'pdf',
+            'zip' => 'zip',
+            default => 'file',
+        };
+    @endphp
+    <div class="k-field">
+        <span class="k-field__label">{{ translate('the_file_the_customer_receives') }}<span class="k-field__required" aria-hidden="true">*</span></span>
+        <div class="document-upload-container k-handed-over">
+            <div class="document-file-assets" data-picture-icon="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/picture.svg') }}" data-document-icon="{{ dynamicAsset(path: 'public/assets/back-end/img/icons/document.svg') }}"
+                 data-blank-thumbnail="{{ dynamicAsset(path: 'public/assets/back-end/img/file-placeholder.png') }}"></div>
+            <div class="document-existing-file" data-file-url="{{ $ready['path'] ?? '' }}" data-file-name="{{ $nameOfReady }}" data-file-type="{{ $kindOfReady }}"></div>
+            <div class="after_upload_buttons d-none">
+                <button type="button" class="k-round k-round--small doc_edit_btn" aria-label="{{ translate('choose_another_file') }}"><x-k.icon name="edit" :size="16" /></button>
+                <a type="button" class="k-round k-round--small doc_download_btn" aria-label="{{ translate('download') }}"><x-k.icon name="download" :size="16" /></a>
+            </div>
+            <div class="document-upload-wrapper doc-upload-wrapper">
+                <input type="file" data-picture="digital_product" class="document_input" name="digital_file_ready" aria-label="{{ translate('the_file_the_customer_receives') }}" data-max-size="{{ getFileUploadMaxSize(type: 'file') }}"
+                       data-validation-error-msg="{{ translate('File_size_is_too_large_Maximum_').' '.getFileUploadMaxSize(type: 'file').' '.'MB' }}" accept=".jpg,.jpeg,.png,.gif,.zip,.pdf,.xlsx"/>
+                <span class="k-file__paper" aria-hidden="true"><x-k.icon name="upload" :size="20" /></span>
+                <span class="k-file__said"><b>{{ translate('put_the_file_here') }}</b><span>{{ translate('without_it_the_product_does_not_appear_in_the_shop') }}</span></span>
             </div>
         </div>
-    @endif
+        <x-media-guide for="digital_product" />
+    </div>
 @endif

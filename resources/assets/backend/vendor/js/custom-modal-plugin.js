@@ -43,7 +43,7 @@ class CustomModalPlugin {
                     </div>
                         <div class="d-flex justify-content-center gap-3 mt-3">
                             ${buttonHTML}
-                            <button type="button" class="btn btn-secondary max-w-120 flex-grow-1" data-dismiss="modal">${CustomModalPlugin.word('cancel')}</button>
+                            <button type="button" class="btn btn-secondary max-w-120 flex-grow-1" id="${this.modalId}-cancel-button" data-dismiss="modal">${CustomModalPlugin.word('cancel')}</button>
                             <button type="button" class="btn btn--primary max-w-120 flex-grow-1" id="${this.modalId}-ok-button" data-dismiss="modal">${CustomModalPlugin.word('ok')}</button>
                         </div>
                     </div>
@@ -53,7 +53,7 @@ class CustomModalPlugin {
         return modal;
     }
 
-    show({ image, title, message, onConfirm, customCallbacks }) {
+    show({ image, title, message, confirmText, cancelText, onConfirm, customCallbacks }) {
         document.getElementById(`${this.modalId}-image`).src = image || "";
         document.getElementById(`${this.modalId}-title`).innerText =
             title || "";
@@ -61,6 +61,9 @@ class CustomModalPlugin {
             message || "";
 
         const okButton = document.getElementById(`${this.modalId}-ok-button`);
+        const cancelButton = document.getElementById(`${this.modalId}-cancel-button`);
+        if (confirmText) okButton.innerText = confirmText;
+        if (cancelText && cancelButton) cancelButton.innerText = cancelText;
         okButton.onclick = () => {
             if (typeof onConfirm === "function") onConfirm();
             this.hide();
@@ -112,6 +115,8 @@ document.querySelector("body").addEventListener("click", function(event) {
         const offTitle = event.target.dataset.offTitle;
         const onMessage = event.target.dataset.onMessage;
         const offMessage = event.target.dataset.offMessage;
+        const onConfirmText = event.target.dataset.onConfirmText ?? event.target.dataset.onButtonText;
+        const offConfirmText = event.target.dataset.offConfirmText ?? event.target.dataset.offButtonText;
         const modalType = event.target.dataset.modalType;
         const inputElement = event.target;
         const inputElementForm = document.querySelector(
@@ -122,6 +127,8 @@ document.querySelector("body").addEventListener("click", function(event) {
         const image = isChecked ? onImage : offImage;
         const title = isChecked ? onTitle : offTitle;
         const message = isChecked ? onMessage : offMessage;
+        const confirmText = isChecked ? onConfirmText : offConfirmText;
+        const cancelText = isChecked ? event.target.dataset.onCancelText : event.target.dataset.offCancelText;
 
         const verification = event.target.dataset.verification;
 
@@ -135,6 +142,8 @@ document.querySelector("body").addEventListener("click", function(event) {
             image,
             title,
             message,
+            confirmText,
+            cancelText,
             onConfirm: () => {
                 if (modalType === "input-change") {
                     if (inputElement.type === "checkbox") {

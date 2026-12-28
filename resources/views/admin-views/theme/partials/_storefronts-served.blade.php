@@ -18,10 +18,10 @@
             <tbody>
                 @foreach ($served as $storefront)
                     <tr data-served-storefront="{{ $storefront['country'] }}" class="{{ $storefront['theme'] ? ($storefront['inherited'] ? 'is-shared' : 'is-own') : 'is-bare' }}">
-                        <td><i class="k-wears__mark" aria-hidden="true"></i><span dir="ltr">{{ $storefront['label'] }}</span></td>
+                        <td><x-k.flag :market="$storefront['country']" /><span dir="auto">{{ $storefront['label'] }}</span></td>
                         <td>
+                            <span><i class="k-wears__mark" aria-hidden="true"></i> {{ translate($storefront['theme'] ? ($storefront['inherited'] ? 'the_design_of_the_default_storefront' : 'its_own_design') : 'no_theme_the_built_in_pages_are_shown') }}</span>
                             @if ($storefront['theme'])
-                                {{ translate($storefront['inherited'] ? 'the_design_of_the_default_storefront' : 'its_own_design') }}
                                 @if (!$storefront['inherited'] && $mayPublish && $themes->mayReturnToTheShared(theme: $storefront['theme']) && $permissions->mayWorkOnTheThemeOf($storefront['theme']))
                                     <form action="{{ route('admin.theme.return-to-shared') }}" method="post"
                                           onsubmit="return confirm(@js(translate('this_market_will_wear_the_shared_theme_and_keep_its_own_for_later') . '?'))">
@@ -30,8 +30,6 @@
                                         <button type="submit" class="k-btn k-btn--secondary k-btn--sm">{{ translate('return_to_the_shared_theme') }}</button>
                                     </form>
                                 @endif
-                            @else
-                                {{ translate('no_theme_the_built_in_pages_are_shown') }}
                             @endif
                         </td>
                     </tr>

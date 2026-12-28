@@ -42,7 +42,7 @@
         </form>
 
         @forelse ($days as $day => $told)
-            <section class="k-day">
+            <section class="k-day-of-trail">
                 <h2>
                     @if ($day === now()->toDateString())
                         {{ translate('today') }}

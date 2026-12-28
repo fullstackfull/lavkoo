@@ -43,7 +43,7 @@
                     @endforeach
                     <div><dt>{{ translate('action') }}</dt><dd><code>{{ $entry->action }}</code></dd></div>
                     @if ($entry->subject_type)
-                        <div><dt>{{ translate('record') }}</dt><dd><code>{{ class_basename($entry->subject_type) }} #{{ $entry->subject_id }}</code></dd></div>
+                        <div><dt>{{ translate('what_it_is_about') }}</dt><dd><code>{{ class_basename($entry->subject_type) . ($entry->subject_id ? ' #' . $entry->subject_id : '') }}</code></dd></div>
                     @endif
                     @if ($entry->ip_address || $entry->user_agent)
                         <div><dt>{{ translate('where_it_came_from') }}</dt><dd><bdi>{{ $entry->ip_address ?: '—' }}</bdi> @if ($entry->user_agent) <bdi>{{ \Illuminate\Support\Str::limit($entry->user_agent, 60) }}</bdi> @endif</dd></div>

@@ -5,6 +5,7 @@ namespace Tests\Feature\Storefront;
 use App\Models\Product;
 use App\Services\Catalog\ProductShelf;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -196,10 +197,10 @@ class AdminProductCountryViewTest extends TestCase
     {
         $this->buildAiSettings();
 
-        $untracked = view('admin-views.product.add._general-setup', $this->productFormData())->render();
+        $untracked = view('admin-views.product.making._where-it-is-sold', $this->productFormData())->render();
 
         $this->switchStorefrontsOn();
-        $tracked = view('admin-views.product.add._general-setup', $this->productFormData())->render();
+        $tracked = view('admin-views.product.making._where-it-is-sold', $this->productFormData())->render();
 
         $this->assertStringNotContainsString('storefront_country', $untracked);
         $this->assertStringContainsString('name="storefront_country"', $tracked);
@@ -211,10 +212,10 @@ class AdminProductCountryViewTest extends TestCase
         $this->seedProducts();
         $product = Product::withoutGlobalScopes()->findOrFail(2)->setRelation('tags', collect());
 
-        $untracked = view('admin-views.product.update._general-setup', $this->productFormData(['product' => $product]))->render();
+        $untracked = view('admin-views.product.making._where-it-is-sold', $this->productFormData(['product' => $product]))->render();
 
         $this->switchStorefrontsOn();
-        $tracked = view('admin-views.product.update._general-setup', $this->productFormData(['product' => $product]))->render();
+        $tracked = view('admin-views.product.making._where-it-is-sold', $this->productFormData(['product' => $product]))->render();
 
         $this->assertStringNotContainsString('storefront-country', $untracked);
         $this->assertStringContainsString('Kuwait (KWD)', $tracked);
@@ -233,9 +234,10 @@ class AdminProductCountryViewTest extends TestCase
         $tracked = $this->renderList();
 
         $this->assertSame($this->columnHeaders($untracked) + 1, $this->columnHeaders($tracked));
-        $this->assertDoesNotMatchRegularExpression('#>\s*KW\s*</td>#', $untracked);
-        $this->assertMatchesRegularExpression('#>\s*KW\s*</td>#', $tracked);
-        $this->assertMatchesRegularExpression('#>\s*SA\s*</td>#', $tracked);
+        $this->assertStringNotContainsString('class="k-land"', $untracked);
+        foreach (['KW', 'SA'] as $market) {
+            $this->assertMatchesRegularExpression('#<span class="k-land"><img[^>]+/' . strtolower($market) . '\.svg"[^>]*>\s*' . preg_quote(StorefrontChoice::nameOf(country: $market), '#') . '</span></td>#', $tracked, 'the cell shows the flag of the market and calls it by its name');
+        }
     }
 
     public function test_the_list_filter_offers_the_configured_countries_and_keeps_the_ones_asked_for_checked(): void

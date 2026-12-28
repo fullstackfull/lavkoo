@@ -116,6 +116,22 @@ class StaffMarketplaceStockScreensTest extends TestCase
         return $this->signInAsStaff(adminId: 92);
     }
 
+    // ---- a product named instead of numbered ------------------------------------------------------------------------------------------
+
+    public function test_a_product_is_found_by_its_name_its_code_or_its_number_and_only_in_the_employees_own_countries(): void
+    {
+        $this->asKuwaitStockHand();
+        $found = fn (string $words): array => array_column($this->getJson('/admin/marketplace/goods/find?q=' . urlencode($words))->assertOk()->json('goods'), 'id');
+
+        $this->assertEqualsCanonicalizing([2, 3], $found('Product'), 'the Saudi products are not named to a Kuwaiti employee');
+        $this->assertSame([2], $found('SKU2'));
+        $this->assertSame([3], $found('3'));
+        $this->assertSame([], $found('1'));
+        $this->assertSame([], $found('%'), 'a sign of the database is only a sign');
+        $this->assertSame([], $found(''));
+        $this->assertSame([], $this->getJson('/admin/marketplace/goods/find?q[]=Product')->assertOk()->json('goods'));
+    }
+
     // ---- the warehouses -------------------------------------------------------------------------------------------------------------
 
     public function test_placing_or_transferring_another_markets_product_is_refused_and_moves_nothing(): void

@@ -3,106 +3,96 @@
 @section('title', translate('inventory_adjustments'))
 
 @php
-    $typeMap = ['adjustment' => 'accent', 'receipt' => 'success', 'sale' => 'secondary', 'return' => 'info', 'transfer' => 'warning'];
+    $kinds = ['adjustment', 'receipt', 'sale', 'return', 'transfer'];
+    $chosenDirection = old('direction', 'decrease');
+    $chosenReason = old('reason', $reasons[0]);
 @endphp
 
 @section('content')
+    <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <div class="mb-3">
-            <h1 class="h1 mb-0 d-flex align-items-center gap-2"><i class="fi fi-rr-boxes"></i> {{ translate('inventory_adjustments') }}</h1>
-            <p class="mb-0 fs-12">{{ translate('adjust_stock_with_a_reason_and_keep_an_auditable_history') }}.</p>
-        </div>
+        <x-k.page-header :title="translate('inventory_adjustments')" :subtitle="translate('what_was_counted_and_what_was_put_right_with_its_reason')" />
 
-        <div class="k-desk">
-            <div class="k-desk__make">
-                <div class="card mb-3">
-                    <div class="card-header"><h5 class="mb-0">{{ translate('adjust_stock') }}</h5></div>
-                    <div class="card-body">
-                        <form action="{{ route('admin.marketplace.inventory-adjustments.adjust') }}" method="post">
-                            @csrf
-                            <div class="mb-2">
-                                <label class="form-label fs-12">{{ translate('product_id') }} *</label>
-                                <input type="number" name="product_id" class="form-control" min="1" required value="{{ $productId }}">
-                                @if ($product)
-                                    <small class="text-muted">{{ mb_substr($product->name, 0, 40) }} — {{ translate('current_stock') }}: <strong>{{ $product->current_stock }}</strong></small>
-                                @endif
-                            </div>
-                            <div class="row">
-                                <div class="col-6 mb-2">
-                                    <label class="form-label fs-12">{{ translate('Direction') }}</label>
-                                    <select name="direction" class="form-control">
-                                        <option value="increase">＋ {{ translate('increase') }}</option>
-                                        <option value="decrease">－ {{ translate('decrease') }}</option>
-                                    </select>
-                                </div>
-                                <div class="col-6 mb-2">
-                                    <label class="form-label fs-12">{{ translate('quantity') }}</label>
-                                    <input type="number" name="quantity" class="form-control" min="1" value="1" required>
-                                </div>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fs-12">{{ translate('reason') }}</label>
-                                <select name="reason" class="form-control">
-                                    @foreach ($reasons as $r)
-                                        <option value="{{ $r }}">{{ translate($r) }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="mb-2">
-                                <label class="form-label fs-12">{{ translate('note') }}</label>
-                                <input type="text" name="note" class="form-control" maxlength="512">
-                            </div>
-                            <button class="btn btn-primary w-100">{{ translate('apply_adjustment') }}</button>
-                        </form>
-                    </div>
+        <form class="k-pane k-recount" action="{{ route('admin.marketplace.inventory-adjustments.adjust') }}" method="post" data-k-recount data-stock="{{ $product?->current_stock }}">
+            @csrf
+            <div class="k-recount__ask">
+                <x-k.field :label="translate('which_product')" for="count-product" required :error="$errors->first('product_id')">
+                    @include('admin-views.marketplace.partials.supply._find', ['id' => 'count-product', 'value' => old('product_id', $productId), 'known' => $product ? $goods[$product->id] ?? null : null, 'required' => true])
+                </x-k.field>
+                <div class="k-recount__two">
+                    <x-k.field :label="translate('Direction')" for="count-direction" name="count-direction-name">
+                        <x-k.choose for="count-direction" look="words" :label="translate('Direction')">
+                            <x-k.choice value="increase" :chosen="$chosenDirection === 'increase'"><x-k.icon name="plus" :size="15" />{{ translate('increase') }}</x-k.choice>
+                            <x-k.choice value="decrease" :chosen="$chosenDirection === 'decrease'"><x-k.icon name="minus" :size="15" />{{ translate('decrease') }}</x-k.choice>
+                        </x-k.choose>
+                        <select name="direction" id="count-direction" class="form-control">
+                            <option value="increase" @selected($chosenDirection === 'increase')>{{ translate('increase') }}</option>
+                            <option value="decrease" @selected($chosenDirection === 'decrease')>{{ translate('decrease') }}</option>
+                        </select>
+                    </x-k.field>
+                    <x-k.field :label="translate('by_how_many')" for="count-quantity" required :error="$errors->first('quantity')">
+                        <input type="number" name="quantity" id="count-quantity" class="form-control" min="1" value="{{ old('quantity', 1) }}" required inputmode="numeric">
+                    </x-k.field>
                 </div>
+                <x-k.field :label="translate('why')" for="count-reason" :error="$errors->first('reason')">
+                    <x-k.choose for="count-reason" look="words" :label="translate('why')" class="k-recount__reasons">
+                        @foreach ($reasons as $reason)<x-k.choice :value="$reason" :chosen="$chosenReason === $reason">{{ translate($reason) }}</x-k.choice>@endforeach
+                    </x-k.choose>
+                    <select name="reason" id="count-reason" class="form-control">
+                        @foreach ($reasons as $r)<option value="{{ $r }}" @selected($chosenReason === $r)>{{ translate($r) }}</option>@endforeach
+                    </select>
+                </x-k.field>
+                <x-k.field :label="translate('note')" for="count-note" :hint="translate('it_stays_in_the_book_beside_the_change')" :error="$errors->first('note')">
+                    <input type="text" name="note" id="count-note" class="form-control" maxlength="512" value="{{ old('note') }}">
+                </x-k.field>
+                <button class="k-btn k-btn--primary">{{ translate('write_it_into_the_book') }}</button>
             </div>
+            <div class="k-recount__bottle k-night" aria-live="polite">
+                <svg viewBox="0 0 150 230" width="150" height="230" aria-hidden="true">
+                    <defs><clipPath id="count-glass"><path d="M22 96q0-26 28-32h50q28 6 28 32v106q0 18-18 18H40q-18 0-18-18Z" /></clipPath></defs>
+                    <path class="k-recount__cap" d="M55 10h40q5 0 5 5v29H50V15q0-5 5-5Z" /><path class="k-recount__neck" d="M56 44h38v20H56Z" />
+                    <g clip-path="url(#count-glass)"><rect class="k-recount__glass" x="20" y="60" width="110" height="162" /><rect class="k-recount__was" x="20" y="66" width="110" height="156" data-k-was /><rect class="k-recount__is" x="20" y="66" width="110" height="156" data-k-is /></g>
+                    <path class="k-recount__edge" d="M22 96q0-26 28-32h50q28 6 28 32v106q0 18-18 18H40q-18 0-18-18Z" />
+                </svg>
+                <dl>
+                    <div><dt>{{ translate('on_hand_now') }}</dt><dd class="k-num" data-k-now>{{ $product ? number_format($product->current_stock) : '—' }}</dd></div>
+                    <div class="is-then"><dt>{{ translate('and_then') }}</dt><dd class="k-num" data-k-then>—</dd></div>
+                </dl>
+                <p data-k-too-much hidden>{{ translate('adjustment_would_make_stock_negative') }}</p>
+            </div>
+        </form>
 
-            <div class="k-desk__list">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <h5 class="mb-0">{{ translate('movement_history') }}</h5>
-                        <form method="get" class="d-flex gap-2">
-                            <input type="number" name="product_id" value="{{ $productId }}" class="form-control form-control-sm" placeholder="{{ translate('product_id') }}" style="width:120px">
-                            <select name="type" class="form-control form-control-sm" onchange="this.form.submit()">
-                                <option value="">{{ translate('all_types') }}</option>
-                                @foreach (array_keys($typeMap) as $t)
-                                    <option value="{{ $t }}" {{ $movementType === $t ? 'selected' : '' }}>{{ translate($t) }}</option>
-                                @endforeach
-                            </select>
-                            <button class="btn btn-sm btn-outline-primary">{{ translate('filter') }}</button>
-                        </form>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="k-table-wrap">
-                            <table class="k-table">
-                                <thead><tr>
-                                    <th>{{ translate('date') }}</th><th>{{ translate('product') }}</th><th>{{ translate('type') }}</th>
-                                    <th class="text-end">{{ translate('change') }}</th><th class="text-end">{{ translate('balance') }}</th>
-                                    <th>{{ translate('reason') }}</th>
-                                </tr></thead>
-                                <tbody>
-                                @forelse (($movements ?? []) as $m)
-                                    <tr>
-                                        <td class="fs-12">{{ $m->created_at?->format('Y-m-d H:i') }}</td>
-                                        <td>#{{ $m->product_id }}</td>
-                                        <td><span class="k-badge k-badge--{{ $typeMap[$m->type] ?? 'secondary' }}">{{ translate($m->type) }}</span></td>
-                                        <td class="text-end {{ $m->qty_change < 0 ? 'text-danger' : 'text-success' }}">{{ $m->qty_change > 0 ? '+' : '' }}{{ $m->qty_change }}</td>
-                                        <td class="text-end">{{ $m->balance_after ?? '—' }}</td>
-                                        <td class="fs-12">{{ $m->reason ? translate($m->reason) : '—' }}@if($m->note)<div class="fs-10 text-muted">{{ $m->note }}</div>@endif</td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="6" class="text-center text-muted py-4">{{ translate('no_movements_recorded_yet') }}</td></tr>
-                                @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    @if ($movements && $movements->hasPages())
-                        <div class="card-footer">{{ $movements->links() }}</div>
-                    @endif
+        <section class="k-book">
+            <form method="get" class="k-book__ask">
+                <h2 class="k-title">{{ translate('movement_history') }}</h2>
+                <div class="k-book__which">
+                    <x-k.choose for="book-type" look="words" :label="translate('type')">
+                        <x-k.choice value="">{{ translate('all') }}</x-k.choice>
+                        @foreach ($kinds as $kind)<x-k.choice :value="$kind">{{ translate($kind) }}</x-k.choice>@endforeach
+                    </x-k.choose>
+                    <select name="type" id="book-type" class="form-control" onchange="this.form.submit()" aria-label="{{ translate('type') }}">
+                        <option value="">{{ translate('all_types') }}</option>
+                        @foreach ($kinds as $kind)<option value="{{ $kind }}" @selected($movementType === $kind)>{{ translate($kind) }}</option>@endforeach
+                    </select>
                 </div>
-            </div>
-        </div>
+                <div class="k-book__goods">
+                    <label class="visually-hidden" for="book-product">{{ translate('product') }}</label>
+                    @include('admin-views.marketplace.partials.supply._find', ['id' => 'book-product', 'value' => $productId, 'known' => $product ? $goods[$product->id] ?? null : null, 'goes' => true])
+                    <button class="k-round" aria-label="{{ translate('filter') }}"><x-k.icon name="search" :size="18" /></button>
+                </div>
+            </form>
+
+            @forelse ($days as $day => $entries)
+                <div class="k-book__day">
+                    <h3>@if ($day === now()->toDateString()){{ translate('today') }}@elseif ($day === now()->subDay()->toDateString()){{ translate('yesterday') }}@else{{ dateForItsReaders($day, 'j M Y') }}@endif</h3>
+                    <ol>
+                        @foreach ($entries as $movement)@include('admin-views.marketplace.partials.supply._movement')@endforeach
+                    </ol>
+                </div>
+            @empty
+                <x-k.empty scene="receipt" :title="translate('no_movements_recorded_yet')" :text="translate('every_change_of_the_stock_is_written_here_by_itself')" />
+            @endforelse
+            @if ($movements && $movements->hasPages()){{ $movements->links() }}@endif
+        </section>
     </div>
 @endsection
