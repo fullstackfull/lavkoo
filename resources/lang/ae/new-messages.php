@@ -30470,4 +30470,6 @@ return [
 	'oz' => 'أونصة',
 	'lb' => 'رطل',
 	'where_the_parcels_are' => 'أين تقف الشحنات',
+	'refuse_this_product' => 'هل ترفض هذا المنتج؟',
+	'the_seller_reads_why' => 'يقرأ البائع السبب كما تكتبه.',
 ];

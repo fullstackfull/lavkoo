@@ -12711,4 +12711,6 @@ return [
 	'oz' => 'औंस',
 	'lb' => 'पाउंड',
 	'where_the_parcels_are' => 'पार्सल कहाँ हैं',
+	'refuse_this_product' => 'क्या यह उत्पाद अस्वीकार करें?',
+	'the_seller_reads_why' => 'विक्रेता आपका लिखा कारण पढ़ेगा।',
 ];

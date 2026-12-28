@@ -20029,4 +20029,6 @@ return [
 	'oz' => 'Onza',
 	'lb' => 'Libra',
 	'where_the_parcels_are' => 'Dónde están los paquetes',
+	'refuse_this_product' => '¿Rechazar este producto?',
+	'the_seller_reads_why' => 'El vendedor leerá el motivo tal como lo escribas.',
 ];

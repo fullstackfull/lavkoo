@@ -29,12 +29,12 @@
     </div>
 </div>
 
-<x-k.dialog id="publishNoteModal" :title="translate('deined_note')" size="narrow">
+<x-k.dialog id="publishNoteModal" size="narrow" scene="candle_out" :title="translate('refuse_this_product')" :lead="translate('the_seller_reads_why')">
     <form action="{{ route('admin.products.deny', ['id' => $product['id']]) }}" method="post" id="product-status-denied">
         @csrf
         <div class="modal-body">
-            <label class="k-field form-group"><span class="visually-hidden">{{ translate('deined_note') }}</span>
-                <textarea class="form-control k-textarea" name="denied_note" rows="4" data-maxlength="100"></textarea>
+            <label class="k-field form-group"><span>{{ translate('rejection_note') }}</span>
+                <textarea class="form-control k-textarea" name="denied_note" rows="4" dir="auto" data-maxlength="100"></textarea>
                 <span class="text-body-light k-field__hint k-num"></span>
             </label>
         </div>

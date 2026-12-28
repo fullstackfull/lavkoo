@@ -23591,4 +23591,6 @@ return [
 	'oz' => 'Ounce',
 	'lb' => 'Pound',
 	'where_the_parcels_are' => 'Where the parcels are',
+	'refuse_this_product' => 'Refuse this product?',
+	'the_seller_reads_why' => 'The seller reads the reason as you write it.',
 ];
