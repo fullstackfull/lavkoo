@@ -37,7 +37,7 @@
 <section class="k-toll k-pane k-night k-stage" aria-labelledby="k-toll-title">
     <header>
         <h2 id="k-toll-title">{{ $totals === null || $volume['state'] === 'failed' ? translate('the_payments_could_not_be_read') : ($totals['settled'] === 0 ? translate('nobody_paid_in_this_time') : strtr(translate('payments_taken_:count'), [':count' => InWords::figure(value: $totals['succeeded'])])) }}</h2>
-        <p>{{ $totals && $totals['captured'] ? $moneyOf($totals['captured']) . ' ' : '' }}{{ InWords::lately(range: $range) }}</p>
+        <p>{{ InWords::lately(range: $range) }}@if ($totals && $totals['captured']): {{ $moneyOf($totals['captured']) }}@endif</p>
     </header>
     @if ($totals !== null && $volume['state'] !== 'failed')
         <ol class="k-toll__gates">
