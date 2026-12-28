@@ -29,7 +29,7 @@
         "forms": [
             "vendor.profile.update"
         ],
-        "fields": 5,
+        "fields": 6,
         "uploads": 1,
         "old look": 0,
         "state": "composed",
