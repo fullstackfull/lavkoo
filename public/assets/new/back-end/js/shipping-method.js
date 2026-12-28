@@ -23,6 +23,8 @@ $("#shipping-type-form").on('submit', function (event) {
 
                 let shippingTypeValue = $('input[name="shippingType"]:checked').val();
                 shippingType(shippingTypeValue);
+            } else {
+                toastMagic.error(response?.message || inTheirWords('An unexpected error occurred. Please try again.'));
             }
         }
     });
