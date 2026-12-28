@@ -8,7 +8,7 @@
     $state = ShopWindow::stateOf(product: $product);
     $left = (int) $product->current_stock;
     $limit = ProductShelf::limitOf(product: $product);
-    $stands = match (true) { $left <= 0 => 'gone', $left <= $limit => 'low', default => 'full' };
+    [$stands, $level] = ProductShelf::bottleOf(left: $left, limit: $limit);
     [$tone, $word] = match ($state) {
         ShopWindow::WAITING => ['info', translate('waits_for_the_platform')],
         ShopWindow::SENT_BACK => ['danger', translate('sent_back_to_you')],
@@ -43,7 +43,7 @@
             <div>
                 <span>{{ translate('current_stock') }}</span>
                 <span class="k-left is-{{ $stands }}">
-                    <i data-k-bottle="drop" data-k-level="{{ $stands === 'low' ? round(.08 + .22 * $left / $limit, 2) : min(1, round(.3 + .7 * ($left - $limit) / ($limit * 4), 2)) }}" data-k-state="{{ $stands }}" aria-hidden="true"></i>
+                    <i data-k-bottle="drop" data-k-level="{{ $level }}" data-k-state="{{ $stands }}" aria-hidden="true"></i>
                     <strong class="k-num">{{ $left }}</strong>
                 </span>
             </div>
