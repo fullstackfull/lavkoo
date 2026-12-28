@@ -567,11 +567,11 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     public function test_neither_page_of_the_order_report_converts_a_sale_at_the_readers_own_rate(): void
     {
         // Calls, not cells: the SHEET's courier column is a conditional with an `orderMoney` on each arm -- the charge where the order was
-        // carried by the platform's own courier, zero where it was not -- so eleven calls print ten columns. The pages print that column
+        // carried by the platform's own courier, zero where it was not -- so eleven calls print ten columns; the admin page's eleventh call only measures how long a row's total is. The pages print that column
         // unconditionally, which is a difference in the FIGURE and not in its currency; it is older than this work and is recorded in the
         // audit rather than changed here, because changing a figure needs that figure measured.
         $documents = [
-            'the admin page' => ['resources/views/admin-views/report/order-index.blade.php', 10],
+            'the admin page' => ['resources/views/admin-views/report/partials/_order-lines.blade.php', 11],
             'the vendor page' => ['resources/views/vendor-views/report/order-report.blade.php', 8],
             'the sheet both are downloaded as' => ['resources/views/file-exports/order-report-export.blade.php', 11],
         ];
@@ -682,14 +682,23 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     public function test_no_document_whose_rows_are_settlements_converts_one_at_the_readers_own_rate(): void
     {
         $documents = [
-            'the order-transaction page' => ['resources/views/admin-views/transaction/order-list.blade.php', 16],
+            'the order-transaction page' => ['resources/views/admin-views/transaction/partials/_settlement-lines.blade.php', 4],
             'the order-transaction sheet' => ['resources/views/file-exports/order-transaction-report-export.blade.php', 16],
             "one vendor's transactions in the panel" => ['resources/views/admin-views/vendor/view/transaction.blade.php', 5],
-            'the expense page' => ['resources/views/admin-views/transaction/expense-list.blade.php', 1],
+            'the expense page' => ['resources/views/admin-views/transaction/partials/_expense-lines.blade.php', 1],
             'the expense sheet' => ['resources/views/file-exports/expense-transaction-report-export.blade.php', 2],
             "the seller's own order-transaction page" => ['resources/views/vendor-views/transaction/order-list.blade.php', 13],
             "the seller's own expense page" => ['resources/views/vendor-views/transaction/expense-list.blade.php', 1],
         ];
+
+        // The page shows three of its sixteen figures in the row and writes the other thirteen with one call, under the line that is opened.
+        $lines = (string) file_get_contents(resource_path('views/admin-views/transaction/partials/_settlement-lines.blade.php'));
+        foreach ([
+            'total_product_amount', 'product_discount', 'coupon_discount', 'referral_discount', 'discounted_amount', 'tax', 'shipping_charge', 'edit_due_amount',
+            'edit_return_amount', 'deliveryman_incentive', 'admin_discount', 'vendor_discount', 'admin_commission', 'order_amount', 'admin_net_income', 'vendor_net_income',
+        ] as $figure) {
+            $this->assertStringContainsString("'{$figure}'", $lines, "the order-transaction page lost {$figure}");
+        }
 
         foreach ($documents as $which => [$path, $calls]) {
             $document = (string) file_get_contents(base_path($path));
@@ -768,9 +777,9 @@ class OrderCurrencyOnEverySurfaceTest extends ApiAddressTestCase
     public function test_no_total_above_a_report_is_printed_at_the_readers_own_rate(): void
     {
         $screens = [
-            'admin-views/report/order-index' => [], 'admin-views/report/all-product' => [],
-            'admin-views/transaction/order-list' => [], 'admin-views/transaction/expense-list' => [],
-            'admin-views/report/seller-earning' => [],
+            'admin-views/report/partials/_orders-stage' => [], 'admin-views/report/partials/_discount-given' => [], 'admin-views/report/partials/_how-it-was-paid' => [],
+            'admin-views/transaction/partials/_ledger-stage' => [], 'admin-views/transaction/partials/_borne-stage' => [],
+            'admin-views/report/partials/_river-stage' => [],
             'vendor-views/report/order-report' => [], 'vendor-views/report/all-product' => [],
             'vendor-views/transaction/order-list' => [], 'vendor-views/transaction/expense-list' => [],
         ];

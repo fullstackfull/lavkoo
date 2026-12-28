@@ -5,6 +5,8 @@ namespace Tests\Feature\Address;
 use App\Models\AddressCity;
 use App\Models\Order;
 use App\Services\Address\AddressSchema;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -264,5 +266,19 @@ class PanelOrderDisplayTest extends PanelAddressTestCase
 
         $this->assertStringContainsString('No shipping address found', strip_tags($html));
         $this->assertSame(0, $this->blocks($html));
+    }
+
+    public function test_each_address_of_the_admin_page_opens_beside_the_fields_its_map_writes_into(): void
+    {
+        DB::table('business_settings')->updateOrInsert(['type' => 'map_api_status'], ['value' => '1']);
+        Cache::flush();
+        $html = $this->adminPage($this->orderWithCopies($this->legacySnapshot(), $this->legacySnapshot(['address' => 'Billing St 9'])));
+
+        foreach (['shippingAddressUpdateModal' => ['address', 'latitude', 'longitude', 'pac-input', 'location_map_canvas_shipping'], 'billingAddressUpdateModal' => ['billing_address', 'billing_latitude', 'billing_longitude', 'billing-pac-input', 'location_map_canvas_billing']] as $drawer => $fields) {
+            $this->assertStringContainsString('data-bs-target="#' . $drawer . '"', $html);
+            foreach ([$drawer, ...$fields] as $id) {
+                $this->assertSame(1, preg_match_all('/\sid="' . $id . '"/', $html), $id);
+            }
+        }
     }
 }

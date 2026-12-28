@@ -14,8 +14,9 @@
         ],
         "fields": 15,
         "uploads": 2,
-        "old look": 45,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The atelier: the shop lit in the middle as browser, tablet or phone, its parts as beads on a string, the chosen part at the other side; one bar, one publish lamp, what is to be known in one line each under the shop."
     },
     "resources/views/admin-views/theme/components.blade.php": {
         "name": "Component playground",
@@ -23,8 +24,9 @@
         "address": "/admin/theme/builder/components?version=25",
         "seen by": "the head office",
         "fields": 2,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The trying room of the same atelier: one component alone in the lit window, its settings beside it, filled, long and empty under it."
     },
     "resources/views/admin-views/theme/index.blade.php": {
         "name": "Theme Management",
@@ -47,11 +49,12 @@
             "admin.theme.version.restore",
             "admin.theme.version.schedule"
         ],
-        "tables": 2,
+        "tables": 1,
         "fields": 14,
         "uploads": 2,
-        "old look": 40,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The shop itself on a computer and a phone, today's look or the waiting draft; its versions as a chain, what stops a publish, the wardrobe on its rail, the ready-made designs large."
     },
     "resources/views/admin-views/theme/settings.blade.php": {
         "name": "Logo and icon of the store",

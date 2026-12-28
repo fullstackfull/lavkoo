@@ -30,6 +30,10 @@ $('.resend-notification').on('click',function (){
                     $('#loading').fadeIn();
                 },
                 success: function (response) {
+                    if (!response.success) {
+                        toastMagic.error(response.message);
+                        return;
+                    }
                     toastMagic.success(response.message);
                     let countId = $('#count-' + id) ;
                     countId.text(parseInt(countId.text()) + 1);
