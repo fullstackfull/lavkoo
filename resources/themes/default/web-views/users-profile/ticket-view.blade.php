@@ -37,7 +37,7 @@
                         <form action="{{ route('support-ticket.comment', [$ticket['id']]) }}" method="post" enctype="multipart/form-data" data-lk-waits>
                             @csrf
                             @include('web-views.partials._account-writing-line', ['name' => 'comment', 'kinds' => [
-                                ['id' => 'f_p_v_up1', 'name' => 'image', 'picture' => 'ticket_reply', 'icon' => 'image', 'title' => translate('pictures'), 'largest' => min(getFileUploadMaxSize(), 5), 'accept' => getFileUploadFormats(skip: '.svg,.gif,.webp')],
+                                ['id' => 'f_p_v_up1', 'name' => 'image', 'picture' => 'ticket_reply', 'icon' => 'image', 'title' => translate('pictures'), 'largest' => min(getFileUploadMaxSize(), 6000 / 1024), 'accept' => getFileUploadFormats(skip: '.svg')],
                             ]])
                         </form>
                     @endif

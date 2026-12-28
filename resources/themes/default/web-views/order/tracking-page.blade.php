@@ -35,7 +35,7 @@
                     </x-lk.notice>
                 @endif
                 @include('web-views.order._ask', ['number' => request('order_id'), 'phone' => request('phone_number')])
-                <div class="lk-ask__else">
+                <div class="lk-lookup__else">
                     @if(auth('customer')->check())
                         <x-lk.button kind="text" :href="route('account-oder')">{{ translate('see_all_your_orders') }}</x-lk.button>
                     @endif

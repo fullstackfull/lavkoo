@@ -94,4 +94,14 @@
     all('[data-lk-open="delete-ticket"]').forEach(function (button) {
         button.addEventListener("click", function () { document.getElementById("delete-ticket-link").href = button.dataset.link; });
     });
+
+    // The smiles open over their own button, inside the page.
+    var smile = document.getElementById("trigger");
+    if (smile) {
+        smile.addEventListener("click", function () {
+            var at = smile.getBoundingClientRect(), wide = Math.min(360, innerWidth - 24), look = document.documentElement.style;
+            look.setProperty("--lk-smiles-up", innerHeight - at.top + 12 + "px");
+            look.setProperty("--lk-smiles-at", Math.max(12, Math.min(at.left + at.width / 2 - wide / 2, innerWidth - wide - 12)) + "px");
+        }, true);
+    }
 })();
