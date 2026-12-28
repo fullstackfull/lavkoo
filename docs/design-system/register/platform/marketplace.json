@@ -68,8 +68,9 @@
             "admin.marketplace.category-governance.update"
         ],
         "fields": 6,
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A tree: the return rule of the whole shop at its root, a category on every branch with a leaf for each rule of its own, and the form unfolding at the branch it changes."
     },
     "resources/views/admin-views/marketplace/commission-rules.blade.php": {
         "name": "Commission rules",
@@ -98,10 +99,10 @@
         "forms": [
             "admin.marketplace.exchange-rates.bulk-update"
         ],
-        "tables": 2,
         "fields": 1,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A bureau of exchange: one coin that everything is measured by, the other currencies beside it with the day and the way of their rate, and what was changed told as a line of days."
     },
     "resources/views/admin-views/marketplace/fulfillments.blade.php": {
         "name": "Fulfilment",
@@ -138,15 +139,18 @@
         "kind": "page",
         "address": "/admin/marketplace/payment-routing",
         "seen by": "the head office",
+        "windows": [
+            "new-rule"
+        ],
         "forms": [
             "admin.marketplace.payment-routing.destroy",
             "admin.marketplace.payment-routing.store",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 10,
-        "old look": 4,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Threads from every open market to the company that takes its money, worked out by the same answer as the payment page; a rule thickens, dots or cuts a thread and stands below as a sentence. An order is tried beside, a new rule is written in a drawer."
     },
     "resources/views/admin-views/marketplace/payouts.blade.php": {
         "name": "Seller payouts",
@@ -230,9 +234,9 @@
         "kind": "page",
         "address": "/admin/marketplace/reconciliation",
         "seen by": "the head office",
-        "tables": 1,
-        "old look": 2,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Two columns that must say the same, tied by two rings where they agree and with the gap written between them where they do not; every difference names its shop or settlement and leads to it."
     },
     "resources/views/admin-views/marketplace/returns.blade.php": {
         "name": "Returns",
