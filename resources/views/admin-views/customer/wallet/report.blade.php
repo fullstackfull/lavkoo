@@ -73,7 +73,7 @@
                                 <td class="k-cell--grows">
                                     <span class="k-book__what"><i class="k-coin" data-k-from="{{ $transaction['transaction_type'] }}"></i>{{ WhatFlowedThroughTheWallets::nameOf($transaction['transaction_type']) }}</span>
                                     <span class="k-table__under">
-                                        @if ($transaction['reference'] && $transaction['reference'] !== $transaction['transaction_type'])<bdi>{{ translateIfKnown(str_replace('_', ' ', $transaction['reference'])) }}</bdi>@endif
+                                        @if ($transaction['reference'] && $transaction['reference'] !== $transaction['transaction_type'])<bdi>{{ WhatFlowedThroughTheWallets::saysOf($transaction['reference']) }}</bdi>@endif
                                         <button type="button" class="k-book__id" data-k-copies="{{ $transaction['transaction_id'] }}" data-k-copied="{{ translate('copied') }}"
                                                 title="{{ $transaction['transaction_id'] }}" aria-label="{{ translate('copy_the_number_of_the_movement') }}"><bdi>#{{ Str::substr($transaction['transaction_id'], -6) }}</bdi></button>
                                     </span>

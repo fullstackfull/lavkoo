@@ -176,4 +176,11 @@ class TheBooksOfTheCustomersTest extends TestCase
             $this->assertSame($time->columns[$place]['ends']->addDay()->toDateString(), $column['begins']->toDateString());
         }
     }
+
+    public function test_the_reference_of_a_movement_is_read_in_words_and_keeps_the_number_of_its_refund(): void
+    {
+        $this->assertSame(translate('refund_request') . ' 41', WhatFlowedThroughTheWallets::saysOf(reference: 'refund_request_41'));
+        $this->assertSame('for the winter 12', WhatFlowedThroughTheWallets::saysOf(reference: 'for_the_winter_12'), 'what somebody wrote is printed as it is and never becomes a word to translate');
+        $this->assertSame('100200', WhatFlowedThroughTheWallets::saysOf(reference: '100200'));
+    }
 }

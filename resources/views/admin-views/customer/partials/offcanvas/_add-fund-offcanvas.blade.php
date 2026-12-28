@@ -42,7 +42,7 @@
                     </span>
                 </div>
                 <x-k.field :label="translate('reference') . ' (' . translate('optional') . ')'" for="reference">
-                    <input type="text" class="k-input" name="reference" placeholder="{{ translate('Amount_for_Reword') }}" id="reference" maxlength="30" data-maxlength="30">
+                    <input type="text" class="k-input" name="reference" placeholder="{{ translate('for_example_a_gift_or_a_correction') }}" id="reference" maxlength="30" data-maxlength="30">
                 </x-k.field>
                 <p class="k-adds__mistake" id="amount_error" role="alert" hidden></p>
             </div>
