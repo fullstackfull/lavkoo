@@ -41,7 +41,8 @@
         "name": "App download",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The phone shows the home of this very shop with today's prices, drawn on the page; the code stands on a plate beside the doors of the stores."
     },
     "resources/views/theme-sections/types/banner_mosaic.blade.php": {
         "name": "Banner mosaic",
@@ -66,13 +67,15 @@
         "name": "Blog posts",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Articles as cards, as lines to read down, or one large with the others beside it; an article without its picture shows the arch."
     },
     "resources/views/theme-sections/types/branches.blade.php": {
         "name": "Branches",
         "kind": "answer",
-        "old look": 3,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "Stops on one road, along the page or down it, with hours, telephone and the way there."
     },
     "resources/views/theme-sections/types/brand_directory.blade.php": {
         "name": "Brand directory",
@@ -120,7 +123,8 @@
         "name": "Button group",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Ways beside or under each other in four strengths, never cut in the middle of a word."
     },
     "resources/views/theme-sections/types/campaign_takeover.blade.php": {
         "name": "Campaign takeover",
@@ -177,7 +181,8 @@
         "name": "Content tabs",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One line of names with the lamp under the one that is read; arrow keys follow the language."
     },
     "resources/views/theme-sections/types/countdown.blade.php": {
         "name": "Countdown",
@@ -199,7 +204,8 @@
         "name": "Custom html",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The merchant's own lines with the typography of the shop round them."
     },
     "resources/views/theme-sections/types/deal_of_the_day.blade.php": {
         "name": "Deal of the day",
@@ -228,7 +234,8 @@
         "kind": "answer",
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Questions open in place, found by subject or by words, and a plain sentence when nothing is found."
     },
     "resources/views/theme-sections/types/featured_product.blade.php": {
         "name": "Featured product",
@@ -280,7 +287,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A letter with a stamp and the line to write the address on."
     },
     "resources/views/theme-sections/types/offer_calendar.blade.php": {
         "name": "Offer calendar",
@@ -346,7 +354,8 @@
         "name": "Rich text",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Typography worth reading: measure, lists, quotes, tables and links; long texts open in place."
     },
     "resources/views/theme-sections/types/routine.blade.php": {
         "name": "Routine",
@@ -380,7 +389,8 @@
         "name": "Social links",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "Round doors, words, or both, in the marks the merchant chose."
     },
     "resources/views/theme-sections/types/spacer.blade.php": {
         "name": "Spacer",
@@ -422,7 +432,8 @@
         "name": "Testimonials",
         "kind": "answer",
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One voice large on a lit stage, the others quiet beside it; only what was written, without an invented mark of verification."
     },
     "resources/views/theme-sections/types/ticker.blade.php": {
         "name": "Ticker",
