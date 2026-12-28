@@ -3,7 +3,7 @@
 .k-desk__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 14px; }
 .k-desk__name { margin: 0; font-size: 27px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--p-text); }
 .k-desk__choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; min-width: 0; max-width: 100%; margin: 0; }
-.k-desk__days { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; margin: 0; padding: 0; border: 0; label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--p-text-2); } }
+.k-desk__days { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .k-desk__days[hidden], .k-desk [hidden] { display: none !important; }
 .k-desk__now { display: contents; }
 .k-desk__bento > *, .k-desk__now > * { margin: 0; min-width: 0; }

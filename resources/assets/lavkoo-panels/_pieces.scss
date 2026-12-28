@@ -7,6 +7,8 @@
 select.k-pick {
   -webkit-appearance: none;
   appearance: none;
+  field-sizing: content;
+  text-overflow: ellipsis;
   padding-inline-end: 38px;
   background-image: var(--p-chevron);
   background-size: 12px;
