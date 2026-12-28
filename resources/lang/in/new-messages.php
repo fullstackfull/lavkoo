@@ -5018,4 +5018,9 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'सभी दुकानों के लिए बदलने हेतु फिर दबाएँ',
 	'press_again_to_revoke' => 'रद्द करने हेतु फिर दबाएँ',
 	'a_brand_that_is_no_longer_there' => 'एक ब्रांड जो अब नहीं है',
+	'the_app_shows_it_when_there_is_no_logo_for_the_phone' => 'फ़ोन के लिए लोगो न होने पर ऐप इसे दिखाता है',
+	'this_one_stands_at_the_head_of_the_app' => 'यह ऐप के ऊपर दिखता है',
+	'no_picture_opens_at_this_address' => 'इस पते पर कोई चित्र नहीं खुलता',
+	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'डिज़ाइन में अपलोड किए चित्र यहाँ से चुने जा सकते हैं।',
+	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'वेबसाइट का लोगो और आइकन यहाँ बदलते हैं:',
 ];

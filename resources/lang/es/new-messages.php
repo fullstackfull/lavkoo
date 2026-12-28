@@ -12333,4 +12333,9 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'Pulsa otra vez para cambiarlo en todas las tiendas',
 	'press_again_to_revoke' => 'Pulsa otra vez para revocar',
 	'a_brand_that_is_no_longer_there' => 'una marca que ya no existe',
+	'the_app_shows_it_when_there_is_no_logo_for_the_phone' => 'La app lo muestra cuando no hay un logo para el móvil',
+	'this_one_stands_at_the_head_of_the_app' => 'Este aparece en la parte superior de la app',
+	'no_picture_opens_at_this_address' => 'No se abre ninguna imagen en esta dirección',
+	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Las imágenes que subas al diseño se eligen aquí.',
+	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'El logo y el icono del sitio web se cambian en',
 ];

@@ -14,10 +14,10 @@
             </x-k.empty>
         @else
             {{-- A sheet of contact prints: the first field of the sheet takes the next picture. --}}
-            <section class="k-sheet" aria-label="{{ translate('images') }}">
+            <section class="k-prints" aria-label="{{ translate('images') }}">
                 @if ($editable)
                     {{-- The theme's own upload action: the App Builder adds a door, never a second copy of the room behind it. --}}
-                    <form action="{{ route('admin.theme.asset.upload') }}" method="post" enctype="multipart/form-data" class="k-sheet__new">
+                    <form action="{{ route('admin.theme.asset.upload') }}" method="post" enctype="multipart/form-data" class="k-prints__new">
                         @csrf
                         <input type="hidden" name="theme_id" value="{{ $theme->id }}">
                         <h2 class="k-title">{{ translate('upload_an_image') }}</h2>
@@ -36,8 +36,8 @@
                 @else
                     <p class="k-under__said">{{ translate('you_do_not_have_permission_to_edit_a_theme') }}</p>
                 @endif
-                <div class="k-sheet__prints">
-                    <p class="k-sheet__lead"><b>{{ translate('images') }}: <span class="k-num">{{ $theme->assets->count() }}</span></b> {{ translate('copy_an_image_url_here_and_paste_it_into_any_image_field_in_the_composer') }}</p>
+                <div class="k-prints__laid">
+                    <p class="k-prints__lead"><b>{{ translate('images') }}: <span class="k-num">{{ $theme->assets->count() }}</span></b> {{ translate('copy_an_image_url_here_and_paste_it_into_any_image_field_in_the_composer') }}</p>
                     <ul class="k-contacts">
                         @forelse ($theme->assets->sortByDesc('id') as $asset)
                             <li class="k-contact">

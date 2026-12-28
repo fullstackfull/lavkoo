@@ -150,10 +150,26 @@ body.v2-active .k-studio__market { min-width: 170px; min-height: 40px; padding-b
 .k-carry__in { display: grid; gap: 14px; margin: 0; }
 
 // ---- the sheet of contact prints
-.k-sheet { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 34px 44px; align-items: start; }
-.k-sheet__new { display: grid; gap: 16px; margin: 0; padding: 24px; border-radius: var(--p-r-stage); background: var(--p-surface); box-shadow: var(--p-lift); > h2 { margin: 0; } }
-.k-sheet__lead { margin: 0 0 22px; font-size: 14px; line-height: 1.7; color: var(--p-muted); > b { margin-inline-end: 10px; color: var(--p-text); } }
+.k-prints { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 34px 44px; align-items: start; }
+.k-prints__new { display: grid; gap: 16px; margin: 0; padding: 24px; border-radius: var(--p-r-stage); background: var(--p-surface); box-shadow: var(--p-lift); > h2 { margin: 0; } }
+.k-prints__lead { margin: 0 0 22px; font-size: 14px; line-height: 1.7; color: var(--p-muted); > b { margin-inline-end: 10px; color: var(--p-text); } }
 .k-contacts__none { grid-column: 1 / -1; }
+
+// ---- the sign over the door: the logo of the shop where it hangs
+.k-sign { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(320px, 440px); gap: 36px 64px; align-items: start; margin: 0; }
+.k-sign__over { position: sticky; top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); padding: 52px 44px 56px; border-radius: var(--p-r-stage); background: radial-gradient(64% 54% at 50% 8%, rgb(217 184 139 / .3), transparent 76%), linear-gradient(170deg, #114a36, #06251a); isolation: isolate;
+  > .k-window { width: 92%; opacity: .92; .k-pagephone__drawn { padding: 0 22px 26px; } } > .k-phone { width: min(214px, 62%); margin: -96px auto 0; margin-inline-end: 0; z-index: 1; } .k-phone__screen { min-height: 390px; align-content: start; } .k-phone .k-pagephone__drawn { gap: 13px; padding: 10px 13px 14px; } }
+.k-sign__tab { display: inline-flex; align-items: center; gap: 7px; height: 24px; padding-inline: 10px 16px; border-radius: 8px; background: #fbfdf9; > img { width: 15px; height: 15px; object-fit: contain; } > i { width: 46px; height: 4px; border-radius: 2px; background: #b6c8bb; } }
+.k-sign__site { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 22px; > img { max-width: 120px; height: 30px; object-fit: contain; object-position: left; [dir="rtl"] & { object-position: right; } } > span { display: flex; gap: 12px; > i { width: 30px; height: 4px; border-radius: 2px; background: #b6c8bb; } } }
+.k-sign__head { display: grid; place-items: center; padding: 42px 16px 14px; > img { max-width: 100%; height: 44px; object-fit: contain; &.is-new { animation: k-sign-swings 1.1s var(--p-ease); transform-origin: 50% -26px; } } }
+@keyframes k-sign-swings { 0% { rotate: -9deg; } 30% { rotate: 6deg; } 60% { rotate: -3deg; } 100% { rotate: 0deg; } }
+.k-sign__fields { display: grid; gap: 28px; min-width: 0; > h2 { margin: 0; } }
+.k-sign__field { display: grid; gap: 10px; min-width: 0; }
+.k-sign__broken { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--p-bad); }
+.k-sign__shelf { display: flex; gap: 8px; padding: 3px 3px 8px; margin: -3px; overflow-x: auto; scrollbar-width: thin; > button { flex: none; width: 58px; height: 58px; padding: 6px; border: 0; border-radius: 15px; background: conic-gradient(#e9eee6 25%, #fbfdf9 0 50%, #e9eee6 0 75%, #fbfdf9 0) 0 0 / 14px 14px; box-shadow: 0 0 0 1px var(--p-line-strong); cursor: pointer; > img { width: 100%; height: 100%; object-fit: contain; } &[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--p-lamp); } } }
+.k-sign__size { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.k-sign__save { display: grid; gap: 10px; justify-items: start; > p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--p-text-2); } }
+.k-sign__more { margin: 0; font-size: 14px; line-height: 1.8; color: var(--p-muted); > a { font-weight: 600; color: var(--p-accent-text); } }
 
 // ---- the health of the experience: a heartbeat that runs even while nothing is wrong
 .k-beat { --p-text: #f7f4ea; position: relative; display: grid; gap: 6px; padding: 30px 32px 28px; overflow: hidden; border-radius: var(--p-r-stage); background: linear-gradient(165deg, #0d3f2d, #06251a); color: #f7f4ea; isolation: isolate; > h2 { margin: 0; color: inherit; font-size: clamp(24px, 1.1rem + 1vw, 32px); font-weight: 700; line-height: 1.4; } > p { margin: 0; font-size: 15px; color: #c4d6c8; } }
@@ -175,6 +191,7 @@ body.v2-active .k-studio__market { min-width: 170px; min-height: 40px; padding-b
 .k-shownto { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: center; margin: 0; font-size: 14px; line-height: 1.6; color: var(--p-text); > svg { color: var(--p-ok); } > small { grid-column: 2; font-size: 13px; color: var(--p-muted); } &.is-away { color: var(--p-muted); > svg { color: var(--p-muted); } > span { text-decoration: line-through; } } } }
 
 @media (max-width: 1099px) {
+  .k-sign { grid-template-columns: minmax(0, 1fr); > .k-sign__over { position: relative; top: 0; } }
   .k-looking { grid-template-columns: minmax(0, 1fr) 220px; > .k-looking__found { grid-column: 1 / -1; } }
   .k-showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); > li:nth-child(n + 6) { grid-column: auto; } > li:last-child:nth-child(even):not(:nth-child(2)) { grid-column: auto; } }
   .k-showpiece:nth-child(n + 6) > .k-showpiece__said { padding: 16px; > p { display: none; } > strong { font-size: 16px; } }
@@ -182,7 +199,7 @@ body.v2-active .k-studio__market { min-width: 170px; min-height: 40px; padding-b
 @media (max-width: 899px) {
   .k-atelier { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 22px 18px; }
   .k-atelier__shop { order: -1; }
-  .k-going, .k-cutting, .k-shelfroom__inside, .k-carry, .k-sheet { grid-template-columns: minmax(0, 1fr); }
+  .k-going, .k-cutting, .k-shelfroom__inside, .k-carry, .k-prints { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 575px) {
   .k-studio { gap: 36px; }
@@ -193,7 +210,8 @@ body.v2-active .k-studio__market { min-width: 170px; min-height: 40px; padding-b
   .k-catalogue__sift { > .k-search, > .k-catalogue__families { flex: 1 1 100%; } }
   .k-looking { grid-template-columns: minmax(0, 1fr); > .k-looking__glass { order: -1; } }
   .k-beat { padding: 24px 18px; } .k-beat__found > li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .k-sheet__new { padding: 18px; }
+  .k-prints__new { padding: 18px; }
+  .k-sign__over { height: 290px; padding: 30px 18px 0; align-items: start; overflow: hidden; > :is(.k-window, .k-phone) { grid-area: 1 / 1; } > .k-window { width: 88%; } > .k-phone { width: 196px; margin-top: 62px; } }
   .k-studio__market { width: 100%; }
   .k-atelier__screens { padding-inline-end: 40px; }
   .k-atelier__phone { min-width: 98px; border-radius: 20px; .k-phone__screen { border-radius: 16px; } }
@@ -209,4 +227,4 @@ body.v2-active .k-studio__market { min-width: 170px; min-height: 40px; padding-b
 .k-round.is-taken { background: var(--p-lamp-flat); color: var(--p-lamp-ink); }
 .k-shopframe.is-coming::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(5 53 34 / .07) 50%, transparent 70%) 0 0 / 220% 100%; animation: k-shop-comes 1.5s linear infinite; }
 @keyframes k-shop-comes { from { background-position: 160% 0; } to { background-position: -60% 0; } }
-@media (prefers-reduced-motion: reduce) { .k-beat__line { animation: none; } .k-shopframe.is-coming::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .k-beat__line, .k-sign__head > img.is-new { animation: none; } .k-shopframe.is-coming::after { animation: none; } }

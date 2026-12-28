@@ -24,7 +24,7 @@
                     <h2 class="k-title">{{ translate($family['label']) }}</h2>
                     <ul>
                         @foreach ($family['types'] as $key => $type)
-                            <li class="k-specimen ab-card" data-family="{{ $familyKey }}" data-search="{{ strtolower(translate($type['label']) . ' ' . $key . ' ' . translate($type['hint'] ?? '')) }}">
+                            <li class="k-specimen ab-card" data-family="{{ $familyKey }}" data-search="{{ $key }}">
                                 <span class="k-specimen__sheet"><x-k.shape :of="$type['preview'] ?? 'block'" /></span>
                                 <div>
                                     <h3>{{ translate($type['label']) }}</h3>

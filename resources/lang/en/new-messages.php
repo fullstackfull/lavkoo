@@ -15925,4 +15925,9 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'Press again to change it for every shop',
 	'press_again_to_revoke' => 'Press again to revoke',
 	'a_brand_that_is_no_longer_there' => 'a brand that is no longer there',
+	'the_app_shows_it_when_there_is_no_logo_for_the_phone' => 'The app shows it when there is no logo for the phone',
+	'this_one_stands_at_the_head_of_the_app' => 'This one stands at the head of the app',
+	'no_picture_opens_at_this_address' => 'No picture opens at this address',
+	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'Pictures you upload to the design can be chosen here.',
+	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'The logo and the icon of the website are changed in',
 ];

@@ -3,7 +3,10 @@
 @section('title', translate('experience_health'))
 
 @section('content')
-    @php($shapes = app(\App\Services\Theme\SectionRegistry::class)->types())
+    @php
+        $shapes = app(\App\Services\Theme\SectionRegistry::class)->types();
+        $nameOf = static fn (?string $type): string => translate($shapes[$type]['label'] ?? 'section');
+    @endphp
     <div class="content container-fluid k-studio">
         @include('admin-views.app-builder._nav', ['current' => 'health', 'title' => translate('experience_health'), 'subtitle' => translate('everything_on_this_page_is_an_evaluation_of_the_live_configuration_nothing_here_changes_anything')])
 
@@ -72,7 +75,7 @@
                     @forelse ($overrides as $override)
                         <li><i aria-hidden="true"></i><div><strong dir="auto">{{ $campaignNames[$override['campaign_id']] ?? ('#' . $override['campaign_id']) }}</strong><span>{{ match ($override['slot']) {
                             'hero' => translate('place_on_the_page_hero'), 'top' => translate('place_on_the_page_top'), 'middle' => translate('place_on_the_page_middle'), default => translate('place_on_the_page_bottom'),
-                        } }}: {{ translate($shapes[$override['section']['type'] ?? '']['label'] ?? 'section') }}</span></div></li>
+                        } }}: {{ $nameOf($override['section']['type'] ?? null) }}</span></div></li>
                     @empty
                         <li class="is-none">{{ translate('no_campaign_is_dressing_the_page') }}</li>
                     @endforelse
@@ -93,7 +96,7 @@
                         @foreach ($segmentPreview as $row)
                             <li class="{{ $row['shown'] ? '' : 'is-away' }}">
                                 <x-k.icon :name="$row['shown'] ? 'eye' : 'eye-off'" :size="16" />
-                                <span>{{ translate($shapes[str($row['label'])->before(' ')->toString()]['label'] ?? 'section') }}</span>
+                                <span>{{ $nameOf(str($row['label'])->before(' ')->toString()) }}</span>
                                 <b class="visually-hidden">{{ translate($row['shown'] ? 'shown' : 'hidden') }}</b>
                                 @if (!$row['shown'] && $row['reason'])<small>{{ translate('because_' . $row['reason']) }}</small>@endif
                             </li>

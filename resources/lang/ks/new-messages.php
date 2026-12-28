@@ -12315,4 +12315,9 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'اضغط ثانيةً لتغييره على كل المتاجر',
 	'press_again_to_revoke' => 'اضغط ثانيةً للإبطال',
 	'a_brand_that_is_no_longer_there' => 'علامة لم تعد موجودة',
+	'the_app_shows_it_when_there_is_no_logo_for_the_phone' => 'يعرضه التطبيق عندما لا يوجد شعار للجوال',
+	'this_one_stands_at_the_head_of_the_app' => 'يظهر في أعلى التطبيق',
+	'no_picture_opens_at_this_address' => 'لا تفتح صورة من هذا الرابط',
+	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'الصور التي ترفعها إلى التصميم تُختار من هنا.',
+	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'شعار الموقع وأيقونته يتغيران من صفحة',
 ];

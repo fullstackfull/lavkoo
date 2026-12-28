@@ -5168,4 +5168,9 @@ return [
 	'press_again_to_change_it_for_every_shop' => 'সব দোকানের জন্য বদলাতে আবার চাপুন',
 	'press_again_to_revoke' => 'বাতিল করতে আবার চাপুন',
 	'a_brand_that_is_no_longer_there' => 'যে ব্র্যান্ড আর নেই',
+	'the_app_shows_it_when_there_is_no_logo_for_the_phone' => 'ফোনের জন্য লোগো না থাকলে অ্যাপ এটি দেখায়',
+	'this_one_stands_at_the_head_of_the_app' => 'এটি অ্যাপের উপরে থাকে',
+	'no_picture_opens_at_this_address' => 'এই ঠিকানায় কোনো ছবি খোলে না',
+	'pictures_you_upload_to_the_design_can_be_chosen_here' => 'নকশায় আপলোড করা ছবি এখান থেকে বাছা যায়।',
+	'the_logo_and_the_icon_of_the_website_are_changed_in' => 'ওয়েবসাইটের লোগো ও আইকন বদলানো যায় এখানে:',
 ];
