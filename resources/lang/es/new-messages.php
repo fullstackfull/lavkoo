@@ -16156,4 +16156,12 @@ return [
 	'in_our_draft' => 'En nuestro borrador',
 	'the_channel_holds_nothing_of_it_yet' => 'El canal aún no tiene nada de este producto.',
 	'the_channels_product_types' => 'Tipos de producto del canal',
+	'added_last' => 'Lo último añadido',
+	'made_by_the_shop_when_the_address_changed' => 'Hecho por la tienda al cambiar la dirección',
+	'delete_the_redirect' => 'Eliminar la redirección',
+	'whoever_opens_the_old_address_no_longer_finds_a_page' => 'Quien abra la dirección antigua ya no encontrará una página',
+	'delete_these_words' => 'Eliminar estos textos',
+	'the_words_of_the_shop_itself_take_their_place' => 'La página vuelve a su título y descripción de la tienda',
+	'delete_the_pattern' => 'Eliminar el patrón',
+	'what_is_written_in_it_cannot_be_brought_back' => 'Lo que está escrito en él no se puede recuperar',
 ];

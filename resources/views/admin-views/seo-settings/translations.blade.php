@@ -50,7 +50,7 @@
             </form>
             @if (!$entityId)
                 @if ($called->isNotEmpty())
-                    <p class="k-which__lead">{{ $words === '' ? translate('the_newest') : translate('found') }}</p>
+                    <p class="k-which__lead">{{ $words === '' ? translate('added_last') : translate('found') }}</p>
                     <ul class="k-which__found">
                         @foreach ($called as $id => $name)
                             <li><a href="{{ route('admin.seo-settings.translations.index', ['entity_type' => $entityType ?? 'product', 'entity_id' => $id, 'language' => $language]) }}" dir="auto">{{ $name }}</a></li>
@@ -150,8 +150,7 @@
                                 @if ($kind && $name)
                                     <a class="k-btn k-btn--ghost k-btn--sm" href="{{ route('admin.seo-settings.translations.index', ['entity_type' => $kind, 'entity_id' => $row->seoable_id, 'language' => $row->language_code]) }}">{{ translate('edit') }}</a>
                                 @endif
-                                <a data-by-post href="{{ route('admin.seo-settings.translations.delete', ['id' => $row->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}"
-                                   onclick="return confirm('{{ translate('are_you_sure') }}?')"><x-k.icon name="trash" :size="16" /></a>
+                                <a data-by-post href="{{ route('admin.seo-settings.translations.delete', ['id' => $row->id]) }}" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" aria-label="{{ translate('delete') }}" title="{{ translate('delete') }}" data-k-surely="{{ $name ?? translate('it_is_no_longer_there') }}"><x-k.icon name="trash" :size="16" /></a>
                             </div>
                         </li>
                     @endforeach
@@ -161,4 +160,5 @@
             @endif
         </section>
     </div>
+    @include('admin-views.seo-settings.partials._surely', ['title' => translate('delete_these_words'), 'lead' => translate('the_words_of_the_shop_itself_take_their_place')])
 @endsection

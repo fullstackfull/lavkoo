@@ -8842,4 +8842,12 @@ return [
 	'in_our_draft' => 'हमारे मसौदे में',
 	'the_channel_holds_nothing_of_it_yet' => 'चैनल के पास अभी इस उत्पाद का कुछ नहीं है।',
 	'the_channels_product_types' => 'चैनल के उत्पाद प्रकार',
+	'added_last' => 'सबसे हाल में जोड़ा गया',
+	'made_by_the_shop_when_the_address_changed' => 'पता बदलने पर दुकान ने बनाया',
+	'delete_the_redirect' => 'रीडायरेक्ट हटाएँ',
+	'whoever_opens_the_old_address_no_longer_finds_a_page' => 'जो पुराना पता खोलेगा उसे अब कोई पेज नहीं मिलेगा',
+	'delete_these_words' => 'ये शब्द हटाएँ',
+	'the_words_of_the_shop_itself_take_their_place' => 'पेज दुकान में अपने शीर्षक और विवरण पर लौट आता है',
+	'delete_the_pattern' => 'साँचा हटाएँ',
+	'what_is_written_in_it_cannot_be_brought_back' => 'इसमें जो लिखा है उसे वापस नहीं लाया जा सकता',
 ];
