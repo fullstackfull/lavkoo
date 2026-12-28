@@ -1,5 +1,5 @@
 {{-- Everything told of the product, in every language, read at the side of the page. --}}
-<div class="offcanvas-sidebar k-reading" id="offcanvasProductDetails">
+<div class="offcanvas-sidebar k-asks k-reading" id="offcanvasProductDetails">
     <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
     <div class="offcanvas-content" role="dialog" aria-modal="true" aria-label="{{ translate('product_details') }}">
         <div class="offcanvas-header">

@@ -22,7 +22,8 @@
         "kind": "paper",
         "tables": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The sheet the printer gives, 21 labels to cut along gold dashes: shop, name, price in the product's own money and the bars to scan"
     },
     "resources/views/vendor-views/product/barcode.blade.php": {
         "name": "Product: barcode",
@@ -34,7 +35,8 @@
         ],
         "fields": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The printer on the counter: how many is set on its face and the sheet of labels comes out under it"
     },
     "resources/views/vendor-views/product/bulk-import.blade.php": {
         "name": "Product Bulk Import",
@@ -47,7 +49,8 @@
         "fields": 1,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The errand of a sheet: taken at the shelf, filled on the way and brought in at the door of the shop, which hands it back with each faulty line"
     },
     "resources/views/vendor-views/product/edit.blade.php": {
         "name": "Product: edit",
@@ -98,7 +101,8 @@
         "kind": "answer",
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The product and its kinds counted in one side window: a stepper for each kind, the sum above it, and the kind customers asked for is marked"
     },
     "resources/views/vendor-views/product/product-gallery.blade.php": {
         "name": "Product Gallery",
@@ -114,7 +118,8 @@
         ],
         "fields": 12,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "One plastered wall of niches with the shop's products in them; a niche is opened to read it and another product is made like it"
     },
     "resources/views/vendor-views/product/request-restock-list.blade.php": {
         "name": "Restock product List",
@@ -132,7 +137,8 @@
         ],
         "fields": 4,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "A slip for each thing customers asked for hangs on a rail, the thicker the more people wait, and is filled from there"
     },
     "resources/views/vendor-views/product/stock-limit-list.blade.php": {
         "name": "Stock limit products",
@@ -149,7 +155,8 @@
         ],
         "fields": 3,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The rack in the back room: every product at its last level stands on a board, and the label on the edge of the board is where it is counted"
     },
     "resources/views/vendor-views/product/view.blade.php": {
         "name": "Product Preview",
@@ -173,6 +180,7 @@
         "fields": 4,
         "uploads": 1,
         "old look": 0,
-        "state": "waits"
+        "state": "composed",
+        "composed": "The product stands on the counter of the shop, a bottle beside it for each of its kinds, counted and kept where it stands; under it thirty days of sales, what customers say and what would help it sell"
     }
 }

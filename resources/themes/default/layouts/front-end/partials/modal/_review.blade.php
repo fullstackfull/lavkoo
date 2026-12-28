@@ -4,7 +4,7 @@
     $rating = (int) ($__written?->rating ?? 0);
 @endphp
 <x-lk.area name="voices" />
-<div class="modal fade" id="submitReviewModal{{ $id }}" tabindex="-1" role="dialog" aria-labelledby="submitReviewModalLabel{{ $id }}" aria-hidden="true">
+<div class="modal fade lk-rises" id="submitReviewModal{{ $id }}" tabindex="-1" role="dialog" aria-labelledby="submitReviewModalLabel{{ $id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="lk-window__head">

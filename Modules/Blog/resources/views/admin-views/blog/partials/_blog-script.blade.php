@@ -5,12 +5,14 @@
         $('.save-draft').on('click', function () {
             $('#status').val(0);
             $('#is_draft').val(1);
+            $('#clear_draft').val(0);
             $('#blog-ajax-form').submit();
         });
 
         $('.publish-blog').on('click', function () {
             $('#status').val(1);
             $('#is_draft').val(0);
+            $('#clear_draft').val(0);
             $('#blog-ajax-form').submit();
         });
 
@@ -25,7 +27,8 @@
 
         $(document).on('submit', '#blog-ajax-form', async function (event) {
             event.preventDefault();
-            if (!await validateFormHelper(this)) return false;
+            // What is thrown away need not be complete.
+            if ($('#clear_draft').val() !== '1' && !await validateFormHelper(this)) return false;
 
             const $form = $(this);
             const formData = new FormData(this);

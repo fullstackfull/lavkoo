@@ -95,7 +95,7 @@
     @endforeach
     @if ($missing->isNotEmpty())
         <x-mon.fold :title="translate('lines_that_wait_for_their_first_reading')" :said="$missing->count()">
-            @foreach ($missing as $key => $gauge)<x-mon.tide :range="$range" :chart="$gauge" :name="ReadingNames::of(name: $key)" />@endforeach
+            <div class="k-tides">@foreach ($missing as $key => $gauge)<x-mon.tide :range="$range" :chart="$gauge" :name="ReadingNames::of(name: $key)" />@endforeach</div>
         </x-mon.fold>
     @endif
     @include('admin-views.monitoring.partials._unrendered')

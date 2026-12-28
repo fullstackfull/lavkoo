@@ -36,6 +36,9 @@ class HomeController extends SellerCenterController
     {
         $sellerId = $this->sellerId($request);
         $period = $this->period($request);
+        $topProducts = $this->safely(fn () => $this->metrics->topProducts($sellerId, $period));
+        // Money of two currencies cannot rank a shelf, pieces can.
+        $mostSold = ($topProducts['refused_because'] ?? null) === null ? [] : ($this->safely(fn () => $this->metrics->mostSold($sellerId, $period)) ?? []);
 
         return view('seller-views.home', [
             'period' => $period,
@@ -43,7 +46,9 @@ class HomeController extends SellerCenterController
             'compare' => $request->query('compare', '1') !== '0',
             'kpis' => $this->safely(fn () => $this->metrics->kpis($sellerId, $period)),
             'trend' => $this->safely(fn () => $this->metrics->trend($sellerId, $period)),
-            'topProducts' => $this->safely(fn () => $this->metrics->topProducts($sellerId, $period)),
+            'topProducts' => $topProducts,
+            'mostSold' => $mostSold,
+            'pictures' => $this->safely(fn (): array => $this->picturesOf(array_column([...($topProducts['rows'] ?? []), ...$mostSold], 'id'))) ?? [],
             'briefing' => $this->safely(fn () => $this->briefing->forSeller($sellerId)),
             'summary' => $this->safely(fn () => $this->tower->summary($sellerId)),
             'balances' => $this->safely(fn () => $this->ledger->account($sellerId)),

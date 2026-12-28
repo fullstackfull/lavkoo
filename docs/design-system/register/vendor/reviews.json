@@ -5,8 +5,6 @@
         "address": "/vendor/reviews/index",
         "seen by": "a vendor",
         "windows": [
-            "review-update-for-{{ $review['id'] }}",
-            "review-view-for-{{ $review['id'] }}",
             "reviewFilterOffcanvas"
         ],
         "forms": [
@@ -14,9 +12,9 @@
             "vendor.reviews.index",
             "vendor.reviews.update-status"
         ],
-        "tables": 1,
-        "fields": 9,
-        "old look": 22,
-        "state": "waits"
+        "fields": 7,
+        "old look": 0,
+        "state": "composed",
+        "composed": "The visitors' book of the shop: its green cover says how the stars spread and turns the pages to them, a ribbon hangs out of it with what waits for an answer, and beside it lie the words of the customers, each with the answer of the shop or the place to write it"
     }
 }

@@ -15,7 +15,7 @@
                 <label for="qty-of-{{ $loop->index }}" class="control-label">
                     <bdi>{{ $combination['type'] }}</bdi>
                     @if(isset($restockVariants) && in_array($combination['type'], $restockVariants))
-                        <span class="k-asked-again"><x-k.icon name="users" :size="14" /> {{ translate('asked_for_again_by_customers') }}</span>
+                        <span class="k-asked-again"><x-k.icon name="customers" :size="14" /> {{ translate('asked_for_again_by_customers') }}</span>
                     @endif
                 </label>
                 <span class="k-tally__box">

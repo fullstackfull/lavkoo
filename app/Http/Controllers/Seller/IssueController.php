@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Seller;
 
+use App\Models\Product;
 use App\Models\SellerInsight;
 use App\Services\SellerCenter\Lists\IssueList;
 use App\Services\SellerCenter\TableFilters;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
  * The full issue backlog with triage; the Control Tower is its today-view (handoff 07.3).
@@ -16,6 +18,9 @@ use Illuminate\Http\Request;
  */
 class IssueController extends SellerCenterController
 {
+    /** How many products an issue shows by face before it leads to their list. */
+    private const TOUCHED = 12;
+
     public function __construct(private readonly IssueList $issues)
     {
     }
@@ -45,6 +50,27 @@ class IssueController extends SellerCenterController
 
         abort_if($issue === null, 404);
 
-        return view('seller-views.issues.show', ['issue' => $issue]);
+        return view('seller-views.issues.show', ['issue' => $issue, 'touched' => $this->touched($issue)]);
+    }
+
+    /**
+     * What an issue touches, so that it is read by name and face and not by number.
+     *
+     * @return array{products: Collection<int, Product>, pictures: array<int, mixed>, orders: list<int>}
+     */
+    private function touched(SellerInsight $issue): array
+    {
+        $params = $issue->action_params ?? [];
+        $idsOf = static fn (string $one, string $many): array => array_values(array_unique(array_filter(array_map('intval', [
+            ...(array) ($params[$many] ?? []), $params[$one] ?? 0, $issue->entity_type === substr($one, 0, -3) ? $issue->entity_id : 0,
+        ]))));
+
+        $products = Product::withoutGlobalScope('translate')
+            ->where(['added_by' => 'seller', 'user_id' => $issue->seller_id])
+            ->whereIn('id', $idsOf('product_id', 'product_ids'))
+            ->limit(self::TOUCHED)
+            ->get(['id', 'name', 'current_stock']);
+
+        return ['products' => $products, 'pictures' => $this->picturesOf($products->pluck('id')), 'orders' => $idsOf('order_id', 'order_ids')];
     }
 }
