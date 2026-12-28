@@ -7,6 +7,7 @@ use App\Http\Middleware\ScopeShippingToStaffCountries;
 use App\Models\BusinessSetting;
 use App\Models\ShippingZone;
 use App\Services\Marketplace\ShippingRateService;
+use App\Services\Shipping\CountriesAsAddressesWriteThem;
 use App\Services\AuditLogger;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Contracts\View\View;
@@ -54,6 +55,8 @@ class ShippingZoneController extends BaseController
 
         return view('admin-views.marketplace.shipping-zones', [
             'zones' => $zones,
+            'places' => CountriesAsAddressesWriteThem::ofTheMarkets(),
+            'served' => $zones->mapWithKeys(static fn (ShippingZone $zone): array => [$zone->id => CountriesAsAddressesWriteThem::told(countries: $zone->countries)])->all(),
             'preview' => $preview,
             'zoneShippingEnabled' => (bool) (getWebConfig(name: 'zone_wise_shipping') ?? false),
         ]);

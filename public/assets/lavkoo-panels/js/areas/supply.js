@@ -157,6 +157,23 @@
         tell();
     });
 
+    // Words a field takes are pressed instead of typed: each press writes its word into the list of the field, or takes it out.
+    onStart('[data-k-writes]', (words) => {
+        const field = document.getElementById(words.dataset.kWrites);
+        const written = () => field.value.split(',').map((word) => word.trim()).filter(Boolean);
+        const same = (one, other) => one.toLowerCase() === other.toLowerCase();
+        const show = () => words.querySelectorAll('button').forEach((word) => word.setAttribute('aria-pressed', String(written().some((one) => same(one, word.value)))));
+        words.addEventListener('click', (event) => {
+            const word = event.target.closest('button');
+            if (!word) return;
+            const now = written();
+            field.value = (now.some((one) => same(one, word.value)) ? now.filter((one) => !same(one, word.value)) : [...now, word.value]).join(', ');
+            show();
+        });
+        field.addEventListener('input', show);
+        show();
+    });
+
     // A form that came back with a mistake opens again, with what was written in it.
     onStart('[data-k-sent-back]', (drawer) => document.querySelector(`[data-bs-target="#${drawer.id}"]`)?.click());
 })();

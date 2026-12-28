@@ -112,16 +112,19 @@
         "kind": "page",
         "address": "/admin/marketplace/fulfillments",
         "seen by": "the head office",
+        "windows": [
+            "new-parcel"
+        ],
         "forms": [
             "admin.marketplace.fulfillments.advance",
             "admin.marketplace.fulfillments.cancel",
             "admin.marketplace.fulfillments.store",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 6,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "A packing table in the lamplight with four stations, waiting, gathered, packed, ready; every parcel stands at its own with its products and the one thing to do next, and what has left stands below."
     },
     "resources/views/admin-views/marketplace/inventory-adjustments.blade.php": {
         "name": "Inventory adjustments",
@@ -415,16 +418,19 @@
         "kind": "page",
         "address": "/admin/marketplace/shipping-zones",
         "seen by": "the head office",
+        "windows": [
+            "new-zone"
+        ],
         "forms": [
             "admin.marketplace.shipping-zones.destroy",
             "admin.marketplace.shipping-zones.store",
             "admin.marketplace.shipping-zones.toggle",
             "to its own address"
         ],
-        "tables": 1,
         "fields": 11,
-        "old look": 5,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "The zones stand along a road from the shop's door, in the order they are asked, each with its places and its price; beside it a parcel to try, which lights the zone it falls into."
     },
     "resources/views/admin-views/marketplace/sla.blade.php": {
         "name": "Seller sla",
