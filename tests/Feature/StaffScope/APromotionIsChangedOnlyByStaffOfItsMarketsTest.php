@@ -265,35 +265,30 @@ class APromotionIsChangedOnlyByStaffOfItsMarketsTest extends TestCase
         ], $this->listed($kind));
     }
 
-    #[DataProvider('everyKindOfDeal')]
-    public function test_the_list_asks_no_more_for_many_live_deals_than_for_two(string $kind): void
+    #[DataProvider('everyKind')]
+    public function test_the_list_asks_no_more_for_many_live_promotions_than_for_two(string $kind): void
     {
         $this->switchStaffScopesOn();
         $this->signInAsStaff(adminId: self::MASTER_ADMIN);
         $list = fn (): DOMXPath => $this->page(self::KINDS[$kind]['list']);
-        $this->liveDeals(like: $kind, from: 101, to: 102);
+        $this->livePromotions(like: $kind, from: 101, to: 102);
         $list();
         $ofTwo = $this->queriesOf($list);
-        $this->liveDeals(like: $kind, from: 103, to: 112);
+        $this->livePromotions(like: $kind, from: 103, to: 112);
         $list();
 
         $this->assertLessThanOrEqual($ofTwo, $this->queriesOf($list));
         $this->assertCount(16, $this->listed($kind));
     }
 
-    private function liveDeals(string $like, int $from, int $to): void
+    private function livePromotions(string $like, int $from, int $to): void
     {
-        $type = (string) DB::table('flash_deals')->where('id', self::SAUDI + self::KINDS[$like]['from'])->value('deal_type');
-        foreach (range($from, $to) as $deal) {
-            DB::table('flash_deals')->insert(['id' => $deal, 'title' => "One more {$deal}", 'deal_type' => $type, 'status' => 1, 'banner' => 'a.webp', 'start_date' => '2026-01-01', 'end_date' => '2099-01-01']);
-            StorefrontVisibility::set(entityType: StorefrontVisibility::FLASH_DEAL, entityId: $deal, countries: [$deal % 2 === 0 ? 'KW' : 'SA']);
+        ['table' => $table, 'live' => $column, 'from' => $first, 'entity' => $entity] = self::KINDS[$like];
+        $stored = (array) DB::table($table)->find(self::SAUDI + $first);
+        foreach (range($from, $to) as $id) {
+            DB::table($table)->insert(['id' => $id, $column => 1] + $stored);
+            StorefrontVisibility::set(entityType: $entity, entityId: $id, countries: [$id % 2 === 0 ? 'KW' : 'SA']);
         }
-    }
-
-    /** @return array<string, array{0: string}> */
-    public static function everyKindOfDeal(): array
-    {
-        return ['a flash deal' => ['a flash deal'], 'a featured deal' => ['a featured deal']];
     }
 
     #[DataProvider('everyKind')]

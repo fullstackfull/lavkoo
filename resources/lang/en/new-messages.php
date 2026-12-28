@@ -23718,4 +23718,6 @@ return [
 	'the_first_rule_to_ring_was_:rule' => 'The first rule to ring: :rule',
 	'taken_off_their_requests_beyond_what_they_asked_for' => 'Taken off their requests beyond what they asked for',
 	'the_last_counting_was_:time_ago' => 'The last counting was :time ago',
+	'Please_update_the_payment_status_first' => 'Please update the payment status first',
+	'Before_delivered_you_need_to_make_payment_status_paid!' => 'Before delivered you need to make payment status paid!',
 ];
