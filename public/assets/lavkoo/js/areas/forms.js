@@ -29,7 +29,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll("[data-lk-asks]").forEach((page) => {
         page.addEventListener("input", ({ target }) => { const frame = target.closest(".lk-field"); if (frame) quiet(frame); });
-        page.addEventListener("focusout", ({ target }) => { if (target.type === "tel" && target.value && target.classList.contains("is-invalid")) wrong(target, page.dataset.lkAsks); });
+        /* What is said on leaving a field waits a moment: it moves what lies beneath, and the button that is being pressed must still be there when the finger comes up. */
+        const later = (does) => setTimeout(does, 260);
+        page.addEventListener("focusout", ({ target }) => { if (target.type === "tel") later(() => { if (target.value && target.classList.contains("is-invalid")) wrong(target, page.dataset.lkAsks); }); });
 
         /* A password is shown and hidden, and its second writing is compared with the first. */
         page.querySelectorAll(".lk-door__eye").forEach((eye) => eye.addEventListener("click", () => {
@@ -43,7 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (again) {
             const compare = () => again.setCustomValidity(again.value && again.value !== chosen.value ? words.passwordsDoNotMatch : "");
             [chosen, again].forEach((field) => field.addEventListener("input", compare));
-            again.addEventListener("change", () => { if (again.validity.customError) wrong(again, again.validationMessage); });
+            again.addEventListener("change", () => later(() => { if (again.validity.customError) wrong(again, again.validationMessage); }));
         }
 
         let told = false;
