@@ -46,6 +46,8 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
 
     private const ONE_FILTER_OF_BOTH_BOOKS = 'partials/offcanvas/_ledger-filter.blade.php is the same form for the wallets and the points, and is told the address it asks';
 
+    private const THE_BENCH_READS_IT = 'the part is still there under this name; what hides it and what writes in it is said on the part itself, for forms.js, and no script looks for the name any more';
+
     private const THE_SEARCH_OF_A_LIST = 'components/k/data-view.blade.php asks the same address by GET, and keeps the other filters with it';
 
     /** @var array<string, string> "page :: what is gone" => why, and what does its work now */
@@ -94,9 +96,18 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     private const THE_PHOTOGRAPHS_ARE_TURNED_BY_SHELF_JS = 'every photograph is there: on the page of a product areas/shelf.js turns them in the niche, in the gallery they lie side by side, and a press opens each large';
 
     private const A_REPORT_ASKS_ITSELF = 'the form of a report names its own address, and every choice of it is asked for as soon as it is made: there is no button to press any more';
+
     private const A_LINE_IS_A_TEMPLATE = 'the script lays down a line of the page itself, kept in a template beside the form, so it carries no words and no classes of its own; the box "required" bears the place of its line';
 
     private const THE_HELP_IS_READ_IN_ONE = 'the three slides of the help are four steps under one another in the same window, read without turning a page';
+
+    private const THE_TWO_ADDRESSES_ARE_ONE_PART = 'both drawers are written by one part that is given their names; PanelOrderDisplayTest reads every one of them on the page';
+
+    private const THE_ROAD_OF_THE_ORDER = 'where the order stands, and when it came to each place, is read by App\\Services\\Orders\\FileOfAnOrder and drawn as the road at the head of the page and as the story of the order';
+
+    private const A_HOOK_OF_THE_TILL = 'a hook of the script of the till, which no page that shows this window loads; what the window refuses is said by order-edit.js';
+
+    private const CHOSEN_FROM_WHAT_IS_SEEN = 'the answers stand on the page as words to press; the list behind them has its old name and values';
 
     private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/product/product-gallery.blade.php :: .collapse-tag-count' => self::THE_WORDS_STAND_THERE_WHOLE,
@@ -174,7 +185,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/third-party/offline-payment-method/update-view.blade.php :: field is_required[{{ $key }}]' => self::A_LINE_IS_A_TEMPLATE,
         'resources/views/admin-views/customer/customer-view.blade.php :: .custom-scrollable' => self::A_CLASS_OF_THE_OLD_LOOK,
         'resources/views/admin-views/customer/customer-view.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
-        'resources/views/admin-views/customer/customer-view.blade.php :: .upload-file' => self::THE_PLACE_OF_A_PICTURE,
         'resources/views/admin-views/customer/customer-view.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/customer/loyalty/report.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
         "resources/views/admin-views/customer/loyalty/report.blade.php :: form GET {{route('admin.customer.loyalty.report')}}" => self::ONE_FILTER_OF_BOTH_BOOKS,
@@ -185,15 +195,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'failed\'' => self::THE_MARK_OF_AN_ORDER,
         'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'pending\'' => self::THE_MARK_OF_AN_ORDER,
         'resources/views/admin-views/customer/customer-view.blade.php :: when $order[\'order_status\']==\'processing\' || $order[\'order_status\']==\'out_for_delivery\'' => self::THE_MARK_OF_AN_ORDER,
-    private const THE_TWO_ADDRESSES_ARE_ONE_PART = 'both drawers are written by one part that is given their names; PanelOrderDisplayTest reads every one of them on the page';
-
-    private const THE_ROAD_OF_THE_ORDER = 'where the order stands, and when it came to each place, is read by App\\Services\\Orders\\FileOfAnOrder and drawn as the road at the head of the page and as the story of the order';
-
-    private const A_HOOK_OF_THE_TILL = 'a hook of the script of the till, which no page that shows this window loads; what the window refuses is said by order-edit.js';
-
-    private const CHOSEN_FROM_WHAT_IS_SEEN = 'the answers stand on the page as words to press; the list behind them has its old name and values';
-
-    private const GONE_ON_PURPOSE = [
         'resources/views/admin-views/order/order-details.blade.php :: #address' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
         'resources/views/admin-views/order/order-details.blade.php :: #billing-pac-input' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
         'resources/views/admin-views/order/order-details.blade.php :: #billing_address' => self::THE_TWO_ADDRESSES_ARE_ONE_PART,
@@ -237,6 +238,17 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
+        'resources/views/admin-views/customer/subscriber-list.blade.php :: .custom-select' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/subscriber-list.blade.php :: .icon-absolute-on-right' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/subscriber-list.blade.php :: form GET {{ url()->current() }}' => 'the same form asks the same address, named by its route, from the drawer of the filter',
+        'resources/views/admin-views/customer/wallet/wallet-bonus-edit.blade.php :: #bonus-title-percent' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-edit.blade.php :: #max-bonus-amount-area' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #bonus-title-percent' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: #max-bonus-amount-area' => self::THE_BENCH_READS_IT,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: .edit' => self::A_CLASS_OF_THE_OLD_LOOK,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-placement' => 'the hint of a switch that cannot be moved is written by data-k-tip, which finds its own place',
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: field search' => self::THE_SEARCH_OF_A_LIST,
+        'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: form GET {{ url()->current() }}' => self::THE_SEARCH_OF_A_LIST,
         'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
         'resources/views/admin-views/marketplace/category-governance.blade.php :: data-target' => self::THE_NAME_ITS_LIBRARY_READS,
         'resources/views/admin-views/marketplace/category-governance.blade.php :: data-toggle' => self::THE_NAME_ITS_LIBRARY_READS,
@@ -546,7 +558,6 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
         'resources/views/vendor-views/transaction/order_wise_pdf.blade.php :: when in_array($transaction->order->payment_method, [\'cash\', \'cash_on_delivery\', \'pay_by_wallet\', \'offline_payment\'])' => self::THE_LINES_OF_A_PAPER,
     ];
 
-    /** @var array<string, string> a line of the route baseline => why it is gone or guarded differently */
     /**
      * What a part of the design system does now on every page that draws it: the hook the old markup held on to => the part. Only a page that really draws the part is
      * excused, so the row of pages of a section or the bar with "save" can be drawn otherwise and cannot go.

@@ -43,7 +43,9 @@ class AddFundBonusCategoriesRepository implements AddFundBonusCategoriesReposito
                 $query->where('title', 'like', "%$searchValue%");
             })
             ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+                foreach ($orderBy as $column => $direction) {
+                    $query->orderBy($column, $direction);
+                }
             });
         $filters += ['searchValue' =>$searchValue];
         return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);

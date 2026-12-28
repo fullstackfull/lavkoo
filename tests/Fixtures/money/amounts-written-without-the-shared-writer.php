@@ -57,9 +57,6 @@ return [
                 '$spend[\'budget\']',
                 '$spend[\'spent\']',
             ],
-            'resources/views/admin-views/customer/wallet/wallet-bonus-setup.blade.php' => [
-                '$item->bonus_type == \'percentage\' ? $item->bonus_amount.\'%\' : $printed($item->bonus_amount)',
-            ],
             'resources/views/components/k/ledger.blade.php' => [
                 '$leadAmount',
                 '$row[\'amount\']',

@@ -122,6 +122,23 @@ class NewsletterMarketTest extends TestCase
         $this->assertSame('KW', DB::table('subscriptions')->where('email', 'legacy@example.test')->whereNotNull('storefront_country')->value('storefront_country'));
     }
 
+    /** The stamps of the page say how many each market holds, whatever market the list stands on; the unmarked ones are the default's. */
+    public function test_the_readers_of_every_market_are_counted_beside_each_other(): void
+    {
+        $this->giveSubscriber('saudi@example.test', 'SA');
+        $this->giveSubscriber('legacy@example.test', null);
+        $this->giveSubscriber('kuwaiti@example.test', 'KW');
+        $this->signInAsAdmin(1);
+        $markets = app(NewsletterMarkets::class);
+        $markets->bind(request(), 'KW');
+
+        $readers = $markets->readersOfEach();
+
+        $this->assertSame(2, $readers['SA']);
+        $this->assertSame(1, $readers['KW']);
+        $this->assertSame($markets->choices(), array_keys($readers), 'a market nobody has subscribed in is said with a zero');
+    }
+
     public function test_the_admin_list_of_a_market_holds_its_own_subscribers_and_the_unmarked_ones(): void
     {
         $this->giveSubscriber('saudi@example.test', 'SA');

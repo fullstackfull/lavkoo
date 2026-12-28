@@ -208,7 +208,7 @@ class CustomerWalletController extends BaseController
     {
         $this->addFundBonusCategoriesRepo->updatePastDateStatus();
         $data = $this->addFundBonusCategoriesRepo->getListWhere(
-            orderBy: ['id' => 'desc'],
+            orderBy: ['is_active' => 'desc', 'id' => 'desc'],
             searchValue: requestString('search') ?: null,
             dataLimit: PagedList::sizeOrTheShopsDefault(),
         );
