@@ -292,7 +292,7 @@ trait BuildsTaxReportWorld
         $cells = [];
 
         foreach ($sheet->getCoordinates(sorted: true) as $coordinate) {
-            $value = trim(self::together((string) $sheet->getCell($coordinate)->getValue()));
+            $value = trim(self::together($sheet->getCell($coordinate)->getFormattedValue()));
             if ($value !== '') {
                 $cells[$coordinate] = $value;
             }

@@ -29,21 +29,26 @@ final class InWords
         };
     }
 
-    /** How many of something, in a sentence: Arabic has a word of its own for two and writes no figure beside it. */
+    /** How many of something, in a sentence: Arabic says one and two with a word and writes no figure beside them. */
     public static function counted(string $of, int $count): string
     {
-        $two = $count !== 2 ? null : match ($of) {
-            'second' => translate('two_seconds'),
-            'minute' => translate('two_minutes'),
-            'hour' => translate('two_hours'),
-            'day' => translate('two_days'),
-            'time' => translate('two_times'),
-            'piece' => translate('two_pieces'),
-            'order' => translate('two_orders'),
-            default => null,
+        return match ([$of, $count]) {
+            ['second', 1] => translate('one_second'),
+            ['second', 2] => translate('two_seconds'),
+            ['minute', 1] => translate('one_minute'),
+            ['minute', 2] => translate('two_minutes'),
+            ['hour', 1] => translate('one_hour'),
+            ['hour', 2] => translate('two_hours'),
+            ['day', 1] => translate('a_single_day'),
+            ['day', 2] => translate('two_days'),
+            ['time', 1] => self::small(word: 'one_time'),
+            ['time', 2] => translate('two_times'),
+            ['piece', 1] => translate('one_piece'),
+            ['piece', 2] => translate('two_pieces'),
+            ['order', 1] => translate('one_order'),
+            ['order', 2] => translate('two_orders'),
+            default => countOf(of: $of, count: $count),
         };
-
-        return $two ?? countOf(of: $of, count: $count);
     }
 
     /** @return array{0: string, 1: string} the figure of a duration and its unit: 218 milliseconds, 2.4 seconds */
@@ -154,6 +159,22 @@ final class InWords
             $minutes < 60 => countOf(of: 'minute', count: $minutes),
             $minutes <= 1440 => countOf(of: 'hour', count: $minutes / 60),
             default => countOf(of: 'day', count: $minutes / 1440),
+        };
+    }
+
+    /** The chosen time as part of a sentence: "in the last 24 hours". @param  string  $range  one of the ranges SeriesReader knows */
+    public static function lately(string $range): string
+    {
+        return self::inTheLast(minutes: app(SeriesReader::class)->window(range: $range)['minutes']);
+    }
+
+    public static function inTheLast(int $minutes): string
+    {
+        return match (true) {
+            $minutes === 60 => translate('in_the_last_hour'),
+            $minutes < 60 => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'minute', count: $minutes)]),
+            $minutes <= 1440 => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'hour', count: $minutes / 60)]),
+            default => strtr(translate('in_the_last_:time'), [':time' => countOf(of: 'day', count: $minutes / 1440)]),
         };
     }
 

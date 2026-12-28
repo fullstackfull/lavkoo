@@ -10,6 +10,10 @@
         const more = line && line.matches('[data-k-line], .k-alarm') && line.querySelector('details');
         if (!more) return;
         more.open = true;
+        for (let around = line; around; around = around.parentElement) {
+            if (around.matches('[data-k-later]')) around.hidden = false;
+            if (around.matches('details')) around.open = true;
+        }
         line.scrollIntoView({ block: 'center', behavior: isStill() ? 'auto' : 'smooth' });
     };
     onStart('.k-belfry, [data-k-named]', (stage) => {

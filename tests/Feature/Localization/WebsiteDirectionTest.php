@@ -59,8 +59,6 @@ class WebsiteDirectionTest extends ApiAddressTestCase
         'resources/views/auction-time-form.blade.php' => 'a form of the admin panel',
         'resources/views/components/letter/' => 'the frame of every e-mail, which opens in the direction of its recipient',
         'resources/views/components/paper/' => 'the sheet of a printed report of the panels, whose direction is that of the panel',
-        'resources/views/file-exports/' => 'a spreadsheet',
-        'Modules/TaxModule/resources/views/6valley/file-exports/' => 'a spreadsheet',
         'resources/views/payment-methods/mtn-cash/payment.blade.php' => 'written in Arabic alone, and right-to-left whatever the session holds',
     ];
 
@@ -302,7 +300,7 @@ class WebsiteDirectionTest extends ApiAddressTestCase
 
         return [
             'stripe' => ['config' => (object) ['published_key' => 'pk_of_nobody'], 'data' => (object) $payment],
-            'paytm' => ['checkSum' => 'sum', 'paramList' => ['ORDER_ID' => '100001']],
+            'paytm' => ['checkSum' => 'sum', 'paramList' => ['ORDER_ID' => '100001'], 'data' => (object) $payment],
             'senang-pay' => ['config' => (object) ['secret_key' => 'nobodys', 'merchant_id' => '1'], 'payment_data' => (object) $payment, 'payer' => $payer],
             'razor-pay' => ['data' => (object) $payment, 'payer' => $payer, 'business_name' => 'Lavkoo', 'business_logo' => null],
             'payment-view-marcedo-pogo' => ['config' => (object) ['public_key' => 'pk_of_nobody'], 'data' => (new PaymentRequest())->forceFill($payment), 'amount' => $payment['payment_amount']],

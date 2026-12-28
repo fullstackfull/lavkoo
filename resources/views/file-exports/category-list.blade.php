@@ -1,28 +1,20 @@
-<html>
+@php
+    $facts = [
+        translate('Summary') => [
+            translate('total' . '_' . $data['title']) => count($data['categories']),
+            ...$data['title'] === 'category' ? [
+                translate('active' . '_' . $data['title']) => $data['active'],
+                translate('inactive' . '_' . $data['title']) => $data['inactive'],
+            ] : [],
+        ],
+        translate('filter_Criteria') => [
+            translate('search') => $data['search'] ?? null,
+        ],
+    ];
+@endphp
 <table>
     <thead>
-        <tr>
-            <th style="font-size: 18px">{{ translate($data['title'] . '_' . 'List') }}</th>
-        </tr>
-        <tr>
-
-            <th>{{ translate($data['title'] . '_' . 'Analytics') . ' ' . '-' }}</th>
-            <th></th>
-            <th>
-                {{ translate('total' . '_' . $data['title']) . ' ' . '-' . ' ' . count($data['categories']) }}
-                @if ($data['title'] == 'category')
-                    <br>
-                    {{ translate('inactive' . '_' . $data['title']) . ' ' . '-' . ' ' . $data['inactive'] }}
-                    <br>
-                    {{ translate('active' . '_' . $data['title']) . ' ' . '-' . ' ' . $data['active'] }}
-                @endif
-            </th>
-        </tr>
-        <tr>
-            <th>{{ translate('Search_Criteria') }}-</th>
-            <th></th>
-            <th> {{ translate('search_Bar_Content') . ' ' . '-' . ' ' . $data['search'] ?? 'N/A' }}</th>
-        </tr>
+    <x-sheet.head :title="translate($data['title'] . '_' . 'List')" :facts="$facts"/>
         <tr>
             <td> {{ translate('ID') }}</td>
             @if ($data['title'] == 'category')
@@ -48,16 +40,16 @@
             <tr>
                 <td> {{ $item['id'] }} </td>
                 @if ($data['title'] == 'category')
-                    <td style="height: 70px"></td>
+                    <td></td>
                 @endif
                 <td> {{ $item['defaultName'] }}</td>
 
                 @if ($data['title'] == 'sub_category' || $data['title'] == 'sub_sub_category')
-                    <td> {{ $item?->parent?->defaultName ?? translate('category_not_found') }}</td>
+                    <td> {{ $item?->parent?->defaultName ?? translate($data['title'] == 'sub_category' ? 'category_not_found' : 'sub_category_not_found') }}</td>
                 @endif
 
                 @if ($data['title'] == 'sub_sub_category')
-                    <td> {{ $item?->parent?->parent->defaultName ?? translate('sub_category_not_found') }}</td>
+                    <td> {{ $item?->parent?->parent->defaultName ?? translate('category_not_found') }}</td>
                 @endif
 
                 @if (isset($data['category_wise_tax']) && $data['category_wise_tax'])
@@ -83,5 +75,3 @@
 
     </thead>
 </table>
-
-</html>

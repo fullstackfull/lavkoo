@@ -15,6 +15,7 @@
 @endphp
 
 @if (!empty($image) || !empty($card['title']))
+    @if (empty($image))<x-lk.area name="drawn" />@endif
     <div class="ml-strip is-placed-{{ $place }} {{ $stepsAside ? 'is-aside' : '' }} ml-reveal {{ ($settings['parallax'] ?? true) ? 'is-parallax' : '' }}" style="min-height:var(--tb-h,{{ $height }}px);{{ $ground }}--lk-over:{{ $overlay }}@if ($size = PictureSizes::of(($card['image_mobile'] ?? null) ?: $image));--lk-shape-sm:{{ max(1, round($size['width'] / $size['height'], 3)) }}@endif">
         <div class="ml-strip__bg">@include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings, 'placeholder' => $placeholder])</div>
         @if (!empty($card['title']) || !empty($card['subtitle']) || !empty($card['eyebrow']) || !empty($card['link']))

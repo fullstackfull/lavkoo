@@ -66,7 +66,7 @@
                         <input id="cf-email" class="email" name="email" type="email" value="{{ old('email') }}" placeholder="name@example.com" autocomplete="email" dir="ltr" required>
                     </x-lk.field>
                     <x-lk.field :label="translate('your_phone')" for="cf-phone" :error="$errors->first('mobile_number')">
-                        <input id="cf-phone" class="mobile_number phone-input-with-country-picker" type="tel" value="{{ old('mobile_number') }}" name="mobile_number" placeholder="{{ translate('enter_phone_number') }}" autocomplete="tel" required>
+                        <input id="cf-phone" class="mobile_number phone-input-with-country-picker" type="tel" value="{{ old('mobile_number') }}" name="mobile_number" autocomplete="tel" required>
                     </x-lk.field>
                     <x-lk.field :label="translate('what_is_it_about')" for="cf-subject" :error="$errors->first('subject')">
                         <input id="cf-subject" class="subject" type="text" dir="auto" name="subject" value="{{ old('subject') }}" required>

@@ -85,11 +85,11 @@ class CouponController extends BaseController
             return redirect()->back()->withInput();
         }
         if (!$couponService->checkConditions(request: $request)) {
-            return redirect()->back();
+            return redirect()->back()->withInput();
         }
         if (!$couponService->namesACustomerOfTheShop(request: $request, sellerId: auth('seller')->id())) {
             ToastMagic::error(translate('no_customer_found'));
-            return redirect()->back();
+            return redirect()->back()->withInput();
         }
         // Which storefront offers it, stamped on the way in exactly as the admin's own add does (i:285). Only the add: a coupon's
         // country never changes, so `update()` below leaves it alone, as the admin's getUpdateData() leaves it alone.
@@ -122,7 +122,7 @@ class CouponController extends BaseController
     public function update(CouponUpdateRequest $request, string|int $id, CouponService $couponService): RedirectResponse
     {
         if (!$couponService->checkConditions(request: $request)) {
-            return redirect()->back();
+            return redirect()->back()->withInput();
         }
         // Confirm ownership before updating — an unscoped update let a seller rewrite another vendor's coupon.
         $coupon = $this->getOwnCoupon(id: $id);
@@ -132,7 +132,7 @@ class CouponController extends BaseController
         }
         if (!$couponService->namesACustomerOfTheShop(request: $request, sellerId: auth('seller')->id(), coupon: $coupon)) {
             ToastMagic::error(translate('no_customer_found'));
-            return redirect()->back();
+            return redirect()->back()->withInput();
         }
         $this->couponRepo->update(id: $id, data: $couponService->getCouponData(request: $request, addedBy: 'seller'));
         ToastMagic::success(translate('coupon_update_successfully'));
