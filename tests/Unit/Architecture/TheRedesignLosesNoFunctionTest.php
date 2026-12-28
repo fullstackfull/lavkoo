@@ -346,7 +346,29 @@ final class TheRedesignLosesNoFunctionTest extends TestCase
     /** The question is asked once for all rows, before the reasons are read in one query: App\Services\Catalog\WhyItCameBack. */
     private const THE_REASONS_ARE_READ_TOGETHER = 'the reasons of a list are read together by WhyItCameBack, which asks for the table itself';
 
+    private const NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER = 'the only line that named the class was a comment in the script of the article; the button stands where it stood';
+
+    private const THE_ARTICLE_STANDS_ON_ONE_SHEET = 'the article is written on one sheet that three pages share (partials/_sheet, _seo-section, _proof); the control stands there or in the window that asks first';
+
+    private const THE_SERVER_SAYS_IT_IN_ONE_PART = 'the note and the way to repair it are asked for together and drawn by x-mon.server-says';
+
     private const GONE_ON_PURPOSE = [
+        'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'Modules/Blog/resources/views/admin-views/blog/create.blade.php :: .pre-meta-image-viewer' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .category-sidebar-toggle' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: .reset-form' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
+        'Modules/Blog/resources/views/admin-views/blog/draft-edit.blade.php :: data-placement' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
+        'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'Modules/Blog/resources/views/admin-views/blog/edit.blade.php :: data-placement' => self::THE_ARTICLE_STANDS_ON_ONE_SHEET,
+        'resources/themes/default/auction/web-views/user-profile/_auction-create-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'resources/themes/default/auction/web-views/user-profile/_auction-recreate-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'resources/themes/default/auction/web-views/user-profile/_auction-update-product.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'resources/views/admin-views/monitoring/sections/webserver.blade.php :: when !empty($statusMix[\'note\'])' => self::THE_SERVER_SAYS_IT_IN_ONE_PART,
+        'resources/views/admin-views/monitoring/sections/webserver.blade.php :: when !empty($statusMix[\'remedy\'])' => self::THE_SERVER_SAYS_IT_IN_ONE_PART,
+        'resources/views/vendor-views/product/add-new.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'resources/views/vendor-views/product/edit.blade.php :: .generate_btn_wrapper' => self::NO_SCRIPT_ASKS_FOR_THIS_CLASS_ANY_LONGER,
+        'resources/views/layouts/admin/component.blade.php :: #deleteModal' => 'the window stands on the page of examples as it stood; the script of the blog categories no longer closes one of that name',
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: data-placement' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when $product->product_type == "physical"' => self::A_THING_ONE_CAN_HOLD_IS_NOT_SAID_BY_A_LORRY,
         'resources/themes/default/web-views/partials/_quick-view-data.blade.php :: when ($product->added_by == \'admin\' && (checkVendorAbility(type: \'inhouse\', status: \'temporary_close\') || checkVendorAbility(type: \'inhouse\', st…' => self::ASKED_ONCE_BY_THE_PART_OF_THE_PAGE_AND_THE_BAR,

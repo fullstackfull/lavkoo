@@ -188,10 +188,6 @@ return [
                 'number_format($value / 1073741824, 2)',
                 'number_format($value / 60, 1)',
             ],
-            'resources/views/admin-views/monitoring/sections/database.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
-                'number_format((float) $value, 1)',
-            ],
             'resources/views/admin-views/monitoring/sections/deployments.blade.php' => [
                 'number_format($value / 60, 1)',
             ],
@@ -205,14 +201,6 @@ return [
             ],
             'resources/views/admin-views/monitoring/sections/queues.blade.php' => [
                 'number_format($value, 2)',
-                'number_format((float) $value, 1)',
-            ],
-            'resources/views/admin-views/monitoring/sections/redis.blade.php' => [
-                'number_format($value / 1000, 1)',
-                'number_format($value, 2)',
-            ],
-            'resources/views/admin-views/monitoring/sections/requests.blade.php' => [
-                'number_format((float) $value / 1000, 1)',
                 'number_format((float) $value, 1)',
             ],
             'resources/views/admin-views/monitoring/sections/scheduler.blade.php' => [
