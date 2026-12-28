@@ -30,10 +30,10 @@ final class ProductShelf
         return in_array($state, self::ALL, true) ? $state : null;
     }
 
-    /** The number of pieces from which on a product is running low. */
-    public static function limitOf(Product $product): int
+    /** The number of pieces from which on a product is running low; for a product that is only being made, the limit of the platform. */
+    public static function limitOf(?Product $product): int
     {
-        $ofTheShop = $product->added_by === 'seller' ? (int) $product->seller?->stock_limit : 0;
+        $ofTheShop = $product?->added_by === 'seller' ? (int) $product->seller?->stock_limit : 0;
 
         return $ofTheShop >= 1 ? $ofTheShop : self::limitOfThePlatform();
     }

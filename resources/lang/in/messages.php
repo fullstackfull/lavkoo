@@ -4071,7 +4071,7 @@ return [
 	"if_enabled_customers_will_receive_notifications_on_their_devices" => "सक्षम होने पर ग्राहकों को उनके डिवाइस पर सूचनाएं प्राप्त होंगी",
 	"if_enabled_customers_will_receive_rewards_for_each_successful_referral" => "सक्षम होने पर ग्राहकों को प्रत्येक सफल रेफरल के लिए पुरस्कार प्राप्त होंगे",
 	"if_enabled_deliveries_will_be_available_only_in_the_added_zip_code_areas" => "यदि सक्षम किया गया है तो डिलीवरी केवल जोड़े गए ज़िप कोड क्षेत्रों में उपलब्ध होगी",
-	"if_enabled_deliverymen_can_not_upload_picture_at_the_order_deliveries_time" => "यदि सक्षम है तो डिलीवरीमैन ऑर्डर डिलीवरी के समय तस्वीर अपलोड नहीं कर सकते हैं",
+	"if_enabled_deliverymen_can_not_upload_picture_at_the_order_deliveries_time" => 'बंद होने पर डिलीवरी के समय डिलीवरीमैन तस्वीर अपलोड नहीं कर सकते',
 	"if_enabled_deliverymen_can_upload_picture_at_the_order_deliveries_time" => "यदि सक्षम है तो डिलीवरीमैन ऑर्डर डिलीवरी के समय तस्वीर अपलोड कर सकते हैं",
 	"if_enabled_deliverymen_must_verify_the_order_deliveries_by_collecting_the_OTP_from_customers" => "यदि सक्षम है तो डिलीवरीमैन को ग्राहकों से ओटीपी एकत्र करके ऑर्डर डिलीवरी को सत्यापित करना होगा",
 	"if_enabled_everyone_can_see_the_App_Store_button_in_the_website_footer" => "सक्षम होने पर हर कोई वेबसाइट फ़ुटर में ऐप स्टोर बटन देख सकता है",

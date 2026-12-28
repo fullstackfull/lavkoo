@@ -4,10 +4,13 @@ namespace App\Repositories;
 
 use App\Contracts\Repositories\OrderTransactionRepositoryInterface;
 use App\Models\OrderTransaction;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class OrderTransactionRepository implements OrderTransactionRepositoryInterface
 {
@@ -42,7 +45,32 @@ class OrderTransactionRepository implements OrderTransactionRepositoryInterface
 
     public function getListWhere(array $orderBy = [], ?string $searchValue = null, array $filters = [], array $relations = [], int|string $dataLimit = DEFAULT_DATA_LIMIT, ?int $offset = null): Collection|LengthAwarePaginator
     {
-        $query = $this->orderTransaction->with($relations)
+        $query = $this->askedFor(searchValue: $searchValue, filters: $filters)->with($relations)
+            ->when(!empty($orderBy), function ($query) use ($orderBy) {
+                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
+            });
+        unset($filters['created_between']);
+        $filters += ['searchValue' => $searchValue];
+        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
+    }
+
+    public function getSumsByCurrency(?string $searchValue = null, array $filters = []): BaseCollection
+    {
+        $whatMoneyItIs = Schema::hasColumns($this->orderTransaction->getTable(), ['currency_code', 'currency_rate']) ? ['currency_code', 'currency_rate'] : [];
+
+        return $this->askedFor(searchValue: $searchValue, filters: $filters)->toBase()
+            ->select($whatMoneyItIs)
+            ->selectRaw('COUNT(*) AS sales, SUM(order_amount) AS order_amount, SUM(seller_amount) AS seller_amount, SUM(admin_commission) AS admin_commission, SUM(delivery_charge) AS delivery_charge, SUM(tax) AS tax')
+            ->when($whatMoneyItIs, fn ($query) => $query->groupBy($whatMoneyItIs))
+            ->orderByDesc('sales')
+            ->get()
+            ->where('sales', '>', 0)
+            ->values();
+    }
+
+    private function askedFor(?string $searchValue, array $filters): Builder
+    {
+        return $this->orderTransaction->newQuery()
             ->when(isset($filters['seller_is']), function ($query) use ($filters) {
                 return $query->where('seller_is', $filters['seller_is']);
             })
@@ -55,17 +83,15 @@ class OrderTransactionRepository implements OrderTransactionRepositoryInterface
             ->when(isset($filters['status']) && $filters['status'] != 'all', function ($query) use ($filters) {
                 return $query->where('status', $filters['status']);
             })
+            ->when(isset($filters['created_between']), function ($query) use ($filters) {
+                return $query->whereBetween('created_at', $filters['created_between']);
+            })
             ->when($searchValue, function ($query) use ($searchValue) {
                 $query->where(function ($query) use ($searchValue) {
                     $query->where('order_id', 'like', "%$searchValue%")
                         ->orWhere('transaction_id', 'like', "%$searchValue%");
                 });
-            })
-            ->when(!empty($orderBy), function ($query) use ($orderBy) {
-                $query->orderBy(array_key_first($orderBy), array_values($orderBy)[0]);
             });
-        $filters += ['searchValue' => $searchValue];
-        return $dataLimit == 'all' ? $query->get() : $query->paginate($dataLimit)->appends($filters);
     }
 
     /**

@@ -20,9 +20,6 @@ use Tests\TestCase;
  */
 class RequestAreaTest extends TestCase
 {
-    /** Compiles to PHP that does not parse (translate(\'remove_image\') inside {{ }}), so it cannot be rendered, and no controller renders it. */
-    private const VIEWS_THAT_COMPILE_TO_INVALID_PHP = ['resources/views/admin-views/product/edit.blade.php'];
-
     private const INSTALLED_IN_VENDOR_STORE = ['SCRIPT_NAME' => '/vendor-store/index.php', 'SCRIPT_FILENAME' => '/var/www/html/vendor-store/index.php', 'PHP_SELF' => '/vendor-store/index.php'];
 
     private function visit(string $uri, array $server = []): void
@@ -410,9 +407,7 @@ class RequestAreaTest extends TestCase
             try {
                 $found = str_ends_with($file, '.blade.php') ? AddressSubstringGuard::offencesInBlade($source) : AddressSubstringGuard::offencesInPhp($source);
             } catch (PhpParserError $error) {
-                if (!in_array($name, self::VIEWS_THAT_COMPILE_TO_INVALID_PHP, true)) {
-                    $unreadable[] = "{$name}: {$error->getMessage()}";
-                }
+                $unreadable[] = "{$name}: {$error->getMessage()}";
                 continue;
             }
 

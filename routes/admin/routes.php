@@ -462,6 +462,7 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
             Route::post('add', 'add')->name('store');
             Route::get('view/{addedBy}/{id}', 'getView')->name('view');
             Route::get('quick-view/{id}', 'getQuickView')->name('quick-view')->whereNumber('id');
+            Route::get('price-as-met', 'getPriceAsMet')->name('price-as-met');
             Route::post('sku-combination', 'getSkuCombinationView')->name('sku-combination');
             Route::post('digital-variation-combination', 'getDigitalVariationCombinationView')->name('digital-variation-combination');
             Route::post('digital-variation-file-delete', 'deleteDigitalVariationFile')->name('digital-variation-file-delete');
@@ -893,6 +894,9 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['admin', '
                 Route::post('{id}/cancel', 'cancel')->whereNumber('id')->name('cancel');
             });
         });
+
+        // Finds a product by its name for the forms of this desk that keep it by its number.
+        Route::get('goods/find', [\App\Http\Controllers\Admin\Marketplace\GoodsController::class, 'find'])->name('goods.find');
 
         // Inventory adjustments + movement log (Stage C): reasoned stock changes with an auditable
         // history, seeded here and by purchase-order receipts.

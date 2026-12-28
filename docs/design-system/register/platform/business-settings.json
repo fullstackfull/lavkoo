@@ -8,7 +8,7 @@
             "admin.business-settings.abandoned-cart.update"
         ],
         "fields": 5,
-        "old look": 9,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/db-index.blade.php": {
@@ -38,7 +38,7 @@
             "admin.business-settings.delivery-man-settings.upload-picture"
         ],
         "fields": 3,
-        "old look": 8,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/delivery-restriction.blade.php": {
@@ -56,9 +56,8 @@
             "admin.business-settings.delivery-zone.zipcode-field-status-change",
             "admin.business-settings.delivery-zone.zipcode-restriction-status-change"
         ],
-        "tables": 2,
         "fields": 9,
-        "old look": 15,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/email-template/admin-mail-template/order-received.blade.php": {
@@ -232,8 +231,8 @@
             "admin.business-settings.invoice-settings.update"
         ],
         "fields": 9,
-        "uploads": 2,
-        "old look": 18,
+        "uploads": 1,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/order-settings/index.blade.php": {
@@ -245,7 +244,7 @@
             "admin.business-settings.order-settings.update-order-settings"
         ],
         "fields": 8,
-        "old look": 15,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/priority-setup/index.blade.php": {
@@ -269,7 +268,7 @@
             "admin.business-settings.product-settings.index"
         ],
         "fields": 13,
-        "old look": 20,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/refund-setup.blade.php": {
@@ -281,7 +280,7 @@
             "admin.business-settings.refund-setup"
         ],
         "fields": 2,
-        "old look": 9,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/seller-settings.blade.php": {
@@ -293,7 +292,7 @@
             "admin.business-settings.vendor-settings.update-vendor-settings"
         ],
         "fields": 8,
-        "old look": 16,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/system-settings-inline-menu.blade.php": {
@@ -426,7 +425,7 @@
             "admin.business-settings.announcement"
         ],
         "fields": 5,
-        "old look": 3,
+        "old look": 0,
         "state": "waits"
     },
     "resources/views/admin-views/business-settings/website-info.blade.php": {
@@ -457,7 +456,7 @@
         ],
         "fields": 6,
         "uploads": 5,
-        "old look": 31,
+        "old look": 0,
         "state": "waits"
     }
 }

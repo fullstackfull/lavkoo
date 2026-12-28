@@ -62,6 +62,14 @@
                     shelf.hidden = met.length === 0;
                 });
 
+                // A page the answer lists does not stand above it a second time.
+                function v2Search_leaveOutWhatWasFound() {
+                    const shelf = document.getElementById('k-ask-pages');
+                    const found = new Set([...document.querySelectorAll('#searchResults [name="routeFullUrl"]')].map(function (field) { return field.value; }));
+                    shelf.querySelectorAll('a').forEach(function (way) { if (found.has(way.href)) way.remove(); });
+                    shelf.hidden = !shelf.firstElementChild;
+                }
+
                 // Esc closes it; ⌘K opens it and closes it again.
                 $(document).on('keydown', function (event) {
                     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -97,6 +105,7 @@
                         data: kw ? { keyword: kw } : {},
                         success: function (response) {
                             $('#searchResults').empty().html(response.htmlView);
+                            v2Search_leaveOutWhatWasFound();
                             v2Search_lastLoadedKw = kw;
                             if (o.highlight) {
                                 if (v2Search_currentIndex === -1) v2Search_currentIndex = 0;
@@ -190,13 +199,10 @@
                     v2Search_currentIndex = -1;
                 });
 
-                // Preload recent searches once on page boot so when the user
-                // clicks the header search button (or hits ⌘K) the modal opens
-                // with content already painted — no loader flash, no fetch
-                // delay. The cache guard inside v2Search_runQuery makes the
-                // shown.bs.modal handler short-circuit when this preload has
-                // already populated #searchResults for the current keyword.
-                v2Search_runQuery('', { highlight: false });
+                // The recent searches are fetched when the pointer comes to the search, so the window opens with them, and not on every page nobody searches from.
+                $(document).one('pointerenter focusin', '#v2-header-search', function () {
+                    v2Search_runQuery('', { highlight: false });
+                });
             });
         })();
     </script>

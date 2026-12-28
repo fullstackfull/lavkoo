@@ -45,6 +45,15 @@ final class ScriptWords
         'Order ID copied successfully!' => 'script_word_order_number_copied',
         'Unable to copy. Clipboard requires HTTPS or localhost.' => 'script_word_not_copied',
         'File size is too large. Please select a smaller file.' => 'script_word_file_too_large',
+        'Re-generate' => 'script_word_write_it_again',
+        'Generate Product Description' => 'Generate_Product',
+        'AI Assistant' => 'AI_Assistant',
+        'The file is larger than' => 'script_word_file_larger_than',
+        'Only these kinds of files are allowed:' => 'script_word_only_these_kinds',
+        'Click to view the file' => 'script_word_look_into_the_file',
+        'Click to upload' => 'choose_a_picture',
+        'or drag and drop' => 'or_drop_it_here',
+        'Remove the picture' => 'remove_the_picture',
         'Failed to delete the category.' => 'script_word_category_not_deleted',
     ];
 

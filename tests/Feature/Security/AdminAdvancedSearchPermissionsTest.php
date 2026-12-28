@@ -488,9 +488,9 @@ class AdminAdvancedSearchPermissionsTest extends TestCase
         $form = $this->firstFormOf(html: $this->search(employee: $employee, route: $route)['html']);
 
         $this->assertEqualsCanonicalizing(['_token', 'routeName', 'routeUri', 'routeFullUrl', 'searchKeyword', 'response'], array_keys($form['fields']));
-        $this->actingAs(Admin::query()->findOrFail($employee->id), 'admin')->post($form['action'], $form['fields'])->assertRedirect(url('admin/customer/list') . '?keyword=' . self::KEYWORD);
+        $this->actingAs(Admin::query()->findOrFail($employee->id), 'admin')->post($form['action'], $form['fields'])->assertRedirect(url('admin/customer/view/4101') . '?keyword=' . self::KEYWORD);
 
-        $this->assertSame(['users' => ['admin/customer/list']], $this->search(employee: $employee, route: $route, keyword: '')['urisByGroup']);
+        $this->assertSame(['users' => ['admin/customer/view/4101']], $this->search(employee: $employee, route: $route, keyword: '')['urisByGroup']);
     }
 
     private function seedTheSearchableRows(): void
@@ -535,25 +535,25 @@ class AdminAdvancedSearchPermissionsTest extends TestCase
             'orders' => [
                 'table' => 'orders',
                 'row' => ['id' => 6102, 'customer_id' => 4102, 'order_amount' => 5127.63, 'order_group_id' => 'quasarlynx-orderprobe'],
-                'shown' => ['5127.63', 'quasarlynx-orderprobe'],
+                'shown' => ['5127.63', 'quasarlynx-orderprobe', 'admin/orders/details/6102'],
                 'probe' => 'orderprobe',
             ],
             'refund_requests' => [
                 'table' => 'refund_requests',
-                'row' => ['id' => 4501, 'customer_id' => 4101, 'order_id' => 6101, 'status' => 'pending', 'refund_reason' => 'Quasarlynx reason refundprobe'],
-                'shown' => ['Quasarlynx reason refundprobe'],
+                'row' => ['id' => 4501, 'customer_id' => 4101, 'order_id' => 6101, 'order_details_id' => 1, 'status' => 'pending', 'refund_reason' => 'Quasarlynx reason refundprobe'],
+                'shown' => ['Quasarlynx reason refundprobe', 'admin/refund-section/refund/details/4501'],
                 'probe' => 'refundprobe',
             ],
             'products' => [
                 'table' => 'products',
                 'row' => ['id' => 5101, 'name' => 'Quasarlynx product', 'slug' => 'quasarlynx-productprobe', 'code' => 'QLX-5101'],
-                'shown' => ['Quasarlynx product', 'admin/products/update/5101', 'QLX-5101'],
+                'shown' => ['Quasarlynx product', 'admin/products/view/in-house/5101', 'QLX-5101'],
                 'probe' => 'productprobe',
             ],
             'categories' => [
                 'table' => 'categories',
                 'row' => ['id' => 5201, 'name' => 'Quasarlynx category', 'slug' => 'quasarlynx-categoryprobe'],
-                'shown' => ['Quasarlynx category', 'admin/category/update/5201'],
+                'shown' => ['Quasarlynx category', 'admin/category/view'],
                 'probe' => 'categoryprobe',
             ],
             'brands' => [
@@ -565,7 +565,7 @@ class AdminAdvancedSearchPermissionsTest extends TestCase
             'coupons' => [
                 'table' => 'coupons',
                 'row' => ['id' => 4601, 'title' => 'Quasarlynx sale', 'code' => 'QUASARLYNX-SECRETCODE'],
-                'shown' => ['admin/coupon/4601', 'QUASARLYNX-SECRETCODE', 'Quasarlynx sale'],
+                'shown' => ['admin/coupon/update/4601', 'QUASARLYNX-SECRETCODE', 'Quasarlynx sale'],
                 'probe' => 'SECRETCODE',
             ],
             'blogs' => [

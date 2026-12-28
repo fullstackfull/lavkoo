@@ -22,7 +22,7 @@
     $isEmpty = static fn (string $name): bool => $falls[$name]['from'] === $falls[$name]['to'];
     $note = $refund['status'] === 'rejected' ? $refund['rejected_note'] : $refund['approved_note'];
 @endphp
-<section class="k-pane k-night k-stage k-return__decision" data-k-cut="top-end" aria-labelledby="k-return-sum">
+<section class="k-pane k-night k-stage k-return__decision" aria-labelledby="k-return-sum">
     <header>
         <h2 id="k-return-sum">{{ $head }}</h2>
         <p class="k-return__sum k-num" style="--k-long:{{ mb_strlen($goesBack) }}">{{ $goesBack }}</p>

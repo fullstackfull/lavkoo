@@ -10,7 +10,7 @@
                     <i class="k-road__mark" aria-hidden="true"></i>
                     <span>
                         <b>{{ $names[$stop['key']] }}</b>
-                        @if ($stop['when'])<time datetime="{{ $stop['when'] }}">{{ dateForItsReaders($stop['when'], 'j F g:i A') }}</time>@endif
+                        @if ($stop['when'])<time datetime="{{ $stop['when'] }}"><span>{{ dateForItsReaders($stop['when'], 'j F') }}</span> <span>{{ dateForItsReaders($stop['when'], 'g:i A') }}</span></time>@endif
                     </span>
                 </li>
             @endforeach

@@ -33,19 +33,19 @@
             <input type="hidden" name="app_type" value="{{ $appType }}">
             <input type="hidden" name="platform" value="{{ $platform }}">
 
-            <section class="k-pane k-night k-stage k-road" aria-labelledby="k-road-name">
-                <div class="k-road__head">
+            <section class="k-pane k-night k-stage k-wayfare" aria-labelledby="k-wayfare-name">
+                <div class="k-wayfare__head">
                     <div>
-                        <h2 id="k-road-name">{{ translate('what_the_app_tells_meta_about_a_customers_way') }}</h2>
+                        <h2 id="k-wayfare-name">{{ translate('what_the_app_tells_meta_about_a_customers_way') }}</h2>
                         <p>{{ $isTold ? translate('every_lit_station_is_told') : translate('nothing_is_told_now_the_stations_are_kept_for_later') }}</p>
                     </div>
-                    <label class="k-road__switch"><span>{{ translate('Enable_Meta_App_Tracking') }}</span>
+                    <label class="k-wayfare__switch"><span>{{ translate('Enable_Meta_App_Tracking') }}</span>
                         <span class="switcher"><input class="switcher_input" type="checkbox" name="is_active" value="1" {{ $integration?->is_active ? 'checked' : '' }}><span class="switcher_control"></span></span>
                     </label>
                 </div>
-                <ol class="k-road__stations" aria-label="{{ translate('App_Events') }}">
+                <ol class="k-wayfare__stations" aria-label="{{ translate('App_Events') }}">
                     @foreach ($events as $key => $event)
-                        <li><label><input type="checkbox" name="events[{{ $key }}]" value="1" {{ !empty($savedEvents[$key]) ? 'checked' : '' }}><span class="k-road__stop"><x-k.icon :name="$event['icon']" :size="22" /></span><b>{{ $event['name'] }}</b></label></li>
+                        <li><label><input type="checkbox" name="events[{{ $key }}]" value="1" {{ !empty($savedEvents[$key]) ? 'checked' : '' }}><span class="k-wayfare__stop"><x-k.icon :name="$event['icon']" :size="22" /></span><b>{{ $event['name'] }}</b></label></li>
                     @endforeach
                 </ol>
             </section>

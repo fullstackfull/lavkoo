@@ -34,8 +34,8 @@
                 <div class="file-preview-list k-zip__chosen"></div>
                 <div id="file-upload-config" data-icon-src="{{ dynamicAsset(path: 'public/assets/new/back-end/img/icons/file-view.png') }}"></div>
                 <div class="d--none progress-bar-container k-zip__way">
-                    <p><span>{{ translate('it_is_on_its_way') }}</span><b class="upload-progress-label"></b></p>
-                    <div class="progress" role="progressbar" aria-label="{{ translate('it_is_on_its_way') }}" aria-valuemin="0" aria-valuemax="100"><i class="upload-progress-bar"></i></div>
+                    <p><span>{{ translate('the_file_is_on_its_way') }}</span><b class="upload-progress-label"></b></p>
+                    <div class="progress" role="progressbar" aria-label="{{ translate('the_file_is_on_its_way') }}" aria-valuemin="0" aria-valuemax="100"><i class="upload-progress-bar"></i></div>
                 </div>
                 <x-media-guide for="software_archive" />
             </div>

@@ -1,5 +1,9 @@
 @extends('layouts.admin.app')
 
+@php
+    use App\Services\Marketplace\SellerVerificationService;
+@endphp
+
 @section('title', translate('seller_verification'))
 
 @section('content')
@@ -50,12 +54,17 @@
         @endif
     </div>
 
+    @php
+        $papersByName = collect([...$requiredDocuments, ...SellerVerificationService::DEFAULT_REQUIRED_DOCUMENTS, 'commercial_registration'])
+            ->unique()->mapWithKeys(fn ($type) => [$type => translate($type)]);
+    @endphp
     <x-k.dialog id="kyc-settings" :title="translate('kyc_settings')">
         <form action="{{ route('admin.marketplace.seller-verification.settings') }}" method="post">
             @csrf
             <div class="modal-body">
                 <x-k.field :label="translate('required_documents_comma_separated')" for="required-docs">
-                    <input type="text" class="form-control" id="required-docs" name="kyc_required_documents" maxlength="1000" dir="ltr" value="{{ implode(', ', $requiredDocuments) }}" placeholder="identity, business_license">
+                    <input type="text" class="form-control" id="required-docs" name="kyc_required_documents" maxlength="1000" dir="ltr" value="{{ implode(', ', $requiredDocuments) }}" placeholder="identity, business_license"
+                           data-k-papers="{{ json_encode($papersByName) }}">
                 </x-k.field>
                 <label class="k-yesno">
                     <span><b>{{ translate('require_kyc_verification_before_payout') }}</b><small>{{ translate('off_by_default_turning_this_on_blocks_unverified_sellers_from_withdrawing') }}</small></span>

@@ -9,6 +9,7 @@ use App\Enums\PagedList;
 use App\Exports\RefundTransactionReportExport;
 use App\Http\Controllers\BaseController;
 use App\Http\Middleware\ScopeOrdersToStaffCountries;
+use App\Services\Refund\WhatFlowedBack;
 use App\Services\RefundTransactionService;
 use App\Traits\PdfGenerator;
 use Illuminate\Contracts\View\View;
@@ -28,6 +29,7 @@ class RefundTransactionController extends BaseController
         private readonly RefundTransactionRepositoryInterface $refundTransactionRepo,
         private readonly RefundTransactionService             $refundTransactionService,
         private readonly BusinessSettingRepositoryInterface   $businessSettingRepo,
+        private readonly WhatFlowedBack                       $whatFlowedBack,
     )
     {
 
@@ -39,7 +41,12 @@ class RefundTransactionController extends BaseController
         $searchValue = $request['searchValue'];
         $paymentMethod = $request['payment_method'];
         $refundTransactions = $this->getRefundTransactionData($request);
-        return view('admin-views.refund-transaction.list', compact('searchValue', 'paymentMethod', 'refundTransactions'));
+        $flowedBack = $this->whatFlowedBack->of(
+            searchValue: requestString('searchValue') ?: null,
+            paymentMethod: in_array($paymentMethod, [null, '', 'all'], true) ? null : (string) $paymentMethod,
+        );
+
+        return view('admin-views.refund-transaction.list', compact('searchValue', 'paymentMethod', 'refundTransactions', 'flowedBack'));
     }
 
     public function exportRefundTransaction(Request $request): BinaryFileResponse

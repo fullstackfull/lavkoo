@@ -68,12 +68,13 @@ $(document).ready(function () {
             return;
         }
         $picker.addClass('spartan-initialized');
+        const says = (sentence) => (typeof inTheirWords === "function" ? inTheirWords(sentence) : sentence);
         let dropFileLabel = "";
         if ($picker.hasClass("design_two")) {
             dropFileLabel = `
                 <div class="drop-label text-center">
                     <p class="fs-12 text-body mb-0 mt-1">
-                        Add
+                        ${$('<i>').text($picker.data('add-label') || 'Add').html()}
                     </p>
                 </div>
             `;
@@ -81,8 +82,8 @@ $(document).ready(function () {
             dropFileLabel = `
                 <div class="drop-label text-center">
                     <h6 class="mt-1 fw-medium lh-base fs-10">
-                        <span class="text-info">Click to upload</span><br>
-                        or drag and drop
+                        <span class="text-info">${says("Click to upload")}</span><br>
+                        ${says("or drag and drop")}
                     </h6>
                 </div>
             `;
@@ -139,7 +140,7 @@ $(document).ready(function () {
         }
         function getMultipleImageUploadExtensionError(picker) {
             let allowedExtensionMessage = $(picker).data('allowed-formats');
-            return "Only allowed extensions are: " + allowedExtensionMessage;
+            return says("Only these kinds of files are allowed:") + " " + allowedExtensionMessage;
         }
 
 

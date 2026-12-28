@@ -14,7 +14,7 @@
                 <div class="ml-split__media" style="min-height:var(--tb-h,{{ $height }}px)">
                     @include('theme-sections.partials.picture', ['card' => $card, 'section' => $settings])
                 </div>
-                <div class="ml-split__body" @if (!empty($card['background'])) style="background:{{ $card['background'] }}" @endif>
+                <div class="ml-split__body" @if (!empty($card['background'])) style="--lk-panel:{{ $card['background'] }};--lk-ink:{{ app(\App\Services\Theme\Experience\ExperienceContrast::class)->inkOn(ground: $card['background']) }}" @endif>
                     @if (!empty($card['eyebrow']))<span class="ml-eyebrow">{{ $card['eyebrow'] }}</span>@endif
                     @if (!empty($card['title']))<h3>{{ $card['title'] }}</h3>@endif
                     @if (!empty($card['subtitle']))<p>{{ $card['subtitle'] }}</p>@endif

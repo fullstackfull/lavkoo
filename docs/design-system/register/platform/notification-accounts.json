@@ -5,15 +5,15 @@
         "address": "/admin/notification-accounts",
         "seen by": "the head office",
         "windows": [
-            "'mail-account-' . $row['country']"
+            "'mail-account-' . $code"
         ],
         "forms": [
             "admin.notification-accounts.mail.save",
             "admin.notification-accounts.mail.test"
         ],
-        "tables": 2,
         "fields": 9,
-        "old look": 7,
-        "state": "waits"
+        "old look": 0,
+        "state": "composed",
+        "composed": "All markets hang from one voice: a gold thread is an account of its own, a dotted one leads to the shared account; below each market is one line that unfolds, and undelivered messages lie as papers that came back with a reason."
     }
 }

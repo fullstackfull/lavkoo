@@ -6,7 +6,7 @@
     $method = 'k-refund-by-' . $refund['id'];
 @endphp
 <x-k.dialog id="refundModal-{{ $refund['id'] }}" scene="receipt" :title="translate('give_this_money_back')" :lead="translate('nothing_about_it_can_be_changed_afterwards')">
-    <form action="{{ route('admin.refund-section.refund.refund-status-update') }}" method="post" id="submit-refund-form-{{$refund['id']}}">
+    <form action="{{ route('admin.refund-section.refund.refund-status-update') }}" method="post" data-k-answers="{{ translate('this_field_is_required') }}" id="submit-refund-form-{{$refund['id']}}">
         @csrf
         <input type="hidden" name="id" value="{{ $refund->id}}">
         <input type="hidden" name="refund_status" value="refunded">
@@ -41,7 +41,7 @@
         <div class="modal-footer">
             <button type="button" class="k-btn k-btn--ghost" data-bs-dismiss="modal">{{ translate('close') }}</button>
             <button type="button" class="k-btn k-btn--primary form-submit" data-form-id="submit-refund-form-{{$refund['id']}}"
-                    data-message="{{ translate('want_to_refund_this_refund_request').'?' }}"
+                    data-message="{{ translate('want_to_refund_this_refund_request') . (Session::get('direction') === 'rtl' ? '؟' : '?') }}"
                     data-redirect-route="{{ route('admin.refund-section.refund.list', ['status'=>$refund['status']]) }}">{{ $refund['status'] != 'approved' ? translate('Approve_&_Refund') : translate('Refund') }}</button>
         </div>
     </form>

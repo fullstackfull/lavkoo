@@ -1,11 +1,16 @@
-@php use Illuminate\Support\Str; @endphp
 @extends('layouts.admin.app')
 
 @section('title', translate('vendor_List'))
 
 @section('content')
     @php
-        $currentFilters = ['searchValue' => request('searchValue'), 'sort_by' => request('sort_by')];
+        use App\Services\Vendor\ShopsByTheirDoor;
+
+        $door = in_array(requestString('door'), ShopsByTheirDoor::ALL, true) ? requestString('door') : null;
+        $asTable = requestString('look') === 'table';
+        $currentFilters = ['searchValue' => request('searchValue'), 'sort_by' => request('sort_by'), 'door' => $door, 'look' => $asTable ? 'table' : null];
+        $kept = array_filter($currentFilters, fn ($value) => is_string($value) && $value !== '');
+        $with = fn (array $changed): string => route('admin.vendors.vendor-list', array_filter(array_merge($kept, $changed)));
         $sortOptions = [
             'latest'         => translate('latest'),
             'oldest'         => translate('oldest'),
@@ -13,10 +18,18 @@
             'orders_count'   => translate('orders_count'),
         ];
         $activeSort = request('sort_by');
+        $doorNames = [
+            ShopsByTheirDoor::WAITING => translate('they_wait_for_approval'),
+            ShopsByTheirDoor::OPEN => translate('they_are_open'),
+            ShopsByTheirDoor::AWAY => translate('closed_for_a_while'),
+            ShopsByTheirDoor::STOPPED => translate('they_are_stopped'),
+            ShopsByTheirDoor::REFUSED => translate('they_were_refused'),
+        ];
     @endphp
+    <x-k.area name="shops" script />
 
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('vendor_List')" :subtitle="$vendors->total() . ' ' . translate('vendors')">
+        <x-k.page-header :title="translate('the_shops_of_the_platform')">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="download"
                             :href="route('admin.vendors.export', ['searchValue' => request('searchValue')])">
@@ -28,155 +41,56 @@
             </x-slot:actions>
         </x-k.page-header>
 
-        <x-k.data-view :title="translate('vendor_List')" :count="$vendors->total()" :selectable="true"
+        <x-k.data-view class="k-shops" :selectable="true"
                        searchName="searchValue" :searchValue="requestString('searchValue')"
                        :searchPlaceholder="translate('search_by_shop_name_or_vendor_name_or_phone_or_email')">
 
-            {{-- Sorting was a dropdown whose current choice was only visible as a red dot.
-                 As tabs the active order is the thing you read first. --}}
-            <x-slot:tabs>
-                <a class="k-tab" href="{{ route('admin.vendors.vendor-list', ['searchValue' => request('searchValue')]) }}"
-                   aria-current="{{ empty($activeSort) ? 'true' : 'false' }}">{{ translate('all') }}</a>
-                @foreach ($sortOptions as $value => $label)
-                    <a class="k-tab" aria-current="{{ $activeSort === $value ? 'true' : 'false' }}"
-                       href="{{ route('admin.vendors.vendor-list', ['sort_by' => $value, 'searchValue' => request('searchValue')]) }}">
-                        {{ $label }}
-                    </a>
+            <x-slot:quick>
+                <a class="k-quick" href="{{ $with(['door' => null]) }}" @if (!$door) aria-current="true" @endif>{{ translate('all') }} <span class="k-num">{{ number_format($doors['all']) }}</span></a>
+                @foreach ($doorNames as $name => $label)
+                    @if ($doors[$name] > 0 || $door === $name)
+                        <a @class(['k-quick', 'is-asking' => $name === ShopsByTheirDoor::WAITING]) href="{{ $with(['door' => $name]) }}" @if ($door === $name) aria-current="true" @endif>{{ $label }} <span class="k-num">{{ number_format($doors[$name]) }}</span></a>
+                    @endif
                 @endforeach
-            </x-slot:tabs>
+            </x-slot:quick>
+
+            <x-slot:actions>
+                <nav class="k-segments k-shops__look" data-k-segments aria-label="{{ translate('how_they_are_shown') }}">
+                    <a href="{{ $with(['look' => null]) }}" @if (!$asTable) aria-current="true" @endif title="{{ translate('as_a_street') }}" aria-label="{{ translate('as_a_street') }}"><x-k.icon name="store" :size="17" /></a>
+                    <a href="{{ $with(['look' => 'table']) }}" @if ($asTable) aria-current="true" @endif title="{{ translate('table') }}" aria-label="{{ translate('table') }}"><x-k.icon name="table" :size="17" /></a>
+                </nav>
+            </x-slot:actions>
 
             <x-slot:bulk>
                 <x-k.button variant="secondary" size="sm" icon="check" data-k-bulk-status="approved">
                     {{ translate('approve') }}
                 </x-k.button>
-                <x-k.button variant="secondary" size="sm" icon="eye-off" data-k-bulk-status="suspended">
+                <x-k.button variant="secondary" size="sm" icon="pause" data-k-bulk-status="suspended">
                     {{ translate('suspend') }}
                 </x-k.button>
                 <x-k.button variant="danger" size="sm" icon="close" data-k-bulk-status="rejected">
                     {{ translate('reject') }}
                 </x-k.button>
-                <span class="k-field__hint">{{ translate('each_vendor_is_emailed_and_suspending_ends_their_session') }}</span>
+                <span class="k-shops__told">{{ translate('each_vendor_is_emailed_and_suspending_ends_their_session') }}</span>
             </x-slot:bulk>
 
-            <table class="k-table">
-                <thead>
-                <tr>
-                    <th style="inline-size:44px">
-                        <input type="checkbox" data-k-select-all aria-label="{{ translate('select_all') }}">
-                    </th>
-                    <th>{{ translate('shop_name') }}</th>
-                    <th>{{ translate('vendor_name') }}</th>
-                    <th>{{ translate('contact_info') }}</th>
-                    <th>{{ translate('status') }}</th>
-                    <th class="k-table__num">{{ translate('total_products') }}</th>
-                    <th class="k-table__num">{{ translate('total_orders') }}</th>
-                    <th></th>
-                </tr>
-                </thead>
-
-                <tbody>
-                @foreach ($vendors as $seller)
-                    <tr>
-                        <td>
-                            <input type="checkbox" data-k-row-select value="{{ $seller->id }}"
-                                   aria-label="{{ translate('select_vendor') }} {{ $seller->id }}">
-                        </td>
-
-                        <td>
-                            <a href="{{ route('admin.vendors.view', ['id' => $seller->id]) }}" class="k-row">
-                                <img src="{{ getStorageImages(path: $seller?->shop?->image_full_url, type: 'backend-basic') }}"
-                                     alt="" width="34" height="34"
-                                     style="border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid var(--k-border)">
-                                <span style="min-inline-size:0">
-                                    <span class="k-truncate" style="display:block;max-inline-size:190px">
-                                        {{ $seller->shop ? Str::limit($seller->shop->name, 26) : translate('shop_not_found') }}
-                                    </span>
-                                    {{-- A closed or vacationing shop still shows "active" by status, so the
-                                         reason it is not selling has to be visible on the row itself. --}}
-                                    @if (checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $seller?->shop))
-                                        <x-k.badge tone="warning">{{ translate('temporary_closed') }}</x-k.badge>
-                                    @elseif (checkVendorAbility(type: 'vendor', status: 'vacation_status', vendor: $seller?->shop))
-                                        <x-k.badge tone="warning">{{ translate('On_Vacation') }}</x-k.badge>
-                                    @endif
-                                </span>
-                            </a>
-                        </td>
-
-                        <td>
-                            <a href="{{ route('admin.vendors.view', $seller->id) }}" class="k-truncate"
-                               style="display:block;max-inline-size:170px" title="{{ $seller->f_name }} {{ $seller->l_name }}">
-                                {{ $seller->f_name }} {{ $seller->l_name }}
-                            </a>
-                        </td>
-
-                        <td>
-                            <a href="mailto:{{ $seller->email }}" class="k-truncate" style="display:block;max-inline-size:210px">
-                                {{ $seller->email }}
-                            </a>
-                            @if ($seller->phone)<a href="tel:{{ $seller->phone }}" class="k-text-subtle">{{ $seller->phone }}</a>@endif
-                        </td>
-
-                        <td>
-                            {{-- The old list collapsed every non-approved state into "inactive", which
-                                 hid the difference between a vendor waiting on you and one you rejected. --}}
-                            @switch($seller->status)
-                                @case('approved')
-                                    <x-k.badge tone="success">{{ translate('active') }}</x-k.badge>
-                                    @break
-                                @case('pending')
-                                    <x-k.badge tone="warning">{{ translate('pending') }}</x-k.badge>
-                                    @break
-                                @case('suspended')
-                                    <x-k.badge tone="danger">{{ translate('suspended') }}</x-k.badge>
-                                    @break
-                                @case('rejected')
-                                    <x-k.badge tone="danger">{{ translate('rejected') }}</x-k.badge>
-                                    @break
-                                @default
-                                    <x-k.badge>{{ translate($seller->status) }}</x-k.badge>
-                            @endswitch
-                        </td>
-
-                        <td class="k-table__num">
-                            <a href="{{ route('admin.vendors.view', ['id' => $seller['id'], 'tab' => 'product']) }}" class="k-num">
-                                {{ $seller->product->count() }}
-                            </a>
-                        </td>
-
-                        <td class="k-table__num">
-                            <a href="{{ route('admin.vendors.view', ['id' => $seller['id'], 'tab' => 'order']) }}" class="k-num">
-                                {{ $seller->orders->where('seller_is', 'seller')->where('order_type', 'default_type')->count() }}
-                            </a>
-                        </td>
-
-                        <td>
-    <div class="k-table__actions" style="gap: 8px;">
-        <!-- زر المعاينة -->
-        <a class="k-btn k-btn--ghost k-btn--sm k-btn--icon" title="{{ translate('view') }}"
-           href="{{ route('admin.vendors.view', $seller->id) }}">
-            <x-k.icon name="eye" :size="15" />
-        </a>
-
-        <!-- زر الحذف الناعم (Soft Delete) -->
-        <form action="{{ route('admin.vendors.destroy', $seller->id) }}" method="POST" onsubmit="return confirm('{{ translate('Are_you_sure_you_want_to_delete_this_vendor') }}');" style="display: inline;">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="k-btn k-btn--ghost k-btn--sm k-btn--icon" style="color: #dc3545;" title="{{ translate('delete') }}">
-                <x-k.icon name="trash" :size="15" /> 
-                <!-- ملاحظة: إذا لم تظهر أيقونة سلة المهملات، جرب تغيير name="trash" إلى name="delete" أو name="x" -->
-            </button>
-        </form>
-    </div>
-</td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-
-            @if (count($vendors) == 0)
-                <x-k.empty icon="customers" :title="translate('no_vendor_found')"
-                           :text="request('searchValue') ? translate('no_vendor_matches_your_search') : null">
+            @if ($vendors->total() > 0)
+                <div class="k-shops__order">
+                    <label class="k-shops__all"><input type="checkbox" data-k-select-all> {{ translate('select_all_on_this_page') }}</label>
+                    <nav aria-label="{{ translate('sort_by') }}">
+                        <span>{{ translate('sort_by') }}</span>
+                        @foreach ($sortOptions as $value => $label)
+                            <a href="{{ $with(['sort_by' => $activeSort === $value ? null : $value]) }}" @if ($activeSort === $value) aria-current="true" @endif>{{ $label }}</a>
+                        @endforeach
+                    </nav>
+                </div>
+                @includeWhen(!$asTable, 'admin-views.vendor.partials._street')
+                @includeWhen($asTable, 'admin-views.vendor.partials._ledger-of-shops')
+            @else
+                <x-k.empty :scene="$kept ? 'search_none' : 'door'" :title="translate('no_vendor_found')"
+                           :text="request('searchValue') ? translate('no_vendor_matches_your_search') : ($door ? translate('no_shop_stands_like_this_now') : translate('the_first_shop_gets_its_front_here'))">
                     <x-slot:action>
+                        @if ($kept)<x-k.button variant="secondary" :href="route('admin.vendors.vendor-list')">{{ translate('clear_all') }}</x-k.button>@endif
                         <x-k.button variant="primary" icon="plus" :href="route('admin.vendors.add')">
                             {{ translate('add_new_Vendor') }}
                         </x-k.button>
