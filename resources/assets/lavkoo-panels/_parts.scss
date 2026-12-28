@@ -294,7 +294,6 @@ body.v2-active .v2-main .ql-toolbar .ql-picker:not(.ql-color-picker, .ql-icon-pi
 }
 body.v2-active .v2-main .card > .card-body.dynamic_dropdown_parent { border-radius: inherit; }
 [data-k-theme="dark"] body.v2-active .v2-main .change-profile-image-icon img { filter: invert(1); }
-body.v2-active #loading #loader { border-top-color: var(--p-primary); &::before { border-top-color: var(--p-champagne, #c9a77e); } &::after { border-top-color: #c7d3c2; } }
 @media (max-width: 767px) { .k-view__toolbar > :not(.k-view__toolbar-grow, .k-view__quick) { flex-wrap: wrap; min-width: 0; } }
 .v2-main .review-details-popup { border-color: var(--p-line-strong); background: var(--p-surface); color: var(--p-text); }
 @media (max-width: 575px) { .v2-main .review-details-popup { inset-inline: auto 0; left: auto; transform: none; } .v2-main .review-hover:not(:hover) .review-details-popup { display: none; transform: none; } }

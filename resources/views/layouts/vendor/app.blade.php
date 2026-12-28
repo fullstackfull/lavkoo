@@ -44,13 +44,7 @@
                       height="0" width="0" class="d-none"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
 @endif
-<div class="row">
-    <div class="col-12 position-fixed z-9999 mt-10rem">
-        <div id="loading" class="d--none">
-            <div id="loader"></div>
-        </div>
-    </div>
-</div>
+<div id="loading" class="k-page-waits d--none"><x-k.waiting /></div>
 @include('layouts.vendor.partials.v2._body')
 
     <span class="d-none" id="text-validate-translate"

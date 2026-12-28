@@ -179,7 +179,7 @@
         @if ($events['state'] === 'ok' && !empty($events['rows']))
             <ol class="k-mr-lines">
                 @foreach ($events['rows'] as $event)
-                    <li data-loud="{{ $event['severity'] }}"><span class="k-mr-lines__what"><b><bdi>{{ EventsInWords::said(title: $event['title']) }}</bdi></b>@if ($event['description'] && !str_starts_with($event['description'], 'First signal'))<small dir="auto">{{ $event['description'] }}</small>@endif</span><time>{{ dateForItsReaders(date: $event['occurred_at'], format: 'j M, H:i') }}</time></li>
+                    <li data-loud="{{ $event['severity'] }}"><span class="k-mr-lines__what"><b><bdi>{{ EventsInWords::said(title: $event['title']) }}</bdi></b>@if ($event['description'] && !str_starts_with($event['description'], 'First signal'))<small dir="auto">{{ AlarmsInWords::about(description: $event['description']) }}</small>@endif</span><time>{{ dateForItsReaders(date: $event['occurred_at'], format: 'j M, H:i') }}</time></li>
                 @endforeach
             </ol>
             @if ($events['truncated'])<p class="k-mr-lead">{{ translate('only_the_newest_stand_here') }}</p>@endif

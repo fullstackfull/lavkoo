@@ -20156,4 +20156,7 @@ return [
 	'orders_on_this_sheet' => 'الطلبات في هذه الورقة',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'يُحذف هذا السعر، ولا يُحتسب بعد ذلك على الطلبات بين هذين السوقين.',
 	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'بعض المنتجات أوشكت على النفاد، وتجدها في قائمة المخزون المحدود.',
+	'the_first_rule_to_ring_was_:rule' => 'أول تنبيه رن: :rule',
+	'taken_off_their_requests_beyond_what_they_asked_for' => 'خُصم من طلبات السحب أكثر مما طُلب',
+	'the_last_counting_was_:time_ago' => 'آخر تجميع كان قبل :time',
 ];

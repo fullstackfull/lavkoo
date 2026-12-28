@@ -128,6 +128,8 @@
 }
 .k-sort-by--folded { display: none; }
 @container k-rows (max-width: 599px) { .k-sort-by--folded { display: flex; width: fit-content; max-width: calc(100% - 60px); min-height: 44px; margin: 0 6px -44px auto; margin-inline: auto 6px; border-radius: 22px; z-index: 1; > select { height: 42px; } } }
+// A number to call under a name keeps the room of a finger and still stands close to the name it belongs to.
+@media (max-width: 767px) { .k-table--folds .k-cell--grows > .k-table__key + a.k-table__under { margin-block-start: -16px; } }
 // it stands beside "choose all"; in a list without one it has a line of its own
 @container k-rows (max-width: 599px) { .k-sort-by--folded:not(:has(~ .k-table thead .k-cell--pick)) { margin-block-end: 8px; } }
 

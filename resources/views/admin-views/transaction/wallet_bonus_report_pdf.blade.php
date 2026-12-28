@@ -33,7 +33,7 @@
                     <td align="center">{{ $place + 1 }}</td>
                     <td align="{{ $start }}"><bdo dir="ltr">{{ $bonus->created_at?->format('Y-m-d H:i') }}</bdo></td>
                     <td align="{{ $start }}">{{ $bonus->user ? $bonus->user->f_name . ' ' . $bonus->user->l_name : translate('not_found') }}</td>
-                    <td align="{{ $start }}">{{ $bonus->payment_method ? ucwords(translateIfKnown(str_replace('_', ' ', $bonus->payment_method))) : '—' }}</td>
+                    <td align="{{ $start }}">{{ $bonus->payment_method ? \App\Services\Payments\NameOfAGateway::shown(key: $bonus->payment_method) : '—' }}</td>
                     <td align="{{ $end }}"><span dir="ltr">{{ walletBalanceMoney(movement: $bonus, amount: $bonus->admin_bonus) }}</span></td>
                 </tr>
             @endforeach

@@ -8,6 +8,7 @@
 
 @section('content')
     <x-k.area name="making" script />
+    <x-k.area name="matrix" script />
     @php $product = null; @endphp
     <div class="content container-fluid k-making" data-k-making data-k-needed="{{ translate('this_field_is_required') }}">
         <x-k.page-header :title="translate('Add_New_Product')" :back="route('admin.products.list', ['type' => 'in-house'])" :back-label="translate('products')">

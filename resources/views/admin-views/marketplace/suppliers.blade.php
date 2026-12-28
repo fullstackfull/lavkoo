@@ -13,10 +13,9 @@
         </x-k.page-header>
 
         @if ($suppliers->isNotEmpty() || $search)
-            <form method="get" class="k-byname" role="search">
-                <label class="visually-hidden" for="supplier-search">{{ translate('search') }}</label>
-                <input type="search" name="search" id="supplier-search" value="{{ $search }}" class="form-control" placeholder="{{ translate('name_of_a_supplier') }}">
-                <button class="k-round" aria-label="{{ translate('search') }}"><x-k.icon name="search" :size="18" /></button>
+            <form method="get" class="k-search k-byname" role="search">
+                <x-k.icon name="search" :size="15" />
+                <input type="search" name="search" id="supplier-search" value="{{ $search }}" class="k-input" placeholder="{{ translate('name_of_a_supplier') }}" aria-label="{{ translate('search') }}">
             </form>
         @endif
 

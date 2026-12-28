@@ -36,7 +36,7 @@
             <div class="flex-grow-1 w-100">
                 <h3 class="title text-truncate text-wrap line-2">{{ translate('warning').'!'}}</h3>
                 <span class="warning-message">
-                    {{ translate('though_it_is_a_demo_site').'.'.translate('_our_system_automatically_reset_after_one_hour_&_that_why_you_logged_out').'.' }}
+                    {{ translate('though_it_is_a_demo_site') . '. ' . translate('_our_system_automatically_reset_after_one_hour_&_that_why_you_logged_out').'.' }}
                 </span>
             </div>
             <button type="button"

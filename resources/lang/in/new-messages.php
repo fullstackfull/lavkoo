@@ -12837,4 +12837,7 @@ return [
 	'orders_on_this_sheet' => 'इस शीट के ऑर्डर',
 	'this_price_is_removed_and_an_order_on_this_road_no_longer_pays_it' => 'यह कीमत हटा दी जाएगी और इन दो बाज़ारों के बीच के ऑर्डर पर अब लागू नहीं होगी।',
 	'some_products_are_about_to_run_out_the_list_of_limited_stock_names_them' => 'कुछ उत्पाद खत्म होने वाले हैं। सीमित स्टॉक की सूची में वे दिए गए हैं।',
+	'the_first_rule_to_ring_was_:rule' => 'पहला नियम जो बजा: :rule',
+	'taken_off_their_requests_beyond_what_they_asked_for' => 'माँगी गई राशि से अधिक घटाया गया',
+	'the_last_counting_was_:time_ago' => 'आख़िरी गिनती :time पहले हुई',
 ];

@@ -3,7 +3,7 @@
     use App\Services\Reports\WhatOurOwnShopSold;
 
     $names = $categories->pluck('name', 'id');
-    $powders = ['var(--p-sand)', 'var(--p-em)', 'var(--p-fall)', 'var(--p-info)'];
+    $powders = ['var(--p-sand)', 'var(--p-em)', 'var(--p-chart-6)', 'var(--p-info)'];
     $turn = 0;
 @endphp
 <section class="k-pane k-night k-stage k-palette-stage">

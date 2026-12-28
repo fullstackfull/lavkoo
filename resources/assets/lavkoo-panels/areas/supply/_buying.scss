@@ -1,5 +1,5 @@
 // ---- a list is asked by name
-.k-byname { display: flex; align-items: center; gap: 10px; max-width: 420px; margin: 0 0 24px; input { flex: 1; } }
+.k-byname.k-byname { width: 100%; max-width: 360px; margin: 0 0 24px; }
 
 // ---- suppliers: the plate of each at its end of the road, and what is on the road from it
 .k-senders { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
