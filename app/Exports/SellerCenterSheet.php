@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Services\Documents\SheetDress;
 use Generator;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromGenerator;
@@ -13,10 +14,11 @@ use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
- * A list of the Seller Center as a sheet: a heading and one row for each line of the screen.
+ * A list of the Seller Center as a sheet: a heading that stays in sight, in the sand of the house, and one row for each line of the screen.
  *
  * What a customer or a seller wrote stays text. A name that begins with an equals sign is a name, and not a formula in the seller's sheet.
  */
@@ -47,7 +49,10 @@ final class SellerCenterSheet extends DefaultValueBinder implements FromGenerato
     /** @return array<int, array<string, mixed>> */
     public function styles(Worksheet $sheet): array
     {
-        return [1 => ['font' => ['bold' => true]]];
+        $sheet->setRightToLeft(session('direction') === 'rtl');
+        $sheet->freezePane('A2');
+
+        return [1 => ['font' => ['bold' => true], 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => SheetDress::SAND]]]];
     }
 
     public function bindValue(Cell $cell, mixed $value): bool

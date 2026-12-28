@@ -349,6 +349,8 @@ class OrderStorefrontSnapshotTest extends TestCase
             // of them. The value stays beside the amount as the figure's pseudo-order, which is what `orderMoney()` prints it through. Writes
             // nothing and touches no column.
             'Modules/TaxModule/app/Services/TaxReportMoney.php',
+            // Says, in the shape of its answer, that the days and sums of the money that went back carry the rate beside the currency. Writes nothing.
+            'app/Contracts/Repositories/RefundTransactionRepositoryInterface.php',
             // Says in its answers' shapes that each sum the figures of a dashboard are made of comes with the currency and the rate of its group. Reads and
             // writes nothing itself.
             'app/Contracts/Repositories/SalesFiguresRepositoryInterface.php',
@@ -376,6 +378,10 @@ class OrderStorefrontSnapshotTest extends TestCase
             'app/Models/OrderEditHistory.php',
             // Reads the order's rate to decide whether the row's stored amount can be shown in the order's own currency; writes nothing.
             'app/Models/RefundTransaction.php',
+            // Asks for the column beside the currency, where the settlements have both, so that the sums of a shop are one row for each money. Writes nothing.
+            'app/Repositories/OrderTransactionRepository.php',
+            // Reads the rate a refund recorded into the GROUP BY of the sums by day, so that two moneys are never one figure. Writes nothing.
+            'app/Repositories/RefundTransactionRepository.php',
             // CARRIES the rate of each per-currency block of the two EXPENSE summary documents on to the view, as the block's pseudo-order --
             // the expense half of owner-register decision §3.7, whose order half is `TransectionReportPdfService` below. Which block an order
             // belongs in is `TotalsInCurrencyBlocks`'s to say, listed further down. Writes nothing and touches no column.
@@ -438,6 +444,10 @@ class OrderStorefrontSnapshotTest extends TestCase
             // rate is one, and any other rate is counted UNPRICED rather than re-scaled by a conversion rule nobody has approved. It also names it in
             // the PUBLISHED rule beside the figure (`priced_when: currency_rate = 1`), so a reader of the number knows what makes it safe to read.
             'app/Services/PlatformAdmin/PlatformMarketFigures.php',
+            // Reads the rate into the GROUP BY of what a till sold today: sales of one currency at two rates are one sum at the last of them. Writes nothing.
+            'app/Services/Pos/CounterOfAShop.php',
+            // CARRIES the rate of each block of one money on to the page of the refunds, as the block's pseudo-order. Writes nothing and touches no column.
+            'app/Services/Refund/WhatFlowedBack.php',
             // Hands the rate of each group of refunds on to the summary paper as the block's pseudo-order, or null for the one figure that paper
             // prints while totals are not taken apart. Reads what `RowsByCurrency` below grouped by; writes nothing.
             'app/Services/RefundTransactionService.php',
@@ -454,6 +464,8 @@ class OrderStorefrontSnapshotTest extends TestCase
             'app/Services/Reports/TotalsInCurrencyBlocks.php',
             // CARRIES the rate `WalletRowMoney` answers for each sum of the bonuses on to the page, as half of the block's pseudo-order. Writes nothing.
             'app/Services/Reports/WalletBonusReport.php',
+            // Reads the rate off the order behind each settlement as half of the key of a block, and carries it on to the view. Writes nothing.
+            'app/Services/Reports/WhatStaysWithAShop.php',
             // READS the rate as half of the currency a day's sales are drawn in, so that a skyline is never made of two currencies. Writes nothing.
             'app/Services/Reports/WhatWasSoldOverTime.php',
             // A WRITER, on the orders row it creates and nowhere else. It is one of the four paths in this application that create an
