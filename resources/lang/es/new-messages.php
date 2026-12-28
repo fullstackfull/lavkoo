@@ -534,7 +534,7 @@ return [
 	'System_Setup' => 'System Setup',
 	'Login_Settings' => 'Login Settings',
 	'Email_Template' => 'Email Template',
-	'Gallery' => 'Gallery',
+	'Gallery' => 'Gestor de archivos',
 	'3rd_Party_Setup' => '3rd Party Setup',
 	'Payment_Methods' => 'Payment Methods',
 	'Firebase' => 'Firebase',

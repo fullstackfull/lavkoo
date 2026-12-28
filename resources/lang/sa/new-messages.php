@@ -5458,7 +5458,7 @@ ____________________________________________________on_search_engines_and_see_th
 	'this_theme_belongs_to_another_market' => 'هذه الواجهة تتبع سوقاً أخرى',
 	'Account_Blocked' => 'تم حظر الحساب',
 	'Account_Unblocked' => 'تم رفع الحظر عن الحساب',
-	'Active_the_addon_you_want_to_use_for_your_system' => 'قم بتنشيط الملحق الذي تريد استخدامه لنظامك',
+	'Active_the_addon_you_want_to_use_for_your_system' => 'فعّل الإضافة التي تريد استخدامها في متجرك',
 	'Add_Delivery_Man' => 'إضافة مندوب',
 	'Add_New_Customer' => 'إضافة عميل جديد',
 	'Add_New_Method' => 'إضافة طريقة جديدة',

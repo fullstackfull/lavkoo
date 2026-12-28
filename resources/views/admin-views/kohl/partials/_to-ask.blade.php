@@ -21,9 +21,18 @@
     </x-k.choose>
 @endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'drop', 'says' => translate('the_place_a_picture_is_laid_down_in'), 'use' => '&lt;x-k.drop shape="2/1" :src="…">&lt;input type="file" class="upload-file__input single_file_input" name="…">&lt;/x-k.drop>', 'on' => 'k-specimen__stage--drops'])
-    <x-k.drop><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="1"></x-k.drop>
-    <x-k.drop shape="2/1" :src="dynamicAsset(path: 'public/assets/lavkoo/scenes/shelf.webp')" :can-be-removed="true"><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="2"></x-k.drop>
-    <x-k.drop round><input type="file" class="upload-file__input single_file_input" accept="image/*" aria-label="3"></x-k.drop>
+    <div>
+        <x-k.drop><input type="file" data-picture="product" class="upload-file__input single_file_input" accept="image/*" aria-label="1"></x-k.drop>
+        <x-media-guide for="product" />
+    </div>
+    <div>
+        <x-k.drop shape="2/1" :src="dynamicAsset(path: 'public/assets/lavkoo/scenes/shelf.webp')" :can-be-removed="true"><input type="file" data-picture="notification" class="upload-file__input single_file_input" accept="image/*" aria-label="2"></x-k.drop>
+        <x-media-guide for="notification" />
+    </div>
+    <div>
+        <x-k.drop round><input type="file" data-picture="person" class="upload-file__input single_file_input" accept="image/*" aria-label="3"></x-k.drop>
+        <x-media-guide for="person" />
+    </div>
 @endcomponent
 @component('admin-views.kohl.partials._specimen', ['name' => 'languages, save', 'says' => translate('a_text_in_every_language_and_the_bar_that_names_what_was_changed'), 'use' => '&lt;x-k.languages>…&lt;/x-k.languages> … &lt;x-k.save>&lt;x-k.button variant="primary" type="submit">…&lt;/x-k.button>&lt;/x-k.save>'])
     <form data-k-of-no-address id="k-demo-form">

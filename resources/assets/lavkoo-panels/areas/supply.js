@@ -29,11 +29,12 @@
         document.querySelector(`label[for="${number.id}"]`)?.setAttribute('for', words.id);
 
         const picture = (product) => {
-            const said = create('span'), name = create('b', '', product.name), more = create('small', '', [product.market, `#${product.id}`].filter(Boolean).join(' · '));
+            const said = create('span'), name = create('b', '', product.name), more = create('small');
             const photo = create('img');
             photo.src = product.picture;
             photo.alt = '';
             name.dir = 'auto';
+            more.append(...[product.market, `#${product.id}`].filter(Boolean).map((fact) => create('bdi', '', fact)));
             said.append(name, more);
             return [photo, said];
         };
