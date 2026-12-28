@@ -16,7 +16,7 @@ function getRefundDetails(route) {
         }else{
             toastr.error(response.message);
         }
-    })
+    }).fail(() => toastr.error($("#refund_details_modal").data("not-there")));
 }
 
 $('.action-digital-product-download').on('click', function (){

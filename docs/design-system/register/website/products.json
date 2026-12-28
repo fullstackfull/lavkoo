@@ -41,7 +41,7 @@
         "fields": 9,
         "old look": 0,
         "state": "composed",
-        "composed": "One stage by night: the photograph large under its lamp with its small ones in niches, and over the edge a sheet with the name, one price, the shades as they are and one button that says what it does; under it the reading, the voices with their spread and pictures, and what goes with it"
+        "composed": "A night stage with the photograph under its lamp and the small ones in niches, and over its edge a sheet with the name, one price, the shades and sizes called in the reader's language (sold-out ones crossed and named) and one main button; a phone sees the price on its first screen. Below stand the description, the reviews with their spread and photos, the seller, and the products that go with it."
     },
     "resources/themes/default/web-views/products/flash-deals.blade.php": {
         "name": "Flash Deal Products",
