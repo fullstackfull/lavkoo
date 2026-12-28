@@ -6,10 +6,13 @@ use App\Http\Controllers\Admin\Product\ProductController as AdminProductControll
 use App\Http\Controllers\Vendor\Product\ProductController as VendorProductController;
 use App\Models\Seller;
 use Illuminate\Contracts\View\View as ViewContract;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\BuildsProductCatalog;
 use Tests\Support\BuildsTaxModuleWorld;
 use Tests\Support\RestoresLanguageFiles;
+use Tests\Support\TeachesSqliteTheDateFunctionsOfMysql;
 use Tests\TestCase;
 
 /**
@@ -28,7 +31,7 @@ use Tests\TestCase;
  * The refusal stays where it was rather than moving to the top as the admin's is, for the reason the method now states: the seller's
  * lookup is the SCOPED one, its eager loads depend on the tax read above it, and the one lookup that could be asked first --
  * `getFirstWhereActive` -- also requires `status`, so refusing on that would stop a seller opening their own INACTIVE product. That page
- * renders on purpose, with its unavailable block hidden at `resources/views/vendor-views/product/view.blade.php:89`, and
+ * renders on purpose, without the way to the website that the counter shows only for a product customers can open, and
  * `test_a_sellers_own_inactive_product_is_still_served()` holds it so the refusal cannot creep up there later.
  *
  * Same family as the fifteen admin actions of `8cb4c881`, card #175 ("refuses nothing and says nothing") and card #207 ("declares two
@@ -40,6 +43,7 @@ class BothProductViewsSayAProductIsNotThereTest extends TestCase
     use BuildsProductCatalog;
     use BuildsTaxModuleWorld;
     use RestoresLanguageFiles;
+    use TeachesSqliteTheDateFunctionsOfMysql;
 
     private const NO_SUCH_ID = 7707;
 
@@ -62,6 +66,12 @@ class BothProductViewsSayAProductIsNotThereTest extends TestCase
         // exists for, and the reason it is named here rather than designed away.
         $this->createTaxModuleTables();
         $this->seedCatalog();
+        // The page shows what the product sold day by day, out of the orders.
+        $this->teachSqliteTheDateFunctionsOfMysql();
+        Schema::hasTable('orders') || Schema::create('orders', static function (Blueprint $table): void {
+            $table->id();
+            $table->timestamps();
+        });
         // No page size is set here on purpose. The reviews list at the foot of this page used to be handed
         // `getWebConfig(name: 'pagination_limit')` raw against a `string|int $dataLimit`, so an installation with no such row answered
         // this page with a TypeError and a size had to be stored before these cases could measure anything. Card #286 gave that setting

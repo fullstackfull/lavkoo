@@ -9,7 +9,7 @@
     $state = ShopWindow::stateOf(product: $product);
     $limit = ProductShelf::limitOf(product: $product);
     $left = (int) $product->current_stock;
-    $stands = match (true) { $left <= 0 => 'gone', $left <= $limit => 'low', default => 'full' };
+    [$stands, $level] = ProductShelf::bottleOf(left: $left, limit: $limit);
     $productName = str_replace("'", '`', $product['name']);
     $asks = Session::get('direction') === 'rtl' ? '؟' : '?';
 @endphp
@@ -43,7 +43,7 @@
     <td class="k-cell--stock">
         @if ($product['product_type'] === 'physical')
             <span class="k-left is-{{ $stands }}">
-                <i data-k-bottle="{{ ['drop', 'square', 'round', 'pump'][$product['id'] % 4] }}" data-k-level="{{ $stands === 'low' ? round(.08 + .22 * $left / $limit, 2) : min(1, round(.3 + .7 * ($left - $limit) / ($limit * 4), 2)) }}" data-k-state="{{ $stands }}" aria-hidden="true"></i>
+                <i data-k-bottle="{{ ['drop', 'square', 'round', 'pump'][$product['id'] % 4] }}" data-k-level="{{ $level }}" data-k-state="{{ $stands }}" aria-hidden="true"></i>
                 <span><b class="k-num">{{ number_format($left) }}</b>
                     @if ($product->current_stock <= 0)
                         <small>{{ translate('Out_of_Stock') }}</small>
