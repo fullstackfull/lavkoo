@@ -47,7 +47,7 @@
                 <section class="lk-basket__shop cart_information" aria-label="{{ $shop?->name ?? translate('vendor_not_available') }}">
                     <header class="lk-basket__of">
                         @if ($shop)
-                            <label class="lk-tick"><input type="checkbox" class="shop-head-check" aria-label="{{ translate('select_all') }}: {{ $shop->name }}"><span class="lk-tick__mark" aria-hidden="true"><x-lk.icon name="check" /></span></label>
+                            <label class="lk-tick"><input type="checkbox" class="shop-head-check" autocomplete="off" aria-label="{{ translate('select_all') }}: {{ $shop->name }}"><span class="lk-tick__mark" aria-hidden="true"><x-lk.icon name="check" /></span></label>
                             <a class="lk-basket__name" href="{{ route('vendor-shop', ['slug' => $shop->slug]) }}">
                                 <img src="{{ getStorageImages(path: $shop->image_full_url, type: 'shop') }}" alt="" width="40" height="40" loading="lazy" decoding="async"><b>{{ $shop->name }}</b><x-lk.icon name="arrow-end" size="16" :directional="true" />
                             </a>
@@ -90,7 +90,7 @@
                             <li class="lk-line {{ $checkProductStatus == 0 ? 'is-gone' : '' }}" data-lk-line="{{ $cartItem['id'] }}" data-product-id="{{ $cartItem['product_id'] }}" data-lk-again="{{ json_encode(array_filter($again)) }}">
                                 <div class="lk-line__photo">
                                     <a @if ($checkProductStatus == 1) href="{{ route('product', $cartItem['slug']) }}" @endif tabindex="-1" aria-hidden="true"><x-lk.arch :src="getStorageImages(path: $cartItem?->product?->thumbnail_full_url, type: 'product')" :width="112" :height="140" /></a>
-                                    <label class="lk-tick"><input type="checkbox" class="shop-item-check" aria-label="{{ translate('select') }}: {{ $cartItem['name'] }}" value="{{ $cartItem['id'] }}" @checked($cartItem['is_checked'])><span class="lk-tick__mark" aria-hidden="true"><x-lk.icon name="check" /></span></label>
+                                    <label class="lk-tick"><input type="checkbox" class="shop-item-check" autocomplete="off" aria-label="{{ translate('select') }}: {{ $cartItem['name'] }}" value="{{ $cartItem['id'] }}" @checked($cartItem['is_checked'])><span class="lk-tick__mark" aria-hidden="true"><x-lk.icon name="check" /></span></label>
                                 </div>
                                 <div class="lk-line__said">
                                     <a class="lk-line__name" @if ($checkProductStatus == 1) href="{{ route('product', $cartItem['slug']) }}" @endif>{{ $cartItem['name'] }}</a>

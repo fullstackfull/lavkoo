@@ -123,7 +123,9 @@ function loadReviewOnDetailsPage() {
         },
         beforeSend: () => window.lk && window.lk.waits(document.querySelector(".view_more_button")),
         complete: () => window.lk && window.lk.waits(document.querySelector(".view_more_button"), false),
+        error: sayItFailed,
         success: function (data) {
+            loadReviewCount++;
             const alreadyThere = $(".show-instant-image").length;
             $("#product-review-list").append(data.productReview);
             if (data.checkReviews == 0 || $("#product-review-list .lk-voice").length >= Number($(".view_more_button").data("all") || Infinity)) {
@@ -138,7 +140,6 @@ function loadReviewOnDetailsPage() {
             });
         },
     });
-    loadReviewCount++;
 }
 
 $("#chat-form").on("submit", function (e) {
@@ -161,6 +162,7 @@ $("#chat-form").on("submit", function (e) {
             });
             $("#chat-form").trigger("reset");
         },
+        error: sayItFailed,
     });
 });
 

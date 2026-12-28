@@ -4,6 +4,7 @@ $(function () {
     const line = document.getElementById("msgInputValue"), sends = form.querySelector("progress"), button = document.getElementById("msgSendBtn");
     const addressOf = (person) => $("#chatting-post-url").data("url") + person.data("user-id");
     const chosen = () => $(".get-ajax-message-view.active");
+    let shown = chosen();
 
     $.ajaxSetup({ headers: { "X-XSRF-TOKEN": $('meta[name="csrf-token"]').attr("content") } });
 
@@ -21,21 +22,31 @@ $(function () {
         form.hidden = isClosed;
     }
 
+    /** The letters of the other shop did not come: the mark goes back to the shop whose letters and name stand there. */
+    function stayWith(person) {
+        if (!person.is(chosen())) return;
+        person.removeClass("active");
+        shown.addClass("active");
+        toastr.error(form.dataset.wordFailed);
+    }
+
     $(".get-ajax-message-view").on("click", function () {
-        const person = $(this);
-        if (person.is(chosen())) return;
-        chosen().removeClass("active");
+        const person = $(this), before = chosen();
+        if (person.is(before)) return;
+        before.removeClass("active");
         person.addClass("active").removeClass("is-new");
         $("#count-unread-messages-" + person.data("user-id")).remove();
         form.reset();
         talk.setAttribute("aria-busy", "true");
         $.get(addressOf(person)).done((answer) => {
-            if (!answer.userData || !person.is(chosen())) return;
+            if (!person.is(chosen())) return;
+            if (!answer.userData) return stayWith(person);
             talk.innerHTML = answer.chattingMessages;
             $(".profile-image").attr("src", answer.userData.image);
             $(".profile-name").text(answer.userData.name);
             shopIs(answer.userData);
-        }).always(() => talk.removeAttribute("aria-busy"));
+            shown = person;
+        }).fail(() => stayWith(person)).always(() => talk.removeAttribute("aria-busy"));
     });
 
     $(form).on("submit", function (event) {
