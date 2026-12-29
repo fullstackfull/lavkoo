@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('ai_settings', 'customer_image_upload_limit')) {
+            return;
+        }
+
         Schema::table('ai_settings', function (Blueprint $table) {
             $table->integer('customer_image_upload_limit')->default(0)->after('customer_generate_limit');
         });
