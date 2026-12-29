@@ -299,7 +299,7 @@ const groups = {
         };
         const copied = async (feature) => { await tap(at(page, feature)); await page.waitForTimeout(500); return page.evaluate(() => navigator.clipboard.readText()); };
         await step('SC-4856073550', 'a guest who buys from two shops copies the number of each order and brings its invoice', [true, true], async () => {
-            await buy(2, 653);
+            await buy(2, one("SELECT p.id FROM products p JOIN sellers s ON s.id=p.user_id AND s.status='approved' WHERE p.added_by='seller' AND p.storefront_country='SA' AND p.status=1 AND p.request_status=1 AND p.current_stock>8 AND p.minimum_order_qty=1 AND p.variation='[]' ORDER BY p.id LIMIT 1"));
             const said = await copied('copy-the-number');
             const invoice = await page.request.get(await at(page, 'invoice-of-a-placed-order').first().getAttribute('href'));
 

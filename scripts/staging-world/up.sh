@@ -35,6 +35,7 @@ start pay env -i PATH=/usr/bin:/bin PHP_CLI_SERVER_WORKERS=2 STAND_IN_PROVIDER_F
 sed -e "s|@HOME@|$HOME_OF_WORLD|g" -e "s|@GROUP@|$GROUP|" -e "s|@WORKERS@|${WORLD_WORKERS:-4}|" "$HERE/fpm.conf.template" > "$HOME_OF_WORLD/etc/fpm.conf"
 sed -e "s|@HOME@|$HOME_OF_WORLD|g" -e "s|@PORT@|$PORT|g" "$HERE/nginx.conf.template" > "$HOME_OF_WORLD/etc/nginx.conf"
 
+rm -f "$HOME_OF_WORLD"/cache/{config,services}.php   # they name the providers of the copy that was here, `mark.php`'s own among them
 artisan config:cache
 artisan migrate --force --no-interaction > "$LOGS/migrate.log" 2>&1 || { tail -20 "$LOGS/migrate.log" >&2; stop "a migration of this code failed: $LOGS/migrate.log"; }
 artisan cache:clear

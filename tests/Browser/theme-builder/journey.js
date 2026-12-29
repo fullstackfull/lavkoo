@@ -375,7 +375,10 @@ async function publishing(session) {
     for (const one of [calm]) { await one.emulateMedia({ reducedMotion: 'reduce' }); await one.setViewportSize({ width: 1280, height: 900 }); }
     const customer = await buyer.newPage();
     for (const one of [calm, customer]) await one.addInitScript(() => { window.setInterval = () => 0; });
-    const visit = async (one, address) => { await one.goto(address, { waitUntil: 'load', timeout: 90000 }); await picturesAreIn(one); await one.waitForTimeout(800);
+    const visit = async (one, address) => { await one.goto(address, { waitUntil: 'load', timeout: 90000 }); await picturesAreIn(one);
+        // The shop lays its lower sections out one after the other; before that they stand at a height that is only reckoned.
+        await one.waitForFunction(() => !document.querySelector('html.lk-js body.lk .tbs ~ .tbs:not(.is-laid)'), null, { timeout: 30000 });
+        await one.waitForTimeout(800);
         // Two visits are never at the same second, and a clock is as wide as its digits.
         await one.evaluate(() => document.querySelectorAll('[class*="clock"] *, [data-ml-countdown] *').forEach((digit) => { if (!digit.children.length && /^\s*\d+\s*$/.test(digit.textContent)) digit.textContent = '00'; }));
         return shownHome(one); };

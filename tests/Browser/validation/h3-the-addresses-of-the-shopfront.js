@@ -7,7 +7,8 @@ const { signInOnTheSite } = require('./shopper');
 const { one, made, there, use, send, step, holds, now, aPicture, run } = require('./addresses')({
     script: 'h3-the-addresses-of-the-shopfront', market: 'SA', role: 'customer', home: '/',
 });
-const WHO = 'customer2141.sa@world.test';
+// The small world has no customer of that number: there the first one asks.
+const WHO = one("SELECT email FROM users WHERE email IN ('customer2141.sa@world.test','customer1.sa@world.test') ORDER BY email='customer2141.sa@world.test' DESC LIMIT 1");
 const HER = one(`SELECT id FROM users WHERE email='${WHO}'`);
 const [first, second] = rows("SELECT id, name, slug, minimum_order_qty FROM products WHERE storefront_country='SA' AND status=1 AND request_status=1 AND product_type='physical' AND current_stock>50 AND (variation IS NULL OR variation IN ('','[]')) ORDER BY id LIMIT 2");
 const mine = (table, column = 'customer_id') => Number(one(`SELECT COUNT(*) FROM ${table} WHERE ${column}=${HER}`));
@@ -120,7 +121,7 @@ const groups = {
         await holds('SC-31aa22603f', 'the code to invite a friend with is on its page', '/refer-earn', () => one(`SELECT referral_code FROM users WHERE id=${HER}`));
         rows(`UPDATE business_settings SET value='${invited}' WHERE type='ref_earning_status'`);
         artisan('cache:clear');
-        await step('SC-567b025c6d', 'the invoice of an order is brought', [200, '%PDF'], async () => {
+        await step('SC-6d807bd207', 'the invoice of an order is brought', [200, '%PDF'], async () => {
             const { status, body } = await send('GET', `/generate-invoice/${last}`);
 
             return [status, body.subarray(0, 4).toString()];

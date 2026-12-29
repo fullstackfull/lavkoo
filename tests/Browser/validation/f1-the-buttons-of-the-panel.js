@@ -1,6 +1,7 @@
 // The buttons of the admin panel that no journey goes by: each is pressed by hand in the state it was made for, and what the page or the database says afterwards is what counts.
 //
 //   node tests/Browser/validation/f1-the-buttons-of-the-panel.js [--record] [--only=pictures,forms]
+//   Its controls are named by the mark `scripts/validation/mark.php` writes into the world's copy of the code, after every deploy. The orders and shops it opens are those of the full world (--size=full).
 const { BASE, launch, signIn, go: goTo, rows, artisan, judge } = require('./lib');
 const { picture } = require('./pictures');
 
@@ -10,7 +11,7 @@ const one = (question) => { const [row] = rows(question); return row ? Object.va
 let page;
 /** A page still on its way from the button before is waited for, and the address is asked for again. */
 const go = (who, address) => goTo(who, address).catch(async (fault) => {
-    if (!String(fault.message).includes('interrupted by another navigation')) throw fault;
+    if (!/interrupted by another navigation|ERR_ABORTED/.test(fault.message)) throw fault;
     await who.waitForLoadState('load');
     await who.waitForTimeout(1500);
     await goTo(who, address);
@@ -34,10 +35,9 @@ const pencil = (id, address, before = async () => {}) => step(id, `the pencil on
     await go(page, address);
     await pause(800);
     await before();
-    const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
-    await button(id).first().evaluate((element) => element.click());
+    await Promise.all([page.waitForEvent('filechooser', { timeout: 8000 }), button(id).first().evaluate((element) => element.click())]);
 
-    return await chooser.then(() => 'a file can be chosen');
+    return 'a file can be chosen';
 });
 
 const groups = {
@@ -55,7 +55,7 @@ const groups = {
         if (draft) await pencil(over('image'), `/admin/blog/draft-edit/${draft}`);
     },
     resets: async () => {
-        for (const [id, address, field, before = async () => {}] of [['BT-70150b9302', '/admin/blog/add', 'input[name="writer"]'], ['BT-c727965a48', '/admin/blog/edit?id=1', 'input[name="writer"]'], [['FM-b2b11856e9', '#social-media-links [type=reset]'], '/admin/pages-and-media/social-media', '#link', () => page.locator('.k-hearth__mark.is-missing').first().click()]]) {
+        for (const [id, address, field, before = async () => {}] of [['BT-70150b9302', '/admin/blog/add', 'input[name="writer"]'], ['BT-c727965a48', '/admin/blog/edit?id=1', 'input[name="writer"]'], [['FM-b2b11856e9', '#social-media-links [type=reset]'], '/admin/pages-and-media/social-media', '#link', () => page.locator('.k-hearth__mark.is-missing').first().click()], [['FM-b42d6684fc', '.k-found:not([hidden]) [type=reset]'], '/admin/pages-and-media/social-media', '.k-found:not([hidden]) form.k-found__link input[name=link]', () => page.locator('.k-hearth__mark:not(.is-missing)').first().click()]]) {
             await step(id, `reset puts ${address} back as it was`, 'as it was', async () => {
                 await go(page, address);
                 await pause(900);
@@ -595,7 +595,8 @@ const groups = {
             return (await answer).status();
         });
         await step('BT-0d03fae174', 'a rider is added', 1, async () => {
-            const before = Number(one('SELECT COUNT(*) FROM delivery_men'));
+            const riders = () => Number(one('SELECT COUNT(*) FROM delivery_men'));
+            const before = riders();
             await go(page, '/admin/delivery-man/add');
             await pause(700);
             const phone = `5${String(Date.now()).slice(-8)}`;
@@ -608,10 +609,10 @@ const groups = {
             const confirm = page.locator('.swal2-confirm');
             if (await confirm.isVisible().catch(() => false)) await confirm.click();
             await pause(3000);
-            const said = await page.evaluate(() => [...document.querySelectorAll('.toast, .toast-item, .toast-message, .invalid-feedback')].map((one) => one.innerText.trim()).filter(Boolean).join(' | ').slice(0, 200));
-            const more = Number(one('SELECT COUNT(*) FROM delivery_men')) - before;
+            // The page leaves for the list once the rider is written, so what it says is read only where none was.
+            for (let waited = 0; riders() === before && waited < 12000; waited += 500) await pause(500);
 
-            return more || said;
+            return riders() - before || page.evaluate(() => [...document.querySelectorAll('.toast, .toast-item, .toast-message, .invalid-feedback')].map((one) => one.innerText.trim()).filter(Boolean).join(' | ').slice(0, 200));
         });
     },
     orders: async () => {
@@ -1083,10 +1084,9 @@ const groups = {
         await step(over('image'), 'the pencil on the picture of a brand opens the window that chooses a file', 'a file can be chosen', async () => {
             await go(page, `/admin/brand/update/${one('SELECT MIN(id) FROM brands')}`);
             await pause(900);
-            const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
-            await button(over('image')).first().evaluate((element) => element.click());
+            await Promise.all([page.waitForEvent('filechooser', { timeout: 8000 }), button(over('image')).first().evaluate((element) => element.click())]);
 
-            return chooser.then(() => 'a file can be chosen');
+            return 'a file can be chosen';
         });
         for (const [id, address, prefix, table] of [['BT-c2dc68ded0', '/admin/commerce/campaigns', 'cp', 'experience_campaigns'], ['BT-c92a872456', '/admin/commerce/collections', 'cx', 'product_collections']]) {
             await step(id, `${address}: a new one is made by its form`, 1, async () => {
@@ -1644,6 +1644,8 @@ const groups = {
     page = await signIn(browser, 'owner');
     page.setDefaultTimeout(9000);
     page.setDefaultNavigationTimeout(40000);
+    // A new order asks for attention wherever somebody of the head office is.
+    page.addLocatorHandler(page.locator('#popup-modal.show'), (box) => box.locator('.ignore-check-order').click());
     page.on('dialog', (dialog) => dialog.accept());
     for (const [name, run] of Object.entries(groups)) if (!only || only.includes(name)) { try { await run(); } catch (fault) { console.log(`STOPPED ${name}: ${fault.message.split('\n')[0]}`); } }
     console.log(`${count()} checks, ${faults().length} faults`);

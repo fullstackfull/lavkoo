@@ -2,12 +2,12 @@
 
 هذه الصفحة مولّدة من ملفات النتائج بالأمر `php scripts/validation/dashboard.php`، ولا يُكتب فيها رقم باليد. النسخة المرئية: [`dashboard.html`](dashboard.html)، ونقطة الاستعادة: [`BASELINE.md`](BASELINE.md)، وطريقة إضافة نتيجة: [`RESULTS.md`](RESULTS.md).
 
-**اختُبرت 7,444 من 8,422 وظيفة قابلة للاختبار الآن (88.4%)، ونجح منها 7,442، وفشل 2؛ والمجموع 9,188.**
+**اختُبرت 8,418 من 8,418 وظيفة قابلة للاختبار الآن (100%)، ونجح منها 8,418، وفشل 0؛ والمجموع 9,188.**
 
 - هذه نسبة ما اختُبر، وليست نسبة ما كُتب من الكود. ما كُتب من الكود في آخر الصفحة وحده.
 - فُتحت 0 وظيفة ولم يظهر فيها خطأ، ولم يُختبر عملها، فهي محسوبة ضمن «لم يُختبر» (NOT TESTED).
 - مرّت الاختبارات بعناوين 523 وظيفة. المرور ليس نجاحًا.
-- أجاب بديل محلي (mock) عن مزوّد في 0 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
+- أجاب بديل محلي (mock) عن مزوّد في 1 وظيفة. هذا لا يُحسب نجاحًا، وتبقى «تنتظر جهة خارجية» (BLOCKED — EXTERNAL DEPENDENCY).
 - نتائج تذكر وظائف ليست في الجرد، ولم تُحسب: `MN-4b0a6e9112`، `RT-dc83998114`، `SC-b1a6101e8e`، `MN-d07b894725`، `MN-0d53efba54`، `MN-134a1f1d81`، `MN-5108b5815c`، `MN-db47926aaf`، `MN-479fc23713`، `MN-f89976c1f9`، `MN-075ccb7c06`، `MN-bc821b9276`، `MN-fa94d4da7f`، `MN-7919bc9831`، `MN-104a1cce9d`، `MN-e5dfeb1a81`، `MN-e7dee561a8`، `MN-a82099a171`، `MN-6744661ab2`، `MN-a5e56b30fb`، `MN-047e7a1b44`، `MN-c7ac9ccaeb`، `MN-94a7aef8f7`، `MN-bf4978f6d3`، `MN-f0b85f062a`، `MN-233f491c0d`، `MN-31e469c89c`، `MN-d9365ebf4d`، `MN-d6896cb1ad`، `MN-909161c6c0`، `MN-001b362dbc`، `MN-d1c8c51bb2`، `MN-adb6e8225b`، `MN-a9d9bb2f15`، `MN-693b12030b`، `MN-22fe33c8c0`، `MN-7e321f7a89`، `MN-9d574228d8`، `MN-3fdc5f774c`، `MN-ea788862a8`، `MN-c45b001f7d`، `FM-3dfbf3e1a2`، `FM-9ced05d484`، `FM-7641b7ed19`، `RT-3a63c17672`، `BT-4eb26df187`، `BT-842125dc43`، `FM-c594919790`، `FM-83ee29bca0`، `FM-7d92c2da9c`، `TB-d8aac931b6`، `BT-6727d7e6de`، `BT-bc635ef5fa`، `BT-8598fb8c19`، `BT-e8c638b821`، `BT-77d9b8108d`، `BT-752a6fb6fd`، `BT-05b5e737d7`، `BT-ffef19034e`، `BT-58e332a73a`، `BT-cf59651dd2`، `BT-3136cbabab`، `BT-15708a2d7e`، `BT-c146ab00a8`، `FM-bdf3ebf226`، `TB-b7b385036e`، `TB-0dc8d038c5`، `BT-e13f8f069f`، `BT-4b81bdc8cd`، `BT-258753a9b0`، `BT-d33cf08343`، `BT-41fe44cf98`، `BT-b59faeb0fb`، `FM-bbf6478acf`، `FM-c00e1a3832`، `FM-d65b105a5e`، `FM-0c52652690`، `FM-8efa1fda6a`، `BT-1fc77d1a6a`، `BT-2fad5794b7`، `BT-e08be4ebe3`، `BT-6dac027fd9`، `BT-b6c82c0b3a`، `BT-ba43cb4070`، `BT-c200cb2c21`، `BT-c7c061bda3`، `BT-4a58aa6e45`، `BT-cf57176573`، `BT-6c92a1279b`، `BT-5ac4d3b874`، `BT-4edee17658`، `BT-ee38b9136c`، `BT-7f9b38cab9`، `BT-f6f1be971b`، `BT-a1ad43f3ad`، `BT-d9847782c7`، `BT-7df136072b`، `BT-8a174c135f`، `BT-a8392fb674`، `BT-88a65410a0`، `FM-88739331df`، `BT-6282ec5241`، `BT-163254f2f4`، `FM-61bffc41aa`، `FL-33b0ce8091`، `FL-2459002f98`، `BT-12d22c5f3f`، `BT-6da4c7b543`، `BT-eeb718c3c7`، `EX-bede02b293`، `FL-c4dceee96f`، `BT-637c7dec61`، `EX-ff878790ce`، `FL-81c0f45c88`، `BT-d1fcef1df1`، `BT-4b33a1522c`، `BT-d1772dc37b`، `BT-9ba7902de7`، `FM-525e073fa2`، `TB-ce31e1cb61`، `BT-7d6c816a70`، `BT-3ba04eebf3`، `FM-9c10ea6504`، `BT-a93e0aba8e`، `FM-7e1f4cc7e0`، `TB-b2f23e956b`، `BT-ec53bdb7f4`، `BT-26cb58ddbc`، `BT-c0edb887b6`، `FM-be8d1c76be`، `BT-912e374858`، `BT-50e9497510`، `FL-b5fd7bc5a4`، `EX-e4864592d6`، `FM-7d39ca2109`، `FM-6d82e9963e`، `BT-c060d293cb`، `EX-f01b730a2c`، `FL-70b041d4d1`، `TB-2497028b95`، `TB-cb895bee7a`، `BT-132d365231`، `BT-cf7bfc1f7d`، `BT-6e75b5dab8`، `BT-b070c98e0c`، `BT-bc22bfc146`، `BT-3968ab1ce2`، `BT-948b6870a1`، `FM-0aa7b2b3af`، `FM-5c9b9c1058`، `BT-3482a8bcbc`، `BT-25591d0ad7`، `FM-133f2060d2`، `FM-9b956c97db`، `FM-abd2a0f9db`، `FM-372f504126`، `FM-1f728ab5ee`، `BT-32d7bbce06`، `FM-b0de13bd8c`، `FM-c5bb4650a3`، `BT-612e015006`، `BT-5ccf969591`، `BT-2abb679092`، `BT-79ad01d585`، `BT-2ae1e68273`، `BT-8b7604edf0`، `BT-dd81abfe80`، `FM-cb85342e80`، `FM-927b400c24`، `BT-a9d394a25f`، `BT-39c969d31e`، `FM-44f35fdfe7`، `BT-fbd65ac0cc`، `BT-72aa406325`، `BT-6d2dc0849d`، `BT-e17cc9ddc1`، `BT-991029b610`، `BT-a6c607632e`، `BT-cfb85dc8ce`، `BT-8deb612d19`، `EX-4f596e5c2c`، `BT-3797e9867d`، `BT-7a0410a4e5`، `BT-7372f74789`، `BT-0f627d0d78`، `BT-a2c3da3e3f`، `BT-88fd6842df`، `BT-e8b84fe522`، `BT-48c6eadf28`، `BT-89cea59220`، `BT-01f7a7ccca`، `BT-0fad01e611`، `BT-1d45ebd648`، `BT-ce9ea4d707`، `FL-53077894ca`، `FM-aa709d95a8`، `TB-5625fc261f`، `BT-5736c0a0cc`، `BT-ba9c1c1a4e`، `BT-d536dd1a08`، `BT-727dce786e`، `TB-0093ec1ac0`، `BT-1368e5ff54`، `BT-1791b06cc2`، `BT-4b730b8bf8`، `BT-f737a84b15`، `BT-440aebd1d4`، `TB-25580a08b5`، `BT-2fefbe7531`، `BT-54ed3b15f6`، `TB-de21e04eb8`، `BT-f593c4eb25`، `BT-3276d6c2cc`، `BT-97e7acf365`، `BT-bb1016e93a`، `BT-92517c4488`، `BT-998ea448fe`، `BT-2feeab44be`، `BT-e39eeb5302`، `BT-5b6df69c07`، `BT-3e9936a83c`، `EX-a56738507e`، `FM-9a54666fe2`، `BT-c183df483c`، `FL-cb272fa1b1`، `EX-43c389e818`، `BT-9e5e4b3a0f`، `BT-e53415fcf4`، `FL-61c1885594`، `BT-b522dfa600`، `BT-c45cd2c2ae`، `BT-b37ffbcab0`، `BT-06db6719b8`، `BT-1d9674acae`، `FM-7c6541905a`، `FM-059683364f`، `BT-d8514deb7f`، `BT-965044aeb9`، `BT-6adacd1498`، `BT-7c1b2a24a8`، `FM-1d0b8e6de6`، `BT-22248016e9`، `BT-93ce443d8f`، `BT-f73231a462`، `BT-8e53b56a9e`، `BT-acf22bd31d`، `EX-72b0efd327`، `FM-2356b517e2`، `FM-92a5c92287`، `FM-b1e7d5a315`، `FM-80bea519d3`، `FM-e5cb191b1c`، `FL-2654f52eaf`، `FM-bf4b40d68a`، `BT-84b0a41d5d`، `BT-8e0e48a6b4`، `BT-b61f321f60`، `BT-cf872b123e`، `BT-8c7481cf57`، `BT-71a4b03618`، `BT-f312b9f635`، `BT-19cee9527a`، `BT-e5788723a7`، `FM-0e9865c2c6`، `FM-85f50168eb`، `BT-03ec17ca36`، `BT-bc4fba1aa8`، `BT-8d1eda6615`، `BT-e37a2d65d8`، `BT-e100c508af`، `BT-dcc4e217cd`، `BT-fe7bc63d91`، `BT-22de3a354f`، `BT-399846a5f8`، `BT-ad39d0437a`، `EX-27a33a6841`، `BT-1714c5c8cc`، `BT-c067b1a38d`، `BT-6ee16544af`، `BT-b2cbad5a84`، `BT-088050e565`، `BT-dda467e73a`، `FM-0d39494afa`، `FM-eaa91b599f`، `FM-ca3255a4c6`، `FM-c855946421`، `BT-eabf8ee93f`، `BT-33d898babd`، `BT-51da46f5d0`، `BT-fffc220670`، `BT-9afb265ff8`، `BT-bac4623dc9`، `BT-a31d1601d6`، `EX-0c931a65ae`، `FM-3ebb73f754`، `FM-53dd4a223f`، `FM-f665d05b65`، `FM-8a53051eef`، `FM-ff55b4a3ad`، `BT-222e34e2fb`، `BT-14d8ab80c7`، `BT-b85020873c`، `TB-d8741b0598`، `BT-3b65fce065`، `BT-4c0aca7ac6`، `BT-540463600e`، `BT-16694928d2`، `FM-6742d1e452`، `BT-04265c29a4`، `BT-746cfdf597`، `EX-1111034dc3`، `BT-770030ad93`، `FL-e29e89d616`، `FM-6b70cf7423`، `FM-36ee681314`، `TB-a13f27fc2a`، `BT-344c3ed82a`، `BT-8a95d41079`، `TB-7e6fb38287`، `BT-458624af9c`، `EX-b65ccbe1dc`، `BT-607b688246`، `BT-8bf72c94b8`، `BT-7b8aa679ad`، `BT-dfd7de1108`، `BT-be91e68818`، `FL-94cc3cd7a5`، `FM-9d2f5d3955`، `FM-1f482b97f4`، `FM-92806752e7`، `FM-d521db47a3`، `FM-21011e1f49`، `BT-a5411bf163`، `BT-3afa31bc18`، `BT-d118cabbd6`، `BT-76d01a09dd`، `BT-f1248e01c7`، `BT-04f2d66f46`، `BT-b00cc6a733`، `BT-2589b537b2`، `BT-0fd7c83e8d`، `BT-5912dfc261`، `BT-35e4e6458d`، `BT-e6edc919f9`، `BT-bbd1940695`، `BT-0482ccaed8`، `BT-a414cf1bec`، `FM-2a2295cd25`، `FM-c9a87b87f5`، `FM-e5e0bda5e8`، `FM-6c5c0d81a2`، `FM-47fc75a80d`، `BT-f360d99a09`، `BT-e49827945e`، `BT-de09d1fea7`، `BT-eb24b50ddb`، `BT-032f099cb4`، `BT-495b44703a`، `BT-531938e4c7`، `BT-b166fbf6a0`، `TB-894bc6c0d2`، `TB-39c70226a6`، `BT-81bb96156b`، `BT-697e68deed`، `BT-77ab99a786`، `FL-dae92cb85b`، `FM-0fd1a16b38`، `FM-a8aaad023d`، `FM-5756e7734d`، `FM-797510009c`، `BT-938df8384e`، `BT-9542c9a87b`، `BT-ccccd5b00c`، `BT-79c757b1b6`، `FM-c0a8307cde`، `FM-b6ff508cea`، `FM-edb2464000`، `BT-243c52a5cb`، `FM-924e14a0a3`، `FM-f06822315d`، `EX-a8b1644e0c`، `FL-e0bf819a1c`، `EX-7b48076f81`، `FL-75753d4e89`، `BT-da55897a67`، `FL-8dde4dd2c8`، `TB-256d818442`، `BT-6de217ee55`، `TB-e8f2135981`، `BT-217d0e0d3c`، `TB-52c1734222`، `BT-9e4dc1d5de`، `EX-8049d208c9`، `EX-67a2030329`، `FM-939fae70a8`، `BT-7e821842e5`، `BT-3afdc1fcb7`، `FM-cdefb4a173`، `BT-f656db888e`، `BT-922f824506`، `BT-622dd0fc6d`، `FM-9bdc65cd22`، `FM-9f137d523e`، `BT-9a84f49135`، `BT-00788380e9`، `BT-311b4bb5a5`، `BT-e376fa5c42`، `BT-99b3a69635`، `BT-f06216f6b4`، `BT-03d2e89bd1`، `BT-c423f71a5d`، `BT-33e5a276ec`، `BT-fb809bd13c`، `BT-590ca8ab50`، `FL-5d1e3b7d1a`، `BT-b7eb583fcc`، `BT-0bc1fc63ed`، `BT-f11687702a`، `FM-1a8f05e16a`، `FM-84fd37f7f8`، `FL-516b28f01b`، `FM-7d2d55b92c`، `FM-ba4056107e`، `EX-593e59473e`، `BT-eb7fa27201`، `BT-d422c8ef1d`، `BT-ce727d3b44`، `BT-b0c102ab04`، `BT-e19d1932e9`، `BT-8853151d92`، `BT-2a6dfb1f26`، `BT-15bbfdc07a`، `BT-0d6aa8fe90`، `BT-cb4702be60`، `BT-9e3c44911c`، `BT-a90d55b18e`، `BT-c22737c6f5`، `BT-b26ce67d2f`، `BT-66d5c7681c`، `BT-15fed96960`، `BT-1193650105`، `BT-91f59bcdcc`، `BT-f7ba2759d1`، `BT-f7fbf07a28`، `FM-12f3e610e3`، `FM-7231b9506b`، `BT-d36eca2169`، `BT-971fcf0073`، `BT-253dc4dfef`، `BT-3ca7671c05`، `EX-4d4900deae`، `BT-748d8c3d1a`، `BT-dc38d87741`، `FM-f485c548e7`، `BT-8d0253be72`، `FM-c49f3e27f4`، `FM-156ed5653b`، `BT-25ba5c8004`، `BT-d83598f110`، `BT-8a93c38690`، `BT-6ca01fda7b`، `BT-7e484c1e56`، `BT-f41588287e`، `FL-8e89ac037c`، `BT-1f98df2068`، `FL-56db1332a2`، `BT-b11ff47695`، `BT-de8eb024d3`، `BT-6204a028cf`، `BT-a8ee428d40`، `BT-9d8203cf26`، `BT-d7f800f93e`، `EX-a2bf74ec23`، `FM-0c06d95f20`، `FM-e4881b28a9`، `BT-4109b7b518`، `FL-6bda3e78c4`، `BT-dcd0634212`، `FM-d726464a10`، `FM-096ad836d9`، `BT-dc28fce7d8`، `BT-40884f88a9`، `BT-d0f03c0504`، `BT-795aa7ad99`، `BT-4b289037b5`، `FL-35a0e06cdb`، `BT-bc6a98af8c`، `BT-846be059e8`، `EX-0afeedac3a`، `FL-baf0e124b7`، `EX-4d9cea2d8f`، `FL-28f5c581c1`، `EX-7e3e2df8ee`، `FL-0c1fd4cf76`، `BT-7cc797235d`، `BT-a904e70d05`، `FM-9cecaa2c17`، `FM-61f7402561`، `BT-4bb74b66f6`، `BT-e18cfcd07d`، `BT-9531278a26`، `BT-24b34ca256`، `BT-e32c6204a8`، `BT-a8eb137035`، `BT-7c6e15cdfa`، `BT-ba42e93b2d`، `BT-05cc05b44a`، `BT-a14271c9e7`، `BT-0abec5473b`، `BT-bff99f0e75`، `FM-cf157d720b`، `BT-3d75383a8e`، `BT-89b0ecc701`، `EX-af1452bf89`، `EX-8cf6037ada`، `EX-4c5ce1538b`، `FL-46b3996483`، `BT-d3a5c00308`، `EX-a667b3292b`، `EX-8c3a27298c`، `EX-ae42b39188`، `FL-3e0ce17762`، `BT-d17aafdda9`، `BT-67b0e1acb3`، `BT-c432a52889`، `BT-e0d36df5e3`، `TB-00b9111300`، `TB-9fec64c0ce`، `BT-becbe2b930`، `BT-3e2f8ba7e4`، `BT-145cecaee4`، `BT-4383232e86`، `BT-893e81eceb`، `BT-d4104ffda5`، `BT-13351e41e3`، `BT-4ca94a14fc`، `FL-3639dd2251`، `BT-814f448839`، `FL-05150a7c68`، `BT-06d13d2591`، `BT-75a31374c9`، `FL-2fda634765`، `BT-4374090898`، `BT-5fa2f3d117`، `FM-a607a19796`، `BT-1c9f7abb4c`، `EX-27b91335d2`، `FM-b91ca6d7c8`، `FM-96bb7a7598`، `BT-807892c27a`، `BT-0510580de8`، `BT-6aa41623fa`، `BT-e49b300508`، `BT-d694aafb1b`، `FL-b8700aad46`، `FM-9663e2f947`، `BT-9d271d7038`، `BT-8d06c47408`، `BT-29889959ca`، `FL-8248f9658e`، `BT-a368d5e951`، `BT-d780edc380`، `BT-b4d0b1041b`، `BT-c6ace96743`، `FM-216c98df63`، `BT-5b13ce1d6d`، `FL-65dcbfd851`، `FL-ba2512fe0e`، `BT-55aa5f9fd6`، `BT-7dc2f94de9`، `BT-757a01055c`، `BT-86c55c1a06`، `BT-b1f13c91d0`، `BT-344af5f64c`، `BT-2a41a932b9`، `FM-bfb2609d2d`، `BT-b846a3ca1b`، `BT-2baa1d5fcd`، `BT-53461e4a3d`، `BT-e3cb7a6c36`، `BT-0e43d827f1`، `BT-7a4f80f873`، `BT-ea0757ff40`، `BT-bcedc1486b`، `BT-77c958563e`، `BT-ef490551dd`، `BT-5f68a47e45`، `FM-26b785baf5`، `BT-9117f69058`، `BT-03377a10b2`، `FM-f115cc8e30`، `BT-e372bbf1b8`، `FM-5f0d857717`، `BT-07b025a03a`، `BT-06b5a5baa6`، `BT-6080883901`، `BT-d2e905265d`، `BT-02b7c404e2`، `BT-3ede39c33f`، `BT-5d3b263a48`، `BT-6b13f8818a`، `BT-a20cb5cc43`، `TB-58111e0359`، `BT-bd7f572c51`، `BT-46894f18e6`، `BT-c14b6dd5d0`، `BT-ef8589a60b`، `BT-a53bc57eee`، `BT-b390ec98c9`، `FM-df4cb42ed5`، `FM-6274ceccb0`، `FM-0446501fe2`، `BT-e78440a965`، `BT-7bff296bb2`، `BT-6dd4d59f3c`، `BT-bbd57148be`، `FM-94f48dcb78`، `EX-28652b0385`، `EX-474f82c4b2`، `FL-0e160798f8`، `BT-c4add8ee84`، `FL-16a233abe5`، `FM-830a6f891e`، `FM-c9e6b2c9f5`، `EX-289befee93`، `FM-0e67583c48`، `BT-3702c5fdfb`، `BT-15af0c4c85`، `BT-d0c2a10070`، `FL-7b68bb62c7`، `FL-1e4420bba7`، `BT-e84ef5ff57`، `BT-47aa4cba34`، `BT-e1c43ac400`، `BT-8041a51cf1`، `BT-e8d134185a`، `FM-63250e1d8d`، `FM-a6bcf2cd5b`، `FM-9496e8fa68`، `BT-b9ad0e3783`، `FM-01d02b5368`، `FM-5af160f7ae`، `FM-bec535fd9a`، `FM-43587053bd`، `FM-e58f4b646a`، `FM-8489991567`، `FM-7ed22698da`، `FM-58ae3d8f3a`، `BT-22b3211c6d`، `BT-6d5b684ca5`، `BT-1c6f564139`، `BT-f8dae9a791`، `BT-f7b890586c`، `BT-d94c6d681c`، `BT-b2ca6abae1`، `BT-c253ff6a22`، `BT-f297e49012`، `FM-c4a8141322`، `FM-c9450ef95c`، `BT-9a954016d4`، `BT-73c3a0a17d`، `BT-f29f1b9cde`، `BT-40e94d0ea7`، `BT-8819381c3f`، `BT-b8d4d95d27`، `BT-f459015955`، `BT-ecfaafa519`، `BT-5a8b9bab5b`، `FM-9eb1cf52e4`، `BT-5d7b72165e`، `EX-db8ea5d4ca`، `EX-d6db4b88ad`، `EX-66a744e625`، `FL-6ebd63433e`، `BT-9490877057`، `EX-772ce8ebf9`، `EX-85e70b8502`، `FL-40aa25ba3b`، `FL-68225f10bf`، `EX-37d5121127`، `EX-07e319e12a`، `BT-f21a70604b`، `BT-507cf2db43`، `BT-209ae3c3f8`، `BT-ffadea6eb9`، `BT-bc2d6d2511`، `FL-2495c85267`، `FM-86ca61f374`، `BT-07d88e6f17`، `BT-0b1f82031f`، `FL-36bda70cb6`، `FM-6a195cdbb8`، `FM-84692b5cbe`، `FL-eb346efbde`، `BT-283ed7818c`، `BT-366adf3eed`، `BT-ccf1ee593d`، `BT-62493b289d`، `FM-8130ff757a`، `EX-37c1ecd215`، `FL-0ea32d4dc8`، `BT-2c9aea7f2d`، `FL-99d6974e9f`، `BT-11b1af9e71`، `BT-7449dfcca3`، `BT-bba7d82b24`، `BT-71b6c40a59`، `BT-991c623a24`، `BT-b31bb70e00`، `BT-a1db3ce2c0`، `BT-c20c275a7b`، `BT-8bc7e7a225`، `FM-1f5d9b1c88`، `FM-7314fbe1ab`، `FM-0893779762`، `BT-aa8d5d4b4f`، `BT-e866657aae`، `FM-9800eb3682`، `FM-60609f8472`، `FM-20af773dc4`، `TB-83f7f49087`، `BT-5d5b88fbd3`، `FM-012e5f7256`، `FM-edfdc91891`، `BT-03100b4d72`، `FM-b86ff0af7a`، `FM-147b681bca`، `BT-f8b3acff27`، `BT-c8a8602f9d`، `FM-8b071e32db`، `FM-307f47b70c`، `FM-17aba83eac`، `BT-7adf95e03c`، `BT-b67838a4bb`، `FM-230f97cc95`، `FM-7dc0a90659`، `BT-4acb243e37`، `BT-b5a1997f52`، `FM-225f04a338`، `FM-857344f821`، `FM-38bbfd4add`، `BT-8636cc0697`، `BT-82d55de352`، `FM-2cd0aa24d2`، `FM-ed2fd52440`، `BT-144224b39a`، `BT-b32c074699`، `FM-18a2e81b39`، `BT-627bd64394`، `FM-833575149a`، `FM-17dd0d6d48`، `BT-6c5eb7477d`، `FM-3ca934c2a3`، `FM-79462dfcc2`، `FM-86bc4b7a92`، `FM-7e2c22e946`، `FM-251beb989e`، `FM-90b36154ce`، `BT-51762c21fa`، `BT-0603b0faae`، `BT-631bab2fbf`، `BT-7845f8c1a7`، `BT-4bf6eba382`، `BT-4f8f46174f`، `BT-e373aec6be`، `BT-b103c1f8eb`، `EX-1208f6d058`، `EX-1677c71dbc`، `EX-e6cf5d702a`، `EX-1d1b841637`، `EX-6e333d9bb1`، `BT-af397016ba`، `TB-0c0b5aa27c`، `BT-d45cc219eb`، `BT-045600baeb`، `BT-1821e76e99`، `BT-546ee37c60`، `FM-ff55896946`، `FM-779b2a4b4f`، `FM-2b6c81de63`، `BT-35bb2f22b9`، `EX-850deb3f65`، `EX-a0e9ed2d12`، `EX-eceec44a81`، `BT-02629d7892`، `FM-459ade0255`، `FM-01b9e1adb1`، `FM-0324c67580`، `EX-51f4b99722`، `EX-c7ee377195`، `FM-27fe3bb90e`، `BT-bca177e4f8`، `BT-b1a2589381`، `FM-6389d6c753`، `FM-f309355c3a`، `BT-43b0ca85b1`، `BT-5f0aec77c5`، `BT-0fe699177f`، `BT-c79540317c`، `FL-d2526da260`، `BT-f50387a8c8`، `FL-93ef1e5b7c`، `FM-0568c3c7b5`، `FM-8553ba71ae`، `FM-672a63f4f0`، `FM-2dcf967135`، `FM-13e0e7bf65`، `FM-f4a1a021c2`، `FM-753ffe1ed3`، `FM-0f0b25869b`، `BT-15c273d83f`، `FM-2d13c08ac0`، `BT-1803789f9a`، `BT-6d40afee92`، `FM-d3b96298ba`، `FM-645d12af7a`، `BT-c807ff58a5`، `BT-e18ce926fc`، `FM-4ee6060be5`، `BT-13c9c4acd8`، `BT-230712adb8`، `BT-eb4be92ade`، `FM-f2e09d3a7f`، `BT-f4f1848eb7`، `BT-9bafe52746`، `BT-44f806e09e`، `BT-de36232156`، `FM-6e85be4c03`، `BT-273b847755`، `BT-aacf6a7806`، `BT-a5505ae78e`، `EX-a8cfe77898`، `BT-1fb943b653`، `BT-6fa673cd94`، `BT-c8a89d263c`، `BT-77b3e51a58`، `BT-c811bf0af3`، `BT-d33790aafb`، `BT-9d2f86868f`، `BT-b302d27a42`، `BT-b71e7c40ef`، `BT-4b78431570`، `BT-03e4612d13`، `FL-e9e52c02ac`، `FM-dc99f9b01a`، `BT-a3e4a28cbf`، `BT-ef0a1bc68f`، `BT-58e2fa18b0`، `BT-484a062a57`، `BT-3b4f542948`، `BT-d713d051b5`، `EX-303a08f0ca`، `FM-6c4a4bbbeb`، `FM-761c73ec4e`، `TB-bbafb76eb5`، `BT-16f1feb95b`، `BT-16385e64a6`، `BT-9c48c5e90e`، `FM-ffced83231`، `FM-c319c8fa1f`، `BT-ce5d2f51ab`، `BT-69c640e0e7`، `BT-a1d043391d`، `BT-2b03d8a197`، `BT-b789fc7d5d`، `FM-ad6b8b9c4b`، `BT-cadc62714f`، `BT-af9fd3d79c`، `BT-14b62dcfe3`، `BT-0b7c68aeb3`، `BT-054636edda`، `BT-3de22115b6`، `FM-c96797394d`، `BT-1824df7118`، `BT-adb3a345a4`، `BT-8855b77d62`، `BT-07fae6240e`، `BT-1f2d69cb74`، `BT-70a2831b92`، `FL-eafd278290`، `FM-db03edab35`، `FM-079db74cec`، `BT-d8bd07130f`، `FL-0de7c5d471`، `EX-21b8eddb1d`، `EX-bcd239812b`، `EX-1d31edad1f`، `EX-309bfa1345`، `EX-078f667f7b`، `BT-9a05cb9111`، `BT-0e15417db6`، `BT-16b106cef0`، `FM-93a5d957d3`، `FM-28e9e0d8cf`، `BT-7eecc7c706`، `BT-c94f876c4c`، `BT-e917215ad7`، `FM-f2be269a77`، `BT-8c02be8df6`، `BT-937baae8c1`، `BT-3cbd4e0e78`، `BT-a341b344f8`، `BT-65e37dd337`، `BT-80392c5280`، `FM-83eb65402c`، `BT-2d96f112ed`، `BT-eb7b8b28fb`، `BT-34fcc042fb`، `EX-7f87c2847f`، `EX-0f43a0477e`، `BT-d3d25d07ad`، `FM-f1b044aeab`، `FL-17c07cbe2b`، `BT-cf115b1bb9`، `BT-ac69943f44`، `BT-4fad839b2e`، `BT-62a4fadc0d`، `BT-795d08b5f1`، `BT-999597cf97`، `BT-ef7c69cc64`، `BT-6bb93430a1`، `BT-debae3b826`، `FL-3230f4f554`، `FM-03cf5ff961`، `BT-b196a59604`، `FM-cd158cdde3`، `BT-0fc5ad83f9`، `BT-a94d178677`، `BT-f49926f644`، `BT-ed788b6aeb`، `BT-3dfb98021a`، `EX-af7f7aaa0b`، `EX-879517c85e`، `EX-e5a4229a75`، `EX-3acce038f7`، `EX-ba2f568db3`، `EX-806e1a764f`، `BT-5f1442664d`، `BT-bfdfbf6b50`، `BT-dbd27197c2`، `BT-26930ead66`، `BT-a173cb6846`، `BT-6615804083`، `BT-087a72492b`، `BT-886e1a72b9`، `BT-e5198b83f9`، `BT-9c4c22872d`، `BT-4fae89b8c3`، `BT-a4dbec7a84`، `BT-1416039ab5`، `BT-e69ce28c69`، `BT-cf435cb56a`، `BT-e94fedb056`، `FM-2b41e85a52`، `FM-d99ad9eb77`، `FM-646acc9d6a`، `BT-655f613f16`، `BT-cc0156d3fd`، `BT-495f704051`، `BT-89a137bf56`، `BT-e2ad4cff65`، `BT-c7b4c5a792`، `FM-a27b8a9a51`، `BT-6135ff97c0`، `BT-153bbc21f4`، `BT-d525120347`، `BT-71a1b7b893`، `BT-e5da1d09fe`، `BT-8a4a8c34a6`، `BT-929c956597`، `BT-2f0ae0eb6e`، `BT-faa8191559`، `BT-e13b7c1318`، `BT-167559e318`، `BT-712c865738`، `BT-b813aface9`، `BT-3d353c9921`، `BT-f2f6b2889f`، `BT-d2b62b3850`، `FM-906c5496fe`، `FM-4990854ea5`، `BT-d090fe4add`، `FL-582d387207`، `FM-8b60baa240`، `FM-e1fc182e49`، `FL-13322c4bec`، `SC-5005dbd251`، `SC-567b025c6d`، `SC-ce8d5ffc6b`، `SC-c3a764012c`، `SC-1582ec04ab`، `SC-2936e7ccdf`، `SC-0244ec2cf3`، `SC-14c2d82a33`، `SC-5cff0b8259`، `SC-6b454471e7`، `SC-530ed5ac81`، `SC-92126f6690`، `FM-7f6b4db4cc`، `FM-10f2502622`، `FM-a1996c9b87`، `BT-345ca27a1c`، `BT-f68c096d9f`، `FM-9c7a7abc4d`، `BT-7105519054`، `BT-2919fc2345`، `BT-c3060af8e8`، `FM-4cf4f459f3`، `BT-6df2ef4de2`، `BT-7ddcc7b5f5`، `BT-ee5310649f`، `BT-54447274b1`، `FL-e9477464ea`، `BT-fb25daecc7`، `FM-cde8233ca9`، `FM-04ae12e975`، `FM-062530613f`، `FM-d7315216ce`، `FM-d4bd2bd211`، `BT-9b2f508665`، `BT-3a52f681d0`، `RQ-53239dcaf9`، `RQ-7b465a42c5`، `RQ-b40cb83549`، `RQ-b5fbaf36b5`، `RQ-cb1a4ee389`، `RQ-d6a6313500`، `RQ-ea967d9e8a`، `MN-12a53baa59`، `MN-15b6e03802`، `MN-21a92007af`، `MN-255a2ac6f1`، `MN-28c8b98eb6`، `MN-2a0b07963e`، `MN-3c29be86d2`، `MN-3d3eaebc62`، `MN-3ed518c94f`، `MN-3f2736bdf4`، `MN-42b6ee7673`، `MN-4d57899a50`، `MN-52916de94e`، `MN-61f7741592`، `MN-79ac5577b8`، `MN-805bcc0ded`، `MN-84f791b6e6`، `MN-8d39e42f4d`، `MN-90243da713`، `MN-919ef21c6b`، `MN-91cf36f49d`، `MN-9758595966`، `MN-9c00276b96`، `MN-a0a8d4a436`، `MN-b35da53ff1`، `MN-c5552c934c`، `MN-c5777480fc`، `MN-c6c593815e`، `MN-c75e7027d9`، `MN-ce876fdbed`، `MN-cfae33737b`، `MN-d1fcd83a50`، `MN-d810438f57`، `MN-dd5bb271c5`، `MN-df813e2e02`، `MN-e27704cc8d`، `MN-ec7248d5b5`، `MN-f0565fb382`، `MN-f0e268dfa6`، `MN-f2f592bcbe`، `MN-f3359faa96`، `MN-fbac3bece9`، `MN-fc7f311141`، `MN-fe10825458`، `MN-0950233ee6`، `MN-0ca36abad4`، `MN-37dbb5bbb0`، `MN-3f1bc5dbdf`، `MN-ab4b00a8df`، `MN-b94425b96f`، `MN-d5fa4cf6d5`، `MN-dbf0e9c114`، `MN-e098fbcc91`، `MN-e25d17f605`، `MN-e6cc79b5ba`، `MN-ee351ad22e`، `MN-fdf768929c`، `BT-83cb9de131`، `BT-bc3133b650`، `BT-3a4ed21f41`، `FM-2e909f4100`، `BT-777cd0760d`، `BT-c630590a44`، `BT-e3df81a38e`، `FL-6e3a2b84dd`، `BT-87752dc720`، `BT-0062948604`، `BT-461017365a`، `BT-86692d6d30`، `BT-2605380700`، `BT-5fa76fdc45`، `BT-821632f1c7`، `BT-b16e445163`، `FM-fb4366fff4`، `BT-003900356f`، `BT-1b785b4581`، `FL-4922a47e80`، `BT-cc77e9c886`، `BT-fccc616099`، `BT-ef367a37cc`، `BT-e1541b0338`، `BT-e389d418c6`، `BT-7ab5f65c4d`، `BT-2e4acfd8f5`، `FM-ff20184ab0`، `FM-34603cd8b9`، `FM-bd5727ac72`، `FM-86b0d120e1`، `BT-23b9f33ec4`، `FM-d0ca9062ed`، `BT-946d3f339b`، `BT-a8252ab466`، `BT-a68a960f95`، `EX-140dbb7e4f`، `FM-e8453c2766`، `BT-7be69e728f`، `BT-735c02c3ee`، `BT-b88e34d6ae`، `BT-0431c69de8`، `BT-e9e287b46d`، `BT-88f3a7e0ad`، `BT-06288894e0`، `BT-cd4830a8d3`، `BT-eb78446bf7`، `BT-ec8b2e74b1`، `BT-9b0db38bdd`، `BT-73c057fad6`، `BT-e1da7668dc`، `BT-404873e7d1`، `BT-46d491485a`، `BT-994c87d624`، `BT-5efe9a5542`، `BT-759a69c9b0`، `BT-c472c69f60`، `BT-e6b287cdfd`، `BT-34e36d76c2`، `BT-f8f7de22d6`، `BT-93c137955d`، `FM-00c4e1c10f`، `FM-0aeda03124`، `BT-5aad63fad0`، `BT-8950d61e6e`، `BT-a8ddf4ec9c`، `BT-534b775f1e`، `BT-5bcf73061f`، `BT-f5feb815ba`، `BT-19bbf5af83`، `FM-3dfba06fe5`، `BT-434a3969e7`، `BT-e637f63dc6`، `BT-eaa64feb4b`، `BT-5d4ef14c81`، `BT-8eb56e9dfc`، `BT-8586e228b0`، `BT-cd32b25a51`، `BT-e18e019fc2`، `BT-a4ef7081d0`، `BT-39a97a9a06`، `BT-655f836540`، `BT-70087d3181`، `BT-19bbc80cbb`، `FM-a8945a7514`، `FM-99d65bdd3d`، `EX-e0db71bb4b`، `FL-74cb6823f8`، `BT-735cb81b78`، `EX-7723a74643`، `FL-21e67ae790`، `FL-e6c5c4713c`، `FM-1e27140e1d`، `FM-b0bd25dccd`، `FM-c46b439f05`، `FM-11c6e43e75`، `FM-e1d893a11f`، `FM-3c44532f52`، `FM-458c7ccaa6`، `FM-4d248b0d34`، `FM-6389330b39`، `EX-f7d88b9368`، `FM-cef3d06681`، `FM-6e4920ee3d`، `FM-93c8518254`، `MN-18de2f34da`، `MN-22b818a74d`، `MN-971f2e2a19`، `MN-c964883900`، `EX-54c1aabe2b`، `SC-17de7dc646`، `MN-8898b158f1`، `MN-07f5d825d7`، `MN-915c8b1e8d`، `SC-43ef57a838`، `SC-d5a04527a3`، `SC-f9564d606a`، `BT-fe2d24d35d`، `BT-f873cf795c`، `BT-812ade7e89`، `BT-a7eb7d41a3`، `BT-825124dc7b`، `BT-457c69ccfa`، `BT-087b81cfbd`، `BT-e6829d848b`، `BT-478c52e710`، `BT-a95d8d86e0`، `BT-c26fe80438`، `BT-307814d411`، `BT-277ed6b06f`، `BT-42d526673a`، `BT-b355793034`، `FM-9d2f8d9d24`، `BT-5697b62fa9`، `BT-a61120a7c7`، `BT-052b587bbe`، `BT-ff7445944d`، `BT-8292685df0`، `BT-5cee318045`، `BT-e1eb28e40c`، `EX-8e8122f1ce`، `BT-b25a8e0405`، `BT-864caaa48a`، `BT-1be85a11b5`، `BT-d8ef85d8a4`، `FM-4c38591b99`، `BT-327ab76106`، `FM-e639d8be0c`، `SC-c276bd0e1a`، `BT-9ecab59b47`، `BT-26a0a7e185`، `BT-e8c97e438c`، `FM-e462a35277`، `BT-2a53e16088`، `BT-50a9ca4d49`، `BT-b0061b1e03`، `BT-820e69ccc4`، `BT-98e3403154`، `SC-49285a0126`، `EX-0632bd3b60`، `EX-fe06dc3816`، `BT-18c43e88f0`.
 
 ## ما الذي يُختبر
@@ -24,15 +24,15 @@
 
 | الواجهة | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| موقع العميل | 691 | 394 | 0 | 0 | 78 | 186 | 0 | 33 | 0 |
-| لوحة الإدارة | 3328 | 2496 | 2 | 0 | 630 | 137 | 0 | 63 | 383 |
-| لوحة البائع | 896 | 631 | 0 | 0 | 180 | 36 | 0 | 49 | 119 |
+| موقع العميل | 691 | 471 | 0 | 0 | 0 | 186 | 0 | 34 | 0 |
+| لوحة الإدارة | 3328 | 3127 | 0 | 0 | 0 | 136 | 0 | 65 | 383 |
+| لوحة البائع | 896 | 811 | 0 | 0 | 0 | 36 | 0 | 49 | 119 |
 | تطبيق العميل | 580 | 513 | 0 | 0 | 0 | 24 | 0 | 43 | 0 |
-| تطبيق البائع | 672 | 631 | 0 | 0 | 2 | 35 | 0 | 4 | 0 |
-| إدارة المنصة من الجوال | 321 | 313 | 0 | 0 | 1 | 2 | 5 | 0 | 0 |
-| استوديو الثيم | 1359 | 1307 | 0 | 0 | 51 | 1 | 0 | 0 | 21 |
+| تطبيق البائع | 672 | 633 | 0 | 0 | 0 | 35 | 0 | 4 | 0 |
+| إدارة المنصة من الجوال | 321 | 314 | 0 | 0 | 0 | 2 | 5 | 0 | 0 |
+| استوديو الثيم | 1359 | 1357 | 0 | 0 | 0 | 1 | 0 | 1 | 21 |
 | واجهة المندوب | 40 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| المنصة نفسها | 1301 | 1117 | 0 | 0 | 36 | 118 | 11 | 19 | 0 |
+| المنصة نفسها | 1301 | 1152 | 0 | 0 | 0 | 119 | 11 | 19 | 0 |
 
 ## حسب السوق
 
@@ -40,7 +40,7 @@
 
 | السوق | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| السعودية (SA) | 6641 | 4276 | 0 | 129 | 1697 | 418 | 16 | 105 |
+| السعودية (SA) | 6641 | 4602 | 0 | 129 | 1369 | 418 | 16 | 107 |
 | الإمارات (AE) | 6639 | 356 | 0 | 279 | 5578 | 365 | 4 | 57 |
 | الكويت (KW) | 6639 | 590 | 0 | 291 | 5324 | 373 | 4 | 57 |
 | قطر (QA) | 6639 | 370 | 0 | 291 | 5552 | 365 | 4 | 57 |
@@ -53,14 +53,14 @@
 
 | النوع | المجموع | ناجح | فاشل | فُتح فقط | لم يُختبر | ينتظر جهة خارجية | غير مصرح به | لا ينطبق | مرّ بها اختبار (reached) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| عناوين الخادم | 2338 | 2214 | 0 | 0 | 17 | 95 | 0 | 12 | 523 |
-| بنود القوائم | 292 | 200 | 0 | 0 | 29 | 16 | 0 | 47 | 0 |
-| شاشات اللوحات والموقع | 548 | 487 | 0 | 0 | 14 | 10 | 0 | 37 | 0 |
-| نماذج | 744 | 501 | 0 | 0 | 180 | 60 | 0 | 3 | 0 |
-| مرشحات | 176 | 128 | 1 | 0 | 37 | 9 | 0 | 1 | 0 |
-| تبويبات | 85 | 38 | 0 | 0 | 8 | 39 | 0 | 0 | 0 |
-| أزرار | 1203 | 421 | 1 | 0 | 621 | 143 | 0 | 17 | 0 |
-| تصدير وطباعة | 105 | 62 | 0 | 0 | 36 | 5 | 0 | 2 | 0 |
+| عناوين الخادم | 2338 | 2231 | 0 | 0 | 0 | 95 | 0 | 12 | 523 |
+| بنود القوائم | 292 | 229 | 0 | 0 | 0 | 16 | 0 | 47 | 0 |
+| شاشات اللوحات والموقع | 548 | 501 | 0 | 0 | 0 | 10 | 0 | 37 | 0 |
+| نماذج | 744 | 680 | 0 | 0 | 0 | 59 | 0 | 5 | 0 |
+| مرشحات | 176 | 166 | 0 | 0 | 0 | 9 | 0 | 1 | 0 |
+| تبويبات | 85 | 46 | 0 | 0 | 0 | 39 | 0 | 0 | 0 |
+| أزرار | 1203 | 1041 | 0 | 0 | 0 | 144 | 0 | 18 | 0 |
+| تصدير وطباعة | 105 | 98 | 0 | 0 | 0 | 5 | 0 | 2 | 0 |
 | إعدادات | 201 | 163 | 0 | 0 | 0 | 12 | 0 | 26 | 0 |
 | سياسات | 91 | 91 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | مفاتيح تشغيل | 295 | 292 | 0 | 0 | 0 | 1 | 0 | 2 | 0 |
@@ -76,13 +76,13 @@
 | رسائل بريد | 34 | 24 | 0 | 0 | 0 | 0 | 0 | 10 | 0 |
 | إشعارات | 140 | 114 | 0 | 0 | 0 | 20 | 0 | 6 | 0 |
 | تكاملات خارجية | 97 | 16 | 0 | 0 | 0 | 81 | 0 | 0 | 0 |
-| وحدات وإضافات | 75 | 67 | 0 | 0 | 6 | 2 | 0 | 0 | 0 |
+| وحدات وإضافات | 75 | 73 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
 | صلاحيات | 49 | 49 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | قدرات مالك المنصة | 62 | 62 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | مسارات تطبيق العميل | 78 | 70 | 0 | 0 | 0 | 2 | 0 | 6 | 0 |
-| شاشات التطبيقين | 268 | 229 | 0 | 0 | 1 | 4 | 0 | 34 | 0 |
+| شاشات التطبيقين | 268 | 230 | 0 | 0 | 0 | 4 | 0 | 34 | 0 |
 | طلبات التطبيقين من الخادم | 437 | 405 | 0 | 0 | 0 | 25 | 0 | 7 | 0 |
-| متطلبات الخطة | 646 | 586 | 0 | 0 | 29 | 15 | 16 | 0 | 0 |
+| متطلبات الخطة | 646 | 614 | 0 | 0 | 0 | 15 | 16 | 1 | 0 |
 
 ## العيوب حسب الفئة
 
@@ -561,7 +561,7 @@
 
 | الجهاز | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| - | 2521 | 0 |
+| - | 2536 | 0 |
 | 390 | 176 | 0 |
 | 1440 | 220 | 0 |
 | 1440 dark | 44 | 0 |
@@ -570,23 +570,27 @@
 | HTTP | 112 | 0 |
 | desk, tablet, phone | 66 | 0 |
 | desktop | 184 | 0 |
-| desktop 1440 | 11128 | 224 |
+| desktop 1280 | 14 | 0 |
+| desktop 1440 | 16018 | 483 |
 | desktop 1440 Arabic | 1113 | 9 |
 | desktop 1440 and the answer sent to the app | 1 | 0 |
 | desktop 1440 and the app by its API | 113 | 0 |
 | desktop 1440, the apps by their API | 36 | 0 |
 | desktop 1440; seen at 390, 820 and 1440 | 8 | 0 |
+| desktop 1600 | 7 | 0 |
 | phone 360x640 ar dark | 6 | 0 |
-| phone 390 | 16 | 0 |
+| phone 390 | 47 | 1 |
 | phone 390 Arabic | 12 | 0 |
 | phone 390, desktop 1440 | 2 | 0 |
 | phone 390, tablet 820, desktop 1440 | 1 | 0 |
 | phone 390x844 ar light | 398 | 0 |
 | phone 390x844 en light | 16 | 0 |
 | phone 392x850 | 363 | 0 |
+| phone en light | 1 | 0 |
 | test world, one machine of 4 cores | 15 | 0 |
 | test world, one machine of 4 cores that ran other tests at the same time | 1 | 0 |
 | the API of the apps | 1579 | 0 |
+| the app by its API | 7 | 1 |
 | the app by its API, the desk on a desktop 1440 | 292 | 0 |
 | the app by its API, the website on a desktop 1440 | 273 | 0 |
 | the customer app and the rider app by their API | 59 | 0 |
@@ -609,11 +613,12 @@
 
 | المتصفح | نتائج مسجلة | منها فاشل |
 | --- | --- | --- |
-| chromium | 15632 | 258 |
+| chromium | 20581 | 519 |
 | customer app (flutter test, live binding, driven) | 363 | 0 |
 | firefox | 8 | 0 |
 | none | 2372 | 0 |
-| none (PHP) | 2521 | 0 |
+| none (PHP) | 2536 | 0 |
+| seller app (flutter test) | 1 | 0 |
 | seller app (flutter test, live binding) | 420 | 0 |
 | webkit | 8 | 0 |
 

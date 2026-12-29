@@ -1,6 +1,7 @@
 // The buttons and forms of the seller's panel the journeys do not press, each held to what it does: the window it opens, the row it writes.
 //
 //   node tests/Browser/validation/g1-the-buttons-of-the-shops-panel.js [--record] [--only=windows,products,…] [--steps=BT-…]
+//   Its controls are named by the mark `scripts/validation/mark.php` writes into the world's copy of the code, after every deploy. The orders and shops it opens are those of the full world (--size=full).
 const { launch, go: open, rows, judge, artisan, PASSWORD } = require('./lib');
 const { inThePanel } = require('./panels');
 
@@ -610,10 +611,9 @@ const groups = {
             await go(page, address);
             await pause(800);
             await before();
-            const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
-            await button(id).first().evaluate((element) => element.click());
+            await Promise.all([page.waitForEvent('filechooser', { timeout: 8000 }), button(id).first().evaluate((element) => element.click())]);
 
-            return await chooser.then(() => 'a file can be chosen');
+            return 'a file can be chosen';
         });
         const id = one("SELECT id FROM products WHERE added_by='seller' AND user_id=1 AND storefront_country='SA' AND request_status=1 ORDER BY id LIMIT 1");
         const rider = one('SELECT id FROM delivery_men WHERE seller_id=1 ORDER BY id LIMIT 1');
@@ -622,7 +622,7 @@ const groups = {
         const over = (field) => ['BT-2a9a949027', `.upload-file:has(input[type=file][name="${field}"]) .edit_btn`];
         for (const [feature, address] of [
             [over('image'), '/vendor/delivery-man/index'], [over('image'), `/vendor/delivery-man/update/${rider}`], [over('image'), '/vendor/products/add'], [over('meta_image'), '/vendor/products/add'],
-            ['BT-344978f693', `/vendor/products/view/${id}`], [over('image'), `/vendor/products/update/${id}`], [over('meta_image'), `/vendor/products/update/${id}`], [over('image'), '/vendor/clearance-sale'], [over('image'), `/vendor/shop/update/${shop}`],
+            ['BT-344978f693', `/vendor/products/view/${id}`], [over('image'), `/vendor/products/update/${id}`], [over('meta_image'), `/vendor/products/update/${id}`], [over('meta_image'), '/vendor/clearance-sale'], [over('image'), `/vendor/shop/update/${shop}`],
         ]) await pencil(feature, address);
     },
     desk: async () => {
@@ -990,10 +990,9 @@ const groups = {
         await step('BT-496a06d60e', 'the pencil of the tax certificate opens the window that chooses a file', 'a file can be chosen', async () => {
             await go(page, '/vendor/shop/other-setup');
             await pause(900);
-            const chooser = page.waitForEvent('filechooser', { timeout: 8000 });
-            await button('BT-496a06d60e').first().evaluate((element) => element.click());
+            await Promise.all([page.waitForEvent('filechooser', { timeout: 8000 }), button('BT-496a06d60e').first().evaluate((element) => element.click())]);
 
-            return await chooser.then(() => 'a file can be chosen');
+            return 'a file can be chosen';
         });
         await step('BT-a181699ebe', 'minus takes one from what is put into an order', ['3', '2'], async () => {
             await go(page, '/vendor/orders/details/102580');
