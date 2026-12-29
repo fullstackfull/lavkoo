@@ -16,16 +16,17 @@ $country = strtoupper(trim((string) env('STORE_HOME_COUNTRY', 'SA')));
 
 /*
 | What is true of a country and does not depend on the shop. The dialling code and the length of a number are the country's own; `pattern` says which numbers are
-| mobiles where that has been checked, and null accepts every number of the right length. `mobiles_begin_with` only writes the sample beside an empty field.
+| mobiles where that has been checked, and null accepts every number of the right length. `mobiles_begin_with` only writes the sample beside an empty field,
+| and a map opens at `capital` while neither the shop nor the address it is about names a place.
 */
 $known = [
-    'SA' => ['name' => 'Saudi Arabia', 'path' => 'sa', 'currency' => 'SAR', 'timezone' => 'Asia/Riyadh', 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '966', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^5\d{8}$/']],
-    'AE' => ['name' => 'United Arab Emirates', 'path' => 'ae', 'currency' => 'AED', 'timezone' => 'Asia/Dubai', 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '971', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => null]],
-    'KW' => ['name' => 'Kuwait', 'path' => 'kw', 'currency' => 'KWD', 'timezone' => 'Asia/Kuwait', 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '965', 'national_length' => 8, 'trunk_zero' => false, 'pattern' => null]],
-    'IQ' => ['name' => 'Iraq', 'path' => 'iq', 'currency' => 'IQD', 'timezone' => 'Asia/Baghdad', 'mobiles_begin_with' => '7', 'phone' => ['country_code' => '964', 'national_length' => 10, 'trunk_zero' => true, 'pattern' => '/^7\d{9}$/']],
-    'SY' => ['name' => 'Syria', 'path' => 'sy', 'currency' => 'SYP', 'timezone' => 'Asia/Damascus', 'mobiles_begin_with' => '9', 'phone' => ['country_code' => '963', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^9\d{8}$/']],
-    'IT' => ['name' => 'Italy', 'path' => 'it', 'currency' => 'EUR', 'timezone' => 'Europe/Rome', 'mobiles_begin_with' => '3', 'phone' => ['country_code' => '39', 'national_length' => 10, 'trunk_zero' => false, 'pattern' => '/^3\d{9}$/']],
-    'FR' => ['name' => 'France', 'path' => 'fr', 'currency' => 'EUR', 'timezone' => 'Europe/Paris', 'mobiles_begin_with' => '6', 'phone' => ['country_code' => '33', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^[67]\d{8}$/']],
+    'SA' => ['name' => 'Saudi Arabia', 'path' => 'sa', 'currency' => 'SAR', 'timezone' => 'Asia/Riyadh', 'capital' => ['lat' => '24.7136', 'lng' => '46.6753'], 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '966', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^5\d{8}$/']],
+    'AE' => ['name' => 'United Arab Emirates', 'path' => 'ae', 'currency' => 'AED', 'timezone' => 'Asia/Dubai', 'capital' => ['lat' => '24.4539', 'lng' => '54.3773'], 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '971', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => null]],
+    'KW' => ['name' => 'Kuwait', 'path' => 'kw', 'currency' => 'KWD', 'timezone' => 'Asia/Kuwait', 'capital' => ['lat' => '29.3759', 'lng' => '47.9774'], 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '965', 'national_length' => 8, 'trunk_zero' => false, 'pattern' => null]],
+    'IQ' => ['name' => 'Iraq', 'path' => 'iq', 'currency' => 'IQD', 'timezone' => 'Asia/Baghdad', 'capital' => ['lat' => '33.3152', 'lng' => '44.3661'], 'mobiles_begin_with' => '7', 'phone' => ['country_code' => '964', 'national_length' => 10, 'trunk_zero' => true, 'pattern' => '/^7\d{9}$/']],
+    'SY' => ['name' => 'Syria', 'path' => 'sy', 'currency' => 'SYP', 'timezone' => 'Asia/Damascus', 'capital' => ['lat' => '33.5138', 'lng' => '36.2765'], 'mobiles_begin_with' => '9', 'phone' => ['country_code' => '963', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^9\d{8}$/']],
+    'IT' => ['name' => 'Italy', 'path' => 'it', 'currency' => 'EUR', 'timezone' => 'Europe/Rome', 'capital' => ['lat' => '41.9028', 'lng' => '12.4964'], 'mobiles_begin_with' => '3', 'phone' => ['country_code' => '39', 'national_length' => 10, 'trunk_zero' => false, 'pattern' => '/^3\d{9}$/']],
+    'FR' => ['name' => 'France', 'path' => 'fr', 'currency' => 'EUR', 'timezone' => 'Europe/Paris', 'capital' => ['lat' => '48.8566', 'lng' => '2.3522'], 'mobiles_begin_with' => '6', 'phone' => ['country_code' => '33', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^[67]\d{8}$/']],
 ];
 
 $known[$country] ?? throw new InvalidArgumentException("STORE_HOME_COUNTRY names [{$country}], which config/home.php does not describe.");

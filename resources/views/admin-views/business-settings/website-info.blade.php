@@ -64,14 +64,15 @@
                         <textarea class="form-control" name="shop_address" id="shop-address" rows="2" data-required-msg="{{ translate('shop_address_is_required') }}"
                                   placeholder="{{ translate('Ex : House#38, Road#04, Demo City') }}" required>{{ $businessSetting['shop_address'] }}</textarea>
                     </x-k.line>
+                    @php($middle = \App\Services\Storefront\WhereAMapOpens::at())
                     <div class="k-map {{ getWebConfig('map_api_status') == 1 ? '' : 'd-none' }}">
                         <input id="map-pac-input" class="form-control max-w-180 mt-1 position-absolute" title="{{ translate('search_your_location_here') }}" type="text" placeholder="{{ translate('search_here') }}" />
                         <div id="location-map-canvas"></div>
                         <div class="k-map__where" dir="ltr">
-                            <span>{{ translate('latitude') }} <b id="get-default-latitude" data-latitude="{{ $businessSetting['default_location']['lat'] ?? '-33.8688' }}">{{ $businessSetting['default_location']['lat'] ?? '-33.8688' }}</b></span>
-                            <span>{{ translate('longitude') }} <b id="get-default-longitude" data-longitude="{{ $businessSetting['default_location']['lng'] ?? '151.2195' }}">{{ $businessSetting['default_location']['lng'] ?? '151.2195' }}</b></span>
-                            <input type="hidden" id="latitude" name="latitude" value="{{ $businessSetting['default_location']['lat'] ?? '-33.8688' }}">
-                            <input type="hidden" id="longitude" name="longitude" value="{{ $businessSetting['default_location']['lng'] ?? '151.2195' }}">
+                            <span>{{ translate('latitude') }} <b id="get-default-latitude" data-latitude="{{ $middle['lat'] }}">{{ $middle['lat'] }}</b></span>
+                            <span>{{ translate('longitude') }} <b id="get-default-longitude" data-longitude="{{ $middle['lng'] }}">{{ $middle['lng'] }}</b></span>
+                            <input type="hidden" id="latitude" name="latitude" value="{{ $middle['lat'] }}">
+                            <input type="hidden" id="longitude" name="longitude" value="{{ $middle['lng'] }}">
                         </div>
                     </div>
                 </x-k.part>

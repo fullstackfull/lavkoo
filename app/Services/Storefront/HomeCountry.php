@@ -13,7 +13,7 @@ use Illuminate\Container\Container;
  */
 final class HomeCountry
 {
-    private const BEFORE_IT_WAS_WRITTEN_DOWN = ['country' => 'SA', 'name' => 'Saudi Arabia', 'path' => 'sa', 'currency' => 'SAR', 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '966', 'national_length' => 9]];
+    private const BEFORE_IT_WAS_WRITTEN_DOWN = ['country' => 'SA', 'name' => 'Saudi Arabia', 'path' => 'sa', 'currency' => 'SAR', 'capital' => ['lat' => '24.7136', 'lng' => '46.6753'], 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '966', 'national_length' => 9]];
 
     public static function code(): string
     {
@@ -33,6 +33,12 @@ final class HomeCountry
     public static function currency(): string
     {
         return self::read('currency');
+    }
+
+    /** @return array{lat: string, lng: string} */
+    public static function capital(): array
+    {
+        return self::configured('capital') ?? self::BEFORE_IT_WAS_WRITTEN_DOWN['capital'];
     }
 
     /** The dialling code without a plus. */

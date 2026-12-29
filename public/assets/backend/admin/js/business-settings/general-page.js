@@ -1,8 +1,8 @@
 "use strict";
 
 async function googleMapInitialize() {
-    let latitude = parseFloat($("#get-default-latitude").data('latitude')) || -33.8688;
-    let longitude = parseFloat($("#get-default-longitude").data('longitude')) || 151.2195;
+    let latitude = parseFloat($("#get-default-latitude").data('latitude'));
+    let longitude = parseFloat($("#get-default-longitude").data('longitude'));
     let myLatLng = { lat: latitude, lng: longitude };
 
     const { Map } = await google.maps.importLibrary("maps");

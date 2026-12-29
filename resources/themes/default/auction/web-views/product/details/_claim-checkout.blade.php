@@ -4,7 +4,7 @@
 @section('title', translate('Auction Claim Checkout'))
 
 @section('content')
-<?php $defaultLocation = getWebConfig(name: 'default_location'); ?>
+<?php $defaultLocation = \App\Services\Storefront\WhereAMapOpens::chosen(getWebConfig(name: 'default_location')); ?>
 <div class="container py-4">
 
     <div class="mb-3">
@@ -582,8 +582,8 @@
   </div>
 </div>
 
-<span id="auction-default-lat" data-value="{{ $defaultLocation ? $defaultLocation['lat'] : '-33.8688' }}" class="d-none"></span>
-<span id="auction-default-lng" data-value="{{ $defaultLocation ? $defaultLocation['lng'] : '151.2195' }}" class="d-none"></span>
+<span id="auction-default-lat" data-value="{{ \App\Services\Storefront\WhereAMapOpens::at()['lat'] }}" class="d-none"></span>
+<span id="auction-default-lng" data-value="{{ \App\Services\Storefront\WhereAMapOpens::at()['lng'] }}" class="d-none"></span>
 
 <div class="modal fade" id="modal-claim-offline-payment" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">

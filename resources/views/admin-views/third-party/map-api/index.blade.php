@@ -84,7 +84,7 @@
     </div>
 
     @if ($canBeTried)
-        @php $middle = getWebConfig(name: 'default_location') ?: []; $lat = $middle['lat'] ?? '-33.8688'; $lng = $middle['lng'] ?? '151.2195'; @endphp
+        @php ['lat' => $lat, 'lng' => $lng] = \App\Services\Storefront\WhereAMapOpens::at(); @endphp
         <x-k.dialog id="mapViewModal" size="wide" :title="translate('Map_View')">
             <div class="modal-body k-atlas-try">
                 <input id="map-pac-input" class="form-control" title="{{ translate('search_your_location_here') }}" type="text" placeholder="{{ translate('search_here') }}">
