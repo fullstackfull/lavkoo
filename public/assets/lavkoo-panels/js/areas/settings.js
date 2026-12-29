@@ -37,6 +37,14 @@
         face.style.setProperty(`--k-ink-${place}`, inkOn(colour));
     })));
 
+    // ---- whoever chooses a new logo means it to be seen: the switch below the pictures says so, and can be turned back before it is saved
+    onStart('[data-k-worn-instead]', (line) => line.closest('form').querySelectorAll('#imageInput, #footer-logo, #phone-logo').forEach((picture) => picture.addEventListener('change', () => {
+        const isWorn = line.querySelector('input');
+        if (!picture.files.length || isWorn.checked) return;
+        isWorn.checked = true;
+        isWorn.dispatchEvent(new Event('change', { bubbles: true }));
+    })));
+
     // ---- as many things are drawn as the figure beside them says
     onStart('[data-k-as-many]', (row) => whenChanged(row.closest('[data-k-bench]'), () => row.querySelectorAll('i').forEach((thing, place) => { thing.hidden = place >= Number(valueOf(row.dataset.kAsMany, row)); })));
 

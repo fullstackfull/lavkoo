@@ -30,6 +30,7 @@
 // ---- every mark lies on the ground it will stand on
 .k-worns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 34px 26px; align-items: start; margin-bottom: 44px; }
 .k-worns__head { grid-column: 1 / -1; h2 { margin: 0; font-size: 21px; font-weight: 800; color: var(--p-text); } p { max-width: 74ch; margin: 4px 0 0; font-size: 14px; line-height: 1.65; color: var(--p-text-2); } }
+.k-worns__say { grid-column: 1 / -1; }
 .k-worn { grid-column: span 6; display: grid; gap: 0; min-width: 0; &.k-worn { margin: 0; } }
 .k-worn--phone { grid-column: span 5; }
 .k-worn--tab { grid-column: span 3; }

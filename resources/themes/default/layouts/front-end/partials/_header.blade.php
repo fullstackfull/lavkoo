@@ -32,8 +32,13 @@
         <div class="lk-top__row">
             <a class="lk-top__logo" href="{{ route('home') }}" aria-label="{{ $web_config['company_name'] }}">
                 @isset($__experience)
-                    @include('partials.experience.logo')
-                    <span class="lk-top__rings" aria-hidden="true"></span>
+                    @if (app(\App\Services\Theme\UploadedLogos::class)->areWorn())
+                        @include('partials.experience.logo')
+                        @include('partials.experience.logo', ['isForAPhone' => true])
+                    @else
+                        @include('partials.experience.logo')
+                        <span class="lk-top__rings" aria-hidden="true"></span>
+                    @endif
                 @else
                     <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'logo') }}" alt="{{ $web_config['company_name'] }}">
                 @endisset

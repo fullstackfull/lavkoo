@@ -23771,4 +23771,7 @@ return [
 	'one_flash_deal_runs_at_a_time' => 'One flash deal runs at a time. Switching on another switches off the one before it.',
 	'a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time' => 'A shelf of chosen products that stands for some days. There is one at a time.',
 	'these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages' => 'These are not the legal documents a customer accepts; those are in Business Pages',
+	'the_site_shows_these_three_pictures' => 'The site shows these three pictures',
+	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'Switched off, it shows the logo drawn with its look.',
+	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'In dark mode and on dark backgrounds it shows the footer logo.',
 ];

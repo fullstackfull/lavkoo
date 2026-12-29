@@ -13045,4 +13045,7 @@ return [
 	'a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time' => 'বাছাই করা পণ্যের একটি তাক, যা কয়েক দিন থাকে। একসঙ্গে একটি।',
 	'these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages' => 'এগুলো সেই আইনি নথি নয় যা গ্রাহক মেনে নেন; সেগুলো ব্যবসার পাতাগুলোতে আছে',
 	'countries' => 'দেশসমূহ',
+	'the_site_shows_these_three_pictures' => 'সাইটে এই তিনটি ছবি দেখানো হয়',
+	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'বন্ধ থাকলে সাইটের নকশার সঙ্গে আঁকা লোগোটি দেখা যায়।',
+	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'ডার্ক মোডে ও গাঢ় পটভূমিতে ফুটারের লোগো দেখা যায়।',
 ];

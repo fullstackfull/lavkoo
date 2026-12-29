@@ -30652,4 +30652,7 @@ return [
 	'one_flash_deal_runs_at_a_time' => 'يعمل عرض خاطف واحد في الوقت نفسه؛ تشغيل عرض آخر يوقف الذي قبله.',
 	'a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time' => 'رفّ من منتجات مختارة يُعرض أيامًا محددة. رفّ واحد في الوقت نفسه.',
 	'these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages' => 'هذه ليست المستندات القانونية التي يوافق عليها العميل؛ تلك موجودة في صفحات الأعمال',
+	'the_site_shows_these_three_pictures' => 'يعرض الموقع هذه الصور الثلاث',
+	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'عند إيقافه يظهر الشعار المرسوم مع تصميم الموقع.',
+	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'في الوضع الداكن وعلى الخلفيات الداكنة يظهر شعار أسفل الموقع.',
 ];

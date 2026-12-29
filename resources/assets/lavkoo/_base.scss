@@ -103,6 +103,9 @@ body.lk .fa-heart::before { content: ""; font-family: inherit !important; displa
 
 .lk-logo { display: inline-flex; line-height: 0; }
 .lk-logo img { width: auto; height: 100%; max-width: none; }
+// A picture of the owner may have any proportions: it keeps them, and never takes more than the place a long logo takes.
+.lk-logo.is-uploaded img { max-width: min(240px, 46vw); object-fit: contain; object-position: center; }
+.lk-logo.is-for-a-phone { display: none; }
 // The logo has a light and a dark drawing, and the part it stands in says which: its own scheme before that of the page.
 :is(html, [data-lk-scheme="light"]) .lk-logo__dark, html[data-lk-mode="dark"] .lk-logo__light, [data-lk-scheme="dark"] .lk-logo__light { display: none; }
 html[data-lk-mode="dark"] .lk-logo__dark, [data-lk-scheme="dark"] .lk-logo__dark { display: block; }

@@ -117,7 +117,7 @@ body.lk[data-lk-search="round"] {
   body.lk .lk-nav__all { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; text-decoration: underline; text-underline-offset: 6px; }
 }
 @include phone {
-  body.lk .lk-top__logo { position: relative; .lk-logo, > img { display: none; } .lk-top__rings { display: block; } height: 36px; &::after { content: ""; position: absolute; inset: -6px; } }
+  body.lk .lk-top__logo { position: relative; .lk-logo, > img { display: none; } .lk-logo.is-for-a-phone { display: inline-flex; img { height: 36px; max-width: 34vw; } } .lk-top__rings { display: block; } height: 36px; &::after { content: ""; position: absolute; inset: -6px; } }
   body.lk .lk-top__tools { > :not(.is-menu, .is-find) { > .lk-top__tool { display: none; } } > :is(.lk-mode, .is-hearts, .lk-top__me) { display: none; } }
   // The basket has its place in the bar under the thumb; where a page puts a bar of its own there, it is up here again.
   body.lk:has(.lk-dock):not(:has(.lk-buy-bar, .product-details-sticky, .bottom-sticky3)) .lk-top__cart > .lk-top__tool { display: none; }

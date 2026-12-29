@@ -20214,4 +20214,7 @@ return [
 	'a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time' => 'Un estante de productos elegidos que dura unos días. Hay uno a la vez.',
 	'these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages' => 'Estos no son los documentos legales que acepta un cliente; esos están en las páginas del negocio',
 	'countries' => 'Países',
+	'the_site_shows_these_three_pictures' => 'El sitio muestra estas tres imágenes',
+	'switched_off_it_shows_the_logo_drawn_with_its_look' => 'Si está apagado, muestra el logotipo dibujado con su diseño.',
+	'by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot' => 'En modo oscuro y sobre fondos oscuros muestra el logotipo del pie.',
 ];
