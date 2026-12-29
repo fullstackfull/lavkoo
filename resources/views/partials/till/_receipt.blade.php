@@ -19,7 +19,7 @@
 @endphp
 <article class="k-receipt" dir="{{ session('direction') ?? 'ltr' }}">
     <header>
-        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url ?? null, type: 'backend-logo') : null) ?: LetterBrand::logo(uploaded: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), isInABrowser: true) }}" alt="" height="44">
+        <img src="{{ LetterBrand::logo(chosen: $soldBy?->image_full_url, uploaded: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), isInABrowser: true) }}" alt="" height="44">
         <h2>{{ $company }}</h2>
         @if (!$isPlaceSaid)
             <p>{{ $standsAt }}</p>

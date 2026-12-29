@@ -1,16 +1,20 @@
 {{-- The receipt of a sale as the customer took it away, with the goods on it as pictures. Expects $order and $sums. --}}
+@use('App\Services\Notification\LetterBrand')
 @php
-    $shop = $order->seller_is == 'admin' ? null : $order->seller?->shop;
+    $isOfThePlatform = $order->seller_is == 'admin';
+    $shop = $isOfThePlatform ? null : $order->seller?->shop;
+    $picture = LetterBrand::firstDrawable(pictures: [$isOfThePlatform ? getInHouseShopConfig(key: 'image_full_url') : $shop?->image_full_url], isInABrowser: true);
     $isPaid = $order->payment_status == 'paid';
 @endphp
 <div class="k-slip__out" id="printableArea">
-    <article class="k-slip__paper" aria-label="{{ translate('receipt') }}">
+    <article class="k-slip__paper" aria-label="{{ translate('receipt_of_the_sale') }}">
         <header>
-            @if ($order->seller_is == 'admin')
-                <img src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}" alt="">
+            @if ($picture)
+                <img src="{{ $picture }}" alt="">
+            @endif
+            @if ($isOfThePlatform)
                 <b dir="auto">{{ getInHouseShopConfig(key: 'name') }}</b>
             @elseif ($shop)
-                <img src="{{ getStorageImages(path: $shop->image_full_url, type: 'backend-basic') }}" alt="">
                 <b dir="auto">{{ $shop->name }}</b>
                 <span dir="auto">{{ $shop->address }}</span>
                 <span class="k-num" dir="ltr">{{ $shop->contact }}</span>
