@@ -77,6 +77,15 @@ class TheRulesOfTheAnalyticsAreTheOperatorsTest extends TestCase
         }
     }
 
+    public function test_a_header_left_blank_for_the_analytics_is_the_one_the_shop_reads_elsewhere(): void
+    {
+        foreach ([['', 'CF-IPCountry'], ['X-Country', 'X-Country']] as [$written, $read]) {
+            config(['analytics.privacy.country_header' => $written, 'services.visitor_country.header' => 'CF-IPCountry']);
+
+            $this->assertSame($read, app(AnalyticsPolicy::class)->countryHeader());
+        }
+    }
+
     public function test_a_pause_longer_than_the_operators_minutes_begins_a_new_visit(): void
     {
         foreach ([[30, 1], [10, 2]] as [$minutes, $visits]) {
