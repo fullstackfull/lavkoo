@@ -110,18 +110,12 @@ final class DoorsOfTheRoles
     }
 
     /**
-     * What the form of a role asks about beside the doors. The money of the other countries is a question only where the shop sells in several, and wherever the role holds that
-     * right already: a role is saved whole, and saving it takes nothing away.
-     *
-     * @param list<string> $held the keys the role has now
-     * @return array<string, array{name: string, icon: string, door: ?string, look: ?string, given: list<string>, rights: array<string, string>}>
+     * The money of the other countries is a question only where the shop sells in several. The form of a role holds the box all the same, out of sight: a role is saved whole,
+     * and saving it takes nothing away.
      */
-    public static function askedBeside(array $held): array
+    public static function isAskedAbout(string $room): bool
     {
-        $rooms = self::behindTheDoors();
-        $isAboutOtherCountries = StorefrontResolver::fromConfig()->isEnabled() || array_intersect(array_keys($rooms[self::OTHER_COUNTRIES]['rights']), $held) !== [];
-
-        return $isAboutOtherCountries ? $rooms : array_diff_key($rooms, [self::OTHER_COUNTRIES => true]);
+        return $room !== self::OTHER_COUNTRIES || StorefrontResolver::fromConfig()->isEnabled();
     }
 
     /**

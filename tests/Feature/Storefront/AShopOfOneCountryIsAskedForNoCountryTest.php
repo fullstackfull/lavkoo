@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Storefront;
 
+use App\Enums\GlobalConstant;
 use App\Models\PaymentRoutingRule;
 use App\Packages\AdvanceSearch\AdvanceSearch;
 use App\Services\Analytics\Reporting\WordsOfTheVisits;
@@ -10,7 +11,6 @@ use App\Services\Deals\DealCalendar;
 use App\Services\Deals\DealsByTheirDays;
 use App\Services\Notification\BroadcastMarkets;
 use App\Services\Shipping\CountriesAsAddressesWriteThem;
-use App\Services\Staff\DoorsOfTheRoles;
 use App\Services\Staff\StaffPermissionService;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontChoice;
@@ -18,6 +18,7 @@ use App\Services\Storefront\StorefrontResolver;
 use Closure;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\BuildsBusinessPages;
@@ -149,19 +150,23 @@ class AShopOfOneCountryIsAskedForNoCountryTest extends TestCase
         $this->assertSame(self::HOME, WordsOfTheVisits::marketOf(currencyCode: 'SAR'));
     }
 
-    /** A role is saved whole, so a right it holds is asked about however many countries there are: what the form does not show, saving it takes away. */
+    /** A role is saved whole, so the box of a right stands in its form however many countries there are: what the form does not hold, saving it takes away. */
     public function test_a_role_is_asked_about_the_money_of_other_countries_where_there_are_some(): void
     {
-        $everyCountry = StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY;
-        $asked = static fn (array $held): array => array_merge(...array_map(array_keys(...), array_column(DoorsOfTheRoles::askedBeside(held: $held), 'rights')));
+        $box = 'value="' . StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY . '"';
+        $form = static fn (): string => view('admin-views.custom-role.partials._rights', [
+            'employeeRolePermission' => GlobalConstant::EMPLOYEE_ROLE_MODULE_PERMISSION,
+            'held' => [StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY],
+        ])->render();
+        $room = static fn (string $form): string => Str::afterLast(Str::before($form, $box), '<fieldset');
 
-        $this->assertNotContains($everyCountry, $asked([]));
-        $this->assertContains($everyCountry, $asked([$everyCountry]));
+        $this->assertMatchesRegularExpression('/^[^>]* hidden\b/', $room($form()));
+        $this->assertMatchesRegularExpression('/' . $box . '[^>]* checked/', $form());
 
         $this->sellInSeveralCountries();
 
-        $this->assertContains($everyCountry, $asked([]));
-        $this->assertSame(DoorsOfTheRoles::behindTheDoors(), DoorsOfTheRoles::askedBeside(held: []));
+        $this->assertDoesNotMatchRegularExpression('/^[^>]* hidden\b/', $room($form()));
+        $this->assertStringContainsString($box, $form());
     }
 
     public function test_the_search_leads_to_no_page_about_what_goes_from_one_country_into_another(): void
