@@ -24,7 +24,7 @@ abstract class HouseSheet extends DefaultValueBinder implements FromView, WithCu
     use Exportable;
 
     /** @param bool $isCsv such a file keeps what a cell shows and not what stands behind it */
-    public function __construct(protected readonly mixed $data, private readonly bool $isCsv = false)
+    public function __construct(protected readonly mixed $data, protected readonly bool $isCsv = false)
     {
     }
 
