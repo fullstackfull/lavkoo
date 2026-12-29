@@ -304,7 +304,7 @@ class AppServiceProvider extends ServiceProvider
                         'digital_product_authors' => $hasAuthors ? Cache::remember(storefrontCacheKey(key: '_product_authors_list'), 3600, fn() => ProductManager::getProductAuthorList()) : null,
                         'firebase_otp_verification' => $firebaseOTPVerification,
                         'firebase_otp_verification_status' => $firebaseOTPVerificationStatus,
-                        'meta_title' => getWebConfig(name: 'company_name') . ' ' . translate('Online_Shopping') . ' | ' . getWebConfig(name: 'company_name') . ' ' . translate('ecommerce'),
+                        'meta_title' => getWebConfig(name: 'company_name'),
                         'meta_description' => WordsOfTheShop::description(),
                     ];
 

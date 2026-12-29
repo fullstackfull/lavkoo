@@ -139,11 +139,9 @@ final class StorefrontBrand
         }
 
         if (array_key_exists('company_name', $brand)) {
-            // `name` is the same value under a second key, and `meta_title` is built from it twice. Both are rebuilt here rather than left
-            // showing the platform's name beside the market's, which is the kind of half-applied brand that reads as a mistake.
-            $name = (string) $brand['company_name'];
-            $webConfig['name'] = $name;
-            $webConfig['meta_title'] = $name . ' ' . translate('Online_Shopping') . ' | ' . $name . ' ' . translate('ecommerce');
+            // `name` and `meta_title` are the same value under other keys. Both are put right here rather than left showing the platform's
+            // name beside the market's, which is the kind of half-applied brand that reads as a mistake.
+            $webConfig['name'] = $webConfig['meta_title'] = (string) $brand['company_name'];
         }
 
         return $webConfig;

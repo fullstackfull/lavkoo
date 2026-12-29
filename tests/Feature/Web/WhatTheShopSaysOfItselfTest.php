@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Web;
 
+use App\Services\Storefront\StorefrontContext;
+use App\Services\Theme\StorefrontBrand;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -73,6 +75,44 @@ class WhatTheShopSaysOfItselfTest extends TestCase
         $this->assertStringContainsString('We mix our perfumes ourselves.', (string) $this->saidInTheFoot($page));
     }
 
+    public function test_the_name_of_the_shop_stands_once_in_the_tab_and_on_a_shared_link(): void
+    {
+        $page = $this->homeOfAShopThatWrote(null);
+
+        $this->assertSame('Lavkoo', $this->nameOfTheTab($page));
+        $this->assertSame(['Lavkoo', 'Lavkoo', 'Lavkoo'], $this->titlesOf($page));
+    }
+
+    public function test_the_words_the_owner_wrote_for_a_search_come_first(): void
+    {
+        DB::table('robots_meta_contents')->insert(['page_name' => 'default', 'meta_title' => 'Perfumes "made" by hand', 'meta_description' => 'From Riyadh to your door.']);
+        $page = $this->homeOfAShopThatWrote(self::ABOUT);
+
+        $this->assertSame(array_fill(0, 3, 'Perfumes "made" by hand'), $this->titlesOf($page));
+        $this->assertSame(array_fill(0, 3, 'From Riyadh to your door.'), $this->descriptionsOf($page));
+    }
+
+    public function test_an_owner_who_wrote_only_a_picture_or_a_rule_keeps_the_name_and_the_words_of_the_shop(): void
+    {
+        DB::table('robots_meta_contents')->insert(['page_name' => 'default', 'meta_title' => null, 'meta_description' => null, 'no_archive' => 'noarchive']);
+        $page = $this->homeOfAShopThatWrote('<p>Perfumes and care.</p>');
+
+        $this->assertSame('Lavkoo', $this->nameOfTheTab($page));
+        $this->assertSame(['Lavkoo', 'Lavkoo', 'Lavkoo'], $this->titlesOf($page));
+        $this->assertSame(array_fill(0, 3, 'Perfumes and care.'), $this->descriptionsOf($page));
+    }
+
+    public function test_a_market_with_a_name_of_its_own_wears_it_once(): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
+        $this->setBusinessSetting(type: StorefrontBrand::SETTING_PREFIX . 'KW', value: ['company_name' => 'Lavkoo Kuwait']);
+        $this->bootTheWebsite();
+
+        $inKuwait = new StorefrontContext(country: 'KW', currency: 'KWD', storefrontsEnabled: true);
+
+        $this->assertSame('Lavkoo Kuwait', $inKuwait->serve(static fn (): string => app(StorefrontBrand::class)->dress(webConfig: ['meta_title' => 'Lavkoo'])['meta_title']));
+    }
+
     private function homeOfAShopThatWrote(?string $aboutUs): string
     {
         DB::table('business_pages')->insert(['title' => 'About us', 'slug' => 'about-us', 'description' => $aboutUs, 'status' => 1, 'default_status' => 1]);
@@ -88,13 +128,30 @@ class WhatTheShopSaysOfItselfTest extends TestCase
         return isset($said[1]) ? html_entity_decode($said[1], ENT_QUOTES) : null;
     }
 
+    /** The browser takes the first title it meets. */
+    private function nameOfTheTab(string $page): ?string
+    {
+        preg_match('#<title>(.*?)</title>#s', $page, $said);
+
+        return isset($said[1]) ? html_entity_decode($said[1], ENT_QUOTES) : null;
+    }
+
     /** @return list<string> what a search, a shared link and X are told */
+    private function titlesOf(string $page): array
+    {
+        return array_map(fn (string $kind): ?string => $this->saidInTheHead(page: $page, kind: $kind), ['title', 'og:title', 'twitter:title']);
+    }
+
+    /** @return list<string> */
     private function descriptionsOf(string $page): array
     {
-        return array_map(static function (string $kind) use ($page): ?string {
-            preg_match('#<meta (?:name|property)="' . $kind . '" content="([^"]*)"#', $page, $said);
+        return array_map(fn (string $kind): ?string => $this->saidInTheHead(page: $page, kind: $kind), ['description', 'og:description', 'twitter:description']);
+    }
 
-            return isset($said[1]) ? html_entity_decode($said[1], ENT_QUOTES) : null;
-        }, ['description', 'og:description', 'twitter:description']);
+    private function saidInTheHead(string $page, string $kind): ?string
+    {
+        preg_match('#<meta (?:name|property)="' . $kind . '" content="([^"]*)"#', $page, $said);
+
+        return isset($said[1]) ? html_entity_decode($said[1], ENT_QUOTES) : null;
     }
 }

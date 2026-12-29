@@ -9,13 +9,13 @@
         <meta name="title" content="{{ $robotsMetaContentData?->title }}">
         <meta property="og:title" content="{{ $robotsMetaContentData?->title }}">
         <meta name="twitter:title" content="{{ $robotsMetaContentData?->title }}">
-    @elseif($web_config['default_meta_content'])
-        <meta name="title" content="{{ $web_config['default_meta_content']['meta_title'] }} "/>
-        <meta property="og:title" content="{{ $web_config['default_meta_content']['meta_title'] }} "/>
+    @elseif($web_config['default_meta_content']?->meta_title)
+        <meta name="title" content="{{ $web_config['default_meta_content']['meta_title'] }}"/>
+        <meta property="og:title" content="{{ $web_config['default_meta_content']['meta_title'] }}"/>
         <meta name="twitter:title" content="{{ $web_config['default_meta_content']['meta_title'] }}"/>
     @else
-        <meta name="title" content="{{ $web_config['meta_title'] }} "/>
-        <meta property="og:title" content="{{ $web_config['meta_title'] }} "/>
+        <meta name="title" content="{{ $web_config['meta_title'] }}"/>
+        <meta property="og:title" content="{{ $web_config['meta_title'] }}"/>
         <meta name="twitter:title" content="{{ $web_config['meta_title'] }}"/>
     @endif
 
@@ -27,7 +27,7 @@
         <meta name="description" content="{{ $robotsMetaContentData?->description }}">
         <meta property="og:description" content="{{ $robotsMetaContentData?->description }}">
         <meta name="twitter:description" content="{{ $robotsMetaContentData?->description }}">
-    @elseif($web_config['default_meta_content'])
+    @elseif($web_config['default_meta_content']?->meta_description)
         <meta name="description" content="{{ mb_substr(strip_tags(str_replace('&nbsp;', ' ', $web_config['default_meta_content']['meta_description'])),0,160) }}">
         <meta property="og:description" content="{{ mb_substr(strip_tags(str_replace('&nbsp;', ' ', $web_config['default_meta_content']['meta_description'])),0,160) }}">
         <meta name="twitter:description" content="{{ mb_substr(strip_tags(str_replace('&nbsp;', ' ', $web_config['default_meta_content']['meta_description'])),0,160) }}">
