@@ -61,11 +61,17 @@ final class TheInstallation
         return new self(tables: $tables, ran: array_values(array_diff($this->ran, $migrations)));
     }
 
-    /** The tables without a row, and then every migration that is left to run, by the command a shop runs. */
-    public function migrated(): void
+    /** A database without a table, for a world of another shape and for whoever comes after this one. */
+    public function clearedAway(): void
     {
         $this->refuseUnlessDisposableTestDatabase();
         Schema::dropAllTables();
+    }
+
+    /** The tables without a row, and then every migration that is left to run, by the command a shop runs. */
+    public function migrated(): void
+    {
+        $this->clearedAway();
         foreach ($this->tables as $name => $columns) {
             Schema::create($name, function (Blueprint $table) use ($columns): void {
                 foreach ($columns as $column => $type) {

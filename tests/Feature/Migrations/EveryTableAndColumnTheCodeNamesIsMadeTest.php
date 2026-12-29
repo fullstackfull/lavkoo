@@ -42,9 +42,7 @@ class EveryTableAndColumnTheCodeNamesIsMadeTest extends TestCase
 
     protected function tearDown(): void
     {
-        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-            Schema::dropAllTables();
-        }
+        TheInstallation::ofThisTree()->clearedAway();
 
         parent::tearDown();
     }
@@ -85,16 +83,15 @@ class EveryTableAndColumnTheCodeNamesIsMadeTest extends TestCase
 
     public function test_a_shop_that_was_given_them_by_hand_keeps_them_as_they_are(): void
     {
+        TheInstallation::ofThisTree()->clearedAway();
         $byHand = ['meta_app_integrations', 'zender_settings', 'app_carousel_settings', 'notification_template_mappings', 'mtn_cash_transactions', 'mtn_cash_terminals'];
         foreach ($byHand as $table) {
-            Schema::dropIfExists($table);
             Schema::create($table, static function (Blueprint $blueprint): void {
                 $blueprint->increments('number');
                 $blueprint->longText('kept')->nullable();
             });
             DB::table($table)->insert(['kept' => 'as it was']);
         }
-        Schema::dropIfExists('sellers');
         Schema::create('sellers', static function (Blueprint $blueprint): void {
             $blueprint->increments('id');
             $blueprint->dateTime('deleted_at')->nullable();

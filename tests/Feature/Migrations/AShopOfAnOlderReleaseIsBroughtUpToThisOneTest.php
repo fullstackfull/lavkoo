@@ -34,9 +34,7 @@ class AShopOfAnOlderReleaseIsBroughtUpToThisOneTest extends TestCase
 
     protected function tearDown(): void
     {
-        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-            Schema::dropAllTables();
-        }
+        TheInstallation::ofTheFamily()->clearedAway();
 
         parent::tearDown();
     }
