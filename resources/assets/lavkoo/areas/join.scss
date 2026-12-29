@@ -39,7 +39,7 @@ body.lk .lk-join .lk-choice input { z-index: 1; pointer-events: auto; margin: 0;
 
 // ---- the front of the shop --------------------------------------------------------------------------------------------------------------------------------------------
 body.lk .lk-front { --lit: 0; --deep: color-mix(in srgb, var(--lk-surface) 55%, black); container-type: inline-size; position: relative; isolation: isolate; overflow: hidden; align-self: start; width: 100%; max-width: 380px; margin: 0; aspect-ratio: 38 / 53; border-radius: 999px 999px 30px 30px; background: var(--lk-ground); color: var(--lk-text); box-shadow: var(--lk-shadow-2);
-  @media (min-width: 992px) { position: sticky; top: calc(var(--lk-top, 110px) + 24px); } @media (max-width: 991.98px) { width: min(230px, 62vw); margin: 0 auto 30px; > p { font-size: calc(12px * var(--lk-scale, 1)); line-height: 1.45; } }
+  @media (min-width: 992px) { position: sticky; top: calc(var(--lk-top, 110px) + 24px); } @media (max-width: 991.98px) { width: min(230px, 62vw); margin: 0 auto 30px; > p { font-size: calc(12.5px * var(--lk-scale, 1)); line-height: 1.45; } }
   > p { position: absolute; bottom: 4cqi; inset-inline: 12%; margin: 0; color: var(--lk-second-ink); font-size: calc(13.5px * var(--lk-scale, 1)); line-height: 1.6; text-align: center; } }
 @media (max-width: 991.98px) { body.lk .lk-join:not(.is-writing) .lk-front { display: none; } }
 body.lk .lk-front__glow { position: absolute; z-index: -1; left: -10%; bottom: 0; width: 120%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--lk-sand-bright), transparent); opacity: calc(.1 + .42 * var(--lit)); }

@@ -22,7 +22,7 @@ body.lk .tbs-align-center .ml-card .ml-card__body { text-align: center; .ml-card
 // The price stands at the foot. Where the price before does not fit beside it, it stands above: the one that counts keeps its line.
 body.lk .lk-price.ml-price { display: flex; flex-wrap: wrap-reverse; align-items: baseline; gap: 0 9px; margin: 0; line-height: 1.4;
   .lk-price__now { font-size: calc(21px * var(--lk-scale, 1)); font-weight: 500; } .lk-price__before { color: var(--lk-before); font-size: calc(13.5px * var(--lk-scale, 1)); }
-  &.is-long { .lk-price__now { font-size: calc(18px * var(--lk-scale, 1)); } @media (max-width: 991.98px) { .lk-price__now { font-size: calc(16px * var(--lk-scale, 1)); } .lk-price__before { font-size: calc(12px * var(--lk-scale, 1)); } } } }
+  &.is-long { .lk-price__now { font-size: calc(18px * var(--lk-scale, 1)); } @media (max-width: 991.98px) { .lk-price__now { font-size: calc(16px * var(--lk-scale, 1)); } .lk-price__before { font-size: calc(12.5px * var(--lk-scale, 1)); } } } }
 body.lk :is(.ml-card, .lk-low-one) .lk-price.ml-price { margin-top: auto; padding-top: 4px; }
 // In the two narrow columns of a phone it stands above on every card, not above on one and beside on the next.
 @media (max-width: 767.98px) { body.lk .lk-price.ml-price { flex-flow: column-reverse; align-items: flex-start; } body.lk .tbs-align-center .lk-price.ml-price { align-items: center; } }

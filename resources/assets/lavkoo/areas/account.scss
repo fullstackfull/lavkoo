@@ -39,7 +39,7 @@ body.lk .lk-hall { padding-block: 12px 64px; &__grid { display: grid; grid-templ
 
 // ---- the profile -------------------------------------------------------------------------------------------------------------------------------------------------
 // Room enough on a phone that the line of measures stays one line whatever letter stands in for the first moment.
-body.lk .lk-profile .media-guide__line { column-gap: 9px; }
+body.lk .lk-profile .media-guide__line { column-gap: 9px; } body.lk .lk-profile .media-guide__more > summary { min-height: 44px; }
 body.lk .lk-profile { display: grid; gap: 18px;
   &__me { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 30px; align-items: center; }
   &__face { display: grid; justify-items: center; gap: 10px; padding: 26px 18px 18px; border-radius: 22px; background: radial-gradient(70% 60% at 50% -8%, var(--lk-light-above), transparent 72%), var(--lk-ground); color: var(--lk-text); text-align: center;
