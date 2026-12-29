@@ -84,6 +84,8 @@ final class MultiCountryMode
 
             throw $refused;
         }
+
+        $this->forgetWhatWasCached();
     }
 
     /** @throws InvalidArgumentException with the reason, when it cannot be turned off */
@@ -97,6 +99,13 @@ final class MultiCountryMode
 
         $this->write(isOn: false, by: $by, reason: $reason);
         $this->putInForce(isOn: false);
+        $this->forgetWhatWasCached();
+    }
+
+    /** What was cached for another country outlives a change of its products made while the mode was off, and would be served again once it is on. */
+    private function forgetWhatWasCached(): void
+    {
+        rescue(static fn (): bool => Cache::flush());
     }
 
     private function refusalToTurnOn(): ?string

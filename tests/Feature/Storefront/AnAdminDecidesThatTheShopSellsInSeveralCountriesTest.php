@@ -6,6 +6,7 @@ use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\MultiCountryMode;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
@@ -96,6 +97,17 @@ class AnAdminDecidesThatTheShopSellsInSeveralCountriesTest extends AdminStorefro
 
         $this->assertFalse(app(MultiCountryMode::class)->isOn());
         $this->assertCount(1, $this->auditLines('storefront.multi_country.turned_off'));
+    }
+
+    /** What was cached for Kuwait before the mode was off would otherwise be served again, with the prices of that day. */
+    public function test_nothing_cached_before_a_move_is_served_after_it(): void
+    {
+        foreach (['turnOn', 'turnOff'] as $move) {
+            Cache::put('storefront:KW:the_products_of_the_home_page', 'as they were');
+            app(MultiCountryMode::class)->{$move}(by: 'Owner', reason: self::REASON);
+
+            $this->assertNull(Cache::get('storefront:KW:the_products_of_the_home_page'), $move);
+        }
     }
 
     public function test_it_is_not_turned_off_while_another_country_holds_an_order_or_a_product(): void
