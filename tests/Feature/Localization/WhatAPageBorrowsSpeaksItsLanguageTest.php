@@ -70,6 +70,7 @@ final class WhatAPageBorrowsSpeaksItsLanguageTest extends TestCase
         yield 'the photographs of a product' => ['front-end/js/custom.js', []];
         yield 'the countries of the checkout' => ['front-end/js/bootstrap-select.min.js', []];
         yield 'the start of the calendar' => ['new/back-end/libs/daterangepicker/daterangepicker-init.js', []];
+        yield 'the look of the calendar' => ['new/back-end/libs/daterangepicker/daterangepicker.css', []];
         yield 'the Arabic of the editor of a letter' => ['backend/libs/summernote/lang/summernote-ar-AR.js', []];
     }
 
@@ -102,6 +103,17 @@ final class WhatAPageBorrowsSpeaksItsLanguageTest extends TestCase
             $this->assertMatchesRegularExpression('/"' . $word . '": words\.[a-z]+/', $words);
         }
         $this->assertDoesNotMatchRegularExpression('/^\s*(?:"[A-Z][^"]*"|[A-Z][a-z]+): \[|cancelLabel: ["\']/m', $start, 'a range or a button is named in English');
+    }
+
+    /** The sheets and windows of Bootstrap lie on the layers 1045 and 1055, and what opens from them lies above; the days are read on the light and on the dark side of the panel. */
+    public function test_the_calendar_of_a_side_sheet_opens_before_it_in_the_colours_of_the_panel(): void
+    {
+        $calendar = (string) file_get_contents(public_path('assets/new/back-end/libs/daterangepicker/daterangepicker.css'));
+
+        $this->assertStringNotContainsString('.daterangepicker', (string) file_get_contents(public_path('assets/backend/admin/css/style.css')));
+        $this->assertGreaterThan(1055, (int) Str::betweenFirst(Str::betweenFirst($calendar, '.daterangepicker {', '}'), 'z-index: ', ';'));
+        $this->assertDoesNotMatchRegularExpression('/\.calendar-table[^{]*\{[^}]*(?:background-color|color): #/', $calendar);
+        $this->assertStringContainsString('background-color: var(--p-primary, ', Str::betweenFirst($calendar, '.daterangepicker td.active:hover {', '}'));
     }
 
     public function test_the_editor_of_a_letter_has_an_arabic_word_for_every_one_it_asks_for(): void
