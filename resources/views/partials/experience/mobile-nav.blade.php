@@ -5,7 +5,7 @@
         ['icon' => 'grid', 'label' => translate('categories'), 'url' => route('categories'), 'active' => request()->routeIs('categories', 'category-products')],
         ['icon' => 'heart', 'label' => translate('wishlist'), 'url' => route('wishlists'), 'active' => request()->routeIs('wishlists')],
         ['icon' => 'bag', 'label' => translate('cart'), 'url' => route('shop-cart'), 'active' => request()->routeIs('shop-cart'), 'cart' => true],
-        ['icon' => 'user', 'label' => translate('account'), 'url' => $accountUrl, 'active' => request()->is('my-account', 'user-*', 'account-*', 'customer/auth/*', 'loyalty', 'wallet', 'wallet-account', 'support-ticket/*', 'refer-earn', 'chat/*')],
+        ['icon' => 'user', 'label' => translate('account'), 'url' => $accountUrl, 'active' => request()->is('my-account', 'user-*', 'account-*', 'customer/auth/*', 'loyalty', 'wallet', 'wallet-account', 'track-order*', 'refund-*', 'support-ticket/*', 'refer-earn', 'chat/*')],
     ];
 @endphp
 <nav class="lk-dock d-md-none" aria-label="{{ translate('main_menu') }}">

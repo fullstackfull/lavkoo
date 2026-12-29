@@ -19,7 +19,7 @@
                         <x-lk.ticket :quiet="!$isNext">
                             <h2 class="lk-coupons__gift">
                                 @if ($isDelivery)
-                                    {{ translate('free_Delivery') }}
+                                    {{ translate('free_delivery') }}
                                 @else
                                     {{ strtr(translate('so_much_off'), [':part' => $isShare ? (float) $coupon->discount . '%' : webCurrencyConverter(amount: $coupon->discount)]) }}
                                 @endif
@@ -41,7 +41,7 @@
                                 @if ($coupon->coupon_type === 'first_order'){{ translate('for_the_first_order_only') }}@endif
                             </p>
                             <small @class(['is-soon' => $daysLeft <= 7])>
-                                @if ($daysLeft === 0){{ translate('it_ends_today') }}@elseif ($daysLeft <= 7){{ strtr(translate('it_ends_in_so_many_days'), [':days' => countOf('day', $daysLeft)]) }}@else{{ translate('valid_till') }} <bdi>{{ dateForItsReaders(date: $coupon->expire_date, format: 'd F Y') }}</bdi>@endif
+                                @if ($daysLeft === 0){{ translate('it_ends_today') }}@elseif ($daysLeft <= 7){{ strtr(translate('it_ends_in_so_many_days'), [':days' => countOf('day', $daysLeft)]) }}@else{{ translate('valid_until') }} <bdi>{{ dateForItsReaders(date: $coupon->expire_date, format: 'd F Y') }}</bdi>@endif
                             </small>
                             <x-slot:stub>
                                 @if ($isDelivery)<x-lk.scene name="van" :height="44" />@endif

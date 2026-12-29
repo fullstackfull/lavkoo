@@ -7,7 +7,7 @@
                 <div class="lk-receipt__line"><dt>{{ translate('tax') }}</dt><dd>{{ webCurrencyConverter(amount: $refundDetailsSummery['tax']) }}</dd></div>
             @endif
             @if ($refundDetailsSummery[$deduction] > 0)
-                <div class="lk-receipt__line"><dt>{{ match ($label) { 'product_discount' => translate('product_discount'), 'coupon_discount' => translate('coupon_discount'), default => translate('referral_discount') } }}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount: $refundDetailsSummery[$deduction]) }}</bdi></dd></div>
+                <div class="lk-receipt__line"><dt>{{ match ($label) { 'product_discount' => translate('item_discount'), 'coupon_discount' => translate('coupon_discount'), default => translate('referral_discount') } }}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount: $refundDetailsSummery[$deduction]) }}</bdi></dd></div>
             @endif
         @endforeach
     </dl>

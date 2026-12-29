@@ -88,7 +88,7 @@ body.lk .lk-facts { display: grid; grid-template-columns: repeat(auto-fit, minma
 
 // ---- what is read ----------------------------------------------------------------------------------------------------------------------------------------------------------
 body.lk .lk-item__read { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(40px, 5vw, 64px); align-content: start; min-width: 0; @include narrow { padding-top: 40px; } }
-body.lk :is(.lk-said-over, .lk-row-head :is(h2, h3)) { margin: 0; font-size: clamp(1.35rem, 1.1rem + .9vw, 1.9rem); font-weight: 500; line-height: 1.4; }
+body.lk :is(.lk-said-over, .lk-row-head :is(h2, h3)) { margin: 0; font-size: clamp(1.35rem, 1.1rem + .9vw, 1.9rem); font-weight: 700; line-height: 1.4; }
 body.lk .lk-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; a { flex: none; display: inline-flex; align-items: center; min-height: 44px; color: var(--lk-text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--lk-hair-strong); text-underline-offset: 6px; } }
 body.lk .lk-low .lk-row-head h3 { font-size: calc(19px * var(--lk-scale, 1)); }
 

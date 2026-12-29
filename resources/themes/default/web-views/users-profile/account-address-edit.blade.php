@@ -9,7 +9,7 @@
 
 @section('content')
     <x-lk.area name="forms" script />
-    <x-lk.room :title="translate('change_the_address')" :back="translate('my_Address')" :backTo="route('account-address')">
+    <x-lk.room :title="translate('change_the_address')" :back="translate('addresses')" :backTo="route('account-address')">
         <form action="{{route('address-update')}}" method="post" class="lk-address lk-pane" data-lk-waits data-lk-asks="{{ translate('this_number_is_not_complete_look_at_it_again') }}">
             @csrf
             <input type="hidden" name="id" value="{{ $shippingAddress->id }}">

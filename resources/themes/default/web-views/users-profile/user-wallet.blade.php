@@ -64,7 +64,7 @@
                             ':bonus' => $bonus->bonus_type == 'percentage' ? (float) $bonus->bonus_amount . '%' : webCurrencyConverter(amount: $bonus->bonus_amount),
                         ]) }}@if ($bonus->bonus_type == 'percentage' && $bonus->max_bonus_amount > 0) {{ translate('at_most') }} {{ webCurrencyConverter(amount: $bonus->max_bonus_amount) }}@endif</p>
                         @if ($bonus->description)<p><bdi>{{ $bonus->description }}</bdi></p>@endif
-                        <small>{{ translate('valid_till') }} <bdi>{{ dateForItsReaders(date: $bonus->end_date_time, format: 'd F Y') }}</bdi></small>
+                        <small>{{ translate('valid_until') }} <bdi>{{ dateForItsReaders(date: $bonus->end_date_time, format: 'd F Y') }}</bdi></small>
                         <x-slot:stub><b dir="ltr">+{{ $bonus->bonus_type == 'percentage' ? (float) $bonus->bonus_amount . '%' : webCurrencyConverter(amount: $bonus->bonus_amount) }}</b></x-slot:stub>
                     </x-lk.ticket>
                 @endforeach

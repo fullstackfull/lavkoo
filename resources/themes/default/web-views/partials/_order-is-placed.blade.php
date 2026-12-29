@@ -33,6 +33,6 @@
 
     <div class="lk-placed__do">
         <x-lk.button kind="main" wide :href="$signedIn && $numbers ? route('track-order.order-wise-result-view', ['order_id' => last($numbers)]) : route('track-order.index')">{{ translate('follow_the_order') }}</x-lk.button>
-        <x-lk.button kind="text" :href="route('home')">{{ translate('continue_Shopping') }}</x-lk.button>
+        <x-lk.button kind="text" :href="route('home')">{{ translate('continue_shopping') }}</x-lk.button>
     </div>
 </div>

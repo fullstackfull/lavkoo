@@ -43,7 +43,7 @@
     </div>
     <div class="lk-file__do">
         @if($isEligibleForRefundButtonShow > 0)
-            <x-lk.button kind="line" small icon="undo" data-toggle="modal" data-target="#refund_request">{{translate('refund')}}</x-lk.button>
+            <x-lk.button kind="line" small icon="undo" data-toggle="modal" data-target="#refund_request">{{ translate('return_an_item') }}</x-lk.button>
         @endif
         <x-lk.button kind="round" icon="download" class="lk-order__invoice" :label="translate('download_invoice')" :href="route('generate-invoice',[$order->id])" />
     </div>
@@ -54,7 +54,7 @@
     @if($order->order_type != 'POS')
         <a href="{{ route('track-order.order-wise-result-view',['order_id'=>$order['id']])}}" @if (Request::is('track-order/order-wise-result-view*')) class="active" aria-current="page" @endif>{{translate('track_order')}}</a>
     @endif
-    <a href="{{ route('account-order-details-vendor-info', ['id'=>$order->id]) }}" @if (Request::is('account-order-details-vendor-info')) class="active" aria-current="page" @endif>{{translate('vendor_info')}}</a>
+    <a href="{{ route('account-order-details-vendor-info', ['id'=>$order->id]) }}" @if (Request::is('account-order-details-vendor-info')) class="active" aria-current="page" @endif>{{translate('the_shop')}}</a>
     @if($order->order_type != 'POS')
         @if(!$isOrderOnlyDigital)
             <a href="{{ route('account-order-details-delivery-man-info', ['id'=>$order->id]) }}" @if (Request::is('account-order-details-delivery-man-info')) class="active" aria-current="page" @endif>{{ translate('delivery_man_info') }}</a>

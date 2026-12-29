@@ -16,5 +16,5 @@
             <input type="hidden" value="{{ $productInputData }}" name="{{ $inputKey }}">
         @endforeach
     </div>
-    <div class="lk-window__foot"><button type="submit" class="lk-btn is-main is-wide">{{ translate('Proceed_to_Checkout') }}</button></div>
+    <div class="lk-window__foot"><button type="submit" class="lk-btn is-main is-wide">{{ translate('proceed_to_checkout') }}</button></div>
 </form>

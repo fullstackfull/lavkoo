@@ -1,7 +1,7 @@
 @extends('layouts.front-end.app')
 
 @php $isWithShops = Request::is('chat/vendor'); @endphp
-@section('title', $isWithShops ? translate('Chat_With_Vendor') : translate('Chat_With_Delivery_Man'))
+@section('title', translate('inbox') . ': ' . ($isWithShops ? translate('with_the_shops') : translate('with_the_couriers')))
 
 @section('content')
     <x-lk.area name="letters" script />

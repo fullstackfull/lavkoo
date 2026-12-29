@@ -9,7 +9,7 @@
         <h2><span>{{ translate('what_i_buy') }}</span>@if ($roomy)<x-lk.scene name="parcel" :height="76" />@endif</h2>
         <a href="{{ route('account-oder') }}" @if (Request::is('account-oder*') || Request::is('account-order-details*')) aria-current="page" @endif><x-lk.icon name="orders" /><span>{{ translate('my_orders') }}</span>@if ($holds['orders'])<b>{{ $holds['orders'] }}</b>@endif</a>
         <a href="{{ route('track-order.index') }}" @if (Request::is('track-order*')) aria-current="page" @endif><x-lk.icon name="route" /><span>{{ translate('track_order') }}</span></a>
-        <a href="{{ route('wishlists') }}" @if (Request::is('wishlists*')) aria-current="page" @endif><x-lk.icon name="heart" /><span>{{ translate('wish_list') }}</span></a>
+        <a href="{{ route('wishlists') }}" @if (Request::is('wishlists*')) aria-current="page" @endif><x-lk.icon name="heart" /><span>{{ translate('wishlist') }}</span></a>
         <a href="{{ route('user-restock-requests') }}" @if (Request::is('user-restock-requests')) aria-current="page" @endif><x-lk.icon name="bell" /><span>{{ translate('Restock_Requests') }}</span></a>
     </div>
     <div @class(['lk-rooms__group', 'lk-pane' => $roomy])>

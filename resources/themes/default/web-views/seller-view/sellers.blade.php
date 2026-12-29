@@ -1,6 +1,6 @@
 @extends('layouts.front-end.app')
 
-@section('title', ($storeFilter === 'top-vendors' ? translate('top_Stores') : translate('all_Stores')))
+@section('title', ($storeFilter === 'top-vendors' ? translate('top_Stores') : translate('all_shops')))
 
 @push('css_or_js')
     <meta property="og:image" content="{{$web_config['web_logo']['path'] ?? ''}}"/>
@@ -23,7 +23,7 @@
     @endphp
     <div class="container lk-find">
         @include('web-views.products.partials._doors-head', [
-            'title' => $storeFilter === 'top-vendors' ? translate('top_Stores') : translate('all_Stores'),
+            'title' => $storeFilter === 'top-vendors' ? translate('top_Stores') : translate('all_shops'),
             'count' => $vendorsList->total(), 'address' => route('vendors'), 'field' => 'shop_name', 'word' => $shopName, 'asks' => translate('Search_Store'), 'kept' => $__kept,
             'order' => $order_by ?: ($storeFilter === 'top-vendors' ? 'most-orders' : ''),
             'orders' => [
@@ -51,7 +51,7 @@
             <x-lk.pager class="lk-list__pages" :pages="$vendorsList" />
         @else
             <x-lk.empty scene="search_none" :title="$shopName !== '' ? strtr(translate('nothing_was_found_for_a_word'), [':word' => $shopName]) : translate('Sorry_no_data_found_related_to_your_search')">
-                @if ($shopName !== '' || $__chosen !== [])<x-lk.button kind="main" :href="route('vendors')">{{ translate('all_Stores') }}</x-lk.button>@endif
+                @if ($shopName !== '' || $__chosen !== [])<x-lk.button kind="main" :href="route('vendors')">{{ translate('all_shops') }}</x-lk.button>@endif
             </x-lk.empty>
         @endif
 

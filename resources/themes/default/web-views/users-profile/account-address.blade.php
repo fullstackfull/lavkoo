@@ -4,7 +4,7 @@
 
 @extends('layouts.front-end.app')
 
-@section('title', translate('my_Address'))
+@section('title', translate('addresses'))
 
 @push('css_or_js')
     <link rel="stylesheet" href="{{ theme_asset(path: 'public/assets/front-end/css/address.css') }}">
@@ -17,7 +17,7 @@
         $stamps = ['home' => 'home', 'office' => 'building', 'permanent' => 'bookmark'];
     @endphp
     <x-lk.area name="forms" script />
-    <x-lk.room :title="translate('my_Address')">
+    <x-lk.room :title="translate('addresses')">
         @if ($shippingAddresses->count() > 0)
             <x-slot:end><x-lk.button kind="main" icon="plus" id="add_new_address" data-lk-open="address-new">{{ translate('add_address') }}</x-lk.button></x-slot:end>
             <ul class="lk-labels">

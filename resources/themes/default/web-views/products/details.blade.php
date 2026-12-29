@@ -51,9 +51,9 @@
                     <header class="lk-row-head">
                         <h2 id="more-from-the-store">@if (getWebConfig(name: 'business_mode') == 'multi') {{ translate('more_from_the_store') }} @else {{ translate('you_may_also_like') }} @endif</h2>
                         @if ($product->added_by == 'seller' && isset($product->seller->shop))
-                            <a href="{{ route('vendor-shop', ['slug' => $product->seller->shop->slug]) }}">{{ translate('View_All') }}</a>
+                            <a href="{{ route('vendor-shop', ['slug' => $product->seller->shop->slug]) }}">{{ translate('view_all') }}</a>
                         @else
-                            <a href="{{ route('vendor-shop', ['slug' => getInHouseShopConfig(key: 'slug')]) }}">{{ translate('View_All') }}</a>
+                            <a href="{{ route('vendor-shop', ['slug' => getInHouseShopConfig(key: 'slug')]) }}">{{ translate('view_all') }}</a>
                         @endif
                     </header>
                     <div class="lk-low-line" tabindex="0" role="group" aria-labelledby="more-from-the-store">
@@ -69,7 +69,7 @@
                     <header class="lk-row-head">
                         <h2 id="similar-products">{{ translate('similar_products') }}</h2>
                         @if (!empty($product?->category?->slug))
-                            <a href="{{ route('category-products', ['slug' => $product?->category?->slug]) }}">{{ translate('View_All') }}</a>
+                            <a href="{{ route('category-products', ['slug' => $product?->category?->slug]) }}">{{ translate('view_all') }}</a>
                         @endif
                     </header>
                     <div class="lk-item__cards">

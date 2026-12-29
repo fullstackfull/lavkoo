@@ -30,10 +30,10 @@
             @if($orderTotalPriceSummary['referAndEarnDiscount'] > 0)
                 <div class="lk-receipt__line is-saving"><dt>{{ translate('referral_discount') }}</dt><dd><bdi dir="ltr">-{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['referAndEarnDiscount']) }}</bdi></dd></div>
             @endif
-            <div class="lk-receipt__line"><dt>{{translate('tax_fee')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['taxTotal']) }}</dd></div>
+            <div class="lk-receipt__line"><dt>{{translate('tax')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['taxTotal']) }}</dd></div>
             @if ($orderTax !== null)<div class="lk-bill__tax" data-kept-tax>@include('partials.order._tax-in-words', ['orderTax' => $orderTax])</div>@endif
             @if($order->order_type == 'default_type' && $order?->is_shipping_free == 0)
-                <div class="lk-receipt__line"><dt>{{translate('shipping_Fee')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['shippingTotal']) }}</dd></div>
+                <div class="lk-receipt__line"><dt>{{translate('shipping')}}</dt><dd>{{ webCurrencyConverter(amount:  $orderTotalPriceSummary['shippingTotal']) }}</dd></div>
             @endif
         </dl>
         <div class="lk-receipt__sum">

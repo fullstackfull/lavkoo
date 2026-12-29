@@ -16,7 +16,7 @@
                     <p class="lk-placed__text">{{ translate('You_will_receive_an_email_confirmation_when_your_order_is_placed.') }}</p>
                     <div class="lk-placed__do">
                         <x-lk.button kind="main" wide :href="route('track-order.index')">{{ translate('follow_the_order') }}</x-lk.button>
-                        <x-lk.button kind="text" :href="route('home')">{{ translate('continue_Shopping') }}</x-lk.button>
+                        <x-lk.button kind="text" :href="route('home')">{{ translate('continue_shopping') }}</x-lk.button>
                     </div>
                 </div>
             @endif

@@ -24,7 +24,7 @@
                     <x-lk.button wide :href="route('shop-cart')">{{ translate('review_cart') }}</x-lk.button>
                 @endif
                 {{-- With nothing left in the basket it was the rest of an order or the wallet that was being paid. --}}
-                <x-lk.button :kind="$waiting->count() > 0 ? 'text' : 'main'" :wide="$waiting->count() === 0" :href="route('home')">{{ translate('continue_Shopping') }}</x-lk.button>
+                <x-lk.button :kind="$waiting->count() > 0 ? 'text' : 'main'" :wide="$waiting->count() === 0" :href="route('home')">{{ translate('continue_shopping') }}</x-lk.button>
             </div>
         </div>
     </div>

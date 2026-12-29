@@ -134,7 +134,7 @@
                                         <details class="lk-nav__inside" name="lk-inside">
                                             <summary><span class="lk-arch"><img loading="lazy" width="44" height="54" src="{{ getStorageImages(path: $category?->icon_full_url, type: 'category') }}" alt=""></span>{{ $category['name'] }}<x-lk.icon name="chevron-down" size="18" /></summary>
                                             <ul>
-                                                <li><a class="is-whole" href="{{ route('category-products', ['slug' => $category['slug']]) }}">{{ translate('View_All') }}</a></li>
+                                                <li><a class="is-whole" href="{{ route('category-products', ['slug' => $category['slug']]) }}">{{ translate('view_all') }}</a></li>
                                                 @foreach($category['childes'] as $subCategory)
                                                     <li><a href="{{ route('category-products', ['slug' => $subCategory['slug']]) }}">{{$subCategory['name']}}</a>
                                                         @if($subCategory->childes->count()>0)
@@ -262,7 +262,7 @@
                     @endif
 
                     @if ($businessMode == 'multi')
-                        <li data-lk-stop><a href="{{route('vendors')}}" @if (request()->routeIs('vendors')) aria-current="page" @endif>{{ translate('all_vendors')}}</a></li>
+                        <li data-lk-stop><a href="{{route('vendors')}}" @if (request()->routeIs('vendors')) aria-current="page" @endif>{{ translate('all_shops')}}</a></li>
                     @endif
 
                     @if(function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status'))
@@ -332,7 +332,7 @@
                             </li>
                         @endforeach
                         <li class="text-center">
-                            <a class="lk-btn" href="{{route('categories')}}">{{ translate('View_All') }}</a>
+                            <a class="lk-btn" href="{{route('categories')}}">{{ translate('view_all') }}</a>
                         </li>
                     </ul>
             </div>

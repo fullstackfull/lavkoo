@@ -49,7 +49,7 @@ $waitsForAWay = $cartGroupsThatWait->isNotEmpty() && \App\Models\CartShipping::w
 $written = webCurrencyConverter(amount: $totalAmount - $referralAmount);
 $goOn = match (true) {
     $isPaying => translate('place_order'),
-    $isInTheBasket => translate('proceed_to_Checkout'),
+    $isInTheBasket => translate('proceed_to_checkout'),
     default => translate('go_on_to_the_payment'),
 };
 ?>
@@ -66,19 +66,19 @@ $goOn = match (true) {
                 </ul>
             @endif
 
-            <div class="lk-receipt__line"><span>{{ translate('sub_total') }}</span><span class="cart_value" data-lk-sum="goods">{{ webCurrencyConverter(amount: $subTotal) }}</span></div>
+            <div class="lk-receipt__line"><span>{{ translate('item_price') }}</span><span class="cart_value" data-lk-sum="goods">{{ webCurrencyConverter(amount: $subTotal) }}</span></div>
             <div class="lk-receipt__line"><span>{{ translate('shipping') }}</span>@if ($waitsForAWay)<span class="lk-sums__open">{{ translate('once_you_choose_how_it_is_sent') }}</span>@else<span class="cart_value" data-lk-sum="shipping">{{ webCurrencyConverter(amount: $totalShippingCost) }}</span>@endif</div>
             @if ($totalDiscountOnProduct > 0)
-                <div class="lk-receipt__line is-saving"><span>{{ translate('discount_on_product') }}</span><span class="cart_value" data-lk-sum="discount"><bdi dir="ltr">- {{ webCurrencyConverter(amount: $totalDiscountOnProduct) }}</bdi></span></div>
+                <div class="lk-receipt__line is-saving"><span>{{ translate('item_discount') }}</span><span class="cart_value" data-lk-sum="discount"><bdi dir="ltr">-{{ webCurrencyConverter(amount: $totalDiscountOnProduct) }}</bdi></span></div>
             @endif
             @if ($systemTaxConfig['SystemTaxVat']['is_active'] && !$systemTaxConfig['is_included'])
                 <div class="lk-receipt__line"><span>{{ translate('tax') }}</span><span class="cart_value" data-lk-sum="tax">{{ webCurrencyConverter(amount: ($totalTax['item_tax'] + $totalTax['shipping_cost_tax'])) }}</span></div>
             @endif
             @if ($referralAmount > 0)
-                <div class="lk-receipt__line is-saving"><span>{{ translate('referral_discount') }}</span><span class="cart_value" data-lk-sum="referral"><bdi dir="ltr">- {{ webCurrencyConverter(amount: $referralAmount) }}</bdi></span></div>
+                <div class="lk-receipt__line is-saving"><span>{{ translate('referral_discount') }}</span><span class="cart_value" data-lk-sum="referral"><bdi dir="ltr">-{{ webCurrencyConverter(amount: $referralAmount) }}</bdi></span></div>
             @endif
             @if (auth('customer')->check() && session()->has('coupon_discount'))
-                <div class="lk-receipt__line is-saving"><span>{{ translate('coupon_discount') }}</span><span class="cart_value" data-lk-sum="coupon"><bdi dir="ltr">- {{ webCurrencyConverter(amount: session('coupon_discount')) }}</bdi></span></div>
+                <div class="lk-receipt__line is-saving"><span>{{ translate('coupon_discount') }}</span><span class="cart_value" data-lk-sum="coupon"><bdi dir="ltr">-{{ webCurrencyConverter(amount: session('coupon_discount')) }}</bdi></span></div>
             @endif
 
             <div class="lk-receipt__sum">
@@ -86,7 +86,7 @@ $goOn = match (true) {
                 <span class="cart_value"><x-lk.price :now="$written" data-lk-sum="total" /></span>
             </div>
             @if ($totalSavedAmount > 0)
-                <p class="lk-sums__saved"><x-lk.icon name="tag" size="17" />{{ translate('you_have_Saved') }}: <strong data-lk-sum="saved">{{ webCurrencyConverter(amount: $totalSavedAmount) }}</strong></p>
+                <p class="lk-sums__saved"><x-lk.icon name="tag" size="17" />{{ translate('you_have_saved') }}: <strong data-lk-sum="saved">{{ webCurrencyConverter(amount: $totalSavedAmount) }}</strong></p>
             @endif
         </div>
 
@@ -122,7 +122,7 @@ $goOn = match (true) {
         @endif
 
         <button type="button" class="lk-btn is-main is-wide proceed_to_next_button action-checkout-function {{ $cart->count() <= 0 ? 'custom-disabled' : '' }}" data-lk-say-what>{{ $goOn }}</button>
-        <a class="lk-sums__on" href="{{ route('home') }}"><x-lk.icon name="arrow-end" size="17" :directional="true" />{{ translate('continue_Shopping') }}</a>
+        <a class="lk-sums__on" href="{{ route('home') }}"><x-lk.icon name="chevron-start" size="17" :directional="true" />{{ translate('continue_shopping') }}</a>
 
         @php($company_reliability = getWebConfig(name: 'company_reliability'))
         {{-- Where the theme stands its own strip of promises around the basket, these would be the same words twice. --}}

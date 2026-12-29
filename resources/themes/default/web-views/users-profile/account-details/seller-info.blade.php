@@ -1,6 +1,6 @@
 @extends('layouts.front-end.app')
 
-@section('title', translate('vendor_info') . ' #' . $order->id)
+@section('title', translate('the_shop') . ' #' . $order->id)
 
 @section('content')
     <x-lk.area name="orders" />
@@ -26,7 +26,7 @@
                           :closed="$isTemporaryClosed ? translate('Temporary_OFF') : ($isOnVacation ? translate('closed_now') : null)">
                     <div class="lk-who__do">
                         <button type="button" class="lk-btn is-main" data-toggle="modal" data-target="#chatting_modal" @if (!$canChat) disabled @endif>
-                            <x-lk.icon name="message" />{{ translate('chat_with_vendor') }}
+                            <x-lk.icon name="message" />{{ translate('ask_the_shop') }}
                         </button>
                     </div>
                     @if (!$canChat)<p class="lk-who__facts">{{ translate('the_shop_takes_no_messages_while_it_is_closed') }}</p>@endif

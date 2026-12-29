@@ -20162,4 +20162,5 @@ return [
 	'the_last_counting_was_:time_ago' => 'El último recuento fue hace :time',
 	'the_provider_did_not_answer_try_again_in_a_moment' => 'El proveedor no respondió. Inténtelo de nuevo en un momento.',
 	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'Las solicitudes que enviaste desde tu cartera y en qué quedó cada una',
+	'return_an_item' => 'Devolver un artículo',
 ];

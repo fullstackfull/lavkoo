@@ -25,7 +25,7 @@
                     <a class="lk-from__shop" href="{{ route('vendor-shop', ['slug' => $product?->seller?->shop->slug]) }}">
                         <img src="{{ getStorageImages(path: $product?->seller?->shop->image_full_url, type: 'shop') }}" alt="" width="64" height="64" loading="lazy">
                         <span>
-                            <small>{{ translate('Seller_info') }}</small>
+                            <small>{{ translate('sold_by') }}</small>
                             <b dir="auto">{{ $product->seller->shop->name }}</b>
                             @if (checkVendorAbility(type: 'vendor', status: 'temporary_close', vendor: $product->seller->shop))
                                 <em>{{ translate('Temporary_OFF') }}</em>
@@ -44,7 +44,7 @@
                 <a class="lk-from__shop get-view-by-onclick" data-link="{{ route('vendor-shop', ['slug' => getInHouseShopConfig(key: 'slug')]) }}" href="{{ route('vendor-shop', ['slug' => getInHouseShopConfig(key: 'slug')]) }}">
                     <img src="{{ getStorageImages(path: getInHouseShopConfig(key: 'image_full_url'), type: 'shop') }}" alt="" width="64" height="64" loading="lazy">
                     <span>
-                        <small>{{ translate('Seller_info') }}</small>
+                        <small>{{ translate('sold_by') }}</small>
                         <b dir="auto">{{ getInHouseShopConfig(key: 'name') }}</b>
                         @if (checkVendorAbility(type: 'inhouse', status: 'temporary_close'))
                             <em>{{ translate('Temporary_OFF') }}</em>
