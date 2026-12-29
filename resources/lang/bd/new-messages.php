@@ -5345,7 +5345,7 @@ return [
 	'hide_this_account_from_your_customers' => 'এই অ্যাকাউন্ট গ্রাহকদের থেকে লুকান',
 	'customers_will_find_it_at_checkout_and_send_their_money_to_it' => 'গ্রাহকেরা চেকআউটে এটি পাবেন এবং এতে অর্থ পাঠাবেন।',
 	'customers_will_no_longer_find_it_at_checkout' => 'গ্রাহকেরা চেকআউটে এটি আর পাবেন না।',
-	'MyFatoorah' => 'MyFatoorah',
+	'MyFatoorah' => 'MyFatoorah গেটওয়ে',
 	'write_the_account_and_what_the_customer_must_send_you_then_save' => 'গ্রাহক যে অ্যাকাউন্টে অর্থ পাঠাবেন এবং পরে আপনাকে কী জানাবেন তা লিখুন, তারপর সংরক্ষণ করুন।',
 	'what_people_say_of_the_goods' => 'পণ্য নিয়ে ক্রেতারা যা বলেন',
 	'wait_for_your_answer' => 'আপনার উত্তরের অপেক্ষায়',

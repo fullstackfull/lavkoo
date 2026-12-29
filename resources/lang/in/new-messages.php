@@ -5195,7 +5195,7 @@ return [
 	'hide_this_account_from_your_customers' => 'यह खाता अपने ग्राहकों से छिपाएँ',
 	'customers_will_find_it_at_checkout_and_send_their_money_to_it' => 'ग्राहक इसे चेकआउट पर देखेंगे और इसी में राशि भेजेंगे।',
 	'customers_will_no_longer_find_it_at_checkout' => 'ग्राहकों को यह अब चेकआउट पर नहीं दिखेगा।',
-	'MyFatoorah' => 'MyFatoorah',
+	'MyFatoorah' => 'MyFatoorah गेटवे',
 	'write_the_account_and_what_the_customer_must_send_you_then_save' => 'वह खाता लिखें जिसमें ग्राहक राशि भेजेगा और बाद में उसे आपको क्या बताना है, फिर सहेजें।',
 	'what_people_say_of_the_goods' => 'ग्राहक उत्पादों के बारे में क्या कहते हैं',
 	'wait_for_your_answer' => 'आपके जवाब की प्रतीक्षा में',

@@ -12510,7 +12510,7 @@ return [
 	'hide_this_account_from_your_customers' => 'Ocultar esta cuenta a sus clientes',
 	'customers_will_find_it_at_checkout_and_send_their_money_to_it' => 'Los clientes lo verán al pagar y enviarán el dinero a esta cuenta.',
 	'customers_will_no_longer_find_it_at_checkout' => 'Los clientes dejarán de verlo al pagar.',
-	'MyFatoorah' => 'MyFatoorah',
+	'MyFatoorah' => 'Pasarela MyFatoorah',
 	'write_the_account_and_what_the_customer_must_send_you_then_save' => 'Escriba la cuenta a la que transfiere el cliente y lo que debe enviarle después, y guarde.',
 	'what_people_say_of_the_goods' => 'Lo que dicen los clientes de los productos',
 	'wait_for_your_answer' => 'esperan tu respuesta',
