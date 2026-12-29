@@ -7,7 +7,7 @@
 @endphp
 <article class="k-in-search">
     <p class="k-in-search__from">
-        <img src="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="">
+        <img src="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'own-icon') }}" alt="">
         <span><b>{{ getWebConfig(name: 'company_name') }}</b><bdi dir="ltr">{{ implode(' › ', $steps) }}</bdi></span>
     </p>
     <h3 class="k-in-search__title" dir="auto" @isset($ids['title']) id="{{ $ids['title'] }}" @endisset @isset($mirrors['title']) data-k-mirror="{{ $mirrors['title'] }}" data-k-empty="{{ $title }}" @endisset>{{ $title }}</h3>

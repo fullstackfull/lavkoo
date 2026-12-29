@@ -9,7 +9,7 @@
 <div class="ml-phone" aria-hidden="true" inert>
     <div class="ml-phone__screen">
         <div class="ml-phone__night">
-            <div class="ml-phone__bar"><img src="{{ getStorageImages(path: $web_config['footer_logo'] ?? null, type: 'logo') }}" alt="" width="92" height="34" loading="lazy"><span><x-lk.icon name="bell" size="15" /><x-lk.icon name="user" size="15" /></span></div>
+            <div class="ml-phone__bar"><img src="{{ getStorageImages(path: $web_config['footer_logo'] ?? null, type: 'own-logo-on-dark') }}" alt="" width="92" height="34" loading="lazy"><span><x-lk.icon name="bell" size="15" /><x-lk.icon name="user" size="15" /></span></div>
             <div class="ml-phone__find"><x-lk.icon name="search" size="14" />{{ translate('search') }}</div>
             <x-lk.scene name="gift" height="116" />
         </div>

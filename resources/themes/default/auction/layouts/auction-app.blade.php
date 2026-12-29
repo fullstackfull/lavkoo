@@ -13,8 +13,9 @@
     <meta name="yandex-verification" content="{{ getWebConfig('yandex_webmaster_code') }}">
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
+    @php([$ownTabIcon, $ownHomeScreenIcon] = [getStorageImages(path: null, type: 'own-icon'), getStorageImages(path: null, type: 'own-app-icon')])
+    <link rel="apple-touch-icon" href="{{ $web_config['fav_icon']['path'] ?? $ownHomeScreenIcon ?? '' }}">
+    <link rel="icon" href="{{ $web_config['fav_icon']['path'] ?? $ownTabIcon ?? '' }}">
 
     <title>@include('web-views.partials._name-of-the-page')</title>
 

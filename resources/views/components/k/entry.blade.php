@@ -9,7 +9,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>{{ $title }}</title>
-    <link rel="shortcut icon" href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}">
+    <link rel="shortcut icon" href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'own-icon') }}">
     {{ $styles ?? '' }}
     {!! ToastMagic::styles() !!}
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/lavkoo-panels/css/entry.css') }}">
@@ -28,7 +28,7 @@
     <section class="k-entry__door">
         <div class="k-entry__form">
             <a class="k-entry__logo" href="{{ route('home') }}">
-                <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="{{ getWebConfig(name: 'company_name') }}">
+                <img src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'own-logo') }}" alt="{{ getWebConfig(name: 'company_name') }}">
             </a>
             <h1>{{ $heading }}</h1>
             @if ($lead)

@@ -27,7 +27,7 @@
     <div class="v2-header-brand">
         {{-- Compact "mini" mark shown only when the sidebar is collapsed. --}}
         <a class="v2-brand-logo-mini" href="{{ route('admin.dashboard.index') }}" title="{{ translate('dashboard') }}">
-            <img src="{{ getStorageImages(path: $v2Favicon, type: 'backend-logo') }}" alt="{{ translate('logo') }}">
+            <img src="{{ getStorageImages(path: $v2Favicon, type: 'own-icon') }}" alt="{{ translate('logo') }}">
         </a>
         <button class="v2-sidebar-toggle" id="v2-sidebar-toggle" type="button"
                 data-v2-tooltip="{{ translate('Collapse_sidebar') }}" aria-label="{{ translate('Toggle_sidebar') }}"

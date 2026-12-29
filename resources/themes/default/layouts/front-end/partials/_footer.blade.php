@@ -59,7 +59,7 @@
                     @isset($__experience)
                         @include('partials.experience.logo')
                     @else
-                        <img src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'logo') }}" alt="{{ $web_config['company_name'] }}">
+                        <img src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'own-logo-on-dark') }}" alt="{{ $web_config['company_name'] }}">
                     @endisset
                 </span>
                 @if (!empty($web_config['meta_description']))

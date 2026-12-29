@@ -40,7 +40,7 @@
                         <span class="lk-top__rings" aria-hidden="true"></span>
                     @endif
                 @else
-                    <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'logo') }}" alt="{{ $web_config['company_name'] }}">
+                    <img src="{{ getStorageImages(path: $web_config['web_logo'], type: 'own-logo') }}" alt="{{ $web_config['company_name'] }}">
                 @endisset
             </a>
 

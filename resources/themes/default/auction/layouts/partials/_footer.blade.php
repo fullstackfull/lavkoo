@@ -99,7 +99,7 @@
                     <div class="col-md-3 footer-web-logo text-center text-md-start d-flex flex-column pb-3 justify-content-center justify-content-md-start">
                         <a class="d-block" href="{{ route('home') }}">
                             <img class="{{Session::get('direction') === "rtl" ? 'right-align' : ''}}"
-                                 src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'logo') }}"
+                                 src="{{ getStorageImages(path: $web_config['footer_logo'], type: 'own-logo-on-dark') }}"
                                  alt="{{ $web_config['company_name'] }}"/>
                         </a>
                         @if((isset($web_config['ios']['status']) && $web_config['ios']['status']) || (isset($web_config['android']['status']) &&  $web_config['android']['status']))

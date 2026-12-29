@@ -24,7 +24,7 @@
     $v2HasShopLogo = is_array($v2ShopImage) && (($v2ShopImage['status'] ?? 0) === 200) && !empty($v2ShopImage['path']);
     $v2BrandLogoMiniSrc = $v2HasShopLogo
         ? $v2ShopImage['path']
-        : getStorageImages(path: $v2FaviconMini, type: 'backend-logo');
+        : getStorageImages(path: $v2FaviconMini, type: 'own-icon');
     $v2BrandLogoAlt = !empty($v2Vendor?->shop?->name) ? $v2Vendor->shop->name : translate('logo');
     // Resolve the currently-active language entry from the DB-backed
     // business_settings → language row (the same source v1 uses).

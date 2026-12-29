@@ -11,7 +11,7 @@
 
     <title>@yield('title')</title>
     <link rel="shortcut icon"
-          href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}">
+          href="{{ getStorageImages(path: getWebConfig(name: 'company_fav_icon'), type: 'own-icon') }}">
 
     @include("layouts.admin.partials._style-partials")
 

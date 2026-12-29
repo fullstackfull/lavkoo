@@ -16,8 +16,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{-- The pictures of the first screen are asked for with the style sheets, not after everything that stands before them in the page has been read. --}}
     @stack('first_pictures')
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ $web_config['fav_icon']['path'] ?? '' }}">
+    @php([$ownTabIcon, $ownHomeScreenIcon] = [getStorageImages(path: null, type: 'own-icon'), getStorageImages(path: null, type: 'own-app-icon')])
+    <link rel="apple-touch-icon" href="{{ $web_config['fav_icon']['path'] ?? $ownHomeScreenIcon ?? '' }}">
+    <link rel="icon" href="{{ $web_config['fav_icon']['path'] ?? $ownTabIcon ?? '' }}">
 
     <link rel="stylesheet" media="screen" href="{{ theme_asset(path: 'public/assets/front-end/css/theme.css') }}">
     {{-- Sliders, zoom, gallery and the four icon sheets are fetched by on-demand.js for the pages that turn out to need them, and put where this stands.
@@ -104,7 +105,7 @@
 @if(isset($isMobile) && $isMobile)
     <div id="app-banner" class="lk-app-banner">
         <button type="button" class="lk-app-banner__shut app-banner-close" aria-label="{{ translate('close') }}"><x-lk.icon name="close" size="18" /></button>
-        <img width="48" height="48" src="{{ getStorageImages(path: $web_config['mob_logo'], type: 'logo') }}" alt="">
+        <img width="48" height="48" src="{{ getStorageImages(path: $web_config['mob_logo'], type: 'own-app-icon') }}" alt="">
         <span class="lk-app-banner__said"><b>{{ getWebConfig(name: 'company_name') }} {{ translate('Mobile_App') }}</b><small>{{ translate('For_better_experience_download') }}</small></span>
         <x-lk.button id="install-btn" kind="main" small>{{ translate('Download') }}</x-lk.button>
     </div>
