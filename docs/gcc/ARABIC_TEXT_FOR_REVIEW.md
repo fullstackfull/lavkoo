@@ -61595,7 +61595,7 @@ scripts/validation/src/Dashboard.php
 return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
 ```
 
-### The shops of one country (34)
+### The shops of one country (49)
 
 `app/Services/Address/AddressCountry.php`
 
@@ -61677,6 +61677,21 @@ const ALSO_CALLED = { ar: { ps: "فلسطين" } };
 'one_flash_deal_runs_at_a_time' => 'يعمل عرض خاطف واحد في الوقت نفسه؛ تشغيل عرض آخر يوقف الذي قبله.',
 'a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time' => 'رفّ من منتجات مختارة يُعرض أيامًا محددة. رفّ واحد في الوقت نفسه.',
 'these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages' => 'هذه ليست المستندات القانونية التي يوافق عليها العميل؛ تلك موجودة في صفحات الأعمال',
+'it_has_never_passed' => 'لم ينجح قط',
+'the_latest_run_failed' => 'فشل آخر تشغيل',
+'passed_:when' => 'نجح :when',
+'passed_last_:when' => 'كان آخر نجاح له :when',
+'products_assigned_:assigned_and_with_an_approved_mapping_:mapped' => 'المنتجات المسندة: :assigned، ولها ربط معتمد: :mapped',
+'the_sweep_has_never_run' => 'لم يعمل الفحص الدوري قط',
+'the_sweep_last_ran_:when' => 'عمل الفحص الدوري آخر مرة :when',
+'nothing_waits_in_a_queue_the_sweep_does_the_work' => 'لا شيء ينتظر في طابور: الفحص الدوري كل دقيقة ينجز العمل',
+'it_cannot_be_measured_on_a_queue_kept_in_:driver' => 'لا يمكن قياسه لطابور محفوظ في :driver',
+'the_table_of_the_waiting_jobs_is_missing' => 'جدول المهام المنتظرة غير موجود',
+'jobs_that_have_waited_longer_than_:minutes_minutes_:count' => 'مهام تنتظر منذ أكثر من :minutes دقائق: :count',
+'shipments_the_provider_accepted_:count' => 'الشحنات التي قبلها المزوّد: :count',
+'the_latest_came_:when' => 'وصل آخرها :when',
+'shipments_that_wait_for_a_decision_:count' => 'شحنات بانتظار قرار: :count',
+'the_cash_on_delivery_settlement_is_not_verified' => 'تسوية الدفع عند الاستلام غير موثّقة',
 ```
 
 `resources/views/admin-views/attribute/partials/_names.blade.php`
