@@ -182,10 +182,12 @@ class AThreeDecimalPaymentIsTruncatedWhenItStartsTest extends MyFatoorahTestCase
     {
         // Read from the configuration FILE and not from the running configuration, which this class has deliberately set to the dinar.
         self::assertMatchesRegularExpression(
-            "/'currency'\s*=>\s*env\('MYFATOORAH_CURRENCY',\s*'SAR'\)/",
+            "/'currency'\s*=>\s*env\('MYFATOORAH_CURRENCY',\s*\(require __DIR__ \. '\/home\.php'\)\['currency'\]\)/",
             (string) file_get_contents(config_path('myfatoorah.php')),
-            'reaching the defect takes one environment variable',
+            'reaching the defect takes one environment variable, or a shop of a country whose money has three decimals',
         );
+        self::assertMatchesRegularExpression("/env\('STORE_HOME_COUNTRY',\s*'SA'\)/", (string) file_get_contents(config_path('home.php')), 'and a shop says so itself');
+        self::assertSame('SAR', (require config_path('home.php'))['currency']);
     }
 
 }

@@ -4,9 +4,13 @@ namespace Tests\Feature\Storefront;
 
 use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\MultiCountryMode;
+use Illuminate\Contracts\Queue\Job;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
+use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -54,6 +58,19 @@ class AnAdminDecidesThatTheShopSellsInSeveralCountriesTest extends AdminStorefro
         $this->assertCount(1, $lines);
         $this->assertStringContainsString('Default mover', (string) $lines[0]->after . json_encode($lines[0]));
         $this->assertSame(self::REASON, app(MultiCountryMode::class)->lastDecision()['reason']);
+    }
+
+    /** A worker runs for days, and begins each job under the decision as it stands then. A job done within a request stands under that request's. */
+    public function test_a_worker_hears_of_it_before_its_next_job(): void
+    {
+        app(MultiCountryMode::class)->turnOn(by: 'Owner', reason: self::REASON);
+
+        foreach (['sync' => false, 'database' => true] as $queue => $hears) {
+            $this->asTheServerLeavesIt();
+            Event::dispatch(new JobProcessing($queue, Mockery::mock(Job::class)->shouldIgnoreMissing()));
+
+            $this->assertSame($hears, app(MultiCountryMode::class)->isOn(), $queue);
+        }
     }
 
     public function test_it_opens_no_country(): void

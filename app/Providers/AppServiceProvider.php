@@ -232,8 +232,11 @@ class AppServiceProvider extends ServiceProvider
             report($theRegisterCouldNotBeRead);
         }
 
-        Event::listen(JobProcessing::class, static function (): void {
-            app(MultiCountryMode::class)->applyToConfig();
+        Event::listen(JobProcessing::class, static function (JobProcessing $job): void {
+            // A job done within the request that asked for it stands under the decision that request was given.
+            if ($job->connectionName !== 'sync') {
+                app(MultiCountryMode::class)->applyToConfig();
+            }
 
             if (MarketRegister::isEnabled()) {
                 app(MarketRegister::class)->applyToConfig();
