@@ -30,6 +30,7 @@ use App\Services\AuditLogger;
 use App\Services\Localization\LanguageFileOfTheReader;
 use App\Services\Staff\StaffCountryScope;
 use App\Services\Staff\StaffModuleAccess;
+use App\Services\Seo\BeginningOfAText;
 use App\Services\Seo\StorefrontPageMeta;
 use App\Services\Storefront\AccountAtAGlance;
 use App\Services\Theme\StorefrontBrand;
@@ -305,7 +306,7 @@ class AppServiceProvider extends ServiceProvider
                         'firebase_otp_verification' => $firebaseOTPVerification,
                         'firebase_otp_verification_status' => $firebaseOTPVerificationStatus,
                         'meta_title' => getWebConfig(name: 'company_name') . ' ' . translate('Online_Shopping') . ' | ' . getWebConfig(name: 'company_name') . ' ' . translate('ecommerce'),
-                        'meta_description' => substr(strip_tags(str_replace('&nbsp;', ' ', (BusinessPage::where('slug', 'about-us')->first()?->description ?? ''))), 0, 160),
+                        'meta_description' => BeginningOfAText::inPlainWords(written: BusinessPage::where('slug', 'about-us')->first()?->description),
                     ];
 
                     if (!RequestArea::isPanel()) {
