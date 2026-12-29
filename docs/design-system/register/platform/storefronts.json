@@ -16,7 +16,7 @@
             "admin.storefronts.pause",
             "admin.storefronts.ready",
             "admin.storefronts.resume",
-            "admin.storefronts.several-countries."
+            "admin.storefronts.several-countries.on"
         ],
         "fields": 11,
         "old look": 0,

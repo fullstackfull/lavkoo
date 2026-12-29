@@ -25,7 +25,7 @@
         <p class="k-inside__plain">{{ translate('selling_in_several_countries_is_set_on_the_server_and_can_only_be_turned_off_there') }}</p>
     @elseif ($maySwitchSeveralCountries)
         <details class="k-deed" @if ($sent) open @endif><summary><x-k.icon name="globe" :size="19" />{{ translate($step === 'on' ? 'sell_in_several_countries' : 'sell_in_our_own_country_only') }}</summary>
-            <form method="POST" action="{{ route('admin.storefronts.several-countries.' . $step) }}">@csrf
+            <form method="POST" action="{{ $step === 'on' ? route('admin.storefronts.several-countries.on') : route('admin.storefronts.several-countries.off') }}">@csrf
                 <input type="hidden" name="_step" value="several-countries-{{ $step }}">
                 <p class="k-inside__plain">{{ translate($step === 'on' ? 'no_country_is_opened_by_this_and_your_prices_orders_and_customers_stay_as_they_are' : 'the_other_countries_disappear_from_the_shop_and_it_is_refused_while_any_of_them_holds_products_or_orders') }}</p>
                 <x-k.field :label="translate('why_is_this_changed')" for="several-countries-reason" required>
