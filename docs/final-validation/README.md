@@ -93,7 +93,7 @@
 | P0 | 0 | 0 | 0 |
 | P1 | 39 | 39 | 0 |
 | P2 | 185 | 185 | 0 |
-| P3 | 182 | 181 | 1 |
+| P3 | 183 | 182 | 1 |
 | UX | 48 | 47 | 1 |
 | Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
@@ -580,6 +580,7 @@
 | DEF-PORT-33 | P1 | The apps of a new shop could not start and none of its sellers could be read: six tables and two columns the code asks for were made by nothing | all | the servers that had them were given them by hand, and the world of the tests infers its tables from the code, so no test could miss one | `each is made where it is missing, before any other migration; a shop that has it keeps it with its types and its rows, and nothing is taken away on the way back` | PASSED |
 | DEF-PORT-34 | P3 | A shop of Iraq, Syria or Kuwait offered MyFatoorah under the name of Saudi Arabia | all | the name was written once for every shop, in the migration, in the settings and in the heading of the page | `the name of the country stands beside it in a Saudi shop alone, and a name the owner chose stays` | PASSED |
 | DEF-PORT-35 | P1 | In Cart Syria a taxed order, the tax of a product and the deletion of an account failed: nine columns of the releases between were made by nothing | all | its installation is of the release before the others; the ten migrations of the releases between had run on every other shop before its code was first stored, so none of them was among what had changed and none was carried | `the ten stand in its tree; each looks before it adds, so a shop that has the columns and does not say so is passed over` | PASSED |
+| DEF-PORT-80 | P3 | An address of the page of roles that names one role ended in an error page | all | the question for one role asked for admin_role_id, which is the column of the accounts; in the table of the roles it is id. No link of the panel carries a role, so nobody met it while working | `the role is asked for by its own number, on the page and in the file` | PASSED |
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
