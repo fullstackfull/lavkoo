@@ -279,7 +279,7 @@
                                                 @if (count($v2VendorThumbs))
                                                     @foreach ($v2VendorThumbs as $v2VendorThumbIdx => $v2VendorThumb)
                                                         <div class="v2-pop-thumb-wrap{{ $v2VendorThumbIdx > 2 ? ' is-hidden' : '' }}">
-                                                            <img src="{{ getStorageImages(path: $v2VendorThumb, type: 'backend-product') }}" alt="product image">
+                                                            <img src="{{ getStorageImages(path: $v2VendorThumb, type: 'backend-product') }}" alt="">
                                                             @if ($v2VendorThumbIdx == 2 && count($v2VendorThumbs) > 3)
                                                                 <div class="v2-pop-thumb-more">
                                                                     <span>+ {{ count($v2VendorThumbs) - 3 }}</span>
@@ -288,7 +288,7 @@
                                                         </div>
                                                     @endforeach
                                                 @else
-                                                    <img src="{{ getStorageImages(path: '', type: 'backend-product') }}" alt="placeholder">
+                                                    <img src="{{ getStorageImages(path: '', type: 'backend-product') }}" alt="">
                                                 @endif
                                             </div>
                                         </td>

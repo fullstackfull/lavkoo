@@ -165,7 +165,7 @@
                                                                             <div
                                                                                 class="w-100 ms-n-6px dropdown-cart-image {{ $imageKey == 2 ? 'position-relative' : '' }} {{ $imageKey > 2 ? 'd-none' : '' }}">
                                                                                 <img class="border bg-white rounded object-fit-cover w-100 shadow-left"
-                                                                                    height="36" alt="product image"
+                                                                                    height="36" alt=""
                                                                                     src="{{ getStorageImages(path: $productImage, type: 'backend-product') }}">
                                                                                 @if ($imageKey == 2 && count($productImages) > 3)
                                                                                     <div class="extra-images rounded">

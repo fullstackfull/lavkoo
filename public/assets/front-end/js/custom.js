@@ -3101,6 +3101,7 @@ function showPhotographs(main, thumbs, next, previous) {
         spaceBetween: 24,
         keyboard: { enabled: true, onlyInViewport: true },
         navigation: { nextEl: next, prevEl: previous },
+        a11y: { prevSlideMessage: $(previous).attr("aria-label"), nextSlideMessage: $(next).attr("aria-label") },
         on: { slideChange: (moved) => tell(moved.activeIndex) },
     });
     tell(pictures.activeIndex);

@@ -47,6 +47,7 @@
 <script src="{{ dynamicAsset(path: 'public/assets/new/back-end/libs/jquery/jquery-3.7.1.min.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/installation/assets/js/script.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/back-end/js/installation.js') }}"></script>
+<span class="system-default-country-code" data-value="{{ \App\Services\Storefront\HomeCountry::code() }}"></span>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInput.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/utils.js') }}"></script>
 <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/intl-tel-input/js/intlTelInout-validation.js') }}"></script>
