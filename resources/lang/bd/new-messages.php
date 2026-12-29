@@ -13096,4 +13096,5 @@ return [
 	'what_is_not_written_arrives_with_a_ready_sentence' => 'যা লেখা হয়নি তা একটি তৈরি বাক্য নিয়ে পৌঁছায়, ফোনে যেমন দেখছেন।',
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'ইমেইল, ইনভয়েস ও কাউন্টারের রসিদে সাইটের একই লোগো থাকে।',
 	'seller_tax_number' => 'বিক্রেতার কর নম্বর',
+	'from_one_day_to_another' => ':from থেকে :to পর্যন্ত',
 ];

@@ -10,6 +10,7 @@ use App\Exports\OrderTransactionReportExport;
 use App\Services\Dashboard\DashboardPeriod;
 use App\Services\Panel\MarketsOfTheReader;
 use App\Services\Panel\OrderOfAList;
+use App\Services\Reports\PeriodInWords;
 use App\Services\Reports\ReportWindow;
 use App\Services\Reports\WhatWasSoldOverTime;
 use App\Utils\Helpers;
@@ -257,10 +258,7 @@ class ExpenseTransactionReportController extends Controller
         $to = $request['to'];
         $date_type = ReportWindow::typeAsked(request: $request);
 
-        $duration = str_replace('_', ' ', $date_type);
-        if ($date_type == 'custom_date') {
-            $duration = 'From ' . $from . ' To ' . $to;
-        }
+        $duration = PeriodInWords::of(period: $date_type, from: $from, to: $to);
 
         $baseQuery = self::getBaseQueryForExpenseTransactionQuery(request: $request);
         $baseQuery = self::getFormatDateWiseQueryFilter(query: $baseQuery, dateType: $date_type, from: $from, to: $to)->get();

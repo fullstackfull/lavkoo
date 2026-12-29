@@ -20265,4 +20265,5 @@ return [
 	'what_is_not_written_arrives_with_a_ready_sentence' => 'Lo que falta llega con una frase ya preparada, como la ve en el teléfono.',
 	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'Los correos, las facturas y los recibos de caja llevan el mismo logotipo que el sitio.',
 	'seller_tax_number' => 'Número fiscal del vendedor',
+	'from_one_day_to_another' => 'Del :from al :to',
 ];

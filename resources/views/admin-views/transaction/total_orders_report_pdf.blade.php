@@ -1,4 +1,6 @@
+@use('App\Services\Reports\PeriodInWords')
 @php
+    $period = PeriodInWords::of(period: $data['date_type'], from: $data['from'] ?? null, to: $data['to'] ?? null);
     $written = static fn (array $block, string $total): string => orderMoney(order: $block['order'], amount: $block['totals'][$total]);
     $severalMonies = count($data['total_blocks']) > 1;
     $answers = [];
@@ -6,10 +8,10 @@
         $answers[] = [$severalMonies ? orderCurrencyCode(order: $block['order']) : translate('total_Ordered_Amount'), $written($block, 'order_amount')];
     }
 @endphp
-<x-paper :title="translate('order_Report_Statement')" :subject="$data['date_type']">
+<x-paper :title="translate('order_Report_Statement')" :subject="$period">
     <x-paper.answer :figures="$answers" :says="$severalMonies ? translate('total_Ordered_Amount') : null"/>
     <x-paper.facts :facts="[
-        translate('duration') => translateIfKnown(str_replace('_', ' ', $data['date_type'])),
+        translate('duration') => $period,
         translate('total_Order') => number_format($data['total_orders']),
         translate('vendor_Info') => translateIfKnown($data['seller']),
         translate('type') => translateIfKnown($data['type']),
