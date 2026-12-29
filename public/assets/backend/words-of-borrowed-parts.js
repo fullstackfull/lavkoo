@@ -59,6 +59,8 @@
             locale: {
                 direction: document.documentElement.dir || "ltr", applyLabel: words.apply, cancelLabel: words.cancel, customRangeLabel: words.chosen,
                 ...(language.startsWith("en") ? {} : itsOwnNames),
+                // A week begins with Monday in France and in Italy.
+                ...(["fr", "it"].includes(language) ? { firstDay: 1 } : {}),
             },
         };
     }

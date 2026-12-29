@@ -53,6 +53,8 @@ body.lk {
   line-height: var(--lk-line);
 }
 html[dir="rtl"] body.lk { --lk-font: var(--lk-font-ar), var(--lk-font-en), system-ui, sans-serif; }
+// French and Italian write a title with one capital, which their texts begin with.
+:is([lang="fr"], [lang="it"]) body.lk .text-capitalize { text-transform: none !important; }
 
 body.lk :is(h1, h2, h3, h4, h5, h6, p, a, span, small, strong, b, label, li, td, th, div, button, input, select, textarea):not([class*="czi-"], [class*="fa-"], [class*="fi-"], [class*="tio-"]) { font-family: var(--lk-font); letter-spacing: normal; }
 body.lk :is(h1, h2, h3, h4, h5, h6) { color: var(--lk-text); font-weight: var(--lk-heading-weight); line-height: 1.3; }

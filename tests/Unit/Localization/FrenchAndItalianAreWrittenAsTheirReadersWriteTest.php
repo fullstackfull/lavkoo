@@ -115,4 +115,28 @@ class FrenchAndItalianAreWrittenAsTheirReadersWriteTest extends TestCase
         $this->assertSame(0, $status, implode("\n", $said));
         $this->assertSame("$moment|$forms|creme coeur", preg_replace('/\p{Zs}/u', ' ', $said[0]));
     }
+
+    public function test_the_calendar_begins_its_week_with_monday_and_a_title_has_one_capital(): void
+    {
+        $this->assertStringContainsString('...(["fr", "it"].includes(language) ? { firstDay: 1 } : {})', File::get(public_path('assets/backend/words-of-borrowed-parts.js')));
+        foreach (['lavkoo-panels/css/panels.css', 'lavkoo/css/signature.css'] as $sheet) {
+            $this->assertMatchesRegularExpression('/:is\(\[lang=fr\], ?\[lang=it\]\) body[^{}]*\.text-capitalize\)?\{text-transform:none !important\}/', File::get(public_path("assets/$sheet")), $sheet);
+        }
+    }
+
+    #[TestWith(['fr-FR'])]
+    #[TestWith(['it-IT'])]
+    public function test_the_editor_of_a_letter_has_a_word_for_every_one_it_asks_for(string $language): void
+    {
+        $page = File::get(resource_path('views/admin-views/business-settings/email-template/index.blade.php'));
+        $words = File::get(public_path("assets/backend/libs/summernote/lang/summernote-$language.js"));
+        preg_match_all('/(?<![\w.])"?([\w.]+)"?: "/', File::get(public_path('assets/backend/libs/summernote/lang/summernote-ar-AR.js')), $asked);
+
+        $this->assertStringContainsString("'" . substr($language, 0, 2) . "' => '$language'", $page);
+        $this->assertStringEqualsFile(resource_path("assets/backend/libs/summernote/lang/summernote-$language.js"), $words);
+        $this->assertGreaterThan(120, count($asked[1]));
+        foreach (array_count_values($asked[1]) as $word => $times) {
+            $this->assertSame($times, preg_match_all('/(?<![\w.])"?' . preg_quote($word, '/') . '"?: "/', $words), "the editor lacks $language for $word");
+        }
+    }
 }

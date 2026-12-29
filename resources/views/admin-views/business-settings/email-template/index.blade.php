@@ -71,5 +71,7 @@
     <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/summernote/summernote-bs5.min.js') }}"></script>
     @if (LanguageOfAFolder::isArabic(getDefaultLanguage()))
         <script src="{{ dynamicAsset(path: 'public/assets/backend/libs/summernote/lang/summernote-ar-AR.js') }}"></script>
+    @elseif ($itsWords = ['fr' => 'fr-FR', 'it' => 'it-IT'][getDefaultLanguage()] ?? null)
+        <script src="{{ dynamicAsset(path: "public/assets/backend/libs/summernote/lang/summernote-{$itsWords}.js") }}"></script>
     @endif
 @endpush

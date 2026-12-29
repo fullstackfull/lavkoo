@@ -466,3 +466,6 @@ body.v2-active .k-outset .k-outset__close { position: absolute; top: 16px; inset
 
 // A group of the menu whose doors are all closed to the reader leaves no heading behind.
 .v2-ctxpanel .v2-ctx-group:not(.v2-is-pinned):not(:has(a, button)) { display: none; }
+
+// Only English and Arabic stand well under this: French and Italian write "En cours de livraison", with one capital, and their texts already begin with it.
+:is([lang="fr"], [lang="it"]) body.v2-active :is(.v2-rail-label, .v2-nav-label, .v2-nav-child, .v2-pop-head-title h4, .text-capitalize) { text-transform: none !important; }
