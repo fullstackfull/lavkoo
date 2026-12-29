@@ -5,6 +5,7 @@ namespace App\Services\OperationalCosts\Support;
 use App\Services\Fulfillment\Support\CurrencyCode;
 use App\Services\Fulfillment\Support\CurrencyRateSource;
 use App\Services\Fulfillment\Support\RatesReadOnce;
+use App\Services\Storefront\HomeCountry;
 
 /**
  * Converts an amount between two currencies with the store's own rates, or says it cannot.
@@ -54,6 +55,6 @@ class FxConverter
 
     public function baseCurrency(): string
     {
-        return CurrencyCode::canonical(config('operational_costs.base_currency', 'SAR')) ?? 'SAR';
+        return CurrencyCode::canonical(config('operational_costs.base_currency')) ?? HomeCountry::currency();
     }
 }

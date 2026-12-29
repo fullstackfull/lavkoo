@@ -37,9 +37,6 @@ final class StorefrontResolver
 {
     public const HEADER = 'X-Storefront';
 
-    /** The country the platform has always served: it stands in for a missing or broken configuration while storefronts are off. */
-    private const BUILT_IN_COUNTRY = 'SA';
-
     private readonly string $defaultCountry;
 
     private readonly string $landingStorefront;
@@ -92,8 +89,8 @@ final class StorefrontResolver
         if (!$enabled && !self::servesDefaultCountry(countries: $countries, defaultCountry: $defaultCountry)) {
             return new self(
                 enabled: false,
-                defaultCountry: self::BUILT_IN_COUNTRY,
-                countries: [self::BUILT_IN_COUNTRY => ['path' => 'sa', 'currency' => 'SAR', 'active' => true]],
+                defaultCountry: HomeCountry::code(),
+                countries: [HomeCountry::code() => ['path' => HomeCountry::path(), 'currency' => HomeCountry::currency(), 'active' => true]],
                 mayBeOfTheRegister: $mayBeOfTheRegister,
             );
         }

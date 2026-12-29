@@ -10,6 +10,7 @@ use App\Services\Marketplace\SellerMarketScope;
 use App\Services\SalesChannels\Inventory\InventoryLocationMarket;
 use App\Services\SalesChannels\Support\ChannelAccountCountry;
 use App\Services\Storefront\CouponCountry;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontCategoryShippingCosts;
 use App\Services\Storefront\StorefrontCountry;
@@ -609,7 +610,7 @@ final class StaffCountryScope
         return match (true) {
             $bound === null => null,
             $countriesAreTracked => $this->theOnlyCountryHeld(),
-            default => in_array(self::TABLE_DEFAULT_COUNTRY, $bound, true) ? self::TABLE_DEFAULT_COUNTRY : null,
+            default => in_array(HomeCountry::code(), $bound, true) ? HomeCountry::code() : null,
         };
     }
 

@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use App\Services\Storefront\HomeCountry;
+
 /**
  * The ISO code of a currency, whatever the store's currency table calls it.
  *
@@ -26,7 +28,7 @@ final class CurrencyCode
     /** The code providers are paid and collect in (FULFILLMENT_CURRENCY), as an ISO code even if the setting uses the store's spelling. */
     public static function provider(): string
     {
-        return self::canonical(config('fulfillment.currency', 'SAR')) ?? 'SAR';
+        return self::canonical(config('fulfillment.currency')) ?? HomeCountry::currency();
     }
 
     /**

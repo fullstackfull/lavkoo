@@ -2,6 +2,8 @@
 
 namespace App\Services\Fulfillment\Support;
 
+use App\Services\Storefront\HomeCountry;
+
 /**
  * Normalises a Saudi mobile number to the national format both providers' documentation shows in its
  * examples (05XXXXXXXX). Returns null for anything that is not a valid Saudi mobile, so the fulfillment
@@ -45,6 +47,12 @@ final class SaudiPhone
      */
     public static function isSameNumber(string $first, string $second): bool
     {
+        $firstAtHome = self::homeNumberOf($first);
+        $secondAtHome = self::homeNumberOf($second);
+        if ($firstAtHome !== null || $secondAtHome !== null) {
+            return $firstAtHome === $secondAtHome;
+        }
+
         $firstSaudi = self::saudiNumberOf($first);
         $secondSaudi = self::saudiNumberOf($second);
         if ($firstSaudi !== null || $secondSaudi !== null) {
@@ -56,6 +64,22 @@ final class SaudiPhone
         return $internationalFirst !== '' && $internationalFirst === self::withoutTrunkZero($second);
     }
 
+    /**
+     * The national form of a number of the country this shop is a shop of, where that is another country than Saudi Arabia: 0770... and +964770... are one
+     * telephone in Iraq, and a customer who registered with the first is proven by the second. In a Saudi shop {@see saudiNumberOf()} says it.
+     */
+    private static function homeNumberOf(string $raw): ?string
+    {
+        if (HomeCountry::is('SA') || self::holdsDigitsItCannotRead($raw)) {
+            return null;
+        }
+
+        $digits = preg_replace('/^00/', '', self::asciiDigits($raw));
+        $isOfAnotherCountry = MarketPhone::isWrittenInternationally($raw) && !str_starts_with($digits, HomeCountry::diallingCode());
+
+        return $isOfAnotherCountry ? null : MarketPhone::nationalNumberFor(country: HomeCountry::code(), raw: $raw);
+    }
+
     /** The national form of a Saudi spelling. A number written with another country's international prefix is not Saudi, whatever its digits read as. */
     private static function saudiNumberOf(string $raw): ?string
     {
@@ -63,7 +87,9 @@ final class SaudiPhone
         $international = str_starts_with(ltrim($raw), '+') || str_starts_with($digits, '00');
         $afterPrefix = str_starts_with($digits, '00') ? substr($digits, 2) : $digits;
 
-        return $international && !str_starts_with($afterPrefix, '966') ? null : self::normalize($raw);
+        $isNotSaudi = $international || !HomeCountry::is('SA') ? !str_starts_with($afterPrefix, '966') : false;
+
+        return $isNotSaudi ? null : self::normalize($raw);
     }
 
     /** The spelling with its Arabic-Indic, Persian and full-width digits written as ASCII digits. */

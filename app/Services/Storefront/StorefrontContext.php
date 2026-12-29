@@ -87,7 +87,7 @@ final readonly class StorefrontContext
         $keys = [$key];
 
         foreach (StorefrontResolver::fromConfig()->configuredCountries() as $storefront) {
-            if ($storefront !== self::UNSCOPED_COUNTRY) {
+            if ($storefront !== HomeCountry::code()) {
                 $keys[] = self::scoped($storefront, $key);
             }
         }
@@ -106,14 +106,14 @@ final readonly class StorefrontContext
     public static function keysForStorefronts(array $countries, string $key): array
     {
         return array_values(array_unique(array_map(
-            static fn (string $storefront): string => strtoupper($storefront) === self::UNSCOPED_COUNTRY ? $key : self::scoped(strtoupper($storefront), $key),
+            static fn (string $storefront): string => strtoupper($storefront) === HomeCountry::code() ? $key : self::scoped(strtoupper($storefront), $key),
             $countries,
         )));
     }
 
     public function scopedCacheKey(string $key): string
     {
-        if (!$this->storefrontsEnabled || $this->storefront === self::UNSCOPED_COUNTRY) {
+        if (!$this->storefrontsEnabled || $this->storefront === HomeCountry::code()) {
             return $key;
         }
 

@@ -1,4 +1,5 @@
 {{-- The door of the shop as a customer finds it, with the ways that are on. --}}
+@use('App\Services\Storefront\HomeCountry')
 <x-k.look :title="translate('what_a_customer_finds_at_the_door')">
     <div class="k-phone k-doorway" aria-hidden="true">
         <div class="k-phone__screen">
@@ -12,7 +13,7 @@
                 </div>
                 <span class="k-doorway__or" data-k-when="manual_login otp_login">{{ translate('or') }}</span>
                 <div data-k-when="otp_login">
-                    <i class="k-doorway__field"><bdi dir="ltr">+966 5•• ••• •••</bdi></i>
+                    <i class="k-doorway__field"><bdi dir="ltr">+{{ HomeCountry::diallingCode() }} {{ implode(' ', mb_str_split(HomeCountry::numberLike(hidden: '•'), 3)) }}</bdi></i>
                     <i class="k-doorway__go is-quiet">{{ translate('send_me_a_code') }}</i>
                 </div>
                 <div class="k-doorway__houses" data-k-when="social_login">

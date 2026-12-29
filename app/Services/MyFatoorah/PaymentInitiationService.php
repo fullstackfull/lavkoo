@@ -6,6 +6,7 @@ use App\Enums\MyFatoorah\AttemptStatus;
 use App\Models\MyFatoorahPaymentAttempt;
 use App\Models\PaymentRequest;
 use App\Services\Fulfillment\Support\MarketPhone;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Identity\CustomerPhone;
 use App\Services\Payments\PaymentAccountBinding;
 use App\Services\Storefront\PaymentStorefront;
@@ -596,7 +597,7 @@ class PaymentInitiationService
         $national = MarketPhone::nationalNumberFor(country: $market, raw: $phone);
 
         return $national === null
-            ? $this->splitSaudiPhone($phone)
+            ? $this->splitAsTheShopsOwnCountryWritesIt($phone)
             : [MarketPhone::diallingCodeOf(country: $market), ltrim($national, '0')];
     }
 
@@ -609,28 +610,21 @@ class PaymentInitiationService
      *
      * @return array{0: string|null, 1: string|null} country code (no +), subscriber number
      */
-    private function splitSaudiPhone(string $phone): array
+    private function splitAsTheShopsOwnCountryWritesIt(string $phone): array
     {
         $digits = preg_replace('/\D/', '', ltrim($phone, '+')) ?? '';
 
-        // Longest prefix first: '00966' also starts with '00', and '966...' also matches the bare case.
-        if (str_starts_with($digits, '00966')) {
-            $local = substr($digits, 5);
-        } elseif (str_starts_with($digits, '966')) {
-            $local = substr($digits, 3);
-        } else {
-            $local = $digits;
-        }
-
-        // Saudi subscriber numbers are stored with and without the trunk '0'. MyFatoorah wants it off.
-        $local = ltrim($local, '0');
+        // Longest prefix first: a number written with 00 also begins with its bare code once those are gone. The trunk '0' is stored on some
+        // numbers and not on others, and MyFatoorah wants it off.
+        $code = HomeCountry::diallingCode();
+        $local = ltrim((string) preg_replace("/^(?:00)?{$code}/", '', $digits), '0');
         $length = strlen($local);
 
         if ($length < 6 || $length > 14) {
             return [null, null];
         }
 
-        return ['966', $local];
+        return [$code, $local];
     }
 
     /** The market the checkout recorded with the payment (PaymentStorefront), or null for one started while storefronts were off. */

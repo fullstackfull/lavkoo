@@ -9,6 +9,7 @@ use App\Services\Catalog\BulkImportCountry;
 use App\Services\Catalog\ProductSheet;
 use App\Services\Catalogue\PostedProductFigures;
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\LegalEntityRegistry;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
@@ -845,7 +846,7 @@ class ProductService
     public function getUniqueProductSKUCode(?string $country = null): string
     {
         $code = strtoupper(Str::random('6'));
-        if (!app(ProductCodeScope::class)->generatedCodeIsFree(code: $code, country: $country ?? ProductCodeScope::TABLE_DEFAULT_COUNTRY)) {
+        if (!app(ProductCodeScope::class)->generatedCodeIsFree(code: $code, country: $country ?? HomeCountry::code())) {
             return self::getUniqueProductSKUCode(country: $country);
         }
         return $code;

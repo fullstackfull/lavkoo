@@ -52,6 +52,18 @@ class WhatAnInvoiceSaysIsOfTheMarketThatSoldTest extends SeveralMerchantsTestCas
         );
     }
 
+    /** The country a number is told under when it cannot be told is the shop's own, and a shop of Iraq is not in Saudi Arabia. */
+    public function test_a_number_of_no_market_goes_under_the_code_of_the_shops_own_country(): void
+    {
+        config(['home.phone.country_code' => '964']);
+        ['order' => $payment] = $this->placedIn('SA', ['order' => 45.10], phone: '009641234567');
+
+        $this->start($payment)->assertRedirectContains('portal.myfatoorah.com');
+        [$sent] = $this->myFatoorah->calls();
+
+        $this->assertStringContainsString('"Mobile":{"CountryCode":"964","Number":"1234567"}', $sent['body']);
+    }
+
     /** A number with no code is of the market the payment was started in, also where that market charges in the platform's money at its account. */
     public function test_a_number_with_no_code_is_of_the_market_the_payment_was_started_in(): void
     {

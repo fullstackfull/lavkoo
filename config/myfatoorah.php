@@ -136,7 +136,7 @@ return [
     | never in this one. Either way a mismatch between what we charged and what MyFatoorah captured is
     | treated as a failure to verify, never as a payment.
     */
-    'currency' => env('MYFATOORAH_CURRENCY', 'SAR'),
+    'currency' => env('MYFATOORAH_CURRENCY', (require __DIR__ . '/home.php')['currency']),
 
     /*
     | HTTP behaviour. `connect_timeout` and `timeout` are seconds. A payment creation is never retried

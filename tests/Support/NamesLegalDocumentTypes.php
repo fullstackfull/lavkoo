@@ -19,7 +19,7 @@ trait NamesLegalDocumentTypes
     /**
      * Every name of the registry that holds a legal document type as a whole word today, and what it really is. 'shipping', 'return', 'refund' and 'cancellation' are also what
      * operating rules are about: the group 'shipping' and its two policies are courier silence on a parcel, two policies are the hours a seller has to answer a refund request and
-     * to process a return, six seller-standing bands are rates of cancelled, returned and refunded orders, and six amounts say from which refund a second person is asked. None is
+     * to process a return, six seller-standing bands are rates of cancelled, returned and refunded orders, and eight amounts say from which refund a second person is asked. None is
      * a legal text, none is read or written as one, and renaming them would change the registry, which the pin of what the registry holds forbids. Any other name that does the
      * same fails the guards. Whether the owner wants these renamed is the owner's to say.
      *
@@ -45,6 +45,8 @@ trait NamesLegalDocumentTypes
             'policy:second_approver_refund_amount_qar' => 'the Qatari riyals from which a refund waits for a second administrator: an amount, not the refund policy',
             'policy:second_approver_refund_amount_bhd' => 'the Bahraini dinars from which a refund waits for a second administrator: an amount, not the refund policy',
             'policy:second_approver_refund_amount_omr' => 'the Omani rials from which a refund waits for a second administrator: an amount, not the refund policy',
+            'policy:second_approver_refund_amount_iqd' => 'the Iraqi dinars from which a refund waits for a second administrator: an amount, not the refund policy',
+            'policy:second_approver_refund_amount_syp' => 'the Syrian pounds from which a refund waits for a second administrator: an amount, not the refund policy',
         ];
     }
 

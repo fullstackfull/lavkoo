@@ -40,6 +40,7 @@ class PolicyRegistry
      *   label    translation key
      *   help     translation key, optional
      *   unit     translation key shown after the input, optional
+     *   currency the money an amount is written in, optional: a shop that does not sell in it is not asked for it
      */
     public const GROUPS = [
         'operations' => [
@@ -465,33 +466,43 @@ class PolicyRegistry
                     'help' => 'payment_gateways_messages_file_storage_and_marketplace_accounts_a_carrier_is_switched_together_with_its_keys',
                 ],
                 'second_approver_refund_amount_sar' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'type' => 'decimal', 'currency' => 'SAR', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
                     'label' => 'refund_amount_from_which_a_second_person_approves_sar',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_aed' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'type' => 'decimal', 'currency' => 'AED', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
                     'label' => 'refund_amount_from_which_a_second_person_approves_aed',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_kwd' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'type' => 'decimal', 'currency' => 'KWD', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
                     'label' => 'refund_amount_from_which_a_second_person_approves_kwd',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_qar' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
+                    'type' => 'decimal', 'currency' => 'QAR', 'default' => 0.0, 'min' => 0, 'max' => 100000000,
                     'label' => 'refund_amount_from_which_a_second_person_approves_qar',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_bhd' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'type' => 'decimal', 'currency' => 'BHD', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
                     'label' => 'refund_amount_from_which_a_second_person_approves_bhd',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
                 'second_approver_refund_amount_omr' => [
-                    'type' => 'decimal', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
+                    'type' => 'decimal', 'currency' => 'OMR', 'default' => 0.0, 'min' => 0, 'max' => 100000000, 'step' => 0.001,
                     'label' => 'refund_amount_from_which_a_second_person_approves_omr',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_iqd' => [
+                    'type' => 'decimal', 'currency' => 'IQD', 'default' => 0.0, 'min' => 0, 'max' => 100000000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_iqd',
+                    'help' => 'zero_switches_the_second_approver_off',
+                ],
+                'second_approver_refund_amount_syp' => [
+                    'type' => 'decimal', 'currency' => 'SYP', 'default' => 0.0, 'min' => 0, 'max' => 100000000000,
+                    'label' => 'refund_amount_from_which_a_second_person_approves_syp',
                     'help' => 'zero_switches_the_second_approver_off',
                 ],
             ],

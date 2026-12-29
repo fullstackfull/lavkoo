@@ -5,6 +5,7 @@ namespace App\Services\Address;
 use App\Enums\GlobalConstant;
 use App\Services\Fulfillment\Support\ArabicText;
 use App\Services\Markets\MarketRegister;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Collator;
 use Locale;
@@ -77,7 +78,7 @@ final class AddressCountry
             return 'SA';
         }
 
-        foreach ([...self::GCC_SPELLINGS, ...self::spellingsOfTheAdded()] as $code => $spellings) {
+        foreach ([...self::GCC_SPELLINGS, ...self::spellingsOfTheHomeCountry(), ...self::spellingsOfTheAdded()] as $code => $spellings) {
             if (in_array($key, array_map(self::compact(...), $spellings), true)) {
                 return $code;
             }
@@ -125,7 +126,19 @@ final class AddressCountry
      */
     public static function spellingsOf(array $markets): array
     {
-        return array_intersect_key([...self::GCC_SPELLINGS, ...self::spellingsOfTheAdded()], array_flip($markets));
+        return array_intersect_key([...self::GCC_SPELLINGS, ...self::spellingsOfTheHomeCountry(), ...self::spellingsOfTheAdded()], array_flip($markets));
+    }
+
+    /** How the country of the shop is written where it is not one of the six. An address of another country names no market here, as before. */
+    private const HOME_SPELLINGS = [
+        'IQ' => ['iq', 'irq', 'iraq', 'republic of iraq', 'العراق', 'عراق', 'جمهورية العراق'],
+        'SY' => ['sy', 'syr', 'syria', 'syrian arab republic', 'سوريا', 'سورية', 'سوريه', 'الجمهورية العربية السورية'],
+    ];
+
+    /** @return array<string, list<string>> */
+    private static function spellingsOfTheHomeCountry(): array
+    {
+        return array_intersect_key(self::HOME_SPELLINGS, [HomeCountry::code() => true]);
     }
 
     /** @return array<string, list<string>> how a country that was added from the panel is written: its code, its name in the list of countries, and the names its row gives it */
@@ -186,7 +199,7 @@ final class AddressCountry
     /** The country a new address starts with: the one the shop of this request stands in. Without storefronts only the structured address, which is Saudi, starts with one. */
     public static function ofANewAddress(bool $isStructured): ?string
     {
-        return StorefrontCatalog::country() ?? ($isStructured ? 'SA' : null);
+        return StorefrontCatalog::country() ?? ($isStructured || !HomeCountry::is('SA') ? HomeCountry::code() : null);
     }
 
     /** The country spelled without case, diacritics, punctuation or spaces: "K.S.A.", "Saudi-Arabia" and "ksa" are one value. */

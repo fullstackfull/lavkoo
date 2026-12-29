@@ -8,6 +8,7 @@ use App\Models\ShippingAddress;
 use App\Services\Fulfillment\Support\SaudiPhone;
 use App\Services\Shipping\ShippingEligibility;
 use App\Services\ShippingAddressService;
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
@@ -238,6 +239,10 @@ class StorefrontAddressService
         $given = trim($given);
         if ($known === '' || $given === '') {
             return false;
+        }
+
+        if (!HomeCountry::is('SA')) {
+            return $known === $given || SaudiPhone::isSameNumber(first: $known, second: $given);
         }
 
         $knownSaudi = SaudiPhone::normalize($known);

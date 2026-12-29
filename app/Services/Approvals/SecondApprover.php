@@ -36,8 +36,8 @@ final class SecondApprover
     public const LONGEST_REASON = 500;
 
     /**
-     * The amount from which money going back to a customer needs a second person, one setting for each currency the six markets sell in. What
-     * is large is a finance decision, and no single figure is the same money in six currencies.
+     * The amount from which money going back to a customer needs a second person, one setting for each currency a shop of this platform starts out
+     * selling in. What is large is a finance decision, and no single figure is the same money in two currencies.
      */
     private const REFUND_AMOUNTS = [
         'SAR' => 'second_approver_refund_amount_sar',
@@ -46,6 +46,8 @@ final class SecondApprover
         'QAR' => 'second_approver_refund_amount_qar',
         'BHD' => 'second_approver_refund_amount_bhd',
         'OMR' => 'second_approver_refund_amount_omr',
+        'IQD' => 'second_approver_refund_amount_iqd',
+        'SYP' => 'second_approver_refund_amount_syp',
     ];
 
     /** Below the smallest part of any currency. */

@@ -33,11 +33,12 @@ class PlatformPolicyController extends BaseController
     public function index(?Request $request = null, ?string $type = null): View
     {
         $group = $type && isset(PolicyRegistry::GROUPS[$type]) ? $type : array_key_first(PolicyRegistry::GROUPS);
+        $groups = collect(PolicyRegistry::GROUPS)->map(fn (array $meta, string $name): array => ['policies' => $this->policy->shownIn($name)] + $meta)->all();
 
         return view('admin-views.settings.policies', [
-            'groups' => PolicyRegistry::GROUPS,
+            'groups' => $groups,
             'group' => $group,
-            'meta' => PolicyRegistry::GROUPS[$group],
+            'meta' => $groups[$group],
             'values' => $this->policy->all($group),
             'asksASecondPerson' => $this->guardedSettings->oneIsOnAmong(keys: PolicyRegistry::keysIn($group)),
         ]);

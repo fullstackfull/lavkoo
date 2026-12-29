@@ -1,5 +1,6 @@
 @php
     use App\Enums\GlobalConstant;
+    use App\Services\Storefront\HomeCountry;
     use App\Services\Storefront\StorefrontCurrency;
 
     $countryCode = getWebConfig(name: 'country_code');
@@ -30,7 +31,7 @@
                         <input type="email" name="company_email" id="company-email" class="form-control" dir="ltr" placeholder="{{ translate('Type_your_email') }}" value="{{ $businessSetting['company_email'] }}" required="" data-required-msg="{{ translate('company_email_is_required') }}">
                     </x-k.line>
                     <x-k.line :label="translate('Phone')" for="company-phone" required>
-                        <input class="form-control" type="tel" name="company_phone" id="company-phone" dir="ltr" value="{{ $businessSetting['company_phone'] }}" placeholder="{{ translate('01xxxxxxxx') }}">
+                        <input class="form-control" type="tel" name="company_phone" id="company-phone" dir="ltr" value="{{ $businessSetting['company_phone'] }}" placeholder="+{{ HomeCountry::diallingCode() . HomeCountry::numberLike() }}">
                     </x-k.line>
                     <x-k.line :label="translate('pagination')" for="pagination_limit" :hint="translate('this_number_indicates_how_much_data_will_be_shown_in_the_list_or_table')" required>
                         <input type="text" name="pagination_limit" class="form-control k-short" inputmode="numeric"

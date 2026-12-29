@@ -617,7 +617,7 @@ class InventoryIntegrityPanel implements Panel
             return array_merge($base, [
                 'state' => 'not_configured',
                 'note' => 'This deployment has no stock_movements table, so no stock change has a record behind it and the four ledger checks below have nothing to read.',
-                'remedy' => 'Run `php artisan migrate` — the ledger is created by database/migrations/2026_08_09_700004_create_stock_movements_table.php.',
+                'remedy' => 'Run `php artisan migrate` — the ledger is created by database/installation-tables/2026_08_09_700004_create_stock_movements_table.php.',
             ]);
         }
 
@@ -1390,7 +1390,7 @@ class InventoryIntegrityPanel implements Panel
 
         $unavailable = $this->tableCheck('warehouse_allocation_above_the_products_stock', 'major', $shop, 'warehouse_stock', $meaning, $action, $source, $index,
             'This deployment has no warehouse_stock table, so stock is not allocated to warehouses at all and there is nothing to over-allocate.',
-            'Run `php artisan migrate` — the table is created by database/migrations/2026_08_09_700008_create_warehouse_stock_table.php.');
+            'Run `php artisan migrate` — the table is created by database/installation-tables/2026_08_09_700008_create_warehouse_stock_table.php.');
         if ($unavailable !== null) {
             return $unavailable;
         }
@@ -1491,7 +1491,7 @@ class InventoryIntegrityPanel implements Panel
 
         $unavailable = $this->tableCheck('expired_batches_still_counted_as_sellable', 'major', $shop, 'product_batches', $meaning, $action, $source, $index,
             'This deployment has no product_batches table, so stock is not tracked by batch or expiry at all.',
-            'Run `php artisan migrate` — the table is created by database/migrations/2026_08_09_700006_create_product_batches_table.php.');
+            'Run `php artisan migrate` — the table is created by database/installation-tables/2026_08_09_700006_create_product_batches_table.php.');
         if ($unavailable !== null) {
             return $unavailable;
         }

@@ -1,0 +1,31 @@
+<?php
+
+/*
+| Which country this shop is a shop of, said once.
+|
+| Everything that needs to know it reads it from here: the market every row that names no market belongs to, the number a customer types without a code, the
+| currency a courier or a gateway is asked in where nothing else says one. `config/gcc.php` builds its default market from this file, so it is loaded by a plain
+| `require` and must not ask the application for anything.
+|
+| A shop of another country changes one word, the one below. The rows a table keeps by default are written by the migrations, so the word is chosen before they run
+| and is not moved afterwards: moving it would hand the history of one country to another. Which country a visitor sees first is another matter, and is chosen in the
+| panel.
+*/
+
+$country = strtoupper(trim((string) env('STORE_HOME_COUNTRY', 'SA')));
+
+/*
+| What is true of a country and does not depend on the shop. The dialling code and the length of a number are the country's own; `pattern` says which numbers are
+| mobiles where that has been checked, and null accepts every number of the right length. `mobiles_begin_with` only writes the sample beside an empty field.
+*/
+$known = [
+    'SA' => ['name' => 'Saudi Arabia', 'path' => 'sa', 'currency' => 'SAR', 'timezone' => 'Asia/Riyadh', 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '966', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^5\d{8}$/']],
+    'AE' => ['name' => 'United Arab Emirates', 'path' => 'ae', 'currency' => 'AED', 'timezone' => 'Asia/Dubai', 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '971', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => null]],
+    'KW' => ['name' => 'Kuwait', 'path' => 'kw', 'currency' => 'KWD', 'timezone' => 'Asia/Kuwait', 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '965', 'national_length' => 8, 'trunk_zero' => false, 'pattern' => null]],
+    'IQ' => ['name' => 'Iraq', 'path' => 'iq', 'currency' => 'IQD', 'timezone' => 'Asia/Baghdad', 'mobiles_begin_with' => '7', 'phone' => ['country_code' => '964', 'national_length' => 10, 'trunk_zero' => true, 'pattern' => '/^7\d{9}$/']],
+    'SY' => ['name' => 'Syria', 'path' => 'sy', 'currency' => 'SYP', 'timezone' => 'Asia/Damascus', 'mobiles_begin_with' => '9', 'phone' => ['country_code' => '963', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^9\d{8}$/']],
+];
+
+$known[$country] ?? throw new InvalidArgumentException("STORE_HOME_COUNTRY names [{$country}], which config/home.php does not describe.");
+
+return ['country' => $country, ...$known[$country]];

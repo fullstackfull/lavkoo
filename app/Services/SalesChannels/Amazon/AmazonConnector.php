@@ -39,6 +39,7 @@ use App\Services\SalesChannels\Exceptions\ChannelUnavailableException;
 use App\Services\SalesChannels\Exceptions\RecipientUnavailable;
 use App\Services\SalesChannels\Support\ChannelMoney;
 use App\Services\SalesChannels\Support\ChannelResponseGuard;
+use App\Services\Storefront\HomeCountry;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use RuntimeException;
@@ -591,7 +592,7 @@ class AmazonConnector implements ChannelConnector, ReadsListings, ReadsOrders, R
         // The currency the update carries, then the account's, then the one configured for the country the account's own settings
         // name -- so an account selling on amazon.ae is never sent a Saudi currency (H2-08). The riyal is still the last resort,
         // for an account that names no country at all, which is every account of the platform as it runs today.
-        $currency = ChannelMoney::currencyOf($account, $update->currency) ?? 'SAR';
+        $currency = ChannelMoney::currencyOf($account, $update->currency) ?? HomeCountry::currency();
 
         return [
             'op' => 'replace',

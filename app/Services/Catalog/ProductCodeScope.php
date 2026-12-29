@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Services\Marketplace\SellerMarketScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\ProductCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontChoice;
@@ -59,7 +60,7 @@ final class ProductCodeScope
             ? ProductCountry::newProductAttributes(requestedCountry: $requestedCountry)
             : app(SellerMarketScope::class)->newProductAttributes();
 
-        return $attributes[StorefrontCatalog::COLUMN] ?? self::TABLE_DEFAULT_COUNTRY;
+        return $attributes[StorefrontCatalog::COLUMN] ?? HomeCountry::code();
     }
 
     /** The country a stored product belongs to, or null when the row does not say. */

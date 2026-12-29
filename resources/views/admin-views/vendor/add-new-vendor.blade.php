@@ -2,6 +2,8 @@
 
 @section('title', translate('add_new_Vendor'))
 
+@use('App\Services\Storefront\HomeCountry')
+
 @section('content')
     <x-k.area name="shops" script />
     <div class="content container-fluid">
@@ -35,7 +37,7 @@
                             </x-k.field>
                             <x-k.field class="k-building__whole" :label="translate('phone')" for="phone_number" required>
                                 <input type="tel" class="form-control form-control-user" id="phone_number" name="phone" value=""
-                                       data-required-msg="{{ translate('phone_number_is_required') }}" placeholder="5xxxxxxxx" required>
+                                       data-required-msg="{{ translate('phone_number_is_required') }}" placeholder="{{ HomeCountry::numberLike() }}" required>
                             </x-k.field>
                             <x-k.field class="k-building__whole" :label="translate('email')" for="exampleInputEmail" required>
                                 <input type="email" class="form-control form-control-user" id="exampleInputEmail" name="email" dir="ltr" value="{{ old('email') }}" autocomplete="off"

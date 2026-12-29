@@ -81,7 +81,7 @@ class GatewayConfigRepository
             apiKey: $apiKey,
             webhookSecret: $this->readSecret($values, 'webhook_secret'),
             baseUrl: $this->baseUrlFor($mode),
-            currency: strtoupper((string) config('myfatoorah.currency', 'SAR')),
+            currency: strtoupper((string) config('myfatoorah.currency')),
             title: (string) ($additional['gateway_title'] ?? 'MyFatoorah'),
             enabledMethods: array_values(array_filter((array) ($additional['enabled_methods'] ?? []), 'is_string')),
             accountMethods: is_array($additional['account_methods'] ?? null) ? $additional['account_methods'] : [],

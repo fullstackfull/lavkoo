@@ -451,6 +451,7 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'app/Services/Storefront/StorefrontChoice.php' => 'a visitor chooses a shop',
         'app/Services/Storefront/StorefrontContext.php' => 'a cached answer is one shop\'s',
         'app/Services/Storefront/StorefrontCurrency.php' => 'prices, the minimum order and the free delivery are a shop\'s',
+        'app/Services/Storefront/MultiCountryMode.php' => 'asks whether the shop\'s own shop would go on selling before a second country is allowed',
         'app/Services/Storefront/StorefrontDefault.php' => 'chooses the shop the bare address serves',
         'app/Services/Storefront/StorefrontLaunchChecks.php' => 'counts what is missing from one shop before it opens',
         'app/Services/Storefront/StorefrontLegalAcceptanceRecorder.php' => 'a customer accepted the terms of the shop they bought from',

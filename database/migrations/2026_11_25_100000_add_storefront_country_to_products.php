@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -20,8 +21,6 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     private const COLUMN = 'storefront_country';
 
-    private const DEFAULT_COUNTRY = 'SA';
-
     /** The index the runbook tells an operator to add once real data shows a need. It must not outlive the column. */
     private const OPERATOR_INDEX = 'products_storefront_id_idx';
 
@@ -29,7 +28,7 @@ return new class extends Migration {
     {
         if (!Schema::hasColumn('products', self::COLUMN)) {
             Schema::table('products', function (Blueprint $table) {
-                $column = $table->char(self::COLUMN, 2)->default(self::DEFAULT_COUNTRY);
+                $column = $table->char(self::COLUMN, 2)->default(HomeCountry::code());
 
                 if (in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
                     $column->charset('ascii')->collation('ascii_bin');
@@ -44,7 +43,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        if (Schema::hasColumn('products', self::COLUMN) && DB::table('products')->where(self::COLUMN, '<>', self::DEFAULT_COUNTRY)->exists()) {
+        if (Schema::hasColumn('products', self::COLUMN) && DB::table('products')->where(self::COLUMN, '<>', HomeCountry::code())->exists()) {
             throw new RuntimeException('Products of another country exist. Rolling this migration back would merge them into the Saudi catalogue.');
         }
 

@@ -4,6 +4,8 @@
 
 @section('title', $isAboutThePassword ? translate('my_password') : translate('my_card'))
 
+@use('App\Services\Storefront\HomeCountry')
+
 @push('css_or_js')
     <link rel="stylesheet" href="{{ dynamicAsset(path: 'public/assets/back-end/plugins/intl-tel-input/css/intlTelInput.css') }}">
 @endpush
@@ -38,7 +40,7 @@
                                 <input type="text" class="form-control" name="name" id="firstNameLabel" value="{{ $admin->name }}" placeholder="{{ translate('example_first_name') }}" autocomplete="name" data-required-msg="{{ translate('full_name_field_is_required') }}" required>
                             </x-k.field>
                             <x-k.field class="k-who__whole" :label="translate('phone_Number')" for="phoneLabel" required>
-                                <input class="form-control" type="tel" name="phone" id="phoneLabel" value="{{ $admin->phone }}" placeholder="5xxxxxxxx" data-required-msg="{{ translate('phone_number_field_is_required') }}" required>
+                                <input class="form-control" type="tel" name="phone" id="phoneLabel" value="{{ $admin->phone }}" placeholder="{{ HomeCountry::numberLike() }}" data-required-msg="{{ translate('phone_number_field_is_required') }}" required>
                             </x-k.field>
                             <x-k.field class="k-who__whole" :label="translate('email')" for="newEmailLabel" :hint="translate('you_can_login_to_your_panel_by_using_this_email')" required>
                                 <input type="email" class="form-control" name="email" id="newEmailLabel" dir="ltr" value="{{$admin->email}}" placeholder="name@example.com" autocomplete="email" data-required-msg="{{ translate('email_field_is_required') }}" required>

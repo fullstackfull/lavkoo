@@ -3,6 +3,7 @@
 @section('title', translate('Manual_Message'))
 
 @use('App\Services\Fulfillment\Support\RefusalInWords')
+@use('App\Services\Storefront\HomeCountry')
 
 @section('content')
     @php $eligibility = session('eligibility'); @endphp
@@ -19,7 +20,7 @@
                 <form method="POST" action="{{ route('admin.integrations.manual-message.check') }}" class="k-reach__ask">
                     @csrf
                     <x-k.field :label="translate('phone_Number')" for="manual-phone" :hint="translate('Include_the_country_code.')" required>
-                        <input type="text" name="phone" id="manual-phone" class="form-control" inputmode="tel" autocomplete="off" dir="ltr" placeholder="+966500000000" value="{{ old('phone') }}" required @disabled($whyNot !== null)>
+                        <input type="text" name="phone" id="manual-phone" class="form-control" inputmode="tel" autocomplete="off" dir="ltr" placeholder="+{{ HomeCountry::diallingCode() . HomeCountry::numberLike(hidden: '0') }}" value="{{ old('phone') }}" required @disabled($whyNot !== null)>
                     </x-k.field>
                     <button type="submit" class="k-btn {{ $eligibility ? 'k-btn--secondary' : 'k-btn--primary' }}" @disabled($whyNot !== null)>{{ translate('Check_Number') }}</button>
                 </form>

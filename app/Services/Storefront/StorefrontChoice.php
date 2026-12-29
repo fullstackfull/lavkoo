@@ -112,6 +112,8 @@ final class StorefrontChoice
             'QA' => translate('market_QA'),
             'BH' => translate('market_BH'),
             'OM' => translate('market_OM'),
+            'IQ' => translate('market_IQ'),
+            'SY' => translate('market_SY'),
             default => array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$standsIn] ?? null,
         };
 
