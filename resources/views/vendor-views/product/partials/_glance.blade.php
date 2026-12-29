@@ -22,7 +22,7 @@
     <header class="k-glance__lead k-glance__lead--pictured">
         <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="168" height="168" data-k-lands>
         <div>
-            <p class="k-glance__when">{{ $product->name }}</p>
+            <p class="k-glance__when">{{ $product->nameForItsReader() }}</p>
             <strong class="k-glance__figure k-num">{{ $reduced }}</strong>
             @if ($reduced !== $before)<del class="k-num">{{ $before }}</del>@endif
             <div class="k-glance__tags">

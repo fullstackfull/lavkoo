@@ -9,7 +9,7 @@
             <img class="border" width="75" src="{{ getStorageImages(path: $product->thumbnail_full_url , type: 'backend-basic') }}" alt="">
             <div class="media-body d-flex flex-column gap-1 text-start">
                 <h5 class="product-id" hidden>{{$product['id']}}</h5>
-                <h5 class="text-capitalize mb-1 product-name">{{$product['name']}}</h5>
+                <h5 class="text-capitalize mb-1 product-name">{{$product->nameForItsReader()}}</h5>
                 <div  class="fs-10">
                     @include('admin-views.partials._market-of-a-product')
                     @if($product['unit_price'] > 0)

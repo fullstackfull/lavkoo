@@ -10,14 +10,14 @@
     $limit = ProductShelf::limitOf(product: $product);
     $left = (int) $product->current_stock;
     [$stands, $level] = ProductShelf::bottleOf(left: $left, limit: $limit);
-    $productName = str_replace("'", '`', $product['name']);
+    $productName = str_replace("'", '`', $product->nameForItsReader());
 @endphp
 <tr data-k-row="{{ $product['id'] }}" data-k-side="{{ route('vendor.products.quick-view', ['id' => $product['id']]) }}" data-k-side-page="{{ $viewUrl }}" data-k-side-title="{{ translate('Product') }} {{ $product['id'] }}">
     <td class="k-cell--grows">
         <span class="k-ware">
             <img @class(['k-ware__niche', 'is-behind' => !in_array($state, [ShopWindow::FOR_SALE, ShopWindow::LOW], true)]) src="{{ getStorageImages(path:$product->thumbnail_full_url,type:'backend-product')}}" alt="" width="46" height="56" loading="lazy" data-k-flies>
             <span class="k-ware__said">
-                <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product['name'] }}">{{ $product['name'] }}</a>
+                <a class="k-table__key" href="{{ $viewUrl }}" dir="auto" title="{{ $product->nameForItsReader() }}">{{ $product->nameForItsReader() }}</a>
                 <span class="k-table__under">
                     <span class="k-num">{{ $product['id'] }}</span>
                     @if ($product->brand)<bdi>{{ $product->brand->default_name }}</bdi>@endif
@@ -74,7 +74,7 @@
                 <input type="hidden" name="id" value="{{ $product['id']}}">
                 <label class="switcher" title="{{ $product->request_status == 1 ? '' : translate('it_goes_on_sale_after_the_platform_approves_it') }}">
                     <input type="checkbox" class="switcher_input toggle-switch-message"
-                           name="status" aria-label="{{ translate('on_sale_in_your_shop') }}: {{ $product['name'] }}"
+                           name="status" aria-label="{{ translate('on_sale_in_your_shop') }}: {{ $product->nameForItsReader() }}"
                            id="product-status{{ $product['id'] }}" value="1"
                            {{ $product['status'] == 1 ? 'checked' : '' }}
                            {{ $product->request_status != 1 && $product['status'] != 1 ? 'disabled' : '' }}

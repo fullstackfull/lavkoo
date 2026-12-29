@@ -15,10 +15,10 @@
         <ol class="k-lockets" style="--k-many: {{ count($wished['most']) }}" aria-label="{{ translate('what_is_wished_for_most') }}">
             @foreach ($wished['most'] as ['product' => $product, 'wishes' => $wishes, 'share' => $share])
                 <li style="--k-big: {{ round(sqrt($share), 3) }}; --k-turn: {{ $loop->index }}">
-                    <a href="{{ route('admin.products.view', ['addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]) }}" data-k-tip="{{ $product['name'] }}" data-k-tip-note="{{ translate('total_in_Wishlist') }}: {{ number_format($wishes) }}">
+                    <a href="{{ route('admin.products.view', ['addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]) }}" data-k-tip="{{ $product->nameForItsReader() }}" data-k-tip-note="{{ translate('total_in_Wishlist') }}: {{ number_format($wishes) }}">
                         <span class="k-lockets__place"><span class="k-lockets__heart"><img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy"></span></span>
                         <b class="k-num">{{ number_format($wishes) }}</b>
-                        <span class="k-heaviest__name" dir="auto">{{ $product['name'] }}</span>
+                        <span class="k-heaviest__name" dir="auto">{{ $product->nameForItsReader() }}</span>
                     </a>
                 </li>
             @endforeach

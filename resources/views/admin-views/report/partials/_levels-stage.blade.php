@@ -21,10 +21,10 @@
         <ol class="k-levels" style="--k-many: {{ $shelves['next']->count() }}">
             @foreach ($shelves['next'] as ['product' => $product, 'level' => $level])
                 <li>
-                    <a href="{{ route('admin.products.view', ['addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]) }}" data-k-tip="{{ $product['name'] }}" data-k-tip-note="{{ translate('current_Stock') }}: {{ number_format($product['current_stock']) }}">
+                    <a href="{{ route('admin.products.view', ['addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]) }}" data-k-tip="{{ $product->nameForItsReader() }}" data-k-tip-note="{{ translate('current_Stock') }}: {{ number_format($product['current_stock']) }}">
                         <span class="k-levels__place"><x-k.scene name="bottle_level" :height="168" :drivenBy="$level" /></span>
                         <b class="k-num">{{ number_format($product['current_stock']) }}</b>
-                        <span class="k-heaviest__name" dir="auto">{{ $product['name'] }}</span>
+                        <span class="k-heaviest__name" dir="auto">{{ $product->nameForItsReader() }}</span>
                     </a>
                 </li>
             @endforeach

@@ -13,9 +13,9 @@
             @php($pieces = $sold['ofProducts'][$data['id']] ?? 0)
             <tr style="--k-share: {{ round($pieces / $most * 100, 1) }}">
                 <td class="k-cell--place">
-                    <a class="k-line-thing" href="{{ route('admin.products.view', ['addedBy' => $data['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $data['id']]) }}" title="{{ $data['name'] }}">
+                    <a class="k-line-thing" href="{{ route('admin.products.view', ['addedBy' => $data['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $data['id']]) }}" title="{{ $data->nameForItsReader() }}">
                         <img src="{{ getStorageImages(path: $data->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
-                        <span dir="auto">{{ $data['name'] }}</span>
+                        <span dir="auto">{{ $data->nameForItsReader() }}</span>
                     </a>
                 </td>
                 <td class="k-table__num k-cell--sum" @if (!$pieces) data-k-nothing @endif>{{ number_format($pieces) }}</td>

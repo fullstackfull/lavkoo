@@ -11,7 +11,7 @@
             @foreach ($loved as $product)
                 <li><a href="{{ route('vendor.products.view', [$product['id']]) }}">
                     <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" width="46" height="56" loading="lazy">
-                    <span><bdi>{{ $product['name'] ?? translate('not_exist') }}</bdi><small>{{ translate('reviews') }}: <span class="k-num">{{ (int) $product['reviews_count'] }}</span></small></span>
+                    <span><bdi>{{ $product->nameForItsReader() }}</bdi><small>{{ translate('reviews') }}: <span class="k-num">{{ (int) $product['reviews_count'] }}</span></small></span>
                     <span class="k-stars" style="--k-part: {{ round(min(5, (float) $product['ratings_average']) * 20) }}%" role="img" aria-label="{{ round($product['ratings_average'], 2) }} / 5"></span>
                     <b class="k-num" aria-hidden="true">{{ round($product['ratings_average'], 2) }}</b>
                 </a></li>

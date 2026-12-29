@@ -22,7 +22,7 @@
                     <h3>{{ translate('about_which_product') }}</h3>
                     <div class="dropdown select-product-search k-seek">
                         <input type="hidden" class="product_id" name="product_id" value="{{ requestString('product_id') }}">
-                        <button class="dropdown-toggle select-product-button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" type="button">{{ $product['name'] ?? translate('all_products') }}</button>
+                        <button class="dropdown-toggle select-product-button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" type="button">{{ $product?->nameForItsReader() ?? translate('all_products') }}</button>
                         <div class="dropdown-menu">
                             <input type="search" class="k-input search-product" placeholder="{{ translate('search_product') }}" aria-label="{{ translate('search_product') }}">
                             <div class="search-result-box k-seek__found">

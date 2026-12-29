@@ -17,7 +17,7 @@
     <input type="hidden" name="product_id" value="{{ $product['id'] }}">
     <input type="hidden" name="variant" value="{{ $currentVariation['variant'] }}">
 
-    <h2 class="k-inhand__name"><bdi>{{ $product['name'] }}</bdi></h2>
+    <h2 class="k-inhand__name"><bdi>{{ $product->nameForItsReader() }}</bdi></h2>
     <p class="k-inhand__price price-range-with-discount">
         <b class="discounted-unit-price k-num">{{ orderMoney(order: $order, amount: $currentVariation['discounted_price']) }}</b>
         @if ($currentVariation['discount'] > 0)<del class="product-total-unit-price k-num">{{ orderMoney(order: $order, amount: $currentVariation['current_price']) }}</del>@endif

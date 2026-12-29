@@ -17,9 +17,9 @@
         @foreach($products as $data)
             <tr style="--k-share: {{ round($data->wish_list_count / $most * 100, 1) }}; --k-bar: var(--p-fall)">
                 <td class="k-cell--place">
-                    <a class="k-line-thing" href="{{route('admin.products.view',['addedBy'=>($data['added_by'] =='seller'?'vendor' : 'in-house'),'id'=>$data['id']])}}" title="{{ $data['name'] }}">
+                    <a class="k-line-thing" href="{{route('admin.products.view',['addedBy'=>($data['added_by'] =='seller'?'vendor' : 'in-house'),'id'=>$data['id']])}}" title="{{ $data->nameForItsReader() }}">
                         <img src="{{ getStorageImages(path: $data->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
-                        <span dir="auto">{{ $data['name'] }}</span>
+                        <span dir="auto">{{ $data->nameForItsReader() }}</span>
                     </a>
                 </td>
                 <td><time class="k-quiet">{{ $data['created_at'] ? dateForItsReaders($data['created_at'], 'j F Y') : '—' }}</time></td>

@@ -31,9 +31,9 @@
             @endphp
             <tr style="--k-share: {{ round($soldQuantity / $most * 100, 1) }}">
                 <td class="k-cell--place">
-                    <a class="k-line-thing" href="{{route('admin.products.view',['addedBy'=>($product['added_by'] =='seller'?'vendor' : 'in-house'),'id'=>$product['id']])}}" title="{{ $product['name'] }}">
+                    <a class="k-line-thing" href="{{route('admin.products.view',['addedBy'=>($product['added_by'] =='seller'?'vendor' : 'in-house'),'id'=>$product['id']])}}" title="{{ $product->nameForItsReader() }}">
                         <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
-                        <span dir="auto">{{ $product['name'] }}</span>
+                        <span dir="auto">{{ $product->nameForItsReader() }}</span>
                     </a>
                 </td>
                 <td class="k-table__num">{{ productMoney($product, $product->unit_price) }}</td>

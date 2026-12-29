@@ -31,10 +31,10 @@
                     <ul class="k-standing__shelf">
                         @foreach($dealProducts as $key => $product)
                             <li class="k-niche">
-                                <a class="k-niche__face" href="{{ route('admin.products.view', ['addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]) }}" title="{{ $product['name'] }}">
+                                <a class="k-niche__face" href="{{ route('admin.products.view', ['addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]) }}" title="{{ $product->nameForItsReader() }}">
                                     <img src="{{ getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
                                     @if ($product?->clearanceSale)<span class="k-niche__mark">{{ translate('Clearance_Sale') }}</span>@endif
-                                    <b dir="auto">{{ $product['name'] }}</b>
+                                    <b dir="auto">{{ $product->nameForItsReader() }}</b>
                                 </a>
                                 <strong class="k-num">{{ productMoney(product: $product, amount: $product['unit_price']) }}</strong>
                                 @if ($product['product_type'] === 'physical')
@@ -43,7 +43,7 @@
                                     <span class="k-left is-digital">{{ translate(str_replace('_', ' ', $product['product_type'])) }}</span>
                                 @endif
                                 <small class="k-niche__shop">@include('admin-views.deal.partials._shop-of')</small>
-                                <button type="button" class="k-round k-round--small delete-data-without-form" data-action="{{ route('admin.deal.delete-product', ['deal_id' => $deal['id']]) }}" data-id="{{ $product['id'] }}" title="{{ translate('take_it_out_of_the_deal') }}" aria-label="{{ translate('take_it_out_of_the_deal') }}: {{ $product['name'] }}"><x-k.icon name="trash" :size="15" /></button>
+                                <button type="button" class="k-round k-round--small delete-data-without-form" data-action="{{ route('admin.deal.delete-product', ['deal_id' => $deal['id']]) }}" data-id="{{ $product['id'] }}" title="{{ translate('take_it_out_of_the_deal') }}" aria-label="{{ translate('take_it_out_of_the_deal') }}: {{ $product->nameForItsReader() }}"><x-k.icon name="trash" :size="15" /></button>
                             </li>
                         @endforeach
                     </ul>

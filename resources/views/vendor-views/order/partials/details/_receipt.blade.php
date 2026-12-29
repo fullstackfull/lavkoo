@@ -30,7 +30,7 @@
             @if($productDetails)
                 @php($subtotal=$detail['price']*$detail['qty']-$detail['discount'])
                 <li>
-                    <span><bdi>{{ $productDetails->name }}</bdi>
+                    <span><bdi>{{ $detail->productAllStatus?->nameForItsReader() ?? $productDetails->name }}</bdi>
                         <small><span class="k-num" dir="ltr">{{$detail['qty']}} × {{ orderMoney(order: $order, amount: $detail['price']) }}</span></small>
                         @if($detail['discount'] > 0)<small>{{translate('discount')}} <bdi class="k-num" dir="ltr">- {{orderMoney(order: $order, amount: $detail['discount'])}}</bdi></small>@endif
                     </span>

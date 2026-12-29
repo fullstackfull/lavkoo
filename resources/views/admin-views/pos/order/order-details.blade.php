@@ -73,7 +73,7 @@
                                 <a target="_blank" href="{{ route('admin.products.view', ['addedBy' => $sold['added_by'] === 'seller' ? 'vendor' : 'in-house', 'id' => $sold['id']]) }}">
                                     <span class="k-ledge__arch"><img src="{{ getStorageImages(path: $detail->productAllStatus?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="150" height="150" loading="lazy"></span>
                                     <span class="k-sale__board" aria-hidden="true"></span>
-                                    <span class="k-ledge__name" dir="auto">{{ $sold['name'] }}</span>
+                                    <span class="k-ledge__name" dir="auto">{{ $detail->productAllStatus?->nameForItsReader() ?? $sold['name'] }}</span>
                                 </a>
                                 <p>@if ($detail->variant)<bdi>{{ $detail->variant }}</bdi> @endif<b class="k-num" aria-label="{{ translate('Qty') }} {{ $detail->qty }}">× {{ $detail->qty }}</b></p>
                                 @if ($isGone)<small>{{ translate('This_product_has_been_deleted') }}</small>@endif

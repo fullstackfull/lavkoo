@@ -19,7 +19,7 @@
     <div class="offcanvas-overlay" data-dismiss="offcanvas"></div>
     <div class="offcanvas-content" role="dialog" aria-modal="true" aria-labelledby="offcanvasProductGalleryDetails{{ $product->id }}Label">
         <div class="offcanvas-header">
-            <h3 id="offcanvasProductGalleryDetails{{ $product->id }}Label" dir="auto">{{ $product['name'] }}</h3>
+            <h3 id="offcanvasProductGalleryDetails{{ $product->id }}Label" dir="auto">{{ $product->nameForItsReader() }}</h3>
             <button type="button" class="k-round" data-dismiss="offcanvas" aria-label="{{ translate('Close') }}"><x-k.icon name="close" :size="16" /></button>
         </div>
         <div class="offcanvas-body" id="product-gallery-offcanvas-item-{{ $product->id }}">

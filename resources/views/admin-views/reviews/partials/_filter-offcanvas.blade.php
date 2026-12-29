@@ -28,7 +28,7 @@
                 <span class="k-asks__of">{{ translate('products') }}</span>
                 <div class="dropdown select-product-search k-seek">
                     <input type="hidden" class="product_id" name="product_id" value="{{ requestString('product_id') }}">
-                    <button class="dropdown-toggle select-product-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" type="button">{{ $product['name'] ?? translate('select_Product') }}</button>
+                    <button class="dropdown-toggle select-product-button" data-bs-toggle="dropdown" data-bs-auto-close="outside" type="button">{{ $product?->nameForItsReader() ?? translate('select_Product') }}</button>
                     <div class="dropdown-menu">
                         <input type="search" class="k-input search-product" placeholder="{{ translate('search_product') . '...' }}" aria-label="{{ translate('search_product') }}">
                         <div class="search-result-box k-seek__found">

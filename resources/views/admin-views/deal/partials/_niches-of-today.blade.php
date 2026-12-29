@@ -29,7 +29,7 @@
                     @endif
                     <h2 class="k-altar__name" dir="auto">{{ $deal['title'] }}</h2>
                     @if ($product)
-                        <a href="{{ route('admin.products.view', ['addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]) }}" dir="auto">{{ $product['name'] }}</a>
+                        <a href="{{ route('admin.products.view', ['addedBy' => $product['added_by'] == 'seller' ? 'vendor' : 'in-house', 'id' => $product['id']]) }}" dir="auto">{{ $product->nameForItsReader() }}</a>
                         <strong class="k-num">{{ productMoney(product: $product, amount: $product['unit_price']) }}</strong>
                     @endif
                 </article>

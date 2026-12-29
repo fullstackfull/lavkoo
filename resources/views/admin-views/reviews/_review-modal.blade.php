@@ -12,7 +12,7 @@
         <div class="k-letter__of">
             <img src="{{ getStorageImages(path: $review?->product?->thumbnail_full_url, type: 'backend-product') }}" alt="" width="54" height="64" loading="lazy">
             @if(isset($review?->product))
-                <b dir="auto">{{ $review->product->name }}</b>
+                <b dir="auto">{{ $review->product->nameForItsReader() }}</b>
             @else
                 <b dir="auto" title="{{ translate('Product_has_been_deleted') }}">{{ $productDetails ? $productDetails['name'] : translate('Product_has_been_deleted') }}</b>
             @endif

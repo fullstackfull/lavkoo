@@ -2,7 +2,7 @@
     <div class="select-order-edit-product-item {{ $product->product_type == 'digital' ? 'disabled' : '' }}" role="button" tabindex="{{ $product->product_type == 'digital' ? -1 : 0 }}" data-product-id="{{ $product['id'] }}" data-order-id="{{ $orderId }}">
         <img src="{{ getStorageImages(path:$product->thumbnail_full_url , type: 'backend-basic') }}" alt="" width="56" height="56" loading="lazy">
         <span>
-            <b class="product-name" dir="auto">{{ $product['name'] }}</b>@include('admin-views.partials._market-of-a-product')
+            <b class="product-name" dir="auto">{{ $product->nameForItsReader() }}</b>@include('admin-views.partials._market-of-a-product')
             <small>
                 <span dir="auto">{{ isset($product->category) ? $product->category->default_name : translate('category_not_found') }}</span>
                 @if($product?->product_type !== 'digital')<span dir="auto">{{ isset($product->brand) ? $product?->brand?->default_name : translate('brands_not_found') }}</span>@endif

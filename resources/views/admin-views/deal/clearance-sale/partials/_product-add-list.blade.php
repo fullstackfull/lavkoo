@@ -44,7 +44,7 @@
                         <a class="k-pieces__what" href="{{ route('admin.products.view', ['addedBy' => $product?->added_by == 'seller' ? 'vendor' : 'in-house', 'id' => $clearanceProduct->product_id]) }}">
                             <img src="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
                             <span>
-                                <strong class="k-table__key" dir="auto">{{ $product?->name ?? translate('not_found') }}</strong>
+                                <strong class="k-table__key" dir="auto">{{ $product?->nameForItsReader() ?? translate('not_found') }}</strong>
                                 <span class="k-table__under" dir="auto">{{ $product?->category?->default_name ?? translate('not_found') }}@if ($product?->brand?->default_name) · {{ $product->brand->default_name }}@endif</span>
                             </span>
                         </a>
@@ -79,13 +79,13 @@
                             @endif
                             @if(isset($clearanceConfig->discount_type) && $clearanceConfig->discount_type == 'product_wise')
                                 <a href="#discount-update-modal" data-bs-toggle="modal"
-                                   class="k-round k-round--small discount-edit-btn" data-k-tip="{{ translate('change_its_discount') }}" aria-label="{{ translate('change_its_discount') }}: {{ $product?->name }}"
+                                   class="k-round k-round--small discount-edit-btn" data-k-tip="{{ translate('change_its_discount') }}" aria-label="{{ translate('change_its_discount') }}: {{ $product?->nameForItsReader() }}"
                                    data-product-id="{{ $clearanceProduct->product_id }}"
                                    data-discount-amount="{{ $clearanceProduct->discount_type == 'flat' ? $unit->amountInABox(product: $product, stored: $clearanceProduct->discount_amount) : $clearanceProduct->discount_amount }}"
                                    data-discount-type="{{ $clearanceProduct->discount_type }}"
                                    data-currency-symbol="{{ $unit->symbolOf(product: $product) }}"
                                    data-image="{{ getStorageImages(path: $product?->thumbnail_full_url, type: 'backend-basic') }}"
-                                   data-product-name="{{ $product?->name }}"
+                                   data-product-name="{{ $product?->nameForItsReader() }}"
                                    data-product-brand="{{ $product?->brand?->default_name ?? "" }}"
                                    data-product-category="{{ $product?->category?->default_name ?? "" }}"
                                    data-product-stock="{{ $product?->current_stock }}"
@@ -107,13 +107,13 @@
                                     type="checkbox" value="1" name="status"
                                     id="clearance-sale-product-status{{ $clearanceProduct['id']}}"
                                     {{  $clearanceProduct?->is_active == 1 ? 'checked':'' }}
-                                    aria-label="{{ translate('status') }}: {{ $product?->name }}"
+                                    aria-label="{{ translate('status') }}: {{ $product?->nameForItsReader() }}"
                                     data-modal-type="input-change-form"
                                     data-modal-form="#clearance-sale-product-status{{ $clearanceProduct['id']}}-form"
                                     data-on-title="{{ asked(translate('show_this_piece_in_the_clearance')) }}"
                                     data-off-title="{{ asked(translate('hide_this_piece_from_the_clearance')) }}"
-                                    data-on-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('customers_buy_it_at_its_last_price') }}</p>"
-                                    data-off-message="<p><b dir='auto'>{{ e($product?->name) }}</b></p><p>{{ translate('it_goes_back_to_its_usual_price_and_stays_in_this_list') }}</p>"
+                                    data-on-message="<p><b dir='auto'>{{ e($product?->nameForItsReader()) }}</b></p><p>{{ translate('customers_buy_it_at_its_last_price') }}</p>"
+                                    data-off-message="<p><b dir='auto'>{{ e($product?->nameForItsReader()) }}</b></p><p>{{ translate('it_goes_back_to_its_usual_price_and_stays_in_this_list') }}</p>"
                                     data-on-button-text="{{ translate('turn_on') }}"
                                     data-off-button-text="{{ translate('turn_off') }}">
                                 <span class="switcher_control"></span>
@@ -121,7 +121,7 @@
                         </form>
                     </td>
                     <td class="k-cell--do">
-                        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-k-tip="{{ translate('take_it_out_of_the_crate') }}" aria-label="{{ translate('take_it_out_of_the_crate') }}: {{ $product?->name }}"><x-k.icon name="trash" :size="15" /></button>
+                        <button type="button" class="k-btn k-btn--ghost k-btn--sm k-btn--icon stock-clearance-delete-data" data-id="clearance-product-{{ $clearanceProduct->id }}" data-k-tip="{{ translate('take_it_out_of_the_crate') }}" aria-label="{{ translate('take_it_out_of_the_crate') }}: {{ $product?->nameForItsReader() }}"><x-k.icon name="trash" :size="15" /></button>
                         <form action="{{ route('admin.deal.clearance-sale.clearance-delete',[$clearanceProduct->product_id]) }}"
                               method="post" id="clearance-product-{{ $clearanceProduct->id}}" hidden>
                             @csrf @method('delete')

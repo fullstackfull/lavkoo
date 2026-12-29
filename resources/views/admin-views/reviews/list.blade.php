@@ -12,7 +12,7 @@
             [translate('search'), requestString('searchValue'), ['searchValue']],
             [translate('rating'), $isAskedFor('rating') ? requestString('rating') . ' / 5' : '', ['rating']],
             [translate('date'), trim(requestString('from') . ' – ' . requestString('to'), ' –'), ['from', 'to']],
-            [translate('product'), $product['name'] ?? '', ['product_id']],
+            [translate('product'), $product?->nameForItsReader() ?? '', ['product_id']],
             [translate('vendor'), $isAskedFor('vendor_id') ? ($asked['vendor_id'] == 0 ? getInHouseShopConfig(key: 'name') : $vendor?->name) : '', ['vendor_id']],
             [translate('customer'), $isAskedFor('customer_id') ? (collect($customers)->firstWhere('id', $asked['customer_id'])['text'] ?? '') : '', ['customer_id']],
         ], static fn (array $filter): bool => (string) $filter[1] !== '');

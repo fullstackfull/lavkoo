@@ -19,9 +19,9 @@
             @php([$words, $colour] = match (true) { $data['current_stock'] <= 0 => [translate('out_of_Stock'), 'var(--p-fall)'], $data['current_stock'] < $stock_limit => [translate('soon_Stock_Out'), 'var(--p-sand)'], default => [translate('in-Stock'), 'var(--p-em)'] })
             <tr style="--k-share: {{ round(max(0, $data['current_stock']) / $most * 100, 1) }}; --k-bar: {{ $colour }}">
                 <td class="k-cell--place">
-                    <a class="k-line-thing" href="{{route('admin.products.view',['addedBy'=>($data['added_by'] =='seller'?'vendor' : 'in-house'),'id'=>$data['id']])}}" title="{{ $data['name'] }}">
+                    <a class="k-line-thing" href="{{route('admin.products.view',['addedBy'=>($data['added_by'] =='seller'?'vendor' : 'in-house'),'id'=>$data['id']])}}" title="{{ $data->nameForItsReader() }}">
                         <img src="{{ getStorageImages(path: $data->thumbnail_full_url, type: 'backend-product') }}" alt="" loading="lazy">
-                        <span dir="auto">{{ $data['name'] }}</span>
+                        <span dir="auto">{{ $data->nameForItsReader() }}</span>
                     </a>
                 </td>
                 <td><span class="k-line-mark"><i class="k-key" style="--p-key: {{ $colour }}"></i>{{ $words }}</span></td>
