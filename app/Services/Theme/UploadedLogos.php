@@ -52,7 +52,7 @@ final readonly class UploadedLogos
 
     /**
      * The same for a paper. The company that sells signs it and not the brand of a country (F-14), so it carries the platform's logo wherever the order was placed. A PNG in a shop that never had
-     * a logo for its site was put there for its papers, and they print it.
+     * a logo for its site was put there for its papers, and they print it; so they do where the file of that logo is lost and the owner has never said yet which logo he wants shown.
      *
      * @return list<mixed>
      */
@@ -62,8 +62,10 @@ final readonly class UploadedLogos
             callback: function (): array {
                 $forTheSite = getWebConfig(name: 'company_web_logo');
                 $forPapers = getWebConfig(name: 'company_web_logo_png');
+                $isLost = !empty($forTheSite['key']) && !$this->isThere();
+                $wasNeverAsked = getWebConfig(name: self::SETTING) === null;
 
-                return $forTheSite === null ? [$forPapers] : $this->onWhatLeavesTheShop(pictures: [$forPapers, $forTheSite]);
+                return $forTheSite === null || ($isLost && $wasNeverAsked) ? [$forPapers] : $this->onWhatLeavesTheShop(pictures: [$forPapers, $forTheSite]);
             },
         );
     }

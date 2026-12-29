@@ -141,6 +141,15 @@ final class WhatLeavesTheShopCarriesTheLogoOfTheSiteTest extends TestCase
         $this->assertSame([$this->markOfTheLook, self::ITS_PNG, self::ITS_PNG], [$heads['a letter'], $heads['a paper'], $heads['an invoice']]);
     }
 
+    public function test_the_png_stays_on_the_papers_where_the_logo_is_lost_and_the_owner_was_never_asked(): void
+    {
+        Storage::disk('public')->delete('company/' . self::UPLOADED);
+
+        $heads = $this->headsOfAll();
+
+        $this->assertSame([$this->markOfTheLook, self::ITS_PNG, self::ITS_PNG], [$heads['a letter'], $heads['a paper'], $heads['an invoice']]);
+    }
+
     public function test_a_country_with_a_logo_of_its_own_writes_its_letters_under_it_and_its_papers_under_the_one_of_the_company(): void
     {
         config(['gcc.storefronts.enabled' => true, 'gcc.storefronts.countries.KW.active' => true]);
