@@ -34,7 +34,8 @@ class MailConfigServiceProvider extends ServiceProvider
                 $config = array(
                     'driver' => $emailServices_smtp['driver'],
                     'host' => $emailServices_smtp['host'],
-                    'port' => $emailServices_smtp['port'],
+                    // The panel lets the port be saved empty and the mailer takes a number or none: an empty word ended whatever sends a letter once it is done, such as points turned into money.
+                    'port' => is_numeric($emailServices_smtp['port'] ?? null) ? (int) $emailServices_smtp['port'] : null,
                     'username' => $emailServices_smtp['username'],
                     'password' => $emailServices_smtp['password'],
                     'encryption' => $emailServices_smtp['encryption'],
