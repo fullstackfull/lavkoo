@@ -7,6 +7,7 @@ use App\Services\MyFatoorah\PaymentInitiationService;
 use App\Models\PaymentRequest;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\BuildsPaymentRequestsTable;
+use Tests\Support\TheCountryOfThisShop;
 
 /**
  * D2-10: amounts are stored and compared in each currency's minor unit -- and the REPRODUCER for the half that is not.
@@ -186,7 +187,7 @@ class AThreeDecimalPaymentIsTruncatedWhenItStartsTest extends MyFatoorahTestCase
             (string) file_get_contents(config_path('myfatoorah.php')),
             'reaching the defect takes one environment variable, or a shop of a country whose money has three decimals',
         );
-        self::assertMatchesRegularExpression("/env\('STORE_HOME_COUNTRY',\s*'SA'\)/", (string) file_get_contents(config_path('home.php')), 'and a shop says so itself');
+        self::assertStringContainsString("env('STORE_HOME_COUNTRY', '" . TheCountryOfThisShop::SHIPPED . "')", (string) file_get_contents(config_path('home.php')), 'and a shop says so itself');
         self::assertSame('SAR', (require config_path('home.php'))['currency']);
     }
 

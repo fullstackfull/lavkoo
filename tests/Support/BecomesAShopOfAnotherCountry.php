@@ -10,6 +10,9 @@ namespace Tests\Support;
  */
 trait BecomesAShopOfAnotherCountry
 {
+    /** What the suite had written before this test named its first country; the tests that follow find it again, however many the test names. */
+    private ?string $countryOfTheSuite = null;
+
     protected function becomeAShopOf(string $country): void
     {
         $this->nameTheCountry($country);
@@ -21,11 +24,13 @@ trait BecomesAShopOfAnotherCountry
 
     protected function nameTheCountry(string $country): void
     {
-        $before = $_SERVER['STORE_HOME_COUNTRY'] ?? 'SA';
-        $_SERVER['STORE_HOME_COUNTRY'] = $_ENV['STORE_HOME_COUNTRY'] = $country;
+        if ($this->countryOfTheSuite === null) {
+            $this->countryOfTheSuite = $before = $_SERVER['STORE_HOME_COUNTRY'] ?? 'SA';
+            $this->beforeApplicationDestroyed(static function () use ($before): void {
+                $_SERVER['STORE_HOME_COUNTRY'] = $_ENV['STORE_HOME_COUNTRY'] = $before;
+            });
+        }
 
-        $this->beforeApplicationDestroyed(static function () use ($before): void {
-            $_SERVER['STORE_HOME_COUNTRY'] = $_ENV['STORE_HOME_COUNTRY'] = $before;
-        });
+        $_SERVER['STORE_HOME_COUNTRY'] = $_ENV['STORE_HOME_COUNTRY'] = $country;
     }
 }
