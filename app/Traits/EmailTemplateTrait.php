@@ -127,6 +127,8 @@ trait EmailTemplateTrait
             }
             $this->useTheShippedWordsNobodyWroteOver(template: $template, userType: $userType, templateName: $templateName);
             $socialMedia = SocialMedia::where(['status' => 1])->get();
+            // The till hands over the order it sold and not its number apart, and the letter tells its reader to open the files with that number.
+            $orderId = $data['orderId'] ?? data_get($data, 'order.id');
             // The body is markup, so what people call themselves stands in it as words and never as a link or a picture of their making.
             $template['body'] = $this->textVariableFormat(
                 value: $template['body'],
@@ -136,7 +138,7 @@ trait EmailTemplateTrait
                 shopName: $this->asWords($data['shopName'] ?? null),
                 shopId: $this->asWords($data['shopId'] ?? null),
                 deliveryManName: $this->asWords($data['deliveryManName'] ?? null),
-                orderId: $this->asWords($data['orderId'] ?? null),
+                orderId: $this->asWords($orderId),
                 emailId: $this->asWords($data['emailId'] ?? null)
             );
             $template['title'] = $this->textVariableFormat(
@@ -146,7 +148,7 @@ trait EmailTemplateTrait
                 vendorName: $data['vendorName'] ?? null,
                 shopName: $data['shopName'] ?? null,
                 deliveryManName: $data['deliveryManName'] ?? null,
-                orderId: $data['orderId'] ?? null
+                orderId: $orderId
             );
             $brand = $this->brandOfThisMessage();
             foreach (self::TRANSLATED_TEMPLATE_FIELDS as $field) {
