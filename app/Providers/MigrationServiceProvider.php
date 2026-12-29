@@ -20,5 +20,8 @@ class MigrationServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(MigrationStarted::class, MigrationWatch::class);
+
+        // The tables some installations are born with and others are not, run in the order of their dates among the rest.
+        $this->loadMigrationsFrom(database_path('installation-tables'));
     }
 }

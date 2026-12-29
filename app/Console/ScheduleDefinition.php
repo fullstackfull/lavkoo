@@ -173,7 +173,7 @@ class ScheduleDefinition
         */
         $schedule->command('monitoring:flush')->everyMinute()->withoutOverlapping()->runInBackground();
         // Health and synthetic checks: probes of the things a request does not touch.
-        //$schedule->command('monitoring:check')->everyFiveMinutes()->withoutOverlapping();
+        $schedule->command('monitoring:check')->everyFiveMinutes()->withoutOverlapping();
         // Evaluate alert rules against the series the flush just wrote.
         $schedule->command('monitoring:evaluate')->everyMinute()->withoutOverlapping();
         // Minutes into hours into days, and prune past each resolution's retention.
