@@ -2,7 +2,7 @@
 
 namespace App\Services\SellerCenter;
 
-use App\Services\Localization\NamesOfTheMonths;
+use App\Services\Localization\DateInWords;
 use DateTimeInterface;
 use Illuminate\Support\Carbon;
 
@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  *
  * **The month is a word.** `format()` returns "Aug" whatever the reader's language;
  * `translatedFormat()` returns "أغسطس", and a shop of Iraq or of Syria calls the same month "آب"
- * (`NamesOfTheMonths`). A panel that translates its sentences and not its dates is half-translated.
+ * (`DateInWords`). A panel that translates its sentences and not its dates is half-translated.
  *
  * **The locale is not the language folder.** This install's Arabic lives in `sy`, which Carbon has
  * never heard of: asking it to translate under that locale emits two `include()` failures per call
@@ -59,8 +59,6 @@ class Moment
             return '—';
         }
 
-        return NamesOfTheMonths::in(Carbon::instance(
-            $at instanceof Carbon ? $at : Carbon::parse($at->format('Y-m-d H:i:s'))
-        )->locale(Shell::locale())->translatedFormat($pattern));
+        return DateInWords::of(date: Carbon::instance($at instanceof Carbon ? $at : Carbon::parse($at->format('Y-m-d H:i:s'))), locale: Shell::locale(), format: $pattern);
     }
 }

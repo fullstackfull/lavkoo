@@ -2,8 +2,8 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Localization\DateInWords;
 use App\Services\Localization\LanguageOfAFolder;
-use App\Services\Localization\NamesOfTheMonths;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 
@@ -83,8 +83,6 @@ final class OfferCalendar
 
     private static function said(?Carbon $moment): ?string
     {
-        $locale = LanguageOfAFolder::of(App::getLocale());
-
-        return $moment === null ? null : NamesOfTheMonths::in($moment->locale($locale)->translatedFormat($moment->isCurrentYear() ? 'j F' : 'j F Y'));
+        return $moment === null ? null : DateInWords::of(date: $moment, locale: LanguageOfAFolder::of(App::getLocale()), format: $moment->isCurrentYear() ? 'j F' : 'j F Y');
     }
 }

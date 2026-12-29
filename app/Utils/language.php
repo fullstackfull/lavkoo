@@ -1,8 +1,10 @@
 <?php
 
 use App\Services\Commerce\RuleWords;
+use App\Services\Localization\DateInWords;
 use App\Services\Localization\NamesAnInstallationGives;
 use App\Services\Localization\NamesOfTheMonths;
+use App\Services\Localization\NumberInWords;
 use App\Utils\RequestArea;
 use Carbon\CarbonInterval;
 use Illuminate\Support\Carbon;
@@ -572,7 +574,7 @@ if (!function_exists('dateForItsReaders')) {
         }
 
         $locale = getLanguageCode(country_code: getDefaultLanguage());
-        $written = NamesOfTheMonths::in(Carbon::parse($date)->locale($locale)->translatedFormat($format));
+        $written = DateInWords::of(date: Carbon::parse($date), locale: $locale, format: $format);
 
         return $locale === 'ar' ? str_replace(',', '،', $written) : $written;
     }
@@ -656,19 +658,8 @@ if (!function_exists('countedWord')) {
     function countedWord(string $of, int|float $count): string
     {
         $forms = formsOfACountedWord(of: $of);
-        $lastTwo = (int) abs($count) % 100;
-        $place = match (count($forms)) {
-            3 => match (true) {
-                floor($count) != $count => 0,
-                $lastTwo >= 3 && $lastTwo <= 10 => 1,
-                $lastTwo >= 11 => 2,
-                default => 0,
-            },
-            2 => $count == 1 ? 0 : 1,
-            default => 0,
-        };
 
-        return $forms[$place];
+        return $forms[NumberInWords::placeOfItsForm(count: $count, forms: count($forms), language: getDefaultLanguage())];
     }
 }
 
@@ -684,7 +675,7 @@ if (!function_exists('countOf')) {
             return $count == 1 ? $forms[0] . "\u{00A0}" . ($isFeminine ? 'واحدة' : 'واحد') : ($isFeminine ? mb_substr($forms[0], 0, -1) . 'ت' : $forms[0]) . $dual;
         }
 
-        return rtrim(rtrim(number_format($count, 1), '0'), '.') . "\u{00A0}" . countedWord(of: $of, count: $count);
+        return NumberInWords::figure(number: $count, language: getDefaultLanguage()) . "\u{00A0}" . countedWord(of: $of, count: $count);
     }
 }
 
