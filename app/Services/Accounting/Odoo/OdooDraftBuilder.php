@@ -6,6 +6,7 @@ use App\Enums\OperationalCosts\CostState;
 use App\Models\OdooAccountMapping;
 use App\Models\OperationalCostEntry;
 use App\Services\OperationalCosts\Support\Money;
+use App\Services\Settings\NameOfTheShop;
 
 /**
  * Turns ONE settled cost from our own ledger into ONE draft journal entry for the customer's Odoo.
@@ -264,7 +265,7 @@ class OdooDraftBuilder
      */
     private function narrationFor(OperationalCostEntry $entry, OdooUndoLink $undo): ?string
     {
-        $lines = ['Lavkoo ledger entry #' . (int) $entry->id . ' (' . $entry->state->value . ')'];
+        $lines = [NameOfTheShop::said() . ' ledger entry #' . (int) $entry->id . ' (' . $entry->state->value . ')'];
         // Which entry this one takes back, INCLUDING when it could not be told: an accountant who reads that the original was
         // not identified knows to look, and one who reads nothing assumes there was nothing to say.
         $undoes = $undo->describe();
