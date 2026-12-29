@@ -29,9 +29,6 @@ final class ProductCodeScope
     /** What turning {@see FLAG} off again means once two countries share a code (M1-18). */
     public const OFF_IS_ONE_MARKET = 'gcc.catalog.off_is_one_market';
 
-    /** The country of a product no path gave one to: the default of the column. A seller product, a bulk import and an M5AZN import all take it. */
-    public const TABLE_DEFAULT_COUNTRY = 'SA';
-
     private const TABLE = 'products';
 
     private const CANDIDATE_LIMIT = 50;

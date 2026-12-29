@@ -4,6 +4,7 @@ namespace Tests\Feature\StaffScope;
 
 use App\Models\Admin;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -294,7 +295,7 @@ class StaffCountryScopeTest extends TestCase
     {
         $id = (int) DB::table('products')->insertGetId(['name' => 'No country given']);
 
-        $this->assertSame(StaffCountryScope::TABLE_DEFAULT_COUNTRY, DB::table('products')->where('id', $id)->value('storefront_country'));
+        $this->assertSame(HomeCountry::code(), DB::table('products')->where('id', $id)->value('storefront_country'));
     }
 
     public function test_the_readiness_probe_looks_at_both_tables_and_the_column_each_time_it_is_asked(): void

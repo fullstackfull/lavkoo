@@ -11,6 +11,7 @@ use App\Http\Middleware\NoIndexThemePreview;
 use App\Http\Middleware\RecordAnalytics;
 use App\Http\Middleware\RecordHttpTelemetry;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\ProductCountry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -165,7 +166,7 @@ class StaffNewProductCountryTest extends TestCase
         $this->assertSame([self::REFUSAL], $this->refusalsOf(['storefront_country' => 'KW']), 'the form has no country, the save ignores one, and the row takes SA');
         $this->assertSame([self::REFUSAL], $this->refusalsOf([]));
 
-        $this->restrictedTo(['KW', StaffCountryScope::TABLE_DEFAULT_COUNTRY]);
+        $this->restrictedTo(['KW', HomeCountry::code()]);
         $this->assertSame([], $this->refusalsOf([]));
         $this->assertSame([], $this->refusalsOf(['storefront_country' => 'KW']), 'an ignored choice cannot make the check fail either');
     }

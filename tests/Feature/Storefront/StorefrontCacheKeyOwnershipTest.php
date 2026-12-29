@@ -37,8 +37,8 @@ use Tests\TestCase;
  *    are off, so that a missing or mistyped storefront configuration cannot reach the caches of a platform that is not using storefronts.
  *    The copies written while the flag was on therefore outlive a flip, which is why step 6 of `docs/gcc/STOREFRONT_FLAG_RUNBOOK.md` says to
  *    run `cache:clear` on every flip in either direction. Pinned here so that the asymmetry reads as a decision.
- * 3. **Do the two helpers agree about which market owns the UNPREFIXED key?** Yes. `StorefrontContext::UNSCOPED_COUNTRY` is the literal
- *    `SA`, the market whose entries this platform already had cached, while `StorefrontCatalog` reads the configured default market, which is
+ * 3. **Do the two helpers agree about which market owns the UNPREFIXED key?** Yes. `StorefrontContext` gives it to the shop's own country
+ *    (`HomeCountry`), whose entries this platform already had cached, while `StorefrontCatalog` reads the configured default market, which is
  *    the market the platform started in and owns its unmarked rows. What an administrator changes in the panel is the market served FIRST
  *    (`StorefrontResolver::landingStorefront()`), and that one takes no key with it. Only a server configured with another
  *    `GCC_DEFAULT_COUNTRY` would part the two, and the guard below fails on it rather than letting it ship quietly.

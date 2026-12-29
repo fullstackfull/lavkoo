@@ -13,6 +13,7 @@ use App\Http\Middleware\RecordHttpTelemetry;
 use App\Models\Admin;
 use App\Services\ProductService;
 use App\Services\Staff\StaffCountryScope;
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -266,7 +267,7 @@ class StaffBulkImportTest extends TestCase
 
     public function test_the_default_of_the_table_is_what_a_row_without_a_country_gets(): void
     {
-        $this->assertSame(StaffCountryScope::TABLE_DEFAULT_COUNTRY, 'SA');
+        $this->assertSame(HomeCountry::code(), 'SA');
         $this->assertSame('SA', DB::table('products')->where('id', DB::table('products')->insertGetId(['name' => 'No country given']))->value('storefront_country'));
     }
 

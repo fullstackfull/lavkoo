@@ -143,15 +143,6 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/Storefront/StorefrontChoice.php' => [
             'SA' => ['count' => 1, 'category' => self::WORLD_LIST, 'owner' => 'none: a list of the markets by their names', 'why' => 'one of the six markets that have a name in every language, beside the other five'],
         ],
-        'app/Services/Storefront/StorefrontContext.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'GCC-02/GCC-03 (storefronts); M2-19', 'why' => 'UNSCOPED_COUNTRY: the country a request belonging to no storefront is read as, which is what the whole platform was before storefronts existed. A storefront request never reads it'],
-        ],
-        'app/Services/Staff/StaffCountryScope.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'K-09 (staff country scopes); M2-19', 'why' => 'TABLE_DEFAULT_COUNTRY: the default of the scope column, so a staff row written before anyone is given a country reads as the market the platform already served'],
-        ],
-        'app/Services/Catalog/ProductCodeScope.php' => [
-            'SA' => ['count' => 1, 'category' => self::PLATFORM_DEFAULT, 'owner' => 'B-04..B-07 (product identity per country); M2-19', 'why' => 'TABLE_DEFAULT_COUNTRY: the default of the product country column, so a product row written before the identity migration reads as the market the platform already served'],
-        ],
         'app/Services/Marketing/MarketingConsent.php' => [
             'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'A2-13/I1-08 (marketing consent per market)', 'why' => 'one row of MARKETS, beside AE, KW, QA, BH and OM'],
         ],
@@ -287,8 +278,8 @@ class SaudiLiteralsAllowListTest extends TestCase
         // account of that carrier inherited them, for what config/fulfillment.php states of the SAUDI account alone. The riyal it settles in is
         // stated beside them, so the two entries of that file count more occurrences, and an account of another country has none of them.
         // Then 30: the money of an Odoo reconciliation is the currency of the company's own market, so the page's riyal is no longer code.
-        // Then 22: a shop's own country is written once, in config/home.php, and what stood for it in twelve files reads it from there.
-        $this->assertCount(22, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
+        // Then 19: a shop's own country is written once, in config/home.php, and what stood for it in fifteen files reads it from there.
+        $this->assertCount(19, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
     }
 
     public function test_the_scanner_reads_literals_and_not_prose(): void

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Catalog;
 
-use App\Services\Catalog\ProductCodeScope;
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCatalog;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -77,7 +77,7 @@ class SixCountrySellerGatesTest extends TestCase
         $failures = [];
         foreach ($this->adds() as $api => $add) {
             foreach ($this->holdersOnce() as [$from, $to]) {
-                $this->matrixCase($failures, $from === ProductCodeScope::TABLE_DEFAULT_COUNTRY, in_array('code', $add($this->codeOfPair($from, $to)), true), "{$api}: held in {$from}, a seller adds (saved in the table default)");
+                $this->matrixCase($failures, $from === HomeCountry::code(), in_array('code', $add($this->codeOfPair($from, $to)), true), "{$api}: held in {$from}, a seller adds (saved in the table default)");
             }
         }
 
@@ -91,7 +91,7 @@ class SixCountrySellerGatesTest extends TestCase
         $failures = [];
         foreach ($this->adds() as $api => $add) {
             foreach ($this->holdersOnce() as [$from, $to]) {
-                $this->matrixCase($failures, $from === ProductCodeScope::TABLE_DEFAULT_COUNTRY, in_array('code', $add($this->codeOfPair($from, $to)), true), "{$api}: held in {$from}, the default storefront is KW, a seller adds (still saved in the table default)");
+                $this->matrixCase($failures, $from === HomeCountry::code(), in_array('code', $add($this->codeOfPair($from, $to)), true), "{$api}: held in {$from}, the default storefront is KW, a seller adds (still saved in the table default)");
             }
         }
 
@@ -103,14 +103,14 @@ class SixCountrySellerGatesTest extends TestCase
         $this->scopeCodesByCountry();
         $failures = [];
         foreach ($this->holdersOnce() as [$from, $to]) {
-            if ($from === ProductCodeScope::TABLE_DEFAULT_COUNTRY) {
+            if ($from === HomeCountry::code()) {
                 continue;
             }
             $code = $this->codeOfPair($from, $to);
             foreach ($this->adds() as $api => $add) {
                 $this->matrixCase($failures, false, in_array('code', $add($code), true), "{$api}: held in {$from}, a seller may take it in the default country");
             }
-            DB::table('products')->insert(['name' => 'Saved by a seller', 'code' => $code, 'storefront_country' => ProductCodeScope::TABLE_DEFAULT_COUNTRY, 'added_by' => 'seller', 'user_id' => 5]);
+            DB::table('products')->insert(['name' => 'Saved by a seller', 'code' => $code, 'storefront_country' => HomeCountry::code(), 'added_by' => 'seller', 'user_id' => 5]);
             foreach ($this->adds() as $api => $add) {
                 $this->matrixCase($failures, true, in_array('code', $add($code), true), "{$api}: held in {$from} and now in the default country, the next seller add is refused");
             }

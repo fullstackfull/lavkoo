@@ -57,9 +57,6 @@ final class StaffCountryScope
     /** The permission the orders and the refund requests are read with, wherever they are read. */
     private const MODULE_OF_THE_ORDERS = 'orders';
 
-    /** The country of a product no path gave one to: the default of the column. A bulk import without a country and a new product while countries are not tracked take it. */
-    public const TABLE_DEFAULT_COUNTRY = 'SA';
-
     private const MASTER_ADMIN_ROLE_ID = 1;
 
     public const GRANTED_BY = 'granted_by';
