@@ -33,9 +33,10 @@ So it was a **name with no integration**, not a broken integration.
 **The key stays `fatoorah`.** It is what every list in the codebase already used and what any historical
 `payment_requests.payment_method` value carries. A second key (`my_fatoorah`) would orphan those rows and
 put two MyFatoorah cards side by side on the settings page. The customer-facing name lives in
-`additional_data.gateway_title` ("MyFatoorah — ماي فاتورة السعودية"), which is what the storefront and the
-app display. `payment/myfatoorah/*` and `payment/fatoorah/*` both resolve, so an installed app build or a
-queued link pointing at the old path still works.
+`additional_data.gateway_title` ("MyFatoorah — ماي فاتورة السعودية", and without the country in a shop of
+another one), which is what the storefront and the app display. `payment/myfatoorah/*` and
+`payment/fatoorah/*` both resolve, so an installed app build or a queued link pointing at the old path still
+works.
 
 ---
 

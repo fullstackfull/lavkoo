@@ -1,11 +1,13 @@
 @extends('layouts.admin.app')
 
-@section('title', translate('MyFatoorah_Saudi_Arabia'))
+@use('App\Services\Storefront\HomeCountry')
+
+@section('title', translate('MyFatoorah'))
 
 @section('content')
     <x-k.area name="connections" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="translate('MyFatoorah_Saudi_Arabia')" :back="route('admin.third-party.payment-method.index')" :backLabel="translate('back_to_payment_gateways')">
+        <x-k.page-header :title="HomeCountry::is('SA') ? translate('MyFatoorah_Saudi_Arabia') : translate('MyFatoorah')" :back="route('admin.third-party.payment-method.index')" :backLabel="translate('back_to_payment_gateways')">
             <x-slot:actions>
                 <x-k.badge :tone="$config['mode'] === 'live' ? 'success' : 'warning'">{{ $config['mode'] === 'live' ? translate('live_production') : translate('sandbox_test') }}</x-k.badge>
                 <x-k.button icon="key" href="#myfatoorah-keys">{{ translate('keys_and_settings') }}</x-k.button>

@@ -80,6 +80,9 @@ class SaudiLiteralsAllowListTest extends TestCase
         'app/Services/Address/StorefrontAddressService.php' => [
             'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'config/home.php', 'why' => 'asks whether the shop is a Saudi one, so that the two spellings of a number are compared by the rule of its own country elsewhere'],
         ],
+        'app/Services/MyFatoorah/GatewayConfigRepository.php' => [
+            'SA' => ['count' => 1, 'category' => self::SAUDI_ONLY_RULE, 'owner' => 'config/home.php', 'why' => 'asks whether the shop is a Saudi one, because the provider goes by the name of its country there alone'],
+        ],
         'app/Services/Localization/LanguageOfAFolder.php' => [
             'sa' => ['count' => 2, 'category' => self::NOT_SAUDI, 'owner' => 'config/home.php', 'why' => 'one of the codes a shop files its Arabic under, beside iq, sy and ks; it chooses a language, never a market'],
         ],

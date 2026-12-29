@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\MyFatoorah\GatewayConfigRepository;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -104,7 +105,7 @@ return new class extends Migration {
     {
         return json_encode([
             // What the customer sees on the web checkout and in the app's payment list.
-            'gateway_title' => 'MyFatoorah — ماي فاتورة السعودية',
+            'gateway_title' => GatewayConfigRepository::titleAsShipped(),
             // Resolved against storage/app/public/payment_modules/gateway_image/ and falls back to
             // public/assets/back-end/img/modal/payment-methods/fatoorah.png when absent.
             'gateway_image' => '',
@@ -120,7 +121,7 @@ return new class extends Migration {
             return;
         }
 
-        $data['gateway_title'] = 'MyFatoorah — ماي فاتورة السعودية';
+        $data['gateway_title'] = GatewayConfigRepository::titleAsShipped();
         $data['gateway_image'] = $data['gateway_image'] ?? '';
 
         DB::table('addon_settings')

@@ -2,6 +2,7 @@
 
 namespace App\Services\MyFatoorah;
 
+use App\Services\Storefront\HomeCountry;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,12 @@ class GatewayConfigRepository
     private const SECRET_KEYS = ['api_key', 'webhook_secret'];
 
     private ?GatewayConfig $cached = null;
+
+    /** What a customer reads until the owner names the gateway: the provider goes by its country in Saudi Arabia alone. */
+    public static function titleAsShipped(): string
+    {
+        return 'MyFatoorah — ماي فاتورة' . (HomeCountry::is('SA') ? ' السعودية' : '');
+    }
 
     public function forget(): void
     {
@@ -223,7 +230,7 @@ class GatewayConfigRepository
         }
 
         $additional = array_replace($additional, $settings);
-        $additional['gateway_title'] = $additional['gateway_title'] ?? 'MyFatoorah — ماي فاتورة السعودية';
+        $additional['gateway_title'] = $additional['gateway_title'] ?? self::titleAsShipped();
         $additional['gateway_image'] = $additional['gateway_image'] ?? '';
 
         $update = [

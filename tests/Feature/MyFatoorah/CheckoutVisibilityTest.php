@@ -4,6 +4,8 @@ namespace Tests\Feature\MyFatoorah;
 
 use App\Services\MyFatoorah\GatewayConfigRepository;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\BecomesAShopOfAnotherCountry;
 
 use function App\Utils\payment_gateways;
 
@@ -17,6 +19,8 @@ use function App\Utils\payment_gateways;
  */
 class CheckoutVisibilityTest extends MyFatoorahTestCase
 {
+    use BecomesAShopOfAnotherCountry;
+
     private function offeredKeys(): array
     {
         return payment_gateways()->pluck('key_name')->all();
@@ -128,5 +132,28 @@ class CheckoutVisibilityTest extends MyFatoorahTestCase
         $additional = json_decode((string) $row->additional_data, true);
 
         $this->assertSame('MyFatoorah — ماي فاتورة السعودية', $additional['gateway_title']);
+    }
+
+    #[TestWith(['SA', 'MyFatoorah — ماي فاتورة السعودية'])]
+    #[TestWith(['IQ', 'MyFatoorah — ماي فاتورة'])]
+    #[TestWith(['KW', 'MyFatoorah — ماي فاتورة'])]
+    public function test_until_an_operator_names_it_only_a_saudi_shop_calls_it_saudi(string $country, string $title): void
+    {
+        $this->becomeAShopOf($country);
+        $migration = require database_path('migrations/2026_11_08_100004_register_myfatoorah_payment_gateway.php');
+        $row = static fn () => DB::table('addon_settings')->where('key_name', GatewayConfigRepository::KEY);
+        $named = static fn (): string => json_decode((string) $row()->value('additional_data'), true)['gateway_title'];
+
+        $row()->delete();
+        $migration->up();
+        $this->assertSame($title, $named());
+
+        $row()->update(['additional_data' => null]);
+        $migration->up();
+        $this->assertSame($title, $named());
+
+        $row()->update(['additional_data' => null]);
+        $this->configRepo()->save(settings: []);
+        $this->assertSame($title, $named());
     }
 }

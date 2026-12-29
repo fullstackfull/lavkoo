@@ -61595,13 +61595,19 @@ scripts/validation/src/Dashboard.php
 return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
 ```
 
-### The shops of one country (11)
+### The shops of one country (12)
 
 `app/Services/Address/AddressCountry.php`
 
 ```php
 'IQ' => ['iq', 'irq', 'iraq', 'republic of iraq', 'العراق', 'عراق', 'جمهورية العراق'],
 'SY' => ['sy', 'syr', 'syria', 'syrian arab republic', 'سوريا', 'سورية', 'سوريه', 'الجمهورية العربية السورية'],
+```
+
+`app/Services/MyFatoorah/GatewayConfigRepository.php`
+
+```php
+return 'MyFatoorah — ماي فاتورة' . (HomeCountry::is('SA') ? ' السعودية' : '');
 ```
 
 `database/installation-tables/2026_08_08_000007_create_seo_templates_table.php`
