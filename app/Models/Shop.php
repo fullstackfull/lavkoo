@@ -137,6 +137,12 @@ class Shop extends Model
         StorefrontCatalog::restrictSellers(query: $query, column: $query->qualifyColumn('seller_id'));
     }
 
+    /** The shop's own store is installed without a name: until the owner names it, it is called by the name of the company on every page, letter and paper. */
+    public function getNameAttribute(?string $name): ?string
+    {
+        return blank($name) && ($this->attributes['author_type'] ?? null) === 'admin' ? getWebConfig(name: 'company_name') : $name;
+    }
+
     public function getImageFullUrlAttribute(): string|null|array
     {
         $value = $this->image;
