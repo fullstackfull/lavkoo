@@ -261,8 +261,9 @@ class EmailTemplateService
     }
 
     /**
-     * The name and the address of the shop and the year, as they stand written out in the rows of an older script, each beside its placeholder. What the shop was called then and where it stood
-     * is read off the rows nobody has saved since they were filled: in any other row a name that is not the shop's own may be the owner's word, and stays his.
+     * The name and the address of the shop and the year, as they stand written out in the rows of an older script, each beside its placeholder. What the shop was called then, where it stood and
+     * which year it was is read off the rows nobody has saved since they were filled. A row that was saved may hold the owner's word instead: there a name or an address counts only when several
+     * letters say it in the very places the script wrote it to, and a year only when a row of this letter was made in it.
      *
      * @return array<string, string>
      */
@@ -270,19 +271,30 @@ class EmailTemplateService
     {
         $platformsName = StorefrontResolver::fromConfig()->contextOfTheMarketItStartedIn()->serve(callback: static fn (): string => (string) getWebConfig(name: 'company_name'));
         $writtenOut = [$platformsName => '{companyName}', url('/') => '{websiteUrl}'];
-        $neverSaved = EmailTemplate::query()
+        $platformsRows = EmailTemplate::query()
             ->where(app(MarketEmailTemplate::class)->thePlatformsOwnRow())
-            ->whereColumn('created_at', 'updated_at')
             ->toBase()
-            ->get(['body', 'copyright_text', 'created_at']);
+            ->get(['user_type', 'template_name', 'body', 'copyright_text', 'created_at', 'updated_at']);
 
-        foreach ($neverSaved as $row) {
-            if (preg_match('/ ' . substr((string) $row->created_at, 0, 4) . ' (.+)\. [^.]+\.$/u', (string) $row->copyright_text, $line) === 1) {
-                $writtenOut[$line[1]] = '{companyName}';
+        $saidInSavedRows = [];
+        foreach ($platformsRows as $row) {
+            $said = $this->saidByTheScriptIn(row: $row);
+            if ($row->created_at === $row->updated_at) {
+                $writtenOut = $said + $writtenOut;
+            } elseif (in_array(substr(sha1(strtr((string) $row->body, $said)), 0, 12), self::SHIPPED_BEFORE['body'], true)) {
+                $saidInSavedRows[] = array_filter(
+                    $said,
+                    static fn (string $placeholder, int|string $words): bool => $placeholder !== '{currentYear}' && str_contains((string) $row->body, (string) $words),
+                    ARRAY_FILTER_USE_BOTH,
+                );
             }
-            if (preg_match('#<a href="(https?://[^"]+)" target="_blank">\1</a>#', (string) $row->body, $link) === 1) {
-                $writtenOut[$link[1]] = '{websiteUrl}';
+            if ($row->user_type === $template->getRawOriginal('user_type') && $row->template_name === $template->getRawOriginal('template_name')) {
+                $writtenOut[substr((string) $row->created_at, 0, 4)] = '{currentYear}';
             }
+        }
+        $timesSaid = array_count_values(array_merge(...array_map(array_keys(...), $saidInSavedRows)));
+        foreach ($saidInSavedRows as $said) {
+            $writtenOut += array_filter($said, static fn (int|string $words): bool => $timesSaid[$words] > 1, ARRAY_FILTER_USE_KEY);
         }
         if ($template->created_at !== null) {
             $writtenOut[$template->created_at->format('Y')] = '{currentYear}';
@@ -290,5 +302,19 @@ class EmailTemplateService
         unset($writtenOut['']);
 
         return $writtenOut;
+    }
+
+    /** @return array<string, string> what stands in the places of the year, the name and the address in one row, each beside its placeholder */
+    private function saidByTheScriptIn(object $row): array
+    {
+        $said = [];
+        if (preg_match('/ (\d{4}) (.+)\. [^.]+\.$/u', (string) $row->copyright_text, $line) === 1) {
+            $said = [$line[1] => '{currentYear}', $line[2] => '{companyName}'];
+        }
+        if (preg_match('#<a href="(https?://[^"]+)" target="_blank">\1</a>#', (string) $row->body, $link) === 1) {
+            $said[$link[1]] = '{websiteUrl}';
+        }
+
+        return $said;
     }
 }

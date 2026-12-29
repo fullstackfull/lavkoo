@@ -6,8 +6,12 @@ use App\Events\CustomerStatusUpdateEvent;
 use App\Http\Controllers\Admin\EmailTemplatesController;
 use App\Models\EmailTemplate;
 use App\Services\EmailTemplateService;
+use App\Services\Notification\MarketEmailTemplate;
+use App\Services\Notification\MarketTemplateWriter;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\Storefront\OrderNotificationTestCase;
 
@@ -149,6 +153,60 @@ final class AStoredLetterNobodyWroteOverGoesOutInTheWordsOfTodayTest extends Ord
         $this->assertStringNotContainsString(self::NAME_THEN, $sent);
     }
 
+    /** He has put a logo or a link on each of them, and has changed no word. */
+    #[DataProvider('letters')]
+    public function test_a_shop_whose_owner_has_saved_every_letter_once_still_has_them_known_again(string $letter): void
+    {
+        $this->saveEveryLetterOnce();
+
+        $this->assertSame(['title', 'body', 'footer_text', 'copyright_text'], (new EmailTemplateService)->fieldsNobodyWroteOver(template: $this->stored(letter: $letter)));
+    }
+
+    #[DataProvider('linesOfTheOwnerInEveryLetter')]
+    public function test_a_line_the_owner_wrote_under_every_letter_stays_under_every_letter(string $his): void
+    {
+        $this->saveEveryLetterOnce();
+        EmailTemplate::query()->update(['copyright_text' => $his]);
+
+        $sent = $this->sent(letter: 'customer forgot-password');
+
+        $this->assertStringContainsString($his, $sent);
+        $this->assertStringContainsString($this->inArabic(words: 'mail_text_forgot_password'), $sent);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function linesOfTheOwnerInEveryLetter(): array
+    {
+        return [
+            'the name of his company' => ['Copyright ' . date('Y') . ' Rose Trading Company. All right reserved.'],
+            'the year he opened in' => ['Copyright 1998 ' . self::NAME_NOW . '. All right reserved.'],
+        ];
+    }
+
+    public function test_the_letter_a_country_was_given_in_a_later_year_is_known_by_the_year_it_was_copied_from(): void
+    {
+        config(['gcc.storefronts.enabled' => true, 'gcc.notifications.market_templates' => true]);
+        Schema::table('email_templates', static fn (Blueprint $table) => $table->string('storefront_country', 2)->nullable());
+        app(MarketEmailTemplate::class)->forgetTheSchema();
+        $this->saveEveryLetterOnce();
+        $this->travel(1)->years();
+
+        $ofKuwait = app(MarketTemplateWriter::class)->openedFor(market: 'KW', platform: $this->stored(letter: 'customer forgot-password'));
+
+        $this->assertSame(['title', 'body', 'footer_text', 'copyright_text'], (new EmailTemplateService)->fieldsNobodyWroteOver(template: $ofKuwait));
+    }
+
+    public function test_the_year_of_a_letter_nobody_has_saved_is_the_one_that_stands_in_it(): void
+    {
+        $in2031 = '2031-02-03 10:00:00';
+        EmailTemplate::query()->toBase()->update(['created_at' => $in2031, 'updated_at' => $in2031]);
+
+        $sent = $this->sent(letter: 'customer forgot-password');
+
+        $this->assertStringNotContainsString('All right reserved', $sent);
+        $this->assertStringNotContainsString(self::NAME_THEN, $sent);
+    }
+
     public function test_a_row_that_was_missing_is_filled_in_english_whoever_opens_the_page_of_the_letters(): void
     {
         $this->stored(letter: 'customer account-block')->delete();
@@ -170,6 +228,11 @@ final class AStoredLetterNobodyWroteOverGoesOutInTheWordsOfTodayTest extends Ord
                 'status' => 1,
             ]);
         }
+    }
+
+    private function saveEveryLetterOnce(): void
+    {
+        EmailTemplate::all()->each(static fn (EmailTemplate $row): bool => $row->update(['social_media' => ['facebook']]));
     }
 
     private function stored(string $letter): EmailTemplate
