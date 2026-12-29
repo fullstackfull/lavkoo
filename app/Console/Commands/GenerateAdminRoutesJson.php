@@ -27,11 +27,12 @@ class GenerateAdminRoutesJson extends Command
 
     private const KEYWORDS_DELIMITER = "\x1F";
 
-    /** Pages whose own heading says too little, or the same as another one's, when it is read away from the page. */
+    /** Pages whose own heading says too little, the same as another one's, or one thing here and another there, when it is read away from the page. */
     private const NAMES_IN_THE_SEARCH = [
         'admin/business-settings/inhouse-shop' => 'inhouse_shop',
         'admin/business-settings/inhouse-shop/setup' => 'Shop_Settings',
         'admin/delivery-man/withdraw-list' => 'delivery_Man_Withdraw_Request_List',
+        'admin/notification-accounts' => 'notification_accounts_per_market',
         'admin/pages-and-media/add' => 'Add_New_Page',
         'admin/pages-and-media/vendor-registration-settings/business-process' => 'business_Process',
         'admin/pages-and-media/vendor-registration-settings/download-app' => 'download_App',

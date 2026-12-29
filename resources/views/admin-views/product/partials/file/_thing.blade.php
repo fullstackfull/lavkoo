@@ -71,7 +71,7 @@
             @if (getProductPriceByType(product: $product, type: 'discount', result: 'value') > 0)
                 <x-k.badge tone="accent" :dot="false">{{ translate($product->clearanceSale ? 'Clearance_Sale' : 'discount') }} <span class="k-num">{{ getProductPriceByType(product: $product, type: 'discount', result: 'string') }}</span></x-k.badge>
             @endif
-            @if ($product['storefront_country'])<span class="k-land"><x-k.flag :market="$product['storefront_country']" size="22" /> {{ StorefrontChoice::nameOf(country: $product['storefront_country']) }}</span>@endif
+            @if (StorefrontChoice::isTold(country: $product['storefront_country']))<span class="k-land"><x-k.flag :market="$product['storefront_country']" size="22" /> {{ StorefrontChoice::nameOf(country: $product['storefront_country']) }}</span>@endif
         </div>
 
         <dl class="k-file__runs">

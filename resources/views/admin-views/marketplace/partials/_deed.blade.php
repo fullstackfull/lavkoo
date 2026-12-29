@@ -20,7 +20,7 @@
         <small>
             @if ($told['who'])<span>{{ translate($entry->actor_type ?? 'system') }}@if ($entry->actor_id) #{{ $entry->actor_id }}@endif</span>@endif
             @if ($told['shop'] && $told['shop'] !== $told['who'])<bdi>{{ $told['shop'] }}</bdi>@endif
-            @if ($entry->storefront_country)<span>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $entry->storefront_country) }}</span>@endif
+            @if (\App\Services\Storefront\StorefrontChoice::isTold(country: $entry->storefront_country))<span>{{ \App\Services\Storefront\StorefrontChoice::nameOf(country: $entry->storefront_country) }}</span>@endif
         </small>
         @if ($opens)
             <details>

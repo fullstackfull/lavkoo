@@ -370,6 +370,19 @@ class StaffReportScreensTest extends TestCase
         $this->assertSame([4, 3], [$figures['order'], $figures['product']], 'with the setting off, Saudi Arabia as well');
     }
 
+    /** The dashboard and its goal offer the countries the shop sells in, so nobody of a shop of one country is asked whose figures it wants (DEF-PORT-61). */
+    public function test_the_dashboard_offers_other_countries_only_where_the_shop_sells_in_several(): void
+    {
+        $markets = fn (): array => $this->figuresOf(fn () => $this->visit('GET', '/admin/dashboard'))['admin-views.system.dashboard']['data']['markets'];
+        $this->signInAsStaff(adminId: 1);
+
+        config(['gcc.storefronts.enabled' => false]);
+        $this->assertSame(['SA'], $markets());
+
+        config(['gcc.storefronts.enabled' => true]);
+        $this->assertSame(['SA', 'AE', 'KW', 'QA', 'BH', 'OM'], $markets());
+    }
+
     /** The header asks one route of no module for three kinds of news, and each is read with the permission of what it is. */
     public function test_each_kind_of_news_in_the_header_is_read_with_its_own_permission(): void
     {

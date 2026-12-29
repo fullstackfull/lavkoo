@@ -379,6 +379,20 @@ class StaffRealViewsTest extends TestCase
         $this->get('/admin/zz-real-layout-probe')->assertOk();
     }
 
+    /** The menu leads a shop of one country to no page about what goes from one country into another, and to every one of them once it sells in several (DEF-PORT-61). */
+    public function test_the_real_menu_names_the_pages_between_countries_only_where_the_shop_sells_in_several(): void
+    {
+        $this->signInAsStaff(adminId: self::MASTER_ADMIN);
+        $between = ['admin.shipping.cross-border-pairs.index', 'admin.shipping.destination-permissions.index'];
+        $named = fn (): array => array_values(array_filter($between, fn (string $route): bool => str_contains((string) $this->get('/admin/zz-real-layout-probe')->assertOk()->getContent(), 'href="' . route($route) . '"')));
+
+        config(['gcc.storefronts.enabled' => false]);
+        $this->assertSame([], $named());
+
+        config(['gcc.storefronts.enabled' => true]);
+        $this->assertSame($between, $named());
+    }
+
     // ---------------------------------------------------------------- the poller, with both rules in one request
 
     /** @return array<string, mixed> what the poller answered */

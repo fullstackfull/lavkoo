@@ -28,7 +28,7 @@
             @if ($reduced !== $before)<del class="k-num">{{ $before }}</del>@endif
             <div class="k-glance__tags">
                 <x-k.badge :tone="$state[0]">{{ $state[1] }}</x-k.badge>
-                @if ($product['storefront_country'])
+                @if (StorefrontChoice::isTold(country: $product['storefront_country']))
                     <x-k.badge :dot="false"><x-k.flag :market="$product['storefront_country']" size="16" /> {{ StorefrontChoice::nameOf(country: $product['storefront_country']) }}</x-k.badge>
                 @endif
                 @if ($product->clearanceSale)

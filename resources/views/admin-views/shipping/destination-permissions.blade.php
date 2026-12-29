@@ -1,9 +1,14 @@
 @use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Storefront\StorefrontResolver')
 @extends('layouts.admin.app')
 
 @section('title', translate('shipping_permissions'))
 
 @section('content')
+@if (!StorefrontResolver::fromConfig()->isEnabled())
+    <x-k.area name="delivery" />
+    @include('admin-views.shipping._between-countries-is-off', ['title' => translate('shipping_permissions')])
+@else
     @php
         $nameOf = fn (string $country): string => StorefrontChoice::nameOf(country: $country);
         $granted = $permissions->keyBy('destination_country');
@@ -154,4 +159,5 @@
             </x-k.empty>
         @endif
     </div>
+@endif
 @endsection

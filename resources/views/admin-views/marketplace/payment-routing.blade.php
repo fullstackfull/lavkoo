@@ -5,6 +5,7 @@
 @php
     use App\Services\Payments\NameOfAGateway;
     use App\Services\Storefront\StorefrontChoice;
+    use App\Services\Storefront\StorefrontResolver;
 
     $companyOf = static fn (string $code): string => NameOfAGateway::shown(key: $code);
 @endphp
@@ -43,7 +44,7 @@
                                 @if ($r->country)
                                     <span>{{ translate('sent_to_the_country') }}</span> <b><bdi>{{ $r->country }}</bdi></b>
                                 @endif
-                                @if ($r->storefront)
+                                @if (StorefrontChoice::isTold(country: $r->storefront))
                                     <span>{{ translate('in_the_shop_of') }}</span> <b>{{ StorefrontChoice::nameOf(country: $r->storefront) }}</b>
                                 @endif
                             </p>
@@ -121,7 +122,7 @@
                     <x-k.field :label="translate('max_amount')" for="rule-max"><input type="number" step="{{ smallestUnitOfTheDefaultCurrency() }}" name="max_amount" id="rule-max" class="form-control" min="0" placeholder="—" value="{{ old('max_amount') }}"></x-k.field>
                 </div>
                 <x-k.field :label="translate('destination_country')" for="rule-country"><input type="text" name="country" id="rule-country" class="form-control" maxlength="120" placeholder="{{ translate('any') }}" value="{{ old('country') }}"></x-k.field>
-                @if(count($storefronts ?? []) > 0)
+                @if(count($storefronts ?? []) > 0 && StorefrontResolver::fromConfig()->isEnabled())
                     <x-k.field :label="translate('storefront')" for="rule-storefront">
                         <select name="storefront" id="rule-storefront" class="form-control">
                             <option value="">{{ translate('every_storefront') }}</option>

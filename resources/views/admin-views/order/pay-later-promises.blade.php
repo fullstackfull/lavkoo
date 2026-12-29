@@ -35,7 +35,7 @@
                     <li class="k-promise">
                         <header>
                             <p class="k-promise__asked k-num" dir="ltr">{{ $promise->requested_amount }} <small>{{ $promise->requested_currency }}</small></p>
-                            <p class="k-promise__whose"><b>{{ Str::headline($promise->provider) }}</b> <span>{{ StorefrontChoice::nameOf(country: (string) $promise->storefront_country) }}</span></p>
+                            <p class="k-promise__whose"><b>{{ Str::headline($promise->provider) }}</b>@if (StorefrontChoice::isTold(country: $promise->storefront_country)) <span>{{ StorefrontChoice::nameOf(country: (string) $promise->storefront_country) }}</span>@endif</p>
                             @if ($promise->created_at)<time datetime="{{ $promise->created_at->toIso8601String() }}">{{ dateForItsReaders($promise->created_at, 'j F Y') }}</time>@endif
                         </header>
 

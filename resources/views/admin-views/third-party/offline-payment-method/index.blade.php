@@ -23,7 +23,7 @@
 
         @if (!$isOpenToCustomers)
             <x-k.word tone="warning" class="k-transfers__shut">{{ translate('transfer_is_shut_you_open_it_in') }} <a href="{{ route('admin.business-settings.web-config.index') }}" target="_blank">{{ translate('Business_Information') }}</a></x-k.word>
-        @elseif ($waysToPay !== [])
+        @elseif (array_filter(array_column($waysToPay, 'market'), StorefrontChoice::isTold(...)) !== [])
             <section class="k-reach" aria-labelledby="k-reach-name">
                 <h2 class="k-reach__name" id="k-reach-name">{{ translate('where_customers_can_pay_by_transfer') }}</h2>
                 <ul class="k-reach__markets">

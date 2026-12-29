@@ -1,10 +1,15 @@
 @use('App\Services\Shipping\CrossBorderPolicy')
 @use('App\Services\Storefront\StorefrontChoice')
+@use('App\Services\Storefront\StorefrontResolver')
 @extends('layouts.admin.app')
 
 @section('title', translate('cross_border_selling'))
 
 @section('content')
+@if (!StorefrontResolver::fromConfig()->isEnabled())
+    <x-k.area name="delivery" />
+    @include('admin-views.shipping._between-countries-is-off', ['title' => translate('cross_border_selling')])
+@else
     @php
         $written = collect($recorded)->keyBy(fn (object $pair): string => $pair->source_country . $pair->destination_country);
         $nameOf = fn (string $country): string => StorefrontChoice::nameOf(country: $country);
@@ -127,4 +132,5 @@
             @endforelse
         </details>
     </div>
+@endif
 @endsection

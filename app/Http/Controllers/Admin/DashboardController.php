@@ -100,7 +100,7 @@ class DashboardController extends BaseController
             'getTotalCustomerCount' => $this->customerRepo->getListWhereBetween(filters: ['avoid_walking_customer' => 1], dataLimit: 1)->total(),
             'getTotalVendorCount' => $this->vendorRepo->getListWhere(dataLimit: 1)->total(),
             'getTotalDeliveryManCount' => $this->deliveryManRepo->getListWhere(filters: ['seller_id' => 0], dataLimit: 1)->total(),
-            'markets' => ProductCountry::options(),
+            'markets' => ProductCountry::offered(),
             'wallet_figures_hidden' => $walletFiguresHidden,
             'platformWallets' => $walletFiguresHidden ? [] : $this->countedIn->theWalletsOfThePlatform(),
         ];

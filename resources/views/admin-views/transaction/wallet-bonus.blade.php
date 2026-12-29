@@ -2,7 +2,6 @@
 @section('title', translate('wallet_bonus'))
 
 @php
-    $countryChoices = ['all' => translate('all_stores'), ...$countries];
     $customerChoices = collect(['all' => translate('All_Customers')])->union($customers->mapWithKeys(static fn ($customer): array => [$customer->id => $customer->f_name . ' ' . $customer->l_name]));
     $wayChoices = collect(['all' => translate('all_payment_methods')])->union($paymentMethods->mapWithKeys(static fn (string $method): array => [$method => \App\Services\Payments\NameOfAGateway::shown(key: $method)]));
 @endphp
@@ -22,11 +21,13 @@
                 <input type="hidden" name="search" value="{{ $filters['search'] }}">
             @endif
             @include('admin-views.report.partials._period', ['date_type' => $filters['period'], 'from' => $filters['from']?->format('Y-m-d'), 'to' => $filters['to']?->format('Y-m-d')])
-            <label class="k-who" data-k-who>
-                <select class="custom-select" name="country" aria-label="{{ translate('storefront') }}">
-                    @include('admin-views.report.partials._options', ['options' => $countryChoices, 'chosen' => $filters['country'] ?? 'all'])
-                </select>
-            </label>
+            @if ($countries !== [])
+                <label class="k-who" data-k-who>
+                    <select class="custom-select" name="country" aria-label="{{ translate('storefront') }}">
+                        @include('admin-views.report.partials._options', ['options' => ['all' => translate('all_stores'), ...$countries], 'chosen' => $filters['country'] ?? 'all'])
+                    </select>
+                </label>
+            @endif
             <label class="k-who" data-k-who>
                 <select class="custom-select" name="customer_id" aria-label="{{ translate('customer') }}">
                     @include('admin-views.report.partials._options', ['options' => $customerChoices, 'chosen' => $filters['customer'] ?? 'all'])

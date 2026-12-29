@@ -54,7 +54,7 @@ final class GoodsByNumber
             'code' => (string) $product->code,
             'picture' => (string) getStorageImages(path: $product->thumbnail_full_url, type: 'backend-product'),
             'stock' => (int) $product->current_stock,
-            'market' => $product->storefront_country ? StorefrontChoice::nameOf(country: (string) $product->storefront_country) : '',
+            'market' => StorefrontChoice::isTold(country: $product->storefront_country) ? StorefrontChoice::nameOf(country: (string) $product->storefront_country) : '',
         ];
     }
 

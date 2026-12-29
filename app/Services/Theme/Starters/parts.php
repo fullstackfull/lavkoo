@@ -47,7 +47,7 @@ return [
         'title' => ['ar' => 'مزايا التسوق', 'en' => 'Shopping with us'],
         'section' => ['usp_strip', ['columns' => 4, 'style' => 'boxed'], [
             ['usp', ['icon' => 'shipping', 'title' => ['ar' => 'توصيل إلى عنوانك', 'en' => 'Delivered to you'], 'subtitle' => ['ar' => 'ترى الخيارات والتكلفة قبل الدفع', 'en' => 'See the options and cost before you pay']]],
-            ['usp', ['icon' => 'secure', 'title' => ['ar' => 'دفع آمن', 'en' => 'Secure payment'], 'subtitle' => ['ar' => 'بالطرق المتاحة في سوقك', 'en' => 'With the methods of your market']]],
+            ['usp', ['icon' => 'secure', 'title' => ['ar' => 'دفع آمن', 'en' => 'Secure payment'], 'subtitle' => ['ar' => 'تختار طريقة الدفع عند إتمام الطلب', 'en' => 'Choose how to pay at checkout']]],
             ['usp', ['icon' => 'returns', 'title' => ['ar' => 'إرجاع واضح', 'en' => 'Clear returns'], 'subtitle' => ['ar' => 'الشروط مكتوبة في سياسة الإرجاع', 'en' => 'The conditions are in the refund policy']]],
             ['usp', ['icon' => 'support', 'title' => ['ar' => 'نحن هنا للمساعدة', 'en' => 'Here to help'], 'subtitle' => ['ar' => 'راسلنا متى احتجت إلينا', 'en' => 'Write to us whenever you need us']]],
         ]],

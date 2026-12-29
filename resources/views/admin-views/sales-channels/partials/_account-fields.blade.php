@@ -6,6 +6,7 @@
 @use('App\Http\Controllers\Admin\SalesChannels\Support\AccountForm')
 @use('App\Services\SalesChannels\Support\ChannelAccountEntity')
 @use('App\Services\SalesChannels\Support\ChannelSettings')
+@use('App\Services\Storefront\HomeCountry')
 @use('App\Services\Storefront\ProductCountry')
 @use('App\Services\Storefront\StorefrontChoice')
 @php
@@ -37,7 +38,7 @@
                value="{{ old('external_account_id', $account?->external_account_id) }}">
     </x-k.field>
     <x-k.field :label="translate('Currency')" for="account-currency" :error="$errors->first('currency') ?: null">
-        <input class="form-control" id="account-currency" name="currency" maxlength="3" placeholder="SAR" value="{{ old('currency', $account?->currency) }}">
+        <input class="form-control" id="account-currency" name="currency" maxlength="3" placeholder="{{ HomeCountry::currency() }}" value="{{ old('currency', $account?->currency) }}">
     </x-k.field>
     @if (ChannelSettings::marketMayBeDeclared($channel->value))
         {{-- Which storefront this account sells in, declared rather than guessed (H2-06). Until this row existed the declaration could be
@@ -47,7 +48,7 @@
         <x-k.field :label="translate('storefront_country_of_this_connection')" for="account-storefront-country" :error="$errors->first('settings.' . ChannelSettings::MARKET) ?: null">
             <select class="form-select" id="account-storefront-country" name="settings[{{ ChannelSettings::MARKET }}]">
                 <option value="">{{ translate('not_set') }}</option>
-                @foreach (ProductCountry::options() as $accountCountry)
+                @foreach (ProductCountry::offered() as $accountCountry)
                     <option value="{{ $accountCountry }}" @selected(strtoupper((string) $setting(ChannelSettings::MARKET)) === $accountCountry)>{{ ProductCountry::label(country: $accountCountry) }}</option>
                 @endforeach
             </select>

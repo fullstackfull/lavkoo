@@ -7,6 +7,7 @@
 @section('content')
     @php
         $market = $method['storefront_country'] ?: StorefrontResolver::fromConfig()->defaultCountry();
+        $isMarketTold = StorefrontChoice::isTold(country: $market);
         $asItsCustomersPay = fn (Closure $figure): mixed => $newMarkets->asItsCustomersPay(storefront: $method['storefront_country'], callback: $figure);
     @endphp
     <x-k.area name="delivery" script />
@@ -16,10 +17,10 @@
         <form action="{{route('admin.business-settings.shipping-method.update',[$method['id']])}}" class="k-pane k-sheet k-one-way" method="post">
             @csrf
             <header class="k-one-way__of">
-                <x-k.flag :market="$market" :size="46" />
+                @if ($isMarketTold)<x-k.flag :market="$market" :size="46" />@endif
                 <div>
                     <h2 dir="auto">{{ $method['title'] }}</h2>
-                    <p>{{ translate('customers_in_this_market_choose_it') }}: <b>{{ StorefrontChoice::nameOf(country: $market) }}</b></p>
+                    @if ($isMarketTold)<p>{{ translate('customers_in_this_market_choose_it') }}: <b>{{ StorefrontChoice::nameOf(country: $market) }}</b></p>@endif
                 </div>
                 @if ($method['status'] != 1)<x-k.badge>{{ translate('switched_off') }}</x-k.badge>@endif
             </header>

@@ -12,6 +12,7 @@ use App\Services\Payments\Bnpl\BnplMode;
 use App\Services\Payments\GatewayAccountRegistry;
 use App\Services\Payments\GatewayAccountSecrets;
 use App\Services\Staff\AdminStepUp;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -227,6 +228,19 @@ class TheGatewayAccountsOfTheCompaniesTest extends TestCase
         $this->assertSame([$this->kuwait->id, $this->saudi->id], $this->accountsShownTo(self::KUWAITI_STAFF));
         $this->change($this->saudi, self::KUWAITI_STAFF, ['label' => 'Riyadh'])->assertRedirect();
         $this->assertSame('Riyadh', $this->saudi->refresh()->label);
+    }
+
+    /** The accounts are one for each country, so a shop of one country has none of them: the page says whose settings take its money and names no country (DEF-PORT-61). */
+    public function test_the_page_of_a_shop_of_one_country_names_no_country(): void
+    {
+        config(['gcc.storefronts.enabled' => false]);
+        $page = $this->openAs(self::UNRESTRICTED_STAFF);
+
+        $this->assertStringContainsString(e(translate('its_payments_go_through_the_platforms_own_gateway_settings')), $page);
+        $this->assertSame([], $this->countriesOffered($page));
+        foreach (['SA', 'AE', 'KW', 'QA', 'BH', 'OM'] as $country) {
+            $this->assertStringNotContainsString(StorefrontChoice::nameOf(country: $country), $page);
+        }
     }
 
     public function test_the_page_asks_for_the_third_party_permission(): void

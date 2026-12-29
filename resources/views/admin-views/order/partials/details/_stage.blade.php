@@ -41,7 +41,7 @@
         </div>
         <p class="k-order__when">
             <time datetime="{{ $order['created_at'] }}">{{ dateForItsReaders($order['created_at'], 'l j F Y, g:i A') }}</time>
-            @if ($order['storefront_country'])<x-k.badge :dot="false">{{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</x-k.badge>@endif
+            @if (StorefrontChoice::isTold(country: $order['storefront_country']))<x-k.badge :dot="false">{{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</x-k.badge>@endif
             @if ($order?->edited_status == 1)<x-k.badge tone="accent" :dot="false">{{ translate('Edited') }}</x-k.badge>@endif
         </p>
     </header>

@@ -61595,19 +61595,39 @@ scripts/validation/src/Dashboard.php
 return $this->section('ما الذي يُختبر', 'بدأ الاختبار من فرع `claude/system-validation` بهذه النسخ، ثم استمر على ما بُني بعدها إلى فرع التصميم الجديد. كل سطر في النتائج يحمل وقته.', ['المستودع', 'Commit SHA', 'الإصدار'], $rows, empty: 'لم تُكتب نقطة الأساس بعد.');
 ```
 
-### The shops of one country (12)
+### The shops of one country (34)
 
 `app/Services/Address/AddressCountry.php`
 
 ```php
 'IQ' => ['iq', 'irq', 'iraq', 'republic of iraq', 'العراق', 'عراق', 'جمهورية العراق'],
 'SY' => ['sy', 'syr', 'syria', 'syrian arab republic', 'سوريا', 'سورية', 'سوريه', 'الجمهورية العربية السورية'],
+private const ALSO_CALLED = ['فلسطين' => 'PS', 'دولة فلسطين' => 'PS'];
+* The code of every country by its Arabic name and by the name it gives itself: «لبنان», «Türkiye». The telephone picker of the apps names a country that way, and an address that was begun
 ```
 
 `app/Services/MyFatoorah/GatewayConfigRepository.php`
 
 ```php
 return 'MyFatoorah — ماي فاتورة' . (HomeCountry::is('SA') ? ' السعودية' : '');
+```
+
+`app/Services/Notification/BroadcastMarkets.php`
+
+```php
+array_filter($markets, StorefrontChoice::isTold(...)) !== [] => implode(Session::get('direction') === 'rtl' ? '، ' : ', ', array_map(StorefrontChoice::nameOf(...), $markets)),
+```
+
+`app/Services/Theme/Starters/pages/help.php`
+
+```php
+['qa', ['question' => ['ar' => 'ما طرق الدفع المتاحة؟', 'en' => 'Which payment methods can I use?'], 'answer' => ['ar' => 'تجد الطرق المتاحة عند إتمام الطلب.', 'en' => 'The available methods are listed at checkout.']]],
+```
+
+`app/Services/Theme/Starters/parts.php`
+
+```php
+['usp', ['icon' => 'secure', 'title' => ['ar' => 'دفع آمن', 'en' => 'Secure payment'], 'subtitle' => ['ar' => 'تختار طريقة الدفع عند إتمام الطلب', 'en' => 'Choose how to pay at checkout']]],
 ```
 
 `database/installation-tables/2026_08_08_000007_create_seo_templates_table.php`
@@ -61625,6 +61645,38 @@ return 'MyFatoorah — ماي فاتورة' . (HomeCountry::is('SA') ? ' الس�
 ['category_grid',  ['title' => 'تسوق حسب الفئة', 'limit' => 12]],
 ['product_slider', ['source' => 'new_arrival', 'title' => 'وصل حديثاً', 'limit' => 10]],
 ['brand_slider',   ['title' => 'الماركات', 'limit' => 15]],
+```
+
+`database/seeders/TestWorld/MarketProfile.php`
+
+```php
+'IQ' => ['name' => 'Iraq', 'arabic' => 'العراق', 'currency' => 'IQD', 'decimals' => 2, 'price' => 350.0, 'coin' => 25000, 'dial' => '964', 'mobile' => ['75', '77', '78'], 'digits' => 10, 'tax' => 0, 'timezone' => 'Asia/Baghdad',
+'towns' => ['Baghdad' => 'بغداد', 'Basra' => 'البصرة', 'Mosul' => 'الموصل', 'Erbil' => 'أربيل', 'Najaf' => 'النجف']],
+```
+
+`resources/assets/backend/words-of-borrowed-parts.js`
+
+```js
+const ALSO_CALLED = { ar: { ps: "فلسطين" } };
+// A name is found without the marks that are seldom typed: «الامارات» finds «الإمارات».
+```
+
+`resources/lang/sa/new-messages.php` (`ae` and `ks` say the same)
+
+```php
+'decimals_are_those_of_each_currency_and_this_number_is_for_a_currency_without_its_own' => 'تُكتب الأسعار بعدد الخانات العشرية لعملتها. يُستخدم هذا الرقم فقط لعملة لا يعرف المتجر خاناتها العشرية.',
+'number_of_days' => 'عدد الأيام',
+'the_shop_sells_in_one_country' => 'المتجر يبيع في بلد واحد',
+'there_is_nothing_to_set_between_countries_until_the_shop_sells_in_several' => 'هذه الصفحة للمتاجر التي تبيع في أكثر من بلد. لا يوجد ما يُضبط هنا.',
+'channel_taxonomy_record_help_of_one_country' => 'صف واحد لكل مطابقة: القناة، وما يخصّه الصف، ومعرّفنا، والمعرّف الذي تعرفه القناة به.',
+'your_customers_can_pay' => 'يستطيع عملاؤك الدفع.',
+'not_counted_on_whole_orders' => 'لا تُحسب على الطلب كاملًا',
+'no_undelivered_messages' => 'لا توجد رسائل لم تُسلَّم',
+'it_is_not_recorded_whether_messages_arrive' => 'لا يُسجَّل ما إذا كانت الرسائل تصل',
+'its_payments_go_through_the_platforms_own_gateway_settings' => 'تُستقبل مدفوعاته عبر إعدادات بوابات الدفع العامة للمنصة.',
+'one_flash_deal_runs_at_a_time' => 'يعمل عرض خاطف واحد في الوقت نفسه؛ تشغيل عرض آخر يوقف الذي قبله.',
+'a_shelf_of_chosen_products_that_stands_for_some_days_one_at_a_time' => 'رفّ من منتجات مختارة يُعرض أيامًا محددة. رفّ واحد في الوقت نفسه.',
+'these_are_not_the_legal_documents_a_customer_accepts_those_are_in_business_pages' => 'هذه ليست المستندات القانونية التي يوافق عليها العميل؛ تلك موجودة في صفحات الأعمال',
 ```
 
 `resources/views/admin-views/attribute/partials/_names.blade.php`

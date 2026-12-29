@@ -15,7 +15,7 @@
     @endphp
     <x-k.area name="supply" script />
     <div class="content container-fluid">
-        <x-k.page-header :title="$fulfillment->reference" :subtitle="$carrier . ($country === '' ? '' : ', ' . \App\Services\Storefront\StorefrontChoice::nameOf($country))" :back="route('admin.fulfillment-providers.fulfillments.index')">
+        <x-k.page-header :title="$fulfillment->reference" :subtitle="$carrier . (\App\Services\Storefront\StorefrontChoice::isTold(country: $country) ? ', ' . \App\Services\Storefront\StorefrontChoice::nameOf(country: $country) : '')" :back="route('admin.fulfillment-providers.fulfillments.index')">
             <x-slot:actions>
                 <x-k.button variant="secondary" icon="orders" :href="route('admin.orders.details', ['id' => $fulfillment->order_id])">{{ translate('order') }} #{{ $fulfillment->order_id }}</x-k.button>
                 @if ($canLabel)

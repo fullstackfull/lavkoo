@@ -51,7 +51,9 @@
                                     <input type="hidden" name="rules" id="sg-rules-json" value="[]">
                                     <button type="button" class="k-btn k-btn--secondary k-btn--sm" id="sg-add-rule"><x-k.icon name="plus" :size="15" /> {{ translate('add_a_condition') }}</button>
                                 </div>
-                                <p class="k-rules__note">{{ translate('what_they_spent_adds_the_orders_of_every_market_as_they_are_written_without_changing_the_currency') }}</p>
+                                @if (\App\Services\Storefront\StorefrontResolver::fromConfig()->isEnabled())
+                                    <p class="k-rules__note">{{ translate('what_they_spent_adds_the_orders_of_every_market_as_they_are_written_without_changing_the_currency') }}</p>
+                                @endif
                             </x-k.part>
                             <input type="hidden" name="id" id="sg-editing-id" value="" disabled>
                             <x-k.save :making="true">

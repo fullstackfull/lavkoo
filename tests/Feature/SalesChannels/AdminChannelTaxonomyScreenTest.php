@@ -3,6 +3,7 @@
 namespace Tests\Feature\SalesChannels;
 
 use App\Services\SalesChannels\Listings\ChannelTaxonomyMap;
+use App\Services\Storefront\StorefrontChoice;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -121,6 +122,23 @@ class AdminChannelTaxonomyScreenTest extends AdminSalesChannelsTestCase
 
         $this->assertStringContainsString(e(translate('channel_taxonomy_is_being_read')), $html);
         $this->assertStringNotContainsString(e(translate('channel_taxonomy_is_not_being_read')), $html);
+    }
+
+    /** A category is mapped for a market where the shop sells in several, and for the shop where it sells in one; what was recorded for a market says so either way (DEF-PORT-61). */
+    public function test_the_form_asks_for_a_market_only_where_the_shop_sells_in_several(): void
+    {
+        $this->record(['market' => 'KW']);
+        $page = fn (): string => (string) $this->get(route('admin.sales-channels.taxonomy.index'))->assertOk()->getContent();
+
+        config(['gcc.storefronts.enabled' => false]);
+        $ofOne = $page();
+        $this->assertStringNotContainsString('name="market"', $ofOne);
+        $this->assertStringContainsString(e(translate('channel_taxonomy_record_help_of_one_country')), $ofOne);
+        $this->assertStringContainsString(StorefrontChoice::nameOf(country: 'KW'), $ofOne, 'the mapping recorded for Kuwait is still told as that');
+        $this->assertStringNotContainsString(StorefrontChoice::nameOf(country: 'QA'), $ofOne);
+
+        config(['gcc.storefronts.enabled' => true]);
+        $this->assertMatchesRegularExpression('/<select[^>]*name="market".*?value="QA".*?<\/select>/s', $page());
     }
 
     public function test_a_recorded_category_is_what_the_reader_answers_for_that_market(): void

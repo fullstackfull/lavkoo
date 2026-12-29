@@ -341,6 +341,24 @@ final class StorefrontResolver
     }
 
     /**
+     * The storefronts a person is given to choose from: every configured one while the shop sells in several countries, open or not, because a market is prepared before
+     * it opens; the shop's own alone while it sells in one, where nobody is asked for a country (DEF-PORT-61). Only a choice is made of this. What a row already says of
+     * another market stays true with the switch off, and is read and kept by {@see configuredCountries()}.
+     *
+     * @return list<string>
+     */
+    public function storefrontsOffered(): array
+    {
+        return $this->enabled ? $this->configuredCountries() : [$this->defaultCountry];
+    }
+
+    /** @return list<string> the countries those stand in, each once: for what is chosen per COUNTRY and not per shop */
+    public function countriesOffered(): array
+    {
+        return $this->enabled ? $this->countriesServed() : [$this->defaultCountry];
+    }
+
+    /**
      * The storefronts a request can actually be served from: the active ones, or the default one alone while storefronts are off,
      * because it is the only one a request can reach then. A configured storefront that is not active is not one of them, so a caller that
      * names one can reach no catalogue it could not reach by asking for that storefront.

@@ -33,7 +33,7 @@
         @if ($warehouse->code)<span class="k-num">{{ $warehouse->code }}</span>@endif
         @if ($warehouse->address)<bdi>{{ $warehouse->address }}</bdi>@endif
     </p>
-    @if ($house['markets'] !== [])
+    @if (array_filter($house['markets'], StorefrontChoice::isTold(...)) !== [])
         <p class="k-house__for" id="house-{{ $warehouse->id }}-for">{{ translate('its_goods_are_sold_in') }}</p>
         <ul class="k-house__markets" aria-labelledby="house-{{ $warehouse->id }}-for">
             @foreach ($house['markets'] as $market)

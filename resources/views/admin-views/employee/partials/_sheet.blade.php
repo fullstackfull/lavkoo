@@ -2,6 +2,7 @@
 @php
     use App\Services\Staff\DoorsOfTheRoles;
     use App\Services\Storefront\HomeCountry;
+    use App\Services\Storefront\StorefrontResolver;
 
     $isNew = $employee === null;
     $itsRole = $isNew ? old('role_id') : $employee['admin_role_id'];
@@ -39,11 +40,13 @@
             </select>
             <span class="k-field__hint"><a href="{{ route('admin.custom-role.create') }}">{{ translate('see_or_write_the_roles') }}</a></span>
         </x-k.field>
-        <div class="k-field">
-            <span class="k-field__label">{{ translate('where_they_work') }}</span>
-            <p class="k-whereabouts">@include('admin-views.employee.partials._markets', ['named' => true])</p>
-            <span class="k-field__hint">{{ translate('a_person_is_held_to_certain_markets_on_the_server_not_here') }}</span>
-        </div>
+        @if ($markets !== null || StorefrontResolver::fromConfig()->isEnabled())
+            <div class="k-field">
+                <span class="k-field__label">{{ translate('where_they_work') }}</span>
+                <p class="k-whereabouts">@include('admin-views.employee.partials._markets', ['named' => true])</p>
+                <span class="k-field__hint">{{ translate('a_person_is_held_to_certain_markets_on_the_server_not_here') }}</span>
+            </div>
+        @endif
     </div>
 </x-k.part>
 

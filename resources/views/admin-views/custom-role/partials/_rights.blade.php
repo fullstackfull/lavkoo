@@ -21,7 +21,7 @@
 
 <x-k.part :title="translate('what_is_asked_for_by_name')" :lead="translate('these_are_given_one_by_one_because_they_weigh_more')">
     <div class="k-byname">
-        @foreach (DoorsOfTheRoles::behindTheDoors() as $room)
+        @foreach (DoorsOfTheRoles::askedBeside(held: $held) as $room)
             <fieldset class="k-byname__room" data-k-room="{{ $room['door'] }}">
                 <legend><x-k.icon :name="$room['icon']" :size="18" />{{ $room['name'] }}</legend>
                 <p class="k-byname__door">

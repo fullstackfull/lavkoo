@@ -120,6 +120,15 @@ final class StorefrontChoice
         return $country === null || $standsIn === $code ? ($country ?? $code) : "{$country} ({$code})";
     }
 
+    /** Whether a page says which market a thing is of. A shop of one country says it only of what is of another one, like an order from the time it sold there too. */
+    public static function isTold(?string $country): bool
+    {
+        $market = strtoupper(trim((string) $country));
+        $storefronts = StorefrontResolver::fromConfig();
+
+        return $market !== '' && ($storefronts->isEnabled() || $market !== $storefronts->defaultCountry());
+    }
+
     private function isReachable(string $country): bool
     {
         return in_array(strtoupper(trim($country)), StorefrontResolver::fromConfig()->reachableCountries(), true);

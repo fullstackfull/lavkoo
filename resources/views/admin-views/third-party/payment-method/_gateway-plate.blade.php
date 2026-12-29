@@ -67,7 +67,7 @@
         @else
             <button type="button" class="k-btn k-btn--secondary k-btn--sm" data-bs-toggle="offcanvas" data-bs-target="#offcanvas-{{ $gateway->key_name }}"><x-k.icon name="key" :size="15" />{{ translate('keys_and_look') }}</button>
         @endif
-        @if ($collectsIn !== [])
+        @if (array_filter($collectsIn, StorefrontChoice::isTold(...)) !== [])
             <span class="k-gate__markets" role="img" aria-label="{{ translate('it_collects_in') }} {{ implode(', ', array_map(StorefrontChoice::nameOf(...), $collectsIn)) }}" data-k-tip="{{ translate('it_collects_in') }} {{ implode(', ', array_map(StorefrontChoice::nameOf(...), $collectsIn)) }}">
                 @foreach (array_slice($collectsIn, 0, 4) as $market)<x-k.flag :market="$market" :size="22" />@endforeach
                 @if (count($collectsIn) > 4)<b class="k-num">+{{ count($collectsIn) - 4 }}</b>@endif

@@ -11,7 +11,7 @@
             <div>
                 <h2>{{ $systemTaxVat?->is_active == 1 ? translate('tax_is_counted_on_every_order') : translate('no_order_carries_a_tax_now') }}</h2>
                 <p>{{ translate('To_active_Vat/Tax_calculation_turn_on_the_status.') }}</p>
-                @if ($marketsOfTheSetup !== [])
+                @if (array_filter($marketsOfTheSetup, App\Services\Storefront\StorefrontChoice::isTold(...)) !== [])
                     <p class="k-slips__where">{{ translate('it_holds_for') }}:
                         @foreach ($marketsOfTheSetup as $market)
                             <span><x-k.flag :market="$market" /> {{ App\Services\Storefront\StorefrontChoice::nameOf(country: $market) }}</span>

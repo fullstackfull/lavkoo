@@ -23,6 +23,7 @@ use App\Services\Theme\Channel;
 use App\Services\Theme\Components\ComponentLibrary;
 use App\Services\Theme\Components\SettingVersions;
 use App\Services\Storefront\ProductCountry;
+use App\Services\Storefront\StorefrontChoice;
 use App\Services\Theme\ContentSource;
 use App\Services\Theme\ExperiencePageService;
 use App\Services\Theme\LinkComposer;
@@ -151,7 +152,7 @@ class ThemeBuilderController extends BaseController
             'stamp'         => $version ? $this->history->stampOf($version) : null,
             'keepsParts'    => $this->parts->canKeep(),
             'marketNames'   => $this->marketNames(),
-            'marketName'    => $version?->theme ? ProductCountry::label(country: $this->themes->storefrontOf(theme: $version->theme)) : '',
+            'marketName'    => $this->marketToldOf(version: $version),
             'copyMarkets'   => $version ? $this->marketsToCopyTo($version) : [],
             'structure'     => $version ? $this->builder->getPageStructure($version, $page) : [],
             'sectionTypes'  => $version ? $this->registry->forPage($page) : [],
@@ -187,6 +188,14 @@ class ThemeBuilderController extends BaseController
             'storefrontChoices' => $this->selection->isOffered() ? $this->selection->options() : [],
             'selectedStorefront' => $this->selection->current(request: $request),
         ]);
+    }
+
+    /** Whose shop window is being arranged, by market and currency; nothing where the shop has one alone. */
+    private function marketToldOf(?ThemeVersion $version): string
+    {
+        $market = $version?->theme ? $this->themes->storefrontOf(theme: $version->theme) : null;
+
+        return StorefrontChoice::isTold(country: $market) ? ProductCountry::label(country: $market) : '';
     }
 
     /** @return array<string, string> the markets a setting may hold a value of its own for */

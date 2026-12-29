@@ -201,6 +201,25 @@ class AttributeOptionValueScreenTest extends TestCase
         }
     }
 
+    /** A value is recorded for a market where the shop sells in several. A shop of one country is offered its own alone, and the page asks no question of one answer (DEF-PORT-61). */
+    public function test_the_page_is_given_the_markets_the_shop_sells_in(): void
+    {
+        $markets = fn (): array => $this->controller()->index(Request::create('/'), $this->attributeId)->getData()['markets'];
+
+        config([
+            'gcc.storefronts.enabled' => false,
+            'gcc.storefronts.default_country' => 'SA',
+            'gcc.storefronts.countries' => [
+                'SA' => ['name' => 'Saudi Arabia', 'path' => 'sa', 'currency' => 'SAR', 'active' => true],
+                'KW' => ['name' => 'Kuwait', 'path' => 'kw', 'currency' => 'KWD', 'active' => false],
+            ],
+        ]);
+        $this->assertSame(['SA'], array_keys($markets()));
+
+        config(['gcc.storefronts.enabled' => true]);
+        $this->assertSame(['SA', 'KW'], array_keys($markets()));
+    }
+
     public function test_an_attribute_that_does_not_exist_is_not_found(): void
     {
         $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);

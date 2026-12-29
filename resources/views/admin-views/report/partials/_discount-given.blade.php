@@ -7,7 +7,7 @@
     <header class="k-pane__head"><h2 class="k-title">{{ translate('total_Discount_Given') }}</h2><x-k.icon name="info" :size="15" tabindex="0" data-k-tip="{{ translate('product_wise_discounted_amount_will_be_shown_here') }}" /></header>
     <dl>
         @foreach ($discount_blocks as $block)
-            @php([$countries, $sum] = [MoneyOnThePage::countriesOf(countedIn: $block), orderMoney(order: $block, amount: $block['statistics']['total_discount'])])
+            @php([$countries, $sum] = [array_filter(MoneyOnThePage::countriesOf(countedIn: $block), StorefrontChoice::isTold(...)), orderMoney(order: $block, amount: $block['statistics']['total_discount'])])
             <div>
                 @if (count($discount_blocks) > 1)
                     <dt{!! $countries && str_contains($sum, orderCurrencyCode(order: $block)) ? ' class="visually-hidden"' : '' !!}>{{ orderCurrencyCode(order: $block) }}</dt>

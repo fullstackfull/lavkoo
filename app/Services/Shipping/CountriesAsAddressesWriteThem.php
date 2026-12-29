@@ -12,12 +12,10 @@ use App\Services\Storefront\StorefrontChoice;
  */
 final class CountriesAsAddressesWriteThem
 {
-    /** @return array<string, string> the words of an address for every market the shop is set up for */
+    /** @return array<string, string> the words of an address for every market a person is given to choose from */
     public static function ofTheMarkets(): array
     {
-        $names = array_column(GlobalConstant::COUNTRIES, 'name', 'code');
-
-        return array_filter(collect(ProductCountry::options())->mapWithKeys(static fn (string $market): array => [$market => $names[substr($market, 0, 2)] ?? ''])->all());
+        return self::wordsOf(markets: ProductCountry::offered());
     }
 
     /**
@@ -28,7 +26,7 @@ final class CountriesAsAddressesWriteThem
      */
     public static function told(?array $countries): array
     {
-        $markets = array_flip(array_map(mb_strtolower(...), self::ofTheMarkets()));
+        $markets = array_flip(array_map(mb_strtolower(...), self::wordsOf(markets: ProductCountry::options())));
         $known = array_flip(array_map(mb_strtolower(...), array_column(GlobalConstant::COUNTRIES, 'name')));
 
         return array_map(static function (mixed $country) use ($markets, $known): array {
@@ -37,5 +35,16 @@ final class CountriesAsAddressesWriteThem
 
             return ['market' => $market, 'name' => $market === null ? (string) $country : StorefrontChoice::nameOf(country: $market), 'isMet' => isset($known[$word])];
         }, array_values($countries ?? []));
+    }
+
+    /**
+     * @param list<string> $markets
+     * @return array<string, string>
+     */
+    private static function wordsOf(array $markets): array
+    {
+        $names = array_column(GlobalConstant::COUNTRIES, 'name', 'code');
+
+        return array_filter(collect($markets)->mapWithKeys(static fn (string $market): array => [$market => $names[substr($market, 0, 2)] ?? ''])->all());
     }
 }

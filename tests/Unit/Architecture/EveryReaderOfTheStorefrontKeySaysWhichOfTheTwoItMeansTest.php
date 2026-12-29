@@ -181,7 +181,8 @@ class EveryReaderOfTheStorefrontKeySaysWhichOfTheTwoItMeansTest extends TestCase
         'resources/themes/default/layouts/front-end/partials/_header.blade.php' => 'the flag beside the name of a shop is its country\'s',
         'resources/themes/default/web-views/blogs/blog-layouts.blade.php' => 'the dialling code a phone number starts with is the country\'s',
         'resources/views/vendor-views/auth/forgot-password/index.blade.php' => 'the dialling code a telephone number starts with is the country\'s',
-        'resources/views/admin-views/settings/partials/_policy-field.blade.php' => 'the field that asks each country for how long it keeps a record',
+        'resources/views/admin-views/settings/partials/_days-by-country.blade.php' => 'the field that asks each country for how long it keeps a record',
+        'resources/views/layouts/admin/partials/v2/_side-bar.blade.php' => 'the national address of one country has a page of its own, and the menu names it where the shop stands in that country',
     ];
 
     /** @var array<string, string> the readers that mean the SHOP itself, and why */

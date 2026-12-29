@@ -26,7 +26,7 @@
             <x-k.badge :tone="$tone">{{ $state }}</x-k.badge>
             <p>
                 <time datetime="{{ $refund['created_at'] }}">{{ dateForItsReaders($refund['created_at'], 'l j F Y, g:i A') }}</time>
-                @if ($order['storefront_country'])<span class="k-return__market"><x-k.flag :market="$order['storefront_country']" /> {{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</span>@endif
+                @if (StorefrontChoice::isTold(country: $order['storefront_country']))<span class="k-return__market"><x-k.flag :market="$order['storefront_country']" /> {{ StorefrontChoice::nameOf(country: $order['storefront_country']) }}</span>@endif
                 <a href="{{ route('admin.orders.details',['id'=>$order->id]) }}">{{ translate('Order') }} <span class="k-num" dir="ltr">{{ $order->id }}</span></a>
             </p>
         </header>

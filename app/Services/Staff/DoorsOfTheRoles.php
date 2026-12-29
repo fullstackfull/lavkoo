@@ -8,6 +8,7 @@ use App\Services\Analytics\AnalyticsPermissionService;
 use App\Services\DeveloperPortal\DeveloperPortalPermissionService;
 use App\Services\Monitoring\MonitoringPermissionService;
 use App\Services\Storefront\StorefrontPermissionService;
+use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\ThemePermissionService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class DoorsOfTheRoles
 {
+    /** The room of what somebody may read of the countries they do not work in. */
+    private const OTHER_COUNTRIES = 'staff_scope';
+
     /** @return array<string, array{name: string, what: string, icon: string}> by module */
     public static function doors(): array
     {
@@ -98,11 +102,26 @@ final class DoorsOfTheRoles
                     StorefrontPermissionService::DEFAULT_STOREFRONT => translate('may_choose_the_market_a_visitor_lands_in'),
                 ],
             ],
-            'staff_scope' => [
+            self::OTHER_COUNTRIES => [
                 'name' => translate('money_of_every_country'), 'icon' => 'coins', 'door' => null, 'look' => null, 'given' => [],
                 'rights' => [StaffPermissionService::TRANSACTIONS_EVERY_COUNTRY => translate('may_read_transactions_of_countries_that_are_not_theirs')],
             ],
         ];
+    }
+
+    /**
+     * What the form of a role asks about beside the doors. The money of the other countries is a question only where the shop sells in several, and wherever the role holds that
+     * right already: a role is saved whole, and saving it takes nothing away.
+     *
+     * @param list<string> $held the keys the role has now
+     * @return array<string, array{name: string, icon: string, door: ?string, look: ?string, given: list<string>, rights: array<string, string>}>
+     */
+    public static function askedBeside(array $held): array
+    {
+        $rooms = self::behindTheDoors();
+        $isAboutOtherCountries = StorefrontResolver::fromConfig()->isEnabled() || array_intersect(array_keys($rooms[self::OTHER_COUNTRIES]['rights']), $held) !== [];
+
+        return $isAboutOtherCountries ? $rooms : array_diff_key($rooms, [self::OTHER_COUNTRIES => true]);
     }
 
     /**
