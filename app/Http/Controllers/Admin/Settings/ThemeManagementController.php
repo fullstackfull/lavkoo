@@ -634,7 +634,7 @@ class ThemeManagementController extends BaseController
 
         return response()->streamDownload(function () use ($payload) {
             echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        }, 'lavkoo-signature-glass-example.json', ['Content-Type' => 'application/json']);
+        }, 'theme-example.json', ['Content-Type' => 'application/json']);
     }
 
     /** Import an uploaded theme file as the newest draft of the selected storefront's theme, or as a theme of its own when that is asked for. It publishes nothing, and the draft before it can be restored. */

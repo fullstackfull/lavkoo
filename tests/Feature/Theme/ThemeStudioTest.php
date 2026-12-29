@@ -339,6 +339,15 @@ class ThemeStudioTest extends TestCase
         );
     }
 
+    public function test_the_example_of_a_theme_file_is_called_by_what_it_is_and_can_be_brought_in_again(): void
+    {
+        $example = $this->get(route('admin.theme.example'));
+
+        $example->assertOk()->assertDownload('theme-example.json');
+        $brought = app(ThemePortabilityService::class)->import(payload: json_decode($example->streamedContent(), true), storefront: 'SA');
+        $this->assertGreaterThan(0, ThemeSection::where('theme_version_id', $brought['version']->id)->count());
+    }
+
     public function test_the_look_travels_with_an_exported_theme_and_a_foreign_file_brings_only_what_the_contract_knows(): void
     {
         $portability = app(ThemePortabilityService::class);
