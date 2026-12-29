@@ -21,6 +21,16 @@ synthetic data. **Nothing is switched on, no market is opened, no migration has 
 | `GCC_LIFECYCLE_OPENS_A_MARKET` | off | Without it a market that a person took to "active" is active in the panel and **no visitor reaches it**. A market that was added can be opened in no other way. |
 | `GCC_LEGAL_ENTITIES` and the switches of tax, currency and gateways | off | As before. The review of the setup names what is missing while they are off. |
 
+### One switch in the panel for the ones a shop needs
+
+A shop of one country keeps all of the above off, and nobody who buys, sells or works there is asked for a country. Its owner turns the whole set on from **Countries → Selling in several
+countries** (a master account and its password), and off again. The switch is the setting `multi_country_mode` (`App\Services\Storefront\MultiCountryMode`): when the application boots,
+and before each job of a worker, it turns on what `gcc.multi_country.turns_on` lists and the server left off. It refuses to turn off while another country holds products or orders, and it
+says so instead of offering a switch where the server's own configuration turned the storefronts on. Which staff see which country is not part of it: that is decided per person.
+
+Which country a shop is a shop of is one word, `STORE_HOME_COUNTRY`, read by `config/home.php`. It is chosen before the migrations run, because they write it on every row, and is not moved
+afterwards.
+
 ## Why two descriptions cannot contradict each other
 
 - Of a market of the file, a row may change **only** its name, its names per language, its time zone, its languages, the pattern of its mobile numbers, the pattern of its

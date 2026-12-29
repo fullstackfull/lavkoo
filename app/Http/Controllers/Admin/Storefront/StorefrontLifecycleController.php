@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin\Storefront;
 
 use App\Http\Requests\Admin\Storefront\StorefrontLifecycleRequest;
 use App\Services\Markets\MarketRegister;
+use App\Services\Storefront\HomeCountry;
+use App\Services\Storefront\MultiCountryMode;
 use App\Services\Storefront\StorefrontAdminBoard;
 use App\Services\Storefront\StorefrontLifecycle;
 use App\Services\Storefront\StorefrontPermissionService;
@@ -19,6 +21,7 @@ class StorefrontLifecycleController extends StorefrontAdminController
     public function __construct(
         private readonly StorefrontLifecycle $lifecycle,
         private readonly StorefrontAdminBoard $board,
+        private readonly MultiCountryMode $severalCountries,
     ) {
     }
 
@@ -31,6 +34,8 @@ class StorefrontLifecycleController extends StorefrontAdminController
             )),
             'storefrontsAreOn' => $this->board->storefrontsAreOn(),
             'modes' => StorefrontLifecycle::MODES,
+            'severalCountries' => $this->severalCountries,
+            'maySwitchSeveralCountries' => StorefrontPermissionService::canFor(StorefrontPermissionService::DEFAULT_STOREFRONT, HomeCountry::code()),
             'registerIsOn' => MarketRegister::isEnabled(),
         ]);
     }

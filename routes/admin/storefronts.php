@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\Storefront\MarketRegisterController;
 use App\Http\Controllers\Admin\Storefront\MarketSetupController;
+use App\Http\Controllers\Admin\Storefront\MultiCountryModeController;
 use App\Http\Controllers\Admin\Storefront\StorefrontDefaultController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLegalTextController;
 use App\Http\Controllers\Admin\Storefront\StorefrontLifecycleController;
@@ -96,6 +97,10 @@ Route::group([
     ])->group(function () {
         Route::post('{country}/default', [StorefrontDefaultController::class, 'change'])->where('country', '[A-Za-z]{2}')->name('default.change');
         Route::post('default/withdraw', [StorefrontDefaultController::class, 'withdraw'])->name('default.withdraw');
+
+        // Whether there is more than one country at all is of the same size as which of them comes first, so it asks for the same.
+        Route::post('several-countries/on', [MultiCountryModeController::class, 'turnOn'])->name('several-countries.on');
+        Route::post('several-countries/off', [MultiCountryModeController::class, 'turnOff'])->name('several-countries.off');
     });
 
     Route::middleware([EnsureStorefrontPermission::for(StorefrontPermissionService::LEGAL_WRITE), 'throttle:60,1,storefront-legal-write'])->group(function () {

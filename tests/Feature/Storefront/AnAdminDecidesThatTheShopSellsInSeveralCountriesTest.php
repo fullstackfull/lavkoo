@@ -1,0 +1,162 @@
+<?php
+
+namespace Tests\Feature\Storefront;
+
+use App\Services\Storefront\HomeCountry;
+use App\Services\Storefront\MultiCountryMode;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+/**
+ * Whether a shop sells in several countries is decided in the panel, is off as the shop ships, and can be taken back.
+ *
+ * It took several environment values and a deploy, so a shop of one country could not try it and could not leave it.
+ */
+class AnAdminDecidesThatTheShopSellsInSeveralCountriesTest extends AdminStorefrontScreenTestCase
+{
+    private const REASON = 'We open in a second country next month';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        DB::table('business_settings')->where('type', MultiCountryMode::SETTING)->delete();
+        clearWebConfigCacheKeys();
+        $this->asTheServerLeavesIt();
+    }
+
+    public function test_a_shop_ships_with_it_off(): void
+    {
+        app(MultiCountryMode::class)->applyToConfig();
+
+        $this->assertFalse(app(MultiCountryMode::class)->isOn());
+        $this->assertSame([], config('gcc.multi_country.turned_on'));
+        foreach (config('gcc.multi_country.turns_on') as $switch) {
+            $this->assertFalse(config($switch), "{$switch} is a switch of the configuration, and it is off");
+        }
+    }
+
+    public function test_an_admin_turns_it_on_and_the_next_process_starts_with_it(): void
+    {
+        $this->signInAs(self::DEFAULT_MOVER);
+        $this->post(route('admin.storefronts.several-countries.on'), ['reason' => self::REASON])->assertRedirect();
+        $this->assertToastContains(translate('the_shop_now_sells_in_several_countries'));
+
+        $this->asTheServerLeavesIt();
+        app(MultiCountryMode::class)->applyToConfig();
+
+        foreach (config('gcc.multi_country.turns_on') as $switch) {
+            $this->assertTrue(config($switch), $switch);
+        }
+        $lines = $this->auditLines('storefront.multi_country.turned_on');
+        $this->assertCount(1, $lines);
+        $this->assertStringContainsString('Default mover', (string) $lines[0]->after . json_encode($lines[0]));
+        $this->assertSame(self::REASON, app(MultiCountryMode::class)->lastDecision()['reason']);
+    }
+
+    public function test_it_opens_no_country(): void
+    {
+        config(['gcc.storefronts.countries.KW.active' => false]);
+        app(MultiCountryMode::class)->turnOn(by: 'Owner', reason: self::REASON);
+
+        $open = array_keys(array_filter(config('gcc.storefronts.countries'), static fn (array $entry): bool => $entry['active']));
+
+        $this->assertSame([HomeCountry::code()], $open);
+    }
+
+    public function test_it_is_turned_off_again_even_where_the_configuration_was_cached_while_it_was_on(): void
+    {
+        app(MultiCountryMode::class)->turnOn(by: 'Owner', reason: self::REASON);
+        $cachedWhileItWasOn = config('gcc');
+
+        $this->post(route('admin.storefronts.several-countries.off'), ['reason' => 'It was a trial'])->assertRedirect();
+        $this->assertToastContains(translate('the_shop_now_sells_in_its_own_country_only'));
+
+        config(['gcc' => $cachedWhileItWasOn]);
+        app(MultiCountryMode::class)->applyToConfig();
+
+        $this->assertFalse(app(MultiCountryMode::class)->isOn());
+        $this->assertCount(1, $this->auditLines('storefront.multi_country.turned_off'));
+    }
+
+    public function test_it_is_not_turned_off_while_another_country_holds_an_order_or_a_product(): void
+    {
+        app(MultiCountryMode::class)->turnOn(by: 'Owner', reason: self::REASON);
+        $this->aTableThatHoldsARowOf(country: 'KW');
+
+        $this->post(route('admin.storefronts.several-countries.off'), ['reason' => 'It was a trial']);
+
+        $this->assertToastContains('KW');
+        $this->assertTrue(app(MultiCountryMode::class)->isOn());
+        $this->assertSame([], $this->auditLines('storefront.multi_country.turned_off'));
+    }
+
+    public function test_it_is_refused_where_the_shops_own_country_would_stop_selling(): void
+    {
+        config(['gcc.storefronts.legal.grandfathered' => []]);
+
+        $this->post(route('admin.storefronts.several-countries.on'), ['reason' => self::REASON]);
+
+        $this->assertToastContains(translate('the_shops_own_country_would_stop_selling_because_it_still_needs'));
+        $this->assertFalse(app(MultiCountryMode::class)->isOn(), 'a refusal leaves every switch as it was');
+        $this->assertNull(app(MultiCountryMode::class)->lastDecision());
+    }
+
+    public function test_what_the_server_turned_on_the_panel_does_not_turn_off(): void
+    {
+        config(['gcc.storefronts.enabled' => true]);
+        app(MultiCountryMode::class)->applyToConfig();
+
+        $this->assertTrue(app(MultiCountryMode::class)->isSetByTheServer());
+        $this->expectException(InvalidArgumentException::class);
+
+        app(MultiCountryMode::class)->turnOff(by: 'Owner', reason: self::REASON);
+    }
+
+    /** @return array<string, array{int}> */
+    public static function adminsWithoutThePermission(): array
+    {
+        return ['the lifecycle alone' => [self::LIFECYCLE_ADMIN], 'the legal texts' => [self::LEGAL_WRITER], 'another module' => [self::CATALOG_ADMIN]];
+    }
+
+    #[DataProvider('adminsWithoutThePermission')]
+    public function test_only_who_may_move_the_first_country_may_turn_it_on(int $admin): void
+    {
+        $this->signInAs($admin);
+
+        $this->post(route('admin.storefronts.several-countries.on'), ['reason' => self::REASON])->assertRedirect(route('admin.dashboard.index'));
+
+        $this->assertFalse(app(MultiCountryMode::class)->isOn());
+        $this->assertNull(app(MultiCountryMode::class)->lastDecision());
+    }
+
+    public function test_the_page_says_which_country_the_shop_sells_in_and_offers_the_switch(): void
+    {
+        $page = $this->get(route('admin.storefronts.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString(route('admin.storefronts.several-countries.on'), $page);
+        $this->assertStringContainsString(e(translate('it_is_off_so_the_shop_sells_in_one_country_and_nobody_is_asked_to_choose_one')), $page);
+
+        $this->signInAs(self::LIFECYCLE_ADMIN);
+        $this->assertStringNotContainsString(route('admin.storefronts.several-countries.on'), $this->get(route('admin.storefronts.index'))->assertOk()->getContent());
+    }
+
+    private function asTheServerLeavesIt(): void
+    {
+        config([...array_fill_keys(config('gcc.multi_country.turns_on'), false), 'gcc.multi_country.turned_on' => []]);
+        app()->forgetInstance(MultiCountryMode::class);
+    }
+
+    private function aTableThatHoldsARowOf(string $country): void
+    {
+        Schema::dropIfExists('products');
+        Schema::create('products', static function ($table): void {
+            $table->id();
+            $table->string('storefront_country', 2)->default('SA');
+        });
+        DB::table('products')->insert(['storefront_country' => $country]);
+        $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists('products'));
+    }
+}

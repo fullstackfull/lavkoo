@@ -731,7 +731,7 @@ GET api/v1/theme/brand | api.v1.theme.brand | api, api_lang, storefront.vary, th
 GET api/v1/theme/home | api.v1.theme.home | api, api_lang, storefront.vary, throttle:60,1, storefront, storefront.available
 GET api/v1/theme/sections | api.v1.theme.sections | api, api_lang, storefront.vary, throttle:60,1, storefront, storefront.available
 GET api/v1/theme/version | api.v1.theme.version | api, api_lang, storefront.vary, throttle:60,1, storefront, storefront.available
-GET api/v1/vat-tax/get-taxVat-list | v1.vat-tax. | api
+GET api/v1/vat-tax/get-taxVat-list | v1.vat-tax. | api, api_lang
 GET api/v2/delivery-man/all-orders | (none) | api, api_lang, delivery_man_auth, actch:deliveryman_app
 GET api/v2/delivery-man/collected_cash_history | (none) | api, api_lang, delivery_man_auth, actch:deliveryman_app
 GET api/v2/delivery-man/current-orders | (none) | api, api_lang, delivery_man_auth, actch:deliveryman_app
@@ -1988,7 +1988,7 @@ POST api/v1/products/reviews/submit | (none) | api, api_lang, storefront.vary, s
 POST api/v1/products/search | (none) | api, api_lang, storefront.vary, apiGuestCheck, storefront, storefront.available
 POST api/v1/products/suggestion-product | (none) | api, api_lang, storefront.vary, apiGuestCheck, storefront, storefront.available
 POST api/v1/shipping-method/choose-for-order | (none) | api, api_lang, storefront.vary, apiGuestCheck, storefront
-POST api/v1/vat-tax/get-calculated-tax | v1.vat-tax. | api
+POST api/v1/vat-tax/get-calculated-tax | v1.vat-tax. | api, api_lang
 POST api/v2/delivery-man/auth/forgot-password | (none) | api, api_lang, throttle:auth
 POST api/v2/delivery-man/auth/login | (none) | api, api_lang, throttle:auth
 POST api/v2/delivery-man/auth/reset-password | (none) | api, api_lang, throttle:auth
