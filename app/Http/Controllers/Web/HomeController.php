@@ -17,6 +17,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Modules\Auction\app\Enums\AuctionStatus;
+use Throwable;
 
 class HomeController extends Controller
 {
@@ -32,6 +33,33 @@ class HomeController extends Controller
 
 
     public function index(): View
+    {
+        $themedHome = $this->composedHome();
+
+        return view(VIEW_FILE_NAMES['home'], [
+            'themedHome' => $themedHome,
+            'robotsMetaContentData' => $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'default']),
+            ...($themedHome === '' ? $this->plainHome() : []),
+        ]);
+    }
+
+    /**
+     * The sections of the published theme, or nothing where none are composed. They are drawn here, before the page opens a section of its own: a view that throws inside one takes the whole state of the views with it, and the
+     * page would answer 500 instead of falling back to the plain home.
+     */
+    private function composedHome(): string
+    {
+        try {
+            return trim(view('theme-sections.home')->render());
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return '';
+        }
+    }
+
+    /** What the panel holds, asked for only by a shop whose home nobody composed. */
+    private function plainHome(): array
     {
         $brands = $this->cachePriorityWiseBrandList();
         $homeCategories = $this->cacheHomeCategoriesList();
@@ -71,8 +99,6 @@ class HomeController extends Controller
             ->latest('deal_of_the_days.id')
             ->first();
 
-        $robotsMetaContentData = $this->robotsMetaContentRepo->getFirstWhere(params: ['page_name' => 'default']);
-
         $auctionProducts = getWebConfig(name: 'auction_feature_status') ? $this->getHomePageAuctionProductsList() : null;
         if ($auctionProducts && auth('customer')->check()) {
             $auctionProducts->load(['myBid', 'myParticipation']);
@@ -89,13 +115,11 @@ class HomeController extends Controller
             ? collect()
             : $bannerPlacement->getHomePromoBanners();
 
-        return view(VIEW_FILE_NAMES['home'],
-            compact(
-                'flashDeal', 'featuredProductsList', 'topRatedProducts', 'bestSellProduct', 'latestProductsList', 'categories', 'brands',
-                'dealOfTheDay', 'topVendorsList', 'homeCategories', 'bannerTypeMainBanner', 'bannerTypeMainSectionBanner',
-                'current_date', 'recommendedProduct', 'bannerTypeFooterBanner', 'newArrivalProducts', 'clearanceSaleProducts', 'robotsMetaContentData', 'auctionProducts',
-                'categorySectionBanners', 'homePromoBanners'
-            )
+        return compact(
+            'flashDeal', 'featuredProductsList', 'topRatedProducts', 'bestSellProduct', 'latestProductsList', 'categories', 'brands',
+            'dealOfTheDay', 'topVendorsList', 'homeCategories', 'bannerTypeMainBanner', 'bannerTypeMainSectionBanner',
+            'current_date', 'recommendedProduct', 'bannerTypeFooterBanner', 'newArrivalProducts', 'clearanceSaleProducts', 'auctionProducts',
+            'categorySectionBanners', 'homePromoBanners'
         );
     }
 

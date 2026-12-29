@@ -1,4 +1,4 @@
-<audio id="myAudio">
+<audio id="myAudio" preload="none">
     <source src="{{ dynamicAsset(path: 'public/assets/front-end/sound/notification.mp3') }}" type="audio/mpeg">
 </audio>
 

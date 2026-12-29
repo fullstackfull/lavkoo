@@ -1,27 +1,6 @@
 @extends('layouts.front-end.app')
 
-{{-- Visual Theme Builder home sections (Phase 1). When a published theme defines home sections they
-     REPLACE the hardcoded home below — one theme on the page, never two stacked. With no published
-     sections this outputs nothing and the default home renders unchanged.
-
-     Rendered HERE, before any section or stack is opened, and not where it is echoed. A view that
-     throws while being rendered inside a section takes Laravel's whole view state with it —
-     handleViewException calls flushState(), which drops the open @section, and the page then dies
-     at @endsection with "cannot end a section without first starting one". The catch below is
-     useless in that position: the exception is reported, the storefront still 500s, and the error
-     the merchant sees names a line of layout code with nothing wrong with it. Out here a flush
-     costs nothing, so the promise this guard makes — a broken section never takes the shop down —
-     is one it can actually keep. --}}
-@php
-    $__themedHome = '';
-    try {
-        $__themedHome = trim(view('theme-sections.home')->render());
-    } catch (\Throwable $themeSectionsError) {
-        report($themeSectionsError);
-        $__themedHome = '';
-    }
-@endphp
-
+{{-- The sections of the published theme replace the plain home below: one theme on the page, never two stacked. HomeController draws them (composedHome) and gathers what the plain home needs only where there are none. --}}
 @section('title', $web_config['meta_title'])
 @php
     $__auctions = function_exists('getCheckAddonPublishedStatus') && getCheckAddonPublishedStatus(moduleName: 'Auction') && getWebConfig(name: 'auction_feature_status');
@@ -49,7 +28,7 @@
 
 @section('content')
 
-{!! $__themedHome !!}
+{!! $themedHome !!}
 
 @if ($__auctions)
 <div class="auction__badge dropdown">
@@ -90,7 +69,7 @@
     @include("web-views.partials._order-success-modal",['orderSuccessIds' => $orderSuccessIds,'isNewCustomerInSession' => $isNewCustomerInSession])
 @endif
 
-@if ($__themedHome === '')
+@if ($themedHome === '')
     {{-- The home of a shop that composed none: what the panel holds, in the parts every theme draws with. Each stands only where the panel has something for it. --}}
     @php($__wishlisted = app(\App\Services\Theme\SectionDataResolver::class)->wishlistedProductIds())
     <x-lk.area name="home" script />

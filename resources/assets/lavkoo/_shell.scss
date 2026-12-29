@@ -309,3 +309,7 @@ body.lk .floating-btn-grp .wa-messenger-svg-whatsapp { width: 34px; height: 34px
 body.lk .btn-scroll-top:not(.show) { opacity: 0; visibility: hidden; } body.lk .btn-scroll-top { transition: opacity var(--lk-swift), visibility 0s; }
 body.lk .cookie-section, body.lk .lk-cookie { position: fixed; z-index: 1240; inset: auto auto 20px; inset-inline-start: 20px; display: grid; gap: 14px; width: min(400px, calc(100vw - 24px)); padding: 20px 22px; border: 1px solid var(--lk-side-edge); border-top-color: var(--lk-lit-edge); border-radius: 26px; background: var(--lk-pane-over); color: var(--lk-text); box-shadow: 0 34px 60px -26px rgb(3 17 11 / .55); h2 { margin: 0 0 4px; font-size: calc(17px * var(--lk-scale, 1)); } .cookie-text { color: var(--lk-second-ink); line-height: 1.7; } > div:last-child { display: flex; gap: 8px; > * { flex: 1 1 0; } } }
 @include phone { body.lk .lk-cookie { inset-inline: 12px; bottom: calc(var(--lk-bars, 74px) + 12px); width: auto; } }
+
+// What nobody sees yet is not laid out before the first picture stands: the shut menu and the shut basket wait for the first touch, and what lies further down for the moment the page has nothing else to do (signature.js).
+body.lk:not(.is-woken) #navbarCollapse:not(.show, .collapsing), body.lk:not(.is-woken, .k-cart-open) .lk-bag.lk-bag { content-visibility: hidden; }
+body.lk :is(.tbs ~ .tbs, .lk-foot):not(.is-laid) { content-visibility: auto; contain-intrinsic-size: auto 700px; overflow-clip-margin: 60px; }

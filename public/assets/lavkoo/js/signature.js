@@ -199,10 +199,29 @@
         const frames = Number(target.dataset.lkFrames), length = target.offsetWidth * frames;
         target.animate([{ backgroundPositionX: "0px" }, { backgroundPositionX: `${-length}px` }], { duration: Number(target.dataset.lkSeconds) * 1000, iterations: Number(target.dataset.lkRounds) || 1, easing: `steps(${frames})` });
     }), { threshold: .4 }) : null;
+    const fetchStrip = (scene) => { scene.style.backgroundImage = `url("${scene.dataset.lkStrip}")`; };
+    const strips = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
+        strips.unobserve(target);
+        fetchStrip(target);
+    }), { rootMargin: "700px" }) : null;
+
+    ["pointerdown", "keydown", "focusin"].forEach((touch) => addEventListener(touch, () => document.body.classList.add("is-woken"), { once: true, passive: true }));
+
+    /** One part of the page after the other is laid out for good while the page has nothing else to do, and all of them at once for whoever moves on or comes back to where they stood. */
+    const waiting = [...document.querySelectorAll(".tbs ~ .tbs, .lk-foot")];
+    const layOutAll = () => waiting.splice(0).forEach((part) => part.classList.add("is-laid"));
+    const layOutNext = () => waiting.length && (window.requestIdleCallback || setTimeout)(() => {
+        waiting.splice(0, 1).forEach((part) => part.classList.add("is-laid"));
+        layOutNext();
+    });
+    if (location.hash || performance.getEntriesByType("navigation")[0]?.type !== "navigate") layOutAll();
+    ["wheel", "touchstart", "keydown", "scroll"].forEach((move) => addEventListener(move, layOutAll, { once: true, passive: true }));
+    addEventListener("load", layOutNext);
 
     /** Wakes the parts inside `part`. A page calls it for what arrived later: lk.start(element). */
     const start = (part = document) => {
         each(part, "[data-lk-pill]", "pill", pills);
+        each(part, "[data-lk-strip]", "strip", (scene) => strips ? strips.observe(scene) : fetchStrip(scene));
         each(part, "[data-lk-seconds]", "scene", (scene) => scenes && scenes.observe(scene));
         each(part, "[data-lk-count]", "count", count);
         document.dispatchEvent(new CustomEvent("lk:start", { detail: part }));
