@@ -1,8 +1,9 @@
 {{-- Who is served: the name at the head of the receipt. The till replaces this part when another customer is chosen. --}}
+@use('App\Services\Address\AddressCountry')
 @php
     $isKnown = $summaryData['currentCustomer'] != 'Walk-In Customer';
     $customer = $isKnown ? ($summaryData['currentCustomerData'] ?? null) : null;
-    $livesAt = $customer?->street_address && $customer?->city && $customer?->country ? implode(', ', [$customer->street_address, $customer->city, $customer->country]) : null;
+    $livesAt = $customer?->street_address && $customer?->city && $customer?->country ? sideBySide([$customer->street_address, $customer->city, AddressCountry::readable(country: $customer->country)]) : null;
 @endphp
 @if ($customer)
     <x-k.avatar :name="$customer->f_name . ' ' . $customer->l_name" />

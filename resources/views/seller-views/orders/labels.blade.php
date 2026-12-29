@@ -1,3 +1,4 @@
+@use('App\Services\Address\AddressCountry')
 @use('App\Services\Address\AddressSnapshotLines')
 @use('App\Services\Documents\PaperLogo')
 @use('App\Services\SellerCenter\Shell')
@@ -28,6 +29,8 @@
     @endif
     @if ($logo = PaperLogo::path())
         <div class="center"><img src="{{ $logo }}" height="34" alt=""></div>
+    @else
+        <div class="center strong">{{ getWebConfig(name: 'company_name') }}</div>
     @endif
     <table>
         <tr>
@@ -47,7 +50,7 @@
                 @foreach ($place as $line)
                     <div class="small">{{ translate($line['label']) }}: <b>{{ $line['value'] }}</b></div>
                 @endforeach
-                <div class="small">{{ $address['country'] ?? '' }}</div>
+                <div class="small">{{ AddressCountry::readable(country: $address['country'] ?? null) }}</div>
             </td>
         </tr>
         <tr>
