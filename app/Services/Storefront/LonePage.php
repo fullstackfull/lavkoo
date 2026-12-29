@@ -30,9 +30,9 @@ final class LonePage
             return;
         }
 
-        $speaksEnglish = str_starts_with((string) request()->getPreferredLanguage(), 'en');
-        session()->now('local', $speaksEnglish ? 'en' : LanguageOfAFolder::arabicWithoutAShopToAsk());
-        session()->now('direction', $speaksEnglish ? 'ltr' : 'rtl');
+        $language = LanguageOfAFolder::withoutAShopToAsk(asked: request()->getPreferredLanguage());
+        session()->now('local', $language);
+        session()->now('direction', LanguageOfAFolder::isWrittenFromRightToLeft($language) ? 'rtl' : 'ltr');
     }
 
     /**

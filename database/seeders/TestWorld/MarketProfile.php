@@ -36,6 +36,10 @@ final readonly class MarketProfile
             'towns' => ['Damascus' => 'دمشق', 'Aleppo' => 'حلب', 'Homs' => 'حمص', 'Latakia' => 'اللاذقية', 'Hama' => 'حماة']],
         'IQ' => ['name' => 'Iraq', 'arabic' => 'العراق', 'currency' => 'IQD', 'decimals' => 2, 'price' => 350.0, 'coin' => 25000, 'dial' => '964', 'mobile' => ['75', '77', '78'], 'digits' => 10, 'tax' => 0, 'timezone' => 'Asia/Baghdad',
             'towns' => ['Baghdad' => 'بغداد', 'Basra' => 'البصرة', 'Mosul' => 'الموصل', 'Erbil' => 'أربيل', 'Najaf' => 'النجف']],
+        'IT' => ['name' => 'Italy', 'arabic' => 'إيطاليا', 'currency' => 'EUR', 'decimals' => 2, 'price' => 0.25, 'coin' => 10, 'dial' => '39', 'mobile' => ['333', '347', '392'], 'digits' => 10, 'tax' => 22, 'timezone' => 'Europe/Rome',
+            'towns' => ['Milano' => 'ميلانو', 'Roma' => 'روما', 'Torino' => 'تورينو', 'Bologna' => 'بولونيا', 'Napoli' => 'نابولي']],
+        'FR' => ['name' => 'France', 'arabic' => 'فرنسا', 'currency' => 'EUR', 'decimals' => 2, 'price' => 0.25, 'coin' => 10, 'dial' => '33', 'mobile' => ['61', '62', '75'], 'digits' => 9, 'tax' => 20, 'timezone' => 'Europe/Paris',
+            'towns' => ['Paris' => 'باريس', 'Lyon' => 'ليون', 'Marseille' => 'مرسيليا', 'Nice' => 'نيس', 'Lille' => 'ليل']],
     ];
 
     /** @param array<string, string> $towns the name in Arabic by the name in English

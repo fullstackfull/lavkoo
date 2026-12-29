@@ -33,6 +33,8 @@ class AShopIsAShopOfItsOwnCountryTest extends TestCase
             'Iraq' => ['IQ', 'IQD', '07701234567', '+964 770 123 4567', 'Asia/Baghdad'],
             'Syria' => ['SY', 'SYP', '0933123456', '+963933123456', 'Asia/Damascus'],
             'Kuwait' => ['KW', 'KWD', '50012345', '+965 5001 2345', 'Asia/Kuwait'],
+            'Italy' => ['IT', 'EUR', '3331234567', '+39 333 123 4567', 'Europe/Rome'],
+            'France' => ['FR', 'EUR', '0612345678', '+33 6 12 34 56 78', 'Europe/Paris'],
             'Saudi Arabia' => ['SA', 'SAR', '0501234567', '+966501234567', 'Asia/Riyadh'],
         ];
     }
@@ -91,6 +93,11 @@ class AShopIsAShopOfItsOwnCountryTest extends TestCase
         $this->becomeAShopOf('SY');
         foreach (['SY', 'Syria', 'سوريا', 'سورية', 'Syrian Arab Republic'] as $spelling) {
             $this->assertSame('SY', AddressCountry::isoCode($spelling), $spelling);
+        }
+
+        $this->becomeAShopOf('IT');
+        foreach (['IT', 'Italy', 'Italia', 'إيطاليا'] as $spelling) {
+            $this->assertSame('IT', AddressCountry::isoCode($spelling), $spelling);
         }
     }
 

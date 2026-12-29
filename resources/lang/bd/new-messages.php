@@ -13129,4 +13129,6 @@ return [
 	'field_map_products' => 'পণ্য তালিকার উত্তর',
 	'field_map_inventory' => 'স্টক পরিবর্তনের উত্তর',
 	'field_map_catalog' => 'ক্যাটালগের উত্তর',
+	'market_IT' => 'ইতালি',
+	'market_FR' => 'ফ্রান্স',
 ];

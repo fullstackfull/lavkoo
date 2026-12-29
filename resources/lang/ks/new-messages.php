@@ -20280,4 +20280,6 @@ return [
 	'the_name_the_courier_gave_your_shop' => 'اسم متجرك لدى شركة التوصيل',
 	'it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it' => 'يُرسل مع كل شحنة لتعرف الشركة أنها من متجرك. اطلبه من الشركة.',
 	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'اكتب اسم متجرك لدى شركة التوصيل قبل التفعيل.',
+	'market_IT' => 'إيطاليا',
+	'market_FR' => 'فرنسا',
 ];

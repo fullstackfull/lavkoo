@@ -172,6 +172,8 @@ final class AddressCountry
     private const HOME_SPELLINGS = [
         'IQ' => ['iq', 'irq', 'iraq', 'republic of iraq', 'العراق', 'عراق', 'جمهورية العراق'],
         'SY' => ['sy', 'syr', 'syria', 'syrian arab republic', 'سوريا', 'سورية', 'سوريه', 'الجمهورية العربية السورية'],
+        'IT' => ['it', 'ita', 'italy', 'italia', 'italie', 'repubblica italiana', 'إيطاليا', 'ايطاليا'],
+        'FR' => ['fr', 'fra', 'france', 'francia', 'republique francaise', 'république française', 'فرنسا'],
     ];
 
     /** @return array<string, list<string>> */

@@ -23838,4 +23838,6 @@ return [
 	'the_name_the_courier_gave_your_shop' => 'The name the courier gave your shop',
 	'it_goes_with_every_parcel_so_that_the_courier_knows_it_is_yours_ask_the_courier_for_it' => 'It goes with every parcel, so that the courier knows it is yours. Ask the courier for it.',
 	'write_the_name_the_courier_gave_your_shop_before_you_switch_it_on' => 'Write the name the courier gave your shop before you switch it on.',
+	'market_IT' => 'Italy',
+	'market_FR' => 'France',
 ];

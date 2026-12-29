@@ -20298,4 +20298,6 @@ return [
 	'field_map_products' => 'Respuesta de la lista de productos',
 	'field_map_inventory' => 'Respuesta de cambio de existencias',
 	'field_map_catalog' => 'Respuesta del catálogo',
+	'market_IT' => 'Italia',
+	'market_FR' => 'Francia',
 ];

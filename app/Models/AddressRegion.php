@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Localization\LanguageOfAFolder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,6 +32,6 @@ class AddressRegion extends Model
 
     public function name(?string $locale = null): string
     {
-        return ($locale ?? app()->getLocale()) === 'en' ? $this->name_en : $this->name_ar;
+        return LanguageOfAFolder::isArabic($locale ?? app()->getLocale()) ? $this->name_ar : $this->name_en;
     }
 }

@@ -114,6 +114,8 @@ final class StorefrontChoice
             'OM' => translate('market_OM'),
             'IQ' => translate('market_IQ'),
             'SY' => translate('market_SY'),
+            'IT' => translate('market_IT'),
+            'FR' => translate('market_FR'),
             default => array_column(GlobalConstant::COUNTRIES, 'name', 'code')[$standsIn] ?? null,
         };
 

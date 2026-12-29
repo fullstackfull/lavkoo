@@ -24,6 +24,8 @@ $known = [
     'KW' => ['name' => 'Kuwait', 'path' => 'kw', 'currency' => 'KWD', 'timezone' => 'Asia/Kuwait', 'mobiles_begin_with' => '5', 'phone' => ['country_code' => '965', 'national_length' => 8, 'trunk_zero' => false, 'pattern' => null]],
     'IQ' => ['name' => 'Iraq', 'path' => 'iq', 'currency' => 'IQD', 'timezone' => 'Asia/Baghdad', 'mobiles_begin_with' => '7', 'phone' => ['country_code' => '964', 'national_length' => 10, 'trunk_zero' => true, 'pattern' => '/^7\d{9}$/']],
     'SY' => ['name' => 'Syria', 'path' => 'sy', 'currency' => 'SYP', 'timezone' => 'Asia/Damascus', 'mobiles_begin_with' => '9', 'phone' => ['country_code' => '963', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^9\d{8}$/']],
+    'IT' => ['name' => 'Italy', 'path' => 'it', 'currency' => 'EUR', 'timezone' => 'Europe/Rome', 'mobiles_begin_with' => '3', 'phone' => ['country_code' => '39', 'national_length' => 10, 'trunk_zero' => false, 'pattern' => '/^3\d{9}$/']],
+    'FR' => ['name' => 'France', 'path' => 'fr', 'currency' => 'EUR', 'timezone' => 'Europe/Paris', 'mobiles_begin_with' => '6', 'phone' => ['country_code' => '33', 'national_length' => 9, 'trunk_zero' => true, 'pattern' => '/^[67]\d{8}$/']],
 ];
 
 $known[$country] ?? throw new InvalidArgumentException("STORE_HOME_COUNTRY names [{$country}], which config/home.php does not describe.");

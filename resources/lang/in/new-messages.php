@@ -12980,4 +12980,6 @@ return [
 	'field_map_products' => 'उत्पाद सूची की प्रतिक्रिया',
 	'field_map_inventory' => 'स्टॉक बदलाव की प्रतिक्रिया',
 	'field_map_catalog' => 'कैटलॉग की प्रतिक्रिया',
+	'market_IT' => 'इटली',
+	'market_FR' => 'फ़्रांस',
 ];

@@ -36,7 +36,9 @@ class PreferencesController extends SellerCenterController
     {
         $rtl = $request->query('value') === 'rtl';
         Session::put('direction', $rtl ? 'rtl' : 'ltr');
-        Session::put('local', $this->languageFor($rtl ? 'rtl' : 'ltr'));
+        if (LanguageOfAFolder::isWrittenFromRightToLeft(getDefaultLanguage()) !== $rtl) {
+            Session::put('local', $this->languageFor($rtl ? 'rtl' : 'ltr'));
+        }
 
         return $this->back($request);
     }
