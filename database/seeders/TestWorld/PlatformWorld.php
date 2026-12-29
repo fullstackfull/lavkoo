@@ -50,7 +50,7 @@ final class PlatformWorld
     private const CURRENCIES = ['SAR' => 'Saudi Riyal', 'USD' => 'US Dollar', 'AED' => 'UAE Dirham', 'KWD' => 'Kuwaiti Dinar', 'QAR' => 'Qatari Riyal', 'BHD' => 'Bahraini Dinar', 'OMR' => 'Omani Rial'];
 
     /** The money of a home that is no market the platform ships with. */
-    private const OF_ANOTHER_HOME = ['IQD' => 'Iraqi Dinar', 'SYP' => 'Syrian Pound'];
+    private const OF_ANOTHER_HOME = ['IQD' => 'Iraqi Dinar', 'SYP' => 'Syrian Pound', 'EUR' => 'Euro'];
 
     /** @param int $decimals how many the money of its markets counts in */
     public function __construct(private readonly Rows $rows, private readonly string $password, private readonly string $now, private readonly int $decimals)
@@ -91,6 +91,7 @@ final class PlatformWorld
         foreach (array_diff_key([$home => (self::CURRENCIES + self::OF_ANOTHER_HOME)[$home]] + self::CURRENCIES, array_flip($there)) as $code => $name) {
             DB::table('currencies')->insert(['name' => $name, 'symbol' => $code, 'code' => $code, 'exchange_rate' => '1', 'status' => 1] + $this->stamps());
         }
+        DB::table('currencies')->where('code', $home)->update(['exchange_rate' => '1', 'status' => 1]);
     }
 
     /** @return list<array<string, mixed>> the languages the shop has, and its own Arabic where the first dump of a shop knows English alone */
