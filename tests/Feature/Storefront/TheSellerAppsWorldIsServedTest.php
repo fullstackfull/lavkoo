@@ -138,7 +138,7 @@ class TheSellerAppsWorldIsServedTest extends TestCase
         $this->assertSame([self::DUBAI_PRODUCT], $this->productsOf($address, 'AE'));
         $this->assertSame([self::RIYADH_PRODUCT], $this->productsOf($address, 'SA'));
 
-        $added = $this->askTheServedWorld($address . '/api/v3/seller/products/add', $this->asTheShopIn('AE'), $this->addProductBody());
+        $added = $this->askTheServedWorld($address . '/api/v3/seller/products/add', $this->asTheShopIn('AE'), $this->addProductBody(['currency' => 'AED']));
         $this->assertSame(200, $added['status'], json_encode($added['body']));
 
         $this->assertCount(2, $this->productsOf($address, 'AE'), 'the product is the Emirates\'');
