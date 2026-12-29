@@ -3,7 +3,7 @@
 @section('title', $blogData['title'] ?? translate('Blog_Details'))
 
 @push('css_or_js')
-    @include(VIEW_FILE_NAMES['blog_seo_meta_content_partials'], ['metaContentData' => $blogData?->seoInfo, 'blogDetails' => $blogData])
+    @include(VIEW_FILE_NAMES['blog_seo_meta_content_partials'], ['metaContentData' => $blogData->seoInfo ?? new \Modules\Blog\app\Models\BlogSeo(), 'blogDetails' => $blogData])
 @endpush
 
 @php

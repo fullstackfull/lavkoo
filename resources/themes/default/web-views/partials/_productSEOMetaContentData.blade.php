@@ -1,38 +1,34 @@
+@use('App\Services\Seo\BeginningOfAText')
+@use('App\Services\Seo\PictureOnASharedLink')
+@use('App\Services\Seo\RulesForSearchEngines')
 @if(isset($productDetails) && isset($metaContentData))
-    @if($metaContentData?->title)
-        <meta name="title" content="{{ $metaContentData?->title }}">
-        <meta property="og:title" content="{{ $metaContentData?->title }}">
-        <meta name="twitter:title" content="{{ $metaContentData?->title }}">
-    @else
-        <meta name="title" content="{{ $productDetails?->name }}">
-        <meta property="og:title" content="{{ $productDetails?->name }}">
-        <meta name="twitter:title" content="{{ $productDetails?->name }}">
-    @endif
+    @php
+        $__title = $metaContentData->title ?: $productDetails->name;
+        $__sentence = $metaContentData->description ? Str::limit($metaContentData->description, 160) : (BeginningOfAText::inPlainWords($productDetails->details) ?: $productDetails->name);
+        $__picture = PictureOnASharedLink::firstOf($metaContentData->image_full_url, $productDetails->thumbnail_full_url);
+    @endphp
+    <meta name="title" content="{{ $__title }}">
+    <meta property="og:title" content="{{ $__title }}">
+    <meta name="twitter:title" content="{{ $__title }}">
 
-    @if($metaContentData?->description)
-        <meta name="description" content="{{ Str::limit($metaContentData?->description, 160) }}">
-        <meta property="og:description" content="{{ Str::limit($metaContentData?->description, 160) }}">
-        <meta name="twitter:description" content="{{ Str::limit($metaContentData?->description, 160) }}">
-    @else
-        <meta name="description" content="@foreach(explode(' ',$productDetails['name']) as $keyword) {{$keyword.' , '}} @endforeach">
-        <meta property="og:description" content="@foreach(explode(' ',$productDetails['name']) as $keyword) {{$keyword.' , '}} @endforeach">
-        <meta name="twitter:description" content="@foreach(explode(' ',$productDetails['name']) as $keyword) {{$keyword.' , '}} @endforeach">
-    @endif
+    <meta name="description" content="{{ $__sentence }}">
+    <meta property="og:description" content="{{ $__sentence }}">
+    <meta name="twitter:description" content="{{ $__sentence }}">
 
     <meta name="keywords" content="{{ implode(', ', explode(' ', trim($productDetails['name']))) }}">
 
     @if($productDetails->added_by == 'seller')
-        <meta name="author" content="{{ $productDetails->seller->shop?$productDetails->seller->shop->name:$productDetails->seller->f_name}}">
+        <meta name="author" content="{{ $productDetails->seller?->shop?->name ?? $productDetails->seller?->f_name }}">
     @elseif($productDetails->added_by == 'admin')
         <meta name="author" content="{{$web_config['company_name']}}">
     @endif
 
-    @php($__picture = \App\Services\Seo\PictureOnASharedLink::firstOf($metaContentData?->image_full_url, $productDetails->thumbnail_full_url))
     <meta property="og:image" content="{{ $__picture }}">
     <meta name="twitter:image" content="{{ $__picture }}">
+    <meta name="twitter:card" content="summary_large_image">
 
     <meta property="og:url" content="{{ route('product', [$productDetails->slug]) }}">
     <meta name="twitter:url" content="{{ route('product', [$productDetails->slug]) }}">
 
-    <meta name="robots" content="{{ \App\Services\Seo\RulesForSearchEngines::saidBy($metaContentData) }}">
+    <meta name="robots" content="{{ RulesForSearchEngines::saidBy($metaContentData) }}">
 @endif
