@@ -49,6 +49,12 @@ final class HomeCountry
         return self::read('mobiles_begin_with') . str_repeat($hidden, $length - 1);
     }
 
+    /** Whether the shop's money is written with the number of decimals typed in the panel, instead of those the standard gives its currency. */
+    public static function writesDecimalsAsTyped(): bool
+    {
+        return (bool) self::configured('writes_decimals_as_typed');
+    }
+
     public static function is(string $country): bool
     {
         return strtoupper(trim($country)) === self::code();

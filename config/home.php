@@ -28,4 +28,12 @@ $known = [
 
 $known[$country] ?? throw new InvalidArgumentException("STORE_HOME_COUNTRY names [{$country}], which config/home.php does not describe.");
 
-return ['country' => $country, ...$known[$country]];
+/*
+| How the money of this shop is written. Every currency has decimals of its own (ISO 4217), and false writes each with them. True writes them as the shop has always
+| done, with the number typed in the panel under "digits after the decimal point": an Iraqi dinar has a thousand fils in the standard and none in a purse, and a shop
+| that shows 5,000 today is not to show 5,000.000 tomorrow. It is about writing alone. The smallest coin a sum is counted and charged in stays that of the currency,
+| and a country that trades in a currency of its own is always written with the decimals of that currency.
+*/
+$isWrittenAsTyped = filter_var(env('STORE_WRITES_DECIMALS_AS_TYPED', false), FILTER_VALIDATE_BOOLEAN);
+
+return ['country' => $country, 'writes_decimals_as_typed' => $isWrittenAsTyped, ...$known[$country]];

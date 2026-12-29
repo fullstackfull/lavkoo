@@ -84,7 +84,7 @@ class BackEndHelper
             $value = floatval($amount);
         }
 
-        return round($value, moneyDecimals());
+        return round($value, moneyDecimalsHeld());
     }
 
     public static function set_symbol($amount = 0): string
