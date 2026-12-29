@@ -27,6 +27,8 @@
 @if (!empty($__sections))
 @php
     $__worn = ComponentLibrary::worn(sections: $__sections);
+    // What only stands below the first screen does not hold the first paint back: its sheet comes beside it.
+    $__soon = ComponentLibrary::worn(sections: array_slice(array_filter($__sections, static fn (array $section): bool => ($section['settings']['visible'] ?? true) !== false), 0, 3));
     // Flash deals already rendered on this page. Only one deal can be active at a time (the
     // dashboard deactivates the rest), so a second automatic section would otherwise repeat the
     // first one instead of moving on to the next deal.
@@ -34,11 +36,11 @@
     // One query for the whole page: every card draws its heart from this list.
     $__wishlisted = $__resolver->wishlistedProductIds();
 @endphp
-@if ($__worn['sells'])<x-lk.area name="home" script />@endif
-@if ($__worn['offers'])<x-lk.area name="offers" script />@endif
-@if ($__worn['tells'])<x-lk.area name="story" script />@endif
-@if ($__worn['hands'])<x-lk.area name="hands" script />@endif
-@if ($__worn['says'])<x-lk.area name="words" />@endif
+@if ($__worn['sells'])<x-lk.area name="home" script :later="!$__soon['sells']" />@endif
+@if ($__worn['offers'])<x-lk.area name="offers" script :later="!$__soon['offers']" />@endif
+@if ($__worn['tells'])<x-lk.area name="story" script :later="!$__soon['tells']" />@endif
+@if ($__worn['hands'])<x-lk.area name="hands" script :later="!$__soon['hands']" />@endif
+@if ($__worn['says'])<x-lk.area name="words" :later="!$__soon['says']" />@endif
 <div class="theme-builder-sections ml-sections">
     @foreach ($__sections as $__section)
         @php

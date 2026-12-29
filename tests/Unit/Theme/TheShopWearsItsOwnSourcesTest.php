@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Theme;
 
+use Illuminate\Support\Facades\Blade;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -164,5 +165,13 @@ class TheShopWearsItsOwnSourcesTest extends TestCase
     private function read(string $files): string
     {
         return implode("\n", array_map('file_get_contents', glob($files, GLOB_BRACE)));
+    }
+
+    public function test_only_what_stands_below_the_first_screen_comes_after_the_first_paint(): void
+    {
+        $head = static fn (string $asked): string => Blade::render("<x-lk.area name=\"words\" {$asked} />@stack('look')");
+
+        $this->assertStringNotContainsString('media="print"', $head(''), 'what is seen first is never seen without its sheet');
+        $this->assertMatchesRegularExpression('~<link media="print" onload="this\.media=\'all\'" rel="stylesheet" href="[^"]+words\.css[^"]*"><noscript><link rel="stylesheet"~', $head(':later="true"'));
     }
 }
