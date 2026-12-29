@@ -4,6 +4,7 @@
 @use('App\Enums\SalesChannels\ExecutionPolicy')
 @use('App\Enums\SalesChannels\SalesChannel')
 @use('App\Http\Controllers\Admin\SalesChannels\Support\AccountForm')
+@use('App\Services\SalesChannels\Support\ChannelAccountCountry')
 @use('App\Services\SalesChannels\Support\ChannelAccountEntity')
 @use('App\Services\SalesChannels\Support\ChannelSettings')
 @use('App\Services\Storefront\HomeCountry')
@@ -12,6 +13,7 @@
 @php
     $isAmazon = $channel === SalesChannel::Amazon;
     $isNoon = $channel === SalesChannel::Noon;
+    $marketplaceOfTheShop = ChannelAccountCountry::marketplaceIdOf(country: HomeCountry::code());
     $setting = static fn (string $key, mixed $default = null): mixed => old('settings.' . $key, $settings[$key] ?? $default);
 @endphp
 <x-k.part :title="translate($creating ? 'account_facts' : 'account_settings')">
@@ -87,6 +89,7 @@
              both are fields of their own: without them nothing can be published, which is why they are here and not assumed. --}}
         <x-k.field :label="translate('noon_country')" for="noon-country" required :hint="translate('noon_country_help')" :error="$errors->first('settings.country_code') ?: null">
             <select class="form-select" id="noon-country" name="settings[country_code]" required>
+                @if (blank($setting('country_code')))<option value="">{{ translate('Select_from_dropdown') }}</option>@endif
                 @foreach (ChannelSettings::marketsOf('noon') as $country)
                     <option value="{{ strtolower($country) }}" @selected(strtoupper((string) $setting('country_code')) === $country)>{{ StorefrontChoice::nameOf(country: $country) }}</option>
                 @endforeach
@@ -107,8 +110,8 @@
             </select>
         </x-k.field>
         @if ($creating)
-            <x-k.field class="is-whole" :label="translate('marketplace_ids')" for="amazon-marketplaces" required :hint="translate('marketplace_ids_help')" :error="$errors->first('settings.marketplace_ids') ?: $errors->first('settings.marketplace_ids.*') ?: null">
-                <input class="form-control" id="amazon-marketplaces" name="settings[marketplace_ids]" required dir="ltr" placeholder="A17E79C6D8DWNP"
+            <x-k.field class="is-whole" :label="translate('marketplace_ids')" for="amazon-marketplaces" required :hint="$marketplaceOfTheShop ? strtr(translate('marketplace_ids_help_with_that_of_the_country'), [':id' => $marketplaceOfTheShop, ':country' => StorefrontChoice::nameOf(country: HomeCountry::code())]) : translate('marketplace_ids_help')" :error="$errors->first('settings.marketplace_ids') ?: $errors->first('settings.marketplace_ids.*') ?: null">
+                <input class="form-control" id="amazon-marketplaces" name="settings[marketplace_ids]" required dir="ltr" placeholder="{{ $marketplaceOfTheShop }}"
                        value="{{ old('settings.marketplace_ids', implode(', ', (array) ($settings['marketplace_ids'] ?? []))) }}">
             </x-k.field>
         @else

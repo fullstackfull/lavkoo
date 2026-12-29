@@ -54,6 +54,12 @@ final class ChannelAccountCountry
         'A39IBJ37TRP1C6' => 'AU',
     ];
 
+    /** The id of Amazon's marketplace in a country, where it has one. */
+    public static function marketplaceIdOf(string $country): ?string
+    {
+        return array_search($country, self::AMAZON_MARKETPLACES, true) ?: null;
+    }
+
     public function __construct(private readonly ProductCodeScope $codeScope)
     {
     }

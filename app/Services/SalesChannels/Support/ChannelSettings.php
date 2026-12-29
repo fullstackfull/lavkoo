@@ -2,6 +2,7 @@
 
 namespace App\Services\SalesChannels\Support;
 
+use App\Services\Storefront\HomeCountry;
 use App\Services\Storefront\StorefrontCountry;
 use App\Services\Storefront\StorefrontResolver;
 use InvalidArgumentException;
@@ -104,6 +105,12 @@ final class ChannelSettings
         return self::shippedDefaults($channel) + (self::marketMayBeDeclared($channel) ? [self::MARKET => ''] : []);
     }
 
+    /** The country a new account starts in: that of the shop where the channel serves it, and none elsewhere, so that whoever connects it says which one. */
+    private static function homeOf(string $channel): string
+    {
+        return in_array(HomeCountry::code(), self::marketsOf($channel), true) ? HomeCountry::code() : '';
+    }
+
     /** @return array<string, mixed> */
     private static function shippedDefaults(string $channel): array
     {
@@ -119,7 +126,7 @@ final class ChannelSettings
                 'dispatch_mode' => 'manual',
             ],
             'trendyol' => [
-                'storefront_code' => 'SA',
+                'storefront_code' => self::homeOf('trendyol'),
                 'integration_name' => 'SelfIntegration',
                 'accept_language' => 'ar',
                 'auto_link_exact_barcode' => false,
@@ -139,7 +146,7 @@ final class ChannelSettings
                 // warehouses can be listed, which needs a request shape noon does not publish.
                 'warehouse_code' => '',
                 // A noon price belongs to a COUNTRY (`ae`, `sa`, `eg`), not to an account: the same SKU carries a different price per marketplace.
-                'country_code' => 'sa',
+                'country_code' => strtolower(self::homeOf('noon')),
                 // FBN units sit in noon's own fulfilment centre: they are noon's stock, not ours, and must never join the shared pool. Off, and here to be read rather than
                 // assumed, exactly as Amazon's `sync_fba_inventory` is.
                 'sync_fbn_inventory' => false,

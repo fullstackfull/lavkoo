@@ -20311,4 +20311,5 @@ return [
 	'location_type_m5azn_supplier' => 'Existencias del proveedor M5AZN',
 	'location_type_own_warehouse' => 'Almacén propio',
 	'this_link_is_incomplete_or_no_longer_works' => 'Este enlace está incompleto o ya no funciona.',
+	'marketplace_ids_help_with_that_of_the_country' => 'Uno o varios ID de mercados de Amazon, separados por comas (por ejemplo, :id para :country). El primero es el mercado principal.',
 ];

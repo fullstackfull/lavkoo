@@ -13136,4 +13136,5 @@ return [
 	'location_type_m5azn_supplier' => 'সরবরাহকারী M5AZN-এর মজুত',
 	'location_type_own_warehouse' => 'নিজস্ব গুদাম',
 	'this_link_is_incomplete_or_no_longer_works' => 'এই লিঙ্কটি অসম্পূর্ণ বা আর কাজ করে না।',
+	'marketplace_ids_help_with_that_of_the_country' => 'কমা দিয়ে আলাদা করা এক বা একাধিক Amazon মার্কেটপ্লেস ID (যেমন :country-এর জন্য :id)। প্রথমটি প্রধান মার্কেটপ্লেস।',
 ];

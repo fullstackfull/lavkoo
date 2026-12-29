@@ -10027,7 +10027,7 @@ return [
 	'link_listings_with_an_exact_barcode' => 'Link listings with an exact barcode',
 	'link_listings_with_an_exact_sku' => 'Link listings with an exact SKU',
 	'marketplace_ids_are_fixed_after_creation' => 'The marketplaces cannot be changed after the account is created.',
-	'marketplace_ids_help' => 'One or more Amazon marketplace IDs, separated by commas (for example A17E79C6D8DWNP for Saudi Arabia). The first one is the primary marketplace.',
+	'marketplace_ids_help' => 'One or more Amazon marketplace IDs, separated by commas. The first one is the primary marketplace.',
 	'prices_include_tax_help' => 'Turn on when the prices the channel reports already include VAT. Order totals are read accordingly.',
 	'read_fba_inventory' => 'Read FBA inventory',
 	'route_cash_on_delivery_orders' => 'Route cash-on-delivery orders',
@@ -23846,4 +23846,5 @@ return [
 	'Cancellation_Policy' => 'Cancellation Policy',
 	'Shipping_Policy' => 'Shipping Policy',
 	'this_link_is_incomplete_or_no_longer_works' => 'This link is incomplete or no longer works.',
+	'marketplace_ids_help_with_that_of_the_country' => 'One or more Amazon marketplace IDs, separated by commas (for example :id for :country). The first one is the primary marketplace.',
 ];

@@ -115,8 +115,7 @@ class SaudiLiteralsAllowListTest extends TestCase
             'SA' => ['count' => 1, 'category' => self::MARKET_LIST, 'owner' => 'D2-07 (gateway accounts per company)', 'why' => 'one row of `account_hosts`, beside AE, KW, QA, BH and OM: the host a company\'s own account is called on in each country'],
         ],
         'app/Services/SalesChannels/Support/ChannelSettings.php' => [
-            'SA' => ['count' => 3, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09, H2-02', 'why' => 'the Trendyol storefronts the platform knows (SA, AE, KW), the noon countries it knows (SA, AE, EG) and the Saudi default of the storefront_code setting. The third arrived with the noon account form: noon publishes its own list of countries and Saudi Arabia is on it, which is a fact about noon and not a default of ours'],
-            'sa' => ['count' => 1, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09', 'why' => 'the Saudi default of a channel account\'s country_code setting'],
+            'SA' => ['count' => 2, 'category' => self::PROVIDER_DEFAULT, 'owner' => 'H2 sales channels; M2-09, H2-02', 'why' => 'the Trendyol storefronts the platform knows (SA, AE, KW) and the noon countries it knows (SA, AE, EG). The second arrived with the noon account form: noon publishes its own list of countries and Saudi Arabia is on it, which is a fact about noon and not a default of ours'],
         ],
         'config/sales_channels.php' => [
             'SA' => ['count' => 4, 'category' => self::MARKET_LIST, 'owner' => 'H2-07', 'why' => 'one row of each channel\'s `serves` list -- trendyol (SA, AE, KW), noon (SA, AE, EG) and amazon (SA, AE) -- beside the other markets of each. These are the markets a VENDOR says it serves, carried as data with their source and `verified: false` rather than hard-coded in a class, so Saudi Arabia appears once per channel and not as a default. The fourth occurrence is the SA row of `own_warehouse_source_by_market` (M2-07), which reads its own environment variable beside the other five and is empty until an operator sets one'],
@@ -282,7 +281,8 @@ class SaudiLiteralsAllowListTest extends TestCase
         // stated beside them, so the two entries of that file count more occurrences, and an account of another country has none of them.
         // Then 30: the money of an Odoo reconciliation is the currency of the company's own market, so the page's riyal is no longer code.
         // Then 19: a shop's own country is written once, in config/home.php, and what stood for it in fifteen files reads it from there.
-        $this->assertCount(19, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
+        // Then 18: a new noon account starts in the shop's own country, so the `country_code` it started with is no longer code.
+        $this->assertCount(18, $toMove, "the number of Saudi defaults the plan still has to move changed. If a default moved to a setting, delete its entry and lower this number; if one was added, that is a regression:\n - " . implode("\n - ", $toMove));
     }
 
     public function test_the_scanner_reads_literals_and_not_prose(): void

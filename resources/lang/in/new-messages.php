@@ -12987,4 +12987,5 @@ return [
 	'location_type_m5azn_supplier' => 'आपूर्तिकर्ता M5AZN का स्टॉक',
 	'location_type_own_warehouse' => 'अपना गोदाम',
 	'this_link_is_incomplete_or_no_longer_works' => 'यह लिंक अधूरा है या अब काम नहीं करता।',
+	'marketplace_ids_help_with_that_of_the_country' => 'कॉमा से अलग किए गए एक या अधिक Amazon मार्केटप्लेस ID (जैसे :country के लिए :id)। पहला ID मुख्य मार्केटप्लेस है।',
 ];

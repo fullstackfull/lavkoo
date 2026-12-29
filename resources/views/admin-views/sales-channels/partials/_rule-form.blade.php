@@ -1,5 +1,6 @@
 {{-- A routing rule, to create or to edit: a sentence in three parts, when, then, from which day to which. A field left empty means "any". Expects $values, $action (the form's URL),
      $bag (error bag), $submit (button text), $accounts, $locations, $channels, $modes, $policies, $actions, $providers, $managedDispatchEnabled, $labels, $errors. --}}
+@use('App\Services\Storefront\HomeCountry')
 @php
     $has = $errors->hasBag($bag);
     $value = static fn (string $field): mixed => $has ? old($field, $values[$field] ?? null) : ($values[$field] ?? null);
@@ -48,7 +49,7 @@
                 </select>
             </x-k.field>
             <x-k.field :label="translate('country_code')" for="{{ $prefix }}country" :error="$error('country')">
-                <input class="form-control" id="{{ $prefix }}country" name="country" maxlength="2" placeholder="SA" dir="auto" value="{{ $value('country') }}">
+                <input class="form-control" id="{{ $prefix }}country" name="country" maxlength="2" placeholder="{{ HomeCountry::code() }}" dir="auto" value="{{ $value('country') }}">
             </x-k.field>
             <x-k.field :label="translate('city')" for="{{ $prefix }}city">
                 <input class="form-control" id="{{ $prefix }}city" name="city" maxlength="120" value="{{ $value('city') }}">
