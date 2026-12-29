@@ -92,8 +92,8 @@
 | --- | --- | --- | --- |
 | P0 | 0 | 0 | 0 |
 | P1 | 37 | 37 | 0 |
-| P2 | 184 | 184 | 0 |
-| P3 | 178 | 177 | 1 |
+| P2 | 185 | 185 | 0 |
+| P3 | 179 | 178 | 1 |
 | UX | 48 | 47 | 1 |
 | Performance | 3 | 3 | 0 |
 | Compatibility | 2 | 2 | 0 |
@@ -573,6 +573,8 @@
 | DEF-PORT-26 | P2 | The seller app took Saudi Arabia for the home of every shop | all | both were constants | `HomeCountry says it once: code, currency and dialling code; the shop's own country is among the markets` | PASSED |
 | DEF-PORT-27 | P1 | A form of the seller app that reached nobody turned for ever | all | the upload had no limit | `a file that is sent has a limit and its failure is said` | PASSED |
 | DEF-PORT-28 | P3 | One test of the customer app passed and failed in turn with the speed of the computer | all | it waited in real time, long enough for a picture to ask the telephone for a folder no test answered | `it has a folder of its own; nothing it checks was taken out` | PASSED |
+| DEF-PORT-29 | P3 | The number kept with an address could not be called from another country | all | the code was put before the number as it was written, with the zero that is dialled at home | `the zero is left out when the address is kept; what is no number of the country stays as it was written` | PASSED |
+| DEF-PORT-30 | P2 | A migration stopped on a shop that already had what it adds | all | the column was looked at before it was added and its index was not | `the index is looked at as well, and the files are tried over the tables they make, with a row in each, on SQLite, MySQL and MariaDB` | PASSED |
 | DEF-SEC-01 | Security | Guesses at the password of one shop or one rider were counted per address of the network only | SA, AE, KW, QA, BH, OM, EG, SY | RouteServiceProvider limiter auth | `8abae13c4` | PASSED: refused with 429 after thirty tries on one account from different addresses |
 | DEF-SEC-02 | Security | No answer told the browser how the page may be used (frames, type guessing, referrer) | SA, AE, KW, QA, BH, OM, EG, SY | no middleware wrote the headers | `8abae13c4` | PASSED: WhatEveryAnswerTellsTheBrowserTest |
 | DEF-SEC-03 | P2 | Five addresses answered 500 to a request without its fields or with a page size that is no number | SA, AE, KW, QA, BH, OM, EG, SY | the fields were read before they were asked for | `8abae13c4` | PASSED: they answer 422, 403 or 200 |
