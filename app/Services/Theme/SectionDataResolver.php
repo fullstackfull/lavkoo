@@ -15,6 +15,7 @@ use App\Models\Review;
 use App\Models\SocialMedia;
 use App\Services\Storefront\OrderStorefront;
 use App\Services\Storefront\StorefrontCatalog;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -534,7 +535,7 @@ class SectionDataResolver
                 : null,
             'title'       => $banner->title,
             'subtitle'    => $banner->sub_title,
-            'link'        => $banner->url,
+            'link'        => app(StorefrontPathPrefix::class)->linkOnThisPage(link: $banner->url),
             'button_text' => $banner->button_text,
             'background'  => $banner->background_color,
             'badge'       => null,
@@ -894,7 +895,7 @@ class SectionDataResolver
                             : null,
                         'title'       => $row->title,
                         'subtitle'    => $row->sub_title,
-                        'link'        => $row->url,
+                        'link'        => app(StorefrontPathPrefix::class)->linkOnThisPage(link: $row->url),
                         'button_text' => $row->button_text,
                     ]
                     : null;

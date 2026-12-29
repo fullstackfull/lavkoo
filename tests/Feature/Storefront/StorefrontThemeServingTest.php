@@ -3,8 +3,10 @@
 namespace Tests\Feature\Storefront;
 
 use App\Models\Theme;
+use App\Models\ThemeSection;
 use App\Models\ThemeVersion;
 use App\Services\Storefront\StorefrontContext;
+use App\Services\Storefront\StorefrontPathPrefix;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Theme\StorefrontThemeRenderer;
 use App\Services\Theme\ThemeDelivery;
@@ -142,5 +144,34 @@ class StorefrontThemeServingTest extends TestCase
         $published = app(ThemeManager::class)->activeThemePublishedVersion();
 
         $this->assertSame('Saudi', $published->theme->name);
+    }
+
+    public function test_a_link_the_merchant_set_stays_in_the_market_of_the_page_it_stands_on(): void
+    {
+        config(['gcc.storefronts.paths.enabled' => true]);
+        $section = ThemeSection::query()->create([
+            'theme_version_id' => ThemeVersion::query()->where('checksum', 'checksum-of-emirati')->value('id'),
+            'page' => 'home', 'type' => 'section_heading', 'sort_order' => 2, 'settings' => ['title' => 'Offers', 'link' => '/products?sort_by=latest'],
+        ]);
+        $here = url('');
+        $written = [
+            "{$here}/categories" => "{$here}/ae/categories", $here => "{$here}/ae", "{$here}/sa/categories" => "{$here}/sa/categories", "{$here}/storage/a.pdf" => "{$here}/storage/a.pdf",
+            '/p/gifts' => '/ae/p/gifts', '/' => '/ae', '/ae/brands' => '/ae/brands', '/kw/brands' => '/kw/brands', '/kw?from=ae' => '/kw?from=ae', '/vendor/auth/login' => '/vendor/auth/login',
+            '/storage/app/public/list.pdf' => '/storage/app/public/list.pdf', '//elsewhere.test/a' => '//elsewhere.test/a', 'https://elsewhere.test/a' => 'https://elsewhere.test/a', '#top' => '#top', 'tel:+971500000000' => 'tel:+971500000000',
+        ];
+        foreach (array_keys($written) as $place => $link) {
+            $section->blocks()->create(['type' => 'button', 'sort_order' => $place, 'settings' => ['title' => 'Look', 'link' => $link]]);
+        }
+        $this->serveRequestFromStorefront('AE');
+        $linksOf = static fn (string $channel): array => collect(app(StorefrontThemeRenderer::class)->sectionsFor('home', $channel))->where('type', 'section_heading')
+            ->flatMap(static fn (array $drawn): array => [$drawn['settings']['link'], ...array_column(array_column($drawn['blocks'], 'settings'), 'link')])->all();
+
+        $this->assertSame(['/products?sort_by=latest', ...array_keys($written)], $linksOf(ThemeVersion::CHANNEL_WEB), 'at an address that names no market a link is printed as it was written');
+
+        request()->attributes->set(StorefrontPathPrefix::SERVED_COUNTRY, 'AE');
+
+        $this->assertSame(['/ae/products?sort_by=latest', ...array_values($written)], $linksOf(ThemeVersion::CHANNEL_WEB));
+        $this->assertSame(['/products?sort_by=latest', ...array_keys($written)], $linksOf(ThemeVersion::CHANNEL_APP), 'the app is sent what was written');
+        $this->assertSame('', app(StorefrontPathPrefix::class)->linkOnThisPage(link: ''), 'no link stays no link');
     }
 }
