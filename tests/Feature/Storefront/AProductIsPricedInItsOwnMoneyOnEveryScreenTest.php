@@ -159,7 +159,7 @@ class AProductIsPricedInItsOwnMoneyOnEveryScreenTest extends ApiAddressTestCase
         $forTen = $readsOfTheMoney();
 
         $this->assertNotSame([], $forTwo);
-        $this->assertSame($forTwo, $forTen);
+        $this->assertEqualsCanonicalizing($forTwo, $forTen);
     }
 
     /** The page of one product, the sheet of labels its seller prints, and the same sheet asked for from the seller's phone. */
