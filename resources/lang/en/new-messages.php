@@ -23723,4 +23723,5 @@ return [
 	'the_provider_did_not_answer_try_again_in_a_moment' => 'The provider did not answer. Try again in a moment.',
 	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'The requests you sent from your wallet, and what became of each',
 	'return_an_item' => 'Return an item',
+	'complete_the_marked_fields' => 'Please complete the marked fields.',
 ];

@@ -242,7 +242,7 @@
 
     <span id="message-save-this-address" data-text="{{ auth('customer')->check() ? translate('save_this_Address') : '' }}"></span>
     <span id="message-update-this-address" data-text="{{ translate('Update_this_Address') }}"></span>
-    <span id="route-customer-choose-shipping-address-other" data-url="{{ route('customer.choose-shipping-address-other') }}"></span>
+    <span id="route-customer-choose-shipping-address-other" data-url="{{ route('customer.choose-shipping-address-other') }}" data-missing="{{ translate('complete_the_marked_fields') }}"></span>
     <span id="default-latitude-address" data-value="{{ $defaultLocation ? $defaultLocation['lat']:'-33.8688' }}"></span>
     <span id="default-longitude-address" data-value="{{ $defaultLocation ? $defaultLocation['lng']:'151.2195' }}"></span>
     <span id="route-action-checkout-function" data-route="checkout-details"></span>

@@ -20164,4 +20164,5 @@ return [
 	'the_provider_did_not_answer_try_again_in_a_moment' => 'لم يردّ المزوّد. حاول مرة أخرى بعد قليل.',
 	'the_requests_you_sent_from_your_wallet_and_what_became_of_each' => 'طلباتك من محفظتك وما صار إليه كل طلب',
 	'return_an_item' => 'إرجاع منتج',
+	'complete_the_marked_fields' => 'أكمل الحقول المحددة.',
 ];

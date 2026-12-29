@@ -24,7 +24,7 @@ body.lk .lk-basket { display: grid; gap: clamp(30px, 4vw, 48px);
 }
 
 body.lk .lk-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px;
-  .lk-choice { width: 100%; font: inherit; text-align: start; cursor: pointer; &[aria-pressed="true"] { border-color: var(--lk-primary); background: var(--lk-pane-over); box-shadow: 0 0 0 1px var(--lk-primary); .lk-choice__mark { border-color: var(--lk-primary); &::after { transform: none; } } } }
+  .lk-choice { width: 100%; font: inherit; text-align: start; cursor: pointer; &[aria-pressed="true"] { border-color: var(--lk-primary); background: var(--lk-pane-over); box-shadow: 0 0 0 1px var(--lk-primary); } }
   .lk-choice__end { font-weight: 700; text-align: end; white-space: nowrap; small { display: block; color: var(--lk-second-ink); font-size: calc(12.5px * var(--lk-scale, 1)); font-weight: 500; } }
 }
 
@@ -58,6 +58,7 @@ body.lk .lk-thumb__sum { display: grid; min-width: 0; --lk-price: 21px; .lk-pric
 
 // ---- where it goes: labels for the parcel, and the form behind them -----------------------------------------------------------------------------------------
 // A guest has nowhere to keep an address: the row that asks holds only a hidden field then.
+body.lk .lk-buys .lk-page-head { align-items: flex-start; }
 body.lk #save_address_label:not(:has([type="checkbox"])) { display: none; }
 body.lk .lk-addressed { display: grid; gap: clamp(26px, 3vw, 40px); padding: 0; } body.lk .lk-address { display: grid; gap: 18px; margin: 0; } body.lk .lk-bill-to { display: grid; gap: 14px; h2 { margin: 0; font-size: calc(20px * var(--lk-scale, 1)); } .lk-address > div { display: grid; gap: 18px; } }
 body.lk .lk-labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }

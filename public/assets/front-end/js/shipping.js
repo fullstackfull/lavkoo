@@ -95,11 +95,12 @@ function showWhatIsMissing() {
     const missing = [...document.querySelectorAll('#address-form [aria-required], #address-form [required], #billing-address-form [aria-required]')].filter((field) => field.type !== 'hidden' && !field.closest('[hidden]') && isEmpty(field))
         .filter((field) => !field.closest('#billing-address-form') || !$('#same_as_shipping_address').is(':checked'));
     missing.forEach((field) => field.setAttribute('aria-invalid', 'true'));
-    if (!missing.length) return;
+    if (!missing.length) return 0;
     const fold = missing[0].closest('details');
     if (fold) fold.open = true;
     missing[0].scrollIntoView({ block: 'center', behavior: window.lk?.still() ? 'auto' : 'smooth' });
     missing[0].focus({ preventScroll: true });
+    return missing.length;
 }
 
 $(document).on('input change', '[aria-invalid="true"]', function () { this.removeAttribute('aria-invalid'); });
@@ -356,8 +357,10 @@ function checkoutFromShipping(button) {
 
 function refuseTheAddress(errors, button) {
     window.lk?.waits(button, false);
-    [].concat(errors || inTheirWords('An error occurred. Please try again.')).forEach((one) => toastr.error(one.message || one, { CloseButton: true, ProgressBar: true }));
-    showWhatIsMissing();
+    // The server names the first thing it asks for; while fields are empty they are all marked and the sentence speaks of all of them.
+    const isIncomplete = showWhatIsMissing() > 0;
+    const said = isIncomplete ? $('#route-customer-choose-shipping-address-other').data('missing') : errors;
+    [].concat(said || inTheirWords('An error occurred. Please try again.')).forEach((one) => toastr.error(one.message || one, { CloseButton: true, ProgressBar: true }));
 }
 
 /** Called by Google's script. A page may ask for one address only, and then has one map. */

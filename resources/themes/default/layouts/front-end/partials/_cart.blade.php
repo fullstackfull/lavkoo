@@ -87,7 +87,7 @@
                 <p class="lk-sums__saved" @if ($totalSavedAmount <= 0) hidden @endif><x-lk.icon name="tag" size="17" />{{ translate('you_have_saved') }}: <strong class="total_discount">{{ webCurrencyConverter(amount: $totalSavedAmount) }}</strong></p>
                 <div class="lk-bag__sum"><span>{{ translate('subtotal') }}</span><x-lk.price :now="webCurrencyConverter(amount: $sub_total)" written="cart_total_amount" /></div>
                 <x-lk.button kind="main" :wide="true" :href="route('checkout-details')">{{ translate('proceed_to_checkout') }}</x-lk.button>
-                <x-lk.button kind="text" :wide="true" :href="route('shop-cart')">{{ translate('expand_cart') }}</x-lk.button>
+                <x-lk.button kind="text" :wide="true" :href="route('shop-cart')">{{ translate('view_cart') }}</x-lk.button>
             </footer>
         @else
             <x-lk.empty scene="bag_empty" :title="translate('nothing_lies_in_your_bag_yet')" :text="translate('what_you_choose_waits_here_until_you_order_it')">

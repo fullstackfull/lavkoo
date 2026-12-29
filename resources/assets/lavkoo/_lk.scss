@@ -75,12 +75,13 @@ body.lk .lk-select { position: relative; display: block; width: 100%; &::after {
 body.lk .lk-choice { position: relative; display: flex; align-items: center; gap: 14px; min-height: 60px; margin: 0; padding: 14px 16px; border: 1px solid var(--lk-hair); border-radius: calc(var(--lk-r-card) * .8); background: var(--lk-fill); color: var(--lk-text); font-weight: 500; @include press;
   transition: border-color var(--lk-press), background-color var(--lk-press), box-shadow var(--lk-swift);
   input:is([type="radio"], [type="checkbox"]) { @include no-old-control; }
-  &__mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--lk-hair-strong); border-radius: 50%; background: var(--lk-pane-over); &::after { content: ""; width: 12px; height: 12px; margin: 0; border: 0; border-radius: 50%; background: var(--lk-lamp); transform: scale(0); transition: transform var(--lk-swift) var(--lk-ease); } }
-  &.is-many .lk-choice__mark { border-radius: 8px; &::after { border-radius: 4px; } }
+  // One mark for everything that is chosen in the shop, as on the ways to pay and the addresses: an empty ring, then the check in the colour of the house.
+  &__mark { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--lk-muted-text); border-radius: 50%; background: var(--lk-pane-over); transition: background-color var(--lk-press), border-color var(--lk-press); &::after { content: ""; width: 7px; height: 12px; margin: -3px 0 0; border: solid var(--lk-on-primary); border-width: 0 2px 2px 0; border-radius: 0; background: none; transform: rotate(45deg) scale(0); transition: transform var(--lk-swift) var(--lk-ease); } }
+  &.is-many .lk-choice__mark { border-radius: 8px; }
   &__said { display: grid; flex: 1 1 auto; min-width: 0; gap: 2px; } &__title { font-weight: 700; } &__text { color: var(--lk-muted-text); font-size: calc(13.5px * var(--lk-scale, 1)); line-height: 1.6; } &__end { flex: none; font-weight: 700; white-space: nowrap; }
   &.is-plain { gap: 10px; min-height: 44px; padding: 4px 0; border: 0; background: none; }
   &:has(input:checked) { border-color: var(--lk-primary); background: var(--lk-pane-over); box-shadow: 0 0 0 3px var(--lk-fill); } &.is-plain:has(input:checked) { background: none; box-shadow: none; }
-  &:has(input:checked) .lk-choice__mark { border-color: var(--lk-primary); &::after { transform: none; } }
+  &:is(:has(input:checked), [aria-pressed="true"]) .lk-choice__mark { border-color: var(--lk-primary); background: var(--lk-primary); &::after { transform: rotate(45deg); } }
   &:has(input:focus-visible) { outline: 2.5px solid var(--lk-primary); outline-offset: 3px; } &:has(input:disabled) { opacity: .5; cursor: not-allowed; }
 }
 body.lk .lk-switch { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; color: var(--lk-text); font-weight: 600; @include press;
