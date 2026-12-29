@@ -3491,7 +3491,7 @@ Log::warning('Delivery Syria: parcel saved successfully', [
         }
 
         $unavailableVendorsStatus = 0;
-        $inhouseShippingMsgCount = 0;
+        $isAskedForTheWay = false;
 
         $isPhysicalProductExist = false;
         $productStockStatus = true;
@@ -3571,15 +3571,17 @@ Log::warning('Delivery Syria: parcel saved successfully', [
                             }
                         }
 
-                        if ($sellerShippingCount > 0 && $shippingMethod == 'inhouse_shipping' && $inhouseShippingMsgCount < 1) {
+                        if ($sellerShippingCount > 0 && $shippingMethod == 'inhouse_shipping' && !$isAskedForTheWay) {
+                            // One way is chosen for all the shops at once, but each pays for its own parcel: a shop that came into the basket after the
+                            // choice has none, and its goods would travel for nothing. Every shop is looked at, and the customer is told once.
                             $cartShipping = CartShipping::where('cart_group_id', $cart->cart_group_id)->first();
                             if (!isset($cartShipping)) {
                                 $response['status'] = 0;
                                 $response['errorType'] = 'empty-shipping';
                                 $response['redirect'] = route('shop-cart');
                                 $message[] = translate('select_shipping_method');
+                                $isAskedForTheWay = true;
                             }
-                            $inhouseShippingMsgCount++;
                         } elseif ($sellerShippingCount > 0 && $shippingMethod != 'inhouse_shipping') {
                             $cartShipping = CartShipping::where('cart_group_id', $cart->cart_group_id)->first();
                             if (!isset($cartShipping)) {
