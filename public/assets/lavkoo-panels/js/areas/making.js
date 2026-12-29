@@ -58,7 +58,7 @@
 
         // ---- the way to what is missing
         const clear = (line) => { line?.classList.remove('is-missing'); line?.querySelector(':scope > .k-field__error[data-k-told]')?.remove(); };
-        const lineOf = (field) => field.closest('.k-field, .k-line, .k-print, .k-matrix td') || field.parentElement;
+        const lineOf = (field) => (field.matches('[data-k-needs]') ? field : field.closest('.k-field, .k-line, .k-print, .k-matrix td') || field.parentElement); // what is wanted of a whole group is said under the group
         const show = (field) => {
             const pane = field.closest('.tab-pane:not(.active)');
             if (pane) page.querySelector(`[href="#${pane.id}"]`)?.click();
@@ -106,7 +106,7 @@
             event.preventDefault();
             missing.forEach((field) => tell(field, field.dataset.requiredMsg ?? field.querySelector?.('[data-required-msg]')?.dataset.requiredMsg ?? page.dataset.kNeeded));
             const first = missing.find((field) => isShown(lineOf(field))) ?? missing[0];
-            goTo(first.matches('[data-k-needs]') ? first : lineOf(first), first);
+            goTo(lineOf(first), first);
         }, true);
         // What the server refused is said beside the field it speaks of, and the first of them is shown.
         document.addEventListener('k-form:refused', ({ detail }) => {
