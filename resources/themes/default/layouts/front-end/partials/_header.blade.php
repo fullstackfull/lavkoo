@@ -382,7 +382,7 @@
         <h3>{{ translate('language_of_the_shop') }}</h3>
         <div class="lk-chips">
             @foreach($languages as $data)
-                <button type="button" class="lk-chip change-language" data-action="{{route('change-language')}}" data-language-code="{{$data['code']}}" aria-pressed="{{ $data['code'] == getDefaultLanguage() ? 'true' : 'false' }}" lang="{{ $data['code'] }}">{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}</button>
+                <button type="button" class="lk-chip change-language" data-action="{{route('change-language')}}" data-language-code="{{$data['code']}}" aria-pressed="{{ $data['code'] == getDefaultLanguage() ? 'true' : 'false' }}" lang="{{ \App\Services\Localization\LanguageOfAFolder::of($data['code']) }}">{{ languageNameForItsReaders(code: $data['code'], name: $data['name']) }}</button>
             @endforeach
         </div>
     </div>

@@ -6,6 +6,7 @@ use App\Contracts\Repositories\ProductRepositoryInterface;
 use App\Models\ProductSeo;
 use App\Services\Storefront\StorefrontResolver;
 use App\Services\Storefront\StorefrontUrl;
+use App\Services\Theme\LocalisedSettings;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -83,7 +84,7 @@ final class StorefrontSitemap
      */
     public function entriesOf(string $country, CarbonInterface $at): array
     {
-        $languageCodes = $this->languageCodes();
+        $languageCodes = LocalisedSettings::activeLocales();
         // Asked once for the whole file: whether each market may sell is a database question, and a catalogue has many products.
         $indexable = $this->seo->indexableCountries();
 
@@ -128,6 +129,25 @@ final class StorefrontSitemap
     }
 
     /**
+     * The address of each of those products, with the same page in every language its storefront presents, as the page itself names them.
+     *
+     * @return array<string, array<string, string>> address => hreflang => address in that language
+     */
+    public function defaultStorefrontProducts(): array
+    {
+        $market = StorefrontResolver::fromConfig()->landingStorefront();
+        $languageCodes = LocalisedSettings::activeLocales();
+        $products = [];
+
+        foreach ($this->defaultStorefrontSlugs() as $slug) {
+            $address = route('product', ['slug' => $slug]);
+            $products[$address] = $this->seo->alternates(url: $address, languageCodes: $languageCodes, carriedBy: [$market]);
+        }
+
+        return $products;
+    }
+
+    /**
      * The products one storefront sells, read through the catalogue narrowed to it, so the sitemap can hold no product the
      * storefront's own pages would not show. A product somebody keeps out of the search engines is left out: a map that names a
      * page which asks not to be shown is a mistake to them.
@@ -164,27 +184,5 @@ final class StorefrontSitemap
             'changefreq' => self::CHANGE_FREQUENCY,
             'priority' => self::PRIORITY,
         ];
-    }
-
-    /** @return list<string> */
-    private function languageCodes(): array
-    {
-        $languages = getWebConfig('language');
-
-        if (!is_iterable($languages)) {
-            return [];
-        }
-
-        $codes = [];
-
-        foreach ($languages as $language) {
-            $code = $language['code'] ?? null;
-
-            if ($code) {
-                $codes[] = (string) $code;
-            }
-        }
-
-        return $codes;
     }
 }

@@ -116,19 +116,16 @@ final class PlatformSitemap
      * The platform file is the default storefront's sitemap: while the markets are on it lists that storefront's own products, so no other market's
      * product is advertised under the bare address. While they are off it is every active product.
      *
-     * With more than one installed language each product names its address in every one of them, so that the languages do not compete in a search.
+     * With more than one language each product names its address in every one of them, as its page does, so that the languages do not compete in a search.
      *
      * @return Collection<int, Url>
      */
     private function products(Carbon $at): Collection
     {
-        $languages = collect(getWebConfig(name: 'language') ?? [])->pluck('code')->filter()->values();
-
-        return collect($this->storefrontSitemap->defaultStorefrontSlugs())->map(function (string $slug) use ($at, $languages): Url {
-            $address = route('product', ['slug' => $slug]);
+        return collect($this->storefrontSitemap->defaultStorefrontProducts())->map(function (array $inEachLanguage, string $address) use ($at): Url {
             $product = $this->dated(url: Url::create($address), at: $at);
-            foreach ($languages->count() > 1 ? $languages : [] as $language) {
-                $product->addAlternate($address . '?language=' . $language, $language);
+            foreach ($inEachLanguage as $language => $itsAddress) {
+                $product->addAlternate($itsAddress, $language);
             }
 
             return $product;

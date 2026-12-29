@@ -8,6 +8,7 @@ use App\Services\Seo\SeoMetaResolver;
 use App\Services\Seo\SeoTagRenderer;
 use App\Services\Seo\StorefrontSeo;
 use App\Services\Seo\StructuredDataBuilder;
+use App\Services\Theme\LocalisedSettings;
 use Illuminate\View\View;
 
 /**
@@ -61,17 +62,15 @@ class ProductSeoSupplementComposer
             // Fall back to the page's own URL: a product with no explicit canonical still needs one,
             // since the same product is reachable through category, search and share URLs carrying
             // different query strings.
-            $canonical = $meta['canonical_url'] ?? null;
-            if (empty($canonical)) {
-                $canonical = route('product', [$product->slug]);
-            }
+            $typed = $meta['canonical_url'] ?? null;
 
             // The page belongs to the storefront that served it, so that is the address it claims and the address its alternates
             // are grouped around. On the default storefront, and while storefronts are off, this is the URL above unchanged.
-            return $this->tags->renderCanonicalAndAlternates(
-                $this->storefront->canonical($canonical),
-                $this->alternates($product),
-            );
+            $canonical = empty($typed)
+                ? $this->storefront->canonicalInItsLanguage(url: route('product', [$product->slug]), request: request())
+                : $this->storefront->canonical($typed);
+
+            return $this->tags->renderCanonicalAndAlternates($canonical, $this->alternates($product));
         } catch (\Throwable) {
             return '';
         }
@@ -149,10 +148,10 @@ class ProductSeoSupplementComposer
     /**
      * hreflang targets: every storefront whose catalogue holds this product, in every language the store publishes.
      *
-     * The storefront serves one URL per product and switches language by session, so a language alternate points at the same
-     * URL with an explicit language parameter rather than at a separate path; a storefront alternate points at that
-     * storefront's own address for the page. {@see StorefrontSeo::alternates()} owns both, and keeps the language-only set
-     * the page carries today while only one storefront carries it.
+     * The storefront serves one path per product, so a language alternate points at the same URL with the language named after it,
+     * which is where the page opens in that language ({@see \App\Services\Localization\LanguageOfAnAddress}); a storefront alternate
+     * points at that storefront's own address for the page. {@see StorefrontSeo::alternates()} owns both, and keeps the language-only
+     * set the page carries today while only one storefront carries it.
      *
      * Which markets carry the product is the catalogue's answer, not the indexing gate's
      * ({@see StorefrontSeo::countriesCarrying()}): a market whose shop cannot show this product redirects away from the page, so
@@ -163,24 +162,11 @@ class ProductSeoSupplementComposer
     private function alternates(Product $product): array
     {
         try {
-            $languages = getWebConfig('language');
-            if (!is_iterable($languages)) {
-                return [];
-            }
-
-            $codes = [];
-            foreach ($languages as $language) {
-                $code = $language['code'] ?? null;
-                if ($code) {
-                    $codes[] = (string) $code;
-                }
-            }
-
             // One storefront and one language is not an alternate of anything — emitting hreflang for a single page
             // is noise that tells a crawler nothing.
             return $this->storefront->alternates(
                 url: route('product', [$product->slug]),
-                languageCodes: $codes,
+                languageCodes: LocalisedSettings::activeLocales(),
                 carriedBy: $this->storefront->countriesCarrying(product: $product),
             );
         } catch (\Throwable) {

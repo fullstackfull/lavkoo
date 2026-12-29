@@ -1,6 +1,7 @@
 @use('App\Services\Seo\BeginningOfAText')
 @use('App\Services\Seo\PictureOnASharedLink')
 @use('App\Services\Seo\RulesForSearchEngines')
+@use('Modules\Blog\app\Services\Frontend\FrontendBlogService')
 @if(isset($blogDetails) && isset($metaContentData))
     @php
         $__title = $metaContentData->title ?: $blogDetails->title;
@@ -27,9 +28,8 @@
     <meta name="twitter:url" content="{{ route('frontend.blog.details', [$blogDetails->slug]) }}">
 
     <meta name="robots" content="{{ RulesForSearchEngines::saidBy($metaContentData) }}">
-    @foreach($blogDetails->translations->unique('locale') as $translation)
-        <link rel="alternate" type="text/html" hreflang="{{ getLanguageCode(country_code: $translation->locale)  }}"
-              href="{{ route('frontend.blog.details', ['slug' => $blogDetails->slug, 'locale' => $translation->locale]) }}" title="{{ $blogDetails->title }}"/>
+    @foreach(FrontendBlogService::alternatesOf($blogDetails) as $language => $address)
+        <link rel="alternate" type="text/html" hreflang="{{ $language }}" href="{{ $address }}" title="{{ $blogDetails->title }}"/>
     @endforeach
 
 @endif

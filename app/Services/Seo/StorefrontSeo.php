@@ -2,6 +2,9 @@
 
 namespace App\Services\Seo;
 
+use App\Services\Localization\LanguageOfAFolder;
+use App\Services\Localization\LanguageOfAnAddress;
+use App\Services\Storefront\MarketLanguage;
 use App\Services\Storefront\StorefrontCatalog;
 use App\Services\Storefront\StorefrontContext;
 use App\Services\Storefront\StorefrontCountry;
@@ -40,9 +43,9 @@ final class StorefrontSeo
     /** What an offer was published with before a storefront could have money of its own, and still is wherever the platform's own settings stand. */
     private const PLATFORM_OFFER_DECIMALS = 2;
 
-    /** The words of a query that say nothing about the page: which market and language it is read in, and where the reader came from. */
+    /** The words of a query that say nothing about the page: which market it is read in, a language it is not shown in, and where the reader came from. */
     private const NOT_PART_OF_THE_PAGE = [
-        'storefront', 'language', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+        'storefront', LanguageOfAnAddress::WORD, 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
         'gclid', 'gbraid', 'wbraid', 'msclkid', 'ttclid', 'fbclid',
     ];
 
@@ -51,6 +54,7 @@ final class StorefrontSeo
         private readonly StorefrontCurrency $currency,
         private readonly StorefrontSellingGate $sellingGate,
         private readonly SitemapHreflangGenerator $hreflang,
+        private readonly LanguageOfAnAddress $language,
     ) {
     }
 
@@ -58,6 +62,17 @@ final class StorefrontSeo
     public function canonical(string $url, ?string $country = null): string
     {
         return $this->urls->of(url: $url, country: $country);
+    }
+
+    /**
+     * The same for a page of which each language has an address, asked for at one of them. It names that address: a search engine passes over an alternate that
+     * calls a page in another language its own.
+     */
+    public function canonicalInItsLanguage(string $url, Request $request): string
+    {
+        $address = $this->canonical(url: $url);
+
+        return $this->language->isTheOneShown($request) ? $this->withLanguage(url: $address, language: getDefaultLanguage()) : $address;
     }
 
     /**
@@ -94,7 +109,8 @@ final class StorefrontSeo
     private function queryOfThePage(Request $request): string
     {
         parse_str((string) $request->getQueryString(), $asked);
-        $query = Arr::query(Arr::except($asked, self::NOT_PART_OF_THE_PAGE));
+        $words = $this->language->isTheOneShown($request) ? array_diff(self::NOT_PART_OF_THE_PAGE, [LanguageOfAnAddress::WORD]) : self::NOT_PART_OF_THE_PAGE;
+        $query = Arr::query(Arr::except($asked, $words));
 
         return $query === '' ? '' : '?' . $query;
     }
@@ -108,13 +124,17 @@ final class StorefrontSeo
      * the indexing gate is exactly the mistake: {@see countriesCarrying()} answers it for a product from the catalogue, and a page
      * every market has of its own — a landing page — passes {@see indexableCountries()} deliberately.
      *
-     * One market carrying the page keeps the language-only alternates the page carries today, down to the key and the query string,
-     * at that market's own address: the bare address for the default storefront and while the markets are switched off.
+     * One market carrying the page keeps the language-only alternates at that market's own address: the bare address for the default storefront
+     * and while the markets are switched off.
+     *
+     * A tag says the language itself and the address the shop's own code for it: Arabic kept under `sa` or `iq` is `ar` to a crawler, which knows no
+     * language by the code of a country. Where a shop keeps one language under two codes, the first of them has the tag. A market that presents only
+     * some of the languages names no other, because its pages do not open in it.
      *
      * The region of a tag is the COUNTRY a market stands in, because that is what a crawler reads there and a second shop's own code is no
      * region. Two shops of one country cannot both be its page, so the country's own shop keeps the tag.
      *
-     * @param list<string> $languageCodes
+     * @param list<string> $languageCodes the shop's own codes of the languages it shows
      * @param list<string> $carriedBy the markets whose catalogue holds this page
      *
      * @return array<string, string> hreflang => absolute URL
@@ -129,8 +149,10 @@ final class StorefrontSeo
         }
 
         if (count($countries) === 1) {
-            return count($languages) > 1
-                ? $this->languageOnly(url: $this->urls->of(url: $url, country: $countries[0]), languages: $languages)
+            $spoken = $this->spokenIn(country: $countries[0], languages: $languages);
+
+            return count($spoken) > 1
+                ? $this->languageOnly(url: $this->urls->of(url: $url, country: $countries[0]), languages: $spoken)
                 : [];
         }
 
@@ -139,10 +161,10 @@ final class StorefrontSeo
         foreach ($countries as $country) {
             $address = $this->urls->of(url: $url, country: $country);
 
-            foreach ($languages as $language) {
+            foreach ($this->spokenIn(country: $country, languages: $languages) as $spoken => $language) {
                 // One rule for what a valid hreflang is, the one the sitemap markup already applies, so the page head and the sitemap
                 // cannot disagree and a language code the store was given cannot produce a tag a crawler rejects.
-                $tag = $this->hreflang->languageCode($language . '-' . StorefrontCountry::of($country));
+                $tag = $this->hreflang->languageCode($spoken . '-' . StorefrontCountry::of($country));
 
                 if ($tag !== null && !(isset($alternates[$tag]) && StorefrontCountry::isASecondShop($country))) {
                     $alternates[$tag] = $this->withLanguage(url: $address, language: $language);
@@ -151,6 +173,18 @@ final class StorefrontSeo
         }
 
         return $alternates;
+    }
+
+    /**
+     * The same page in each of these languages in the market in force, for a page that stands in no catalogue, such as a post.
+     *
+     * @param list<string> $languageCodes the shop's own codes of the languages it is written in
+     *
+     * @return array<string, string> hreflang => absolute URL
+     */
+    public function alternatesInTheMarketInForce(string $url, array $languageCodes): array
+    {
+        return $this->alternates(url: $url, languageCodes: $languageCodes, carriedBy: [StorefrontContext::current()->storefront]);
     }
 
     /**
@@ -249,22 +283,33 @@ final class StorefrontSeo
     {
         $separator = (string) parse_url($url, PHP_URL_PATH) === '' ? '/' : '';
 
-        return $url . $separator . '?language=' . $language;
+        return $url . $separator . '?' . LanguageOfAnAddress::WORD . '=' . $language;
     }
 
     /**
-     * @param list<string> $languages
+     * @param list<string> $languages the shop's own codes
+     *
+     * @return array<string, string> each language this market presents, as a browser knows it => the shop's own code for it
+     */
+    private function spokenIn(string $country, array $languages): array
+    {
+        $presented = StorefrontResolver::fromConfig()->isEnabled() ? MarketLanguage::listOf($country) : [];
+        $spoken = [];
+
+        foreach ($presented === [] ? $languages : array_intersect($languages, $presented) as $language) {
+            $spoken[LanguageOfAFolder::of($language)] ??= $language;
+        }
+
+        return $spoken;
+    }
+
+    /**
+     * @param array<string, string> $languages the tag of a language => the shop's own code for it
      *
      * @return array<string, string>
      */
     private function languageOnly(string $url, array $languages): array
     {
-        $alternates = [];
-
-        foreach ($languages as $language) {
-            $alternates[$language] = $this->withLanguage(url: $url, language: $language);
-        }
-
-        return $alternates;
+        return array_map(fn (string $language): string => $this->withLanguage(url: $url, language: $language), $languages);
     }
 }

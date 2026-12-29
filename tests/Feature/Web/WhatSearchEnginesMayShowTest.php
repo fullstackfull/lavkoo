@@ -3,22 +3,20 @@
 namespace Tests\Feature\Web;
 
 use App\Models\Admin;
-use App\Services\Seo\PlatformSitemap;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Spatie\Sitemap\Sitemap;
-use Spatie\Sitemap\SitemapGenerator;
 use Tests\Support\PublicAnswers\OpensTheWholeShop;
 use Tests\Support\PublicAnswers\WholeShop;
+use Tests\Support\ReadsTheMapOfTheShop;
 use Tests\TestCase;
 
 /** A page is kept out of the search engines by somebody who said so, and by nothing else. */
 class WhatSearchEnginesMayShowTest extends TestCase
 {
     use OpensTheWholeShop;
+    use ReadsTheMapOfTheShop;
 
     private const HIDDEN = ['meta_index' => 'noindex', 'meta_no_follow' => 'nofollow', 'meta_no_image_index' => '1', 'meta_no_archive' => '1', 'meta_no_snippet' => '1'];
 
@@ -142,32 +140,6 @@ class WhatSearchEnginesMayShowTest extends TestCase
 
         $this->assertSame(['noindex, follow'], $this->robotsOf(route('frontend.blog.details', ['slug' => 'a-post'])));
         $this->assertStringNotContainsString('/blog/a-post<', $this->mapOfTheShop());
-    }
-
-    /** The map the panel writes, without the walk through the pages of the shop. */
-    private function mapOfTheShop(): string
-    {
-        Artisan::shouldReceive('call')->with('file:permission');
-        $this->app->bind(SitemapGenerator::class, fn () => new class extends SitemapGenerator {
-            public function __construct()
-            {
-            }
-
-            public function setUrl(string $urlToBeCrawled): static
-            {
-                return $this;
-            }
-
-            public function getSitemap(): Sitemap
-            {
-                return new Sitemap();
-            }
-        });
-        $file = storage_path('app/public/sitemap/' . app(PlatformSitemap::class)->write(isPublished: false));
-        $map = (string) file_get_contents($file);
-        unlink($file);
-
-        return $map;
     }
 
     /** @param array<string, ?string> $sent */

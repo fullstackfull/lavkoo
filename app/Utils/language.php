@@ -244,6 +244,19 @@ if (!function_exists('getDefaultLanguage')) {
     }
 }
 
+if (!function_exists('readTheWebsiteIn')) {
+    /**
+     * The language of this visit from here on. The direction goes with it: once the session holds a language, nobody asks for its direction again.
+     *
+     * @param array<string, mixed> $language an entry of the shop's list of languages
+     */
+    function readTheWebsiteIn(array $language): void
+    {
+        session()->put('local', $language['code']);
+        session()->put('direction', $language['direction'] ?? 'ltr');
+    }
+}
+
 if (!function_exists('getLanguageName')) {
     function getLanguageName(string $key): string
     {
