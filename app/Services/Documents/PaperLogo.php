@@ -3,8 +3,9 @@
 namespace App\Services\Documents;
 
 use App\Services\Notification\LetterBrand;
+use App\Services\Theme\UploadedLogos;
 
-/** The logo at the head of a printed document, as the invoice settings of the panel choose it. */
+/** The logo at the head of a printed document, as the invoice settings of the panel choose it: their own picture, or the logo the site shows. */
 final class PaperLogo
 {
     private const OFFICIAL = 'public/assets/lavkoo/mail/logo-green.png';
@@ -22,6 +23,6 @@ final class PaperLogo
             ? imagePathProcessing(imageData: $settings['image'], path: 'company')
             : null;
 
-        return LetterBrand::firstDrawable(pictures: [$chosen, getWebConfig(name: 'company_web_logo_png'), getWebConfig(name: 'company_web_logo')]) ?? base_path(self::OFFICIAL);
+        return LetterBrand::firstDrawable(pictures: [$chosen, ...app(UploadedLogos::class)->onAPaper()]) ?? base_path(self::OFFICIAL);
     }
 }

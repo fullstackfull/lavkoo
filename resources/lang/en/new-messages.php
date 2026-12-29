@@ -23832,4 +23832,5 @@ return [
 	'push_your_withdrawal_request_has_an_answer' => 'Your withdrawal request has been answered. The details are in your wallet.',
 	'withdraw_request_denied' => 'Withdraw request denied',
 	'what_is_not_written_arrives_with_a_ready_sentence' => 'What is not written arrives with a ready sentence, as you see it on the phone.',
+	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'Emails, invoices and till receipts carry the same logo as the site.',
 ];

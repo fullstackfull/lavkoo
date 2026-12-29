@@ -2,10 +2,11 @@
 
 namespace App\Services\Theme;
 
+use App\Services\Storefront\StorefrontResolver;
 use Illuminate\Container\Attributes\Singleton;
 
 /**
- * Which logo the website wears: the one its look is drawn with, or the pictures the owner uploaded under the marks of the shop.
+ * Which logo the website wears, and with it every letter, paper and receipt: the one its look is drawn with, or the pictures the owner uploaded under the marks of the shop.
  *
  * The drawn one is worn until the owner says otherwise. A country that was given a logo of its own wears that one: whoever writes it down means it to be seen.
  *
@@ -24,9 +25,41 @@ final readonly class UploadedLogos
     /** Said by the owner, or by a country's own record, and there to be shown: a file that is gone leaves the drawn logo in its place. */
     public function areWorn(): bool
     {
-        $isAskedFor = (int) getWebConfig(name: self::SETTING) === 1 || array_key_exists('company_web_logo', $this->brand->overridesOf());
+        return ((int) getWebConfig(name: self::SETTING) === 1 || $this->isOfACountry()) && $this->isThere();
+    }
 
-        return $isAskedFor && (int) (getWebConfig(name: 'company_web_logo')['status'] ?? 0) === 200;
+    /**
+     * Those of these pictures of the uploaded logo that may stand at the head of a letter, a paper or a receipt: none while the owner keeps his logo off the site, because what leaves the shop
+     * carries the mark its site wears. A PNG beside no picture for the site is kept off nothing, and the papers go on printing it.
+     *
+     * @param list<mixed> $pictures as the settings hold them, the preferred one first
+     * @return list<mixed>
+     */
+    public function onWhatLeavesTheShop(array $pictures): array
+    {
+        return $this->isThere() && !$this->areWorn() ? [] : $pictures;
+    }
+
+    /**
+     * The same for a letter. Outlook on Windows draws no WebP, so the PNG of the uploaded logo comes first; it is the platform's, and a country with a logo of its own has none.
+     *
+     * @return list<mixed>
+     */
+    public function onALetter(): array
+    {
+        return $this->onWhatLeavesTheShop(pictures: [$this->isOfACountry() ? null : getWebConfig(name: 'company_web_logo_png'), getWebConfig(name: 'company_web_logo')]);
+    }
+
+    /**
+     * The same for a paper. The company that sells signs it and not the brand of a country (F-14), so it carries the platform's logo wherever the order was placed.
+     *
+     * @return list<mixed>
+     */
+    public function onAPaper(): array
+    {
+        return StorefrontResolver::fromConfig()->contextOfTheMarketItStartedIn()->serve(
+            callback: fn (): array => $this->onWhatLeavesTheShop(pictures: [getWebConfig(name: 'company_web_logo_png'), getWebConfig(name: 'company_web_logo')]),
+        );
     }
 
     /**
@@ -43,5 +76,15 @@ final readonly class UploadedLogos
             'light' => getStorageImages(path: $webConfig[$onLight] ?? null, type: 'logo'),
             'dark' => getStorageImages(path: $webConfig[empty($webConfig['footer_logo']['path']) ? $onLight : 'footer_logo'] ?? null, type: 'logo'),
         ];
+    }
+
+    private function isOfACountry(): bool
+    {
+        return array_key_exists('company_web_logo', $this->brand->overridesOf());
+    }
+
+    private function isThere(): bool
+    {
+        return (int) (getWebConfig(name: 'company_web_logo')['status'] ?? 0) === 200;
     }
 }

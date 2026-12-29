@@ -1,6 +1,7 @@
 {{-- The receipt of a sale at the till, as the counter hands it over: 80 mm of paper, black on white. The till shows it when a sale is done and prints this very element; the page of the sale lays it on the counter.
     That page gives $isOnlyRead, because reading a sale hands out no number and names the tax it was sold with whatever is set today, and $shopOfTheSale when a vendor sold. --}}
 @php
+    use App\Services\Notification\LetterBrand;
     use App\Services\Storefront\OrderInvoiceIssuer;
     use App\Utils\OrderManager;
     use Milon\Barcode\Facades\DNS1DFacade;
@@ -18,7 +19,7 @@
 @endphp
 <article class="k-receipt" dir="{{ session('direction') ?? 'ltr' }}">
     <header>
-        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url ?? null, type: 'backend-logo') : null) ?: getStorageImages(path: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), type: 'backend-logo') }}" alt="" height="44">
+        <img src="{{ ($soldBy ? getStorageImages(path: $soldBy->image_full_url ?? null, type: 'backend-logo') : null) ?: LetterBrand::logo(uploaded: getWebConfig(name: 'company_web_logo') ?? getWebConfig(name: 'company_fav_icon'), isInABrowser: true) }}" alt="" height="44">
         <h2>{{ $company }}</h2>
         @if (!$isPlaceSaid)
             <p>{{ $standsAt }}</p>

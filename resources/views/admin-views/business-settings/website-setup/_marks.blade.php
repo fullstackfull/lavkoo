@@ -48,7 +48,7 @@
     @php($worn = \App\Services\Theme\UploadedLogos::SETTING)
     <div class="k-worns__say" data-k-worn-instead>
         <x-k.line :label="translate('the_site_shows_these_three_pictures')" :for="$worn" kind="switch"
-                  :hint="translate('switched_off_it_shows_the_logo_drawn_with_its_look') . ' ' . translate('by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot')">
+                  :hint="translate('switched_off_it_shows_the_logo_drawn_with_its_look') . ' ' . translate('by_night_and_on_a_dark_ground_stands_the_logo_of_the_foot') . ' ' . translate('the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site')">
             <label class="switcher" for="{{ $worn }}">
                 <input class="switcher_input" type="checkbox" value="1" name="{{ $worn }}" id="{{ $worn }}" @checked($businessSetting[$worn])>
                 <span class="switcher_control"></span>

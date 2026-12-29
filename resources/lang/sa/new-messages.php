@@ -21309,4 +21309,5 @@ ____________________________________________________on_search_engines_and_see_th
 	'push_your_withdrawal_request_has_an_answer' => 'وصل الرد على طلب السحب. التفاصيل في محفظتك.',
 	'withdraw_request_denied' => 'لم تتم الموافقة على طلب السحب',
 	'what_is_not_written_arrives_with_a_ready_sentence' => 'ما لم يُكتب يصل بجملة جاهزة كما تراها على الهاتف.',
+	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'تحمل رسائل البريد والفواتير وإيصالات نقطة البيع الشعار نفسه الذي يظهر في الموقع.',
 ];

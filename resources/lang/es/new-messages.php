@@ -20263,4 +20263,5 @@ return [
 	'push_your_withdrawal_request_has_an_answer' => 'Su solicitud de retiro tiene respuesta. Los detalles están en su monedero.',
 	'withdraw_request_denied' => 'Solicitud de retiro rechazada',
 	'what_is_not_written_arrives_with_a_ready_sentence' => 'Lo que falta llega con una frase ya preparada, como la ve en el teléfono.',
+	'the_letters_the_invoices_and_the_receipts_carry_the_logo_of_the_site' => 'Los correos, las facturas y los recibos de caja llevan el mismo logotipo que el sitio.',
 ];

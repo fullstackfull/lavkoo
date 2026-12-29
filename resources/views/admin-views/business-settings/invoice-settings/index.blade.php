@@ -25,7 +25,7 @@
             <div class="k-invoice">
                 <section class="k-invoice__part k-invoice__part--logo" data-k-part="{{ translate('logo_on_invoice') }}">
                     <div class="k-invoice__logo" data-k-follows="invoice_logo_status" aria-hidden="true">
-                        <img data-k-when="invoice_logo_type=default" src="{{ getStorageImages(path: getWebConfig(name: 'company_web_logo'), type: 'backend-logo') }}" alt="">
+                        <img data-k-when="invoice_logo_type=default" src="{{ \App\Services\Notification\LetterBrand::logo(uploaded: getWebConfig(name: 'company_web_logo')) }}" alt="">
                         <span data-k-when="invoice_logo_type=custom"><img data-k-mirror-picture="image" src="{{ $ownLogo }}" alt="" @if (!$ownLogo) hidden @endif><i class="k-invoice__nologo">{{ translate('Upload_Logo') }}</i></span>
                     </div>
                     <div class="k-invoice__set">
