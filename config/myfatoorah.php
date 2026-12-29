@@ -26,7 +26,7 @@
 /*
 | The one host a COMPANY's gateway account is called on: storefront country => environment => host.
 |
-| A security gate like the list above, and for the same reason it lives here and never in the
+| A security gate like `allowed_hosts` below, and for the same reason it lives here and never in the
 | database: an account names its country and its environment, and nothing on an account, on a panel
 | screen or in a stored row can name a host. A country and environment with no host listed is refused
 | with a reason BEFORE the account's key is used -- no payment starts, nothing is looked up and no
@@ -142,7 +142,7 @@ return [
     | never in this one. Either way a mismatch between what we charged and what MyFatoorah captured is
     | treated as a failure to verify, never as a payment.
     */
-    'currency' => env('MYFATOORAH_CURRENCY', $home['currency']),
+    'currency' => env('MYFATOORAH_CURRENCY', (require __DIR__ . '/home.php')['currency']),
 
     /*
     | HTTP behaviour. `connect_timeout` and `timeout` are seconds. A payment creation is never retried

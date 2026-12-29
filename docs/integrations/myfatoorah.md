@@ -4,7 +4,8 @@ Hosted-payment-page integration for the storefront and the KSA customer app, aga
 API v3 on the Saudi production host (`api-sa.myfatoorah.com`) and the shared sandbox
 (`apitest.myfatoorah.com`).
 
-That is the **platform's** account, the Saudi one, and it takes every payment that names no other. A
+That is the **platform's** account, the one of the shop's own country (`config/home.php`; the Saudi one here), and it takes every payment that names no other. Its live key goes to the host `account_hosts` lists
+for that country. While none is listed, live mode stays off the checkout and the gateway's page says why: write the host MyFatoorah gave for the country into `account_hosts`. A
 company of another country may have a MyFatoorah account of its own beside it: §2b.
 
 Everything below is switched **off** until someone deliberately turns it on. A fresh deployment of this
